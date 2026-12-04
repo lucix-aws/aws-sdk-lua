@@ -22,6 +22,42 @@ function M.items_get_agreement_entitlements(client, input)
     })
 end
 
+--- Returns a page iterator for getAgreementRequestApprovalPlans.
+function M.pages_get_agreement_request_approval_plans(client, input)
+    return paginator.pages(client, "getAgreementRequestApprovalPlans", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for getAgreementRequestApprovalPlans.
+function M.items_get_agreement_request_approval_plans(client, input)
+    return paginator.items(client, "getAgreementRequestApprovalPlans", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for getAgreementRequestTerms.
+function M.pages_get_agreement_request_terms(client, input)
+    return paginator.pages(client, "getAgreementRequestTerms", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "terms",
+    })
+end
+
+--- Returns an item iterator for getAgreementRequestTerms.
+function M.items_get_agreement_request_terms(client, input)
+    return paginator.items(client, "getAgreementRequestTerms", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "terms",
+    })
+end
+
 --- Returns a page iterator for getAgreementTerms.
 function M.pages_get_agreement_terms(client, input)
     return paginator.pages(client, "getAgreementTerms", input, {
@@ -37,6 +73,24 @@ function M.items_get_agreement_terms(client, input)
         input_token = "nextToken",
         output_token = "nextToken",
         items = "acceptedTerms",
+    })
+end
+
+--- Returns a page iterator for listAgreementApprovals.
+function M.pages_list_agreement_approvals(client, input)
+    return paginator.pages(client, "listAgreementApprovals", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listAgreementApprovals.
+function M.items_list_agreement_approvals(client, input)
+    return paginator.items(client, "listAgreementApprovals", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
     })
 end
 
@@ -106,6 +160,24 @@ end
 --- Returns an item iterator for listAgreementPaymentRequests.
 function M.items_list_agreement_payment_requests(client, input)
     return paginator.items(client, "listAgreementPaymentRequests", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for listAgreementRequests.
+function M.pages_list_agreement_requests(client, input)
+    return paginator.pages(client, "listAgreementRequests", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listAgreementRequests.
+function M.items_list_agreement_requests(client, input)
+    return paginator.items(client, "listAgreementRequests", input, {
         input_token = "nextToken",
         output_token = "nextToken",
         items = "items",

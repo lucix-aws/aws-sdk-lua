@@ -628,4 +628,125 @@ describe("endpoint rules", function()
         assert.are.equal("FIPS endpoints are not available for ACME operations", err)
     end)
 
+    it("ACM-INVENTORY standard endpoint for us-east-1", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            ServiceType = "ACM-INVENTORY",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://acm-inventory.us-east-1.api.aws", result.url)
+    end)
+
+    it("ACM-INVENTORY standard endpoint for us-west-2", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = false,
+            UseDualStack = false,
+            ServiceType = "ACM-INVENTORY",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://acm-inventory.us-west-2.api.aws", result.url)
+    end)
+
+    it("ACM-INVENTORY with DualStack enabled for us-east-1", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+            ServiceType = "ACM-INVENTORY",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://acm-inventory.us-east-1.api.aws", result.url)
+    end)
+
+    it("ACM-INVENTORY FIPS endpoint for us-east-1", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            ServiceType = "ACM-INVENTORY",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://acm-inventory-fips.us-east-1.api.aws", result.url)
+    end)
+
+    it("ACM-INVENTORY FIPS with DualStack enabled for us-east-1", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            ServiceType = "ACM-INVENTORY",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://acm-inventory-fips.us-east-1.api.aws", result.url)
+    end)
+
+    it("ACM-INVENTORY custom endpoint", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            ServiceType = "ACM-INVENTORY",
+            Endpoint = "https://custom.example.com",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://custom.example.com", result.url)
+    end)
+
+    it("ACM-INVENTORY standard endpoint for us-gov-west-1", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            ServiceType = "ACM-INVENTORY",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://acm-inventory.us-gov-west-1.api.aws", result.url)
+    end)
+
+    it("ACM-INVENTORY standard endpoint for cn-north-1", function()
+        local params = {
+            Region = "cn-north-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            ServiceType = "ACM-INVENTORY",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://acm-inventory.cn-north-1.api.amazonwebservices.com.cn", result.url)
+    end)
+
+    it("ACM-INVENTORY FIPS endpoint for us-gov-west-1", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            ServiceType = "ACM-INVENTORY",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://acm-inventory-fips.us-gov-west-1.api.aws", result.url)
+    end)
+
+    it("ACM-INVENTORY standard endpoint for us-iso-east-1", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            ServiceType = "ACM-INVENTORY",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://acm-inventory.us-iso-east-1.api.aws.ic.gov", result.url)
+    end)
+
 end)

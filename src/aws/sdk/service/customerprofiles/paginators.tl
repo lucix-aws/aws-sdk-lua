@@ -94,6 +94,24 @@ function M.items_list_event_triggers(client, input)
     })
 end
 
+--- Returns a page iterator for listIntentTypes.
+function M.pages_list_intent_types(client, input)
+    return paginator.pages(client, "listIntentTypes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Items",
+    })
+end
+
+--- Returns an item iterator for listIntentTypes.
+function M.items_list_intent_types(client, input)
+    return paginator.items(client, "listIntentTypes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Items",
+    })
+end
+
 --- Returns a page iterator for listObjectTypeAttributes.
 function M.pages_list_object_type_attributes(client, input)
     return paginator.pages(client, "listObjectTypeAttributes", input, {

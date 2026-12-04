@@ -14,6 +14,12 @@ M.ValidationExceptionFieldList = schema.new({ type = "list", list_member = M.Val
 
 M.RateTypes = schema.new({ type = "list", list_member = prelude.String })
 
+M.GetUsageLinesEstimatedCostInputList = schema.new({ type = "list", list_member = M.GetUsageLinesEstimatedCostInput })
+
+M.GetUsageLinesEstimatedCostLineItemList = schema.new({ type = "list", list_member = M.GetUsageLinesEstimatedCostLineItem })
+
+M.GetUsageLinesEstimatedCostErrors = schema.new({ type = "list", list_member = M.GetUsageLinesEstimatedCostError })
+
 M.Tags = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.ResourceTagKeys = schema.new({ type = "list", list_member = prelude.String })
@@ -2748,6 +2754,256 @@ M.GetPreferencesOutput = schema.new({
     },
 })
 
+M.GetUsageLinesEstimatedCostInput = schema.new({
+    id = id.from(_N, "GetUsageLinesEstimatedCostInput"),
+    type = "structure",
+    members = {
+        serviceCode = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostInput", "serviceCode"),
+            type = "string",
+            name = "serviceCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        usageType = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostInput", "usageType"),
+            type = "string",
+            name = "usageType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        operation = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostInput", "operation"),
+            type = "string",
+            name = "operation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        key = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostInput", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        amount = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostInput", "amount"),
+            type = "double",
+            name = "amount",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetUsageLinesEstimatedCostOperationInput = schema.new({
+    id = id.from(_N, "GetUsageLinesEstimatedCostRequest"),
+    type = "structure",
+    members = {
+        usage = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostOperationInput", "usage"),
+            type = "list",
+            name = "usage",
+            target_id = prelude.Document.id,
+            list_member = M.GetUsageLinesEstimatedCostInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        rateType = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostOperationInput", "rateType"),
+            type = "string",
+            name = "rateType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetUsageLinesEstimatedCostError = schema.new({
+    id = id.from(_N, "GetUsageLinesEstimatedCostError"),
+    type = "structure",
+    members = {
+        key = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostError", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        serviceCode = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostError", "serviceCode"),
+            type = "string",
+            name = "serviceCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        usageType = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostError", "usageType"),
+            type = "string",
+            name = "usageType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        operation = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostError", "operation"),
+            type = "string",
+            name = "operation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        errorCode = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostError", "errorCode"),
+            type = "string",
+            name = "errorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        errorMessage = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostError", "errorMessage"),
+            type = "string",
+            name = "errorMessage",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetUsageLinesEstimatedCostEstimatedCost = schema.new({
+    id = id.from(_N, "GetUsageLinesEstimatedCostEstimatedCost"),
+    type = "structure",
+    members = {
+        usageAmount = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostEstimatedCost", "usageAmount"),
+            type = "double",
+            name = "usageAmount",
+            target_id = prelude.Double.id,
+        }),
+        usageUnit = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostEstimatedCost", "usageUnit"),
+            type = "string",
+            name = "usageUnit",
+            target_id = prelude.String.id,
+        }),
+        cost = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostEstimatedCost", "cost"),
+            type = "double",
+            name = "cost",
+            target_id = prelude.Double.id,
+        }),
+        currency = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostEstimatedCost", "currency"),
+            type = "string",
+            name = "currency",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetUsageLinesEstimatedCostLineItem = schema.new({
+    id = id.from(_N, "GetUsageLinesEstimatedCostLineItem"),
+    type = "structure",
+    members = {
+        key = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostLineItem", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        serviceCode = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostLineItem", "serviceCode"),
+            type = "string",
+            name = "serviceCode",
+            target_id = prelude.String.id,
+        }),
+        usageType = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostLineItem", "usageType"),
+            type = "string",
+            name = "usageType",
+            target_id = prelude.String.id,
+        }),
+        operation = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostLineItem", "operation"),
+            type = "string",
+            name = "operation",
+            target_id = prelude.String.id,
+        }),
+        estimatedCost = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostLineItem", "estimatedCost"),
+            type = "structure",
+            name = "estimatedCost",
+            target_id = id.from(_N, "GetUsageLinesEstimatedCostEstimatedCost"),
+            target = M.GetUsageLinesEstimatedCostEstimatedCost,
+        }),
+    },
+})
+
+M.GetUsageLinesEstimatedCostOutput = schema.new({
+    id = id.from(_N, "GetUsageLinesEstimatedCostResponse"),
+    type = "structure",
+    members = {
+        rateType = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostOutput", "rateType"),
+            type = "string",
+            name = "rateType",
+            target_id = prelude.String.id,
+        }),
+        totalCost = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostOutput", "totalCost"),
+            type = "double",
+            name = "totalCost",
+            target_id = prelude.Double.id,
+        }),
+        currency = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostOutput", "currency"),
+            type = "string",
+            name = "currency",
+            target_id = prelude.String.id,
+        }),
+        lineItems = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostOutput", "lineItems"),
+            type = "list",
+            name = "lineItems",
+            target_id = prelude.Document.id,
+            list_member = M.GetUsageLinesEstimatedCostLineItem,
+        }),
+        errors = schema.new({
+            id = id.from(_N, "GetUsageLinesEstimatedCostOutput", "errors"),
+            type = "list",
+            name = "errors",
+            target_id = prelude.Document.id,
+            list_member = M.GetUsageLinesEstimatedCostError,
+        }),
+    },
+})
+
 M.ListTagsForResourceInput = schema.new({
     id = id.from(_N, "ListTagsForResourceRequest"),
     type = "structure",
@@ -4726,6 +4982,17 @@ M.GetPreferences = schema.operation({
     id = id.from("com.amazonaws.bcmpricingcalculator", "GetPreferences"),
     input = M.GetPreferencesInput,
     output = M.GetPreferencesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetUsageLinesEstimatedCost = schema.operation({
+    id = id.from("com.amazonaws.bcmpricingcalculator", "GetUsageLinesEstimatedCost"),
+    input = M.GetUsageLinesEstimatedCostOperationInput,
+    output = M.GetUsageLinesEstimatedCostOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

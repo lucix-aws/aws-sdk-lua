@@ -18,6 +18,7 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    batchRevokeSessions: function(Client, types.BatchRevokeSessionsInput, ? base_client.InvokeOptions): async.Operation<types.BatchRevokeSessionsOutput>
     createBearerToken: function(Client, types.CreateBearerTokenInput, ? base_client.InvokeOptions): async.Operation<types.CreateBearerTokenOutput>
     createOAuth2Token: function(Client, types.CreateOAuth2TokenInput, ? base_client.InvokeOptions): async.Operation<types.CreateOAuth2TokenOutput>
     createOAuth2TokenWithIAM: function(Client, types.CreateOAuth2TokenWithIAMInput, ? base_client.InvokeOptions): async.Operation<types.CreateOAuth2TokenWithIAMOutput>
@@ -26,8 +27,10 @@ local record Client
     deleteResourcePermissionStatement: function(Client, types.DeleteResourcePermissionStatementInput, ? base_client.InvokeOptions): async.Operation<types.DeleteResourcePermissionStatementOutput>
     getConsoleAuthorizationConfiguration: function(Client, types.GetConsoleAuthorizationConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetConsoleAuthorizationConfigurationOutput>
     getResourcePolicy: function(Client, types.GetResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetResourcePolicyOutput>
+    getSession: function(Client, types.GetSessionInput, ? base_client.InvokeOptions): async.Operation<types.GetSessionOutput>
     introspectOAuth2TokenWithIAM: function(Client, types.IntrospectOAuth2TokenWithIAMInput, ? base_client.InvokeOptions): async.Operation<types.IntrospectOAuth2TokenWithIAMOutput>
     listResourcePermissionStatements: function(Client, types.ListResourcePermissionStatementsInput, ? base_client.InvokeOptions): async.Operation<types.ListResourcePermissionStatementsOutput>
+    listSessions: function(Client, types.ListSessionsInput, ? base_client.InvokeOptions): async.Operation<types.ListSessionsOutput>
     putConsoleAuthorizationConfiguration: function(Client, types.PutConsoleAuthorizationConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutConsoleAuthorizationConfigurationOutput>
     putResourcePermissionStatement: function(Client, types.PutResourcePermissionStatementInput, ? base_client.InvokeOptions): async.Operation<types.PutResourcePermissionStatementOutput>
     revokeOAuth2TokenWithIAM: function(Client, types.RevokeOAuth2TokenWithIAMInput, ? base_client.InvokeOptions): async.Operation<types.RevokeOAuth2TokenWithIAMOutput>
@@ -75,6 +78,10 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:batchRevokeSessions(input: types.BatchRevokeSessionsInput, options?: base_client.InvokeOptions): async.Operation<types.BatchRevokeSessionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchRevokeSessions as schema.OperationSchema, input, options) as async.Operation<types.BatchRevokeSessionsOutput>
+end
+
 function C:createBearerToken(input: types.CreateBearerTokenInput, options?: base_client.InvokeOptions): async.Operation<types.CreateBearerTokenOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBearerToken as schema.OperationSchema, input, options) as async.Operation<types.CreateBearerTokenOutput>
 end
@@ -107,12 +114,20 @@ function C:getResourcePolicy(input: types.GetResourcePolicyInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.GetResourcePolicyOutput>
 end
 
+function C:getSession(input: types.GetSessionInput, options?: base_client.InvokeOptions): async.Operation<types.GetSessionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSession as schema.OperationSchema, input, options) as async.Operation<types.GetSessionOutput>
+end
+
 function C:introspectOAuth2TokenWithIAM(input: types.IntrospectOAuth2TokenWithIAMInput, options?: base_client.InvokeOptions): async.Operation<types.IntrospectOAuth2TokenWithIAMOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.IntrospectOAuth2TokenWithIAM as schema.OperationSchema, input, options) as async.Operation<types.IntrospectOAuth2TokenWithIAMOutput>
 end
 
 function C:listResourcePermissionStatements(input: types.ListResourcePermissionStatementsInput, options?: base_client.InvokeOptions): async.Operation<types.ListResourcePermissionStatementsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListResourcePermissionStatements as schema.OperationSchema, input, options) as async.Operation<types.ListResourcePermissionStatementsOutput>
+end
+
+function C:listSessions(input: types.ListSessionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListSessionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSessions as schema.OperationSchema, input, options) as async.Operation<types.ListSessionsOutput>
 end
 
 function C:putConsoleAuthorizationConfiguration(input: types.PutConsoleAuthorizationConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutConsoleAuthorizationConfigurationOutput>

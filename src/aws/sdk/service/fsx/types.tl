@@ -52,6 +52,7 @@ local record M
         "VOLUME_UPDATE_WITH_SNAPSHOT"
         "VOLUME_INITIALIZE_WITH_SNAPSHOT"
         "DOWNLOAD_DATA_FROM_BACKUP"
+        "VOLUME_CLONE_SPLIT"
     end
 
     -- Provides information about a failed administrative action.
@@ -116,8 +117,8 @@ local record M
         -- Required if SizingMode is set to USER_PROVISIONED.
         -- Specifies the size of the file system's SSD read cache, in gibibytes (GiB).
         -- The SSD read cache size is distributed across provisioned file servers in
-        -- your file system. Intelligent-Tiering file systems support a minimum of 32 GiB
-        -- and maximum of 131072 GiB for SSD read cache size for every 4,000 MB/s of throughput
+        -- your file system. Intelligent-Tiering file systems support a minimum of 8 GiB
+        -- and maximum of 32768 GiB for SSD read cache size for every 1000 MBps of throughput
         -- capacity provisioned.
         SizeGiB: number
     end
@@ -254,15 +255,15 @@ local record M
         -- For SSD file systems, valid values are 1500,
         -- 3000, 6000, 12000, and
         -- multiples of 12000 up to a maximum of 192000.
-        -- For Intelligent-Tiering file systems, valid values are 6000
-        -- and 12000.
+        -- For Intelligent-Tiering file systems, valid values are 1500,
+        -- 3000, 6000, 12000, and multiples of 12000
+        -- up to a maximum of 192000.
         Iops: number
         -- The metadata configuration mode for provisioning Metadata IOPS for the
         -- file system.
-        -- In AUTOMATIC mode (supported only on SSD file systems),
-        -- FSx for Lustre automatically provisions and scales the
-        -- number of Metadata IOPS on your file system based on your file
-        -- system storage capacity.
+        -- In AUTOMATIC mode, FSx for Lustre provisions and scales Metadata IOPS
+        -- for you. For SSD file systems, the number is based on storage capacity. For Intelligent-Tiering
+        -- file systems, it is based on throughput capacity.
         -- In USER_PROVISIONED mode, you can choose to specify the number
         -- of Metadata IOPS to provision for your file system.
         Mode: string
@@ -391,6 +392,8 @@ local record M
         "SINGLE_AZ_1"
         "SINGLE_AZ_2"
         "MULTI_AZ_2"
+        "SINGLE_AZ_3"
+        "MULTI_AZ_3"
     end
 
     enum DiskIopsConfigurationMode
@@ -439,6 +442,10 @@ local record M
 
     -- Configuration for the FSx for NetApp ONTAP file system.
     record OntapFileSystemConfiguration
+        -- The number of days to retain automatic backups. Setting this property to
+        -- 0 disables automatic backups and deletes all existing automatic backups
+        -- for the file system's volumes. You can retain automatic backups for a maximum of
+        -- 90 days. The default is 30.
         AutomaticBackupRetentionDays: number
         DailyAutomaticBackupStartTime: string
         -- Specifies the FSx for ONTAP file system deployment type in use in the file
@@ -452,6 +459,10 @@ local record M
         -- redundancy. This is a first-generation FSx for ONTAP file system.
         -- SINGLE_AZ_2 - A file system configured with multiple high-availability (HA) pairs for Single-AZ redundancy.
         -- This is a second-generation FSx for ONTAP file system.
+        -- MULTI_AZ_3 - A high availability file system configured for Multi-AZ redundancy to tolerate
+        -- temporary AZ unavailability. This is a third-generation FSx for ONTAP file system.
+        -- SINGLE_AZ_3 - A file system configured with multiple high-availability (HA) pairs for Single-AZ redundancy.
+        -- This is a third-generation FSx for ONTAP file system.
         -- For information about the use cases for Multi-AZ and Single-AZ deployments, refer to
         -- Choosing Multi-AZ or
         -- Single-AZ file system deployment.
@@ -484,7 +495,7 @@ local record M
         -- Iops, and ThroughputCapacity. For more information, see High-availability (HA) pairs in the FSx for ONTAP user guide.
         -- Amazon FSx responds with an HTTP status code 400 (Bad Request) for the following conditions:
         -- The value of HAPairs is less than 1 or greater than 12.
-        -- The value of HAPairs is greater than 1 and the value of DeploymentType is SINGLE_AZ_1, MULTI_AZ_1, or MULTI_AZ_2.
+        -- The value of HAPairs is greater than 1 and the value of DeploymentType is SINGLE_AZ_1, MULTI_AZ_1, MULTI_AZ_2, or MULTI_AZ_3.
         HAPairs: number
         -- Use to choose the throughput capacity per HA pair. When the value of HAPairs is equal to 1, the value of ThroughputCapacityPerHAPair is the total throughput for the file system.
         -- This field and ThroughputCapacity cannot be defined in the same API call, but one is required.
@@ -492,9 +503,11 @@ local record M
         -- For SINGLE_AZ_1 and MULTI_AZ_1 file systems, valid values are 128, 256, 512, 1024, 2048, or 4096 MBps.
         -- For SINGLE_AZ_2, valid values are 1536, 3072, or 6144 MBps.
         -- For MULTI_AZ_2, valid values are 384, 768, 1536, 3072, or 6144 MBps.
+        -- For SINGLE_AZ_3, valid values are 1536, 3072, 6144, 12288, or 18432 MBps.
+        -- For MULTI_AZ_3, valid values are 384, 768, 1536, 3072, 6144, 12288, or 18432 MBps.
         -- Amazon FSx responds with an HTTP status code 400 (Bad Request) for the following conditions:
         -- The value of ThroughputCapacity and ThroughputCapacityPerHAPair are not the same value.
-        -- The value of deployment type is SINGLE_AZ_2 and ThroughputCapacity / ThroughputCapacityPerHAPair is not a valid HA pair (a value between 1 and 12).
+        -- The value of deployment type is SINGLE_AZ_2 or SINGLE_AZ_3 and ThroughputCapacity / ThroughputCapacityPerHAPair is not a valid HA pair (a value between 1 and 12).
         -- The value of ThroughputCapacityPerHAPair is not a valid value.
         ThroughputCapacityPerHAPair: number
         -- (Multi-AZ only) Specifies the IPv6 address range in which the endpoints to access
@@ -721,8 +734,8 @@ local record M
         -- The user name for the service account on your self-managed AD domain that FSx uses to
         -- join to your AD domain.
         UserName: string
-        -- A list of up to three IP addresses of DNS servers or domain controllers in the
-        -- self-managed AD directory.
+        -- A list of IP addresses of DNS servers or domain controllers in the
+        -- self-managed AD directory. FSx for ONTAP SVMs support up to three IP addresses, FSx for Windows supports up to two.
         DnsIps: {string}
         -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret containing the service account credentials used to join the file system to your self-managed Active Directory domain.
         DomainJoinServiceAccountSecret: string
@@ -811,11 +824,48 @@ local record M
         "CREATING"
         "DELETING"
         "AVAILABLE"
+        "FAILED"
+    end
+
+    -- An error returned by ONTAP for an operation on an Amazon FSx for NetApp ONTAP
+    -- resource.
+    record OntapError
+        -- The error message returned by ONTAP.
+        Message: string
+        -- The error code returned by ONTAP.
+        Code: string
     end
 
     -- Describes why a resource lifecycle state changed.
     record LifecycleTransitionReason
         Message: string
+        -- The error returned by ONTAP when an operation on the resource fails. Returned only
+        -- for certain FSx for ONTAP resources.
+        OntapError: OntapError
+    end
+
+    -- The configuration of an Amazon FSx for NetApp ONTAP snapshot.
+    record OntapSnapshotConfiguration
+        -- The configured size of the snapshot, in megabytes (MBs).
+        SizeInMegabytes: number
+        -- The SnapMirror label of the snapshot. SnapMirror policies use labels to select which
+        -- snapshots to replicate to a destination volume.
+        SnapmirrorLabel: string
+        -- The date and time when the snapshot expires. You can't delete the snapshot before
+        -- this time.
+        ExpiryTime: number
+        -- The date and time until which the snapshot is locked. This setting takes effect only
+        -- if snapshot locking is enabled on the volume. Snapshot locking is separate from SnapLock,
+        -- and enabling SnapLock on a volume doesn't enable snapshot locking. You can't delete the
+        -- snapshot before this time.
+        SnaplockExpiryTime: number
+        -- The snapshot's universally unique identifier (UUID).
+        UUID: string
+    end
+
+    enum SnapshotType
+        "ONTAP"
+        "OPENZFS"
     end
 
     enum VolumeLifecycle
@@ -838,6 +888,16 @@ local record M
         Aggregates: {string}
         -- The total number of constituents this FlexGroup volume has. Not applicable for FlexVols.
         TotalConstituents: number
+    end
+
+    -- Describes the parent volume, and the snapshot if one was specified, that an
+    -- FSx for ONTAP volume clone was created from.
+    record CloneConfiguration
+        -- The ID of the parent volume that the clone was created from.
+        ParentVolumeId: string
+        -- The ID of the snapshot of the parent volume that the clone was created from, if you
+        -- specified one when you created the clone.
+        SnapshotId: string
     end
 
     enum FlexCacheEndpointType
@@ -1097,6 +1157,10 @@ local record M
         AggregateConfiguration: AggregateConfiguration
         -- The configured size of the volume, in bytes.
         SizeInBytes: number
+        -- The clone configuration of the volume, if the volume is a clone. This property doesn't
+        -- appear for a volume that isn't a clone, or for a clone that has been split from its
+        -- parent volume.
+        CloneConfiguration: CloneConfiguration
     end
 
     enum OpenZFSCopyStrategy
@@ -1255,6 +1319,12 @@ local record M
     enum VolumeType
         "ONTAP"
         "OPENZFS"
+    end
+
+    enum AllowedSvmMode
+        "ALL"
+        "NONE"
+        "SPECIFIED"
     end
 
     -- The request object specifying one or more DNS alias names to associate with an Amazon FSx for Windows File Server file system.
@@ -1631,7 +1701,7 @@ local record M
         ClientRequestToken: string
         -- The name you want to assign to this S3 access point.
         Name: string
-        -- The type of S3 access point you want to create. Only OpenZFS is supported.
+        -- The type of S3 access point you want to create. Valid values are OPENZFS and ONTAP.
         Type: string
         -- Specifies the configuration to use when creating and attaching an S3 access point to an FSx for OpenZFS volume.
         OpenZFSConfiguration: CreateAndAttachS3AccessPointOpenZFSConfiguration
@@ -1684,6 +1754,9 @@ local record M
         -- DELETING - Amazon FSx is deleting the S3 access point and attachment
         -- FAILED - The S3 access point attachment is in a failed state. Delete and detach the S3 access
         -- point attachment, and create a new one.
+        -- MISCONFIGURED - The S3 access point attachment has a configuration issue that prevents it from
+        -- serving requests. Amazon FSx periodically checks for this condition and automatically returns the
+        -- access point to AVAILABLE when the issue is resolved.
         -- UPDATING - Amazon FSx is updating the S3 access point attachment
         Lifecycle: string
         LifecycleTransitionReason: LifecycleTransitionReason
@@ -1756,6 +1829,101 @@ local record M
         VolumeId: string
     end
 
+    record CreateClusterPeerInput
+        ClientRequestToken: string
+        -- Specifies the ID of the Amazon FSx for NetApp ONTAP file system on which to create the
+        -- cluster peer relationship.
+        FileSystemId: string
+        -- Specifies the IP addresses of the intercluster logical interfaces (LIFs) on the peer
+        -- cluster.
+        PeerAddresses: {string}
+        -- Specifies the Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager
+        -- secret containing the cluster peering passphrase. Store the passphrase as a plaintext
+        -- secret value, not as a key-value pair. The secret must be in the same
+        -- Amazon Web Services Region as the file system. You must use the same passphrase when you
+        -- create the cluster peer relationship on the peer cluster.
+        PassphraseSecretArn: string
+        -- Specifies the name that the file system uses to identify the peer cluster.
+        PeerClusterName: string
+        -- Specifies which SVMs on the file system are preauthorized for SVM peering with the
+        -- peer cluster.
+        -- ALL – All SVMs on the file system are preauthorized. You can't
+        -- specify AllowedSvmIds along with this property.
+        -- NONE – No SVMs on the file system are preauthorized. You can't
+        -- specify AllowedSvmIds along with this property.
+        -- SPECIFIED – Only the SVMs in AllowedSvmIds are
+        -- preauthorized. You must specify AllowedSvmIds along with this
+        -- property.
+        AllowedSvmMode: string
+        -- Specifies the IDs of the SVMs on the file system that are preauthorized for SVM
+        -- peering with the peer cluster. You can specify AllowedSvmIds only when
+        -- AllowedSvmMode is SPECIFIED.
+        AllowedSvmIds: {string}
+        Tags: {Tag}
+    end
+
+    -- Describes the authentication status of an Amazon FSx for NetApp ONTAP cluster peer
+    -- relationship.
+    record ClusterPeerAuthenticationStatus
+        -- The authentication state of the cluster peer relationship.
+        State: string
+        -- The status of the authentication that the cluster peer relationship is using.
+        InUse: string
+    end
+
+    enum ClusterPeerLifecycle
+        "CREATING"
+        "CREATED"
+        "DELETING"
+        "FAILED"
+    end
+
+    -- Describes an Amazon FSx for NetApp ONTAP cluster peer relationship.
+    record ClusterPeer
+        ResourceARN: string
+        -- The system-generated, unique ID of the cluster peer.
+        ClusterPeerId: string
+        -- The globally unique ID of the file system, assigned by Amazon FSx.
+        FileSystemId: string
+        -- The lifecycle status of the cluster peer can be one of the following:
+        -- CREATED – The cluster peer is fully available for use.
+        -- CREATING – Amazon FSx is creating the cluster
+        -- peer.
+        -- DELETING – Amazon FSx is deleting the cluster
+        -- peer.
+        -- FAILED – Amazon FSx was unable to create the cluster
+        -- peer.
+        Lifecycle: string
+        -- The reason why the cluster peer lifecycle status changed.
+        LifecycleTransitionReason: LifecycleTransitionReason
+        Tags: {Tag}
+        -- The IP addresses of the intercluster logical interfaces (LIFs) on the peer
+        -- cluster.
+        PeerAddresses: {string}
+        -- The name that the file system uses to identify the peer cluster.
+        PeerClusterName: string
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret
+        -- containing the cluster peering passphrase.
+        PassphraseSecretArn: string
+        -- Indicates which SVMs on the file system are preauthorized for SVM peering with the
+        -- peer cluster.
+        AllowedSvmMode: string
+        -- The IDs of the SVMs on the file system that are preauthorized for SVM peering with the
+        -- peer cluster, if AllowedSvmMode is SPECIFIED.
+        AllowedSvmIds: {string}
+        -- The status of the connection to the peer cluster.
+        Status: string
+        -- The cluster peer's universally unique identifier (UUID).
+        UUID: string
+        -- The authentication status of the cluster peer relationship.
+        AuthenticationStatus: ClusterPeerAuthenticationStatus
+    end
+
+    record CreateClusterPeerOutput
+        -- A description of the cluster peer.
+        ClusterPeer: ClusterPeer
+    end
+
     -- The configuration for an Amazon S3 data repository linked to an
     -- Amazon FSx for Lustre file system with a data repository association.
     -- The configuration consists of an AutoImportPolicy that
@@ -1788,6 +1956,9 @@ local record M
         -- a data repository is associated with file system path /ns1/,
         -- then you cannot link another data repository with file system
         -- path /ns1/ns2.
+        -- You must specify this path when you create a data repository association. There is
+        -- no default value; a request that omits it fails with a BadRequest
+        -- error.
         -- This path specifies where in your file system files will be exported
         -- from or imported to. This file system directory can be linked to only one
         -- Amazon S3 bucket, and no other S3 bucket can be linked to the directory.
@@ -2042,8 +2213,15 @@ local record M
         Enabled: boolean
         -- Required if Enabled is set to true. Specifies the location of the report on the file system's
         -- linked S3 data repository. An absolute path that defines where the completion report will be stored in the destination location.
-        -- The Path you provide must be located within the file system’s ExportPath.
-        -- An example Path value is "s3://amzn-s3-demo-bucket/myExportPath/optionalPrefix".
+        -- The Path you provide must be within the Amazon S3 location that the file system is linked to.
+        -- That location depends on how the file system is configured:
+        -- The DataRepositoryPath of one of the associations, if the file system has
+        -- data repository associations
+        -- The ExportPath, if the file system was created with an
+        -- ImportPath and an ExportPath
+        -- For example, if an association links to s3://amzn-s3-demo-bucket/myPrefix,
+        -- then s3://amzn-s3-demo-bucket/myPrefix/reports is valid. The path
+        -- s3://amzn-s3-demo-bucket/reports is not.
         -- The report provides the following information for each file in the report:
         -- FilePath, FileStatus, and ErrorCode.
         Path: string
@@ -2519,20 +2697,23 @@ local record M
         -- For SSD file systems, valid values are 1500,
         -- 3000, 6000, 12000, and
         -- multiples of 12000 up to a maximum of 192000.
-        -- For Intelligent-Tiering file systems, valid values are 6000
-        -- and 12000.
+        -- For Intelligent-Tiering file systems, valid values are 1500,
+        -- 3000, 6000, 12000, and multiples of 12000
+        -- up to a maximum of 192000.
+        -- You can't provision fewer Metadata IOPS than AUTOMATIC mode provisions for your
+        -- file system.
         -- Iops doesn’t have a default value. If you're using USER_PROVISIONED mode,
         -- you can choose to specify a valid value. If you're using AUTOMATIC mode,
         -- you cannot specify a value because FSx for Lustre automatically sets
-        -- the value based on your file system storage capacity.
+        -- the value based on your file system's storage capacity for SSD file systems, and on
+        -- throughput capacity for Intelligent-Tiering file systems.
         Iops: number
         -- The metadata configuration mode for provisioning Metadata IOPS for
         -- an FSx for Lustre file system using a PERSISTENT_2
         -- deployment type.
-        -- In AUTOMATIC mode (supported only on SSD file systems),
-        -- FSx for Lustre automatically provisions and scales the
-        -- number of Metadata IOPS for your file system
-        -- based on your file system storage capacity.
+        -- In AUTOMATIC mode, FSx for Lustre provisions and scales Metadata IOPS
+        -- for you. For SSD file systems, the number is based on storage capacity. For Intelligent-Tiering
+        -- file systems, it is based on throughput capacity.
         -- In USER_PROVISIONED mode, you specify the number of Metadata
         -- IOPS to provision for your file system.
         Mode: string
@@ -2681,6 +2862,8 @@ local record M
         DataCompressionType: string
         -- (Optional) Specifies whether Elastic Fabric Adapter (EFA) and GPUDirect Storage (GDS)
         -- support is enabled for the Amazon FSx for Lustre file system.
+        -- On file systems that use the Intelligent-Tiering storage class, you can enable EFA only
+        -- when ThroughputCapacity is 4000 MBps or a multiple of 4000 MBps.
         -- (Default = false)
         EfaEnabled: boolean
         -- The Lustre logging configuration used when creating an Amazon FSx for Lustre
@@ -2696,8 +2879,9 @@ local record M
         -- deployment type.
         MetadataConfiguration: CreateFileSystemLustreMetadataConfiguration
         -- Specifies the throughput of an FSx for Lustre file system using the Intelligent-Tiering storage class,
-        -- measured in megabytes per second (MBps). Valid values are 4000 MBps or
-        -- multiples of 4000 MBps. You pay for the amount of throughput that you provision.
+        -- measured in megabytes per second (MBps). Valid values are 1000 MBps, 2000 MBps, and multiples
+        -- of 4000 MBps, up to a maximum of 2000000 MBps. You pay for the amount of throughput that
+        -- you provision.
         ThroughputCapacity: number
         -- Specifies the optional provisioned SSD read cache on FSx for Lustre file systems that
         -- use the Intelligent-Tiering storage class. Required when StorageType is set
@@ -2708,6 +2892,10 @@ local record M
     -- The ONTAP configuration properties of the FSx for ONTAP file system that you
     -- are creating.
     record CreateFileSystemOntapConfiguration
+        -- The number of days to retain automatic backups. Setting this property to
+        -- 0 disables automatic backups and deletes all existing automatic backups
+        -- for the file system's volumes. You can retain automatic backups for a maximum of
+        -- 90 days. The default is 30.
         AutomaticBackupRetentionDays: number
         DailyAutomaticBackupStartTime: string
         -- Specifies the FSx for ONTAP file system deployment type to use in creating
@@ -2721,6 +2909,10 @@ local record M
         -- redundancy. This is a first-generation FSx for ONTAP file system.
         -- SINGLE_AZ_2 - A file system configured with multiple high-availability (HA) pairs for Single-AZ redundancy.
         -- This is a second-generation FSx for ONTAP file system.
+        -- MULTI_AZ_3 - A high availability file system configured for Multi-AZ redundancy to tolerate
+        -- temporary AZ unavailability. This is a third-generation FSx for ONTAP file system.
+        -- SINGLE_AZ_3 - A file system configured with multiple high-availability (HA) pairs for Single-AZ redundancy.
+        -- This is a third-generation FSx for ONTAP file system.
         -- For information about the use cases for Multi-AZ and Single-AZ deployments, refer to
         -- Choosing a file system deployment type.
         DeploymentType: string
@@ -2737,7 +2929,7 @@ local record M
         FsxAdminPassword: string
         -- The SSD IOPS configuration for the FSx for ONTAP file system.
         DiskIopsConfiguration: DiskIopsConfiguration
-        -- Required when DeploymentType is set to MULTI_AZ_1 or MULTI_AZ_2. This
+        -- Required when DeploymentType is set to MULTI_AZ_1, MULTI_AZ_2, or MULTI_AZ_3. This
         -- specifies the subnet in which you want the preferred file server to be located.
         PreferredSubnetId: string
         -- (Multi-AZ only) Specifies the route tables in which Amazon FSx creates the rules
@@ -2758,7 +2950,7 @@ local record M
         ThroughputCapacity: number
         WeeklyMaintenanceStartTime: string
         -- Specifies how many high-availability (HA) pairs of file servers will power your file system. First-generation file systems are powered by 1 HA pair.
-        -- Second-generation multi-AZ file systems are powered by 1 HA pair. Second generation single-AZ file systems are powered by up to 12 HA pairs. The default value is 1.
+        -- Second-generation and third-generation multi-AZ file systems are powered by 1 HA pair. Second-generation and third-generation single-AZ file systems are powered by up to 12 HA pairs. The default value is 1.
         -- The value of this property affects the values of StorageCapacity,
         -- Iops, and ThroughputCapacity. For more information, see
         -- High-availability (HA) pairs in the FSx for ONTAP user guide. Block storage protocol support
@@ -2766,7 +2958,7 @@ local record M
         -- Using block storage protocols.
         -- Amazon FSx responds with an HTTP status code 400 (Bad Request) for the following conditions:
         -- The value of HAPairs is less than 1 or greater than 12.
-        -- The value of HAPairs is greater than 1 and the value of DeploymentType is SINGLE_AZ_1, MULTI_AZ_1, or MULTI_AZ_2.
+        -- The value of HAPairs is greater than 1 and the value of DeploymentType is SINGLE_AZ_1, MULTI_AZ_1, MULTI_AZ_2, or MULTI_AZ_3.
         HAPairs: number
         -- Use to choose the throughput capacity per HA pair, rather than the total throughput for the file system.
         -- You can define either the ThroughputCapacityPerHAPair or the ThroughputCapacity when creating a file system, but not both.
@@ -2774,9 +2966,11 @@ local record M
         -- For SINGLE_AZ_1 and MULTI_AZ_1 file systems, valid values are 128, 256, 512, 1024, 2048, or 4096 MBps.
         -- For SINGLE_AZ_2, valid values are 1536, 3072, or 6144 MBps.
         -- For MULTI_AZ_2, valid values are 384, 768, 1536, 3072, or 6144 MBps.
+        -- For SINGLE_AZ_3, valid values are 1536, 3072, 6144, 12288, or 18432 MBps.
+        -- For MULTI_AZ_3, valid values are 384, 768, 1536, 3072, 6144, 12288, or 18432 MBps.
         -- Amazon FSx responds with an HTTP status code 400 (Bad Request) for the following conditions:
         -- The value of ThroughputCapacity and ThroughputCapacityPerHAPair are not the same value for file systems with one HA pair.
-        -- The value of deployment type is SINGLE_AZ_2 and ThroughputCapacity / ThroughputCapacityPerHAPair is not a valid HA pair (a value between 1 and 12).
+        -- The value of deployment type is SINGLE_AZ_2 or SINGLE_AZ_3 and ThroughputCapacity / ThroughputCapacityPerHAPair is not a valid HA pair (a value between 1 and 12).
         -- The value of ThroughputCapacityPerHAPair is not a valid value.
         ThroughputCapacityPerHAPair: number
         -- (Multi-AZ only) Specifies the IPv6 address range in which the endpoints to access
@@ -2965,8 +3159,8 @@ local record M
         -- The password for the service account on your self-managed AD domain that Amazon FSx
         -- will use to join to your AD domain.
         Password: string
-        -- A list of up to three IP addresses of DNS servers or domain controllers in the
-        -- self-managed AD directory.
+        -- A list of IP addresses of DNS servers or domain controllers in the
+        -- self-managed AD directory. FSx for ONTAP SVMs support up to three IP addresses, FSx for Windows supports up to two.
         DnsIps: {string}
         -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret containing the self-managed Active Directory domain join service account credentials.
         -- When provided, Amazon FSx uses the credentials stored in this secret to join the file system to your self-managed Active Directory domain.
@@ -3233,6 +3427,323 @@ local record M
         NetworkType: string
     end
 
+    -- Specifies a snapshot retention rule for an Amazon FSx for NetApp ONTAP SnapMirror
+    -- policy.
+    record SnapmirrorPolicyRetentionRule
+        -- The SnapMirror label of the snapshots that the rule applies to.
+        Label: string
+        -- The number of snapshots with the label to retain on the destination volume.
+        Count: number
+        -- The name of the ONTAP schedule on which SnapMirror creates snapshots with the label
+        -- directly on the destination volume.
+        CreationSchedule: string
+    end
+
+    enum SnapmirrorPolicySnapshotCopyMode
+        "COPY_ALL_SOURCE_SNAPSHOTS"
+        "COPY_LATEST_SOURCE_SNAPSHOT"
+        "NO_CREATE_SNAPSHOT_ON_SOURCE"
+    end
+
+    record CreateSnapmirrorPolicyInput
+        ClientRequestToken: string
+        -- Specifies the ID of the Amazon FSx for NetApp ONTAP file system on which to create the
+        -- SnapMirror policy. You must specify either a FileSystemId or a
+        -- StorageVirtualMachineId, but not both.
+        FileSystemId: string
+        -- Specifies the ID of the SVM on which to create the SnapMirror policy. You must specify
+        -- either a FileSystemId or a StorageVirtualMachineId, but not
+        -- both.
+        StorageVirtualMachineId: string
+        -- Specifies the name of the SnapMirror policy.
+        Name: string
+        -- Specifies which snapshots SnapMirror transfers to the destination volume:
+        -- COPY_ALL_SOURCE_SNAPSHOTS – SnapMirror copies all snapshots
+        -- of the source volume to the destination volume on a transfer. You can't specify
+        -- RetentionRules along with this property.
+        -- COPY_LATEST_SOURCE_SNAPSHOT – SnapMirror copies the latest
+        -- snapshot of the source volume to the destination volume on a transfer.
+        -- You can't specify RetentionRules along with this property.
+        -- NO_CREATE_SNAPSHOT_ON_SOURCE – SnapMirror doesn't create a
+        -- snapshot on the source volume at beginning of an update or resync operation.
+        -- You must specify RetentionRules along with this property.
+        -- If you don't specify a SnapshotCopyMode, SnapMirror creates a new
+        -- snapshot of the source volume and copies it, along with any snapshots that match
+        -- RetentionRules, to the destination volume on a transfer.
+        -- RetentionRules is optional.
+        SnapshotCopyMode: string
+        -- Specifies the rules that determine which snapshots SnapMirror retains on the
+        -- destination volume, based on their SnapMirror labels.
+        RetentionRules: {SnapmirrorPolicyRetentionRule}
+        -- Specifies the name of the ONTAP schedule that determines when SnapMirror transfers
+        -- data.
+        TransferSchedule: string
+        -- Specifies whether SnapMirror compresses data when it transfers the data over the
+        -- network. This value defaults to false.
+        NetworkCompressionEnabled: boolean
+        -- Specifies the maximum bandwidth, in kilobytes per second (KBps), that SnapMirror uses to
+        -- transfer data. A value of 0 means that the bandwidth is unlimited.
+        ThrottleInKbps: number
+        Tags: {Tag}
+    end
+
+    enum SnapmirrorPolicyLifecycle
+        "CREATING"
+        "CREATED"
+        "DELETING"
+        "FAILED"
+    end
+
+    enum SnapmirrorPolicyScope
+        "FILESYSTEM"
+        "SVM"
+    end
+
+    -- Describes an Amazon FSx for NetApp ONTAP SnapMirror policy.
+    record SnapmirrorPolicy
+        ResourceARN: string
+        -- The system-generated, unique ID of the SnapMirror policy.
+        SnapmirrorPolicyId: string
+        -- The globally unique ID of the file system, assigned by Amazon FSx.
+        FileSystemId: string
+        -- The ID of the SnapMirror policy's storage virtual machine, if you created the
+        -- SnapMirror policy on a storage virtual machine.
+        StorageVirtualMachineId: string
+        -- The name of the SnapMirror policy.
+        Name: string
+        -- The snapshot copy mode of the SnapMirror policy, which determines which snapshots
+        -- SnapMirror transfers to the destination volume.
+        SnapshotCopyMode: string
+        -- The rules that determine which snapshots SnapMirror retains on the destination
+        -- volume.
+        RetentionRules: {SnapmirrorPolicyRetentionRule}
+        -- The name of the ONTAP schedule that determines when SnapMirror transfers data.
+        TransferSchedule: string
+        -- Specifies whether SnapMirror compresses data when it transfers the data over the
+        -- network. This value defaults to false.
+        NetworkCompressionEnabled: boolean
+        -- The maximum bandwidth, in kilobytes per second (KBps), that SnapMirror uses to transfer data.
+        -- A value of 0 means that the bandwidth is unlimited.
+        ThrottleInKbps: number
+        -- The scope of the SnapMirror policy can be one of the following:
+        -- FILESYSTEM – The SnapMirror policy was created on the file
+        -- system.
+        -- SVM – The SnapMirror policy was created on an SVM.
+        Scope: string
+        -- The lifecycle status of the SnapMirror policy can be one of the following:
+        -- CREATED – The SnapMirror policy is fully available for
+        -- use.
+        -- CREATING – Amazon FSx is creating the SnapMirror
+        -- policy.
+        -- DELETING – Amazon FSx is deleting the SnapMirror
+        -- policy.
+        -- FAILED – Amazon FSx was unable to create the SnapMirror
+        -- policy.
+        Lifecycle: string
+        -- The SnapMirror policy's universally unique identifier (UUID).
+        UUID: string
+        -- The reason why the SnapMirror policy lifecycle status changed.
+        LifecycleTransitionReason: LifecycleTransitionReason
+        Tags: {Tag}
+    end
+
+    record CreateSnapmirrorPolicyOutput
+        -- A description of the SnapMirror policy.
+        SnapmirrorPolicy: SnapmirrorPolicy
+    end
+
+    -- No FSx for ONTAP SVMs were found based upon the supplied parameters.
+    record StorageVirtualMachineNotFound
+        Message: string
+    end
+
+    -- Specifies the destination endpoint of the Amazon FSx for NetApp ONTAP SnapMirror
+    -- relationship that you are creating.
+    record CreateSnapmirrorDestination
+        -- Specifies the ID of the destination volume.
+        VolumeId: string
+    end
+
+    -- Specifies the source endpoint of the Amazon FSx for NetApp ONTAP SnapMirror relationship
+    -- that you are creating.
+    record CreateSnapmirrorSource
+        -- Specifies the path of the source volume, in the format
+        -- svm_name:volume_name.
+        Path: string
+    end
+
+    record CreateSnapmirrorRelationshipInput
+        ClientRequestToken: string
+        -- Specifies the source endpoint of the SnapMirror relationship.
+        Source: CreateSnapmirrorSource
+        -- Specifies the destination endpoint of the SnapMirror relationship.
+        Destination: CreateSnapmirrorDestination
+        -- Specifies the ID of the SnapMirror policy that the SnapMirror relationship uses.
+        PolicyId: string
+        -- Specifies the name of the ONTAP schedule that determines when SnapMirror transfers data
+        -- for the relationship. This schedule overrides the transfer schedule of the SnapMirror
+        -- policy.
+        TransferSchedule: string
+        -- Specifies the maximum bandwidth, in kilobytes per second (KBps), that SnapMirror uses to
+        -- transfer data for the relationship. A value of 0 means that the bandwidth is
+        -- unlimited. This value overrides the throttle of the SnapMirror policy.
+        ThrottleInKbps: number
+        Tags: {Tag}
+    end
+
+    -- Describes the destination endpoint of an Amazon FSx for NetApp ONTAP SnapMirror
+    -- relationship. The destination volume is always an Amazon FSx for NetApp ONTAP
+    -- volume.
+    record SnapmirrorDestination
+        -- The path of the destination volume, in the format
+        -- svm_name:volume_name.
+        Path: string
+        -- The ID of the destination volume.
+        VolumeId: string
+    end
+
+    -- Describes the latest snapshot that SnapMirror transferred to the destination volume of an
+    -- Amazon FSx for NetApp ONTAP SnapMirror relationship.
+    record SnapmirrorExportedSnapshot
+        -- The ID of the snapshot, if Amazon FSx manages the snapshot.
+        SnapshotId: string
+        -- The name of the snapshot in ONTAP.
+        SnapshotName: string
+    end
+
+    enum SnapmirrorRelationshipLifecycle
+        "CREATING"
+        "CREATED"
+        "DELETING"
+        "FAILED"
+    end
+
+    -- Describes the SnapMirror policy that an Amazon FSx for NetApp ONTAP SnapMirror
+    -- relationship uses.
+    record SnapmirrorRelationshipPolicy
+        -- The ID of the SnapMirror policy.
+        PolicyId: string
+        -- The name of the SnapMirror policy in ONTAP.
+        PolicyName: string
+    end
+
+    -- Describes the source endpoint of an Amazon FSx for NetApp ONTAP SnapMirror relationship.
+    -- The source volume can be on an Amazon FSx for NetApp ONTAP file system or on another ONTAP
+    -- cluster.
+    record SnapmirrorSource
+        -- The path of the source volume, in the format
+        -- svm_name:volume_name.
+        Path: string
+    end
+
+    enum SnapmirrorRelationshipState
+        "UNINITIALIZED"
+        "TRANSFERRING"
+        "SNAPMIRRORED"
+        "PAUSED"
+        "BROKEN_OFF"
+    end
+
+    -- Describes the latest transfer of an Amazon FSx for NetApp ONTAP SnapMirror
+    -- relationship.
+    record SnapmirrorTransferState
+        -- The state of the transfer that ONTAP reports.
+        State: string
+        -- The type of the transfer that ONTAP reports.
+        Type: string
+        -- The number of bytes that the transfer transferred.
+        BytesTransferred: number
+        -- The duration of the transfer, in ISO 8601 duration format.
+        Duration: string
+        -- The time that the transfer ended.
+        EndTime: number
+    end
+
+    -- Describes an Amazon FSx for NetApp ONTAP SnapMirror relationship.
+    record SnapmirrorRelationship
+        ResourceARN: string
+        -- The system-generated, unique ID of the SnapMirror relationship.
+        SnapmirrorRelationshipId: string
+        -- The globally unique ID of the file system that the destination volume is on, assigned by
+        -- Amazon FSx.
+        FileSystemId: string
+        -- The lifecycle status of the SnapMirror relationship can be one of the following:
+        -- CREATED – The SnapMirror relationship is fully available for
+        -- use.
+        -- CREATING – Amazon FSx is creating the SnapMirror
+        -- relationship.
+        -- DELETING – Amazon FSx is deleting the SnapMirror
+        -- relationship.
+        -- FAILED – Amazon FSx was unable to create the SnapMirror
+        -- relationship.
+        Lifecycle: string
+        -- The reason why the SnapMirror relationship lifecycle status changed.
+        LifecycleTransitionReason: LifecycleTransitionReason
+        Tags: {Tag}
+        -- The source endpoint of the SnapMirror relationship.
+        Source: SnapmirrorSource
+        -- The destination endpoint of the SnapMirror relationship.
+        Destination: SnapmirrorDestination
+        -- The SnapMirror policy that the SnapMirror relationship uses.
+        SnapmirrorPolicy: SnapmirrorRelationshipPolicy
+        -- The name of the ONTAP schedule that determines when SnapMirror transfers data for the
+        -- relationship. This schedule overrides the transfer schedule of the SnapMirror
+        -- policy.
+        TransferSchedule: string
+        -- The maximum bandwidth, in kilobytes per second (KBps), that SnapMirror uses to transfer data for
+        -- the relationship. A value of 0 means that the bandwidth is unlimited. This
+        -- value overrides the throttle of the SnapMirror policy.
+        ThrottleInKbps: number
+        -- The state of the SnapMirror relationship in ONTAP can be one of the following:
+        -- UNINITIALIZED – SnapMirror hasn't transferred the baseline copy of
+        -- the source volume to the destination volume.
+        -- TRANSFERRING – SnapMirror is transferring data to the destination
+        -- volume.
+        -- SNAPMIRRORED – SnapMirror transferred the baseline copy, and the
+        -- destination volume receives updates from the source volume.
+        -- PAUSED – SnapMirror transfers for the relationship are
+        -- paused.
+        -- BROKEN_OFF – The relationship is broken off, and the destination
+        -- volume is writable. SnapMirror doesn't transfer data to the destination
+        -- volume.
+        State: string
+        -- Indicates whether ONTAP reports the SnapMirror relationship as healthy.
+        Healthy: boolean
+        -- The reason that ONTAP reports for why the SnapMirror relationship is unhealthy, if
+        -- Healthy is false.
+        UnhealthyReason: string
+        -- The time, in minutes, since ONTAP created the latest snapshot that SnapMirror transferred
+        -- to the destination volume.
+        LagTimeInMinutes: number
+        -- The latest snapshot that SnapMirror transferred to the destination volume.
+        ExportedSnapshot: SnapmirrorExportedSnapshot
+        -- The latest SnapMirror transfer for the relationship. If a transfer is in progress, this is
+        -- the in-progress transfer. Otherwise, it's the most recently completed transfer.
+        TransferState: SnapmirrorTransferState
+        -- The SnapMirror relationship's universally unique identifier (UUID).
+        UUID: string
+    end
+
+    record CreateSnapmirrorRelationshipOutput
+        -- A description of the SnapMirror relationship.
+        SnapmirrorRelationship: SnapmirrorRelationship
+    end
+
+    -- Specifies the configuration of the ONTAP snapshot that you are creating.
+    record CreateOntapSnapshotConfiguration
+        -- Specifies the SnapMirror label to assign to the snapshot. SnapMirror policies use labels to
+        -- select which snapshots to replicate to a destination volume.
+        SnapmirrorLabel: string
+        -- Specifies the date and time when the snapshot expires. You can't delete the snapshot before
+        -- this time.
+        ExpiryTime: number
+        -- Specifies the date and time until which the snapshot is locked. This setting takes
+        -- effect only if snapshot locking is enabled on the volume. Snapshot locking is separate from
+        -- SnapLock, and enabling SnapLock on a volume doesn't enable snapshot locking. You can't
+        -- delete the snapshot before this time.
+        SnaplockExpiryTime: number
+    end
+
     record CreateSnapshotInput
         ClientRequestToken: string
         -- The name of the snapshot.
@@ -3240,6 +3751,122 @@ local record M
         -- The ID of the volume that you are taking a snapshot of.
         VolumeId: string
         Tags: {Tag}
+        -- Specifies the configuration to use when creating the ONTAP snapshot.
+        OntapConfiguration: CreateOntapSnapshotConfiguration
+    end
+
+    enum SnapshotPolicyRetentionPeriodType
+        "SECONDS"
+        "MINUTES"
+        "HOURS"
+        "DAYS"
+        "MONTHS"
+        "YEARS"
+        "INFINITE"
+    end
+
+    -- The length of time that snapshots created by this schedule are locked. This setting
+    -- applies only to volumes that have snapshot locking enabled.
+    record SnapshotPolicyRetentionPeriod
+        -- The unit of time for the retention period. If you set it to
+        -- INFINITE, the snapshots are retained forever.
+        Type: string
+        -- Defines the amount of time for the retention period. You can't set a value for
+        -- INFINITE.
+        Value: number
+    end
+
+    -- Specifies a schedule for an Amazon FSx for NetApp ONTAP snapshot policy.
+    record SnapshotPolicySchedule
+        -- The name of the ONTAP schedule that determines when snapshots are created.
+        Name: string
+        -- The number of snapshots to retain for the schedule.
+        Count: number
+        -- The prefix for the schedule to use when creating snapshots.
+        Prefix: string
+        -- The SnapMirror label to assign to the snapshots that the schedule creates. SnapMirror
+        -- policies use labels to select which snapshots to replicate to a destination
+        -- volume.
+        SnapmirrorLabel: string
+        -- The length of time that the snapshots that the schedule creates are locked. This
+        -- setting applies only to volumes that have snapshot locking enabled.
+        RetentionPeriod: SnapshotPolicyRetentionPeriod
+    end
+
+    record CreateSnapshotPolicyInput
+        ClientRequestToken: string
+        -- Specifies the ID of the Amazon FSx for NetApp ONTAP file system on which to create the
+        -- snapshot policy. You must specify either a FileSystemId or a
+        -- StorageVirtualMachineId, but not both.
+        FileSystemId: string
+        -- Specifies the ID of the SVM on which to create the snapshot policy. You must specify
+        -- either a FileSystemId or a StorageVirtualMachineId, but not
+        -- both.
+        StorageVirtualMachineId: string
+        -- Specifies the name of the snapshot policy.
+        Name: string
+        -- Specifies whether the snapshot policy is enabled. This value defaults to
+        -- true.
+        Enabled: boolean
+        -- Specifies the schedules on which ONTAP creates snapshots for the snapshot
+        -- policy.
+        Schedules: {SnapshotPolicySchedule}
+        Tags: {Tag}
+    end
+
+    enum SnapshotPolicyLifecycle
+        "CREATING"
+        "CREATED"
+        "DELETING"
+        "FAILED"
+    end
+
+    enum SnapshotPolicyScope
+        "FILESYSTEM"
+        "SVM"
+    end
+
+    -- Describes an Amazon FSx for NetApp ONTAP snapshot policy.
+    record SnapshotPolicy
+        ResourceARN: string
+        -- The system-generated, unique ID of the snapshot policy.
+        SnapshotPolicyId: string
+        -- The globally unique ID of the file system, assigned by Amazon FSx.
+        FileSystemId: string
+        -- The ID of the snapshot policy's storage virtual machine, if you created the
+        -- snapshot policy on a storage virtual machine.
+        StorageVirtualMachineId: string
+        -- The name of the snapshot policy.
+        Name: string
+        -- Specifies whether the snapshot policy is enabled. This value defaults to
+        -- true.
+        Enabled: boolean
+        -- The schedules on which ONTAP creates snapshots for the snapshot policy.
+        Schedules: {SnapshotPolicySchedule}
+        -- The scope of the snapshot policy can be one of the following:
+        -- FILESYSTEM – The snapshot policy was created on the file
+        -- system.
+        -- SVM – The snapshot policy was created on an SVM.
+        Scope: string
+        -- The lifecycle status of the snapshot policy can be one of the following:
+        -- CREATED – The snapshot policy is fully available for use.
+        -- CREATING – Amazon FSx is creating the snapshot
+        -- policy.
+        -- DELETING – Amazon FSx is deleting the snapshot
+        -- policy.
+        -- FAILED – Amazon FSx was unable to create the snapshot
+        -- policy.
+        Lifecycle: string
+        -- The snapshot policy's universally unique identifier (UUID).
+        UUID: string
+        -- The reason why the snapshot policy lifecycle status changed.
+        LifecycleTransitionReason: LifecycleTransitionReason
+        Tags: {Tag}
+    end
+
+    record CreateSnapshotPolicyOutput
+        -- A description of the snapshot policy.
+        SnapshotPolicy: SnapshotPolicy
     end
 
     -- The configuration that Amazon FSx uses to join the ONTAP storage virtual machine
@@ -3374,12 +4001,115 @@ local record M
         StorageVirtualMachine: StorageVirtualMachine
     end
 
+    enum StorageVirtualMachinePeerApplication
+        "SNAPMIRROR"
+        "FILE_COPY"
+        "LUN_COPY"
+        "FLEXCACHE"
+    end
+
+    record CreateStorageVirtualMachinePeerInput
+        ClientRequestToken: string
+        -- Specifies the ID of the SVM on which to create the SVM peer relationship.
+        StorageVirtualMachineId: string
+        -- Specifies the name of the SVM to peer with.
+        PeerSvmName: string
+        -- Specifies the name of the peer cluster that the peer SVM is on.
+        PeerClusterName: string
+        -- Specifies the applications that the SVM peer relationship authorizes.
+        Applications: {string}
+        -- Specifies the name that the local cluster uses to identify the peer SVM.
+        PeerSvmAlias: string
+        Tags: {Tag}
+    end
+
+    enum StorageVirtualMachinePeerLifecycle
+        "CREATING"
+        "CREATED"
+        "DELETING"
+        "FAILED"
+    end
+
+    enum StorageVirtualMachinePeerState
+        "PEERED"
+        "REJECTED"
+        "SUSPENDED"
+        "INITIATED"
+        "PENDING"
+        "INITIALIZING"
+    end
+
+    -- Describes an Amazon FSx for NetApp ONTAP storage virtual machine (SVM) peer
+    -- relationship.
+    record StorageVirtualMachinePeer
+        ResourceARN: string
+        -- The system-generated, unique ID of the SVM peer.
+        StorageVirtualMachinePeerId: string
+        -- The ID of the SVM on the file system that the SVM peer relationship belongs to.
+        StorageVirtualMachineId: string
+        -- The globally unique ID of the file system, assigned by Amazon FSx.
+        FileSystemId: string
+        -- The lifecycle status of the SVM peer can be one of the following:
+        -- CREATED – The SVM peer is fully available for use.
+        -- CREATING – Amazon FSx is creating the SVM peer.
+        -- DELETING – Amazon FSx is deleting the SVM peer.
+        -- FAILED – Amazon FSx was unable to create the SVM
+        -- peer.
+        Lifecycle: string
+        -- The reason why the SVM peer lifecycle status changed.
+        LifecycleTransitionReason: LifecycleTransitionReason
+        Tags: {Tag}
+        -- The name of the SVM on the peer cluster.
+        PeerSvmName: string
+        -- The name that the local cluster uses to identify the peer SVM.
+        PeerSvmAlias: string
+        -- The name of the peer cluster that the peer SVM is on.
+        PeerClusterName: string
+        -- The applications that the SVM peer relationship authorizes. The applications can be one
+        -- or more of the following:
+        -- SNAPMIRROR – SnapMirror replication.
+        -- FILE_COPY – File copy.
+        -- LUN_COPY – LUN copy.
+        -- FLEXCACHE – FlexCache.
+        Applications: {string}
+        -- The state of the SVM peer relationship in ONTAP can be one of the following:
+        -- PEERED – The SVM peer relationship is established.
+        -- INITIATED – The local cluster sent a peering request to the peer
+        -- SVM.
+        -- PENDING – A peering request from the peer SVM is waiting for
+        -- acceptance.
+        -- INITIALIZING – ONTAP is setting up the SVM peer
+        -- relationship.
+        -- SUSPENDED – The SVM peer relationship is suspended.
+        -- REJECTED – The peering request was rejected.
+        State: string
+        -- The SVM peer's universally unique identifier (UUID).
+        UUID: string
+    end
+
+    record CreateStorageVirtualMachinePeerOutput
+        -- A description of the SVM peer.
+        StorageVirtualMachinePeer: StorageVirtualMachinePeer
+    end
+
     -- Used to specify the configuration options for an FSx for ONTAP volume's storage aggregate or aggregates.
     record CreateAggregateConfiguration
         -- Used to specify the names of aggregates on which the volume will be created.
         Aggregates: {string}
         -- Used to explicitly set the number of constituents within the FlexGroup per storage aggregate. This field is optional when creating a FlexGroup volume. If unspecified, the default value will be 8. This field cannot be provided when creating a FlexVol volume.
         ConstituentsPerAggregate: number
+    end
+
+    -- Specifies the parent volume, and optionally the snapshot, that an
+    -- FSx for ONTAP volume clone is created from.
+    record CreateCloneConfiguration
+        -- Specifies the ID of the volume to clone.
+        ParentVolumeId: string
+        -- Specifies the ID of a snapshot of the parent volume to create the clone from. The
+        -- snapshot's lifecycle state must be AVAILABLE. If you don't specify a
+        -- snapshot, ONTAP creates a new snapshot of the parent volume and creates the clone from
+        -- it.
+        SnapshotId: string
     end
 
     enum InputOntapVolumeType
@@ -3491,6 +4221,10 @@ local record M
         AggregateConfiguration: CreateAggregateConfiguration
         -- Specifies the configured size of the volume, in bytes.
         SizeInBytes: number
+        -- Specifies the configuration to use when creating the volume as a clone of another
+        -- FSx for ONTAP volume. A clone is a writable, point-in-time copy of its parent
+        -- volume.
+        CloneConfiguration: CreateCloneConfiguration
     end
 
     -- The snapshot configuration to use when creating an Amazon FSx for OpenZFS
@@ -3587,11 +4321,6 @@ local record M
         Message: string
     end
 
-    -- No FSx for ONTAP SVMs were found based upon the supplied parameters.
-    record StorageVirtualMachineNotFound
-        Message: string
-    end
-
     record CreateVolumeFromBackupInput
         BackupId: string
         ClientRequestToken: string
@@ -3632,6 +4361,27 @@ local record M
         BackupId: string
         -- The lifecycle status of the backup. If the DeleteBackup operation is
         -- successful, the status is DELETED.
+        Lifecycle: string
+    end
+
+    -- No Amazon FSx cluster peers were found based on the supplied
+    -- parameters.
+    record ClusterPeerNotFound
+        Message: string
+    end
+
+    record DeleteClusterPeerInput
+        ClientRequestToken: string
+        -- The ID of the cluster peer that you are deleting.
+        ClusterPeerId: string
+    end
+
+    record DeleteClusterPeerOutput
+        -- The ID of the cluster peer that's being deleted.
+        ClusterPeerId: string
+        -- The lifecycle state of the cluster peer being deleted. If the
+        -- DeleteClusterPeer operation is successful, this value is
+        -- DELETING.
         Lifecycle: string
     end
 
@@ -3781,6 +4531,48 @@ local record M
         OpenZFSResponse: DeleteFileSystemOpenZFSResponse
     end
 
+    record DeleteSnapmirrorPolicyInput
+        ClientRequestToken: string
+        -- The ID of the SnapMirror policy that you are deleting.
+        SnapmirrorPolicyId: string
+    end
+
+    record DeleteSnapmirrorPolicyOutput
+        -- The ID of the SnapMirror policy that's being deleted.
+        SnapmirrorPolicyId: string
+        -- The lifecycle state of the SnapMirror policy being deleted. If the
+        -- DeleteSnapmirrorPolicy operation is successful, this value is
+        -- DELETING.
+        Lifecycle: string
+    end
+
+    -- No Amazon FSx SnapMirror policies were found based on the supplied
+    -- parameters.
+    record SnapmirrorPolicyNotFound
+        Message: string
+    end
+
+    record DeleteSnapmirrorRelationshipInput
+        ClientRequestToken: string
+        -- The ID of the SnapMirror relationship that you are deleting.
+        SnapmirrorRelationshipId: string
+    end
+
+    record DeleteSnapmirrorRelationshipOutput
+        -- The ID of the SnapMirror relationship that's being deleted.
+        SnapmirrorRelationshipId: string
+        -- The lifecycle state of the SnapMirror relationship being deleted. If the
+        -- DeleteSnapmirrorRelationship operation is successful, this value is
+        -- DELETING.
+        Lifecycle: string
+    end
+
+    -- No Amazon FSx SnapMirror relationships were found based on the supplied
+    -- parameters.
+    record SnapmirrorRelationshipNotFound
+        Message: string
+    end
+
     record DeleteSnapshotInput
         ClientRequestToken: string
         -- The ID of the snapshot that you want to delete.
@@ -3800,6 +4592,27 @@ local record M
         Message: string
     end
 
+    record DeleteSnapshotPolicyInput
+        ClientRequestToken: string
+        -- The ID of the snapshot policy that you are deleting.
+        SnapshotPolicyId: string
+    end
+
+    record DeleteSnapshotPolicyOutput
+        -- The ID of the snapshot policy that's being deleted.
+        SnapshotPolicyId: string
+        -- The lifecycle state of the snapshot policy being deleted. If the
+        -- DeleteSnapshotPolicy operation is successful, this value is
+        -- DELETING.
+        Lifecycle: string
+    end
+
+    -- No Amazon FSx snapshot policies were found based on the supplied
+    -- parameters.
+    record SnapshotPolicyNotFound
+        Message: string
+    end
+
     record DeleteStorageVirtualMachineInput
         ClientRequestToken: string
         -- The ID of the SVM that you want to delete.
@@ -3811,6 +4624,27 @@ local record M
         StorageVirtualMachineId: string
         -- Describes the lifecycle state of the SVM being deleted.
         Lifecycle: string
+    end
+
+    record DeleteStorageVirtualMachinePeerInput
+        ClientRequestToken: string
+        -- The ID of the SVM peer that you are deleting.
+        StorageVirtualMachinePeerId: string
+    end
+
+    record DeleteStorageVirtualMachinePeerOutput
+        -- The ID of the SVM peer that's being deleted.
+        StorageVirtualMachinePeerId: string
+        -- The lifecycle state of the SVM peer being deleted. If the
+        -- DeleteStorageVirtualMachinePeer operation is successful, this value is
+        -- DELETING.
+        Lifecycle: string
+    end
+
+    -- No Amazon FSx storage virtual machine (SVM) peers were found based on the
+    -- supplied parameters.
+    record StorageVirtualMachinePeerNotFound
+        Message: string
     end
 
     -- Use to specify skipping a final backup, adding tags to a final backup, or bypassing the
@@ -3908,6 +4742,38 @@ local record M
         -- An opaque pagination token returned from a previous DescribeBackups
         -- operation. If a token is present, the operation continues the list from where the
         -- returning call left off.
+        NextToken: string
+    end
+
+    enum ClusterPeerFilterName
+        "file-system-id"
+    end
+
+    -- A filter used to restrict the results of describe calls for Amazon FSx for NetApp ONTAP
+    -- cluster peers.
+    record ClusterPeerFilter
+        -- The name for this filter.
+        Name: string
+        -- The values of the filter. These are all the values for any of the applied filters.
+        Values: {string}
+    end
+
+    record DescribeClusterPeersInput
+        -- The IDs of the cluster peers that you want to retrieve. If you also specify
+        -- Filters, only cluster peers that match both the IDs and the filters
+        -- are returned. If any IDs aren't found, or if a filter excludes any of them, a
+        -- ClusterPeerNotFound error occurs.
+        ClusterPeerIds: {string}
+        -- The filters structure. The supported name is file-system-id.
+        Filters: {ClusterPeerFilter}
+        MaxResults: number
+        NextToken: string
+    end
+
+    record DescribeClusterPeersOutput
+        -- Describes each cluster peer returned by the DescribeClusterPeers
+        -- operation.
+        ClusterPeers: {ClusterPeer}
         NextToken: string
     end
 
@@ -4111,6 +4977,108 @@ local record M
         EnableFsxRouteTableUpdatesFromParticipantAccounts: string
     end
 
+    enum SnapmirrorPolicyFilterName
+        "file-system-id"
+        "storage-virtual-machine-id"
+    end
+
+    -- A filter used to restrict the results of describe calls for Amazon FSx for NetApp ONTAP
+    -- SnapMirror policies.
+    record SnapmirrorPolicyFilter
+        -- The name for this filter.
+        Name: string
+        -- The values of the filter. These are all the values for any of the applied filters.
+        Values: {string}
+    end
+
+    record DescribeSnapmirrorPoliciesInput
+        -- The IDs of the SnapMirror policies that you want to retrieve. If you also specify
+        -- Filters, only SnapMirror policies that match both the IDs and the filters
+        -- are returned. If any IDs aren't found, or if a filter excludes any of them, a
+        -- SnapmirrorPolicyNotFound error occurs.
+        SnapmirrorPolicyIds: {string}
+        -- The filters structure. The supported names are file-system-id or
+        -- storage-virtual-machine-id.
+        Filters: {SnapmirrorPolicyFilter}
+        MaxResults: number
+        NextToken: string
+    end
+
+    record DescribeSnapmirrorPoliciesOutput
+        -- Describes each SnapMirror policy returned by the DescribeSnapmirrorPolicies
+        -- operation.
+        SnapmirrorPolicies: {SnapmirrorPolicy}
+        NextToken: string
+    end
+
+    enum SnapmirrorRelationshipFilterName
+        "file-system-id"
+        "destination-volume-id"
+    end
+
+    -- A filter used to restrict the results of describe calls for Amazon FSx for NetApp ONTAP
+    -- SnapMirror relationships.
+    record SnapmirrorRelationshipFilter
+        -- The name for this filter.
+        Name: string
+        -- The values of the filter. These are all the values for any of the applied filters.
+        Values: {string}
+    end
+
+    record DescribeSnapmirrorRelationshipsInput
+        -- The IDs of the SnapMirror relationships that you want to retrieve. If you also specify
+        -- Filters, only SnapMirror relationships that match both the IDs and the filters
+        -- are returned. If any IDs aren't found, or if a filter excludes any of them, a
+        -- SnapmirrorRelationshipNotFound error occurs.
+        SnapmirrorRelationshipIds: {string}
+        -- The filters structure. The supported names are file-system-id or
+        -- destination-volume-id.
+        Filters: {SnapmirrorRelationshipFilter}
+        MaxResults: number
+        NextToken: string
+    end
+
+    record DescribeSnapmirrorRelationshipsOutput
+        -- Describes each SnapMirror relationship returned by the
+        -- DescribeSnapmirrorRelationships operation.
+        SnapmirrorRelationships: {SnapmirrorRelationship}
+        NextToken: string
+    end
+
+    enum SnapshotPolicyFilterName
+        "file-system-id"
+        "storage-virtual-machine-id"
+    end
+
+    -- A filter used to restrict the results of describe calls for Amazon FSx for NetApp ONTAP
+    -- snapshot policies.
+    record SnapshotPolicyFilter
+        -- The name for this filter.
+        Name: string
+        -- The values of the filter. These are all the values for any of the applied filters.
+        Values: {string}
+    end
+
+    record DescribeSnapshotPoliciesInput
+        -- The IDs of the snapshot policies that you want to retrieve. If you also specify
+        -- Filters, only snapshot policies that match both the IDs and the filters
+        -- are returned. If any IDs aren't found, or if a filter excludes any of them, a
+        -- SnapshotPolicyNotFound error occurs.
+        SnapshotPolicyIds: {string}
+        -- The filters structure. The supported names are file-system-id or
+        -- storage-virtual-machine-id.
+        Filters: {SnapshotPolicyFilter}
+        MaxResults: number
+        NextToken: string
+    end
+
+    record DescribeSnapshotPoliciesOutput
+        -- Describes each snapshot policy returned by the DescribeSnapshotPolicies
+        -- operation.
+        SnapshotPolicies: {SnapshotPolicy}
+        NextToken: string
+    end
+
     enum SnapshotFilterName
         "file-system-id"
         "volume-id"
@@ -4128,8 +5096,11 @@ local record M
     end
 
     record DescribeSnapshotsInput
-        -- The IDs of the snapshots that you want to retrieve. This parameter value overrides any
-        -- filters. If any IDs aren't found, a SnapshotNotFound error occurs.
+        -- The IDs of the snapshots that you want to retrieve. You can include snapshots of
+        -- Amazon FSx for OpenZFS and Amazon FSx for NetApp ONTAP volumes in the same
+        -- request. If you also specify Filters, only snapshots that match both the IDs
+        -- and the filters are returned. If any IDs aren't found, or if a filter excludes any of
+        -- them, a SnapshotNotFound error occurs.
         SnapshotIds: {string}
         -- The filters structure. The supported names are file-system-id or
         -- volume-id.
@@ -4140,6 +5111,40 @@ local record M
         -- Amazon Web Services account. Set to true if you want to see the
         -- snapshots in your account and the ones shared with you from another account.
         IncludeShared: boolean
+    end
+
+    enum StorageVirtualMachinePeerFilterName
+        "file-system-id"
+        "storage-virtual-machine-id"
+    end
+
+    -- A filter used to restrict the results of describe calls for Amazon FSx for NetApp ONTAP
+    -- storage virtual machine (SVM) peers.
+    record StorageVirtualMachinePeerFilter
+        -- The name for this filter.
+        Name: string
+        -- The values of the filter. These are all the values for any of the applied filters.
+        Values: {string}
+    end
+
+    record DescribeStorageVirtualMachinePeersInput
+        -- The IDs of the SVM peers that you want to retrieve. If you also specify
+        -- Filters, only SVM peers that match both the IDs and the filters are
+        -- returned. If any IDs aren't found, or if a filter excludes any of them, a
+        -- StorageVirtualMachinePeerNotFound error occurs.
+        StorageVirtualMachinePeerIds: {string}
+        -- The filters structure. The supported names are file-system-id or
+        -- storage-virtual-machine-id.
+        Filters: {StorageVirtualMachinePeerFilter}
+        MaxResults: number
+        NextToken: string
+    end
+
+    record DescribeStorageVirtualMachinePeersOutput
+        -- Describes each SVM peer returned by the
+        -- DescribeStorageVirtualMachinePeers operation.
+        StorageVirtualMachinePeers: {StorageVirtualMachinePeer}
+        NextToken: string
     end
 
     enum StorageVirtualMachineFilterName
@@ -4333,6 +5338,22 @@ local record M
     record UntagResourceOutput
     end
 
+    record UpdateClusterPeerInput
+        ClientRequestToken: string
+        -- The ID of the cluster peer that you want to update.
+        ClusterPeerId: string
+        -- Specifies the name that the file system uses to identify the peer cluster.
+        PeerClusterName: string
+        -- Specifies the IP addresses of the intercluster logical interfaces (LIFs) on the peer
+        -- cluster. The addresses that you specify replace the existing peer addresses.
+        PeerAddresses: {string}
+    end
+
+    record UpdateClusterPeerOutput
+        -- A description of the cluster peer that was just updated.
+        ClusterPeer: ClusterPeer
+    end
+
     record UpdateDataRepositoryAssociationInput
         -- The ID of the data repository association that you are updating.
         AssociationId: string
@@ -4388,27 +5409,28 @@ local record M
         -- For SSD file systems, valid values are 1500,
         -- 3000, 6000, 12000, and
         -- multiples of 12000 up to a maximum of 192000.
-        -- For Intelligent-Tiering file systems, valid values are 6000
-        -- and 12000.
+        -- For Intelligent-Tiering file systems, valid values are 1500,
+        -- 3000, 6000, 12000, and multiples of 12000
+        -- up to a maximum of 192000.
         -- The value you provide must be greater than or equal to the current number of
-        -- Metadata IOPS provisioned for the file system.
+        -- Metadata IOPS provisioned for the file system. You can't provision fewer Metadata IOPS than
+        -- AUTOMATIC mode provisions for your file system.
         Iops: number
         -- The metadata configuration mode for provisioning Metadata IOPS for
         -- an FSx for Lustre file system using a PERSISTENT_2
         -- deployment type.
-        -- To increase the Metadata IOPS or to switch an SSD file system from
-        -- AUTOMATIC,
+        -- To increase the Metadata IOPS or to switch from AUTOMATIC mode,
         -- specify USER_PROVISIONED as the value for this parameter. Then use the
         -- Iops parameter to provide a Metadata IOPS value that is greater than or equal to
         -- the current number of Metadata IOPS provisioned for the file system.
-        -- To switch from USER_PROVISIONED mode on an SSD file system, specify
+        -- To switch from USER_PROVISIONED mode, specify
         -- AUTOMATIC as the value for this parameter, but do not input a value
         -- for Iops.
-        -- If you request to switch from USER_PROVISIONED to AUTOMATIC mode and the
-        -- current Metadata IOPS value is greater than the automated default, FSx for Lustre
-        -- rejects the request because downscaling Metadata IOPS is not supported.
-        -- AUTOMATIC mode is not supported on Intelligent-Tiering
-        -- file systems. For Intelligent-Tiering file systems, use USER_PROVISIONED mode.
+        -- FSx for Lustre rejects a switch to AUTOMATIC mode when your current
+        -- Metadata IOPS value is greater than what AUTOMATIC mode provisions, because decreasing
+        -- Metadata IOPS is not supported. To unblock the switch, increase storage capacity for SSD
+        -- file systems, or throughput capacity for Intelligent-Tiering file systems, until AUTOMATIC
+        -- mode provisions at least your current Metadata IOPS.
         Mode: string
     end
 
@@ -4476,9 +5498,10 @@ local record M
         -- file system using a PERSISTENT_2 deployment type. When this configuration
         -- is enabled, the file system supports increasing metadata performance.
         MetadataConfiguration: UpdateFileSystemLustreMetadataConfiguration
-        -- The throughput of an Amazon FSx for Lustre file system using an Intelligent-Tiering
+        -- The throughput of an FSx for Lustre file system using the Intelligent-Tiering
         -- storage class, measured in megabytes per second (MBps). You can only increase your file
-        -- system's throughput. Valid values are 4000 MBps or multiples of 4000 MBps.
+        -- system's throughput capacity. Valid values are 1000 MBps, 2000 MBps, and multiples of
+        -- 4000 MBps, up to a maximum of 2000000 MBps.
         ThroughputCapacity: number
         -- Specifies the optional provisioned SSD read cache on Amazon FSx for Lustre file systems that
         -- use the Intelligent-Tiering storage class.
@@ -4487,6 +5510,10 @@ local record M
 
     -- The configuration updates for an Amazon FSx for NetApp ONTAP file system.
     record UpdateFileSystemOntapConfiguration
+        -- The number of days to retain automatic backups. Setting this property to
+        -- 0 disables automatic backups and deletes all existing automatic backups
+        -- for the file system's volumes. You can retain automatic backups for a maximum of
+        -- 90 days. The default is 30.
         AutomaticBackupRetentionDays: number
         DailyAutomaticBackupStartTime: string
         -- Update the password for the fsxadmin user by entering a new password.
@@ -4523,12 +5550,14 @@ local record M
         -- For SINGLE_AZ_1 and MULTI_AZ_1 file systems, valid values are 128, 256, 512, 1024, 2048, or 4096 MBps.
         -- For SINGLE_AZ_2, valid values are 1536, 3072, or 6144 MBps.
         -- For MULTI_AZ_2, valid values are 384, 768, 1536, 3072, or 6144 MBps.
+        -- For SINGLE_AZ_3, valid values are 1536, 3072, 6144, 12288, or 18432 MBps.
+        -- For MULTI_AZ_3, valid values are 384, 768, 1536, 3072, 6144, 12288, or 18432 MBps.
         -- Amazon FSx responds with an HTTP status code 400 (Bad Request) for the following conditions:
         -- The value of ThroughputCapacity and ThroughputCapacityPerHAPair are not the same value for file systems with one HA pair.
-        -- The value of deployment type is SINGLE_AZ_2 and ThroughputCapacity / ThroughputCapacityPerHAPair is not a valid HA pair (a value between 1 and 12).
+        -- The value of deployment type is SINGLE_AZ_2 or SINGLE_AZ_3 and ThroughputCapacity / ThroughputCapacityPerHAPair is not a valid HA pair (a value between 1 and 12).
         -- The value of ThroughputCapacityPerHAPair is not a valid value.
         ThroughputCapacityPerHAPair: number
-        -- Use to update the number of high-availability (HA) pairs for a second-generation single-AZ file system.
+        -- Use to update the number of high-availability (HA) pairs for a second-generation or third-generation single-AZ file system.
         -- If you increase the number of HA pairs for your file system, you must specify proportional increases for StorageCapacity,
         -- Iops, and ThroughputCapacity. For more information, see
         -- High-availability (HA) pairs in the FSx for ONTAP user guide. Block storage protocol support
@@ -4600,8 +5629,8 @@ local record M
         -- Specifies the updated password for the service account on your self-managed Active Directory domain.
         -- Amazon FSx uses this account to join to your self-managed Active Directory domain.
         Password: string
-        -- A list of up to three DNS server or domain controller IP addresses in your
-        -- self-managed Active Directory domain.
+        -- A list of IP addresses of DNS servers or domain controllers in the
+        -- self-managed AD directory. FSx for ONTAP SVMs support up to three IP addresses, FSx for Windows supports up to two.
         DnsIps: {string}
         -- Specifies an updated fully qualified domain name of your self-managed Active Directory configuration.
         DomainName: string
@@ -4658,7 +5687,7 @@ local record M
         ClientRequestToken: string
         -- Use this parameter to increase the storage capacity of an FSx for Windows File Server,
         -- FSx for Lustre, FSx for OpenZFS, or FSx for ONTAP file system.
-        -- For second-generation FSx for ONTAP file systems, you can also decrease the storage capacity.
+        -- For second-generation and third-generation FSx for ONTAP file systems, you can also decrease the storage capacity.
         -- Specifies the storage capacity target value, in GiB, for the file system that you're updating.
         -- You can't make a storage capacity increase request if there is an existing storage
         -- capacity increase request in progress.
@@ -4681,7 +5710,8 @@ local record M
         -- capacity in the Amazon FSxfor Windows File Server User
         -- Guide.
         -- For ONTAP file systems, when increasing storage capacity, the storage capacity target value must be at least 10 percent
-        -- greater than the current storage capacity value. When decreasing storage capacity on second-generation file systems, the target value must be at least 9 percent smaller than the current SSD storage capacity. For more information, see
+        -- greater than the current storage capacity value. If that increase would reach or exceed the maximum SSD storage capacity for your
+        -- file system's configuration, you can specify any greater value up to that maximum. When decreasing storage capacity on second-generation and third-generation file systems, the target value must be at least 9 percent smaller than the current SSD storage capacity. For more information, see
         -- File system storage capacity and IOPS in the Amazon FSx for NetApp ONTAP User
         -- Guide.
         StorageCapacity: number
@@ -4713,6 +5743,85 @@ local record M
         EnableFsxRouteTableUpdatesFromParticipantAccounts: string
     end
 
+    record UpdateSnapmirrorPolicyInput
+        ClientRequestToken: string
+        -- The ID of the SnapMirror policy that you want to update.
+        SnapmirrorPolicyId: string
+        -- Specifies the rules that determine which snapshots SnapMirror retains on the
+        -- destination volume, based on their SnapMirror labels. The rules that you specify
+        -- replace all the SnapMirror policy's existing retention rules. To keep an existing rule,
+        -- include it in the list. To remove all retention rules, specify an empty list.
+        RetentionRules: {SnapmirrorPolicyRetentionRule}
+        -- Specifies the name of the ONTAP schedule that determines when SnapMirror transfers
+        -- data. To remove the transfer schedule, specify an empty string.
+        TransferSchedule: string
+        -- Specifies whether SnapMirror compresses data when it transfers the data over the
+        -- network.
+        NetworkCompressionEnabled: boolean
+        -- Specifies the maximum bandwidth, in kilobytes per second (KBps), that SnapMirror uses to
+        -- transfer data. A value of 0 means that the bandwidth is unlimited.
+        ThrottleInKbps: number
+    end
+
+    record UpdateSnapmirrorPolicyOutput
+        -- A description of the SnapMirror policy that was just updated.
+        SnapmirrorPolicy: SnapmirrorPolicy
+    end
+
+    enum UpdatableSnapmirrorRelationshipState
+        "SNAPMIRRORED"
+        "PAUSED"
+        "BROKEN_OFF"
+    end
+
+    record UpdateSnapmirrorRelationshipInput
+        ClientRequestToken: string
+        -- The ID of the SnapMirror relationship that you want to update.
+        SnapmirrorRelationshipId: string
+        -- Specifies the ID of the SnapMirror policy that the SnapMirror relationship uses.
+        PolicyId: string
+        -- Specifies the name of the ONTAP schedule that determines when SnapMirror transfers data
+        -- for the relationship. This schedule overrides the transfer schedule of the SnapMirror
+        -- policy.
+        TransferSchedule: string
+        -- Specifies the maximum bandwidth, in kilobytes per second (KBps), that SnapMirror uses to
+        -- transfer data for the relationship. A value of 0 means that the bandwidth is
+        -- unlimited. This value overrides the throttle of the SnapMirror policy.
+        ThrottleInKbps: number
+        -- Specifies the state to set for the SnapMirror relationship:
+        -- SNAPMIRRORED – Resumes a paused SnapMirror relationship, or
+        -- resynchronizes a broken-off SnapMirror relationship.
+        -- PAUSED – Pauses SnapMirror transfers for the relationship.
+        -- BROKEN_OFF – Breaks off the SnapMirror relationship, which makes the
+        -- destination volume writable.
+        -- Setting State to SNAPMIRRORED on a relationship that is
+        -- BROKEN_OFF might resynchronize the relationship. A resync overwrites the
+        -- destination volume with data from the source volume, and discards any data written to
+        -- the destination volume that isn't present on the source volume. Use caution when
+        -- you resynchronize a relationship.
+        State: string
+    end
+
+    record UpdateSnapmirrorRelationshipOutput
+        -- A description of the SnapMirror relationship that was just updated.
+        SnapmirrorRelationship: SnapmirrorRelationship
+    end
+
+    -- Used to specify changes to the ONTAP configuration for the snapshot you are updating.
+    record UpdateOntapSnapshotConfiguration
+        -- Specifies the SnapMirror label for the snapshot. SnapMirror policies use labels to select
+        -- which snapshots to replicate to a destination volume.
+        SnapmirrorLabel: string
+        -- Specifies the date and time when the snapshot expires. You can't delete the snapshot before
+        -- this time.
+        ExpiryTime: number
+        -- Specifies the date and time until which the snapshot is locked. This setting takes
+        -- effect only if snapshot locking is enabled on the volume. Snapshot locking is separate from
+        -- SnapLock, and enabling SnapLock on a volume doesn't enable snapshot locking. You can't
+        -- delete the snapshot before this time.
+        SnaplockExpiryTime: number
+    end
+
     record UpdateSnapshotInput
         ClientRequestToken: string
         -- The name of the snapshot to update.
@@ -4720,6 +5829,21 @@ local record M
         -- The ID of the snapshot that you want to update, in the format
         -- fsvolsnap-0123456789abcdef0.
         SnapshotId: string
+        -- The configuration of the ONTAP snapshot that you are updating.
+        OntapConfiguration: UpdateOntapSnapshotConfiguration
+    end
+
+    record UpdateSnapshotPolicyInput
+        ClientRequestToken: string
+        -- The ID of the snapshot policy that you want to update.
+        SnapshotPolicyId: string
+        -- Specifies whether the snapshot policy is enabled.
+        Enabled: boolean
+    end
+
+    record UpdateSnapshotPolicyOutput
+        -- A description of the snapshot policy that was just updated.
+        SnapshotPolicy: SnapshotPolicy
     end
 
     -- Specifies updates to an FSx for ONTAP storage virtual machine's (SVM) Microsoft Active Directory (AD) configuration.
@@ -4742,6 +5866,61 @@ local record M
 
     record UpdateStorageVirtualMachineOutput
         StorageVirtualMachine: StorageVirtualMachine
+    end
+
+    enum StorageVirtualMachinePeerUpdateState
+        "PEERED"
+        "REJECTED"
+        "SUSPENDED"
+    end
+
+    record UpdateStorageVirtualMachinePeerInput
+        ClientRequestToken: string
+        -- The ID of the SVM peer that you want to update.
+        StorageVirtualMachinePeerId: string
+        -- Specifies the applications that the SVM peer relationship authorizes. The applications
+        -- that you specify replace the existing applications.
+        Applications: {string}
+        -- Specifies the name that the local cluster uses to identify the peer SVM.
+        PeerSvmAlias: string
+        -- Specifies the state to set for the SVM peer relationship:
+        -- PEERED – Accepts a pending peering request, or resumes a
+        -- suspended SVM peer relationship.
+        -- SUSPENDED – Suspends the SVM peer relationship.
+        -- REJECTED – Rejects a pending peering request.
+        State: string
+    end
+
+    record UpdateStorageVirtualMachinePeerOutput
+        -- A description of the SVM peer that was just updated.
+        StorageVirtualMachinePeer: StorageVirtualMachinePeer
+    end
+
+    enum CloneSplitAction
+        "START"
+    end
+
+    -- Specifies changes to the clone configuration of an FSx for ONTAP
+    -- volume.
+    record UpdateCloneConfiguration
+        -- Set to START to split the clone from its parent volume. Splitting copies
+        -- the data that the clone shares with the parent volume, so that the clone becomes an
+        -- independent volume that no longer depends on the parent. After the split, the volume
+        -- uses storage for all of its data.
+        -- When you split a clone, keep the following in mind:
+        -- SplitAction must be the only property that you change in the
+        -- UpdateVolume request.
+        -- You can't split a data protection (DP) clone.
+        -- The split fails if the clone has locked snapshots, such as snapshots that a
+        -- SnapMirror relationship uses or that a retention period protects, or if a backup
+        -- of the clone is in progress. To allow the split, Amazon FSx deletes the
+        -- snapshots that it created for backups of the clone, so the next backup transfers
+        -- more data. Amazon FSx doesn't delete snapshots that you created.
+        -- The split runs in the background. To monitor its progress, use the
+        -- VOLUME_CLONE_SPLIT administrative action in the volume's
+        -- AdministrativeActions. When the split completes, the volume no longer has a
+        -- CloneConfiguration.
+        SplitAction: string
     end
 
     -- Updates the SnapLock configuration for an existing FSx for ONTAP volume.
@@ -4809,6 +5988,9 @@ local record M
         SnaplockConfiguration: UpdateSnaplockConfiguration
         -- The configured size of the volume, in bytes.
         SizeInBytes: number
+        -- Specifies the clone configuration changes to make to the volume. Use this property to
+        -- split a clone from its parent volume.
+        CloneConfiguration: UpdateCloneConfiguration
     end
 
     -- Used to specify changes to the OpenZFS configuration for the volume
@@ -4868,9 +6050,9 @@ local record M
     -- Lustre, OpenZFS, or ONTAP file system or volume.
     record AdministrativeAction
         AdministrativeActionType: string
-        -- The percentage-complete status of a STORAGE_OPTIMIZATION
-        -- or DOWNLOAD_DATA_FROM_BACKUP administrative action. Does not apply to any
-        -- other administrative action type.
+        -- The percentage-complete status of a STORAGE_OPTIMIZATION,
+        -- DOWNLOAD_DATA_FROM_BACKUP, or VOLUME_CLONE_SPLIT
+        -- administrative action. Does not apply to any other administrative action type.
         ProgressPercent: number
         -- The time that the administrative action request was received.
         RequestTime: number
@@ -4882,14 +6064,14 @@ local record M
         -- action.
         -- COMPLETED - Amazon FSx has finished processing the administrative
         -- task.
-        -- For a backup restore to a second-generation FSx for ONTAP file system,
+        -- For a backup restore to a second-generation or third-generation FSx for ONTAP file system,
         -- indicates that all data has been downloaded to the volume, and clients now have read-write access to volume.
         -- UPDATED_OPTIMIZING - For a storage-capacity increase update, Amazon FSx
         -- has updated the file system with the new storage capacity, and is now performing
         -- the storage-optimization process.
-        -- PENDING - For a backup restore to a second-generation FSx for ONTAP file system,
+        -- PENDING - For a backup restore to a second-generation or third-generation FSx for ONTAP file system,
         -- indicates that the file metadata is being downloaded onto the volume. The volume's Lifecycle state is CREATING.
-        -- IN_PROGRESS - For a backup restore to a second-generation FSx for ONTAP file system,
+        -- IN_PROGRESS - For a backup restore to a second-generation or third-generation FSx for ONTAP file system,
         -- indicates that all metadata has been downloaded to the new volume and client can access data with read-only access
         -- while Amazon FSx downloads the file data to the volume. Track the
         -- progress of this process with the ProgressPercent element.
@@ -5001,7 +6183,7 @@ local record M
         NetworkType: string
     end
 
-    -- A snapshot of an Amazon FSx for OpenZFS volume.
+    -- A snapshot of an Amazon FSx for OpenZFS or Amazon FSx for NetApp ONTAP volume.
     record Snapshot
         ResourceARN: string
         -- The ID of the snapshot.
@@ -5017,13 +6199,19 @@ local record M
         -- CREATING - Amazon FSx is creating the snapshot.
         -- DELETING - Amazon FSx is deleting the snapshot.
         -- AVAILABLE - The snapshot is fully available.
+        -- FAILED - Amazon FSx was unable to create the snapshot.
         Lifecycle: string
+        -- The type of the snapshot.
+        SnapshotType: string
+        -- The reason why the snapshot lifecycle status changed.
         LifecycleTransitionReason: LifecycleTransitionReason
         Tags: {Tag}
         -- A list of administrative actions for the file system that are in process or waiting to
         -- be processed. Administrative actions describe changes to the Amazon FSx
         -- system.
         AdministrativeActions: {AdministrativeAction}
+        -- The configuration of an Amazon FSx for NetApp ONTAP snapshot.
+        OntapConfiguration: OntapSnapshotConfiguration
     end
 
     -- Describes an Amazon FSx volume.

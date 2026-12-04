@@ -88,6 +88,20 @@ local record M
     record AllQueryArguments
     end
 
+    enum AnalyticsMode
+        "CROSS_REGION"
+        "DISABLED"
+    end
+
+    -- Specifies the security analytics configuration for the web ACL. Security analytics shows the web ACL's request log data from multiple Amazon Web Services Regions in a single dashboard in the WAF console.
+    -- When you enable security analytics, you authorize Amazon Web Services to transfer and store full request logs outside the Amazon Web Services Region where the web ACL is hosted. For regional web ACLs, security analytics is disabled by default when you omit this configuration. For web ACLs that protect CloudFront distributions (global web ACLs), security analytics is enabled by default. For more information, see Enabling security analytics for a protection pack (web ACL) in the WAF Developer Guide.
+    record AnalyticsConfig
+        -- The security analytics mode for the web ACL. Valid values:
+        -- CROSS_REGION - Enables security analytics. WAF transfers and stores the web ACL's request logs outside the Amazon Web Services Region where the web ACL is hosted, for aggregation and processing.
+        -- DISABLED - Disables security analytics. WAF stops transferring the web ACL's request logs.
+        Mode: string
+    end
+
     enum FallbackBehavior
         "MATCH"
         "NO_MATCH"
@@ -137,8 +151,10 @@ local record M
         -- WAF does not support inspecting the entire contents of the web request body if the body
         -- exceeds the limit for the resource type. When a web request body is larger than the limit, the underlying host service
         -- only forwards the contents that are within the limit to WAF for inspection.
-        -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
-        -- For CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access, the default limit is 16 KB (16,384 bytes), and
+        -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        -- For Application Load Balancer, the default limit is 8 KB (8,192 bytes), and
+        -- you can change the limit in the web ACL AssociationConfig.
+        -- For CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy, the default limit is 16 KB (16,384 bytes), and
         -- you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
         -- For Amplify, use the CloudFront limit.
         -- The options for oversize handling are the following:
@@ -266,17 +282,20 @@ local record M
         OversizeHandling: string
     end
 
-    -- Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each
+    -- Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each
     -- request that has enough TLS Client Hello information for the calculation. Almost
     -- all web requests include this information.
-    -- You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to
-    -- EXACTLY.
+    -- You can use this choice with a ByteMatchStatement,
+    -- RegexMatchStatement, RegexPatternSetReferenceStatement, or
+    -- SizeConstraintStatement. You can't use it with SqliMatchStatement or
+    -- XssMatchStatement.
     -- You can obtain the JA3 fingerprint for client requests from the web ACL logs.
     -- If WAF is able to calculate the fingerprint, it includes it in the logs.
     -- For information about the logging fields,
     -- see Log fields in the WAF Developer Guide.
     -- Provide the JA3 fingerprint string from the logs in your string match statement
     -- specification, to match with any future requests that have the same TLS configuration.
+    -- To match a group of TLS configurations with a single pattern, use a regex statement.
     record JA3Fingerprint
         -- The match status to assign to the web request if the request doesn't have a JA3 fingerprint.
         -- You can specify the following fallback behaviors:
@@ -285,17 +304,20 @@ local record M
         FallbackBehavior: string
     end
 
-    -- Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA4 fingerprint. The JA4 fingerprint is a 36-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each
+    -- Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA4 fingerprint. The JA4 fingerprint is a 36-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each
     -- request that has enough TLS Client Hello information for the calculation. Almost
     -- all web requests include this information.
-    -- You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to
-    -- EXACTLY.
+    -- You can use this choice with a ByteMatchStatement,
+    -- RegexMatchStatement, RegexPatternSetReferenceStatement, or
+    -- SizeConstraintStatement. You can't use it with SqliMatchStatement or
+    -- XssMatchStatement.
     -- You can obtain the JA4 fingerprint for client requests from the web ACL logs.
     -- If WAF is able to calculate the fingerprint, it includes it in the logs.
     -- For information about the logging fields,
     -- see Log fields in the WAF Developer Guide.
     -- Provide the JA4 fingerprint string from the logs in your string match statement
     -- specification, to match with any future requests that have the same TLS configuration.
+    -- To match a group of TLS configurations with a single pattern, use a regex statement.
     record JA4Fingerprint
         -- The match status to assign to the web request if the request doesn't have a JA4 fingerprint.
         -- You can specify the following fallback behaviors:
@@ -380,8 +402,10 @@ local record M
         -- WAF does not support inspecting the entire contents of the web request body if the body
         -- exceeds the limit for the resource type. When a web request body is larger than the limit, the underlying host service
         -- only forwards the contents that are within the limit to WAF for inspection.
-        -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
-        -- For CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access, the default limit is 16 KB (16,384 bytes), and
+        -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        -- For Application Load Balancer, the default limit is 8 KB (8,192 bytes), and
+        -- you can change the limit in the web ACL AssociationConfig.
+        -- For CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy, the default limit is 16 KB (16,384 bytes), and
         -- you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
         -- For Amplify, use the CloudFront limit.
         -- The options for oversize handling are the following:
@@ -511,8 +535,10 @@ local record M
         -- WAF does not support inspecting the entire contents of the web request body if the body
         -- exceeds the limit for the resource type. When a web request body is larger than the limit, the underlying host service
         -- only forwards the contents that are within the limit to WAF for inspection.
-        -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
-        -- For CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access, the default limit is 16 KB (16,384 bytes), and
+        -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        -- For Application Load Balancer, the default limit is 8 KB (8,192 bytes), and
+        -- you can change the limit in the web ACL AssociationConfig.
+        -- For CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy, the default limit is 16 KB (16,384 bytes), and
         -- you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
         -- For Amplify, use the CloudFront limit.
         -- For information about how to handle oversized
@@ -527,8 +553,10 @@ local record M
         -- WAF does not support inspecting the entire contents of the web request body if the body
         -- exceeds the limit for the resource type. When a web request body is larger than the limit, the underlying host service
         -- only forwards the contents that are within the limit to WAF for inspection.
-        -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
-        -- For CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access, the default limit is 16 KB (16,384 bytes), and
+        -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        -- For Application Load Balancer, the default limit is 8 KB (8,192 bytes), and
+        -- you can change the limit in the web ACL AssociationConfig.
+        -- For CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy, the default limit is 16 KB (16,384 bytes), and
         -- you can increase the limit for each resource type in the web ACL AssociationConfig, for additional processing fees.
         -- For Amplify, use the CloudFront limit.
         -- For information about how to handle oversized
@@ -557,29 +585,35 @@ local record M
         -- WAF generates the string and then uses that as the field to match component in its inspection.
         -- WAF separates the header names in the string using colons and no added spaces, for example host:user-agent:accept:authorization:referer.
         HeaderOrder: HeaderOrder
-        -- Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each
+        -- Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each
         -- request that has enough TLS Client Hello information for the calculation. Almost
         -- all web requests include this information.
-        -- You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to
-        -- EXACTLY.
+        -- You can use this choice with a ByteMatchStatement,
+        -- RegexMatchStatement, RegexPatternSetReferenceStatement, or
+        -- SizeConstraintStatement. You can't use it with SqliMatchStatement or
+        -- XssMatchStatement.
         -- You can obtain the JA3 fingerprint for client requests from the web ACL logs.
         -- If WAF is able to calculate the fingerprint, it includes it in the logs.
         -- For information about the logging fields,
         -- see Log fields in the WAF Developer Guide.
         -- Provide the JA3 fingerprint string from the logs in your string match statement
         -- specification, to match with any future requests that have the same TLS configuration.
+        -- To match a group of TLS configurations with a single pattern, use a regex statement.
         JA3Fingerprint: JA3Fingerprint
-        -- Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA4 fingerprint. The JA4 fingerprint is a 36-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each
+        -- Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA4 fingerprint. The JA4 fingerprint is a 36-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. WAF calculates and logs this fingerprint for each
         -- request that has enough TLS Client Hello information for the calculation. Almost
         -- all web requests include this information.
-        -- You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to
-        -- EXACTLY.
+        -- You can use this choice with a ByteMatchStatement,
+        -- RegexMatchStatement, RegexPatternSetReferenceStatement, or
+        -- SizeConstraintStatement. You can't use it with SqliMatchStatement or
+        -- XssMatchStatement.
         -- You can obtain the JA4 fingerprint for client requests from the web ACL logs.
         -- If WAF is able to calculate the fingerprint, it includes it in the logs.
         -- For information about the logging fields,
         -- see Log fields in the WAF Developer Guide.
         -- Provide the JA4 fingerprint string from the logs in your string match statement
         -- specification, to match with any future requests that have the same TLS configuration.
+        -- To match a group of TLS configurations with a single pattern, use a regex statement.
         JA4Fingerprint: JA4Fingerprint
         -- Inspect fragments of the request URI. You must configure scope and pattern matching filters in
         -- the UriFragment object, to define the fragment of a URI that WAF inspects.
@@ -677,8 +711,10 @@ local record M
         -- indicates the type of operation specified in the request.
         -- UriPath: The value that you want WAF to search for in the URI path,
         -- for example, /images/daily-ad.jpg.
-        -- JA3Fingerprint: Available for use with Amazon CloudFront distributions and Application Load Balancers. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. You can use this choice only with a string match ByteMatchStatement with the PositionalConstraint set to
-        -- EXACTLY.
+        -- JA3Fingerprint: Available for use with Amazon CloudFront distributions, Application Load Balancers, and Elastic Load Balancing for Envoy proxies. Match against the request's JA3 fingerprint. The JA3 fingerprint is a 32-character hash derived from the TLS Client Hello of an incoming request. This fingerprint serves as a unique identifier for the client's TLS configuration. You can use this choice with a ByteMatchStatement,
+        -- RegexMatchStatement, RegexPatternSetReferenceStatement, or
+        -- SizeConstraintStatement. You can't use it with SqliMatchStatement or
+        -- XssMatchStatement.
         -- You can obtain the JA3 fingerprint for client requests from the web ACL logs.
         -- If WAF is able to calculate the fingerprint, it includes it in the logs.
         -- For information about the logging fields,
@@ -1349,6 +1385,48 @@ local record M
         EnableRegexInPath: boolean
     end
 
+    -- Turns off the use of Amazon Bedrock Guardrails in the AI security managed rule group. The rule group continues to run its own inspections.
+    -- This is used in the BedrockGuardrails setting of AWSManagedRulesAISecurityRuleSet.
+    -- JSON specification: "Disable": {}
+    record DisableBedrockGuardrails
+    end
+
+    -- Configures the AI security managed rule group to use Amazon Bedrock Guardrails to inspect web requests and the responses to them.
+    -- This is used in the BedrockGuardrails setting of AWSManagedRulesAISecurityRuleSet.
+    record BedrockGuardrailsRequestAndResponse
+        -- The Amazon Resource Name (ARN) of the IAM role that WAF uses to call Amazon Bedrock Guardrails for the rule group. The role must be in the same Amazon Web Services account as the web ACL.
+        -- To specify the role, you must have permission to call iam:PassRole on it, to pass it to the WAF service principal wafv2.amazonaws.com.
+        RoleArn: string
+    end
+
+    -- Configures the AI security managed rule group to use Amazon Bedrock Guardrails to inspect web requests.
+    -- This is used in the BedrockGuardrails setting of AWSManagedRulesAISecurityRuleSet.
+    record BedrockGuardrailsRequestOnly
+        -- The Amazon Resource Name (ARN) of the IAM role that WAF uses to call Amazon Bedrock Guardrails for the rule group. The role must be in the same Amazon Web Services account as the web ACL.
+        -- To specify the role, you must have permission to call iam:PassRole on it, to pass it to the WAF service principal wafv2.amazonaws.com.
+        RoleArn: string
+    end
+
+    -- Specifies whether the AI security managed rule group, AWSManagedRulesAISecurityRuleSet, uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses.
+    -- Specify exactly one of the following settings: Disable, ProtectRequestOnly, or ProtectRequestAndResponse.
+    record BedrockGuardrails
+        -- Turns off the use of Amazon Bedrock Guardrails. The rule group continues to run its own inspections.
+        -- JSON specification: "Disable": {}
+        Disable: DisableBedrockGuardrails
+        -- Uses Amazon Bedrock Guardrails to inspect web requests.
+        ProtectRequestOnly: BedrockGuardrailsRequestOnly
+        -- Uses Amazon Bedrock Guardrails to inspect web requests and the responses to them.
+        ProtectRequestAndResponse: BedrockGuardrailsRequestAndResponse
+    end
+
+    -- Configures the use of the AI security managed rule group, AWSManagedRulesAISecurityRuleSet. This configuration is used in ManagedRuleGroupConfig.
+    -- The rule group always runs its own inspections. The configuration that you provide here determines whether the rule group also uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses.
+    -- Use of this rule group is not supported in Firewall Manager.
+    record AWSManagedRulesAISecurityRuleSet
+        -- Specifies whether and how the rule group uses Amazon Bedrock Guardrails.
+        BedrockGuardrails: BedrockGuardrails
+    end
+
     -- A single regular expression. This is used in a RegexPatternSet and
     -- also in the configuration for the Amazon Web Services Managed Rules rule group AWSManagedRulesAntiDDoSRuleSet.
     record Regex
@@ -1372,7 +1450,7 @@ local record M
     record ClientSideAction
         -- Determines whether to use the AWSManagedRulesAntiDDoSRuleSet rules ChallengeAllDuringEvent and ChallengeDDoSRequests in the rule group evaluation and the related label awswaf:managed:aws:anti-ddos:challengeable-request.
         -- If usage is enabled:
-        -- The managed rule group adds the label awswaf:managed:aws:anti-ddos:challengeable-request to any web request whose URL does NOT match the regular expressions provided in the
+        -- The managed rule group adds the label awswaf:managed:aws:anti-ddos:challengeable-request to any web request that does not match the regular expressions provided in the
         -- ClientSideAction setting ExemptUriRegularExpressions.
         -- The two rules are evaluated against web requests for protected resources that are experiencing a DDoS attack.
         -- The two rules only apply their action to matching requests that have the label awswaf:managed:aws:anti-ddos:challengeable-request.
@@ -1393,19 +1471,24 @@ local record M
         -- High sensitivity causes the rule to match on all of the suspicion labels: low, medium, and high.
         -- Default: HIGH
         Sensitivity: string
-        -- The regular expression to match against the web request URI, used to identify requests
+        -- The regular expression to match against the request's host followed by its normalized URI path, used to identify requests
         -- that can't handle a silent browser challenge. When the ClientSideAction setting UsageOfAction is enabled,
         -- the managed rule group uses this setting to determine which requests to label with
         -- awswaf:managed:aws:anti-ddos:challengeable-request. If UsageOfAction is disabled, this setting
         -- has no effect and the managed rule group doesn't add the label to any requests.
+        -- WAF matches against the host immediately followed by the normalized URI path and doesn't include the scheme,
+        -- the query string, or the fragment. For example, www.example.com/api/orders. Because the match begins with the host,
+        -- a pattern anchored to the start of the path, such as ^/api/, never matches. WAF normalizes the path first,
+        -- removing empty segments (including a trailing slash) and single-dot (.) segments and resolving double-dot (..) segments,
+        -- so /api/ is evaluated as /api. Only GET requests are challengeable.
         -- The anti-DDoS managed rule group doesn't
-        -- evaluate the rules ChallengeDDoSRequests or ChallengeAllDuringEvent for web requests whose URIs match this regex. This
+        -- evaluate the rules ChallengeDDoSRequests or ChallengeAllDuringEvent for web requests that match this regex. This
         -- is true regardless of whether you override the rule action for either of the rules in your web ACL configuration.
         -- Amazon Web Services recommends using a regular expression.
         -- This setting is required if UsageOfAction is set to ENABLED. If required, you can provide
         -- between 1 and 5 regex objects in the array of settings.
         -- Amazon Web Services recommends starting with the following setting. Review and update it for your application's needs:
-        -- \/api\/|\.(acc|avi|css|gif|jpe?g|js|mp[34]|ogg|otf|pdf|png|tiff?|ttf|webm|webp|woff2?)$
+        -- \/api(\/|$)|\.(acc|avi|css|gif|jpe?g|js|mp[34]|ogg|otf|pdf|png|tiff?|ttf|webm|webp|woff2?)$
         ExemptUriRegularExpressions: {Regex}
     end
 
@@ -1526,6 +1609,7 @@ local record M
     -- Additional information that's used by a managed rule group. Many managed rule groups don't require this.
     -- The rule groups used for intelligent threat mitigation require additional configuration:
     -- Use the AWSManagedRulesACFPRuleSet configuration object to configure the account creation fraud prevention managed rule group. The configuration includes the registration and sign-up pages of your application and the locations in the account creation request payload of data, such as the user email and phone number fields.
+    -- Use the AWSManagedRulesAISecurityRuleSet configuration object to configure the AI security managed rule group. The configuration specifies whether the rule group uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses, and the IAM role that WAF uses to call Amazon Bedrock Guardrails.
     -- Use the AWSManagedRulesAntiDDoSRuleSet configuration object to configure the anti-DDoS managed rule group. The configuration includes the sensitivity levels to use in the rules that typically block and challenge requests that might be participating in DDoS attacks and the specification to use to indicate whether a request can handle a silent browser challenge.
     -- Use the AWSManagedRulesATPRuleSet configuration object to configure the account takeover prevention managed rule group. The configuration includes the sign-in page of your application and the locations in the login request payload of data such as the username and password.
     -- Use the AWSManagedRulesBotControlRuleSet configuration object to configure the
@@ -1570,6 +1654,11 @@ local record M
         -- and Distributed Denial of Service (DDoS) prevention
         -- in the WAF Developer Guide.
         AWSManagedRulesAntiDDoSRuleSet: AWSManagedRulesAntiDDoSRuleSet
+        -- Additional configuration for using the AI security managed rule group, AWSManagedRulesAISecurityRuleSet.
+        -- Use this to specify whether the rule group uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses.
+        -- For information about the Amazon Web Services Managed Rules rule groups, see Amazon Web Services Managed Rules rule groups list
+        -- in the WAF Developer Guide.
+        AWSManagedRulesAISecurityRuleSet: AWSManagedRulesAISecurityRuleSet
     end
 
     -- A custom response to send to the client. You can define a custom response for rule
@@ -1985,6 +2074,73 @@ local record M
         Version: number
     end
 
+    -- An API endpoint pattern that an API security event involves.
+    record ApiPattern
+        -- The HTTP method of the API pattern. For example, GET or POST.
+        Method: string
+        -- The normalized URI path of the API pattern. Templated path segments are shown in braces. For example, /api/v1/accounts/{id}.
+        PathPattern: string
+        -- The port of the API pattern. For example, 443.
+        Port: number
+        -- The domains that the API pattern was observed on. For example, api.example.com.
+        Domains: {string}
+    end
+
+    -- An API pattern to filter events by, used in ListEvents and ListEventsByWebACL.
+    record ApiPatternFilter
+        -- The HTTP method that you want the filter to match. For example, GET or POST.
+        Method: string
+        -- The normalized URI path that you want the filter to match. For example, /api/v1/accounts/{id}.
+        PathPattern: string
+        -- The port that you want the filter to match. For example, 443.
+        Port: number
+        -- The domains that you want the filter to match. You can specify up to 10 domains.
+        Domains: {string}
+    end
+
+    enum Confidence
+        "LOW"
+        "MEDIUM"
+        "HIGH"
+    end
+
+    -- A reference to an event actor that is associated with an API security event.
+    record EventActorReference
+        -- The unique identifier of the event actor. You provide this to GetEventActor to retrieve the details of the event actor.
+        EventActorId: string
+        -- The observed identifier of the event actor. For example, a client IP address or an authentication fingerprint.
+        EventActorValue: string
+    end
+
+    -- A change to the label, confidence, or API patterns of an API security event.
+    record EventTimelineEntry
+        -- The time of the change.
+        ChangeTime: number
+        -- The fully qualified name of the label that was assigned to the event at the time of the change.
+        Label: string
+        -- The confidence level of the event detection at the time of the change: LOW, MEDIUM, or HIGH.
+        Confidence: string
+        -- The API patterns that the event involved at the time of the change.
+        ApiPatterns: {ApiPattern}
+    end
+
+    -- The API security details of an event.
+    record ApiSecurityEventDetail
+        -- The fully qualified name of the label that WAF assigned to the event. For example, awswaf:managed:aws:api-security:credential-stuffing-high.
+        Label: string
+        -- The API security threat category of the event. For example, API2:2023.
+        Category: string
+        -- The confidence level of the event detection: LOW, MEDIUM, or HIGH.
+        Confidence: string
+        -- The API patterns that the event involves. The list contains up to 20 API patterns.
+        ApiPatterns: {ApiPattern}
+        -- The event actors that are associated with the event. The list contains up to 20 event actors. To retrieve the details of an event actor, provide its EventActorId to GetEventActor.
+        EventActors: {EventActorReference}
+        -- The changes to the event's label, confidence, and API patterns over time, ordered from oldest to newest. The list contains up to 32 entries.
+        -- For ListEvents and ListEventsByWebACL, this is returned only if you specify TIMELINE in the request Include setting.
+        Timeline: {EventTimelineEntry}
+    end
+
     -- Application details defined during the web ACL creation process. Application attributes help WAF give recommendations for protection packs.
     record ApplicationAttribute
         -- Specifies the attribute name.
@@ -2005,7 +2161,9 @@ local record M
         "COGNITO_USER_POOL"
         "APP_RUNNER_SERVICE"
         "VERIFIED_ACCESS_INSTANCE"
+        "ELB_PROXY"
         "AGENTCORE_GATEWAY"
+        "APPLICATION_LOAD_BALANCER"
     end
 
     record AssociateWebACLInput
@@ -2015,12 +2173,14 @@ local record M
         -- The Amazon Resource Name (ARN) of the resource to associate with the web ACL.
         -- The ARN must be in one of the following formats:
         -- For an Application Load Balancer: arn:partition:elasticloadbalancing:region:account-id:loadbalancer/app/load-balancer-name/load-balancer-id
+        -- For an Elastic Load Balancing for Envoy proxy: arn:partition:elasticloadbalancing:region:account-id:proxy/proxy-name:proxy-id
         -- For an Amazon API Gateway REST API: arn:partition:apigateway:region::/restapis/api-id/stages/stage-name
         -- For an AppSync GraphQL API: arn:partition:appsync:region:account-id:apis/GraphQLApiId
         -- For an Amazon Cognito user pool: arn:partition:cognito-idp:region:account-id:userpool/user-pool-id
         -- For an App Runner service: arn:partition:apprunner:region:account-id:service/apprunner-service-name/apprunner-service-id
         -- For an Amazon Web Services Verified Access instance: arn:partition:ec2:region:account-id:verified-access-instance/instance-id
         -- For an Amplify application: arn:partition:amplify:region:account-id:apps/app-id
+        -- For an Amazon Web Services Amplify Gen 3 application: arn:partition:amplifygen3:region:account-id:app/app-name
         -- For an Amazon Bedrock AgentCore Gateway: arn:partition:bedrock-agentcore:region:account-id:gateway/gateway-id
         ResourceArn: string
     end
@@ -2133,6 +2293,8 @@ local record M
         "PAYMENT_NETWORK"
         "PRE_PARSE_TEXT_TRANSFORMATION"
         "CHALLENGE_JAVASCRIPT_SDK_INJECTION_CONFIG"
+        "BEDROCK_GUARDRAILS"
+        "ROLE_ARN"
     end
 
     -- The operation failed because WAF didn't recognize a parameter in the request. For
@@ -2188,40 +2350,44 @@ local record M
     end
 
     enum SizeInspectionLimit
+        "KB_8"
         "KB_16"
         "KB_32"
         "KB_48"
         "KB_64"
     end
 
-    -- Customizes the maximum size of the request body that your protected CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access resources forward to WAF for inspection. The default size is 16 KB (16,384 bytes). You can change the setting for any of the available resource types.
+    -- Customizes the maximum size of the request body that your protected Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy resources forward to WAF for inspection. The default size is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types. You can change the setting for any of the available resource types.
     -- You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see WAF Pricing.
     -- Example JSON: {
     -- "API_GATEWAY": "KB_48",
-    -- "APP_RUNNER_SERVICE": "KB_32"
+    -- "APP_RUNNER_SERVICE": "KB_32",
+    -- "APPLICATION_LOAD_BALANCER": "KB_16"
     -- }
-    -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+    -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
     -- This is used in the AssociationConfig of the web ACL.
     record RequestBodyAssociatedResourceTypeConfig
-        -- Specifies the maximum size of the web request body component that an associated CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resource should send to WAF for inspection. This applies to statements in the web ACL that inspect the body or JSON body.
-        -- Default: 16 KB (16,384 bytes)
+        -- Specifies the maximum size of the web request body component that an associated Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resource should send to WAF for inspection. This applies to statements in the web ACL that inspect the body or JSON body.
+        -- You can specify KB_8 only for Application Load Balancer, with the APPLICATION_LOAD_BALANCER resource type.
+        -- Default: 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types
         DefaultSizeInspectionLimit: string
     end
 
     -- Specifies custom configurations for the associations between the web ACL and protected resources.
     -- Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can
-    -- customize this setting for CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resources. The default setting is 16 KB (16,384 bytes).
+    -- customize this setting for Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resources. The default setting is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types.
     -- You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see WAF Pricing.
-    -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+    -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
     -- You can also use this to have your CloudFront distributions insert the WAF challenge JavaScript SDK into the HTML responses that they return. For more information, see the ChallengeJavascriptSdkInjection setting.
     record AssociationConfig
-        -- Customizes the maximum size of the request body that your protected CloudFront, API Gateway, Amazon Cognito, App Runner, and Verified Access resources forward to WAF for inspection. The default size is 16 KB (16,384 bytes). You can change the setting for any of the available resource types.
+        -- Customizes the maximum size of the request body that your protected Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, and Elastic Load Balancing for Envoy resources forward to WAF for inspection. The default size is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types. You can change the setting for any of the available resource types.
         -- You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see WAF Pricing.
         -- Example JSON: {
         -- "API_GATEWAY": "KB_48",
-        -- "APP_RUNNER_SERVICE": "KB_32"
+        -- "APP_RUNNER_SERVICE": "KB_32",
+        -- "APPLICATION_LOAD_BALANCER": "KB_16"
         -- }
-        -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
         RequestBody: {string : RequestBodyAssociatedResourceTypeConfig}
         -- Specifies the CloudFront distributions that insert the WAF challenge JavaScript SDK into the HTML responses that they return. When you enable this setting for a distribution, you do not add the SDK to your web pages yourself.
         -- You can configure this setting only for CloudFront distributions, using the CLOUDFRONT map key. WAF rejects any other resource type, and the setting is not available for regional resources. To configure it, use the CloudFront scope.
@@ -2343,7 +2509,7 @@ local record M
     end
 
     record CreateAPIKeyInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2387,7 +2553,7 @@ local record M
     record CreateIPSetInput
         -- The name of the IP set. You cannot change the name of an IPSet after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2460,7 +2626,7 @@ local record M
     record CreateRegexPatternSetInput
         -- The name of the set. You cannot change the name after you create the set.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2736,7 +2902,7 @@ local record M
     end
 
     record DeleteAPIKeyInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2763,7 +2929,7 @@ local record M
     record DeleteIPSetInput
         -- The name of the IP set. You cannot change the name of an IPSet after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2826,7 +2992,7 @@ local record M
     record DeleteRegexPatternSetInput
         -- The name of the set. You cannot change the name after you create the set.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2843,7 +3009,7 @@ local record M
     record DeleteRuleGroupInput
         -- The name of the rule group. You cannot change the name of a rule group after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2860,7 +3026,7 @@ local record M
     record DeleteWebACLInput
         -- The name of the web ACL. You cannot change the name of a web ACL after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2875,7 +3041,7 @@ local record M
     end
 
     record DescribeAllManagedProductsInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2916,7 +3082,7 @@ local record M
     record DescribeManagedProductsByVendorInput
         -- The name of the managed rule group vendor. You use this, along with the rule group name, to identify a rule group.
         VendorName: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2933,7 +3099,7 @@ local record M
         VendorName: string
         -- The name of the managed rule group. You use this, along with the vendor name, to identify the rule group.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -2998,12 +3164,14 @@ local record M
         -- The Amazon Resource Name (ARN) of the resource to disassociate from the web ACL.
         -- The ARN must be in one of the following formats:
         -- For an Application Load Balancer: arn:partition:elasticloadbalancing:region:account-id:loadbalancer/app/load-balancer-name/load-balancer-id
+        -- For an Elastic Load Balancing for Envoy proxy: arn:partition:elasticloadbalancing:region:account-id:proxy/proxy-name:proxy-id
         -- For an Amazon API Gateway REST API: arn:partition:apigateway:region::/restapis/api-id/stages/stage-name
         -- For an AppSync GraphQL API: arn:partition:appsync:region:account-id:apis/GraphQLApiId
         -- For an Amazon Cognito user pool: arn:partition:cognito-idp:region:account-id:userpool/user-pool-id
         -- For an App Runner service: arn:partition:apprunner:region:account-id:service/apprunner-service-name/apprunner-service-id
         -- For an Amazon Web Services Verified Access instance: arn:partition:ec2:region:account-id:verified-access-instance/instance-id
         -- For an Amplify application: arn:partition:amplify:region:account-id:apps/app-id
+        -- For an Amazon Web Services Amplify Gen 3 application: arn:partition:amplifygen3:region:account-id:app/app-name
         -- For an Amazon Bedrock AgentCore Gateway: arn:partition:bedrock-agentcore:region:account-id:gateway/gateway-id
         ResourceArn: string
     end
@@ -3030,7 +3198,7 @@ local record M
     end
 
     record GetDecryptedAPIKeyInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -3046,10 +3214,137 @@ local record M
         CreationTimestamp: number
     end
 
+    record GetEventInput
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
+        -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+        -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+        -- API and SDKs - For all calls, use the Region endpoint us-east-1.
+        Scope: string
+        -- The unique identifier of the event. WAF returns the event ID in the responses to ListEvents and ListEventsByWebACL.
+        EventId: string
+        -- The Amazon Resource Name (ARN) of the web ACL that the event is associated with.
+        WebAclArn: string
+    end
+
+    enum EventCategory
+        "API_SECURITY"
+    end
+
+    enum EventStatus
+        "EVENT_STARTED"
+        "EVENT_IN_PROGRESS"
+        "EVENT_COMPLETED"
+        "EVENT_ENDED"
+    end
+
+    -- Information about an API security event, returned by ListEvents, ListEventsByWebACL, and GetEvent.
+    record EventDetailSummary
+        -- The unique identifier of the event. You provide this to GetEvent to retrieve the details of the event.
+        EventId: string
+        -- The current status of the event.
+        EventStatus: string
+        -- The category of the event. The only supported value is API_SECURITY.
+        EventCategory: string
+        -- The time when the event started.
+        StartTime: number
+        -- The time when the event was last updated.
+        LastUpdatedTime: number
+        -- The time when the event ended. This is not populated while the event is ongoing.
+        EndTime: number
+        -- The Amazon Resource Name (ARN) of the protected resource that the event is associated with.
+        ResourceArn: string
+        -- The Amazon Resource Name (ARN) of the web ACL that the event is associated with.
+        WebAclArn: string
+        -- The API security details of the event, such as the label, category, confidence, API patterns, and event actors.
+        ApiSecurityEventDetail: ApiSecurityEventDetail
+    end
+
+    record GetEventOutput
+        -- The details of the event.
+        Event: EventDetailSummary
+    end
+
+    record GetEventActorInput
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
+        -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+        -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+        -- API and SDKs - For all calls, use the Region endpoint us-east-1.
+        Scope: string
+        -- The unique identifier of the event actor. WAF returns the event actor ID in the event details of ListEvents, ListEventsByWebACL, and GetEvent, and in the response to ListEventActors.
+        EventActorId: string
+    end
+
+    -- A change to the network attributes of an event actor.
+    record EventActorChange
+        -- The time of the change.
+        ChangeTime: number
+        -- The client IP address of the event actor after the change.
+        ClientIp: string
+        -- The TLS fingerprint of the event actor after the change, such as a JA3 or JA4 fingerprint.
+        TlsFingerprint: string
+        -- The autonomous system number (ASN) that is associated with the client IP address after the change.
+        Asn: string
+        -- The name of the organization that owns the ASN after the change.
+        AsnOrganization: string
+        -- The country of the client IP address after the change.
+        Country: string
+    end
+
+    -- An API security event that an event actor is associated with.
+    record RelatedEvent
+        -- The unique identifier of the event. You provide this to GetEvent to retrieve the details of the event.
+        EventId: string
+        -- The time when the event started.
+        StartTime: number
+        -- The fully qualified name of the label that WAF assigned to the event.
+        Label: string
+        -- The API security threat category of the event. For example, API2:2023.
+        Category: string
+        -- The confidence level of the event detection: LOW, MEDIUM, or HIGH.
+        Confidence: string
+        -- The API patterns that the event involves.
+        ApiPatterns: {ApiPattern}
+    end
+
+    -- The latest observed attributes of an event actor.
+    record EventActorDetailSummary
+        -- The unique identifier of the event actor.
+        EventActorId: string
+        -- The client IP address of the event actor.
+        ClientIp: string
+        -- The TLS fingerprint of the event actor, such as a JA3 or JA4 fingerprint.
+        TlsFingerprint: string
+        -- The autonomous system number (ASN) that is associated with the client IP address of the event actor.
+        Asn: string
+        -- The name of the organization that owns the ASN. For example, AMAZON-02.
+        AsnOrganization: string
+        -- The country of the client IP address of the event actor.
+        Country: string
+        -- A hash of the authentication credentials that the client of the event actor provides in the request. These can include a JSON Web Token (JWT), a JSON Web Encryption (JWE) token, an Amazon Web Services Signature Version 4 (SigV4) signature, or basic authentication credentials. You can use the fingerprint to match the same client across events and in your WAF logs.
+        AuthFingerprint: string
+        -- The time when WAF first observed the event actor.
+        CreatedAt: number
+    end
+
+    -- The details of an event actor, returned by GetEventActor.
+    record EventActorDetail
+        -- The latest observed attributes of the event actor.
+        Summary: EventActorDetailSummary
+        -- The API security events that the event actor is associated with. The list contains up to 20 events.
+        Events: {RelatedEvent}
+        -- The history of changes to the network attributes of the event actor, ordered from oldest to newest. The list contains up to 20 entries.
+        Changes: {EventActorChange}
+    end
+
+    record GetEventActorOutput
+        -- The details of the event actor.
+        EventActor: EventActorDetail
+    end
+
     record GetIPSetInput
         -- The name of the IP set. You cannot change the name of an IPSet after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -3242,7 +3537,7 @@ local record M
         -- The name of the managed rule set. You use this, along with the rule set ID, to identify the rule set.
         -- This name is assigned to the corresponding managed rule group, which your customers can access and use.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -3353,7 +3648,7 @@ local record M
     end
 
     record GetRateBasedStatementManagedKeysInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -3398,7 +3693,7 @@ local record M
     record GetRegexPatternSetInput
         -- The name of the set. You cannot change the name after you create the set.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -3677,7 +3972,7 @@ local record M
     record GetRuleGroupInput
         -- The name of the rule group. You cannot change the name of a rule group after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -3695,7 +3990,7 @@ local record M
         -- The metric name assigned to the Rule or RuleGroup dimension for which
         -- you want a sample of requests.
         RuleMetricName: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -3845,7 +4140,7 @@ local record M
         -- The Amazon Resource Name (ARN) of the web ACL for which you want to retrieve path statistics.
         WebAclArn: string
         -- Specifies whether the web ACL is for an Amazon Web Services CloudFront distribution or for a regional application.
-        -- A regional application can be an Application Load Balancer, an AppSync GraphQL API, an Amazon Cognito user pool,
+        -- A regional application can be an Application Load Balancer, an Elastic Load Balancing for Envoy proxy, an AppSync GraphQL API, an Amazon Cognito user pool,
         -- an Amazon Web Services App Runner service, or an Amazon Web Services Verified Access instance.
         Scope: string
         -- A URI path prefix to filter the results. When you specify this parameter, the operation returns statistics for individual URIs within the specified path prefix.
@@ -3927,7 +4222,7 @@ local record M
     record GetWebACLInput
         -- The name of the web ACL. You cannot change the name of a web ACL after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -3942,18 +4237,20 @@ local record M
         -- The Amazon Resource Name (ARN) of the resource whose web ACL you want to retrieve.
         -- The ARN must be in one of the following formats:
         -- For an Application Load Balancer: arn:partition:elasticloadbalancing:region:account-id:loadbalancer/app/load-balancer-name/load-balancer-id
+        -- For an Elastic Load Balancing for Envoy proxy: arn:partition:elasticloadbalancing:region:account-id:proxy/proxy-name:proxy-id
         -- For an Amazon API Gateway REST API: arn:partition:apigateway:region::/restapis/api-id/stages/stage-name
         -- For an AppSync GraphQL API: arn:partition:appsync:region:account-id:apis/GraphQLApiId
         -- For an Amazon Cognito user pool: arn:partition:cognito-idp:region:account-id:userpool/user-pool-id
         -- For an App Runner service: arn:partition:apprunner:region:account-id:service/apprunner-service-name/apprunner-service-id
         -- For an Amazon Web Services Verified Access instance: arn:partition:ec2:region:account-id:verified-access-instance/instance-id
         -- For an Amplify application: arn:partition:amplify:region:account-id:apps/app-id
+        -- For an Amazon Web Services Amplify Gen 3 application: arn:partition:amplifygen3:region:account-id:app/app-name
         -- For an Amazon Bedrock AgentCore Gateway: arn:partition:bedrock-agentcore:region:account-id:gateway/gateway-id
         ResourceArn: string
     end
 
     record ListAPIKeysInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -3980,7 +4277,7 @@ local record M
     end
 
     record ListAvailableManagedRuleGroupsInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4022,7 +4319,7 @@ local record M
         VendorName: string
         -- The name of the managed rule group. You use this, along with the vendor name, to identify the rule group.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4057,8 +4354,172 @@ local record M
         CurrentDefaultVersion: string
     end
 
+    enum EventActorSortBy
+        "EVENT_COUNT"
+    end
+
+    record ListEventActorsInput
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
+        -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+        -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+        -- API and SDKs - For all calls, use the Region endpoint us-east-1.
+        Scope: string
+        -- The time range for the event actors to return. The time window can't be longer than one year.
+        TimeWindow: TimeWindow
+        -- The field to sort event actors by. The only supported value is EVENT_COUNT.
+        SortBy: string
+        -- The maximum number of event actors that you want WAF to return for this request. Valid values are 1 to 100. If more event actors are available, WAF returns a NextMarker value in the response that you can use in a subsequent call to get the next batch of event actors.
+        Limit: number
+        -- When you request a list of objects with a Limit setting, if the number of objects that are still available
+        -- for retrieval exceeds the limit, WAF returns a NextMarker
+        -- value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+        NextMarker: string
+    end
+
+    -- High-level information about an event actor, returned by ListEventActors.
+    record EventActorSummary
+        -- The unique identifier of the event actor. You provide this to GetEventActor to retrieve the details of the event actor.
+        EventActorId: string
+        -- The client IP address of the event actor.
+        ClientIp: string
+        -- The TLS fingerprint of the event actor, such as a JA3 or JA4 fingerprint.
+        TlsFingerprint: string
+        -- The autonomous system number (ASN) that is associated with the client IP address of the event actor.
+        Asn: string
+        -- The name of the organization that owns the ASN. For example, AMAZON-02.
+        AsnOrganization: string
+        -- The country of the client IP address of the event actor.
+        Country: string
+        -- A hash of the authentication credentials that the client of the event actor provides in the request. These can include a JSON Web Token (JWT), a JSON Web Encryption (JWE) token, an Amazon Web Services Signature Version 4 (SigV4) signature, or basic authentication credentials. You can use the fingerprint to match the same client across events and in your WAF logs.
+        AuthFingerprint: string
+        -- The time when WAF first observed the event actor.
+        CreatedAt: number
+        -- The number of API security events that the event actor is associated with in the requested time window.
+        EventCount: number
+    end
+
+    record ListEventActorsOutput
+        -- The list of event actor summaries.
+        EventActors: {EventActorSummary}
+        -- When you request a list of objects with a Limit setting, if the number of objects that are still available
+        -- for retrieval exceeds the limit, WAF returns a NextMarker
+        -- value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+        NextMarker: string
+    end
+
+    enum EventFilterKey
+        "EVENT_CATEGORY"
+        "RESOURCE_ARN"
+    end
+
+    -- A filter to narrow the events that are returned by ListEvents and ListEventsByWebACL.
+    record EventFilter
+        -- The name of the field to filter on. Valid values:
+        -- EVENT_CATEGORY - Filter by event category. The only supported filter value is API_SECURITY.
+        -- RESOURCE_ARN - Filter by protected resource. The filter values are the Amazon Resource Name (ARN)s of the protected resources.
+        Name: string
+        -- The values to filter on. You can specify up to 10 values.
+        Values: {string}
+    end
+
+    enum EventIncludeField
+        "TIMELINE"
+    end
+
+    enum EventSortBy
+        "START_TIME"
+        "END_TIME"
+        "CONFIDENCE"
+    end
+
+    record ListEventsInput
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
+        -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+        -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+        -- API and SDKs - For all calls, use the Region endpoint us-east-1.
+        Scope: string
+        -- The time range for the events to return. If you don't specify a time window, WAF returns events from the past year. The time window can't be longer than one year.
+        TimeWindow: TimeWindow
+        -- Filters that narrow the results by event category or by the Amazon Resource Name (ARN) of the protected resource. You can specify up to 8 filters.
+        Filters: {EventFilter}
+        -- Filters that narrow the results to events that involve the specified API patterns. If you specify more than one API pattern filter, WAF returns the events that match any of the filters. You can specify up to 20 API pattern filters.
+        ApiPatternFilters: {ApiPatternFilter}
+        -- The maximum number of events that you want WAF to return for this request. Valid values are 1 to 20. If more events are available, WAF returns a NextMarker value in the response that you can use in a subsequent call to get the next batch of events.
+        Limit: number
+        -- When you request a list of objects with a Limit setting, if the number of objects that are still available
+        -- for retrieval exceeds the limit, WAF returns a NextMarker
+        -- value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+        -- The marker is valid only for a request with the same TimeWindow, Filters, SortBy, and SortOrder settings as the request that returned it.
+        NextMarker: string
+        -- The order in which WAF sorts the events. Valid values:
+        -- ASC - Sort in ascending order.
+        -- DESC - Sort in descending order. This is the default.
+        SortOrder: string
+        -- The field that WAF sorts the events by. Valid values:
+        -- CONFIDENCE - Sort by the confidence level of the event detection.
+        -- END_TIME - Sort by the time that the event ended.
+        -- START_TIME - Sort by the time that the event started.
+        SortBy: string
+        -- Additional fields to return with each event summary. By default, the response includes only the default summary fields.
+        -- Specify TIMELINE to return the timeline of each event in ApiSecurityEventDetail$Timeline.
+        Include: {string}
+    end
+
+    record ListEventsOutput
+        -- The list of event summaries.
+        Events: {EventDetailSummary}
+        -- When you request a list of objects with a Limit setting, if the number of objects that are still available
+        -- for retrieval exceeds the limit, WAF returns a NextMarker
+        -- value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+        NextMarker: string
+    end
+
+    record ListEventsByWebACLInput
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
+        -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
+        -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
+        -- API and SDKs - For all calls, use the Region endpoint us-east-1.
+        Scope: string
+        -- The Amazon Resource Name (ARN) of the web ACL whose events you want to retrieve.
+        WebAclArn: string
+        -- The time range for the events to return. If you don't specify a time window, WAF returns events from the past year. The time window can't be longer than one year.
+        TimeWindow: TimeWindow
+        -- Filters that narrow the results by event category or by the Amazon Resource Name (ARN) of the protected resource. You can specify up to 8 filters.
+        Filters: {EventFilter}
+        -- Filters that narrow the results to events that involve the specified API patterns. If you specify more than one API pattern filter, WAF returns the events that match any of the filters. You can specify up to 20 API pattern filters.
+        ApiPatternFilters: {ApiPatternFilter}
+        -- The maximum number of events that you want WAF to return for this request. Valid values are 1 to 20. If more events are available, WAF returns a NextMarker value in the response that you can use in a subsequent call to get the next batch of events.
+        Limit: number
+        -- When you request a list of objects with a Limit setting, if the number of objects that are still available
+        -- for retrieval exceeds the limit, WAF returns a NextMarker
+        -- value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+        -- The marker is valid only for a request with the same WebAclArn, TimeWindow, Filters, SortBy, and SortOrder settings as the request that returned it.
+        NextMarker: string
+        -- The order in which WAF sorts the events. Valid values:
+        -- ASC - Sort in ascending order.
+        -- DESC - Sort in descending order. This is the default.
+        SortOrder: string
+        -- The field that WAF sorts the events by. Valid values:
+        -- CONFIDENCE - Sort by the confidence level of the event detection.
+        -- END_TIME - Sort by the time that the event ended.
+        -- START_TIME - Sort by the time that the event started.
+        SortBy: string
+        -- Additional fields to return with each event summary. By default, the response includes only the default summary fields.
+        -- Specify TIMELINE to return the timeline of each event in ApiSecurityEventDetail$Timeline.
+        Include: {string}
+    end
+
+    record ListEventsByWebACLOutput
+        -- The list of event summaries.
+        Events: {EventDetailSummary}
+        -- When you request a list of objects with a Limit setting, if the number of objects that are still available
+        -- for retrieval exceeds the limit, WAF returns a NextMarker
+        -- value in the response. To retrieve the next batch of objects, provide the marker from the prior call in your next request.
+        NextMarker: string
+    end
+
     record ListIPSetsInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4083,7 +4544,7 @@ local record M
     end
 
     record ListLoggingConfigurationsInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4117,7 +4578,7 @@ local record M
     end
 
     record ListManagedRuleSetsInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4195,7 +4656,7 @@ local record M
     end
 
     record ListRegexPatternSetsInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4227,6 +4688,8 @@ local record M
         "APP_RUNNER_SERVICE"
         "VERIFIED_ACCESS_INSTANCE"
         "AMPLIFY"
+        "AMPLIFY_GEN_3"
+        "ELB_PROXY"
         "AGENTCORE_GATEWAY"
     end
 
@@ -4248,7 +4711,7 @@ local record M
     end
 
     record ListRuleGroupsInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4398,7 +4861,7 @@ local record M
     end
 
     record ListWebACLsInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4466,7 +4929,7 @@ local record M
         -- The name of the managed rule set. You use this, along with the rule set ID, to identify the rule set.
         -- This name is assigned to the corresponding managed rule group, which your customers can access and use.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4544,7 +5007,7 @@ local record M
     record UpdateIPSetInput
         -- The name of the IP set. You cannot change the name of an IPSet after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4580,7 +5043,7 @@ local record M
         -- The name of the managed rule set. You use this, along with the rule set ID, to identify the rule set.
         -- This name is assigned to the corresponding managed rule group, which your customers can access and use.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4610,7 +5073,7 @@ local record M
     record UpdateRegexPatternSetInput
         -- The name of the set. You cannot change the name after you create the set.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4749,6 +5212,7 @@ local record M
         -- Additional information that's used by a managed rule group. Many managed rule groups don't require this.
         -- The rule groups used for intelligent threat mitigation require additional configuration:
         -- Use the AWSManagedRulesACFPRuleSet configuration object to configure the account creation fraud prevention managed rule group. The configuration includes the registration and sign-up pages of your application and the locations in the account creation request payload of data, such as the user email and phone number fields.
+        -- Use the AWSManagedRulesAISecurityRuleSet configuration object to configure the AI security managed rule group. The configuration specifies whether the rule group uses Amazon Bedrock Guardrails to inspect web requests, or web requests and responses, and the IAM role that WAF uses to call Amazon Bedrock Guardrails.
         -- Use the AWSManagedRulesAntiDDoSRuleSet configuration object to configure the anti-DDoS managed rule group. The configuration includes the sensitivity levels to use in the rules that typically block and challenge requests that might be participating in DDoS attacks and the specification to use to indicate whether a request can handle a silent browser challenge.
         -- Use the AWSManagedRulesATPRuleSet configuration object to configure the account takeover prevention managed rule group. The configuration includes the sign-in page of your application and the locations in the login request payload of data such as the username and password.
         -- Use the AWSManagedRulesBotControlRuleSet configuration object to configure the
@@ -4942,7 +5406,7 @@ local record M
     end
 
     record CheckCapacityInput
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4955,7 +5419,7 @@ local record M
     record CreateRuleGroupInput
         -- The name of the rule group. You cannot change the name of a rule group after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -4997,7 +5461,7 @@ local record M
     record CreateWebACLInput
         -- The name of the web ACL. You cannot change the name of a web ACL after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -5036,9 +5500,9 @@ local record M
         TokenDomains: {string}
         -- Specifies custom configurations for the associations between the web ACL and protected resources.
         -- Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can
-        -- customize this setting for CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resources. The default setting is 16 KB (16,384 bytes).
+        -- customize this setting for Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resources. The default setting is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types.
         -- You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see WAF Pricing.
-        -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
         -- You can also use this to have your CloudFront distributions insert the WAF challenge JavaScript SDK into the HTML responses that they return. For more information, see the ChallengeJavascriptSdkInjection setting.
         AssociationConfig: AssociationConfig
         -- Specifies the type of DDoS protection to apply to web request data for a web ACL. For most scenarios, it is recommended to use the default protection level, ACTIVE_UNDER_DDOS.
@@ -5048,6 +5512,8 @@ local record M
         ApplicationConfig: ApplicationConfig
         -- The monetization configuration for the web ACL. Provide this when any rule in the web ACL uses the Monetize action.
         MonetizationConfig: MonetizationConfig
+        -- Specifies the security analytics configuration for the web ACL. For more information, see AnalyticsConfig.
+        AnalyticsConfig: AnalyticsConfig
     end
 
     -- A rule group defines a collection of rules to inspect and control web requests that you can use in a WebACL. When you create a rule group, you define an immutable capacity limit. If you update a rule group, you must stay within the capacity. This allows others to reuse the rule group with confidence in its capacity requirements.
@@ -5103,7 +5569,7 @@ local record M
     record UpdateRuleGroupInput
         -- The name of the rule group. You cannot change the name of a rule group after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -5134,7 +5600,7 @@ local record M
     record UpdateWebACLInput
         -- The name of the web ACL. You cannot change the name of a web ACL after you create it.
         Name: string
-        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify application, use CLOUDFRONT.
+        -- Specifies whether this is for a global resource type, such as a Amazon CloudFront distribution. For an Amplify or Amazon Web Services Amplify Gen 3 application, use CLOUDFRONT.
         -- To work with CloudFront, you must also specify the Region US East (N. Virginia) as follows:
         -- CLI - Specify the Region when you use the CloudFront scope: --scope=CLOUDFRONT --region=us-east-1.
         -- API and SDKs - For all calls, use the Region endpoint us-east-1.
@@ -5175,9 +5641,9 @@ local record M
         TokenDomains: {string}
         -- Specifies custom configurations for the associations between the web ACL and protected resources.
         -- Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can
-        -- customize this setting for CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resources. The default setting is 16 KB (16,384 bytes).
+        -- customize this setting for Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resources. The default setting is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types.
         -- You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see WAF Pricing.
-        -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
         -- You can also use this to have your CloudFront distributions insert the WAF challenge JavaScript SDK into the HTML responses that they return. For more information, see the ChallengeJavascriptSdkInjection setting.
         AssociationConfig: AssociationConfig
         -- Specifies the type of DDoS protection to apply to web request data for a web ACL. For most scenarios, it is recommended to use the default protection level, ACTIVE_UNDER_DDOS.
@@ -5191,6 +5657,8 @@ local record M
         ApplicationConfig: ApplicationConfig
         -- The monetization configuration for the web ACL. Provide this when any rule in the web ACL uses the Monetize action.
         MonetizationConfig: MonetizationConfig
+        -- Specifies the security analytics configuration for the web ACL. For more information, see AnalyticsConfig.
+        AnalyticsConfig: AnalyticsConfig
     end
 
     record GetRuleGroupOutput
@@ -5199,7 +5667,7 @@ local record M
         LockToken: string
     end
 
-    -- A web ACL defines a collection of rules to use to inspect and control web requests. Each rule has a statement that defines what to look for in web requests and an action that WAF applies to requests that match the statement. In the web ACL, you assign a default action to take (allow, block) for any request that does not match any of the rules. The rules in a web ACL can be a combination of the types Rule, RuleGroup, and managed rule group. You can associate a web ACL with one or more Amazon Web Services resources to protect. The resource types include Amazon CloudFront distribution, Amazon API Gateway REST API, Application Load Balancer, AppSync GraphQL API, Amazon Cognito user pool, App Runner service, Amplify application, Amazon Web Services Verified Access instance, and Amazon Bedrock AgentCore Gateway.
+    -- A web ACL defines a collection of rules to use to inspect and control web requests. Each rule has a statement that defines what to look for in web requests and an action that WAF applies to requests that match the statement. In the web ACL, you assign a default action to take (allow, block) for any request that does not match any of the rules. The rules in a web ACL can be a combination of the types Rule, RuleGroup, and managed rule group. You can associate a web ACL with one or more Amazon Web Services resources to protect. The resource types include Amazon CloudFront distribution, Amazon API Gateway REST API, Application Load Balancer, Elastic Load Balancing for Envoy proxy, AppSync GraphQL API, Amazon Cognito user pool, App Runner service, Amplify application, Amazon Web Services Amplify Gen 3 application, Amazon Web Services Verified Access instance, and Amazon Bedrock AgentCore Gateway.
     record WebACL
         -- The name of the web ACL. You cannot change the name of a web ACL after you create it.
         Name: string
@@ -5276,9 +5744,9 @@ local record M
         TokenDomains: {string}
         -- Specifies custom configurations for the associations between the web ACL and protected resources.
         -- Use this to customize the maximum size of the request body that your protected resources forward to WAF for inspection. You can
-        -- customize this setting for CloudFront, API Gateway, Amazon Cognito, App Runner, or Verified Access resources. The default setting is 16 KB (16,384 bytes).
+        -- customize this setting for Application Load Balancer, CloudFront, API Gateway, Amazon Cognito, App Runner, Verified Access, or Elastic Load Balancing for Envoy resources. The default setting is 8 KB (8,192 bytes) for Application Load Balancer and 16 KB (16,384 bytes) for the other resource types.
         -- You are charged additional fees when your protected resources forward body sizes that are larger than the default. For more information, see WAF Pricing.
-        -- For Application Load Balancer and AppSync, the limit is fixed at 8 KB (8,192 bytes).
+        -- For AppSync, the limit is fixed at 8 KB (8,192 bytes).
         -- You can also use this to have your CloudFront distributions insert the WAF challenge JavaScript SDK into the HTML responses that they return. For more information, see the ChallengeJavascriptSdkInjection setting.
         AssociationConfig: AssociationConfig
         -- Indicates whether this web ACL was created by a customer account and then retrofitted by Firewall Manager. If true, then the web ACL is currently being
@@ -5291,6 +5759,8 @@ local record M
         ApplicationConfig: ApplicationConfig
         -- The monetization configuration for the web ACL. Required when any rule in the web ACL uses the Monetize action. Specifies the payment settlement options and currency mode for AI bot monetization.
         MonetizationConfig: MonetizationConfig
+        -- The security analytics configuration for the web ACL. For more information, see AnalyticsConfig.
+        AnalyticsConfig: AnalyticsConfig
     end
 
     record GetWebACLForResourceOutput

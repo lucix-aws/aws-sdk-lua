@@ -40,6 +40,42 @@ function M.items_admin_list_user_auth_events(client, input)
     })
 end
 
+--- Returns a page iterator for listCIMDPolicies.
+function M.pages_list_c_i_m_d_policies(client, input)
+    return paginator.pages(client, "listCIMDPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "CIMDPolicies",
+    })
+end
+
+--- Returns an item iterator for listCIMDPolicies.
+function M.items_list_c_i_m_d_policies(client, input)
+    return paginator.items(client, "listCIMDPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "CIMDPolicies",
+    })
+end
+
+--- Returns a page iterator for listClientMetadataURLs.
+function M.pages_list_client_metadata_u_r_ls(client, input)
+    return paginator.pages(client, "listClientMetadataURLs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ClientMetadataURLs",
+    })
+end
+
+--- Returns an item iterator for listClientMetadataURLs.
+function M.items_list_client_metadata_u_r_ls(client, input)
+    return paginator.items(client, "listClientMetadataURLs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ClientMetadataURLs",
+    })
+end
+
 --- Returns a page iterator for listGroups.
 function M.pages_list_groups(client, input)
     return paginator.pages(client, "listGroups", input, {

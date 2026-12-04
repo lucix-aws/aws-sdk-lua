@@ -14,6 +14,8 @@ M.WorkgroupNameList = schema.new({ type = "list", list_member = prelude.String }
 
 M.AssociationList = schema.new({ type = "list", list_member = M.Association })
 
+M.RoleAssociationList = schema.new({ type = "list", list_member = M.RoleAssociationEntry })
+
 M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
 M.TrackList = schema.new({ type = "list", list_member = M.ServerlessTrack })
@@ -25,6 +27,8 @@ M.SubnetIdList = schema.new({ type = "list", list_member = prelude.String })
 M.VpcSecurityGroupIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.EndpointAccessList = schema.new({ type = "list", list_member = M.EndpointAccess })
+
+M.ConfigParameterList = schema.new({ type = "list", list_member = M.ConfigParameter })
 
 M.ManagedWorkgroups = schema.new({ type = "list", list_member = M.ManagedWorkgroupListItem })
 
@@ -54,8 +58,6 @@ M.UsageLimits = schema.new({ type = "list", list_member = M.UsageLimit })
 
 M.WorkgroupList = schema.new({ type = "list", list_member = M.Workgroup })
 
-M.ConfigParameterList = schema.new({ type = "list", list_member = M.ConfigParameter })
-
 M.SecurityGroupIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.UpdateTargetsList = schema.new({ type = "list", list_member = M.UpdateTarget })
@@ -68,11 +70,15 @@ M.NextInvocationsList = schema.new({ type = "list", list_member = prelude.Timest
 
 M.VpcIds = schema.new({ type = "list", list_member = prelude.String })
 
+M.PrincipalOutputList = schema.new({ type = "list", list_member = M.PrincipalOutput })
+
 M.NetworkInterfaceList = schema.new({ type = "list", list_member = M.NetworkInterface })
 
-M.S3TableLastIngestionTimeMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
-
 M.VpcEndpointList = schema.new({ type = "list", list_member = M.VpcEndpoint })
+
+M.SystemRoleNameList = schema.new({ type = "list", list_member = prelude.String })
+
+M.S3TableLastIngestionTimeMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
@@ -803,6 +809,66 @@ M.CreateEndpointAccessOutput = schema.new({
     },
 })
 
+M.IdentityFederationSetting = schema.new({
+    id = id.from(_N, "IdentityFederationSetting"),
+    type = "structure",
+    members = {
+        mode = schema.new({
+            id = id.from(_N, "IdentityFederationSetting", "mode"),
+            type = "string",
+            name = "mode",
+            target_id = prelude.String.id,
+        }),
+        inherited = schema.new({
+            id = id.from(_N, "IdentityFederationSetting", "inherited"),
+            type = "boolean",
+            name = "inherited",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.SystemRolesFederationSetting = schema.new({
+    id = id.from(_N, "SystemRolesFederationSetting"),
+    type = "structure",
+    members = {
+        roles = schema.new({
+            id = id.from(_N, "SystemRolesFederationSetting", "roles"),
+            type = "list",
+            name = "roles",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        inherited = schema.new({
+            id = id.from(_N, "SystemRolesFederationSetting", "inherited"),
+            type = "boolean",
+            name = "inherited",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.IdentityConfiguration = schema.new({
+    id = id.from(_N, "IdentityConfiguration"),
+    type = "structure",
+    members = {
+        identityFederation = schema.new({
+            id = id.from(_N, "IdentityConfiguration", "identityFederation"),
+            type = "structure",
+            name = "identityFederation",
+            target_id = id.from(_N, "IdentityFederationSetting"),
+            target = M.IdentityFederationSetting,
+        }),
+        systemRolesFederation = schema.new({
+            id = id.from(_N, "IdentityConfiguration", "systemRolesFederation"),
+            type = "structure",
+            name = "systemRolesFederation",
+            target_id = id.from(_N, "SystemRolesFederationSetting"),
+            target = M.SystemRolesFederationSetting,
+        }),
+    },
+})
+
 M.CreateNamespaceInput = schema.new({
     id = id.from(_N, "CreateNamespaceRequest"),
     type = "structure",
@@ -884,6 +950,13 @@ M.CreateNamespaceInput = schema.new({
             type = "string",
             name = "redshiftIdcApplicationArn",
             target_id = prelude.String.id,
+        }),
+        identityConfiguration = schema.new({
+            id = id.from(_N, "CreateNamespaceInput", "identityConfiguration"),
+            type = "structure",
+            name = "identityConfiguration",
+            target_id = id.from(_N, "IdentityConfiguration"),
+            target = M.IdentityConfiguration,
         }),
     },
 })
@@ -1033,6 +1106,13 @@ M.Namespace = schema.new({
             name = "s3TablePublishStatus",
             target_id = id.from(_N, "S3TablePublishStatus"),
             target = M.S3TablePublishStatus,
+        }),
+        identityConfiguration = schema.new({
+            id = id.from(_N, "Namespace", "identityConfiguration"),
+            type = "structure",
+            name = "identityConfiguration",
+            target_id = id.from(_N, "IdentityConfiguration"),
+            target = M.IdentityConfiguration,
         }),
     },
 })
@@ -1207,6 +1287,133 @@ M.CreateReservationOutput = schema.new({
             name = "reservation",
             target_id = id.from(_N, "Reservation"),
             target = M.Reservation,
+        }),
+    },
+})
+
+M.IamPrincipalInput = schema.new({
+    id = id.from(_N, "IamPrincipalInput"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "IamPrincipalInput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PrincipalInput = schema.new({
+    id = id.from(_N, "PrincipalInput"),
+    type = "union",
+    members = {
+        iam = schema.new({
+            id = id.from(_N, "PrincipalInput", "iam"),
+            type = "structure",
+            name = "iam",
+            target_id = id.from(_N, "IamPrincipalInput"),
+            target = M.IamPrincipalInput,
+        }),
+    },
+})
+
+M.CreateRoleAssociationInput = schema.new({
+    id = id.from(_N, "CreateRoleAssociationRequest"),
+    type = "structure",
+    members = {
+        targetArn = schema.new({
+            id = id.from(_N, "CreateRoleAssociationInput", "targetArn"),
+            type = "string",
+            name = "targetArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        roleType = schema.new({
+            id = id.from(_N, "CreateRoleAssociationInput", "roleType"),
+            type = "string",
+            name = "roleType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        principal = schema.new({
+            id = id.from(_N, "CreateRoleAssociationInput", "principal"),
+            type = "union",
+            name = "principal",
+            target_id = id.from(_N, "PrincipalInput"),
+            target = M.PrincipalInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IamPrincipalOutput = schema.new({
+    id = id.from(_N, "IamPrincipalOutput"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "IamPrincipalOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resolvedUniqueId = schema.new({
+            id = id.from(_N, "IamPrincipalOutput", "resolvedUniqueId"),
+            type = "string",
+            name = "resolvedUniqueId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PrincipalOutput = schema.new({
+    id = id.from(_N, "PrincipalOutput"),
+    type = "union",
+    members = {
+        iam = schema.new({
+            id = id.from(_N, "PrincipalOutput", "iam"),
+            type = "structure",
+            name = "iam",
+            target_id = id.from(_N, "IamPrincipalOutput"),
+            target = M.IamPrincipalOutput,
+        }),
+    },
+})
+
+M.CreateRoleAssociationOutput = schema.new({
+    id = id.from(_N, "CreateRoleAssociationResponse"),
+    type = "structure",
+    members = {
+        targetArn = schema.new({
+            id = id.from(_N, "CreateRoleAssociationOutput", "targetArn"),
+            type = "string",
+            name = "targetArn",
+            target_id = prelude.String.id,
+        }),
+        roleType = schema.new({
+            id = id.from(_N, "CreateRoleAssociationOutput", "roleType"),
+            type = "string",
+            name = "roleType",
+            target_id = prelude.String.id,
+        }),
+        principal = schema.new({
+            id = id.from(_N, "CreateRoleAssociationOutput", "principal"),
+            type = "union",
+            name = "principal",
+            target_id = id.from(_N, "PrincipalOutput"),
+            target = M.PrincipalOutput,
         }),
     },
 })
@@ -2348,6 +2555,67 @@ M.DeleteResourcePolicyOutput = schema.new({
     type = "structure",
 })
 
+M.DeleteRoleAssociationInput = schema.new({
+    id = id.from(_N, "DeleteRoleAssociationRequest"),
+    type = "structure",
+    members = {
+        targetArn = schema.new({
+            id = id.from(_N, "DeleteRoleAssociationInput", "targetArn"),
+            type = "string",
+            name = "targetArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        roleType = schema.new({
+            id = id.from(_N, "DeleteRoleAssociationInput", "roleType"),
+            type = "string",
+            name = "roleType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        principal = schema.new({
+            id = id.from(_N, "DeleteRoleAssociationInput", "principal"),
+            type = "union",
+            name = "principal",
+            target_id = id.from(_N, "PrincipalInput"),
+            target = M.PrincipalInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteRoleAssociationOutput = schema.new({
+    id = id.from(_N, "DeleteRoleAssociationResponse"),
+    type = "structure",
+    members = {
+        targetArn = schema.new({
+            id = id.from(_N, "DeleteRoleAssociationOutput", "targetArn"),
+            type = "string",
+            name = "targetArn",
+            target_id = prelude.String.id,
+        }),
+        roleType = schema.new({
+            id = id.from(_N, "DeleteRoleAssociationOutput", "roleType"),
+            type = "string",
+            name = "roleType",
+            target_id = prelude.String.id,
+        }),
+        principal = schema.new({
+            id = id.from(_N, "DeleteRoleAssociationOutput", "principal"),
+            type = "union",
+            name = "principal",
+            target_id = id.from(_N, "PrincipalOutput"),
+            target = M.PrincipalOutput,
+        }),
+    },
+})
+
 M.DeleteScheduledActionInput = schema.new({
     id = id.from(_N, "DeleteScheduledActionRequest"),
     type = "structure",
@@ -2516,6 +2784,230 @@ M.DryRunException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ExpressS3TablePublishStatus = schema.new({
+    id = id.from(_N, "ExpressS3TablePublishStatus"),
+    type = "structure",
+    members = {
+        s3Tables = schema.new({
+            id = id.from(_N, "ExpressS3TablePublishStatus", "s3Tables"),
+            type = "list",
+            name = "s3Tables",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        s3TableNamespace = schema.new({
+            id = id.from(_N, "ExpressS3TablePublishStatus", "s3TableNamespace"),
+            type = "string",
+            name = "s3TableNamespace",
+            target_id = prelude.String.id,
+        }),
+        s3TableGranularity = schema.new({
+            id = id.from(_N, "ExpressS3TablePublishStatus", "s3TableGranularity"),
+            type = "string",
+            name = "s3TableGranularity",
+            target_id = prelude.String.id,
+        }),
+        enabledAll = schema.new({
+            id = id.from(_N, "ExpressS3TablePublishStatus", "enabledAll"),
+            type = "boolean",
+            name = "enabledAll",
+            target_id = prelude.Boolean.id,
+        }),
+        lastIngestionTimes = schema.new({
+            id = id.from(_N, "ExpressS3TablePublishStatus", "lastIngestionTimes"),
+            type = "map",
+            name = "lastIngestionTimes",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.LoggingConfigurationStatus = schema.new({
+    id = id.from(_N, "LoggingConfigurationStatus"),
+    type = "structure",
+    members = {
+        logExports = schema.new({
+            id = id.from(_N, "LoggingConfigurationStatus", "logExports"),
+            type = "list",
+            name = "logExports",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        s3TablePublishStatus = schema.new({
+            id = id.from(_N, "LoggingConfigurationStatus", "s3TablePublishStatus"),
+            type = "structure",
+            name = "s3TablePublishStatus",
+            target_id = id.from(_N, "ExpressS3TablePublishStatus"),
+            target = M.ExpressS3TablePublishStatus,
+        }),
+    },
+})
+
+M.ExpressConfiguration = schema.new({
+    id = id.from(_N, "ExpressConfiguration"),
+    type = "structure",
+    members = {
+        workgroupArn = schema.new({
+            id = id.from(_N, "ExpressConfiguration", "workgroupArn"),
+            type = "string",
+            name = "workgroupArn",
+            target_id = prelude.String.id,
+        }),
+        workgroupName = schema.new({
+            id = id.from(_N, "ExpressConfiguration", "workgroupName"),
+            type = "string",
+            name = "workgroupName",
+            target_id = prelude.String.id,
+        }),
+        configParameters = schema.new({
+            id = id.from(_N, "ExpressConfiguration", "configParameters"),
+            type = "list",
+            name = "configParameters",
+            target_id = prelude.Document.id,
+            list_member = M.ConfigParameter,
+        }),
+        maxCapacity = schema.new({
+            id = id.from(_N, "ExpressConfiguration", "maxCapacity"),
+            type = "integer",
+            name = "maxCapacity",
+            target_id = prelude.Integer.id,
+        }),
+        endpoint = schema.new({
+            id = id.from(_N, "ExpressConfiguration", "endpoint"),
+            type = "structure",
+            name = "endpoint",
+            target_id = id.from(_N, "Endpoint"),
+            target = M.Endpoint,
+        }),
+        dbName = schema.new({
+            id = id.from(_N, "ExpressConfiguration", "dbName"),
+            type = "string",
+            name = "dbName",
+            target_id = prelude.String.id,
+        }),
+        loggingConfiguration = schema.new({
+            id = id.from(_N, "ExpressConfiguration", "loggingConfiguration"),
+            type = "structure",
+            name = "loggingConfiguration",
+            target_id = id.from(_N, "LoggingConfigurationStatus"),
+            target = M.LoggingConfigurationStatus,
+        }),
+    },
+})
+
+M.GetExpressConfigurationInput = schema.new({
+    id = id.from(_N, "GetExpressConfigurationRequest"),
+    type = "structure",
+})
+
+M.GetExpressConfigurationOutput = schema.new({
+    id = id.from(_N, "GetExpressConfigurationResponse"),
+    type = "structure",
+    members = {
+        expressConfiguration = schema.new({
+            id = id.from(_N, "GetExpressConfigurationOutput", "expressConfiguration"),
+            type = "structure",
+            name = "expressConfiguration",
+            target_id = id.from(_N, "ExpressConfiguration"),
+            target = M.ExpressConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.LoggingConfiguration = schema.new({
+    id = id.from(_N, "LoggingConfiguration"),
+    type = "structure",
+    members = {
+        logExports = schema.new({
+            id = id.from(_N, "LoggingConfiguration", "logExports"),
+            type = "list",
+            name = "logExports",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        logDestinationType = schema.new({
+            id = id.from(_N, "LoggingConfiguration", "logDestinationType"),
+            type = "string",
+            name = "logDestinationType",
+            target_id = prelude.String.id,
+        }),
+        s3TableAction = schema.new({
+            id = id.from(_N, "LoggingConfiguration", "s3TableAction"),
+            type = "string",
+            name = "s3TableAction",
+            target_id = prelude.String.id,
+        }),
+        s3TableNames = schema.new({
+            id = id.from(_N, "LoggingConfiguration", "s3TableNames"),
+            type = "list",
+            name = "s3TableNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        s3TableKmsKeyId = schema.new({
+            id = id.from(_N, "LoggingConfiguration", "s3TableKmsKeyId"),
+            type = "string",
+            name = "s3TableKmsKeyId",
+            target_id = prelude.String.id,
+        }),
+        s3TableGranularity = schema.new({
+            id = id.from(_N, "LoggingConfiguration", "s3TableGranularity"),
+            type = "string",
+            name = "s3TableGranularity",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateExpressConfigurationInput = schema.new({
+    id = id.from(_N, "UpdateExpressConfigurationRequest"),
+    type = "structure",
+    members = {
+        configParameters = schema.new({
+            id = id.from(_N, "UpdateExpressConfigurationInput", "configParameters"),
+            type = "list",
+            name = "configParameters",
+            target_id = prelude.Document.id,
+            list_member = M.ConfigParameter,
+        }),
+        maxCapacity = schema.new({
+            id = id.from(_N, "UpdateExpressConfigurationInput", "maxCapacity"),
+            type = "integer",
+            name = "maxCapacity",
+            target_id = prelude.Integer.id,
+        }),
+        loggingConfiguration = schema.new({
+            id = id.from(_N, "UpdateExpressConfigurationInput", "loggingConfiguration"),
+            type = "structure",
+            name = "loggingConfiguration",
+            target_id = id.from(_N, "LoggingConfiguration"),
+            target = M.LoggingConfiguration,
+        }),
+    },
+})
+
+M.UpdateExpressConfigurationOutput = schema.new({
+    id = id.from(_N, "UpdateExpressConfigurationResponse"),
+    type = "structure",
+    members = {
+        expressConfiguration = schema.new({
+            id = id.from(_N, "UpdateExpressConfigurationOutput", "expressConfiguration"),
+            type = "structure",
+            name = "expressConfiguration",
+            target_id = id.from(_N, "ExpressConfiguration"),
+            target = M.ExpressConfiguration,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -3636,6 +4128,77 @@ M.ListReservationsOutput = schema.new({
     },
 })
 
+M.ListRoleAssociationsInput = schema.new({
+    id = id.from(_N, "ListRoleAssociationsRequest"),
+    type = "structure",
+    members = {
+        targetArn = schema.new({
+            id = id.from(_N, "ListRoleAssociationsInput", "targetArn"),
+            type = "string",
+            name = "targetArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        roleType = schema.new({
+            id = id.from(_N, "ListRoleAssociationsInput", "roleType"),
+            type = "string",
+            name = "roleType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RoleAssociationEntry = schema.new({
+    id = id.from(_N, "RoleAssociationEntry"),
+    type = "structure",
+    members = {
+        roleType = schema.new({
+            id = id.from(_N, "RoleAssociationEntry", "roleType"),
+            type = "string",
+            name = "roleType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        principals = schema.new({
+            id = id.from(_N, "RoleAssociationEntry", "principals"),
+            type = "list",
+            name = "principals",
+            target_id = prelude.Document.id,
+            list_member = M.PrincipalOutput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListRoleAssociationsOutput = schema.new({
+    id = id.from(_N, "ListRoleAssociationsResponse"),
+    type = "structure",
+    members = {
+        targetArn = schema.new({
+            id = id.from(_N, "ListRoleAssociationsOutput", "targetArn"),
+            type = "string",
+            name = "targetArn",
+            target_id = prelude.String.id,
+        }),
+        roleAssociations = schema.new({
+            id = id.from(_N, "ListRoleAssociationsOutput", "roleAssociations"),
+            type = "list",
+            name = "roleAssociations",
+            target_id = prelude.Document.id,
+            list_member = M.RoleAssociationEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ListScheduledActionsInput = schema.new({
     id = id.from(_N, "ListScheduledActionsRequest"),
     type = "structure",
@@ -4255,6 +4818,13 @@ M.UpdateNamespaceInput = schema.new({
             type = "string",
             name = "s3TableGranularity",
             target_id = prelude.String.id,
+        }),
+        identityConfiguration = schema.new({
+            id = id.from(_N, "UpdateNamespaceInput", "identityConfiguration"),
+            type = "structure",
+            name = "identityConfiguration",
+            target_id = id.from(_N, "IdentityConfiguration"),
+            target = M.IdentityConfiguration,
         }),
     },
 })
@@ -5170,6 +5740,17 @@ M.CreateReservation = schema.operation({
     },
 })
 
+M.CreateRoleAssociation = schema.operation({
+    id = id.from("com.amazonaws.redshiftserverless", "CreateRoleAssociation"),
+    input = M.CreateRoleAssociationInput,
+    output = M.CreateRoleAssociationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateScheduledAction = schema.operation({
     id = id.from("com.amazonaws.redshiftserverless", "CreateScheduledAction"),
     input = M.CreateScheduledActionInput,
@@ -5269,6 +5850,17 @@ M.DeleteResourcePolicy = schema.operation({
     },
 })
 
+M.DeleteRoleAssociation = schema.operation({
+    id = id.from("com.amazonaws.redshiftserverless", "DeleteRoleAssociation"),
+    input = M.DeleteRoleAssociationInput,
+    output = M.DeleteRoleAssociationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteScheduledAction = schema.operation({
     id = id.from("com.amazonaws.redshiftserverless", "DeleteScheduledAction"),
     input = M.DeleteScheduledActionInput,
@@ -5350,6 +5942,17 @@ M.GetEndpointAccess = schema.operation({
     id = id.from("com.amazonaws.redshiftserverless", "GetEndpointAccess"),
     input = M.GetEndpointAccessInput,
     output = M.GetEndpointAccessOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetExpressConfiguration = schema.operation({
+    id = id.from("com.amazonaws.redshiftserverless", "GetExpressConfiguration"),
+    input = M.GetExpressConfigurationInput,
+    output = M.GetExpressConfigurationOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -5566,6 +6169,17 @@ M.ListReservations = schema.operation({
     },
 })
 
+M.ListRoleAssociations = schema.operation({
+    id = id.from("com.amazonaws.redshiftserverless", "ListRoleAssociations"),
+    input = M.ListRoleAssociationsInput,
+    output = M.ListRoleAssociationsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListScheduledActions = schema.operation({
     id = id.from("com.amazonaws.redshiftserverless", "ListScheduledActions"),
     input = M.ListScheduledActionsInput,
@@ -5746,6 +6360,17 @@ M.UpdateEndpointAccess = schema.operation({
     id = id.from("com.amazonaws.redshiftserverless", "UpdateEndpointAccess"),
     input = M.UpdateEndpointAccessInput,
     output = M.UpdateEndpointAccessOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateExpressConfiguration = schema.operation({
+    id = id.from("com.amazonaws.redshiftserverless", "UpdateExpressConfiguration"),
+    input = M.UpdateExpressConfigurationInput,
+    output = M.UpdateExpressConfigurationOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

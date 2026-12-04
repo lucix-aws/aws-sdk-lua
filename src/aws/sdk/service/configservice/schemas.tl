@@ -168,6 +168,8 @@ M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ConformancePackConfigRuleNames = schema.new({ type = "list", list_member = prelude.String })
 
+M.ConformancePackTypeList = schema.new({ type = "list", list_member = prelude.String })
+
 M.RelatedEventList = schema.new({ type = "list", list_member = prelude.String })
 
 M.RelationshipList = schema.new({ type = "list", list_member = M.Relationship })
@@ -2477,6 +2479,44 @@ M.ConformancePackInputParameter = schema.new({
     },
 })
 
+M.ConformancePackScope = schema.new({
+    id = id.from(_N, "ConformancePackScope"),
+    type = "structure",
+    members = {
+        TagKey = schema.new({
+            id = id.from(_N, "ConformancePackScope", "TagKey"),
+            type = "string",
+            name = "TagKey",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagValue = schema.new({
+            id = id.from(_N, "ConformancePackScope", "TagValue"),
+            type = "string",
+            name = "TagValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ConformancePackSource = schema.new({
+    id = id.from(_N, "ConformancePackSource"),
+    type = "structure",
+    members = {
+        SourceIdentifier = schema.new({
+            id = id.from(_N, "ConformancePackSource", "SourceIdentifier"),
+            type = "string",
+            name = "SourceIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.TemplateSSMDocumentDetails = schema.new({
     id = id.from(_N, "TemplateSSMDocumentDetails"),
     type = "structure",
@@ -2567,6 +2607,26 @@ M.ConformancePackDetail = schema.new({
             name = "TemplateSSMDocumentDetails",
             target_id = id.from(_N, "TemplateSSMDocumentDetails"),
             target = M.TemplateSSMDocumentDetails,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "ConformancePackDetail", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        Source = schema.new({
+            id = id.from(_N, "ConformancePackDetail", "Source"),
+            type = "structure",
+            name = "Source",
+            target_id = id.from(_N, "ConformancePackSource"),
+            target = M.ConformancePackSource,
+        }),
+        Scope = schema.new({
+            id = id.from(_N, "ConformancePackDetail", "Scope"),
+            type = "structure",
+            name = "Scope",
+            target_id = id.from(_N, "ConformancePackScope"),
+            target = M.ConformancePackScope,
         }),
     },
 })
@@ -2725,9 +2785,6 @@ M.ConformancePackStatusDetail = schema.new({
             type = "string",
             name = "StackArn",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         ConformancePackStatusReason = schema.new({
             id = id.from(_N, "ConformancePackStatusDetail", "ConformancePackStatusReason"),
@@ -2749,6 +2806,12 @@ M.ConformancePackStatusDetail = schema.new({
             type = "timestamp",
             name = "LastUpdateCompletedTime",
             target_id = prelude.Timestamp.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "ConformancePackStatusDetail", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -4446,6 +4509,20 @@ M.NoSuchConfigRuleInConformancePackException = schema.new({
     },
 })
 
+M.DescribeConformancePacksFilters = schema.new({
+    id = id.from(_N, "DescribeConformancePacksFilters"),
+    type = "structure",
+    members = {
+        Types = schema.new({
+            id = id.from(_N, "DescribeConformancePacksFilters", "Types"),
+            type = "list",
+            name = "Types",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.DescribeConformancePacksInput = schema.new({
     id = id.from(_N, "DescribeConformancePacksRequest"),
     type = "structure",
@@ -4456,6 +4533,13 @@ M.DescribeConformancePacksInput = schema.new({
             name = "ConformancePackNames",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeConformancePacksInput", "Filters"),
+            type = "structure",
+            name = "Filters",
+            target_id = id.from(_N, "DescribeConformancePacksFilters"),
+            target = M.DescribeConformancePacksFilters,
         }),
         Limit = schema.new({
             id = id.from(_N, "DescribeConformancePacksInput", "Limit"),
@@ -4505,6 +4589,13 @@ M.DescribeConformancePackStatusInput = schema.new({
             name = "ConformancePackNames",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeConformancePackStatusInput", "Filters"),
+            type = "structure",
+            name = "Filters",
+            target_id = id.from(_N, "DescribeConformancePacksFilters"),
+            target = M.DescribeConformancePacksFilters,
         }),
         Limit = schema.new({
             id = id.from(_N, "DescribeConformancePackStatusInput", "Limit"),
@@ -8804,6 +8895,20 @@ M.PutConformancePackInput = schema.new({
             name = "Tags",
             target_id = prelude.Document.id,
             list_member = M.Tag,
+        }),
+        Source = schema.new({
+            id = id.from(_N, "PutConformancePackInput", "Source"),
+            type = "structure",
+            name = "Source",
+            target_id = id.from(_N, "ConformancePackSource"),
+            target = M.ConformancePackSource,
+        }),
+        Scope = schema.new({
+            id = id.from(_N, "PutConformancePackInput", "Scope"),
+            type = "structure",
+            name = "Scope",
+            target_id = id.from(_N, "ConformancePackScope"),
+            target = M.ConformancePackScope,
         }),
     },
 })

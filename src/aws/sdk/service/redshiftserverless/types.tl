@@ -22,7 +22,7 @@ local record M
 
     -- An array of key-value pairs to set for advanced control over Amazon Redshift Serverless.
     record ConfigParameter
-        -- The key of the parameter. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see Query monitoring metrics for Amazon Redshift Serverless.
+        -- The key of the parameter. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_large_strings_opt_in, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see Query monitoring metrics for Amazon Redshift Serverless.
         parameterKey: string
         -- The value of the parameter to set.
         parameterValue: string
@@ -243,6 +243,36 @@ local record M
         endpoint: EndpointAccess
     end
 
+    enum IdentityFederationMode
+        "DEFAULT"
+        "FEDERATED"
+        "FEDERATED_WITH_GROUPS"
+    end
+
+    -- The identity federation setting for a namespace, which controls how a TIP for IAM federated user's login is handled, and whether it is inherited from the account.
+    record IdentityFederationSetting
+        -- The identity federation mode for the namespace, which determines how a TIP for IAM federated user's login is handled. Valid values are: DEFAULT – Preserves existing IAM role-based access and records the IAM federated user's subject in STL_CONNECTION_LOG. If the IAM role has no database user, the federated user logs in as the database user with the same name, which is created if it doesn't exist. The login fails if that database user exists but is not enabled for federation. Does not associate IdP groups with database roles. FEDERATED – Logs the IAM federated user in as the database user with the same name, or creates that user if none exists. Does not associate IdP groups with database roles. FEDERATED_WITH_GROUPS – Everything in FEDERATED. In addition, associates each IdP group with the existing database role with the same name. Associates a group with a system-defined role only if the system roles federation setting allows it.
+        mode: string
+        -- Whether the identity federation mode is inherited from the account. If false, the account-level mode is overridden for this namespace.
+        inherited: boolean
+    end
+
+    -- The system roles federation setting for a namespace, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant to a TIP for IAM federated user with groups, and whether it is inherited from the account.
+    record SystemRolesFederationSetting
+        -- The Amazon Redshift system-defined roles that an IdP group can grant to a TIP for IAM federated user with groups. An empty list means no system-defined roles. For the available roles, see System-defined roles in the Amazon Redshift Database Developer Guide.
+        roles: {string}
+        -- Whether the system roles federation setting is inherited from the account. If false, the account-level setting is overridden for this namespace.
+        inherited: boolean
+    end
+
+    -- The identity configuration of a namespace.
+    record IdentityConfiguration
+        -- The identity federation setting for the namespace, which controls how a TIP for IAM federated user's login is handled.
+        identityFederation: IdentityFederationSetting
+        -- The system roles federation setting for the namespace, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant.
+        systemRolesFederation: SystemRolesFederationSetting
+    end
+
     enum LogExport
         "useractivitylog"
         "userlog"
@@ -274,6 +304,8 @@ local record M
         adminPasswordSecretKmsKeyId: string
         -- The ARN for the Redshift application that integrates with IAM Identity Center.
         redshiftIdcApplicationArn: string
+        -- The identity configuration for the namespace.
+        identityConfiguration: IdentityConfiguration
     end
 
     enum S3TableGranularity
@@ -335,6 +367,8 @@ local record M
         catalogArn: string
         -- The current Amazon S3 Tables log-publishing status for the namespace. Not returned when S3 Tables publishing has never been configured for the namespace.
         s3TablePublishStatus: S3TablePublishStatus
+        -- The identity configuration of the namespace.
+        identityConfiguration: IdentityConfiguration
     end
 
     record CreateNamespaceOutput
@@ -393,6 +427,50 @@ local record M
     record CreateReservationOutput
         -- The reservation object that the CreateReservation action created.
         reservation: Reservation
+    end
+
+    -- An IAM role or IAM user, identified by its ARN.
+    record IamPrincipalInput
+        -- The ARN of the IAM role or IAM user. The principal must be in the same account as the caller.
+        arn: string
+    end
+
+    -- An identity principal to associate with or remove from a role type. Only IAM principals are supported.
+    record PrincipalInput
+        -- An IAM role or IAM user.
+        iam: IamPrincipalInput
+    end
+
+    record CreateRoleAssociationInput
+        -- The Amazon Resource Name (ARN) of the default endpoint. Only express-default is supported, and it must be in the same Amazon Web Services account as the caller. The ARN format is arn:aws-partition:redshift-serverless:region:account-id:workgroup/express/express-default, for example arn:aws:redshift-serverless:us-east-1:111122223333:workgroup/express/express-default.
+        targetArn: string
+        -- The case-sensitive system-defined role to associate the principal with. Valid values are sys:superuser, sys:operator, sys:dba, sys:secadmin, and sys:monitor. On the express configuration, sys:operator, sys:dba, and sys:superuser give the same permissions.
+        roleType: string
+        -- The IAM role or IAM user to associate with the role type, specified by its ARN. The principal must exist and must be in the same Amazon Web Services account as the caller.
+        principal: PrincipalInput
+    end
+
+    -- An IAM role or IAM user in a role association.
+    record IamPrincipalOutput
+        -- The ARN of the IAM role or IAM user.
+        arn: string
+        -- The unique ID that IAM assigned to the principal. Amazon Redshift looks up this ID from the principal ARN when it creates the association. Role IDs begin with AROA, and user IDs begin with AIDA. The association is tied to this ID. A deleted and recreated IAM principal with the same ARN doesn't inherit the previous principal's association. The response omits this field when an idempotent DeleteRoleAssociation request finds no existing association.
+        resolvedUniqueId: string
+    end
+
+    -- An identity principal returned in a role association.
+    record PrincipalOutput
+        -- An IAM role or IAM user.
+        iam: IamPrincipalOutput
+    end
+
+    record CreateRoleAssociationOutput
+        -- The Amazon Resource Name (ARN) of the default endpoint.
+        targetArn: string
+        -- The system-defined role the principal is associated with.
+        roleType: string
+        -- The associated principal, including its resolved unique ID.
+        principal: PrincipalOutput
     end
 
     -- The schedule of when Amazon Redshift Serverless should run the scheduled action.
@@ -598,7 +676,7 @@ local record M
         baseCapacity: number
         -- The value that specifies whether to turn on enhanced virtual private cloud (VPC) routing, which forces Amazon Redshift Serverless to route traffic through your VPC instead of over the internet.
         enhancedVpcRouting: boolean
-        -- An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see Query monitoring metrics for Amazon Redshift Serverless.
+        -- An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_large_strings_opt_in, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see Query monitoring metrics for Amazon Redshift Serverless.
         configParameters: {ConfigParameter}
         -- An array of security group IDs to associate with the workgroup.
         securityGroupIds: {string}
@@ -653,7 +731,7 @@ local record M
         baseCapacity: number
         -- The value that specifies whether to enable enhanced virtual private cloud (VPC) routing, which forces Amazon Redshift Serverless to route traffic through your VPC.
         enhancedVpcRouting: boolean
-        -- An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see Query monitoring metrics for Amazon Redshift Serverless.
+        -- An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_large_strings_opt_in, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see Query monitoring metrics for Amazon Redshift Serverless.
         configParameters: {ConfigParameter}
         -- An array of security group IDs to associate with the workgroup.
         securityGroupIds: {string}
@@ -794,6 +872,24 @@ local record M
     record DeleteResourcePolicyOutput
     end
 
+    record DeleteRoleAssociationInput
+        -- The Amazon Resource Name (ARN) of the default endpoint. Only express-default is supported, and it must be in the same Amazon Web Services account as the caller. The ARN format is arn:aws-partition:redshift-serverless:region:account-id:workgroup/express/express-default, for example arn:aws:redshift-serverless:us-east-1:111122223333:workgroup/express/express-default.
+        targetArn: string
+        -- The case-sensitive system-defined role to remove the principal from. Valid values are sys:superuser, sys:operator, sys:dba, sys:secadmin, and sys:monitor.
+        roleType: string
+        -- The IAM role or IAM user to remove from the role type. Specify the ARN used to create the association. The IAM principal doesn't need to exist when you delete the association.
+        principal: PrincipalInput
+    end
+
+    record DeleteRoleAssociationOutput
+        -- The Amazon Resource Name (ARN) of the default endpoint.
+        targetArn: string
+        -- The system-defined role specified in the request.
+        roleType: string
+        -- The principal from the request. If the request removed an existing association, the response includes its resolved unique ID. If no association existed, the response omits the resolved unique ID.
+        principal: PrincipalOutput
+    end
+
     record DeleteScheduledActionInput
         -- The name of the scheduled action to delete.
         scheduledActionName: string
@@ -847,6 +943,99 @@ local record M
     -- This exception is thrown when the request was successful, but dry run was enabled so no action was taken.
     record DryRunException
         message: string
+    end
+
+    enum ExpressS3TableGranularity
+        "workgroup"
+        "account"
+    end
+
+    -- Describes the state of publishing system tables to Amazon S3 Tables for Amazon Redshift Serverless with express configuration.
+    record ExpressS3TablePublishStatus
+        -- The system tables currently being published.
+        s3Tables: {string}
+        -- The identifier of the namespace in the S3 table bucket that holds the published tables.
+        s3TableNamespace: string
+        -- The scope currently in effect: workgroup (Amazon Redshift Serverless with express configuration) or account (the Amazon Web Services account).
+        s3TableGranularity: string
+        -- true when every current and future system table is published, rather than an explicit list of tables.
+        enabledAll: boolean
+        -- A map of system table name to the time that table last received data, as an ISO-8601 timestamp. A table that hasn't been ingested yet is absent from the map. Use it to judge data freshness.
+        lastIngestionTimes: {string : string}
+    end
+
+    -- The current logging configuration of Amazon Redshift Serverless with express configuration.
+    record LoggingConfigurationStatus
+        -- The types of logs exported to Amazon CloudWatch for Amazon Redshift Serverless with express configuration. An empty list means no logs are exported.
+        logExports: {string}
+        -- The current status of publishing system tables to Amazon S3 Tables. This field is present only when publishing to S3 Tables is configured. An UpdateExpressConfiguration response includes it only when the request enables publishing to S3 Tables. To read the status after any other update, call GetExpressConfiguration.
+        s3TablePublishStatus: ExpressS3TablePublishStatus
+    end
+
+    -- The configuration of Amazon Redshift Serverless with express configuration.
+    record ExpressConfiguration
+        -- The Amazon Resource Name (ARN) of the default endpoint, in the form arn:aws-partition:redshift-serverless:region:account-id:workgroup/express/express-default.
+        workgroupArn: string
+        -- The name of the default endpoint. The value is always express-default.
+        workgroupName: string
+        -- An array of parameters that are set for Amazon Redshift Serverless with express configuration. The response includes default values for parameters that you haven't set. Query monitoring rule parameters such as max_join_row_count are not returned when they are not set or are set to -1. The exception is max_query_execution_time, which defaults to 14400.
+        configParameters: {ConfigParameter}
+        -- The maximum capacity that Amazon Redshift Serverless with express configuration uses to serve queries, in Redshift Processing Units (RPUs). The response omits this field when no maximum capacity is set. In that case, capacity scales up to 512 RPUs.
+        maxCapacity: number
+        -- The service-managed regional endpoint that you run queries against, in the form express-default.express.region.redshift-serverless.amazonaws.com. The port is always 5439.
+        endpoint: Endpoint
+        -- The name of the database. The value is always dev.
+        dbName: string
+        -- The logging configuration of Amazon Redshift Serverless with express configuration: the audit logs exported to Amazon CloudWatch and the status of publishing system tables to Amazon S3 Tables.
+        loggingConfiguration: LoggingConfigurationStatus
+    end
+
+    record GetExpressConfigurationInput
+    end
+
+    record GetExpressConfigurationOutput
+        -- The configuration of Amazon Redshift Serverless with express configuration.
+        expressConfiguration: ExpressConfiguration
+    end
+
+    enum LogDestinationType
+        "s3table"
+        "cloudwatch"
+    end
+
+    enum S3TableAction
+        "Enable"
+        "Disable"
+    end
+
+    -- Specifies a change to the logging configuration of Amazon Redshift Serverless with express configuration. logDestinationType selects the destination. When it is s3table, the S3 Tables members apply. Omit logExports in this case. When it is cloudwatch or omitted, logExports is required. Omit the S3 Tables members in this case.
+    record LoggingConfiguration
+        -- The types of logs to export to Amazon CloudWatch. Available export types are userlog, connectionlog, and useractivitylog. Specify an empty list to stop exporting logs. Required when logDestinationType is cloudwatch or omitted. Can't be specified when logDestinationType is s3table.
+        logExports: {string}
+        -- The destination for the log data. Valid values: cloudwatch - Exports audit logs to Amazon CloudWatch. This is the default. s3table - Publishes system tables to Amazon S3 Tables.
+        logDestinationType: string
+        -- Whether to enable or disable publishing system tables to Amazon S3 Tables. Valid values are Enable and Disable, and they are case-sensitive. When omitted, defaults to Enable. Valid only when logDestinationType is s3table.
+        s3TableAction: string
+        -- The system tables to publish (on enable) or to stop publishing (on disable). Each value is either a system table view name that begins with sys_ or the keyword all, in lowercase. Omitting this field, passing an empty list, or including all each select every current and future system table. Each name must be 1-128 characters, and the list can contain up to 256 names. Valid only when logDestinationType is s3table.
+        s3TableNames: {string}
+        -- The identifier of the Key Management Service key used to encrypt the published Amazon S3 Tables data. When omitted, the data is encrypted with SSE-S3 (Amazon S3 managed keys). Valid only when logDestinationType is s3table.
+        s3TableKmsKeyId: string
+        -- The scope of the Amazon S3 Tables destination. Valid only when logDestinationType is s3table. Valid values are case-sensitive: workgroup - Scopes the published tables to Amazon Redshift Serverless with express configuration. This is the default. account - Scopes the published tables to the Amazon Web Services account.
+        s3TableGranularity: string
+    end
+
+    record UpdateExpressConfigurationInput
+        -- An array of parameters to set for advanced control over a database. The update merges with the current parameters: a parameter that you leave out of the request keeps its current value. You can set the following parameters: datestyle, enable_case_sensitive_identifier, enable_large_strings_opt_in, enable_user_activity_logging, query_group, search_path, and use_fips_ssl. Query monitoring rules. To remove a rule, set its value to -1. Setting max_query_execution_time to -1 also removes its default limit. The rules and their valid ranges are as follows: max_io_skew – 0–99 max_join_row_count – 0–999,999,999,999,999 max_nested_loop_join_row_count – 0–999,999,999,999,999 max_query_blocks_read – 0–1,048,575 (1 MB blocks) max_query_execution_time – 0–86,399 seconds (default 14400) max_query_queue_time – 0–86,399 seconds max_query_temp_blocks_to_disk – 0–319,815,679 (1 MB blocks) max_return_row_count – 0–999,999,999,999,999 max_scan_row_count – 0–999,999,999,999,999 The following parameters, which Amazon Redshift Serverless supports, aren't supported on the express configuration: wlm_json_configuration, require_ssl, max_query_cpu_time, max_query_cpu_usage_percent, and max_cpu_skew. TLS is always required.
+        configParameters: {ConfigParameter}
+        -- The maximum capacity that Amazon Redshift Serverless with express configuration uses to serve queries, in Redshift Processing Units (RPUs). Valid values are 64–1024, in multiples of 8. To remove a previously set maximum capacity, specify -1. Without a maximum capacity, capacity scales up to 512 RPUs.
+        maxCapacity: number
+        -- The logging configuration to update: either the audit logs exported to Amazon CloudWatch, or publishing system tables to Amazon S3 Tables. You can change only one of the two in a single request.
+        loggingConfiguration: LoggingConfiguration
+    end
+
+    record UpdateExpressConfigurationOutput
+        -- The updated configuration of Amazon Redshift Serverless with express configuration.
+        expressConfiguration: ExpressConfiguration
     end
 
     record GetCredentialsInput
@@ -1228,6 +1417,28 @@ local record M
         nextToken: string
     end
 
+    record ListRoleAssociationsInput
+        -- The Amazon Resource Name (ARN) of the default endpoint. Only express-default is supported, and it must be in the same Amazon Web Services account as the caller. The ARN format is arn:aws-partition:redshift-serverless:region:account-id:workgroup/express/express-default, for example arn:aws:redshift-serverless:us-east-1:111122223333:workgroup/express/express-default.
+        targetArn: string
+        -- The case-sensitive system-defined role to list principals for. Valid values are sys:superuser, sys:operator, sys:dba, sys:secadmin, and sys:monitor. When omitted, returns all existing role associations for the target, grouped by role type.
+        roleType: string
+    end
+
+    -- A system-defined role and the principals associated with it.
+    record RoleAssociationEntry
+        -- The system-defined role.
+        roleType: string
+        -- The principals associated with the role type.
+        principals: {PrincipalOutput}
+    end
+
+    record ListRoleAssociationsOutput
+        -- The Amazon Resource Name (ARN) of the default endpoint.
+        targetArn: string
+        -- The existing role associations, grouped by role type. The list is empty when no associations match the request.
+        roleAssociations: {RoleAssociationEntry}
+    end
+
     record ListScheduledActionsInput
         -- If nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page. Make the call again using the returned token to retrieve the next page.
         nextToken: string
@@ -1368,11 +1579,6 @@ local record M
         workgroups: {Workgroup}
     end
 
-    enum LogDestinationType
-        "s3table"
-        "cloudwatch"
-    end
-
     record UpdateLakehouseConfigurationInput
         -- The name of the namespace whose lakehouse configuration you want to modify.
         namespaceName: string
@@ -1397,11 +1603,6 @@ local record M
         lakehouseRegistrationStatus: string
         -- The Amazon Resource Name (ARN) of the Glue Data Catalog associated with the lakehouse configuration.
         catalogArn: string
-    end
-
-    enum S3TableAction
-        "Enable"
-        "Disable"
     end
 
     record UpdateNamespaceInput
@@ -1433,6 +1634,8 @@ local record M
         s3TableKmsKeyId: string
         -- The scope of the Amazon S3 Tables destination. Valid values are namespace and account, matched case-insensitively. namespace scopes the published tables to this namespace; account scopes them to the Amazon Web Services account. Required when enabling. Omitting this parameter or passing a blank value fails with ValidationException. Valid only when logDestinationType is s3table.
         s3TableGranularity: string
+        -- The identity configuration for the namespace.
+        identityConfiguration: IdentityConfiguration
     end
 
     record UpdateNamespaceOutput
@@ -1660,7 +1863,7 @@ local record M
         baseCapacity: number
         -- The value that specifies whether to turn on enhanced virtual private cloud (VPC) routing, which forces Amazon Redshift Serverless to route traffic through your VPC.
         enhancedVpcRouting: boolean
-        -- An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see Query monitoring metrics for Amazon Redshift Serverless.
+        -- An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_large_strings_opt_in, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see Query monitoring metrics for Amazon Redshift Serverless.
         configParameters: {ConfigParameter}
         -- A value that specifies whether the workgroup can be accessible from a public network.
         publiclyAccessible: boolean

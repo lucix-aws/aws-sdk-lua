@@ -77,13 +77,23 @@ local record M
         statusCode: string
         -- A map of resource tag key-value pairs attached to the affected entity.
         resourceTags: {string : string}
-        -- A map of account tag key-value pairs attached to the affected entity.
+        -- A map of account tag key-value pairs for the account that owns the affected entity. This field is returned only by DescribeAffectedEntitiesForOrganization and is not populated by DescribeAffectedEntities.
         accountTags: {string : string}
-        -- A map of resource tag key-value pairs attached to the affected entity.
-        -- Currently, the tags property isn't supported.
-        tags: {string : string}
         -- Additional metadata about the affected entity.
         entityMetadata: {string : string}
+    end
+
+    -- A resource tag key to configure for Health event tracking.
+    record ConfigureTagsTagKey
+        -- The tag key name.
+        key: string
+        -- Whether this tag key is enabled for EventBridge notifications.
+        enabledForEventBridge: boolean
+    end
+
+    record ConfigureTagsInput
+        -- The list of resource tag keys to configure for Health event tracking.
+        tagKeys: {ConfigureTagsTagKey}
     end
 
     enum TagKeyStatus
@@ -99,11 +109,6 @@ local record M
         enabledForEventBridge: boolean
         -- The current status of the tag key configuration.
         status: string
-    end
-
-    record ConfigureTagsInput
-        -- The list of resource tag keys to configure for Health event tracking.
-        tagKeys: {ResourceTagKey}
     end
 
     record ConfigureTagsOutput
@@ -124,9 +129,19 @@ local record M
         tagKeys: {TagKeyForOrganization}
     end
 
+    -- A tag key configured for Health event tracking across an organization.
+    record OrganizationTagKey
+        -- The tag key name.
+        key: string
+        -- Whether this tag key is enabled for EventBridge notifications.
+        enabledForEventBridge: boolean
+        -- The current status of the tag key configuration.
+        status: string
+    end
+
     record ConfigureTagsForOrganizationOutput
-        -- The list of tag keys that were successfully configured for the organization.
-        configuredTagKeys: {TagKeyForOrganization}
+        -- The list of tag keys that were successfully configured for the organization, with the current status of each tag key.
+        configuredTagKeys: {OrganizationTagKey}
     end
 
     record DescribeAffectedAccountsForOrganizationInput
@@ -206,8 +221,7 @@ local record M
         entityValues: {string}
         -- A list of the most recent dates and times that the entity was updated.
         lastUpdatedTimes: {DateTimeRange}
-        -- A map of resource tag key-value pairs to filter affected entities.
-        -- Currently, the tags property isn't supported.
+        -- A map of tag keys to lists of tag values. A tag matches when its key is in the map and its value is one of the values listed for that key. The filter matches when at least one key in the map matches.
         tags: {string : {string}}
         -- A list of entity status codes (IMPAIRED, UNIMPAIRED, or
         -- UNKNOWN).
@@ -452,8 +466,7 @@ local record M
         -- issue, accountNotification, or scheduledChange. Currently,
         -- the investigation value isn't supported at this time.
         eventTypeCategories: {string}
-        -- A map of resource tag key-value pairs to filter affected entities.
-        -- Currently, the tags property isn't supported.
+        -- A map of tag keys to lists of tag values. A tag matches when its key is in the map and its value is one of the values listed for that key. The filter matches when at least one key in the map matches.
         tags: {string : {string}}
         -- A list of event status codes.
         eventStatusCodes: {string}
@@ -939,16 +952,6 @@ local record M
     end
 
     record DescribeTagKeysForOrganizationInput
-    end
-
-    -- A tag key configured for Health event tracking across an organization.
-    record OrganizationTagKey
-        -- The tag key name.
-        key: string
-        -- Whether this tag key is enabled for EventBridge notifications.
-        enabledForEventBridge: boolean
-        -- The current status of the tag key configuration.
-        status: string
     end
 
     record DescribeTagKeysForOrganizationOutput

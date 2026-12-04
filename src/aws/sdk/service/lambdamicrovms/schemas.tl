@@ -634,6 +634,12 @@ M.CreateMicrovmImageInput = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "CreateMicrovmImageInput", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
+            target_id = prelude.String.id,
+        }),
         name = schema.new({
             id = id.from(_N, "CreateMicrovmImageInput", "name"),
             type = "string",
@@ -804,6 +810,12 @@ M.CreateMicrovmImageOutput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "CreateMicrovmImageOutput", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
+            target_id = prelude.String.id,
         }),
         tags = schema.new({
             id = id.from(_N, "CreateMicrovmImageOutput", "tags"),
@@ -1159,6 +1171,12 @@ M.GetMicrovmOutput = schema.new({
             id = id.from(_N, "GetMicrovmOutput", "stateReason"),
             type = "string",
             name = "stateReason",
+            target_id = prelude.String.id,
+        }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "GetMicrovmOutput", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
             target_id = prelude.String.id,
         }),
         ingressNetworkConnectors = schema.new({
@@ -1538,6 +1556,12 @@ M.GetMicrovmImageVersionOutput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "GetMicrovmImageVersionOutput", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
+            target_id = prelude.String.id,
         }),
         imageArn = schema.new({
             id = id.from(_N, "GetMicrovmImageVersionOutput", "imageArn"),
@@ -1996,6 +2020,12 @@ M.RunMicrovmInput = schema.new({
             target_id = id.from(_N, "Logging"),
             target = M.Logging,
         }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "RunMicrovmInput", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
+            target_id = prelude.String.id,
+        }),
         runHookPayload = schema.new({
             id = id.from(_N, "RunMicrovmInput", "runHookPayload"),
             type = "string",
@@ -2110,6 +2140,12 @@ M.RunMicrovmOutput = schema.new({
             id = id.from(_N, "RunMicrovmOutput", "stateReason"),
             type = "string",
             name = "stateReason",
+            target_id = prelude.String.id,
+        }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "RunMicrovmOutput", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
             target_id = prelude.String.id,
         }),
         ingressNetworkConnectors = schema.new({
@@ -2705,6 +2741,12 @@ M.MicrovmImageVersionSummary = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "MicrovmImageVersionSummary", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
+            target_id = prelude.String.id,
+        }),
         imageArn = schema.new({
             id = id.from(_N, "MicrovmImageVersionSummary", "imageArn"),
             type = "string",
@@ -2890,6 +2932,12 @@ M.UpdateMicrovmImageInput = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "UpdateMicrovmImageInput", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
+            target_id = prelude.String.id,
+        }),
         imageIdentifier = schema.new({
             id = id.from(_N, "UpdateMicrovmImageInput", "imageIdentifier"),
             type = "string",
@@ -3054,6 +3102,12 @@ M.UpdateMicrovmImageOutput = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "UpdateMicrovmImageOutput", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
+            target_id = prelude.String.id,
+        }),
         updatedAt = schema.new({
             id = id.from(_N, "UpdateMicrovmImageOutput", "updatedAt"),
             type = "timestamp",
@@ -3204,6 +3258,12 @@ M.UpdateMicrovmImageVersionOutput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+        kmsKeyIdentifier = schema.new({
+            id = id.from(_N, "UpdateMicrovmImageVersionOutput", "kmsKeyIdentifier"),
+            type = "string",
+            name = "kmsKeyIdentifier",
+            target_id = prelude.String.id,
         }),
         imageArn = schema.new({
             id = id.from(_N, "UpdateMicrovmImageVersionOutput", "imageArn"),

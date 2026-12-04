@@ -560,6 +560,96 @@ function M.items_list_virtual_m_f_a_devices(client, input)
     })
 end
 
+--- Returns a page iterator for listWorkloadIdentityProviderOutboundSigners.
+function M.pages_list_workload_identity_provider_outbound_signers(client, input)
+    return paginator.pages(client, "listWorkloadIdentityProviderOutboundSigners", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "OutboundSigners",
+    })
+end
+
+--- Returns an item iterator for listWorkloadIdentityProviderOutboundSigners.
+function M.items_list_workload_identity_provider_outbound_signers(client, input)
+    return paginator.items(client, "listWorkloadIdentityProviderOutboundSigners", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "OutboundSigners",
+    })
+end
+
+--- Returns a page iterator for listWorkloadIdentityProviderTags.
+function M.pages_list_workload_identity_provider_tags(client, input)
+    return paginator.pages(client, "listWorkloadIdentityProviderTags", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "Tags",
+    })
+end
+
+--- Returns an item iterator for listWorkloadIdentityProviderTags.
+function M.items_list_workload_identity_provider_tags(client, input)
+    return paginator.items(client, "listWorkloadIdentityProviderTags", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "Tags",
+    })
+end
+
+--- Returns a page iterator for listWorkloadIdentityProviders.
+function M.pages_list_workload_identity_providers(client, input)
+    return paginator.pages(client, "listWorkloadIdentityProviders", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "WorkloadIdentityProviders",
+    })
+end
+
+--- Returns an item iterator for listWorkloadIdentityProviders.
+function M.items_list_workload_identity_providers(client, input)
+    return paginator.items(client, "listWorkloadIdentityProviders", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "WorkloadIdentityProviders",
+    })
+end
+
+--- Returns a page iterator for listWorkloadIdentityTemplateTags.
+function M.pages_list_workload_identity_template_tags(client, input)
+    return paginator.pages(client, "listWorkloadIdentityTemplateTags", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "Tags",
+    })
+end
+
+--- Returns an item iterator for listWorkloadIdentityTemplateTags.
+function M.items_list_workload_identity_template_tags(client, input)
+    return paginator.items(client, "listWorkloadIdentityTemplateTags", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "Tags",
+    })
+end
+
+--- Returns a page iterator for listWorkloadIdentityTemplates.
+function M.pages_list_workload_identity_templates(client, input)
+    return paginator.pages(client, "listWorkloadIdentityTemplates", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "WorkloadIdentityTemplates",
+    })
+end
+
+--- Returns an item iterator for listWorkloadIdentityTemplates.
+function M.items_list_workload_identity_templates(client, input)
+    return paginator.items(client, "listWorkloadIdentityTemplates", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "WorkloadIdentityTemplates",
+    })
+end
+
 --- Returns a page iterator for simulateCustomPolicy.
 function M.pages_simulate_custom_policy(client, input)
     return paginator.pages(client, "simulateCustomPolicy", input, {

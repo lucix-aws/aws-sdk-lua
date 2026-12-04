@@ -2678,6 +2678,110 @@ local record M
         "email"
     end
 
+    record CancelPointInTimeRecoveryInput
+        -- The ID of the user pool that contains the recovery that you want to cancel.
+        UserPoolId: string
+        -- The ID of the recovery that you want to cancel. Amazon Cognito returns this ID in the
+        -- response to an InitiatePointInTimeRecovery request.
+        RestoreId: string
+    end
+
+    -- The number of entities of one type that a point-in-time recovery creates, updates,
+    -- and deletes.
+    record RestorePreviewType
+        -- The type of user pool entity that the recovery changes. Can be one of the following
+        -- values.
+        -- Users
+        -- User profiles, including their attributes.
+        -- Groups
+        -- User pool groups.
+        -- User MFAs
+        -- The MFA settings of users.
+        -- Passkeys
+        -- The passkeys that users registered.
+        Entity: string
+        -- The number of entities of this type that the recovery creates. These entities
+        -- existed at the recovery point and were deleted after it.
+        CreateCount: number
+        -- The number of entities of this type that the recovery reverts to their state at the
+        -- recovery point. These entities were modified after the recovery point.
+        UpdateCount: number
+        -- The number of entities of this type that the recovery deletes. These entities were
+        -- created after the recovery point.
+        DeleteCount: number
+    end
+
+    enum RestoreStatusType
+        "PREVIEW_GENERATING"
+        "PREVIEW_GENERATED"
+        "PREVIEW_CANCELLED"
+        "PREVIEW_GENERATION_FAILED"
+        "PREVIEW_EXPIRED"
+        "RESTORING"
+        "RESTORE_COMPLETED"
+        "TEMPORARY_INTERNAL_ERROR_SEE_SUPPORT_CASE"
+        "AWS_ABORTED"
+    end
+
+    -- The details of a point-in-time recovery of a user pool.
+    record RestorationType
+        -- The ID of the recovery. Use this ID in requests to describe, start, or cancel the
+        -- recovery.
+        RestoreId: string
+        -- The status of the recovery. Can be one of the following values.
+        -- PREVIEW_GENERATING
+        -- Amazon Cognito is generating the recovery preview, which might not be available
+        -- immediately. Write operations in the user pool are paused.
+        -- PREVIEW_GENERATED
+        -- The recovery preview is ready for review. Write operations in the user
+        -- pool are paused. Within 24 hours after you initiate the recovery, apply
+        -- it with a StartPointInTimeRecovery request or discard it with
+        -- a CancelPointInTimeRecovery request.
+        -- PREVIEW_CANCELLED
+        -- You canceled the recovery. Amazon Cognito resumed write operations and
+        -- didn't change your user pool data.
+        -- PREVIEW_GENERATION_FAILED
+        -- Amazon Cognito couldn't generate the recovery preview. Amazon Cognito resumed write
+        -- operations and didn't change your user pool data. You can initiate a
+        -- new recovery.
+        -- PREVIEW_EXPIRED
+        -- You didn't start or cancel the recovery within 24 hours after you
+        -- initiated it. Amazon Cognito resumed write operations and didn't change your
+        -- user pool data.
+        -- RESTORING
+        -- Amazon Cognito is restoring user data in the user pool to its state at the
+        -- recovery point. Write operations in the user pool are paused.
+        -- RESTORE_COMPLETED
+        -- Amazon Cognito restored your user pool to its state at the recovery point and
+        -- resumed write operations.
+        -- TEMPORARY_INTERNAL_ERROR_SEE_SUPPORT_CASE
+        -- The recovery encountered an internal error. Write operations in the user
+        -- pool remain paused. Amazon Web Services Support contacts you through a support case to
+        -- resolve the issue.
+        -- AWS_ABORTED
+        -- Amazon Cognito stopped the recovery because of an internal failure. Write
+        -- operations in the user pool remain paused, and you can't cancel or
+        -- retry the recovery. Amazon Web Services Support contacts you through a support case to
+        -- resolve the issue.
+        RestoreStatus: string
+        -- The point in time that the recovery restores the user pool to.
+        RestoreTimestamp: number
+        -- The end of the period of changes that the recovery reverts. This time is shortly
+        -- after the time that you initiated the recovery. The recovery reverts changes to user
+        -- data that occurred between RestoreTimestamp and
+        -- TriggerTimestamp.
+        TriggerTimestamp: number
+        -- The recovery preview. For each type of entity, the preview shows the number of
+        -- entities that the recovery creates, updates, and deletes. The preview doesn't
+        -- include user data. Amazon Cognito returns the preview when it's available.
+        RestorePreview: {RestorePreviewType}
+    end
+
+    record CancelPointInTimeRecoveryOutput
+        -- The details of the canceled recovery, including its status.
+        Restoration: RestorationType
+    end
+
     -- Represents the request to change a user password.
     record ChangePasswordInput
         -- The user's previous password. Required if the user has a password. If the user
@@ -2927,6 +3031,50 @@ local record M
         -- can automatically sign users in with the one-time password that they provided in a
         -- successful ConfirmSignUp request.
         Session: string
+    end
+
+    record CreateCIMDPolicyInput
+        -- The ID of the user pool where you want to create the CIMD policy.
+        UserPoolId: string
+        -- The ID of the app client that you want to associate with the CIMD policy.
+        ClientId: string
+        -- A friendly name for the CIMD policy.
+        PolicyName: string
+        -- The length of time, in seconds, that Amazon Cognito caches a client metadata document
+        -- that it retrieved from a URL that matches the policy. The value must be between 86,400
+        -- seconds (one day) and 31,556,952 seconds (one year).
+        CacheDuration: number
+        -- One to five HTTPS URL patterns. Amazon Cognito accepts a client ID metadata document
+        -- URL only when it matches one of these patterns. Patterns can contain the *
+        -- wildcard character.
+        URLPatterns: {string}
+    end
+
+    -- The configuration of a Client ID Metadata Document (CIMD) policy.
+    record CIMDPolicyType
+        -- The ID of the user pool that contains the CIMD policy.
+        UserPoolId: string
+        -- The ID of the CIMD policy.
+        CIMDPolicyId: string
+        -- The ID of the app client that the CIMD policy is associated with. Amazon Cognito
+        -- omits this value when the app client no longer exists.
+        ClientId: string
+        -- The friendly name of the CIMD policy.
+        PolicyName: string
+        -- The length of time, in seconds, that Amazon Cognito caches a client metadata document
+        -- that it retrieved from a URL that matches the policy.
+        CacheDuration: number
+        -- The HTTPS URL patterns that a client ID metadata document URL must match.
+        URLPatterns: {string}
+        -- The date and time when the CIMD policy was created.
+        CreationDate: number
+        -- The date and time when the CIMD policy was last modified.
+        LastModifiedDate: number
+    end
+
+    record CreateCIMDPolicyOutput
+        -- The CIMD policy that you created.
+        CIMDPolicy: CIMDPolicyType
     end
 
     record CreateGroupInput
@@ -4775,6 +4923,19 @@ local record M
         -- with refresh tokens. When disabled, token refresh issues only ID and access
         -- tokens.
         RefreshTokenRotation: RefreshTokenRotationType
+        -- Specifies whether Amazon Cognito stores and manages this app client's secret in
+        -- Amazon Web Services
+        -- Secrets Manager instead of returning the plaintext value. Applies only when
+        -- GenerateSecret is true. When you set this parameter to
+        -- true, the response returns ClientSecretArn instead of
+        -- ClientSecret. Amazon Cognito starts the first rotation of the secret right away,
+        -- and then rotates the secret every 7 days by default. You can change the rotation
+        -- schedule in Secrets Manager.
+        -- Defaults to false. If you don't set this parameter, Amazon Cognito doesn't
+        -- manage the secret in Secrets Manager and returns the plaintext ClientSecret
+        -- value. The Amazon Cognito console turns on this option by default when it creates an app client
+        -- with a generated client secret.
+        PublishSecretsInAWSSecretsManager: boolean
     end
 
     enum ClientTypeType
@@ -4792,6 +4953,15 @@ local record M
         ClientId: string
         -- The app client secret.
         ClientSecret: string
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets
+        -- Manager secret that stores this app client's secret, when Amazon Cognito manages
+        -- the secret in Secrets Manager. Retrieve the secret from Secrets Manager by this ARN.
+        -- The SecretString value is a JSON object with userPoolId,
+        -- userPoolClientId, and clientSecretValue fields. Use
+        -- clientSecretValue as the app client secret. Amazon Cognito returns this ARN
+        -- instead of ClientSecret for app clients whose secret it manages in Secrets
+        -- Manager.
+        ClientSecretArn: string
         -- The date and time when the item was modified. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
         -- human-readable format like ISO 8601 or a Java Date object.
         LastModifiedDate: number
@@ -5208,6 +5378,16 @@ local record M
         UserPoolReplica: UserPoolReplicaType
     end
 
+    record DeleteCIMDPolicyInput
+        -- The ID of the user pool that contains the CIMD policy.
+        UserPoolId: string
+        -- The ID of the CIMD policy that you want to delete.
+        CIMDPolicyId: string
+    end
+
+    record DeleteCIMDPolicyOutput
+    end
+
     record DeleteGroupInput
         -- The name of the group that you want to delete.
         GroupName: string
@@ -5359,6 +5539,18 @@ local record M
     record DeleteWebAuthnCredentialOutput
     end
 
+    record DescribeCIMDPolicyInput
+        -- The ID of the user pool that contains the CIMD policy.
+        UserPoolId: string
+        -- The ID of the CIMD policy that you want to describe.
+        CIMDPolicyId: string
+    end
+
+    record DescribeCIMDPolicyOutput
+        -- The configuration of the requested CIMD policy.
+        CIMDPolicy: CIMDPolicyType
+    end
+
     record DescribeIdentityProviderInput
         -- The ID of the user pool that has the IdP that you want to describe..
         UserPoolId: string
@@ -5405,6 +5597,20 @@ local record M
     record DescribeManagedLoginBrandingByClientOutput
         -- The details of the requested branding style.
         ManagedLoginBranding: ManagedLoginBrandingType
+    end
+
+    record DescribePointInTimeRecoveryInput
+        -- The ID of the user pool that contains the recovery that you want to describe.
+        UserPoolId: string
+        -- The ID of the recovery that you want to describe. Amazon Cognito returns this ID in the
+        -- response to an InitiatePointInTimeRecovery request.
+        RestoreId: string
+    end
+
+    record DescribePointInTimeRecoveryOutput
+        -- The details of the requested recovery, including its status, the point in time that
+        -- it restores the user pool to, and the recovery preview.
+        Restoration: RestorationType
     end
 
     record DescribeResourceServerInput
@@ -6653,6 +6859,105 @@ local record M
         AvailableChallenges: {string}
     end
 
+    record InitiatePointInTimeRecoveryInput
+        -- The ID of the user pool that you want to recover.
+        UserPoolId: string
+        -- The point in time that you want to recover your user pool to. Amazon Cognito reverts changes
+        -- to user data that occurred after this time. The recovery point must be at least 15
+        -- minutes in the past and within the recovery period of your user pool feature plan: up
+        -- to 1 day in the past with the Essentials feature plan, or up to 14 days in the past
+        -- with the Plus feature plan.
+        RestoreTimestamp: number
+    end
+
+    record InitiatePointInTimeRecoveryOutput
+        -- The details of the recovery that you initiated. Includes the recovery ID that you
+        -- can use in later requests to describe, start, or cancel the recovery.
+        Restoration: RestorationType
+    end
+
+    record ListCIMDPoliciesInput
+        -- The ID of the user pool whose CIMD policies you want to list.
+        UserPoolId: string
+        -- This API operation returns a limited number of results. The pagination token is an
+        -- identifier that you can present in an additional API request with the same parameters.
+        -- When you include the pagination token, Amazon Cognito returns the next set of
+        -- items after the current list. Subsequent requests return a new pagination token. By
+        -- use of this token, you can paginate through the full list of items.
+        NextToken: string
+        -- The maximum number of CIMD policies that you want Amazon Cognito to return in the
+        -- response.
+        MaxResults: number
+    end
+
+    -- A summary of a Client ID Metadata Document (CIMD) policy, returned by .
+    record CIMDPolicySummaryType
+        -- The ID of the CIMD policy.
+        CIMDPolicyId: string
+        -- The ID of the app client that the CIMD policy is associated with. Amazon Cognito
+        -- omits this value when the app client no longer exists.
+        ClientId: string
+        -- The friendly name of the CIMD policy.
+        PolicyName: string
+        -- The length of time, in seconds, that Amazon Cognito caches a client metadata document
+        -- that it retrieved from a URL that matches the policy.
+        CacheDuration: number
+        -- The date and time when the CIMD policy was created.
+        CreationDate: number
+        -- The date and time when the CIMD policy was last modified.
+        LastModifiedDate: number
+    end
+
+    record ListCIMDPoliciesOutput
+        -- The identifier that Amazon Cognito returned with the previous request to this
+        -- operation. When you include a pagination token in your request, Amazon Cognito returns
+        -- the next set of items in the list. By use of this token, you can paginate through the
+        -- full list of items.
+        NextToken: string
+        -- A summary of each CIMD policy in the user pool.
+        CIMDPolicies: {CIMDPolicySummaryType}
+    end
+
+    record ListClientMetadataURLsInput
+        -- The ID of the user pool that contains the CIMD policy.
+        UserPoolId: string
+        -- The ID of the CIMD policy whose client metadata document URLs you want to
+        -- list.
+        CIMDPolicyId: string
+        -- This API operation returns a limited number of results. The pagination token is an
+        -- identifier that you can present in an additional API request with the same parameters.
+        -- When you include the pagination token, Amazon Cognito returns the next set of
+        -- items after the current list. Subsequent requests return a new pagination token. By
+        -- use of this token, you can paginate through the full list of items.
+        NextToken: string
+        -- The maximum number of URLs that you want Amazon Cognito to return in the
+        -- response.
+        MaxResults: number
+    end
+
+    -- A client metadata document URL that Amazon Cognito has received for a Client ID
+    -- Metadata Document (CIMD) policy, with its cache state.
+    record ClientMetadataURLType
+        -- The client metadata document URL.
+        URL: string
+        -- The date and time when Amazon Cognito cached the client metadata document from this
+        -- URL.
+        CachedDate: number
+        -- The date and time when the cached client metadata document expires.
+        ExpirationDate: number
+    end
+
+    record ListClientMetadataURLsOutput
+        -- The identifier that Amazon Cognito returned with the previous request to this
+        -- operation. When you include a pagination token in your request, Amazon Cognito returns
+        -- the next set of items in the list. By use of this token, you can paginate through the
+        -- full list of items.
+        NextToken: string
+        -- The client metadata document URLs for the CIMD policy, with the cache state of each
+        -- URL.
+        ClientMetadataURLs: {ClientMetadataURLType}
+    end
+
     -- Represents the request to list the devices.
     record ListDevicesInput
         -- A valid access token that Amazon Cognito issued to the currently signed-in user. Must include a scope claim for
@@ -6735,6 +7040,41 @@ local record M
         -- An array of the IdPs in your user pool. For each, the response includes identifiers,
         -- the IdP name and type, and trust-relationship details like the issuer URL.
         Providers: {ProviderDescription}
+        -- The identifier that Amazon Cognito returned with the previous request to this operation. When
+        -- you include a pagination token in your request, Amazon Cognito returns the next set of items in
+        -- the list. By use of this token, you can paginate through the full list of items.
+        NextToken: string
+    end
+
+    record ListPointInTimeRecoveriesInput
+        -- The ID of the user pool where you want to list point-in-time recoveries.
+        UserPoolId: string
+        -- This API operation returns a limited number of results. The pagination token is
+        -- an identifier that you can present in an additional API request with the same parameters. When
+        -- you include the pagination token, Amazon Cognito returns the next set of items after the current list.
+        -- Subsequent requests return a new pagination token. By use of this token, you can paginate
+        -- through the full list of items.
+        NextToken: string
+        -- The maximum number of recoveries that you want Amazon Cognito to return in the response.
+        -- Valid values are 1 through 60. The default value is 60.
+        MaxResults: number
+    end
+
+    -- A summary of a point-in-time recovery of a user pool.
+    record RestorationDescriptionType
+        -- The ID of the recovery.
+        RestoreId: string
+        -- The status of the recovery. For a description of each status, see the
+        -- RestoreStatus parameter of RestorationType.
+        RestoreStatus: string
+        -- The point in time that the recovery restores the user pool to.
+        RestoreTimestamp: number
+    end
+
+    record ListPointInTimeRecoveriesOutput
+        -- A summary of each requested recovery, including its ID, status, and the point in
+        -- time that it restores the user pool to.
+        Restorations: {RestorationDescriptionType}
         -- The identifier that Amazon Cognito returned with the previous request to this operation. When
         -- you include a pagination token in your request, Amazon Cognito returns the next set of items in
         -- the list. By use of this token, you can paginate through the full list of items.
@@ -7845,6 +8185,19 @@ local record M
         Session: string
     end
 
+    record StartPointInTimeRecoveryInput
+        -- The ID of the user pool that contains the recovery that you want to start.
+        UserPoolId: string
+        -- The ID of the recovery that you want to start. Amazon Cognito returns this ID in the response
+        -- to an InitiatePointInTimeRecovery request.
+        RestoreId: string
+    end
+
+    record StartPointInTimeRecoveryOutput
+        -- The details of the recovery that you started, including its status.
+        Restoration: RestorationType
+    end
+
     -- Represents the request to start the user import job.
     record StartUserImportJobInput
         -- The ID of the user pool that you want to start importing users into.
@@ -7938,6 +8291,57 @@ local record M
     end
 
     record UpdateAuthEventFeedbackOutput
+    end
+
+    record UpdateCIMDPolicyInput
+        -- The ID of the user pool that contains the CIMD policy.
+        UserPoolId: string
+        -- The ID of the CIMD policy that you want to update.
+        CIMDPolicyId: string
+        -- The ID of the app client that you want to associate with the CIMD policy.
+        ClientId: string
+        -- A friendly name for the CIMD policy.
+        PolicyName: string
+        -- The length of time, in seconds, that Amazon Cognito caches a client metadata document
+        -- that it retrieved from a URL that matches the policy. The value must be between 86,400
+        -- seconds (one day) and 31,556,952 seconds (one year).
+        CacheDuration: number
+        -- One to five HTTPS URL patterns. Amazon Cognito accepts a client ID metadata document
+        -- URL only when it matches one of these patterns. Patterns can contain the *
+        -- wildcard character.
+        URLPatterns: {string}
+    end
+
+    record UpdateCIMDPolicyOutput
+        -- The updated CIMD policy.
+        CIMDPolicy: CIMDPolicyType
+    end
+
+    -- This exception is thrown when Amazon Cognito doesn't have a cached client metadata
+    -- document for the URL in the request.
+    record CachedCIMDURLDoesNotExistException
+        message: string
+    end
+
+    enum CIMDCacheActionType
+        "REFRESH"
+        "INVALIDATE"
+    end
+
+    record UpdateClientMetadataURLStateInput
+        -- The ID of the user pool that contains the CIMD policy.
+        UserPoolId: string
+        -- The ID of the CIMD policy that the URL belongs to.
+        CIMDPolicyId: string
+        -- The client metadata document URL whose cache state you want to change.
+        URL: string
+        -- The action to take on the cached client metadata document. REFRESH
+        -- retrieves the document from the URL again. INVALIDATE removes the cached
+        -- document.
+        Action: string
+    end
+
+    record UpdateClientMetadataURLStateOutput
     end
 
     -- Represents the request to update the device status.
@@ -8625,6 +9029,23 @@ local record M
         -- with refresh tokens. When disabled, token refresh issues only ID and access
         -- tokens.
         RefreshTokenRotation: RefreshTokenRotationType
+        -- Specifies whether Amazon Cognito stores and manages this app client's secret in
+        -- Amazon Web Services
+        -- Secrets Manager instead of returning the plaintext value. When you set this
+        -- parameter to true, the response returns ClientSecretArn
+        -- instead of ClientSecret. By default, Amazon Cognito rotates the secret every 7 days.
+        -- You can change the rotation schedule in Secrets Manager.
+        -- Set to true to migrate an existing generated secret into Secrets Manager,
+        -- or false to move it back to Amazon Cognito and delete the Secrets Manager secret. If
+        -- you omit this parameter, Amazon Cognito doesn't change how it manages the existing secret.
+        -- Applies only to app clients that already have a generated secret.
+        -- When you set it to true, Amazon Cognito starts managing the app client's
+        -- secret in Secrets Manager and rotates it right away. If the app client has two secrets,
+        -- that first rotation deletes the older one.
+        -- When you set this parameter to false, Amazon Cognito immediately and
+        -- permanently deletes the Secrets Manager secret. There's no recovery window.
+        -- Applications that read the secret from Secrets Manager can no longer get it.
+        PublishSecretsInAWSSecretsManager: boolean
     end
 
     -- Represents the response from the server to the request to update the user pool

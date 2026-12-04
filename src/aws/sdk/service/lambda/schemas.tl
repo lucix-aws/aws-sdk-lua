@@ -2495,6 +2495,39 @@ M.KMSNotFoundException = schema.new({
     },
 })
 
+M.DeleteDurableExecutionInput = schema.new({
+    id = id.from(_N, "DeleteDurableExecutionRequest"),
+    type = "structure",
+    members = {
+        DurableExecutionArn = schema.new({
+            id = id.from(_N, "DeleteDurableExecutionInput", "DurableExecutionArn"),
+            type = "string",
+            name = "DurableExecutionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteDurableExecutionOutput = schema.new({
+    id = id.from(_N, "DeleteDurableExecutionResponse"),
+    type = "structure",
+    members = {
+        DeletionRequestTimestamp = schema.new({
+            id = id.from(_N, "DeleteDurableExecutionOutput", "DeletionRequestTimestamp"),
+            type = "timestamp",
+            name = "DeletionRequestTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetDurableExecutionInput = schema.new({
     id = id.from(_N, "GetDurableExecutionRequest"),
     type = "structure",
@@ -2543,6 +2576,37 @@ M.DurableConfig = schema.new({
             type = "integer",
             name = "ExecutionTimeout",
             target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.PauseDetails = schema.new({
+    id = id.from(_N, "PauseDetails"),
+    type = "structure",
+    members = {
+        PauseRequestTimestamp = schema.new({
+            id = id.from(_N, "PauseDetails", "PauseRequestTimestamp"),
+            type = "timestamp",
+            name = "PauseRequestTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "PauseDetails", "Reason"),
+            type = "string",
+            name = "Reason",
+            target_id = prelude.String.id,
+        }),
+        ExecutionTimeoutPaused = schema.new({
+            id = id.from(_N, "PauseDetails", "ExecutionTimeoutPaused"),
+            type = "boolean",
+            name = "ExecutionTimeoutPaused",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -2659,6 +2723,19 @@ M.GetDurableExecutionOutput = schema.new({
             name = "DurableConfig",
             target_id = id.from(_N, "DurableConfig"),
             target = M.DurableConfig,
+        }),
+        PauseDetails = schema.new({
+            id = id.from(_N, "GetDurableExecutionOutput", "PauseDetails"),
+            type = "structure",
+            name = "PauseDetails",
+            target_id = id.from(_N, "PauseDetails"),
+            target = M.PauseDetails,
+        }),
+        ExpectedExecutionTimeoutTimestamp = schema.new({
+            id = id.from(_N, "GetDurableExecutionOutput", "ExpectedExecutionTimeoutTimestamp"),
+            type = "timestamp",
+            name = "ExpectedExecutionTimeoutTimestamp",
+            target_id = prelude.Timestamp.id,
         }),
     },
 })
@@ -3015,6 +3092,99 @@ M.ExecutionFailedDetails = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.EventPauseReason = schema.new({
+    id = id.from(_N, "EventPauseReason"),
+    type = "structure",
+    members = {
+        Payload = schema.new({
+            id = id.from(_N, "EventPauseReason", "Payload"),
+            type = "string",
+            name = "Payload",
+            target_id = prelude.String.id,
+        }),
+        Truncated = schema.new({
+            id = id.from(_N, "EventPauseReason", "Truncated"),
+            type = "boolean",
+            name = "Truncated",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ExecutionPausedDetails = schema.new({
+    id = id.from(_N, "ExecutionPausedDetails"),
+    type = "structure",
+    members = {
+        PauseRequestTimestamp = schema.new({
+            id = id.from(_N, "ExecutionPausedDetails", "PauseRequestTimestamp"),
+            type = "timestamp",
+            name = "PauseRequestTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "ExecutionPausedDetails", "Reason"),
+            type = "structure",
+            name = "Reason",
+            target_id = id.from(_N, "EventPauseReason"),
+            target = M.EventPauseReason,
+        }),
+        ExecutionTimeoutPaused = schema.new({
+            id = id.from(_N, "ExecutionPausedDetails", "ExecutionTimeoutPaused"),
+            type = "boolean",
+            name = "ExecutionTimeoutPaused",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.EventResumeReason = schema.new({
+    id = id.from(_N, "EventResumeReason"),
+    type = "structure",
+    members = {
+        Payload = schema.new({
+            id = id.from(_N, "EventResumeReason", "Payload"),
+            type = "string",
+            name = "Payload",
+            target_id = prelude.String.id,
+        }),
+        Truncated = schema.new({
+            id = id.from(_N, "EventResumeReason", "Truncated"),
+            type = "boolean",
+            name = "Truncated",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ExecutionResumedDetails = schema.new({
+    id = id.from(_N, "ExecutionResumedDetails"),
+    type = "structure",
+    members = {
+        ResumeRequestTimestamp = schema.new({
+            id = id.from(_N, "ExecutionResumedDetails", "ResumeRequestTimestamp"),
+            type = "timestamp",
+            name = "ResumeRequestTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "ExecutionResumedDetails", "Reason"),
+            type = "structure",
+            name = "Reason",
+            target_id = id.from(_N, "EventResumeReason"),
+            target = M.EventResumeReason,
         }),
     },
 })
@@ -3484,6 +3654,20 @@ M.Event = schema.new({
             target_id = id.from(_N, "InvocationCompletedDetails"),
             target = M.InvocationCompletedDetails,
         }),
+        ExecutionPausedDetails = schema.new({
+            id = id.from(_N, "Event", "ExecutionPausedDetails"),
+            type = "structure",
+            name = "ExecutionPausedDetails",
+            target_id = id.from(_N, "ExecutionPausedDetails"),
+            target = M.ExecutionPausedDetails,
+        }),
+        ExecutionResumedDetails = schema.new({
+            id = id.from(_N, "Event", "ExecutionResumedDetails"),
+            type = "structure",
+            name = "ExecutionResumedDetails",
+            target_id = id.from(_N, "ExecutionResumedDetails"),
+            target = M.ExecutionResumedDetails,
+        }),
     },
 })
 
@@ -3577,6 +3761,89 @@ M.GetDurableExecutionStateOutput = schema.new({
             target_id = prelude.String.id,
         }),
     },
+})
+
+M.PauseDurableExecutionInput = schema.new({
+    id = id.from(_N, "PauseDurableExecutionRequest"),
+    type = "structure",
+    members = {
+        DurableExecutionArn = schema.new({
+            id = id.from(_N, "PauseDurableExecutionInput", "DurableExecutionArn"),
+            type = "string",
+            name = "DurableExecutionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "PauseDurableExecutionInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "PauseDurableExecutionInput", "Reason"),
+            type = "string",
+            name = "Reason",
+            target_id = prelude.String.id,
+        }),
+        ExecutionTimeoutPaused = schema.new({
+            id = id.from(_N, "PauseDurableExecutionInput", "ExecutionTimeoutPaused"),
+            type = "boolean",
+            name = "ExecutionTimeoutPaused",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = true },
+            },
+        }),
+    },
+})
+
+M.PauseDurableExecutionOutput = schema.new({
+    id = id.from(_N, "PauseDurableExecutionResponse"),
+    type = "structure",
+})
+
+M.ResumeDurableExecutionInput = schema.new({
+    id = id.from(_N, "ResumeDurableExecutionRequest"),
+    type = "structure",
+    members = {
+        DurableExecutionArn = schema.new({
+            id = id.from(_N, "ResumeDurableExecutionInput", "DurableExecutionArn"),
+            type = "string",
+            name = "DurableExecutionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "ResumeDurableExecutionInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "ResumeDurableExecutionInput", "Reason"),
+            type = "string",
+            name = "Reason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ResumeDurableExecutionOutput = schema.new({
+    id = id.from(_N, "ResumeDurableExecutionResponse"),
+    type = "structure",
 })
 
 M.StopDurableExecutionInput = schema.new({
@@ -13272,6 +13539,18 @@ M.DeleteCodeSigningConfig = schema.operation({
     },
 })
 
+M.DeleteDurableExecution = schema.operation({
+    id = id.from("com.amazonaws.lambda", "DeleteDurableExecution"),
+    input = M.DeleteDurableExecutionInput,
+    output = M.DeleteDurableExecutionOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/2025-12-01/durable-executions/{DurableExecutionArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteEventSourceMapping = schema.operation({
     id = id.from("com.amazonaws.lambda", "DeleteEventSourceMapping"),
     input = M.DeleteEventSourceMappingInput,
@@ -13873,6 +14152,18 @@ M.ListVersionsByFunction = schema.operation({
     },
 })
 
+M.PauseDurableExecution = schema.operation({
+    id = id.from("com.amazonaws.lambda", "PauseDurableExecution"),
+    input = M.PauseDurableExecutionInput,
+    output = M.PauseDurableExecutionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2025-12-01/durable-executions/{DurableExecutionArn}/pause" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.PublishLayerVersion = schema.operation({
     id = id.from("com.amazonaws.lambda", "PublishLayerVersion"),
     input = M.PublishLayerVersionInput,
@@ -14011,6 +14302,18 @@ M.RemovePermission = schema.operation({
     output = M.RemovePermissionOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/2015-03-31/functions/{FunctionName}/policy/{StatementId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ResumeDurableExecution = schema.operation({
+    id = id.from("com.amazonaws.lambda", "ResumeDurableExecution"),
+    input = M.ResumeDurableExecutionInput,
+    output = M.ResumeDurableExecutionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2025-12-01/durable-executions/{DurableExecutionArn}/resume" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

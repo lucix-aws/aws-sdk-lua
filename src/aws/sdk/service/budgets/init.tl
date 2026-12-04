@@ -34,6 +34,8 @@ local record Client
     describeBudgetNotificationsForAccount: function(Client, types.DescribeBudgetNotificationsForAccountInput, ? base_client.InvokeOptions): async.Operation<types.DescribeBudgetNotificationsForAccountOutput>
     describeBudgetPerformanceHistory: function(Client, types.DescribeBudgetPerformanceHistoryInput, ? base_client.InvokeOptions): async.Operation<types.DescribeBudgetPerformanceHistoryOutput>
     describeBudgets: function(Client, types.DescribeBudgetsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeBudgetsOutput>
+    describeBudgetSpend: function(Client, types.DescribeBudgetSpendInput, ? base_client.InvokeOptions): async.Operation<types.DescribeBudgetSpendOutput>
+    describeBudgetSpendForPrincipal: function(Client, types.DescribeBudgetSpendForPrincipalInput, ? base_client.InvokeOptions): async.Operation<types.DescribeBudgetSpendForPrincipalOutput>
     describeNotificationsForBudget: function(Client, types.DescribeNotificationsForBudgetInput, ? base_client.InvokeOptions): async.Operation<types.DescribeNotificationsForBudgetOutput>
     describeSubscribersForNotification: function(Client, types.DescribeSubscribersForNotificationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSubscribersForNotificationOutput>
     executeBudgetAction: function(Client, types.ExecuteBudgetActionInput, ? base_client.InvokeOptions): async.Operation<types.ExecuteBudgetActionOutput>
@@ -150,6 +152,14 @@ end
 
 function C:describeBudgets(input: types.DescribeBudgetsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeBudgetsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeBudgets as schema.OperationSchema, input, options) as async.Operation<types.DescribeBudgetsOutput>
+end
+
+function C:describeBudgetSpend(input: types.DescribeBudgetSpendInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeBudgetSpendOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeBudgetSpend as schema.OperationSchema, input, options) as async.Operation<types.DescribeBudgetSpendOutput>
+end
+
+function C:describeBudgetSpendForPrincipal(input: types.DescribeBudgetSpendForPrincipalInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeBudgetSpendForPrincipalOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeBudgetSpendForPrincipal as schema.OperationSchema, input, options) as async.Operation<types.DescribeBudgetSpendForPrincipalOutput>
 end
 
 function C:describeNotificationsForBudget(input: types.DescribeNotificationsForBudgetInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeNotificationsForBudgetOutput>

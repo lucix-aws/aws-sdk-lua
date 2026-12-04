@@ -96,6 +96,7 @@ local record Client
     listTenantResources: function(Client, types.ListTenantResourcesInput, ? base_client.InvokeOptions): async.Operation<types.ListTenantResourcesOutput>
     listTenants: function(Client, types.ListTenantsInput, ? base_client.InvokeOptions): async.Operation<types.ListTenantsOutput>
     putAccountDedicatedIpWarmupAttributes: function(Client, types.PutAccountDedicatedIpWarmupAttributesInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountDedicatedIpWarmupAttributesOutput>
+    putAccountDeliveryAttributes: function(Client, types.PutAccountDeliveryAttributesInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountDeliveryAttributesOutput>
     putAccountDetails: function(Client, types.PutAccountDetailsInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountDetailsOutput>
     putAccountPricingAttributes: function(Client, types.PutAccountPricingAttributesInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountPricingAttributesOutput>
     putAccountSendingAttributes: function(Client, types.PutAccountSendingAttributesInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountSendingAttributesOutput>
@@ -488,6 +489,10 @@ end
 
 function C:putAccountDedicatedIpWarmupAttributes(input: types.PutAccountDedicatedIpWarmupAttributesInput, options?: base_client.InvokeOptions): async.Operation<types.PutAccountDedicatedIpWarmupAttributesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAccountDedicatedIpWarmupAttributes as schema.OperationSchema, input, options) as async.Operation<types.PutAccountDedicatedIpWarmupAttributesOutput>
+end
+
+function C:putAccountDeliveryAttributes(input: types.PutAccountDeliveryAttributesInput, options?: base_client.InvokeOptions): async.Operation<types.PutAccountDeliveryAttributesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAccountDeliveryAttributes as schema.OperationSchema, input, options) as async.Operation<types.PutAccountDeliveryAttributesOutput>
 end
 
 function C:putAccountDetails(input: types.PutAccountDetailsInput, options?: base_client.InvokeOptions): async.Operation<types.PutAccountDetailsOutput>

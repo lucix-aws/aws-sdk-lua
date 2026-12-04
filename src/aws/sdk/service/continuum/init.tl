@@ -24,9 +24,14 @@ local record Client
     createCollector: function(Client, types.CreateCollectorInput, ? base_client.InvokeOptions): async.Operation<types.CreateCollectorOutput>
     createEnvironment: function(Client, types.CreateEnvironmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateEnvironmentOutput>
     createIntegration: function(Client, types.CreateIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.CreateIntegrationOutput>
+    createPackageDecision: function(Client, types.CreatePackageDecisionInput, ? base_client.InvokeOptions): async.Operation<types.CreatePackageDecisionOutput>
+    createSupplyChainPolicy: function(Client, types.CreateSupplyChainPolicyInput, ? base_client.InvokeOptions): async.Operation<types.CreateSupplyChainPolicyOutput>
+    createSupplyChainPolicyException: function(Client, types.CreateSupplyChainPolicyExceptionInput, ? base_client.InvokeOptions): async.Operation<types.CreateSupplyChainPolicyExceptionOutput>
     deleteCollector: function(Client, types.DeleteCollectorInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCollectorOutput>
     deleteEnvironment: function(Client, types.DeleteEnvironmentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteEnvironmentOutput>
     deleteIntegration: function(Client, types.DeleteIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIntegrationOutput>
+    deleteSupplyChainPolicy: function(Client, types.DeleteSupplyChainPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSupplyChainPolicyOutput>
+    deleteSupplyChainPolicyException: function(Client, types.DeleteSupplyChainPolicyExceptionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSupplyChainPolicyExceptionOutput>
     disassociateCollector: function(Client, types.DisassociateCollectorInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateCollectorOutput>
     getCodeFinding: function(Client, types.GetCodeFindingInput, ? base_client.InvokeOptions): async.Operation<types.GetCodeFindingOutput>
     getCodeIssue: function(Client, types.GetCodeIssueInput, ? base_client.InvokeOptions): async.Operation<types.GetCodeIssueOutput>
@@ -36,7 +41,12 @@ local record Client
     getCollectorDataAccessAuthorization: function(Client, types.GetCollectorDataAccessAuthorizationInput, ? base_client.InvokeOptions): async.Operation<types.GetCollectorDataAccessAuthorizationOutput>
     getEnvironment: function(Client, types.GetEnvironmentInput, ? base_client.InvokeOptions): async.Operation<types.GetEnvironmentOutput>
     getIntegration: function(Client, types.GetIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.GetIntegrationOutput>
+    getPackageDecision: function(Client, types.GetPackageDecisionInput, ? base_client.InvokeOptions): async.Operation<types.GetPackageDecisionOutput>
     getResourcePolicy: function(Client, types.GetResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetResourcePolicyOutput>
+    getSupplyChainManagedPolicy: function(Client, types.GetSupplyChainManagedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetSupplyChainManagedPolicyOutput>
+    getSupplyChainPolicy: function(Client, types.GetSupplyChainPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetSupplyChainPolicyOutput>
+    getSupplyChainPolicyException: function(Client, types.GetSupplyChainPolicyExceptionInput, ? base_client.InvokeOptions): async.Operation<types.GetSupplyChainPolicyExceptionOutput>
+    getVulnerability: function(Client, types.GetVulnerabilityInput, ? base_client.InvokeOptions): async.Operation<types.GetVulnerabilityOutput>
     listAssociatedCollectors: function(Client, types.ListAssociatedCollectorsInput, ? base_client.InvokeOptions): async.Operation<types.ListAssociatedCollectorsOutput>
     listAssociatedEnvironments: function(Client, types.ListAssociatedEnvironmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListAssociatedEnvironmentsOutput>
     listCodeFindings: function(Client, types.ListCodeFindingsInput, ? base_client.InvokeOptions): async.Operation<types.ListCodeFindingsOutput>
@@ -44,13 +54,22 @@ local record Client
     listCodeIssues: function(Client, types.ListCodeIssuesInput, ? base_client.InvokeOptions): async.Operation<types.ListCodeIssuesOutput>
     listCodeScans: function(Client, types.ListCodeScansInput, ? base_client.InvokeOptions): async.Operation<types.ListCodeScansOutput>
     listCollectors: function(Client, types.ListCollectorsInput, ? base_client.InvokeOptions): async.Operation<types.ListCollectorsOutput>
+    listDecisionEvidence: function(Client, types.ListDecisionEvidenceInput, ? base_client.InvokeOptions): async.Operation<types.ListDecisionEvidenceOutput>
     listEnvironments: function(Client, types.ListEnvironmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListEnvironmentsOutput>
     listIntegrations: function(Client, types.ListIntegrationsInput, ? base_client.InvokeOptions): async.Operation<types.ListIntegrationsOutput>
+    listPackageDecisions: function(Client, types.ListPackageDecisionsInput, ? base_client.InvokeOptions): async.Operation<types.ListPackageDecisionsOutput>
+    listSupplyChainPolicies: function(Client, types.ListSupplyChainPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.ListSupplyChainPoliciesOutput>
+    listSupplyChainPolicyExceptions: function(Client, types.ListSupplyChainPolicyExceptionsInput, ? base_client.InvokeOptions): async.Operation<types.ListSupplyChainPolicyExceptionsOutput>
+    listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     putResourcePolicy: function(Client, types.PutResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
     startIntegrationAuthorization: function(Client, types.StartIntegrationAuthorizationInput, ? base_client.InvokeOptions): async.Operation<types.StartIntegrationAuthorizationOutput>
+    tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
+    untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateCollector: function(Client, types.UpdateCollectorInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCollectorOutput>
     updateEnvironment: function(Client, types.UpdateEnvironmentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateEnvironmentOutput>
     updateIntegration: function(Client, types.UpdateIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateIntegrationOutput>
+    updateSupplyChainPolicy: function(Client, types.UpdateSupplyChainPolicyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSupplyChainPolicyOutput>
+    updateSupplyChainPolicyException: function(Client, types.UpdateSupplyChainPolicyExceptionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSupplyChainPolicyExceptionOutput>
 end
 
 local record M
@@ -63,7 +82,7 @@ C.invokeOperation = base_client.invokeOperation as function(Client, schema.Servi
 
 function M.new(cfg?: base_client.ClientConfig): Client
     local c = cfg or {} as base_client.ClientConfig
-    c.service_id = "ContinuumControlPlane"
+    c.service_id = "Continuum"
     if not c.protocol then c.protocol = restjson_protocol.new() as protocol_mod.ClientProtocol end
     if not c.endpoint_provider then
         c.endpoint_provider = function(params: {string:any}): endpoint.Endpoint, string
@@ -119,6 +138,18 @@ function C:createIntegration(input: types.CreateIntegrationInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateIntegration as schema.OperationSchema, input, options) as async.Operation<types.CreateIntegrationOutput>
 end
 
+function C:createPackageDecision(input: types.CreatePackageDecisionInput, options?: base_client.InvokeOptions): async.Operation<types.CreatePackageDecisionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreatePackageDecision as schema.OperationSchema, input, options) as async.Operation<types.CreatePackageDecisionOutput>
+end
+
+function C:createSupplyChainPolicy(input: types.CreateSupplyChainPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSupplyChainPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSupplyChainPolicy as schema.OperationSchema, input, options) as async.Operation<types.CreateSupplyChainPolicyOutput>
+end
+
+function C:createSupplyChainPolicyException(input: types.CreateSupplyChainPolicyExceptionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSupplyChainPolicyExceptionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSupplyChainPolicyException as schema.OperationSchema, input, options) as async.Operation<types.CreateSupplyChainPolicyExceptionOutput>
+end
+
 function C:deleteCollector(input: types.DeleteCollectorInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCollectorOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCollector as schema.OperationSchema, input, options) as async.Operation<types.DeleteCollectorOutput>
 end
@@ -129,6 +160,14 @@ end
 
 function C:deleteIntegration(input: types.DeleteIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteIntegration as schema.OperationSchema, input, options) as async.Operation<types.DeleteIntegrationOutput>
+end
+
+function C:deleteSupplyChainPolicy(input: types.DeleteSupplyChainPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSupplyChainPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSupplyChainPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteSupplyChainPolicyOutput>
+end
+
+function C:deleteSupplyChainPolicyException(input: types.DeleteSupplyChainPolicyExceptionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSupplyChainPolicyExceptionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSupplyChainPolicyException as schema.OperationSchema, input, options) as async.Operation<types.DeleteSupplyChainPolicyExceptionOutput>
 end
 
 function C:disassociateCollector(input: types.DisassociateCollectorInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateCollectorOutput>
@@ -167,8 +206,28 @@ function C:getIntegration(input: types.GetIntegrationInput, options?: base_clien
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIntegration as schema.OperationSchema, input, options) as async.Operation<types.GetIntegrationOutput>
 end
 
+function C:getPackageDecision(input: types.GetPackageDecisionInput, options?: base_client.InvokeOptions): async.Operation<types.GetPackageDecisionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPackageDecision as schema.OperationSchema, input, options) as async.Operation<types.GetPackageDecisionOutput>
+end
+
 function C:getResourcePolicy(input: types.GetResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetResourcePolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.GetResourcePolicyOutput>
+end
+
+function C:getSupplyChainManagedPolicy(input: types.GetSupplyChainManagedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetSupplyChainManagedPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSupplyChainManagedPolicy as schema.OperationSchema, input, options) as async.Operation<types.GetSupplyChainManagedPolicyOutput>
+end
+
+function C:getSupplyChainPolicy(input: types.GetSupplyChainPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetSupplyChainPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSupplyChainPolicy as schema.OperationSchema, input, options) as async.Operation<types.GetSupplyChainPolicyOutput>
+end
+
+function C:getSupplyChainPolicyException(input: types.GetSupplyChainPolicyExceptionInput, options?: base_client.InvokeOptions): async.Operation<types.GetSupplyChainPolicyExceptionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSupplyChainPolicyException as schema.OperationSchema, input, options) as async.Operation<types.GetSupplyChainPolicyExceptionOutput>
+end
+
+function C:getVulnerability(input: types.GetVulnerabilityInput, options?: base_client.InvokeOptions): async.Operation<types.GetVulnerabilityOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetVulnerability as schema.OperationSchema, input, options) as async.Operation<types.GetVulnerabilityOutput>
 end
 
 function C:listAssociatedCollectors(input: types.ListAssociatedCollectorsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAssociatedCollectorsOutput>
@@ -199,6 +258,10 @@ function C:listCollectors(input: types.ListCollectorsInput, options?: base_clien
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCollectors as schema.OperationSchema, input, options) as async.Operation<types.ListCollectorsOutput>
 end
 
+function C:listDecisionEvidence(input: types.ListDecisionEvidenceInput, options?: base_client.InvokeOptions): async.Operation<types.ListDecisionEvidenceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDecisionEvidence as schema.OperationSchema, input, options) as async.Operation<types.ListDecisionEvidenceOutput>
+end
+
 function C:listEnvironments(input: types.ListEnvironmentsInput, options?: base_client.InvokeOptions): async.Operation<types.ListEnvironmentsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListEnvironments as schema.OperationSchema, input, options) as async.Operation<types.ListEnvironmentsOutput>
 end
@@ -207,12 +270,36 @@ function C:listIntegrations(input: types.ListIntegrationsInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIntegrations as schema.OperationSchema, input, options) as async.Operation<types.ListIntegrationsOutput>
 end
 
+function C:listPackageDecisions(input: types.ListPackageDecisionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPackageDecisionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPackageDecisions as schema.OperationSchema, input, options) as async.Operation<types.ListPackageDecisionsOutput>
+end
+
+function C:listSupplyChainPolicies(input: types.ListSupplyChainPoliciesInput, options?: base_client.InvokeOptions): async.Operation<types.ListSupplyChainPoliciesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSupplyChainPolicies as schema.OperationSchema, input, options) as async.Operation<types.ListSupplyChainPoliciesOutput>
+end
+
+function C:listSupplyChainPolicyExceptions(input: types.ListSupplyChainPolicyExceptionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListSupplyChainPolicyExceptionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSupplyChainPolicyExceptions as schema.OperationSchema, input, options) as async.Operation<types.ListSupplyChainPolicyExceptionsOutput>
+end
+
+function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
+end
+
 function C:putResourcePolicy(input: types.PutResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.PutResourcePolicyOutput>
 end
 
 function C:startIntegrationAuthorization(input: types.StartIntegrationAuthorizationInput, options?: base_client.InvokeOptions): async.Operation<types.StartIntegrationAuthorizationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartIntegrationAuthorization as schema.OperationSchema, input, options) as async.Operation<types.StartIntegrationAuthorizationOutput>
+end
+
+function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TagResource as schema.OperationSchema, input, options) as async.Operation<types.TagResourceOutput>
+end
+
+function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
 end
 
 function C:updateCollector(input: types.UpdateCollectorInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateCollectorOutput>
@@ -225,6 +312,14 @@ end
 
 function C:updateIntegration(input: types.UpdateIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateIntegration as schema.OperationSchema, input, options) as async.Operation<types.UpdateIntegrationOutput>
+end
+
+function C:updateSupplyChainPolicy(input: types.UpdateSupplyChainPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSupplyChainPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSupplyChainPolicy as schema.OperationSchema, input, options) as async.Operation<types.UpdateSupplyChainPolicyOutput>
+end
+
+function C:updateSupplyChainPolicyException(input: types.UpdateSupplyChainPolicyExceptionInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSupplyChainPolicyExceptionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSupplyChainPolicyException as schema.OperationSchema, input, options) as async.Operation<types.UpdateSupplyChainPolicyExceptionOutput>
 end
 
 return M

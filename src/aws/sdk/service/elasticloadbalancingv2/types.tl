@@ -532,6 +532,49 @@ local record M
         Priority: number
     end
 
+    enum ClientCertificateIdentityFilterAction
+        "accept"
+    end
+
+    enum ClientCertificateIdentityFilterField
+        "subject-cn"
+        "subject-ou"
+        "san-dns"
+        "san-uri"
+    end
+
+    enum ClientCertificateIdentityFilterMatchType
+        "exact"
+        "prefix"
+    end
+
+    -- Describes a client certificate identity filter.
+    record ClientCertificateIdentityFilter
+        -- The client certificate field to match. The possible values are:
+        -- subject-cn – The common name in the certificate subject.
+        -- subject-ou – The organizational unit in the certificate subject.
+        -- san-dns – A DNS name in the subject alternative name (SAN).
+        -- san-uri – A URI in the subject alternative name (SAN).
+        -- If the client certificate doesn't contain the field, the filter doesn't match. If the
+        -- field has multiple values, the filter matches if it matches any one of the values.
+        Field: string
+        -- The action to take when the client certificate matches the filter. The only supported
+        -- action is accept.
+        Action: string
+        -- The match type. The possible values are exact and
+        -- prefix.
+        -- For the subject-cn, subject-ou, and san-dns
+        -- fields, matching is case-insensitive. For the san-uri field, the scheme and host
+        -- are matched case-insensitively, and the rest of the URI is matched case-sensitively.
+        MatchType: string
+        -- The value to match. The value must be 1–256 printable ASCII characters.
+        -- If the field is san-uri, the value must begin with a letter. Before the
+        -- first colon, the value can contain only letters, digits, plus signs (+), hyphens (-), or
+        -- periods (.). If the match type is exact, the value must contain a colon. For
+        -- example, spiffe://example.com/workload is a valid value.
+        Value: string
+    end
+
     enum TrustStoreAssociationStatusEnum
         "active"
         "removed"
@@ -539,9 +582,11 @@ local record M
 
     -- Information about the mutual authentication attributes of a listener.
     record MutualAuthenticationAttributes
-        -- The client certificate handling method. Options are off,
-        -- passthrough or verify. The default value is
-        -- off.
+        -- The client certificate handling method. The default value is off.
+        -- [Application Load Balancers] The possible values are off,
+        -- passthrough, and verify.
+        -- [Network Load Balancers] The possible values are off and
+        -- verify.
         Mode: string
         -- The Amazon Resource Name (ARN) of the trust store.
         TrustStoreArn: string
@@ -551,6 +596,13 @@ local record M
         TrustStoreAssociationStatus: string
         -- Indicates whether trust store CA certificate names are advertised.
         AdvertiseTrustStoreCaNames: string
+        -- [Network Load Balancers] The client certificate identity filters. The load balancer
+        -- admits a connection only if the client certificate matches at least one filter. If you
+        -- don't specify any filters, the load balancer admits every client certificate that passes
+        -- trust store validation and revocation checks.
+        -- You can specify filters only when the mode is verify. You can specify up
+        -- to 100 filters per listener.
+        ClientCertificateIdentityFilters: {ClientCertificateIdentityFilter}
     end
 
     enum ProtocolEnum
@@ -600,7 +652,7 @@ local record M
         AlpnPolicy: {string}
         -- The tags to assign to the listener.
         Tags: {Tag}
-        -- [HTTPS listeners] The mutual authentication configuration information.
+        -- [HTTPS and TLS listeners] The mutual authentication configuration information.
         MutualAuthentication: MutualAuthenticationAttributes
     end
 
@@ -1828,6 +1880,12 @@ local record M
         -- has information about the cipher suite negotiated with the client. Both headers are in
         -- OpenSSL format. The possible values for the attribute are true and
         -- false. The default is false.
+        -- routing.http.x_amzn_tls_kx.enabled - Indicates whether the
+        -- x-amzn-tls-kx header, which contains information about the negotiated key
+        -- exchange group, is added to the client request before sending it to the target. The
+        -- x-amzn-tls-kx header uses IANA TLS Supported Groups registry naming. The
+        -- possible values for the attribute are true and false. The
+        -- default is false.
         -- routing.http.xff_client_port.enabled - Indicates whether the
         -- X-Forwarded-For header should preserve the source port that the client used
         -- to connect to the load balancer. The possible values are true and
@@ -2040,6 +2098,19 @@ local record M
         -- during which requests from a client should be routed to the same target. After this time
         -- period expires, the load balancer-generated cookie is considered stale. The range is 1
         -- second to 1 week (604800 seconds). The default value is 1 day (86400 seconds).
+        -- waf.http2.traffic_inspection_behavior – Specifies when Amazon Web Services
+        -- WAF inspects HTTP/2 requests. This attribute applies only to target groups that use the
+        -- HTTP2 protocol version. The possible values are:
+        -- inspect_immediately – Inspects each request as soon as data is
+        -- available. This is the default.
+        -- inspect_after_sufficient_data – Accumulates HTTP/2 data frames before
+        -- inspection.
+        -- routing.http2.rst_stream_error_forwarding.enabled – Specifies whether the
+        -- load balancer forwards an HTTP/2 or gRPC target's RST_STREAM error code to
+        -- the client, instead of returning an HTTP 502 (Bad Gateway) response. This attribute
+        -- applies only to target groups that use the HTTP2 or GRPC
+        -- protocol version. The value is true or false. The default is
+        -- false.
         -- The following attribute is supported only if the load balancer is an Application Load
         -- Balancer and the target is a Lambda function:
         -- lambda.multi_value_headers.enabled - Indicates whether the request and
@@ -2441,7 +2512,7 @@ local record M
         -- For more information, see ALPN
         -- policies in the Network Load Balancers Guide.
         AlpnPolicy: {string}
-        -- [HTTPS listeners] The mutual authentication configuration information.
+        -- [HTTPS and TLS listeners] The mutual authentication configuration information.
         MutualAuthentication: MutualAuthenticationAttributes
     end
 

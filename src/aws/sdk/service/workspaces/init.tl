@@ -19,12 +19,28 @@ local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     acceptAccountLinkInvitation: function(Client, types.AcceptAccountLinkInvitationInput, ? base_client.InvokeOptions): async.Operation<types.AcceptAccountLinkInvitationOutput>
+    associateAccountModels: function(Client, types.AssociateAccountModelsInput, ? base_client.InvokeOptions): async.Operation<types.AssociateAccountModelsOutput>
+    associateAgentEnforcedPolicy: function(Client, types.AssociateAgentEnforcedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.AssociateAgentEnforcedPolicyOutput>
     associateConnectionAlias: function(Client, types.AssociateConnectionAliasInput, ? base_client.InvokeOptions): async.Operation<types.AssociateConnectionAliasOutput>
     associateIpGroups: function(Client, types.AssociateIpGroupsInput, ? base_client.InvokeOptions): async.Operation<types.AssociateIpGroupsOutput>
+    associateWorkspaceAgenticConnectors: function(Client, types.AssociateWorkspaceAgenticConnectorsInput, ? base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceAgenticConnectorsOutput>
+    associateWorkspaceAgenticContexts: function(Client, types.AssociateWorkspaceAgenticContextsInput, ? base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceAgenticContextsOutput>
     associateWorkspaceApplication: function(Client, types.AssociateWorkspaceApplicationInput, ? base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceApplicationOutput>
+    associateWorkspaceEnforcedPolicy: function(Client, types.AssociateWorkspaceEnforcedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceEnforcedPolicyOutput>
+    associateWorkspaceModels: function(Client, types.AssociateWorkspaceModelsInput, ? base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceModelsOutput>
     authorizeIpRules: function(Client, types.AuthorizeIpRulesInput, ? base_client.InvokeOptions): async.Operation<types.AuthorizeIpRulesOutput>
+    batchGetAgentEnforcedPolicy: function(Client, types.BatchGetAgentEnforcedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetAgentEnforcedPolicyOutput>
+    batchGetAgenticConnector: function(Client, types.BatchGetAgenticConnectorInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetAgenticConnectorOutput>
+    batchGetAgenticContextMetadata: function(Client, types.BatchGetAgenticContextMetadataInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetAgenticContextMetadataOutput>
+    batchGetAgenticPersonaConfiguration: function(Client, types.BatchGetAgenticPersonaConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetAgenticPersonaConfigurationOutput>
+    batchGetAgentRuntime: function(Client, types.BatchGetAgentRuntimeInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetAgentRuntimeOutput>
+    batchGetModel: function(Client, types.BatchGetModelInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetModelOutput>
+    batchGetWorkspaceEnforcedPolicy: function(Client, types.BatchGetWorkspaceEnforcedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetWorkspaceEnforcedPolicyOutput>
     copyWorkspaceImage: function(Client, types.CopyWorkspaceImageInput, ? base_client.InvokeOptions): async.Operation<types.CopyWorkspaceImageOutput>
     createAccountLinkInvitation: function(Client, types.CreateAccountLinkInvitationInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccountLinkInvitationOutput>
+    createAgentEnforcedPolicy: function(Client, types.CreateAgentEnforcedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.CreateAgentEnforcedPolicyOutput>
+    createAgenticContext: function(Client, types.CreateAgenticContextInput, ? base_client.InvokeOptions): async.Operation<types.CreateAgenticContextOutput>
+    createAgenticPersonaConfiguration: function(Client, types.CreateAgenticPersonaConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.CreateAgenticPersonaConfigurationOutput>
     createConnectClientAddIn: function(Client, types.CreateConnectClientAddInInput, ? base_client.InvokeOptions): async.Operation<types.CreateConnectClientAddInOutput>
     createConnectionAlias: function(Client, types.CreateConnectionAliasInput, ? base_client.InvokeOptions): async.Operation<types.CreateConnectionAliasOutput>
     createIpGroup: function(Client, types.CreateIpGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateIpGroupOutput>
@@ -32,16 +48,21 @@ local record Client
     createTags: function(Client, types.CreateTagsInput, ? base_client.InvokeOptions): async.Operation<types.CreateTagsOutput>
     createUpdatedWorkspaceImage: function(Client, types.CreateUpdatedWorkspaceImageInput, ? base_client.InvokeOptions): async.Operation<types.CreateUpdatedWorkspaceImageOutput>
     createWorkspaceBundle: function(Client, types.CreateWorkspaceBundleInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkspaceBundleOutput>
+    createWorkspaceEnforcedPolicy: function(Client, types.CreateWorkspaceEnforcedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkspaceEnforcedPolicyOutput>
     createWorkspaceImage: function(Client, types.CreateWorkspaceImageInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkspaceImageOutput>
     createWorkspaces: function(Client, types.CreateWorkspacesInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkspacesOutput>
     createWorkspacesPool: function(Client, types.CreateWorkspacesPoolInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkspacesPoolOutput>
     deleteAccountLinkInvitation: function(Client, types.DeleteAccountLinkInvitationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccountLinkInvitationOutput>
+    deleteAgentEnforcedPolicy: function(Client, types.DeleteAgentEnforcedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAgentEnforcedPolicyOutput>
+    deleteAgenticContext: function(Client, types.DeleteAgenticContextInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAgenticContextOutput>
+    deleteAgenticPersonaConfiguration: function(Client, types.DeleteAgenticPersonaConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAgenticPersonaConfigurationOutput>
     deleteClientBranding: function(Client, types.DeleteClientBrandingInput, ? base_client.InvokeOptions): async.Operation<types.DeleteClientBrandingOutput>
     deleteConnectClientAddIn: function(Client, types.DeleteConnectClientAddInInput, ? base_client.InvokeOptions): async.Operation<types.DeleteConnectClientAddInOutput>
     deleteConnectionAlias: function(Client, types.DeleteConnectionAliasInput, ? base_client.InvokeOptions): async.Operation<types.DeleteConnectionAliasOutput>
     deleteIpGroup: function(Client, types.DeleteIpGroupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIpGroupOutput>
     deleteTags: function(Client, types.DeleteTagsInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTagsOutput>
     deleteWorkspaceBundle: function(Client, types.DeleteWorkspaceBundleInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkspaceBundleOutput>
+    deleteWorkspaceEnforcedPolicy: function(Client, types.DeleteWorkspaceEnforcedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkspaceEnforcedPolicyOutput>
     deleteWorkspaceImage: function(Client, types.DeleteWorkspaceImageInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkspaceImageOutput>
     deployWorkspaceApplications: function(Client, types.DeployWorkspaceApplicationsInput, ? base_client.InvokeOptions): async.Operation<types.DeployWorkspaceApplicationsOutput>
     deregisterWorkspaceDirectory: function(Client, types.DeregisterWorkspaceDirectoryInput, ? base_client.InvokeOptions): async.Operation<types.DeregisterWorkspaceDirectoryOutput>
@@ -69,15 +90,29 @@ local record Client
     describeWorkspaceSnapshots: function(Client, types.DescribeWorkspaceSnapshotsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeWorkspaceSnapshotsOutput>
     describeWorkspacesPools: function(Client, types.DescribeWorkspacesPoolsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeWorkspacesPoolsOutput>
     describeWorkspacesPoolSessions: function(Client, types.DescribeWorkspacesPoolSessionsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeWorkspacesPoolSessionsOutput>
+    disassociateAccountModels: function(Client, types.DisassociateAccountModelsInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateAccountModelsOutput>
     disassociateConnectionAlias: function(Client, types.DisassociateConnectionAliasInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateConnectionAliasOutput>
     disassociateIpGroups: function(Client, types.DisassociateIpGroupsInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateIpGroupsOutput>
+    disassociateWorkspaceAgenticConnectors: function(Client, types.DisassociateWorkspaceAgenticConnectorsInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateWorkspaceAgenticConnectorsOutput>
+    disassociateWorkspaceAgenticContexts: function(Client, types.DisassociateWorkspaceAgenticContextsInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateWorkspaceAgenticContextsOutput>
     disassociateWorkspaceApplication: function(Client, types.DisassociateWorkspaceApplicationInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateWorkspaceApplicationOutput>
+    disassociateWorkspaceModels: function(Client, types.DisassociateWorkspaceModelsInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateWorkspaceModelsOutput>
     getAccountLink: function(Client, types.GetAccountLinkInput, ? base_client.InvokeOptions): async.Operation<types.GetAccountLinkOutput>
+    getAgenticAccountSetup: function(Client, types.GetAgenticAccountSetupInput, ? base_client.InvokeOptions): async.Operation<types.GetAgenticAccountSetupOutput>
+    getAgenticContext: function(Client, types.GetAgenticContextInput, ? base_client.InvokeOptions): async.Operation<types.GetAgenticContextOutput>
+    getAgenticWorkspaceConfiguration: function(Client, types.GetAgenticWorkspaceConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetAgenticWorkspaceConfigurationOutput>
     importClientBranding: function(Client, types.ImportClientBrandingInput, ? base_client.InvokeOptions): async.Operation<types.ImportClientBrandingOutput>
     importCustomWorkspaceImage: function(Client, types.ImportCustomWorkspaceImageInput, ? base_client.InvokeOptions): async.Operation<types.ImportCustomWorkspaceImageOutput>
     importWorkspaceImage: function(Client, types.ImportWorkspaceImageInput, ? base_client.InvokeOptions): async.Operation<types.ImportWorkspaceImageOutput>
     listAccountLinks: function(Client, types.ListAccountLinksInput, ? base_client.InvokeOptions): async.Operation<types.ListAccountLinksOutput>
+    listAccountModels: function(Client, types.ListAccountModelsInput, ? base_client.InvokeOptions): async.Operation<types.ListAccountModelsOutput>
+    listAgentEnforcedPolicies: function(Client, types.ListAgentEnforcedPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.ListAgentEnforcedPoliciesOutput>
+    listAgenticConnectors: function(Client, types.ListAgenticConnectorsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgenticConnectorsOutput>
+    listAgenticContexts: function(Client, types.ListAgenticContextsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgenticContextsOutput>
+    listAgenticPersonaConfigurations: function(Client, types.ListAgenticPersonaConfigurationsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgenticPersonaConfigurationsOutput>
     listAvailableManagementCidrRanges: function(Client, types.ListAvailableManagementCidrRangesInput, ? base_client.InvokeOptions): async.Operation<types.ListAvailableManagementCidrRangesOutput>
+    listSupportedModels: function(Client, types.ListSupportedModelsInput, ? base_client.InvokeOptions): async.Operation<types.ListSupportedModelsOutput>
+    listWorkspaceEnforcedPolicies: function(Client, types.ListWorkspaceEnforcedPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.ListWorkspaceEnforcedPoliciesOutput>
     migrateWorkspace: function(Client, types.MigrateWorkspaceInput, ? base_client.InvokeOptions): async.Operation<types.MigrateWorkspaceOutput>
     modifyAccount: function(Client, types.ModifyAccountInput, ? base_client.InvokeOptions): async.Operation<types.ModifyAccountOutput>
     modifyCertificateBasedAuthProperties: function(Client, types.ModifyCertificateBasedAuthPropertiesInput, ? base_client.InvokeOptions): async.Operation<types.ModifyCertificateBasedAuthPropertiesOutput>
@@ -96,6 +131,7 @@ local record Client
     rejectAccountLinkInvitation: function(Client, types.RejectAccountLinkInvitationInput, ? base_client.InvokeOptions): async.Operation<types.RejectAccountLinkInvitationOutput>
     restoreWorkspace: function(Client, types.RestoreWorkspaceInput, ? base_client.InvokeOptions): async.Operation<types.RestoreWorkspaceOutput>
     revokeIpRules: function(Client, types.RevokeIpRulesInput, ? base_client.InvokeOptions): async.Operation<types.RevokeIpRulesOutput>
+    startAgenticAccountSetup: function(Client, types.StartAgenticAccountSetupInput, ? base_client.InvokeOptions): async.Operation<types.StartAgenticAccountSetupOutput>
     startWorkspaces: function(Client, types.StartWorkspacesInput, ? base_client.InvokeOptions): async.Operation<types.StartWorkspacesOutput>
     startWorkspacesPool: function(Client, types.StartWorkspacesPoolInput, ? base_client.InvokeOptions): async.Operation<types.StartWorkspacesPoolOutput>
     stopWorkspaces: function(Client, types.StopWorkspacesInput, ? base_client.InvokeOptions): async.Operation<types.StopWorkspacesOutput>
@@ -103,6 +139,7 @@ local record Client
     terminateWorkspaces: function(Client, types.TerminateWorkspacesInput, ? base_client.InvokeOptions): async.Operation<types.TerminateWorkspacesOutput>
     terminateWorkspacesPool: function(Client, types.TerminateWorkspacesPoolInput, ? base_client.InvokeOptions): async.Operation<types.TerminateWorkspacesPoolOutput>
     terminateWorkspacesPoolSession: function(Client, types.TerminateWorkspacesPoolSessionInput, ? base_client.InvokeOptions): async.Operation<types.TerminateWorkspacesPoolSessionOutput>
+    updateAgenticConnectorActivationStatus: function(Client, types.UpdateAgenticConnectorActivationStatusInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAgenticConnectorActivationStatusOutput>
     updateConnectClientAddIn: function(Client, types.UpdateConnectClientAddInInput, ? base_client.InvokeOptions): async.Operation<types.UpdateConnectClientAddInOutput>
     updateConnectionAliasPermission: function(Client, types.UpdateConnectionAliasPermissionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateConnectionAliasPermissionOutput>
     updateRulesOfIpGroup: function(Client, types.UpdateRulesOfIpGroupInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRulesOfIpGroupOutput>
@@ -157,6 +194,14 @@ function C:acceptAccountLinkInvitation(input: types.AcceptAccountLinkInvitationI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AcceptAccountLinkInvitation as schema.OperationSchema, input, options) as async.Operation<types.AcceptAccountLinkInvitationOutput>
 end
 
+function C:associateAccountModels(input: types.AssociateAccountModelsInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateAccountModelsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateAccountModels as schema.OperationSchema, input, options) as async.Operation<types.AssociateAccountModelsOutput>
+end
+
+function C:associateAgentEnforcedPolicy(input: types.AssociateAgentEnforcedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateAgentEnforcedPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateAgentEnforcedPolicy as schema.OperationSchema, input, options) as async.Operation<types.AssociateAgentEnforcedPolicyOutput>
+end
+
 function C:associateConnectionAlias(input: types.AssociateConnectionAliasInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateConnectionAliasOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateConnectionAlias as schema.OperationSchema, input, options) as async.Operation<types.AssociateConnectionAliasOutput>
 end
@@ -165,12 +210,56 @@ function C:associateIpGroups(input: types.AssociateIpGroupsInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateIpGroups as schema.OperationSchema, input, options) as async.Operation<types.AssociateIpGroupsOutput>
 end
 
+function C:associateWorkspaceAgenticConnectors(input: types.AssociateWorkspaceAgenticConnectorsInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceAgenticConnectorsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateWorkspaceAgenticConnectors as schema.OperationSchema, input, options) as async.Operation<types.AssociateWorkspaceAgenticConnectorsOutput>
+end
+
+function C:associateWorkspaceAgenticContexts(input: types.AssociateWorkspaceAgenticContextsInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceAgenticContextsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateWorkspaceAgenticContexts as schema.OperationSchema, input, options) as async.Operation<types.AssociateWorkspaceAgenticContextsOutput>
+end
+
 function C:associateWorkspaceApplication(input: types.AssociateWorkspaceApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceApplicationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateWorkspaceApplication as schema.OperationSchema, input, options) as async.Operation<types.AssociateWorkspaceApplicationOutput>
 end
 
+function C:associateWorkspaceEnforcedPolicy(input: types.AssociateWorkspaceEnforcedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceEnforcedPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateWorkspaceEnforcedPolicy as schema.OperationSchema, input, options) as async.Operation<types.AssociateWorkspaceEnforcedPolicyOutput>
+end
+
+function C:associateWorkspaceModels(input: types.AssociateWorkspaceModelsInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateWorkspaceModelsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateWorkspaceModels as schema.OperationSchema, input, options) as async.Operation<types.AssociateWorkspaceModelsOutput>
+end
+
 function C:authorizeIpRules(input: types.AuthorizeIpRulesInput, options?: base_client.InvokeOptions): async.Operation<types.AuthorizeIpRulesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AuthorizeIpRules as schema.OperationSchema, input, options) as async.Operation<types.AuthorizeIpRulesOutput>
+end
+
+function C:batchGetAgentEnforcedPolicy(input: types.BatchGetAgentEnforcedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetAgentEnforcedPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetAgentEnforcedPolicy as schema.OperationSchema, input, options) as async.Operation<types.BatchGetAgentEnforcedPolicyOutput>
+end
+
+function C:batchGetAgenticConnector(input: types.BatchGetAgenticConnectorInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetAgenticConnectorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetAgenticConnector as schema.OperationSchema, input, options) as async.Operation<types.BatchGetAgenticConnectorOutput>
+end
+
+function C:batchGetAgenticContextMetadata(input: types.BatchGetAgenticContextMetadataInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetAgenticContextMetadataOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetAgenticContextMetadata as schema.OperationSchema, input, options) as async.Operation<types.BatchGetAgenticContextMetadataOutput>
+end
+
+function C:batchGetAgenticPersonaConfiguration(input: types.BatchGetAgenticPersonaConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetAgenticPersonaConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetAgenticPersonaConfiguration as schema.OperationSchema, input, options) as async.Operation<types.BatchGetAgenticPersonaConfigurationOutput>
+end
+
+function C:batchGetAgentRuntime(input: types.BatchGetAgentRuntimeInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetAgentRuntimeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetAgentRuntime as schema.OperationSchema, input, options) as async.Operation<types.BatchGetAgentRuntimeOutput>
+end
+
+function C:batchGetModel(input: types.BatchGetModelInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetModelOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetModel as schema.OperationSchema, input, options) as async.Operation<types.BatchGetModelOutput>
+end
+
+function C:batchGetWorkspaceEnforcedPolicy(input: types.BatchGetWorkspaceEnforcedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetWorkspaceEnforcedPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetWorkspaceEnforcedPolicy as schema.OperationSchema, input, options) as async.Operation<types.BatchGetWorkspaceEnforcedPolicyOutput>
 end
 
 function C:copyWorkspaceImage(input: types.CopyWorkspaceImageInput, options?: base_client.InvokeOptions): async.Operation<types.CopyWorkspaceImageOutput>
@@ -179,6 +268,18 @@ end
 
 function C:createAccountLinkInvitation(input: types.CreateAccountLinkInvitationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAccountLinkInvitationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAccountLinkInvitation as schema.OperationSchema, input, options) as async.Operation<types.CreateAccountLinkInvitationOutput>
+end
+
+function C:createAgentEnforcedPolicy(input: types.CreateAgentEnforcedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAgentEnforcedPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAgentEnforcedPolicy as schema.OperationSchema, input, options) as async.Operation<types.CreateAgentEnforcedPolicyOutput>
+end
+
+function C:createAgenticContext(input: types.CreateAgenticContextInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAgenticContextOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAgenticContext as schema.OperationSchema, input, options) as async.Operation<types.CreateAgenticContextOutput>
+end
+
+function C:createAgenticPersonaConfiguration(input: types.CreateAgenticPersonaConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAgenticPersonaConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAgenticPersonaConfiguration as schema.OperationSchema, input, options) as async.Operation<types.CreateAgenticPersonaConfigurationOutput>
 end
 
 function C:createConnectClientAddIn(input: types.CreateConnectClientAddInInput, options?: base_client.InvokeOptions): async.Operation<types.CreateConnectClientAddInOutput>
@@ -209,6 +310,10 @@ function C:createWorkspaceBundle(input: types.CreateWorkspaceBundleInput, option
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateWorkspaceBundle as schema.OperationSchema, input, options) as async.Operation<types.CreateWorkspaceBundleOutput>
 end
 
+function C:createWorkspaceEnforcedPolicy(input: types.CreateWorkspaceEnforcedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.CreateWorkspaceEnforcedPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateWorkspaceEnforcedPolicy as schema.OperationSchema, input, options) as async.Operation<types.CreateWorkspaceEnforcedPolicyOutput>
+end
+
 function C:createWorkspaceImage(input: types.CreateWorkspaceImageInput, options?: base_client.InvokeOptions): async.Operation<types.CreateWorkspaceImageOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateWorkspaceImage as schema.OperationSchema, input, options) as async.Operation<types.CreateWorkspaceImageOutput>
 end
@@ -223,6 +328,18 @@ end
 
 function C:deleteAccountLinkInvitation(input: types.DeleteAccountLinkInvitationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAccountLinkInvitationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAccountLinkInvitation as schema.OperationSchema, input, options) as async.Operation<types.DeleteAccountLinkInvitationOutput>
+end
+
+function C:deleteAgentEnforcedPolicy(input: types.DeleteAgentEnforcedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAgentEnforcedPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAgentEnforcedPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteAgentEnforcedPolicyOutput>
+end
+
+function C:deleteAgenticContext(input: types.DeleteAgenticContextInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAgenticContextOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAgenticContext as schema.OperationSchema, input, options) as async.Operation<types.DeleteAgenticContextOutput>
+end
+
+function C:deleteAgenticPersonaConfiguration(input: types.DeleteAgenticPersonaConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAgenticPersonaConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAgenticPersonaConfiguration as schema.OperationSchema, input, options) as async.Operation<types.DeleteAgenticPersonaConfigurationOutput>
 end
 
 function C:deleteClientBranding(input: types.DeleteClientBrandingInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteClientBrandingOutput>
@@ -247,6 +364,10 @@ end
 
 function C:deleteWorkspaceBundle(input: types.DeleteWorkspaceBundleInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteWorkspaceBundleOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWorkspaceBundle as schema.OperationSchema, input, options) as async.Operation<types.DeleteWorkspaceBundleOutput>
+end
+
+function C:deleteWorkspaceEnforcedPolicy(input: types.DeleteWorkspaceEnforcedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteWorkspaceEnforcedPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWorkspaceEnforcedPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteWorkspaceEnforcedPolicyOutput>
 end
 
 function C:deleteWorkspaceImage(input: types.DeleteWorkspaceImageInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteWorkspaceImageOutput>
@@ -357,6 +478,10 @@ function C:describeWorkspacesPoolSessions(input: types.DescribeWorkspacesPoolSes
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeWorkspacesPoolSessions as schema.OperationSchema, input, options) as async.Operation<types.DescribeWorkspacesPoolSessionsOutput>
 end
 
+function C:disassociateAccountModels(input: types.DisassociateAccountModelsInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateAccountModelsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateAccountModels as schema.OperationSchema, input, options) as async.Operation<types.DisassociateAccountModelsOutput>
+end
+
 function C:disassociateConnectionAlias(input: types.DisassociateConnectionAliasInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateConnectionAliasOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateConnectionAlias as schema.OperationSchema, input, options) as async.Operation<types.DisassociateConnectionAliasOutput>
 end
@@ -365,12 +490,36 @@ function C:disassociateIpGroups(input: types.DisassociateIpGroupsInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateIpGroups as schema.OperationSchema, input, options) as async.Operation<types.DisassociateIpGroupsOutput>
 end
 
+function C:disassociateWorkspaceAgenticConnectors(input: types.DisassociateWorkspaceAgenticConnectorsInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateWorkspaceAgenticConnectorsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateWorkspaceAgenticConnectors as schema.OperationSchema, input, options) as async.Operation<types.DisassociateWorkspaceAgenticConnectorsOutput>
+end
+
+function C:disassociateWorkspaceAgenticContexts(input: types.DisassociateWorkspaceAgenticContextsInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateWorkspaceAgenticContextsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateWorkspaceAgenticContexts as schema.OperationSchema, input, options) as async.Operation<types.DisassociateWorkspaceAgenticContextsOutput>
+end
+
 function C:disassociateWorkspaceApplication(input: types.DisassociateWorkspaceApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateWorkspaceApplicationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateWorkspaceApplication as schema.OperationSchema, input, options) as async.Operation<types.DisassociateWorkspaceApplicationOutput>
 end
 
+function C:disassociateWorkspaceModels(input: types.DisassociateWorkspaceModelsInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateWorkspaceModelsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateWorkspaceModels as schema.OperationSchema, input, options) as async.Operation<types.DisassociateWorkspaceModelsOutput>
+end
+
 function C:getAccountLink(input: types.GetAccountLinkInput, options?: base_client.InvokeOptions): async.Operation<types.GetAccountLinkOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAccountLink as schema.OperationSchema, input, options) as async.Operation<types.GetAccountLinkOutput>
+end
+
+function C:getAgenticAccountSetup(input: types.GetAgenticAccountSetupInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgenticAccountSetupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgenticAccountSetup as schema.OperationSchema, input, options) as async.Operation<types.GetAgenticAccountSetupOutput>
+end
+
+function C:getAgenticContext(input: types.GetAgenticContextInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgenticContextOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgenticContext as schema.OperationSchema, input, options) as async.Operation<types.GetAgenticContextOutput>
+end
+
+function C:getAgenticWorkspaceConfiguration(input: types.GetAgenticWorkspaceConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgenticWorkspaceConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgenticWorkspaceConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetAgenticWorkspaceConfigurationOutput>
 end
 
 function C:importClientBranding(input: types.ImportClientBrandingInput, options?: base_client.InvokeOptions): async.Operation<types.ImportClientBrandingOutput>
@@ -389,8 +538,36 @@ function C:listAccountLinks(input: types.ListAccountLinksInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAccountLinks as schema.OperationSchema, input, options) as async.Operation<types.ListAccountLinksOutput>
 end
 
+function C:listAccountModels(input: types.ListAccountModelsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAccountModelsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAccountModels as schema.OperationSchema, input, options) as async.Operation<types.ListAccountModelsOutput>
+end
+
+function C:listAgentEnforcedPolicies(input: types.ListAgentEnforcedPoliciesInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgentEnforcedPoliciesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgentEnforcedPolicies as schema.OperationSchema, input, options) as async.Operation<types.ListAgentEnforcedPoliciesOutput>
+end
+
+function C:listAgenticConnectors(input: types.ListAgenticConnectorsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgenticConnectorsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgenticConnectors as schema.OperationSchema, input, options) as async.Operation<types.ListAgenticConnectorsOutput>
+end
+
+function C:listAgenticContexts(input: types.ListAgenticContextsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgenticContextsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgenticContexts as schema.OperationSchema, input, options) as async.Operation<types.ListAgenticContextsOutput>
+end
+
+function C:listAgenticPersonaConfigurations(input: types.ListAgenticPersonaConfigurationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgenticPersonaConfigurationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgenticPersonaConfigurations as schema.OperationSchema, input, options) as async.Operation<types.ListAgenticPersonaConfigurationsOutput>
+end
+
 function C:listAvailableManagementCidrRanges(input: types.ListAvailableManagementCidrRangesInput, options?: base_client.InvokeOptions): async.Operation<types.ListAvailableManagementCidrRangesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAvailableManagementCidrRanges as schema.OperationSchema, input, options) as async.Operation<types.ListAvailableManagementCidrRangesOutput>
+end
+
+function C:listSupportedModels(input: types.ListSupportedModelsInput, options?: base_client.InvokeOptions): async.Operation<types.ListSupportedModelsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSupportedModels as schema.OperationSchema, input, options) as async.Operation<types.ListSupportedModelsOutput>
+end
+
+function C:listWorkspaceEnforcedPolicies(input: types.ListWorkspaceEnforcedPoliciesInput, options?: base_client.InvokeOptions): async.Operation<types.ListWorkspaceEnforcedPoliciesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListWorkspaceEnforcedPolicies as schema.OperationSchema, input, options) as async.Operation<types.ListWorkspaceEnforcedPoliciesOutput>
 end
 
 function C:migrateWorkspace(input: types.MigrateWorkspaceInput, options?: base_client.InvokeOptions): async.Operation<types.MigrateWorkspaceOutput>
@@ -465,6 +642,10 @@ function C:revokeIpRules(input: types.RevokeIpRulesInput, options?: base_client.
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RevokeIpRules as schema.OperationSchema, input, options) as async.Operation<types.RevokeIpRulesOutput>
 end
 
+function C:startAgenticAccountSetup(input: types.StartAgenticAccountSetupInput, options?: base_client.InvokeOptions): async.Operation<types.StartAgenticAccountSetupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartAgenticAccountSetup as schema.OperationSchema, input, options) as async.Operation<types.StartAgenticAccountSetupOutput>
+end
+
 function C:startWorkspaces(input: types.StartWorkspacesInput, options?: base_client.InvokeOptions): async.Operation<types.StartWorkspacesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartWorkspaces as schema.OperationSchema, input, options) as async.Operation<types.StartWorkspacesOutput>
 end
@@ -491,6 +672,10 @@ end
 
 function C:terminateWorkspacesPoolSession(input: types.TerminateWorkspacesPoolSessionInput, options?: base_client.InvokeOptions): async.Operation<types.TerminateWorkspacesPoolSessionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TerminateWorkspacesPoolSession as schema.OperationSchema, input, options) as async.Operation<types.TerminateWorkspacesPoolSessionOutput>
+end
+
+function C:updateAgenticConnectorActivationStatus(input: types.UpdateAgenticConnectorActivationStatusInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAgenticConnectorActivationStatusOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAgenticConnectorActivationStatus as schema.OperationSchema, input, options) as async.Operation<types.UpdateAgenticConnectorActivationStatusOutput>
 end
 
 function C:updateConnectClientAddIn(input: types.UpdateConnectClientAddInInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateConnectClientAddInOutput>

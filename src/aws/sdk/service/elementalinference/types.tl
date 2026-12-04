@@ -29,6 +29,22 @@ local record M
         dataSourceConfiguration: DataSourceConfiguration
     end
 
+    -- Identifies one version of a question set. You specify it in CustomQuestionsConfig.
+    record QuestionSetReference
+        -- The ID of the question set. The question set must be in your account.
+        questionSetId: string
+        -- The version of the question set: DRAFT or the number of a published version. The version must exist. If you specify DRAFT, the output uses the current DRAFT questions and picks up changes that you make later by using UpdateQuestionSet. To keep the questions for the output fixed, specify a published version.
+        version: string
+    end
+
+    -- The question sets that you ask Elemental Inference about the media in a contextual metadata output. You must specify at least one of shot or scene. They can reference the same version of the same question set.
+    record CustomQuestionsConfig
+        -- The version of a question set to ask Elemental Inference about each shot.
+        shot: QuestionSetReference
+        -- The version of a question set to ask Elemental Inference about each scene.
+        scene: QuestionSetReference
+    end
+
     enum ExtendedAnalysisMode
         "ENABLED"
         "DISABLED"
@@ -43,8 +59,10 @@ local record M
     record ContextualMetadataConfig
         -- Specifies whether Elemental Inference generates a descriptive summary of the media content for this output, along with the objects and actions that it detects. This setting is independent of extendedAnalysis. Valid values: ENABLED (default) – Elemental Inference populates the summary, objects, and actions fields, along with the IAB taxonomy and GARM suitability classifications. DISABLED – Elemental Inference doesn't populate the summary, objects, and actions fields.
         summaryGeneration: string
-        -- Specifies whether Elemental Inference generates extended analysis of the media content for this output. Extended analysis identifies the people, environments, brands, and on-screen text in the media content. This setting is independent of summaryGeneration. Valid values: ENABLED (default) – Elemental Inference populates the people, environments, brands, and on-screen text fields. DISABLED – Elemental Inference doesn't populate the people, environments, brands, and on-screen text fields.
+        -- Specifies whether Elemental Inference generates extended analysis of the media content for this output. Extended analysis identifies the people, environments, brands, and on-screen text in the media content. This setting is independent of summaryGeneration. Valid values: ENABLED (default) – Elemental Inference populates the people, environments, brands, and on-screen text fields. DISABLED – Elemental Inference doesn't populate the people, environments, brands, and on-screen text fields. If you specify customQuestions, you must set this property to DISABLED.
         extendedAnalysis: string
+        -- The question sets that you ask Elemental Inference about each shot, each scene, or both, in this output. If you specify customQuestions, you must also set extendedAnalysis to DISABLED. If you omit extendedAnalysis, it defaults to ENABLED, and the request fails. While a feed references a version of a question set, you can't delete that version or the question set.
+        customQuestions: CustomQuestionsConfig
     end
 
     -- A named set of graphics-compositing templates used by the crop feature, specified in the templateGroups array of a CroppingConfig.
@@ -61,6 +79,100 @@ local record M
         templateGroups: {TemplateGroup}
     end
 
+    -- The event clipping output on this feed that provides events for a perClip trigger and media.clip for a function. Specify this structure for a perClip trigger, and for a function that references media.clip on a fixedInterval trigger. If the function output is ENABLED, the output that you name must also be ENABLED.
+    record ClippingSettings
+        -- The name of an ENABLED event clipping output on this feed.
+        outputName: string
+    end
+
+    -- The contextual metadata output on this feed that provides scenes for a perScene trigger and media.contextual for a function. Specify this structure for a perScene trigger, and for a function that references media.contextual on a perShot trigger. If the function output is ENABLED, the output that you name must also be ENABLED.
+    record ContextualMetadataSettings
+        -- The name of an ENABLED contextual metadata output on this feed.
+        outputName: string
+    end
+
+    enum FrameSamplingMode
+        "FIRST"
+        "UNIFORM"
+        "LAST"
+    end
+
+    -- Specifies how Elemental Inference chooses frames from the media of each run, and how many frames it chooses. The media of a run is the interval, shot, scene, or clips that the run covers.
+    record FrameSamplingStrategy
+        -- Which frames of the window to send: FIRST (the first frames), UNIFORM (frames spread evenly across the window), or LAST (the last frames).
+        mode: string
+        -- The number of frames to send on each run. Valid range: 1 to 64. The default is 1. Each frame adds to the size of the model request and to what the model charges for it.
+        count: number
+    end
+
+    -- The dimensions, in pixels, of each frame that a function sends. Elemental Inference resizes each frame to exactly this width and height.
+    record FrameSize
+        -- The width of each frame, in pixels. Valid range: 1 to 1280.
+        widthPixels: number
+        -- The height of each frame, in pixels. Valid range: 1 to 720.
+        heightPixels: number
+    end
+
+    -- The frames that a function receives in media.frames on each run: which frames, how many, and at what size. Elemental Inference applies these settings only to a function that references media.frames. When you add or change the function output, Elemental Inference estimates the size of the frames and rejects settings whose frames won't fit in one model request. To send more frames in each request, specify a smaller frameSize.
+    record FrameSettings
+        -- The method for choosing which frames to send.
+        frameSampling: FrameSamplingStrategy
+        -- The size to resize each frame to. If you omit this structure, frames keep their source size. Smaller frames reduce the size of the model request.
+        frameSize: FrameSize
+    end
+
+    -- The smart subtitles output on this feed that a function reads media.transcript from. Specify this structure for a function that references media.transcript. That function must use a fixedInterval trigger. If the function output is ENABLED, the output that you name must also be ENABLED.
+    record SubtitlingSettings
+        -- The name of an ENABLED smart subtitles output on this feed.
+        outputName: string
+    end
+
+    -- The settings of the fixedInterval trigger, which runs the function once for every intervalSeconds of content. A function that references media.transcript must use this trigger. You can't use this trigger with a function that references media.contextual. If the function references media.transcript, specify subtitlingSettings. If the function references media.clip, specify clippingSettings. Each run then receives the events that the event clipping output reported during the interval, in media.clip.events.
+    record FixedIntervalTrigger
+        -- The amount of content, in seconds, between runs of the function. Valid range: 1 to 60. For a function with eventBridgeDelivery set to ENABLED, the minimum is 4.
+        intervalSeconds: number
+    end
+
+    -- The perClip trigger, which runs the function each time an event clipping output reports events. Events that the output reports together share one run, and media.clip.events contains all of them. To choose this trigger, set perClip to an empty object. Specify clippingSettings to name the event clipping output that reports the events. You can't use this trigger with a function that references media.transcript or media.contextual.
+    record ClipTrigger
+    end
+
+    -- The perScene trigger, which runs the function once for each scene that a contextual metadata output reports. The function runs after the scene ends, with the media of that scene. To choose this trigger, set perScene to an empty object. Specify contextualMetadataSettings to name the contextual metadata output that reports the scenes. You can't use this trigger with a function that references media.transcript or media.clip.
+    record SceneTrigger
+    end
+
+    -- The perShot trigger, which runs the function once for each shot that Elemental Inference detects in the video. The function runs after the shot ends, with the media of that shot. To choose this trigger, set perShot to an empty object. The feed must have a video input. You can't use this trigger with a function that references media.transcript or media.clip. If the function references media.contextual, specify contextualMetadataSettings.
+    record ShotTrigger
+    end
+
+    -- Determines when a function runs. Specify exactly one member.
+    record Trigger
+        -- Run the function at a fixed interval of content. This is the only trigger for a function that references media.transcript. Can't be used with a function that references media.contextual.
+        fixedInterval: FixedIntervalTrigger
+        -- Run the function once for each shot that Elemental Inference detects. Can't be used with a function that references media.transcript or media.clip.
+        perShot: ShotTrigger
+        -- Run the function once for each scene boundary that a contextual metadata output reports. Requires contextualMetadataSettings. Can't be used with a function that references media.transcript or media.clip.
+        perScene: SceneTrigger
+        -- Run the function once for each clip that an event clipping output detects. Requires clippingSettings. Can't be used with a function that references media.transcript or media.contextual.
+        perClip: ClipTrigger
+    end
+
+    -- The output configuration settings for a function. Use this structure to run a function on this feed. The name of the output is the name that you pass to GetMetadata to read the results. Include the settings that the function's media context and trigger require. Elemental Inference ignores settings that neither uses. It also rejects settings whose frames are estimated to exceed the size of a single model request. A feed that has an enabled function output must also have an enabled cropping, clipping, subtitling, or contextual metadata output. A feed that runs a function with a Bedrock target must specify an accessRoleArn.
+    record FunctionConfig
+        -- The ARN of the function to run. The function must exist in the same account and the same Region as the feed.
+        functionArn: string
+        -- Determines when the function runs.
+        trigger: Trigger
+        -- The frames to send on each run: how many, which ones, and at what size. Applies to a function that references media.frames. If you omit this structure, Elemental Inference sends the first frame of the window, at its source size.
+        frameSettings: FrameSettings
+        -- The smart subtitles output on this feed to read the transcript from. Required for a function that references media.transcript.
+        subtitlingSettings: SubtitlingSettings
+        -- The contextual metadata output on this feed to read scenes and classifications from. Required for a perScene trigger, and for a function that references media.contextual on a perShot trigger.
+        contextualMetadataSettings: ContextualMetadataSettings
+        -- The event clipping output on this feed to read clips from. Required for a perClip trigger, and for a function that references media.clip.
+        clippingSettings: ClippingSettings
+    end
+
     enum TranscriptionLanguage
         "eng"
         "eng-au"
@@ -71,6 +183,7 @@ local record M
         "deu"
         "spa"
         "por"
+        "ara"
     end
 
     enum ProfanityFilterMode
@@ -81,7 +194,7 @@ local record M
 
     -- A type of OutputConfig, used when the output in a feed is for the smart subtitling feature. Smart subtitling uses automatic speech recognition (ASR) to generate live TTML subtitles from the audio in your source media.
     record SubtitlingConfig
-        -- The language of the audio in the source media. Elemental Inference uses this setting to optimize transcription accuracy. Specify the language using an ISO 639-2/T three-letter code, optionally with a region subtag. Supported values: eng, eng-au, eng-gb, eng-us, fra, ita, deu, spa, por.
+        -- The language of the audio in the source media. Elemental Inference uses this setting to optimize transcription accuracy. Specify the language using an ISO 639-2/T three-letter code, optionally with a region subtag. Supported values: eng – English eng-au – English (Australia) eng-gb – English (United Kingdom) eng-us – English (United States) fra – French ita – Italian deu – German spa – Spanish por – Portuguese ara – Arabic
         language: string
         -- The aspect ratio of the output video, specified as width and height integer values. Elemental Inference uses the aspect ratio to determine subtitle layout and line lengths.
         aspectRatio: AspectRatio
@@ -168,12 +281,49 @@ local record M
         message: string
     end
 
+    enum BedrockApi
+        "INVOKE_MODEL"
+    end
+
+    -- An Amazon Bedrock model to invoke. Elemental Inference invokes the model in your account by assuming the feed's access role, so a feed that runs this function must specify an accessRoleArn. The invocation is subject to your Amazon Bedrock quotas and appears on your bill.
+    record BedrockFunctionTarget
+        -- The Amazon Bedrock API to call. The only valid value is INVOKE_MODEL.
+        api: string
+        -- The model to invoke. Specify one of the following: A model ID. An inference profile ID. The ARN of a custom model. The ARN of a provisioned model. Elemental Inference invokes the model in the Region of the feed. To use a model in other Regions, specify a cross-Region inference profile ID. A custom or provisioned model must be in the Region of the feed. The request expression must produce a request body that this model accepts, and the model must accept the kind of media that the request expression references. For example, a text-only model can't accept a request that references media.frames.
+        model: string
+    end
+
+    -- An option in a yesNoPerOption question or a chooseOne question.
+    record QuestionOption
+        -- A name for the option. The name must be unique among the options of the question. The name can be up to 64 characters. It must start with a letter or an underscore, and can contain only the letters A-Z and a-z, the digits 0-9, and underscores.
+        name: string
+        -- The text of the option. The text must be unique among the options of the question, ignoring case. The text can be up to 16 bytes, encoded in UTF-8. It can contain the same characters as the text of a question.
+        text: string
+    end
+
+    -- A question that you ask Elemental Inference, which answers by choosing one of its options. You specify it in the chooseOne array of a question set.
+    record ChooseOneQuestion
+        -- A name for the question. The name must be unique among all the questions in the version, across all question types. The name can be up to 64 characters. It must start with a letter or an underscore, and can contain only the letters A-Z and a-z, the digits 0-9, and underscores.
+        name: string
+        -- The text of the question. The text can be up to 256 bytes, encoded in UTF-8. It can contain letters in any language, combining marks, digits, spaces, and the following characters: . , ? ! ' " ( ) - : ; / & %, plus the curly apostrophe and quotation marks (U+2019, U+201C, and U+201D).
+        question: string
+        -- The options that Elemental Inference chooses from. You can specify from 2 to 26 options. The question counts as one item toward the limit of 100 scored items in a version, regardless of how many options it has.
+        options: {QuestionOption}
+    end
+
     -- Contains information about one competitor in a fixture. It is used in the FixtureSummary that is in the SearchFixtures response.
     record Competitor
         -- The name of the competitor, as provided by the data source.
         name: string
         -- Specifies whether this competitor is the home side in the fixture. If true, this competitor is the home side. If false, this competitor is the away side.
         isHome: boolean
+    end
+
+    enum ContextType
+        "FRAMES"
+        "SUBTITLES"
+        "CONTEXTUAL_METADATA"
+        "CLIP_METADATA"
     end
 
     enum DictionaryLanguage
@@ -183,12 +333,13 @@ local record M
         "deu"
         "spa"
         "por"
+        "ara"
     end
 
     record CreateDictionaryInput
         -- A user-friendly name for this dictionary.
         name: string
-        -- The language of the dictionary entries. Specify the language using an ISO 639-2/T three-letter code. Supported values: eng, fra, ita, deu, spa, por.
+        -- The language of the dictionary entries. Specify the language using an ISO 639-2/T three-letter code. Supported values: eng – English fra – French ita – Italian deu – German spa – Spanish por – Portuguese ara – Arabic
         language: string
         -- The dictionary entries payload. Contains the custom words and phrases for the dictionary. Maximum size is 40,960 characters.
         entries: string
@@ -280,6 +431,169 @@ local record M
         -- The association for this feed. When you create the feed, this property is empty. You must associate a resource with the feed using AssociateFeed or UpdateFeed.
         association: FeedAssociation
         -- Any tags that you included when you created the feed.
+        tags: {string : string}
+    end
+
+    enum EventBridgeDeliveryMode
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- A target that invokes nothing. Elemental Inference evaluates your request expression, then evaluates your response expression against that result. If the function has no response expression, Elemental Inference stores the result of the request expression. A passthrough function can't reference media.frames. It also needs no access role on the feed.
+    record PassthroughFunctionTarget
+    end
+
+    -- The destination for the request that a function builds. Specify exactly one member.
+    record FunctionTarget
+        -- Send the request to an Amazon Bedrock model.
+        bedrock: BedrockFunctionTarget
+        -- Send the request nowhere. Use this target to reshape the metadata that Elemental Inference already produces, with no model invocation and no model charges.
+        passthrough: PassthroughFunctionTarget
+    end
+
+    record CreateFunctionInput
+        -- A name for this function.
+        name: string
+        -- The destination for the request that the function builds.
+        target: FunctionTarget
+        -- The JSONata expression that builds the request. Elemental Inference evaluates it against the media object of the feed, which holds the media and metadata that the function asked for. Maximum length: 5,120 characters. When you save the function, Elemental Inference evaluates the expression against sample media and rejects it if the evaluation fails. For a Bedrock target, the result must be a JSON object; Elemental Inference doesn't check that the object is a valid request body for the model. The expression can reference at most one of media.transcript, media.contextual, and media.clip. For a passthrough target, it can't reference media.frames.
+        requestExpression: string
+        -- The JSONata expression that selects what to store. Elemental Inference evaluates it against the result as its root: the model response for a Bedrock target, or the output of the request expression for a passthrough target. If a function has no response expression, Elemental Inference stores the entire result. Maximum length: 5,120 characters. When you save the function, Elemental Inference checks that the expression is valid JSONata. For a passthrough target, it also evaluates the request and response expressions together against sample media, and rejects them if they produce no value.
+        responseExpression: string
+        -- The description of the function. Maximum length: 1,024 characters.
+        description: string
+        -- Specifies whether Elemental Inference also sends this function's results to Amazon EventBridge. Elemental Inference sends a result only when the result is a JSON object with a top-level eventBridge field set to true. It sends the result, unchanged, as a Function Metadata Generated event to the default event bus in your account, after the result is available from GetMetadata. If the result is larger than 64 KB, the event has resultOmitted set to true in place of the result. Valid values: ENABLED – Elemental Inference sends each marked result as an event. DISABLED (default) – Elemental Inference doesn't send events. For a Bedrock target, ENABLED requires a response expression, because the model response itself never has a top-level eventBridge field. A feed output that runs a function with ENABLED can't use a fixedInterval trigger shorter than 4 seconds.
+        eventBridgeDelivery: string
+        -- The tags to associate with this function.
+        tags: {string : string}
+    end
+
+    enum FunctionStatus
+        "CREATING"
+        "AVAILABLE"
+        "REFERENCED"
+        "DELETING"
+        "DELETED"
+    end
+
+    record CreateFunctionOutput
+        -- The name of the function.
+        name: string
+        -- The destination for the request that the function builds.
+        target: FunctionTarget
+        -- The JSONata expression that builds the request. Elemental Inference evaluates it against the media object of the feed, which holds the media and metadata that the function asked for.
+        requestExpression: string
+        -- The JSONata expression that selects what to store. Elemental Inference evaluates it against the result as its root: the model response for a Bedrock target, or the output of the request expression for a passthrough target. If a function has no response expression, Elemental Inference stores the entire result.
+        responseExpression: string
+        -- The description of the function.
+        description: string
+        -- Indicates whether Elemental Inference also sends this function's results to Amazon EventBridge. With ENABLED, each result that is a JSON object with a top-level eventBridge field set to true is also sent as a Function Metadata Generated event to the default event bus in your account.
+        eventBridgeDelivery: string
+        -- The ARN of the function.
+        arn: string
+        -- The ID of the function.
+        id: string
+        -- The status of the function. A successful request returns CREATING. The function is ready to use as soon as the request succeeds.
+        status: string
+        -- The IDs of the feeds that have a function output, enabled or disabled, that references this function. While this list isn't empty, the function can't be deleted, and its name and target can't be changed.
+        references: {string}
+        -- The kinds of media context that this function uses. Elemental Inference derives this field from the media paths that the request expression references; you can't set it. An empty list means that the expression references no media, so Elemental Inference supplies none at run time.
+        contextTypes: {string}
+        -- The tags associated with the function.
+        tags: {string : string}
+    end
+
+    -- A question that you ask Elemental Inference, which answers with yes or no. You specify it in the yesNo array of a question set.
+    record YesNoQuestion
+        -- A name for the question. The name must be unique among all the questions in the version, across all question types. The name can be up to 64 characters. It must start with a letter or an underscore, and can contain only the letters A-Z and a-z, the digits 0-9, and underscores.
+        name: string
+        -- The text of the question. The text can be up to 256 bytes, encoded in UTF-8. It can contain letters in any language, combining marks, digits, spaces, and the following characters: . , ? ! ' " ( ) - : ; / & %, plus the curly apostrophe and quotation marks (U+2019, U+201C, and U+201D).
+        question: string
+    end
+
+    -- A question that you ask Elemental Inference separately about each of its options. Elemental Inference answers yes or no for each option. Word the question so that it fits any of the options. For example, ask Is this overlay visible? with one option for each overlay. You specify it in the yesNoPerOption array of a question set.
+    record YesNoPerOptionQuestion
+        -- A name for the question. The name must be unique among all the questions in the version, across all question types. The name can be up to 64 characters. It must start with a letter or an underscore, and can contain only the letters A-Z and a-z, the digits 0-9, and underscores.
+        name: string
+        -- The text of the question. The text can be up to 256 bytes, encoded in UTF-8. It can contain letters in any language, combining marks, digits, spaces, and the following characters: . , ? ! ' " ( ) - : ; / & %, plus the curly apostrophe and quotation marks (U+2019, U+201C, and U+201D).
+        question: string
+        -- The options that you ask the question about. You can specify from 1 to 50 options. Each option counts as one item toward the limit of 100 scored items in a version.
+        options: {QuestionOption}
+    end
+
+    record CreateQuestionSetInput
+        -- An array of questions that Elemental Inference answers with yes or no. You can specify up to 50 yesNo questions. An empty array is the same as omitting this property.
+        yesNo: {YesNoQuestion}
+        -- An array of questions that you ask about each of their options. Elemental Inference answers yes or no for each option. You can specify up to 10 yesNoPerOption questions. An empty array is the same as omitting this property.
+        yesNoPerOption: {YesNoPerOptionQuestion}
+        -- An array of questions that Elemental Inference answers by choosing one of their options. You can specify up to 10 chooseOne questions. An empty array is the same as omitting this property.
+        chooseOne: {ChooseOneQuestion}
+        -- A user-friendly name for this question set.
+        name: string
+        -- Optional tags to associate with the question set. You can also add tags later, using TagResource.
+        tags: {string : string}
+    end
+
+    record CreateQuestionSetOutput
+        -- The yesNo questions that you specified in the request, in the order that you specified them. Elemental Inference doesn't return this property if the request didn't include any yesNo questions.
+        yesNo: {YesNoQuestion}
+        -- The yesNoPerOption questions that you specified in the request, in the order that you specified them. Elemental Inference doesn't return this property if the request didn't include any yesNoPerOption questions.
+        yesNoPerOption: {YesNoPerOptionQuestion}
+        -- The chooseOne questions that you specified in the request, in the order that you specified them. Elemental Inference doesn't return this property if the request didn't include any chooseOne questions.
+        chooseOne: {ChooseOneQuestion}
+        -- The ARN of the question set.
+        arn: string
+        -- A unique ID that Elemental Inference assigns to the question set.
+        id: string
+        -- The name that you specified in the request.
+        name: string
+        -- The version that this response describes. For CreateQuestionSet, the version is always DRAFT.
+        version: string
+        -- The description of the version. Elemental Inference doesn't return this property for CreateQuestionSet, because the DRAFT version has no description.
+        description: string
+        -- The number of the highest version that you have published for this question set. Elemental Inference doesn't return this property for CreateQuestionSet, because a new question set has no published versions.
+        latestVersion: string
+        -- The SHA-256 hash of the DRAFT version, as 64 lowercase hexadecimal characters. The hash covers the name of the question set and its questions. You can specify this value in a CreateQuestionSetVersion request, so that Elemental Inference publishes DRAFT only if it hasn't changed.
+        sha256: string
+        -- A list of feed IDs that reference this version of the question set. For a new question set, the list is empty.
+        references: {string}
+        -- Any tags that you included when you created the question set.
+        tags: {string : string}
+    end
+
+    record CreateQuestionSetVersionInput
+        -- The ID of the question set whose DRAFT version you want to publish.
+        id: string
+        -- The SHA-256 hash of the DRAFT version that you want to publish, as returned by GetQuestionSet or UpdateQuestionSet. If you specify this value, Elemental Inference publishes DRAFT only if its current hash matches. If it doesn't match, because DRAFT changed after you retrieved it, the request fails with ConflictException. If you don't specify this value, Elemental Inference publishes DRAFT as it is when it receives the request.
+        sha256: string
+        -- A description of the new version. You can't change the description after Elemental Inference publishes the version. If DRAFT hasn't changed since the latest version, Elemental Inference ignores this value and returns the latest version with its existing description. The description can be up to 256 characters. It can contain the letters A-Z and a-z, the digits 0-9, underscores, spaces, and the following characters: - . ' , @ : ;.
+        description: string
+    end
+
+    record CreateQuestionSetVersionOutput
+        -- The yesNo questions in this version. Elemental Inference doesn't return this property if the version has no yesNo questions.
+        yesNo: {YesNoQuestion}
+        -- The yesNoPerOption questions in this version. Elemental Inference doesn't return this property if the version has no yesNoPerOption questions.
+        yesNoPerOption: {YesNoPerOptionQuestion}
+        -- The chooseOne questions in this version. Elemental Inference doesn't return this property if the version has no chooseOne questions.
+        chooseOne: {ChooseOneQuestion}
+        -- The ARN of the question set.
+        arn: string
+        -- The ID of the question set.
+        id: string
+        -- The name of the question set at this version.
+        name: string
+        -- The number of the version that Elemental Inference published. If DRAFT hadn't changed since the latest version, this is the number of that existing version.
+        version: string
+        -- The description of the version. For a new version, this is the description that you specified in the request. If DRAFT hadn't changed since the latest version, this is the description of that existing version. Elemental Inference doesn't return this property if the version has no description.
+        description: string
+        -- The number of the highest version that you have published for this question set. It's the same as version.
+        latestVersion: string
+        -- The SHA-256 hash of the version, as 64 lowercase hexadecimal characters. It's the same as the hash of the DRAFT version that Elemental Inference published.
+        sha256: string
+        -- A list of feed IDs that reference this version of the question set. For a new version, the list is empty.
+        references: {string}
+        -- Any tags associated with the question set.
         tags: {string : string}
     end
 
@@ -409,6 +723,42 @@ local record M
     end
 
     record DeleteFeedPolicyOutput
+    end
+
+    record DeleteFunctionInput
+        -- The ID of the function.
+        id: string
+    end
+
+    record DeleteFunctionOutput
+        -- The ARN of the function.
+        arn: string
+        -- The ID of the function.
+        id: string
+        -- The status of the function. A successful request returns DELETING. Elemental Inference removes the function before it returns the response.
+        status: string
+    end
+
+    record DeleteQuestionSetInput
+        -- The ID of the question set to delete.
+        id: string
+    end
+
+    record DeleteQuestionSetOutput
+        -- The ARN of the deleted question set.
+        arn: string
+        -- The ID of the deleted question set.
+        id: string
+    end
+
+    record DeleteQuestionSetVersionInput
+        -- The ID of the question set that contains the version.
+        id: string
+        -- The number of the published version to delete. You can't specify DRAFT.
+        questionSetVersion: string
+    end
+
+    record DeleteQuestionSetVersionOutput
     end
 
     record DeleteScheduleActionInput
@@ -677,6 +1027,114 @@ local record M
         tags: {string : string}
     end
 
+    record GetFunctionInput
+        -- The ID of the function.
+        id: string
+    end
+
+    record GetFunctionOutput
+        -- The name of the function.
+        name: string
+        -- The destination for the request that the function builds.
+        target: FunctionTarget
+        -- The JSONata expression that builds the request. Elemental Inference evaluates it against the media object of the feed, which holds the media and metadata that the function asked for.
+        requestExpression: string
+        -- The JSONata expression that selects what to store. Elemental Inference evaluates it against the result as its root: the model response for a Bedrock target, or the output of the request expression for a passthrough target. If a function has no response expression, Elemental Inference stores the entire result.
+        responseExpression: string
+        -- The description of the function.
+        description: string
+        -- Indicates whether Elemental Inference also sends this function's results to Amazon EventBridge. With ENABLED, each result that is a JSON object with a top-level eventBridge field set to true is also sent as a Function Metadata Generated event to the default event bus in your account.
+        eventBridgeDelivery: string
+        -- The ARN of the function.
+        arn: string
+        -- The ID of the function.
+        id: string
+        -- The status of the function.
+        status: string
+        -- The IDs of the feeds that have a function output, enabled or disabled, that references this function. While this list isn't empty, the function can't be deleted, and its name and target can't be changed.
+        references: {string}
+        -- The kinds of media context that this function uses. Elemental Inference derives this field from the media paths that the request expression references; you can't set it. An empty list means that the expression references no media, so Elemental Inference supplies none at run time.
+        contextTypes: {string}
+        -- The tags associated with the function.
+        tags: {string : string}
+    end
+
+    record ListFunctionsInput
+        -- The maximum number of functions to return in one response. Valid range: 1 to 100. The default is 100.
+        maxResults: number
+        -- The token that identifies the page of results to return. Use the nextToken value from a previous response.
+        nextToken: string
+    end
+
+    -- Contains identifying and configuration details for a function, including its name, target, status, and derived media context.
+    record FunctionSummary
+        -- The ARN of the function.
+        arn: string
+        -- The ID of the function.
+        id: string
+        -- The name of the function.
+        name: string
+        -- The description of the function.
+        description: string
+        -- The status of the function.
+        status: string
+        -- The destination for the request that the function builds.
+        target: FunctionTarget
+        -- The kinds of media context that this function uses. Elemental Inference derives this field from the media paths that the request expression references; you can't set it. An empty list means that the expression references no media, so Elemental Inference supplies none at run time.
+        contextTypes: {string}
+    end
+
+    record ListFunctionsOutput
+        -- An array of function summaries.
+        functions: {FunctionSummary}
+        -- The token to use in a subsequent request to get the next page of results. This field is absent when there are no more results.
+        nextToken: string
+    end
+
+    record UpdateFunctionInput
+        -- The ID of the function.
+        id: string
+        -- A new name for the function. You can't change the name while the function is referenced by a feed.
+        name: string
+        -- A new target for the function. You can't change the target while the function is referenced by a feed.
+        target: FunctionTarget
+        -- A new request expression for the function. Elemental Inference derives contextTypes again from the new expression. While a feed references the function, the new expression must reference the same media context as the current one.
+        requestExpression: string
+        -- A new response expression for the function. To remove the response expression, specify an empty string. A function with a Bedrock target and eventBridgeDelivery set to ENABLED must keep a response expression.
+        responseExpression: string
+        -- A new description for the function.
+        description: string
+        -- Specifies whether Elemental Inference also sends this function's marked results to Amazon EventBridge, as described for CreateFunction. If you omit this parameter, the current value is kept. While a feed references the function, you can change this value to DISABLED, but not to ENABLED.
+        eventBridgeDelivery: string
+    end
+
+    record UpdateFunctionOutput
+        -- The name of the function.
+        name: string
+        -- The destination for the request that the function builds.
+        target: FunctionTarget
+        -- The JSONata expression that builds the request. Elemental Inference evaluates it against the media object of the feed, which holds the media and metadata that the function asked for.
+        requestExpression: string
+        -- The JSONata expression that selects what to store. Elemental Inference evaluates it against the result as its root: the model response for a Bedrock target, or the output of the request expression for a passthrough target. If a function has no response expression, Elemental Inference stores the entire result.
+        responseExpression: string
+        -- The description of the function.
+        description: string
+        -- Indicates whether Elemental Inference also sends this function's results to Amazon EventBridge. With ENABLED, each result that is a JSON object with a top-level eventBridge field set to true is also sent as a Function Metadata Generated event to the default event bus in your account.
+        eventBridgeDelivery: string
+        -- The ARN of the function.
+        arn: string
+        -- The ID of the function.
+        id: string
+        -- The status of the function.
+        status: string
+        -- The IDs of the feeds that have a function output, enabled or disabled, that references this function. While this list isn't empty, the function can't be deleted, and its name and target can't be changed.
+        references: {string}
+        -- The kinds of media context that this function uses. Elemental Inference derives this field from the media paths that the request expression references; you can't set it. An empty list means that the expression references no media, so Elemental Inference supplies none at run time.
+        contextTypes: {string}
+        -- The tags associated with the function.
+        tags: {string : string}
+    end
+
     -- The request timed out before the service returned a response. This is a temporary condition. Retry the request. If the problem persists, contact AWS Support.
     record GatewayTimedOutException
         message: string
@@ -714,6 +1172,134 @@ local record M
 
     record ListTagsForResourceOutput
         -- A list of the tags that belong to this resource.
+        tags: {string : string}
+    end
+
+    record GetQuestionSetInput
+        -- The ID of the question set to retrieve.
+        id: string
+        -- The version of the question set to retrieve: DRAFT or the number of a published version. If you don't specify a version, Elemental Inference returns DRAFT.
+        questionSetVersion: string
+    end
+
+    record GetQuestionSetOutput
+        -- The yesNo questions in this version. Elemental Inference doesn't return this property if the version has no yesNo questions.
+        yesNo: {YesNoQuestion}
+        -- The yesNoPerOption questions in this version. Elemental Inference doesn't return this property if the version has no yesNoPerOption questions.
+        yesNoPerOption: {YesNoPerOptionQuestion}
+        -- The chooseOne questions in this version. Elemental Inference doesn't return this property if the version has no chooseOne questions.
+        chooseOne: {ChooseOneQuestion}
+        -- The ARN of the question set.
+        arn: string
+        -- The ID of the question set.
+        id: string
+        -- The name of the question set at this version. For a published version, this is the name that the question set had when the version was published.
+        name: string
+        -- The version that this response describes: DRAFT or the number of a published version.
+        version: string
+        -- The description that you specified when you published this version. Elemental Inference doesn't return this property for DRAFT, or for a version that you published without a description.
+        description: string
+        -- The number of the highest version that you have published for this question set, even if you have since deleted that version. Elemental Inference doesn't return this property if you haven't published a version.
+        latestVersion: string
+        -- The SHA-256 hash of this version, as 64 lowercase hexadecimal characters. The hash covers the name of the question set and its questions at this version. For DRAFT, you can specify this value in a CreateQuestionSetVersion request, so that Elemental Inference publishes DRAFT only if it hasn't changed.
+        sha256: string
+        -- A list of feed IDs that reference this version of the question set. The list doesn't include feeds that reference other versions.
+        references: {string}
+        -- The tags associated with the question set.
+        tags: {string : string}
+    end
+
+    record ListQuestionSetsInput
+        -- The maximum number of results to return per API request. Valid range: 1 to 100.
+        maxResults: number
+        -- The token that identifies the next batch of results to return.
+        nextToken: string
+    end
+
+    -- Contains summary information about a question set. Used in the ListQuestionSets response.
+    record QuestionSetSummary
+        -- The ARN of the question set.
+        arn: string
+        -- The ID of the question set.
+        id: string
+        -- The name of the question set.
+        name: string
+        -- The number of the highest version that you have published for this question set, even if you have since deleted that version. Elemental Inference doesn't return this property if you haven't published a version.
+        latestVersion: string
+    end
+
+    record ListQuestionSetsOutput
+        -- A list of QuestionSetSummary objects.
+        questionSets: {QuestionSetSummary}
+        -- The token to use to retrieve the next batch of results.
+        nextToken: string
+    end
+
+    record ListQuestionSetVersionsInput
+        -- The ID of the question set whose versions you want to list.
+        id: string
+        -- The maximum number of results to return per API request. Valid range: 1 to 100.
+        maxResults: number
+        -- The token that identifies the next batch of results to return.
+        nextToken: string
+    end
+
+    -- Contains summary information about one version of a question set. Used in the ListQuestionSetVersions response.
+    record QuestionSetVersionSummary
+        -- The version: DRAFT or the number of a published version.
+        version: string
+        -- The description that you specified when you published this version. Elemental Inference doesn't return this property for DRAFT, or for a version that you published without a description.
+        description: string
+        -- The SHA-256 hash of this version, as 64 lowercase hexadecimal characters. The hash covers the name of the question set and its questions at this version.
+        sha256: string
+        -- For DRAFT, the time when you created the question set or last updated DRAFT. For a published version, the time when you published it.
+        lastModifiedAt: number
+    end
+
+    record ListQuestionSetVersionsOutput
+        -- A list of QuestionSetVersionSummary objects.
+        versions: {QuestionSetVersionSummary}
+        -- The token to use to retrieve the next batch of results.
+        nextToken: string
+    end
+
+    record UpdateQuestionSetInput
+        -- The ID of the question set to update.
+        id: string
+        -- An array of questions that Elemental Inference answers with yes or no, to replace all the yesNo questions in DRAFT. You can specify up to 50 yesNo questions. If not specified, the yesNo questions are not changed. To remove all the yesNo questions, specify an empty array.
+        yesNo: {YesNoQuestion}
+        -- An array of questions that you ask about each of their options, to replace all the yesNoPerOption questions in DRAFT. You can specify up to 10 yesNoPerOption questions. If not specified, the yesNoPerOption questions are not changed. To remove all the yesNoPerOption questions, specify an empty array.
+        yesNoPerOption: {YesNoPerOptionQuestion}
+        -- An array of questions that Elemental Inference answers by choosing one of their options, to replace all the chooseOne questions in DRAFT. You can specify up to 10 chooseOne questions. If not specified, the chooseOne questions are not changed. To remove all the chooseOne questions, specify an empty array.
+        chooseOne: {ChooseOneQuestion}
+        -- A new name for the question set. If not specified, the name is not changed.
+        name: string
+    end
+
+    record UpdateQuestionSetOutput
+        -- The yesNo questions in this version. Elemental Inference doesn't return this property if the version has no yesNo questions.
+        yesNo: {YesNoQuestion}
+        -- The yesNoPerOption questions in this version. Elemental Inference doesn't return this property if the version has no yesNoPerOption questions.
+        yesNoPerOption: {YesNoPerOptionQuestion}
+        -- The chooseOne questions in this version. Elemental Inference doesn't return this property if the version has no chooseOne questions.
+        chooseOne: {ChooseOneQuestion}
+        -- The ARN of the question set.
+        arn: string
+        -- The ID of the question set.
+        id: string
+        -- The updated or original name of the question set.
+        name: string
+        -- The version that this response describes. For UpdateQuestionSet, the version is always DRAFT.
+        version: string
+        -- The description of the version. Elemental Inference doesn't return this property for UpdateQuestionSet, because the DRAFT version has no description.
+        description: string
+        -- The number of the highest version that you have published for this question set, even if you have since deleted that version. Elemental Inference doesn't return this property if you haven't published a version.
+        latestVersion: string
+        -- The SHA-256 hash of the DRAFT version after the update, as 64 lowercase hexadecimal characters. The hash covers the name of the question set and its questions, so it changes when you rename the question set. You can specify this value in a CreateQuestionSetVersion request, so that Elemental Inference publishes DRAFT only if it hasn't changed since this update.
+        sha256: string
+        -- A list of feed IDs that reference the DRAFT version of the question set.
+        references: {string}
+        -- Any tags associated with the question set.
         tags: {string : string}
     end
 

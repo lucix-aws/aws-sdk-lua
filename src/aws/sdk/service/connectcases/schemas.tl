@@ -2177,6 +2177,36 @@ M.CustomUpdateContent = schema.new({
     },
 })
 
+M.SlaUpdateConfiguration = schema.new({
+    id = id.from(_N, "SlaUpdateConfiguration"),
+    type = "structure",
+    members = {
+        targetSlaMinutes = schema.new({
+            id = id.from(_N, "SlaUpdateConfiguration", "targetSlaMinutes"),
+            type = "long",
+            name = "targetSlaMinutes",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SlaUpdateContent = schema.new({
+    id = id.from(_N, "SlaUpdateContent"),
+    type = "union",
+    members = {
+        slaUpdateConfiguration = schema.new({
+            id = id.from(_N, "SlaUpdateContent", "slaUpdateConfiguration"),
+            type = "structure",
+            name = "slaUpdateConfiguration",
+            target_id = id.from(_N, "SlaUpdateConfiguration"),
+            target = M.SlaUpdateConfiguration,
+        }),
+    },
+})
+
 M.RelatedItemUpdateContent = schema.new({
     id = id.from(_N, "RelatedItemUpdateContent"),
     type = "union",
@@ -2194,6 +2224,13 @@ M.RelatedItemUpdateContent = schema.new({
             name = "custom",
             target_id = id.from(_N, "CustomUpdateContent"),
             target = M.CustomUpdateContent,
+        }),
+        sla = schema.new({
+            id = id.from(_N, "RelatedItemUpdateContent", "sla"),
+            type = "union",
+            name = "sla",
+            target_id = id.from(_N, "SlaUpdateContent"),
+            target = M.SlaUpdateContent,
         }),
     },
 })
@@ -3119,6 +3156,12 @@ M.CaseEventIncludedData = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        autoIncludeFields = schema.new({
+            id = id.from(_N, "CaseEventIncludedData", "autoIncludeFields"),
+            type = "string",
+            name = "autoIncludeFields",
+            target_id = prelude.String.id,
         }),
     },
 })

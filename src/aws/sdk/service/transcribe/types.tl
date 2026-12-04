@@ -33,12 +33,40 @@ local record M
         Last: number
     end
 
-    -- Your request didn't pass one or more validation tests. This can occur when the entity
-    -- you're trying to delete doesn't exist or if it's in a non-terminal state (such as
-    -- IN PROGRESS). See the exception message field for more
-    -- information.
+    enum BadRequestExceptionReason
+        "audioTooLong"
+        "audioTooShort"
+        "unsupportedAudioFormat"
+        "unsupportedChannelCount"
+        "invalidAudio"
+        "audioFileTooLarge"
+        "mediaDownloadFailed"
+    end
+
+    -- Your request didn't pass one or more validation tests. This can occur when a
+    -- parameter has an invalid value, when you combine parameters in a way that isn't
+    -- supported, when the entity you're trying to delete doesn't exist, or if it's in a
+    -- non-terminal state (such as IN PROGRESS). See the exception message field
+    -- for more information.
     record BadRequestException
         Message: string
+        -- A code that identifies why the audio in your request was rejected. Currently,
+        -- TranscribeAudio returns this field, and only for problems with your
+        -- audio. It isn't returned for other validation errors.
+        -- Possible values:
+        -- audioTooLong: The audio is longer than the maximum duration of 1
+        -- hour.
+        -- audioTooShort: The audio is shorter than 0.5 seconds.
+        -- audioFileTooLarge: The audio is larger than the maximum
+        -- size.
+        -- unsupportedAudioFormat: The media format isn't supported.
+        -- unsupportedChannelCount: You enabled
+        -- ChannelIdentification and the audio has more than two
+        -- channels.
+        -- invalidAudio: Amazon Transcribe couldn't decode the audio.
+        -- mediaDownloadFailed: Amazon Transcribe couldn't download the audio at
+        -- your MediaFileUri.
+        Reason: string
     end
 
     enum BaseModelName
@@ -299,7 +327,7 @@ local record M
         "PII"
     end
 
-    -- Makes it possible to redact or flag specified personally identifiable information (PII) in
+    -- Makes it possible to redact specified personally identifiable information (PII) in
     -- your transcript. If you use ContentRedaction, you must also include the
     -- sub-parameters: RedactionOutput and RedactionType. You can
     -- optionally include PiiEntityTypes to choose which types of PII you want to
@@ -315,8 +343,11 @@ local record M
         -- When you choose redacted
         -- Amazon Transcribe creates only a redacted transcript.
         -- When you choose redacted_and_unredacted
-        -- Amazon Transcribe creates a redacted and an unredacted transcript (as two separate
-        -- files).
+        -- Amazon Transcribe creates a redacted and an unredacted transcript. For batch jobs,
+        -- Amazon Transcribe creates two separate files. For TranscribeAudio,
+        -- Amazon Transcribe returns them in RedactedResults and
+        -- Results, or writes them as two separate files if you use
+        -- OutputConfiguration.
         RedactionOutput: string
         -- Specify which types of personally identifiable information (PII) you want to redact in
         -- your transcript. You can include as many types as you'd like, or you can select
@@ -952,7 +983,7 @@ local record M
         Message: string
     end
 
-    -- Encryption configuration for the invocation
+    -- The encryption configuration for your custom resource. Specify a customer managed KMS key, and optionally an encryption context, to encrypt your custom vocabulary, custom vocabulary filter, or custom language model artifacts at rest. If you do not provide a key, your artifacts are encrypted with an Amazon Web Services owned key.
     record EncryptionConfiguration
         -- A map of plain text, non-secret key:value pairs, known as encryption context pairs, that provide an added layer of security for your data. For more information, see KMS encryption context.
         KMSEncryptionContext: {string : string}
@@ -1025,7 +1056,7 @@ local record M
         -- of your tuning data. If you specify different Amazon S3 locations for training
         -- and tuning data, the ARN you use must have permissions to access both locations.
         InputDataConfig: InputDataConfig
-        -- Specifies the encryption configuration for your custom language model. Your model artifacts are encrypted with the specified KMS key or with an AWS-owned key if a key is not supplied.
+        -- Specifies the encryption configuration for your custom language model. Your model artifacts are encrypted with the specified KMS key or with an Amazon Web Services owned key if a key is not supplied.
         EncryptionConfiguration: EncryptionConfiguration
         -- Adds one or more custom tags, each in the form of a key:value pair, to a new custom
         -- language model at the time you create this new model.
@@ -1160,7 +1191,7 @@ local record M
         -- For more information, see IAM
         -- ARNs.
         DataAccessRoleArn: string
-        -- Specifies the encryption configuration for your custom vocabulary. Your vocabulary artifacts are encrypted with the specified KMS key or with an AWS-owned key if a key is not supplied.
+        -- Specifies the encryption configuration for your custom vocabulary. Your vocabulary artifacts are encrypted with the specified KMS key or with an Amazon Web Services owned key if a key is not supplied.
         EncryptionConfiguration: EncryptionConfiguration
     end
 
@@ -1236,7 +1267,7 @@ local record M
         -- For more information, see IAM
         -- ARNs.
         DataAccessRoleArn: string
-        -- Specifies the encryption configuration for your custom vocabulary filter. Your vocabulary filter artifacts are encrypted with the specified KMS key or with an AWS-owned key if a key is not supplied.
+        -- Specifies the encryption configuration for your custom vocabulary filter. Your vocabulary filter artifacts are encrypted with the specified KMS key or with an Amazon Web Services owned key if a key is not supplied.
         EncryptionConfiguration: EncryptionConfiguration
     end
 
@@ -2186,6 +2217,10 @@ local record M
         EncryptionConfiguration: EncryptionConfiguration
     end
 
+    enum LanguageDetectionMode
+        "IDENTIFY_LANGUAGE"
+    end
+
     record ListCallAnalyticsCategoriesInput
         -- If your ListCallAnalyticsCategories request returns more results than can
         -- be displayed, NextToken is displayed in the response with an associated
@@ -3099,7 +3134,7 @@ local record M
         -- include the sub-parameters: AllowDeferredExecution and
         -- DataAccessRoleArn.
         JobExecutionSettings: JobExecutionSettings
-        -- Makes it possible to redact or flag specified personally identifiable information (PII) in
+        -- Makes it possible to redact specified personally identifiable information (PII) in
         -- your transcript. If you use ContentRedaction, you must also include the
         -- sub-parameters: RedactionOutput and RedactionType. You can
         -- optionally include PiiEntityTypes to choose which types of PII you want to redact.
@@ -3203,6 +3238,135 @@ local record M
         TranscriptionJob: TranscriptionJob
     end
 
+    enum SyncLanguageCode
+        "en-US"
+        "en-AB"
+        "en-AU"
+        "en-GB"
+        "en-IE"
+        "en-IN"
+        "en-WL"
+        "en-ZA"
+        "en-NZ"
+        "es-US"
+        "es-ES"
+        "es-MX"
+        "fr-FR"
+        "fr-CA"
+        "it-IT"
+        "de-DE"
+        "de-CH"
+        "ja-JP"
+        "pt-BR"
+        "pt-PT"
+        "zh-CN"
+        "zh-TW"
+        "zh-HK"
+        "ko-KR"
+    end
+
+    -- A type of personally identifiable information (PII) redacted from an item.
+    record SyncRedaction
+        -- The type of PII that was redacted, for example NAME or
+        -- SSN.
+        Type: string
+    end
+
+    -- A word or punctuation mark in your transcript. Labels such as
+    -- SpeakerLabel and ChannelLabel are present only if you
+    -- enabled the related feature.
+    record SyncItem
+        -- The position of this item in the transcript, starting at 0.
+        Id: number
+        -- The word or punctuation mark. In RedactedResults, Amazon Transcribe
+        -- replaces redacted words with [PII].
+        Content: string
+        -- The time, in seconds from the start of your audio, when this item starts.
+        StartTime: number
+        -- The time, in seconds from the start of your audio, when this item ends.
+        EndTime: number
+        -- The language of this item, as a locale (for example, en-US).
+        LanguageCode: string
+        -- The audio channel this item came from (ch_0 or ch_1).
+        -- Present if you enabled ChannelIdentification.
+        -- Item start and end times are measured from the start of the audio, separately for
+        -- each channel.
+        ChannelLabel: string
+        -- The speaker of this item (for example, spk_0). Present if you enabled
+        -- ShowSpeakerLabels.
+        SpeakerLabel: string
+        -- Indicates whether this item matched a word in your custom vocabulary filter. Present
+        -- if you included VocabularyFilterSettings.
+        VocabularyFilterMatch: boolean
+        -- The types of personally identifiable information (PII) that Amazon Transcribe
+        -- redacted from this item. Present only on redacted items in
+        -- RedactedResults.
+        Redactions: {SyncRedaction}
+    end
+
+    enum SyncLanguage
+        "en"
+        "es"
+        "fr"
+        "it"
+        "de"
+        "ja"
+        "pt"
+        "ko"
+        "zh-CN"
+        "zh-TW"
+        "zh-HK"
+    end
+
+    -- A language identified in your audio, and how long it's spoken.
+    record SyncLanguageCodeItem
+        -- The identified language, as a locale (for example, en-US).
+        LanguageCode: string
+        -- The total time, in seconds, the identified language is spoken in your audio.
+        DurationInSeconds: number
+    end
+
+    -- The audio to transcribe. Specify exactly one of MediaBytes or
+    -- MediaFileUri.
+    -- Audio sent in the request (MediaBytes) can be up to 25 MB. Audio in
+    -- Amazon S3 (MediaFileUri) can be up to 500 MB.
+    record SyncMedia
+        -- Your audio file, provided inline in the request. The maximum size is 25 MB (26,214,400
+        -- bytes) of audio, measured before base64 encoding.
+        -- If you use an Amazon Web Services SDK, the SDK base64-encodes the bytes for you. If you
+        -- call the API directly, base64-encode the bytes yourself.
+        MediaBytes: string
+        -- The Amazon S3 location of the media file you want to transcribe. For
+        -- example:
+        -- s3://amzn-s3-demo-bucket/my-media-file.flac
+        -- s3://amzn-s3-demo-bucket/media-files/my-media-file.flac
+        -- The maximum file size is 500 MB. You must have read permission for the file.
+        -- The Amazon S3 bucket that contains your input media must be located in the
+        -- same Amazon Web Services Region where you're making your transcription request.
+        MediaFileUri: string
+    end
+
+    -- The Amazon S3 location where your transcript is written.
+    record SyncOutputConfiguration
+        -- The Amazon S3 location where you want your transcript written. For
+        -- example:
+        -- s3://amzn-s3-demo-bucket/my-transcript.json
+        -- s3://amzn-s3-demo-bucket/transcripts/
+        -- If the location ends with an object key, Amazon Transcribe writes the transcript to
+        -- that key. If it is a bucket or ends with a forward slash (/), it's treated
+        -- as a prefix, and Amazon Transcribe writes the transcript under it to a file named with the
+        -- request ID of your call and a .json extension.
+        -- If you use ContentRedaction, Amazon Transcribe writes the redacted
+        -- transcript to the same location and adds redacted- before the file name
+        -- (for example, redacted-my-transcript.json). With
+        -- redacted_and_unredacted, Amazon Transcribe writes both files.
+        -- If an object already exists at that key, Amazon Transcribe overwrites it.
+        -- In a response, this is the location where Amazon Transcribe wrote your
+        -- transcript. If you requested redacted_and_unredacted output, this is the
+        -- location of the unredacted transcript.
+        OutputMediaFileUri: string
+    end
+
     record TagResourceInput
         -- The Amazon Resource Name (ARN) of the resource you want to tag. ARNs have the format
         -- arn:partition:service:region:account-id:resource-type/resource-id.
@@ -3221,6 +3385,200 @@ local record M
     end
 
     record TagResourceOutput
+    end
+
+    -- A custom vocabulary filter for one language. Specify exactly one of
+    -- VocabularyFilterName or Words.
+    record VocabularyFilterEntry
+        -- The language this custom vocabulary filter applies to, as a base language code (for example, en). Each language can appear in only one
+        -- entry.
+        Language: string
+        -- The name of a custom vocabulary filter you created. The filter's language must match
+        -- this entry's Language.
+        -- Vocabulary filter names are case sensitive.
+        -- Include either VocabularyFilterName or Words in each entry,
+        -- but not both.
+        VocabularyFilterName: string
+        -- The words to filter, provided inline. You don't need to create the vocabulary filter
+        -- first.
+        -- Include either Words or VocabularyFilterName in each entry,
+        -- but not both.
+        Words: {string}
+    end
+
+    -- Custom vocabulary filters to apply to your transcript, and how to apply them.
+    record VocabularyFilterSettings
+        -- Specify how you want your custom vocabulary filter applied to your transcript.
+        -- To replace words with ***, choose mask.
+        -- To delete words, choose remove.
+        -- To flag words without changing them, choose tag.
+        VocabularyFilterMethod: string
+        -- Custom vocabulary filters, with one entry per language. In each entry, you can
+        -- reference a custom vocabulary filter you created or provide words inline. All entries
+        -- must use the same type, either all by name or all inline.
+        -- If you specify Language, include exactly one entry, and its
+        -- Language must match. If you use LanguageDetectionMode,
+        -- you can include one entry for each language in LanguageOptions.
+        Filters: {VocabularyFilterEntry}
+    end
+
+    -- A phrase in an inline custom vocabulary.
+    record VocabularyPhrase
+        -- The phrase to recognize in your audio.
+        Text: string
+        -- How the phrase is written in your transcript. If you don't include
+        -- DisplayAs, the phrase is written as it appears in
+        -- Text.
+        DisplayAs: string
+    end
+
+    -- A custom vocabulary for one language. Specify exactly one of
+    -- VocabularyName or Phrases.
+    record VocabularySettingsEntry
+        -- The language this custom vocabulary applies to, as a base language code (for example, en). Each language can appear in only one entry.
+        Language: string
+        -- The name of a custom vocabulary you created. The vocabulary must be in the
+        -- READY state, and its language must match this entry's
+        -- Language.
+        -- Vocabulary names are case sensitive.
+        -- Include either VocabularyName or Phrases in each entry, but
+        -- not both.
+        VocabularyName: string
+        -- Up to 100 phrases to use as a custom vocabulary, provided inline. You don't need to
+        -- create the vocabulary first.
+        -- Include either Phrases or VocabularyName in each entry, but
+        -- not both.
+        Phrases: {VocabularyPhrase}
+    end
+
+    record TranscribeAudioInput
+        -- The audio to transcribe. Specify exactly one of MediaBytes or
+        -- MediaFileUri.
+        -- Audio sent in the request (MediaBytes) can be up to 25 MB. Audio in
+        -- Amazon S3 (MediaFileUri) can be up to 500 MB.
+        Media: SyncMedia
+        -- The language spoken in your audio, as a base language code (for example,
+        -- en or es).
+        -- Include either Language or LanguageDetectionMode in your
+        -- request, but not both.
+        Language: string
+        -- Enables automatic language identification. Use IDENTIFY_LANGUAGE if
+        -- your audio contains a single language that you don't know in advance.
+        -- You can optionally include LanguageOptions to limit identification to
+        -- languages you think may be present, which can improve accuracy.
+        -- Amazon Transcribe returns the identified language, as a locale (for example,
+        -- en-US), in the response metadata.
+        -- Include either Language or LanguageDetectionMode in your
+        -- request, but not both.
+        LanguageDetectionMode: string
+        -- A list of two or more languages that you think may be present in your audio, as base language codes (for example, en and es).
+        -- Each language can appear only once. A list with only one language returns a
+        -- BadRequestException.
+        -- You can use LanguageOptions only with
+        -- LanguageDetectionMode.
+        LanguageOptions: {string}
+        -- Enables channel identification in multi-channel audio. Each channel is transcribed
+        -- independently, and each item in the transcript is labeled with its channel.
+        -- Channel identification supports up to two channels.
+        ChannelIdentification: boolean
+        -- Enables speaker partitioning (diarization) in your transcript. Speaker partitioning
+        -- labels the speech from individual speakers in your media file.
+        -- If you set ShowSpeakerLabels to true, you must also include
+        -- MaxSpeakerLabels.
+        -- For more information, see Partitioning speakers
+        -- (diarization).
+        ShowSpeakerLabels: boolean
+        -- Specify the maximum number of speakers you want to partition in your media.
+        -- Note that if your media contains more speakers than the specified number, Amazon Transcribe treats multiple speakers as a single speaker.
+        -- You can set MaxSpeakerLabels only if ShowSpeakerLabels is
+        -- true.
+        MaxSpeakerLabels: number
+        -- Custom vocabularies to apply to your transcript, with one entry per language. In each
+        -- entry, you can reference a custom vocabulary you created or provide phrases inline. All
+        -- entries must use the same type, either all by name or all inline.
+        -- If you specify Language, include exactly one entry, and its
+        -- Language must match. If you use LanguageDetectionMode,
+        -- you can include one entry for each language in LanguageOptions.
+        VocabularySettings: {VocabularySettingsEntry}
+        -- Custom vocabulary filters to apply to your transcript, and how to apply them.
+        VocabularyFilterSettings: VocabularyFilterSettings
+        -- Redacts personally identifiable information (PII) from your transcript. Amazon Transcribe returns the redacted transcript in RedactedResults.
+        -- If you set RedactionOutput to redacted_and_unredacted,
+        -- Amazon Transcribe also returns the unredacted transcript in
+        -- Results.
+        -- In Sync, content redaction has these limits:
+        -- Languages: English (en),
+        -- Spanish (es), French (fr), Italian (it),
+        -- German (de), and Portuguese (pt).
+        -- Language identification: If you use
+        -- LanguageDetectionMode, you must also include
+        -- LanguageOptions, and every language in it must be one of the
+        -- languages above. A request that has no LanguageOptions, or that
+        -- lists a language that isn't supported, returns a
+        -- BadRequestException.
+        -- Regions: Content redaction isn't available in
+        -- the South America (São Paulo) Region (sa-east-1). It's
+        -- available in the other Amazon Web Services Regions where Sync is available.
+        ContentRedaction: ContentRedaction
+        -- Writes the transcript to an Amazon S3 location instead of returning it in the
+        -- response. If you include OutputConfiguration, the response contains only
+        -- the output location.
+        -- You must have write permission for the location you specify.
+        OutputConfiguration: SyncOutputConfiguration
+    end
+
+    -- Information about your audio.
+    record TranscribeAudioMetadata
+        -- The language of your transcript, as a locale (for example,
+        -- en-US). Present if you used LanguageDetectionMode.
+        LanguageCode: string
+        -- The language identified in your audio, and how long it's spoken. Present if you used
+        -- LanguageDetectionMode.
+        LanguageCodes: {SyncLanguageCodeItem}
+        -- The format of your audio, as detected by Amazon Transcribe.
+        MediaFormat: string
+        -- The sample rate of your audio, in hertz, as detected by Amazon Transcribe.
+        MediaSampleRateHertz: number
+        -- The number of speakers identified in your audio. Present if you enabled
+        -- ShowSpeakerLabels.
+        SpeakersCount: number
+        -- The number of audio channels in your media. Present if you enabled
+        -- ChannelIdentification.
+        NumberOfChannels: number
+    end
+
+    -- A transcript of your audio.
+    record TranscribeAudioResults
+        -- The full text of your transcript.
+        -- If you enabled ChannelIdentification, the text of channel
+        -- ch_0 is followed by the text of channel ch_1.
+        Transcript: string
+        -- The words and punctuation in your transcript, with timing and any labels you requested.
+        Items: {SyncItem}
+    end
+
+    -- Your transcript and information about your audio.
+    record TranscriptResponse
+        -- Information about your audio, such as the detected language, format, and sample
+        -- rate.
+        Metadata: TranscribeAudioMetadata
+        -- Your unredacted transcript.
+        -- If you set RedactionOutput to redacted, Amazon Transcribe
+        -- doesn't return this field. Use RedactedResults instead.
+        Results: TranscribeAudioResults
+        -- Your transcript with personally identifiable information (PII) redacted. Present only
+        -- if you included ContentRedaction in your request.
+        RedactedResults: TranscribeAudioResults
+    end
+
+    record TranscribeAudioOutput
+        -- The Amazon S3 location where your transcript was written. Present only if
+        -- you included OutputConfiguration in your request. In that case,
+        -- TranscriptResponse isn't returned.
+        OutputConfiguration: SyncOutputConfiguration
+        -- Your transcript and information about your audio. Present only if you didn't include
+        -- OutputConfiguration in your request.
+        TranscriptResponse: TranscriptResponse
     end
 
     record UntagResourceInput
@@ -3274,7 +3632,7 @@ local record M
         -- For more information, see IAM
         -- ARNs.
         DataAccessRoleArn: string
-        -- Specifies the new encryption configuration for your custom language model. The model artifacts are re-encrypted in place using the specified KMS key or with an AWS-owned key if a key is not supplied.
+        -- Specifies the new encryption configuration for your custom language model. The model artifacts are re-encrypted in place using the specified KMS key or with an Amazon Web Services owned key if a key is not supplied.
         EncryptionConfiguration: EncryptionConfiguration
     end
 
@@ -3366,7 +3724,7 @@ local record M
         -- For more information, see IAM
         -- ARNs.
         DataAccessRoleArn: string
-        -- Specifies the new encryption configuration for your custom vocabulary. The vocabulary artifacts are re-encrypted in place using the specified KMS key or with an AWS-owned key if a key is not supplied.
+        -- Specifies the encryption configuration for your custom vocabulary. Your vocabulary artifacts are encrypted with the specified KMS key or with an Amazon Web Services owned key if a key is not supplied.
         EncryptionConfiguration: EncryptionConfiguration
     end
 
@@ -3421,7 +3779,7 @@ local record M
         -- For more information, see IAM
         -- ARNs.
         DataAccessRoleArn: string
-        -- Specifies the new encryption configuration for your custom vocabulary filter. The vocabulary filter artifacts are re-encrypted in place using the specified KMS key or with an AWS-owned key if a key is not supplied.
+        -- Specifies the encryption configuration for your custom vocabulary filter. Your vocabulary filter artifacts are encrypted with the specified KMS key or with an Amazon Web Services owned key if a key is not supplied.
         EncryptionConfiguration: EncryptionConfiguration
     end
 

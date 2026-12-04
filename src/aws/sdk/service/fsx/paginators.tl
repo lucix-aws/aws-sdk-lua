@@ -12,6 +12,24 @@ function M.pages_describe_backups(client, input)
     })
 end
 
+--- Returns a page iterator for describeClusterPeers.
+function M.pages_describe_cluster_peers(client, input)
+    return paginator.pages(client, "describeClusterPeers", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ClusterPeers",
+    })
+end
+
+--- Returns an item iterator for describeClusterPeers.
+function M.items_describe_cluster_peers(client, input)
+    return paginator.items(client, "describeClusterPeers", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ClusterPeers",
+    })
+end
+
 --- Returns a page iterator for describeDataRepositoryAssociations.
 function M.pages_describe_data_repository_associations(client, input)
     return paginator.pages(client, "describeDataRepositoryAssociations", input, {
@@ -70,6 +88,60 @@ function M.items_describe_s3_access_point_attachments(client, input)
     })
 end
 
+--- Returns a page iterator for describeSnapmirrorPolicies.
+function M.pages_describe_snapmirror_policies(client, input)
+    return paginator.pages(client, "describeSnapmirrorPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SnapmirrorPolicies",
+    })
+end
+
+--- Returns an item iterator for describeSnapmirrorPolicies.
+function M.items_describe_snapmirror_policies(client, input)
+    return paginator.items(client, "describeSnapmirrorPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SnapmirrorPolicies",
+    })
+end
+
+--- Returns a page iterator for describeSnapmirrorRelationships.
+function M.pages_describe_snapmirror_relationships(client, input)
+    return paginator.pages(client, "describeSnapmirrorRelationships", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SnapmirrorRelationships",
+    })
+end
+
+--- Returns an item iterator for describeSnapmirrorRelationships.
+function M.items_describe_snapmirror_relationships(client, input)
+    return paginator.items(client, "describeSnapmirrorRelationships", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SnapmirrorRelationships",
+    })
+end
+
+--- Returns a page iterator for describeSnapshotPolicies.
+function M.pages_describe_snapshot_policies(client, input)
+    return paginator.pages(client, "describeSnapshotPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SnapshotPolicies",
+    })
+end
+
+--- Returns an item iterator for describeSnapshotPolicies.
+function M.items_describe_snapshot_policies(client, input)
+    return paginator.items(client, "describeSnapshotPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SnapshotPolicies",
+    })
+end
+
 --- Returns a page iterator for describeSnapshots.
 function M.pages_describe_snapshots(client, input)
     return paginator.pages(client, "describeSnapshots", input, {
@@ -85,6 +157,24 @@ function M.items_describe_snapshots(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "Snapshots",
+    })
+end
+
+--- Returns a page iterator for describeStorageVirtualMachinePeers.
+function M.pages_describe_storage_virtual_machine_peers(client, input)
+    return paginator.pages(client, "describeStorageVirtualMachinePeers", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "StorageVirtualMachinePeers",
+    })
+end
+
+--- Returns an item iterator for describeStorageVirtualMachinePeers.
+function M.items_describe_storage_virtual_machine_peers(client, input)
+    return paginator.items(client, "describeStorageVirtualMachinePeers", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "StorageVirtualMachinePeers",
     })
 end
 

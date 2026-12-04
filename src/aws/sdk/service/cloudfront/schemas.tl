@@ -2546,6 +2546,12 @@ M.CustomOriginConfig = schema.new({
             target_id = id.from(_N, "OriginMtlsConfig"),
             target = M.OriginMtlsConfig,
         }),
+        OriginHttpVersion = schema.new({
+            id = id.from(_N, "CustomOriginConfig", "OriginHttpVersion"),
+            type = "string",
+            name = "OriginHttpVersion",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -2624,6 +2630,12 @@ M.VpcOriginConfig = schema.new({
             type = "integer",
             name = "OriginKeepaliveTimeout",
             target_id = prelude.Integer.id,
+        }),
+        OriginHttpVersion = schema.new({
+            id = id.from(_N, "VpcOriginConfig", "OriginHttpVersion"),
+            type = "string",
+            name = "OriginHttpVersion",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -4859,6 +4871,19 @@ M.EntitySizeLimitExceeded = schema.new({
     },
 })
 
+M.ViewerFallback = schema.new({
+    id = id.from(_N, "ViewerFallback"),
+    type = "structure",
+    members = {
+        DistributionId = schema.new({
+            id = id.from(_N, "ViewerFallback", "DistributionId"),
+            type = "string",
+            name = "DistributionId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CreateConnectionGroupInput = schema.new({
     id = id.from(_N, "CreateConnectionGroupRequest"),
     type = "structure",
@@ -4896,6 +4921,13 @@ M.CreateConnectionGroupInput = schema.new({
             type = "boolean",
             name = "Enabled",
             target_id = prelude.Boolean.id,
+        }),
+        ViewerFallback = schema.new({
+            id = id.from(_N, "CreateConnectionGroupInput", "ViewerFallback"),
+            type = "structure",
+            name = "ViewerFallback",
+            target_id = id.from(_N, "ViewerFallback"),
+            target = M.ViewerFallback,
         }),
     },
 })
@@ -4976,6 +5008,13 @@ M.ConnectionGroup = schema.new({
             type = "boolean",
             name = "IsDefault",
             target_id = prelude.Boolean.id,
+        }),
+        ViewerFallback = schema.new({
+            id = id.from(_N, "ConnectionGroup", "ViewerFallback"),
+            type = "structure",
+            name = "ViewerFallback",
+            target_id = id.from(_N, "ViewerFallback"),
+            target = M.ViewerFallback,
         }),
     },
 })
@@ -5506,6 +5545,12 @@ M.DomainItem = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        ServeOn = schema.new({
+            id = id.from(_N, "DomainItem", "ServeOn"),
+            type = "string",
+            name = "ServeOn",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5634,6 +5679,12 @@ M.CreateDistributionTenantInput = schema.new({
             name = "Enabled",
             target_id = prelude.Boolean.id,
         }),
+        OnDomainTakeover = schema.new({
+            id = id.from(_N, "CreateDistributionTenantInput", "OnDomainTakeover"),
+            type = "string",
+            name = "OnDomainTakeover",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5654,6 +5705,12 @@ M.DomainResult = schema.new({
             id = id.from(_N, "DomainResult", "Status"),
             type = "string",
             name = "Status",
+            target_id = prelude.String.id,
+        }),
+        ServeOn = schema.new({
+            id = id.from(_N, "DomainResult", "ServeOn"),
+            type = "string",
+            name = "ServeOn",
             target_id = prelude.String.id,
         }),
     },
@@ -13100,6 +13157,13 @@ M.ConnectionGroupSummary = schema.new({
             name = "IsDefault",
             target_id = prelude.Boolean.id,
         }),
+        ViewerFallback = schema.new({
+            id = id.from(_N, "ConnectionGroupSummary", "ViewerFallback"),
+            type = "structure",
+            name = "ViewerFallback",
+            target_id = id.from(_N, "ViewerFallback"),
+            target = M.ViewerFallback,
+        }),
     },
 })
 
@@ -17237,6 +17301,13 @@ M.UpdateConnectionGroupInput = schema.new({
             name = "Enabled",
             target_id = prelude.Boolean.id,
         }),
+        ViewerFallback = schema.new({
+            id = id.from(_N, "UpdateConnectionGroupInput", "ViewerFallback"),
+            type = "structure",
+            name = "ViewerFallback",
+            target_id = id.from(_N, "ViewerFallback"),
+            target = M.ViewerFallback,
+        }),
     },
 })
 
@@ -17463,6 +17534,12 @@ M.UpdateDistributionTenantInput = schema.new({
             type = "boolean",
             name = "Enabled",
             target_id = prelude.Boolean.id,
+        }),
+        OnDomainTakeover = schema.new({
+            id = id.from(_N, "UpdateDistributionTenantInput", "OnDomainTakeover"),
+            type = "string",
+            name = "OnDomainTakeover",
+            target_id = prelude.String.id,
         }),
     },
 })

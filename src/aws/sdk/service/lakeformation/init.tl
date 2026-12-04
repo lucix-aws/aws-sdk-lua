@@ -19,6 +19,7 @@ local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     addLFTagsToResource: function(Client, types.AddLFTagsToResourceInput, ? base_client.InvokeOptions): async.Operation<types.AddLFTagsToResourceOutput>
+    analyzeAccess: function(Client, types.AnalyzeAccessInput, ? base_client.InvokeOptions): async.Operation<types.AnalyzeAccessOutput>
     assumeDecoratedRoleWithSAML: function(Client, types.AssumeDecoratedRoleWithSAMLInput, ? base_client.InvokeOptions): async.Operation<types.AssumeDecoratedRoleWithSAMLOutput>
     attachRLSPolicy: function(Client, types.AttachRLSPolicyInput, ? base_client.InvokeOptions): async.Operation<types.AttachRLSPolicyOutput>
     batchGrantPermissions: function(Client, types.BatchGrantPermissionsInput, ? base_client.InvokeOptions): async.Operation<types.BatchGrantPermissionsOutput>
@@ -135,6 +136,10 @@ end
 
 function C:addLFTagsToResource(input: types.AddLFTagsToResourceInput, options?: base_client.InvokeOptions): async.Operation<types.AddLFTagsToResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AddLFTagsToResource as schema.OperationSchema, input, options) as async.Operation<types.AddLFTagsToResourceOutput>
+end
+
+function C:analyzeAccess(input: types.AnalyzeAccessInput, options?: base_client.InvokeOptions): async.Operation<types.AnalyzeAccessOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AnalyzeAccess as schema.OperationSchema, input, options) as async.Operation<types.AnalyzeAccessOutput>
 end
 
 function C:assumeDecoratedRoleWithSAML(input: types.AssumeDecoratedRoleWithSAMLInput, options?: base_client.InvokeOptions): async.Operation<types.AssumeDecoratedRoleWithSAMLOutput>

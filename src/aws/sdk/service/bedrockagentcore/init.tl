@@ -18,17 +18,23 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    authorizePaymentIntent: function(Client, types.AuthorizePaymentIntentInput, ? base_client.InvokeOptions): async.Operation<types.AuthorizePaymentIntentOutput>
     batchCreateMemoryRecords: function(Client, types.BatchCreateMemoryRecordsInput, ? base_client.InvokeOptions): async.Operation<types.BatchCreateMemoryRecordsOutput>
     batchDeleteMemoryRecords: function(Client, types.BatchDeleteMemoryRecordsInput, ? base_client.InvokeOptions): async.Operation<types.BatchDeleteMemoryRecordsOutput>
     batchUpdateMemoryRecords: function(Client, types.BatchUpdateMemoryRecordsInput, ? base_client.InvokeOptions): async.Operation<types.BatchUpdateMemoryRecordsOutput>
+    cancelPaymentIntent: function(Client, types.CancelPaymentIntentInput, ? base_client.InvokeOptions): async.Operation<types.CancelPaymentIntentOutput>
+    capturePaymentIntent: function(Client, types.CapturePaymentIntentInput, ? base_client.InvokeOptions): async.Operation<types.CapturePaymentIntentOutput>
     completeResourceTokenAuth: function(Client, types.CompleteResourceTokenAuthInput, ? base_client.InvokeOptions): async.Operation<types.CompleteResourceTokenAuthOutput>
     createABTest: function(Client, types.CreateABTestInput, ? base_client.InvokeOptions): async.Operation<types.CreateABTestOutput>
+    createBuyerApprovalUrl: function(Client, types.CreateBuyerApprovalUrlInput, ? base_client.InvokeOptions): async.Operation<types.CreateBuyerApprovalUrlOutput>
     createEvent: function(Client, types.CreateEventInput, ? base_client.InvokeOptions): async.Operation<types.CreateEventOutput>
     createPaymentInstrument: function(Client, types.CreatePaymentInstrumentInput, ? base_client.InvokeOptions): async.Operation<types.CreatePaymentInstrumentOutput>
+    createPaymentIntent: function(Client, types.CreatePaymentIntentInput, ? base_client.InvokeOptions): async.Operation<types.CreatePaymentIntentOutput>
     createPaymentSession: function(Client, types.CreatePaymentSessionInput, ? base_client.InvokeOptions): async.Operation<types.CreatePaymentSessionOutput>
     deleteABTest: function(Client, types.DeleteABTestInput, ? base_client.InvokeOptions): async.Operation<types.DeleteABTestOutput>
     deleteBatchEvaluation: function(Client, types.DeleteBatchEvaluationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBatchEvaluationOutput>
     deleteCapacityProviderSession: function(Client, types.DeleteCapacityProviderSessionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCapacityProviderSessionOutput>
+    deleteDatasetGeneration: function(Client, types.DeleteDatasetGenerationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDatasetGenerationOutput>
     deleteEvent: function(Client, types.DeleteEventInput, ? base_client.InvokeOptions): async.Operation<types.DeleteEventOutput>
     deleteMemoryRecord: function(Client, types.DeleteMemoryRecordInput, ? base_client.InvokeOptions): async.Operation<types.DeleteMemoryRecordOutput>
     deletePaymentInstrument: function(Client, types.DeletePaymentInstrumentInput, ? base_client.InvokeOptions): async.Operation<types.DeletePaymentInstrumentOutput>
@@ -37,13 +43,16 @@ local record Client
     evaluate: function(Client, types.EvaluateInput, ? base_client.InvokeOptions): async.Operation<types.EvaluateOutput>
     getABTest: function(Client, types.GetABTestInput, ? base_client.InvokeOptions): async.Operation<types.GetABTestOutput>
     getAgentCard: function(Client, types.GetAgentCardInput, ? base_client.InvokeOptions): async.Operation<types.GetAgentCardOutput>
+    getAgentInsight: function(Client, types.GetAgentInsightInput, ? base_client.InvokeOptions): async.Operation<types.GetAgentInsightOutput>
     getBatchEvaluation: function(Client, types.GetBatchEvaluationInput, ? base_client.InvokeOptions): async.Operation<types.GetBatchEvaluationOutput>
     getBrowserSession: function(Client, types.GetBrowserSessionInput, ? base_client.InvokeOptions): async.Operation<types.GetBrowserSessionOutput>
     getCodeInterpreterSession: function(Client, types.GetCodeInterpreterSessionInput, ? base_client.InvokeOptions): async.Operation<types.GetCodeInterpreterSessionOutput>
+    getDatasetGeneration: function(Client, types.GetDatasetGenerationInput, ? base_client.InvokeOptions): async.Operation<types.GetDatasetGenerationOutput>
     getEvent: function(Client, types.GetEventInput, ? base_client.InvokeOptions): async.Operation<types.GetEventOutput>
     getMemoryRecord: function(Client, types.GetMemoryRecordInput, ? base_client.InvokeOptions): async.Operation<types.GetMemoryRecordOutput>
     getPaymentInstrument: function(Client, types.GetPaymentInstrumentInput, ? base_client.InvokeOptions): async.Operation<types.GetPaymentInstrumentOutput>
     getPaymentInstrumentBalance: function(Client, types.GetPaymentInstrumentBalanceInput, ? base_client.InvokeOptions): async.Operation<types.GetPaymentInstrumentBalanceOutput>
+    getPaymentIntent: function(Client, types.GetPaymentIntentInput, ? base_client.InvokeOptions): async.Operation<types.GetPaymentIntentOutput>
     getPaymentSession: function(Client, types.GetPaymentSessionInput, ? base_client.InvokeOptions): async.Operation<types.GetPaymentSessionOutput>
     getRecommendation: function(Client, types.GetRecommendationInput, ? base_client.InvokeOptions): async.Operation<types.GetRecommendationOutput>
     getResourceApiKey: function(Client, types.GetResourceApiKeyInput, ? base_client.InvokeOptions): async.Operation<types.GetResourceApiKeyOutput>
@@ -53,6 +62,7 @@ local record Client
     getWorkloadAccessTokenForJWT: function(Client, types.GetWorkloadAccessTokenForJWTInput, ? base_client.InvokeOptions): async.Operation<types.GetWorkloadAccessTokenForJWTOutput>
     getWorkloadAccessTokenForUserId: function(Client, types.GetWorkloadAccessTokenForUserIdInput, ? base_client.InvokeOptions): async.Operation<types.GetWorkloadAccessTokenForUserIdOutput>
     ingestData: function(Client, types.IngestDataInput, ? base_client.InvokeOptions): async.Operation<types.IngestDataOutput>
+    initiatePaymentIntent: function(Client, types.InitiatePaymentIntentInput, ? base_client.InvokeOptions): async.Operation<types.InitiatePaymentIntentOutput>
     invokeAgentRuntime: function(Client, types.InvokeAgentRuntimeInput, ? base_client.InvokeOptions): async.Operation<types.InvokeAgentRuntimeOutput>
     invokeAgentRuntimeCommand: function(Client, types.InvokeAgentRuntimeCommandInput, ? base_client.InvokeOptions): async.Operation<types.InvokeAgentRuntimeCommandOutput>
     invokeBrowser: function(Client, types.InvokeBrowserInput, ? base_client.InvokeOptions): async.Operation<types.InvokeBrowserOutput>
@@ -61,9 +71,11 @@ local record Client
     invokeWebSearch: function(Client, types.InvokeWebSearchInput, ? base_client.InvokeOptions): async.Operation<types.InvokeWebSearchOutput>
     listABTests: function(Client, types.ListABTestsInput, ? base_client.InvokeOptions): async.Operation<types.ListABTestsOutput>
     listActors: function(Client, types.ListActorsInput, ? base_client.InvokeOptions): async.Operation<types.ListActorsOutput>
+    listAgentInsights: function(Client, types.ListAgentInsightsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgentInsightsOutput>
     listBatchEvaluations: function(Client, types.ListBatchEvaluationsInput, ? base_client.InvokeOptions): async.Operation<types.ListBatchEvaluationsOutput>
     listBrowserSessions: function(Client, types.ListBrowserSessionsInput, ? base_client.InvokeOptions): async.Operation<types.ListBrowserSessionsOutput>
     listCodeInterpreterSessions: function(Client, types.ListCodeInterpreterSessionsInput, ? base_client.InvokeOptions): async.Operation<types.ListCodeInterpreterSessionsOutput>
+    listDatasetGenerations: function(Client, types.ListDatasetGenerationsInput, ? base_client.InvokeOptions): async.Operation<types.ListDatasetGenerationsOutput>
     listEvents: function(Client, types.ListEventsInput, ? base_client.InvokeOptions): async.Operation<types.ListEventsOutput>
     listMemoryExtractionJobs: function(Client, types.ListMemoryExtractionJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListMemoryExtractionJobsOutput>
     listMemoryRecords: function(Client, types.ListMemoryRecordsInput, ? base_client.InvokeOptions): async.Operation<types.ListMemoryRecordsOutput>
@@ -78,6 +90,7 @@ local record Client
     startBatchEvaluation: function(Client, types.StartBatchEvaluationInput, ? base_client.InvokeOptions): async.Operation<types.StartBatchEvaluationOutput>
     startBrowserSession: function(Client, types.StartBrowserSessionInput, ? base_client.InvokeOptions): async.Operation<types.StartBrowserSessionOutput>
     startCodeInterpreterSession: function(Client, types.StartCodeInterpreterSessionInput, ? base_client.InvokeOptions): async.Operation<types.StartCodeInterpreterSessionOutput>
+    startDatasetGeneration: function(Client, types.StartDatasetGenerationInput, ? base_client.InvokeOptions): async.Operation<types.StartDatasetGenerationOutput>
     startMemoryExtractionJob: function(Client, types.StartMemoryExtractionJobInput, ? base_client.InvokeOptions): async.Operation<types.StartMemoryExtractionJobOutput>
     startRecommendation: function(Client, types.StartRecommendationInput, ? base_client.InvokeOptions): async.Operation<types.StartRecommendationOutput>
     stopBatchEvaluation: function(Client, types.StopBatchEvaluationInput, ? base_client.InvokeOptions): async.Operation<types.StopBatchEvaluationOutput>
@@ -85,6 +98,7 @@ local record Client
     stopCodeInterpreterSession: function(Client, types.StopCodeInterpreterSessionInput, ? base_client.InvokeOptions): async.Operation<types.StopCodeInterpreterSessionOutput>
     stopRuntimeSession: function(Client, types.StopRuntimeSessionInput, ? base_client.InvokeOptions): async.Operation<types.StopRuntimeSessionOutput>
     updateABTest: function(Client, types.UpdateABTestInput, ? base_client.InvokeOptions): async.Operation<types.UpdateABTestOutput>
+    updateAgentInsight: function(Client, types.UpdateAgentInsightInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAgentInsightOutput>
     updateBrowserStream: function(Client, types.UpdateBrowserStreamInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBrowserStreamOutput>
 end
 
@@ -130,6 +144,10 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:authorizePaymentIntent(input: types.AuthorizePaymentIntentInput, options?: base_client.InvokeOptions): async.Operation<types.AuthorizePaymentIntentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AuthorizePaymentIntent as schema.OperationSchema, input, options) as async.Operation<types.AuthorizePaymentIntentOutput>
+end
+
 function C:batchCreateMemoryRecords(input: types.BatchCreateMemoryRecordsInput, options?: base_client.InvokeOptions): async.Operation<types.BatchCreateMemoryRecordsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchCreateMemoryRecords as schema.OperationSchema, input, options) as async.Operation<types.BatchCreateMemoryRecordsOutput>
 end
@@ -142,6 +160,14 @@ function C:batchUpdateMemoryRecords(input: types.BatchUpdateMemoryRecordsInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchUpdateMemoryRecords as schema.OperationSchema, input, options) as async.Operation<types.BatchUpdateMemoryRecordsOutput>
 end
 
+function C:cancelPaymentIntent(input: types.CancelPaymentIntentInput, options?: base_client.InvokeOptions): async.Operation<types.CancelPaymentIntentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelPaymentIntent as schema.OperationSchema, input, options) as async.Operation<types.CancelPaymentIntentOutput>
+end
+
+function C:capturePaymentIntent(input: types.CapturePaymentIntentInput, options?: base_client.InvokeOptions): async.Operation<types.CapturePaymentIntentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CapturePaymentIntent as schema.OperationSchema, input, options) as async.Operation<types.CapturePaymentIntentOutput>
+end
+
 function C:completeResourceTokenAuth(input: types.CompleteResourceTokenAuthInput, options?: base_client.InvokeOptions): async.Operation<types.CompleteResourceTokenAuthOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CompleteResourceTokenAuth as schema.OperationSchema, input, options) as async.Operation<types.CompleteResourceTokenAuthOutput>
 end
@@ -150,12 +176,20 @@ function C:createABTest(input: types.CreateABTestInput, options?: base_client.In
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateABTest as schema.OperationSchema, input, options) as async.Operation<types.CreateABTestOutput>
 end
 
+function C:createBuyerApprovalUrl(input: types.CreateBuyerApprovalUrlInput, options?: base_client.InvokeOptions): async.Operation<types.CreateBuyerApprovalUrlOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBuyerApprovalUrl as schema.OperationSchema, input, options) as async.Operation<types.CreateBuyerApprovalUrlOutput>
+end
+
 function C:createEvent(input: types.CreateEventInput, options?: base_client.InvokeOptions): async.Operation<types.CreateEventOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateEvent as schema.OperationSchema, input, options) as async.Operation<types.CreateEventOutput>
 end
 
 function C:createPaymentInstrument(input: types.CreatePaymentInstrumentInput, options?: base_client.InvokeOptions): async.Operation<types.CreatePaymentInstrumentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreatePaymentInstrument as schema.OperationSchema, input, options) as async.Operation<types.CreatePaymentInstrumentOutput>
+end
+
+function C:createPaymentIntent(input: types.CreatePaymentIntentInput, options?: base_client.InvokeOptions): async.Operation<types.CreatePaymentIntentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreatePaymentIntent as schema.OperationSchema, input, options) as async.Operation<types.CreatePaymentIntentOutput>
 end
 
 function C:createPaymentSession(input: types.CreatePaymentSessionInput, options?: base_client.InvokeOptions): async.Operation<types.CreatePaymentSessionOutput>
@@ -172,6 +206,10 @@ end
 
 function C:deleteCapacityProviderSession(input: types.DeleteCapacityProviderSessionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCapacityProviderSessionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCapacityProviderSession as schema.OperationSchema, input, options) as async.Operation<types.DeleteCapacityProviderSessionOutput>
+end
+
+function C:deleteDatasetGeneration(input: types.DeleteDatasetGenerationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDatasetGenerationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDatasetGeneration as schema.OperationSchema, input, options) as async.Operation<types.DeleteDatasetGenerationOutput>
 end
 
 function C:deleteEvent(input: types.DeleteEventInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteEventOutput>
@@ -206,6 +244,10 @@ function C:getAgentCard(input: types.GetAgentCardInput, options?: base_client.In
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgentCard as schema.OperationSchema, input, options) as async.Operation<types.GetAgentCardOutput>
 end
 
+function C:getAgentInsight(input: types.GetAgentInsightInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgentInsightOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgentInsight as schema.OperationSchema, input, options) as async.Operation<types.GetAgentInsightOutput>
+end
+
 function C:getBatchEvaluation(input: types.GetBatchEvaluationInput, options?: base_client.InvokeOptions): async.Operation<types.GetBatchEvaluationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBatchEvaluation as schema.OperationSchema, input, options) as async.Operation<types.GetBatchEvaluationOutput>
 end
@@ -216,6 +258,10 @@ end
 
 function C:getCodeInterpreterSession(input: types.GetCodeInterpreterSessionInput, options?: base_client.InvokeOptions): async.Operation<types.GetCodeInterpreterSessionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCodeInterpreterSession as schema.OperationSchema, input, options) as async.Operation<types.GetCodeInterpreterSessionOutput>
+end
+
+function C:getDatasetGeneration(input: types.GetDatasetGenerationInput, options?: base_client.InvokeOptions): async.Operation<types.GetDatasetGenerationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDatasetGeneration as schema.OperationSchema, input, options) as async.Operation<types.GetDatasetGenerationOutput>
 end
 
 function C:getEvent(input: types.GetEventInput, options?: base_client.InvokeOptions): async.Operation<types.GetEventOutput>
@@ -232,6 +278,10 @@ end
 
 function C:getPaymentInstrumentBalance(input: types.GetPaymentInstrumentBalanceInput, options?: base_client.InvokeOptions): async.Operation<types.GetPaymentInstrumentBalanceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPaymentInstrumentBalance as schema.OperationSchema, input, options) as async.Operation<types.GetPaymentInstrumentBalanceOutput>
+end
+
+function C:getPaymentIntent(input: types.GetPaymentIntentInput, options?: base_client.InvokeOptions): async.Operation<types.GetPaymentIntentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPaymentIntent as schema.OperationSchema, input, options) as async.Operation<types.GetPaymentIntentOutput>
 end
 
 function C:getPaymentSession(input: types.GetPaymentSessionInput, options?: base_client.InvokeOptions): async.Operation<types.GetPaymentSessionOutput>
@@ -270,6 +320,10 @@ function C:ingestData(input: types.IngestDataInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.IngestData as schema.OperationSchema, input, options) as async.Operation<types.IngestDataOutput>
 end
 
+function C:initiatePaymentIntent(input: types.InitiatePaymentIntentInput, options?: base_client.InvokeOptions): async.Operation<types.InitiatePaymentIntentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.InitiatePaymentIntent as schema.OperationSchema, input, options) as async.Operation<types.InitiatePaymentIntentOutput>
+end
+
 function C:invokeAgentRuntime(input: types.InvokeAgentRuntimeInput, options?: base_client.InvokeOptions): async.Operation<types.InvokeAgentRuntimeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.InvokeAgentRuntime as schema.OperationSchema, input, options) as async.Operation<types.InvokeAgentRuntimeOutput>
 end
@@ -302,6 +356,10 @@ function C:listActors(input: types.ListActorsInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListActors as schema.OperationSchema, input, options) as async.Operation<types.ListActorsOutput>
 end
 
+function C:listAgentInsights(input: types.ListAgentInsightsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgentInsightsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgentInsights as schema.OperationSchema, input, options) as async.Operation<types.ListAgentInsightsOutput>
+end
+
 function C:listBatchEvaluations(input: types.ListBatchEvaluationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListBatchEvaluationsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBatchEvaluations as schema.OperationSchema, input, options) as async.Operation<types.ListBatchEvaluationsOutput>
 end
@@ -312,6 +370,10 @@ end
 
 function C:listCodeInterpreterSessions(input: types.ListCodeInterpreterSessionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListCodeInterpreterSessionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCodeInterpreterSessions as schema.OperationSchema, input, options) as async.Operation<types.ListCodeInterpreterSessionsOutput>
+end
+
+function C:listDatasetGenerations(input: types.ListDatasetGenerationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListDatasetGenerationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDatasetGenerations as schema.OperationSchema, input, options) as async.Operation<types.ListDatasetGenerationsOutput>
 end
 
 function C:listEvents(input: types.ListEventsInput, options?: base_client.InvokeOptions): async.Operation<types.ListEventsOutput>
@@ -370,6 +432,10 @@ function C:startCodeInterpreterSession(input: types.StartCodeInterpreterSessionI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartCodeInterpreterSession as schema.OperationSchema, input, options) as async.Operation<types.StartCodeInterpreterSessionOutput>
 end
 
+function C:startDatasetGeneration(input: types.StartDatasetGenerationInput, options?: base_client.InvokeOptions): async.Operation<types.StartDatasetGenerationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartDatasetGeneration as schema.OperationSchema, input, options) as async.Operation<types.StartDatasetGenerationOutput>
+end
+
 function C:startMemoryExtractionJob(input: types.StartMemoryExtractionJobInput, options?: base_client.InvokeOptions): async.Operation<types.StartMemoryExtractionJobOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartMemoryExtractionJob as schema.OperationSchema, input, options) as async.Operation<types.StartMemoryExtractionJobOutput>
 end
@@ -396,6 +462,10 @@ end
 
 function C:updateABTest(input: types.UpdateABTestInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateABTestOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateABTest as schema.OperationSchema, input, options) as async.Operation<types.UpdateABTestOutput>
+end
+
+function C:updateAgentInsight(input: types.UpdateAgentInsightInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAgentInsightOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAgentInsight as schema.OperationSchema, input, options) as async.Operation<types.UpdateAgentInsightOutput>
 end
 
 function C:updateBrowserStream(input: types.UpdateBrowserStreamInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateBrowserStreamOutput>

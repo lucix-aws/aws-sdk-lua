@@ -91,10 +91,78 @@ local record M
         fieldList: {ValidationExceptionField}
     end
 
+    enum AccountScope
+        "ENTIRE_ORGANIZATION"
+        "SPECIFIC_MEMBER_ACCOUNTS"
+    end
+
+    -- The postal address of a legal entity.
+    record Address
+        -- The city or locality.
+        city: string
+        -- The state, province, or prefecture.
+        stateOrRegion: string
+        -- The postal code.
+        postalCode: string
+        -- The two-letter ISO 3166-1 country code.
+        countryCode: string
+        -- The first line of the street address.
+        addressLine: string
+        -- The second line of the street address.
+        addressLine2: string
+    end
+
     enum AssociationType
         "DOWNSTREAM_SELLER"
         "END_CUSTOMER"
         "INTERNAL"
+        "MANAGED_SERVICES_END_CUSTOMER"
+    end
+
+    record CancelChannelContractInput
+        -- The catalog identifier for the channel contract.
+        catalog: string
+        -- The unique identifier of the channel contract to cancel.
+        identifier: string
+        -- The reason for canceling the channel contract. Later requests don't change or remove it.
+        reason: string
+        -- A unique, case-sensitive identifier to ensure idempotency of the request.
+        clientToken: string
+    end
+
+    enum ChannelContractStatus
+        "PENDING"
+        "ACCEPTED"
+        "EXPIRED"
+        "CANCELED"
+        "INACTIVE"
+    end
+
+    -- Contains details about a canceled channel contract.
+    record CancelChannelContractDetail
+        -- The unique identifier of the canceled channel contract.
+        id: string
+        -- The Amazon Resource Name (ARN) of the canceled channel contract.
+        arn: string
+        -- The current status of the canceled channel contract.
+        status: string
+        -- The reason the channel contract was canceled, if one was provided.
+        cancellationReason: string
+    end
+
+    record CancelChannelContractOutput
+        -- Details of the canceled channel contract.
+        channelContractDetail: CancelChannelContractDetail
+    end
+
+    -- The request could not be completed due to a conflict with the current state of the resource.
+    record ConflictException
+        -- A message describing the conflict.
+        message: string
+        -- The identifier of the resource that caused the conflict.
+        resourceId: string
+        -- The type of the resource that caused the conflict.
+        resourceType: string
     end
 
     record CancelChannelHandshakeInput
@@ -117,6 +185,264 @@ local record M
     record CancelChannelHandshakeOutput
         -- Details of the canceled channel handshake.
         channelHandshakeDetail: CancelChannelHandshakeDetail
+    end
+
+    enum ChannelContractType
+        "MANAGED_SERVICES_ATTESTATION"
+    end
+
+    enum ManagedServicesSupportedService
+        "MONITORING"
+        "PATCHING"
+        "SECURITY"
+        "BACKUP_AND_DISASTER_RECOVERY"
+        "FINANCIAL_OPERATIONS"
+        "INFRASTRUCTURE_AS_CODE_AND_AUTOMATION"
+        "WELL_ARCHITECTED"
+        "ARTIFICIAL_INTELLIGENCE_AND_MACHINE_LEARNING_OPERATIONS"
+    end
+
+    -- Details specific to managed services attestation channel contracts. Applies only to managed services attestation channel contracts.
+    record ManagedServicesAttestationDetails
+        -- The legal name of the end customer's legal entity.
+        legalEntityName: string
+        -- The identifier of the relationship covered by the attestation.
+        relationshipIdentifier: string
+        -- The identifier of the program management account.
+        programManagementAccountIdentifier: string
+        -- The AWS account IDs of the end customer's member accounts covered by the managed services.
+        memberAccountIds: {string}
+        -- The end date of the managed services attestation.
+        endDate: number
+        -- The managed services that the partner provides to the end customer.
+        supportedServices: {string}
+        -- The name of the person who signs the attestation for the end customer.
+        signatoryName: string
+        -- The email address of the signatory.
+        signatoryEmail: string
+        -- The address of the end customer's legal entity, if available.
+        legalEntityAddress: Address
+    end
+
+    -- Contains detailed information about different types of channel contracts.
+    record ChannelContractDetails
+        -- Details specific to managed services attestation channel contracts. Applies only to managed services attestation channel contracts.
+        managedServicesAttestationDetails: ManagedServicesAttestationDetails
+    end
+
+    -- Detailed information about a channel contract.
+    record ChannelContractDetail
+        -- The unique identifier of the channel contract.
+        id: string
+        -- The Amazon Resource Name (ARN) of the channel contract.
+        arn: string
+        -- The catalog identifier associated with the channel contract.
+        catalog: string
+        -- The type of the channel contract.
+        contractType: string
+        -- The current status of the channel contract.
+        status: string
+        -- The timestamp when the channel contract was created.
+        createdAt: number
+        -- The timestamp when the channel contract was last updated.
+        updatedAt: number
+        -- The timestamp when the channel contract was accepted, if applicable.
+        respondedAt: number
+        -- The reason the channel contract was canceled, if one was provided.
+        cancellationReason: string
+        -- Type-specific details of the channel contract.
+        details: ChannelContractDetails
+    end
+
+    -- Payload for managed services attestation channel contract requests. Applies only to managed services attestation channel contracts.
+    record ManagedServicesAttestationPayload
+        -- The legal name of the end customer's legal entity.
+        legalEntityName: string
+        -- The identifier of the managed services relationship to cover with the attestation.
+        relationshipIdentifier: string
+        -- The identifier of the program management account for the relationship.
+        programManagementAccountIdentifier: string
+        -- The AWS account IDs of the end customer's member accounts to cover, not allowed when the account scope is the entire organization.
+        memberAccountIds: {string}
+        -- The end date of the attestation, which must be after the start date of the relationship.
+        endDate: number
+        -- The managed services that the partner provides to the end customer.
+        supportedServices: {string}
+        -- The address of the end customer's legal entity.
+        legalEntityAddress: Address
+        -- The name of the person who signs the attestation for the end customer.
+        signatoryName: string
+        -- The email address to which the attestation is sent for signature.
+        signatoryEmail: string
+    end
+
+    -- Contains the payload data for different types of channel contracts.
+    record ChannelContractPayload
+        -- Payload for creating a managed services attestation channel contract. Applies only to managed services attestation channel contracts.
+        managedServicesAttestationPayload: ManagedServicesAttestationPayload
+    end
+
+    -- A key-value pair that can be associated with a resource.
+    record Tag
+        -- The key of the tag.
+        key: string
+        -- The value of the tag.
+        value: string
+    end
+
+    record CreateChannelContractInput
+        -- The type of channel contract to create (for example, managed services attestation).
+        contractType: string
+        -- The catalog identifier for the channel contract.
+        catalog: string
+        -- The payload containing specific details for the contract type.
+        payload: ChannelContractPayload
+        -- A unique, case-sensitive identifier to ensure idempotency of the request.
+        clientToken: string
+        -- Key-value pairs to associate with the channel contract.
+        tags: {Tag}
+    end
+
+    -- Contains details about a newly created channel contract.
+    record CreateChannelContractDetail
+        -- The unique identifier of the created channel contract.
+        id: string
+        -- The Amazon Resource Name (ARN) of the created channel contract.
+        arn: string
+    end
+
+    record CreateChannelContractOutput
+        -- Details of the created channel contract.
+        channelContractDetail: CreateChannelContractDetail
+    end
+
+    -- The request would exceed a service quota limit.
+    record ServiceQuotaExceededException
+        -- A message describing the service quota exceeded error.
+        message: string
+        -- The identifier of the resource that would exceed the quota.
+        resourceId: string
+        -- The type of the resource that would exceed the quota.
+        resourceType: string
+        -- The code identifying the specific quota that would be exceeded.
+        quotaCode: string
+    end
+
+    record GetChannelContractInput
+        -- The catalog identifier for the channel contract.
+        catalog: string
+        -- The unique identifier of the channel contract to retrieve.
+        identifier: string
+    end
+
+    record GetChannelContractOutput
+        -- Details of the requested channel contract.
+        channelContractDetail: ChannelContractDetail
+    end
+
+    -- Filters specific to managed services attestation channel contracts. Applies only to managed services attestation channel contracts.
+    record ManagedServicesAttestationTypeFilters
+        -- Filter by relationship identifiers.
+        relationshipIdentifiers: {string}
+        -- Filter by legal entity names.
+        legalEntityNames: {string}
+    end
+
+    -- Type-specific filters for listing channel contracts.
+    record ListChannelContractsTypeFilters
+        -- Filters specific to managed services attestation channel contracts. Applies only to managed services attestation channel contracts.
+        managedServicesAttestationTypeFilters: ManagedServicesAttestationTypeFilters
+    end
+
+    enum ManagedServicesAttestationTypeSortName
+        "UpdatedAt"
+    end
+
+    enum SortOrder
+        "Ascending"
+        "Descending"
+    end
+
+    -- Sorting options specific to managed services attestation channel contracts. Applies only to managed services attestation channel contracts.
+    record ManagedServicesAttestationTypeSort
+        -- The sort order (ascending or descending).
+        sortOrder: string
+        -- The field to sort by.
+        sortBy: string
+    end
+
+    -- Type-specific sorting options for listing channel contracts.
+    record ListChannelContractsTypeSort
+        -- Sorting options specific to managed services attestation channel contracts. Applies only to managed services attestation channel contracts.
+        managedServicesAttestationTypeSort: ManagedServicesAttestationTypeSort
+    end
+
+    record ListChannelContractsInput
+        -- The catalog identifier to filter channel contracts.
+        catalog: string
+        -- Filter results by contract type.
+        contractType: string
+        -- Filter results by channel contract status.
+        statuses: {string}
+        -- Type-specific filters for channel contracts.
+        contractTypeFilters: ListChannelContractsTypeFilters
+        -- Type-specific sorting options for channel contracts.
+        contractTypeSort: ListChannelContractsTypeSort
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+        -- Token for retrieving the next page of results.
+        nextToken: string
+    end
+
+    -- Summary information about a managed services attestation channel contract. Applies only to managed services attestation channel contracts.
+    record ManagedServicesAttestationSummaryDetails
+        -- The legal name of the end customer's legal entity.
+        legalEntityName: string
+        -- The identifier of the relationship covered by the attestation.
+        relationshipIdentifier: string
+        -- The identifier of the program management account.
+        programManagementAccountIdentifier: string
+        -- The AWS account IDs of the end customer's member accounts covered by the managed services.
+        memberAccountIds: {string}
+        -- The end date of the managed services attestation.
+        endDate: number
+        -- The managed services that the partner provides to the end customer.
+        supportedServices: {string}
+    end
+
+    -- Contains summary information about different types of channel contracts.
+    record ChannelContractSummaryDetails
+        -- Summary details specific to managed services attestation channel contracts. Applies only to managed services attestation channel contracts.
+        managedServicesAttestationDetails: ManagedServicesAttestationSummaryDetails
+    end
+
+    -- Summary information about a channel contract.
+    record ChannelContractSummary
+        -- The unique identifier of the channel contract.
+        id: string
+        -- The Amazon Resource Name (ARN) of the channel contract.
+        arn: string
+        -- The catalog identifier associated with the channel contract.
+        catalog: string
+        -- The type of the channel contract.
+        contractType: string
+        -- The current status of the channel contract.
+        status: string
+        -- The timestamp when the channel contract was created.
+        createdAt: number
+        -- The timestamp when the channel contract was last updated.
+        updatedAt: number
+        -- The timestamp when the channel contract was accepted, if applicable.
+        respondedAt: number
+        -- Type-specific summary details of the channel contract.
+        details: ChannelContractSummaryDetails
+    end
+
+    record ListChannelContractsOutput
+        -- List of channel contracts matching the criteria.
+        items: {ChannelContractSummary}
+        -- Token for retrieving the next page of results, if available.
+        nextToken: string
     end
 
     -- Payload for revoke service period handshake requests.
@@ -154,28 +480,10 @@ local record M
         revokeServicePeriodPayload: RevokeServicePeriodPayload
     end
 
-    -- The request could not be completed due to a conflict with the current state of the resource.
-    record ConflictException
-        -- A message describing the conflict.
-        message: string
-        -- The identifier of the resource that caused the conflict.
-        resourceId: string
-        -- The type of the resource that caused the conflict.
-        resourceType: string
-    end
-
     enum HandshakeType
         "START_SERVICE_PERIOD"
         "REVOKE_SERVICE_PERIOD"
         "PROGRAM_MANAGEMENT_ACCOUNT"
-    end
-
-    -- A key-value pair that can be associated with a resource.
-    record Tag
-        -- The key of the tag.
-        key: string
-        -- The value of the tag.
-        value: string
     end
 
     record CreateChannelHandshakeInput
@@ -206,22 +514,11 @@ local record M
         channelHandshakeDetail: CreateChannelHandshakeDetail
     end
 
-    -- The request would exceed a service quota limit.
-    record ServiceQuotaExceededException
-        -- A message describing the service quota exceeded error.
-        message: string
-        -- The identifier of the resource that would exceed the quota.
-        resourceId: string
-        -- The type of the resource that would exceed the quota.
-        resourceType: string
-        -- The code identifying the specific quota that would be exceeded.
-        quotaCode: string
-    end
-
     enum Program
         "SOLUTION_PROVIDER"
         "DISTRIBUTION"
         "DISTRIBUTION_SELLER"
+        "MANAGED_SERVICES_PROVIDER"
     end
 
     -- Type-specific filters for program management accounts.
@@ -254,11 +551,6 @@ local record M
 
     enum ProgramManagementAccountTypeSortName
         "UpdatedAt"
-    end
-
-    enum SortOrder
-        "Ascending"
-        "Descending"
     end
 
     -- Type-specific sorting options for program management accounts.
@@ -437,6 +729,11 @@ local record M
         "MANAGEMENT_ACCOUNT_ONLY"
     end
 
+    enum ProgramManagementAccountType
+        "RESALE_BILLING_TRANSFER"
+        "MANAGED_SERVICES"
+    end
+
     record CreateProgramManagementAccountInput
         -- The catalog identifier for the program management account.
         catalog: string
@@ -533,7 +830,7 @@ local record M
         associatedAccountId: string
         -- A human-readable name for the relationship.
         displayName: string
-        -- The resale account model for the relationship.
+        -- The resale account model for the relationship. Applies only to billing transfer relationships.
         resaleAccountModel: string
         -- The business sector for the relationship.
         sector: string
@@ -541,8 +838,12 @@ local record M
         clientToken: string
         -- Key-value pairs to associate with the relationship.
         tags: {Tag}
-        -- The support plan requested for this relationship.
+        -- The support plan requested for this relationship. Applies only to billing transfer relationships.
         requestedSupportPlan: SupportPlan
+        -- The account scope for a managed services relationship (for example, entire organization, specific member accounts). Applies only to managed services relationships.
+        accountScope: string
+        -- The start date of the managed services relationship. Applies only to managed services relationships.
+        startDate: number
     end
 
     -- Contains details about a newly created relationship.
@@ -611,16 +912,22 @@ local record M
         associatedAccountId: string
         -- The display name of the relationship.
         displayName: string
-        -- The resale account model for the relationship.
+        -- The resale account model for the relationship. Applies only to billing transfer relationships.
         resaleAccountModel: string
         -- The business sector for the relationship.
         sector: string
+        -- The account scope of the managed services relationship. Applies only to managed services relationships.
+        accountScope: string
+        -- The identifier of the channel contract currently in effect for the relationship. Applies only to managed services relationships.
+        channelContractId: string
         -- The timestamp when the relationship was created.
         createdAt: number
         -- The timestamp when the relationship was last updated.
         updatedAt: number
         -- The start date of the relationship.
         startDate: number
+        -- The end date of the relationship.
+        endDate: number
     end
 
     record GetRelationshipOutput
@@ -813,7 +1120,7 @@ local record M
         revision: string
         -- The new display name for the relationship.
         displayName: string
-        -- The updated support plan for the relationship.
+        -- The updated support plan for the relationship. Applies only to billing transfer relationships.
         requestedSupportPlan: SupportPlan
     end
 

@@ -39,12 +39,14 @@ local record M
         message: string
     end
 
-    -- The TargetAccountId is already linked or invited.
+    -- The request conflicts with the current state of a resource, for example because a name is already in use or the resource is still in use. Resolve the conflict, and then retry your request.
     record ConflictException
         message: string
+        -- The identifier of the existing resource that the request conflicts with. This field is present only when known.
+        ResourceId: string
     end
 
-    -- Unexpected server error occured.
+    -- An unexpected server error occurred. Retry your request.
     record InternalServerException
         message: string
     end
@@ -55,10 +57,11 @@ local record M
         message: string
         -- The ID of the resource that could not be found.
         ResourceId: string
+        -- The type of the resource that wasn't found. This field is present only when known.
+        ResourceType: string
     end
 
-    -- You either haven't provided a TargetAccountId or
-    -- are using the same value for TargetAccountId and SourceAccountId.
+    -- Your request failed validation. Check the error message for the parameter that isn't valid.
     record ValidationException
         message: string
     end
@@ -90,6 +93,20 @@ local record M
     enum AccessPropertyValue
         "ALLOW"
         "DENY"
+    end
+
+    enum AccountModelStatus
+        "ASSOCIATED"
+    end
+
+    -- Describes a model on your account's model list.
+    record AccountModel
+        -- The identifier of the model.
+        ModelId: string
+        -- The name of the model. This field is absent when the model is no longer in the supported model catalog.
+        Name: string
+        -- The status of the model on your account's model list.
+        Status: string
     end
 
     enum DedicatedTenancySupportResultEnum
@@ -150,6 +167,512 @@ local record M
         "TCP"
         "NONE"
         "INHERITED"
+    end
+
+    enum ResourceOwnerType
+        "SELF"
+        "AMAZON"
+    end
+
+    -- Describes an agent-enforced policy.
+    record AgentEnforcedPolicy
+        -- The identifier of the agent-enforced policy.
+        Id: string
+        -- The name of the agent-enforced policy.
+        Name: string
+        -- Specifies the policy document, in JSON format, that defines the enforced policy. It can be up to 65,536 characters long.
+        PolicyBody: string
+        -- The time when the agent-enforced policy was created.
+        CreatedAt: number
+        -- The owner of the agent-enforced policy:
+        -- SELF – Your account owns the policy.
+        -- AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        Owner: string
+    end
+
+    enum EnforcedPolicyErrorCode
+        "POLICY_APPLY_FAILED"
+    end
+
+    enum EnforcedPolicySyncStatus
+        "PENDING_UPDATE"
+        "IN_SYNC"
+        "FAILED"
+    end
+
+    -- Describes the agent-enforced policy associated with a WorkSpace, and whether the agent has applied it.
+    record AgentEnforcedPolicyAssociation
+        -- The identifier of the policy.
+        PolicyId: string
+        -- Whether the policy is applied:
+        -- PENDING_UPDATE – The WorkSpace hasn't confirmed the policy yet.
+        -- IN_SYNC – The policy is applied.
+        -- FAILED – The policy isn't applied.
+        -- This field isn't returned if the service can't determine the status. Don't treat a missing value as IN_SYNC.
+        SyncStatus: string
+        -- The reason that the policy wasn't applied. This field is returned only when SyncStatus is FAILED because of this policy. If SyncStatus is FAILED and this field isn't returned, the failure has another cause.
+        ErrorCode: string
+        -- A description of why the policy wasn't applied to the agent. This field is usually returned when ErrorCode is returned.
+        ErrorMessage: string
+    end
+
+    enum AgentEnforcedPolicyErrorCode
+        "NOT_FOUND"
+    end
+
+    -- Describes an agent-enforced policy that the service couldn't return.
+    record AgentEnforcedPolicyError
+        -- The identifier of the policy.
+        PolicyId: string
+        -- The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        ErrorCode: string
+        -- A description of the error.
+        Message: string
+    end
+
+    -- Summary information about an agent-enforced policy in a list.
+    record AgentEnforcedPolicyListSummary
+        -- The identifier of the agent-enforced policy.
+        Id: string
+        -- The name of the agent-enforced policy.
+        Name: string
+        -- The owner of the agent-enforced policy:
+        -- SELF – Your account owns the policy.
+        -- AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        Owner: string
+    end
+
+    -- Summary information about an agent-enforced policy.
+    record AgentEnforcedPolicySummary
+        -- The identifier of the agent-enforced policy.
+        Id: string
+        -- The name of the agent-enforced policy.
+        Name: string
+        -- The time when the agent-enforced policy was created.
+        CreatedAt: number
+        -- The owner of the agent-enforced policy:
+        -- SELF – Your account owns the policy.
+        -- AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        Owner: string
+    end
+
+    enum AgenticAccountSetupErrorCode
+        "INFERENCE_PROVIDER_ACCESS_DENIED"
+        "GATEWAY_FAILED"
+        "ROLE_NOT_ASSUMABLE"
+        "INSUFFICIENT_CAPACITY"
+        "UNKNOWN"
+        "INTERNAL_ERROR"
+    end
+
+    enum AgenticAccountSetupStatus
+        "NOT_SET_UP"
+        "SETTING_UP"
+        "READY"
+        "SETUP_FAILED"
+        "FAILED"
+        "UPDATING"
+        "UPDATE_FAILED"
+    end
+
+    -- Describes the agentic setup of your account in a Region.
+    record AgenticAccountSetup
+        -- The status of the account setup. The service doesn't currently return FAILED, UPDATING, or UPDATE_FAILED.
+        Status: string
+        -- The reason that the setup failed. This field is returned only when the status is SETUP_FAILED. The service can add values, so make sure that your code handles values that aren't in the list of valid values.
+        ErrorCode: string
+        -- A description of why the setup failed. This field is returned whenever ErrorCode is returned.
+        ErrorMessage: string
+    end
+
+    enum AgenticConnectorActivationStatus
+        "ACTIVATED"
+        "DEACTIVATED"
+        "PENDING"
+        "PENDING_DELETE"
+        "ACTIVATION_ERROR"
+        "DEACTIVATION_ERROR"
+    end
+
+    enum AgenticConnectorAuthType
+        "OAUTH"
+        "API_KEY"
+        "NONE"
+    end
+
+    -- Describes the OAuth settings of an agentic connector.
+    record AgenticConnectorOAuthConfig
+        -- The OAuth client ID.
+        ClientId: string
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that holds the OAuth client secret.
+        ClientSecretArn: string
+        -- The OAuth scopes to request.
+        Scopes: {string}
+        -- The OAuth authorization URL.
+        AuthorizationUrl: string
+        -- The OAuth token URL.
+        TokenUrl: string
+    end
+
+    enum AgenticConnectorServerType
+        "HOSTED"
+        "LOCAL"
+    end
+
+    -- Describes an agentic connector: a Model Context Protocol (MCP) server whose tools the agent on a WorkSpace can use.
+    record AgenticConnector
+        -- The identifier of the connector.
+        Id: string
+        -- The name of the connector.
+        Name: string
+        -- The description of the connector.
+        Description: string
+        -- Where the connector's server runs:
+        -- HOSTED – The server is accessed through a URL.
+        -- LOCAL – The server runs on the WorkSpace.
+        ServerType: string
+        -- The URL of a hosted connector's server.
+        Url: string
+        -- The command that starts a local connector's server.
+        Command: string
+        -- The arguments passed to a local connector's command.
+        Args: {string}
+        -- How the connector authenticates:
+        -- OAUTH – The connector uses OAuth.
+        -- API_KEY – The connector uses an API key.
+        -- NONE – The connector doesn't require authentication.
+        AuthType: string
+        -- The OAuth settings, when AuthType is OAUTH.
+        OAuthConfig: AgenticConnectorOAuthConfig
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that holds the API key, when AuthType is API_KEY. This field is absent when AuthType isn't API_KEY.
+        ApiKeySecretArn: string
+        -- The connector tools the agent can use. If absent, all tools not in BlockedTools are allowed.
+        AllowedTools: {string}
+        -- The connector tools the agent can't use.
+        BlockedTools: {string}
+        -- The creation time of the connector. You might not see this field for every connector.
+        CreatedAt: number
+        -- The time when the connector's activation status last changed for your account. Your account doesn't see this field for a connector it has never activated.
+        UpdatedAt: number
+        -- The activation status of the connector for your account:
+        -- ACTIVATED – You activated the connector.
+        -- DEACTIVATED – You deactivated the connector.
+        -- PENDING – The service is activating the connector.
+        -- PENDING_DELETE – The service is deactivating the connector.
+        -- ACTIVATION_ERROR – The service couldn't activate the connector.
+        -- DEACTIVATION_ERROR – The service couldn't deactivate the connector.
+        ActivationStatus: string
+    end
+
+    enum AgenticConnectorErrorCode
+        "NOT_FOUND"
+    end
+
+    -- Describes an agentic connector that the service couldn't return.
+    record AgenticConnectorError
+        -- The identifier of the connector.
+        AgenticConnectorId: string
+        -- The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        ErrorCode: string
+        -- A description of the error.
+        Message: string
+    end
+
+    -- Summary information about an agentic connector.
+    record AgenticConnectorSummary
+        -- The identifier of the connector.
+        Id: string
+        -- The name of the connector.
+        Name: string
+        -- The description of the connector.
+        Description: string
+        -- Where the connector's server runs:
+        -- HOSTED – The server is accessed through a URL.
+        -- LOCAL – The server runs on the WorkSpace.
+        ServerType: string
+        -- How the connector authenticates:
+        -- OAUTH – The connector uses OAuth.
+        -- API_KEY – The connector uses an API key.
+        -- NONE – The connector doesn't require authentication.
+        AuthType: string
+        -- The activation status of the connector for your account:
+        -- ACTIVATED – You activated the connector.
+        -- DEACTIVATED – You deactivated the connector.
+        -- PENDING – The service is activating the connector.
+        -- PENDING_DELETE – The service is deactivating the connector.
+        -- ACTIVATION_ERROR – The service couldn't activate the connector.
+        -- DEACTIVATION_ERROR – The service couldn't deactivate the connector.
+        ActivationStatus: string
+    end
+
+    enum AgenticConnectorTargetActivationStatus
+        "ACTIVATED"
+        "DEACTIVATED"
+    end
+
+    enum AgenticContextType
+        "STEERING"
+        "SKILL"
+        "WORKFLOW"
+    end
+
+    -- Describes an agentic context, including its body.
+    record AgenticContext
+        -- The identifier of the context.
+        Id: string
+        -- The name of the context.
+        Name: string
+        -- The description of the context.
+        Description: string
+        -- The type of the context. Valid values:
+        -- STEERING – Guidance that shapes how the agent behaves.
+        -- SKILL – A reusable capability that the agent can use.
+        -- WORKFLOW – A multi-step procedure that the agent follows.
+        ContextType: string
+        -- The name of the Markdown file that the context is written to on the WorkSpace, for example code-review.md.
+        TargetFilePath: string
+        -- The Markdown content of the context.
+        ContextBody: string
+        -- The size of the context body, in UTF-8 bytes.
+        ContextBodySizeBytes: number
+        -- The time when the context was created.
+        CreatedAt: number
+        -- The time when the context was last updated.
+        UpdatedAt: number
+    end
+
+    enum AgenticContextErrorCode
+        "NOT_FOUND"
+    end
+
+    -- Describes an agentic context that the service couldn't return.
+    record AgenticContextError
+        -- The identifier of the context.
+        AgenticContextId: string
+        -- The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        ErrorCode: string
+        -- A description of the error.
+        Message: string
+    end
+
+    -- Describes an agentic context, without its body.
+    record AgenticContextMetadata
+        -- The identifier of the context.
+        Id: string
+        -- The name of the context.
+        Name: string
+        -- The description of the context.
+        Description: string
+        -- The type of the context. Valid values:
+        -- STEERING – Guidance that shapes how the agent behaves.
+        -- SKILL – A reusable capability that the agent can use.
+        -- WORKFLOW – A multi-step procedure that the agent follows.
+        ContextType: string
+        -- The name of the Markdown file that the context is written to on the WorkSpace, for example code-review.md.
+        TargetFilePath: string
+        -- The size of the context body, in UTF-8 bytes.
+        ContextBodySizeBytes: number
+        -- The time when the context was created.
+        CreatedAt: number
+        -- The time when the context was last updated.
+        UpdatedAt: number
+    end
+
+    -- Summary information about an agentic context.
+    record AgenticContextSummary
+        -- The identifier of the context.
+        Id: string
+        -- The name of the context.
+        Name: string
+        -- The description of the context.
+        Description: string
+        -- The type of the context. Valid values:
+        -- STEERING – Guidance that shapes how the agent behaves.
+        -- SKILL – A reusable capability that the agent can use.
+        -- WORKFLOW – A multi-step procedure that the agent follows.
+        ContextType: string
+    end
+
+    -- Describes an agentic persona configuration, which is a template of models, connectors, contexts, and enforced policies. When you create a WorkSpace with a persona configuration, the WorkSpace receives a copy of its settings.
+    record AgenticPersonaConfiguration
+        -- The identifier of the persona configuration.
+        Id: string
+        -- The name of the persona configuration.
+        Name: string
+        -- The description of the persona configuration.
+        Description: string
+        -- The identifier of the agent runtime.
+        AgentRuntimeId: string
+        -- The identifiers of the models.
+        ModelIds: {string}
+        -- The identifiers of the connectors.
+        AgenticConnectorIds: {string}
+        -- The identifiers of the contexts.
+        AgenticContextIds: {string}
+        -- The time when the persona configuration was created.
+        CreatedAt: number
+        -- The identifier of the WorkSpace-enforced policy.
+        WorkspaceEnforcedPolicyId: string
+        -- The identifier of the agent-enforced policy.
+        AgentEnforcedPolicyId: string
+    end
+
+    enum AgenticPersonaConfigurationErrorCode
+        "NOT_FOUND"
+    end
+
+    -- Describes an agentic persona configuration that the service couldn't return.
+    record AgenticPersonaConfigurationError
+        -- The identifier of the persona configuration.
+        AgenticPersonaConfigurationId: string
+        -- The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        ErrorCode: string
+        -- A description of the error.
+        Message: string
+    end
+
+    -- Summary information about an agentic persona configuration.
+    record AgenticPersonaConfigurationSummary
+        -- The identifier of the persona configuration.
+        Id: string
+        -- The name of the persona configuration.
+        Name: string
+        -- The description of the persona configuration.
+        Description: string
+    end
+
+    enum AgenticRuntimeErrorCode
+        "BOOT"
+        "INSTALL"
+        "RECONCILE"
+        "SELF_UPDATE"
+        "ROLLBACK"
+        "AGENT_UPDATE_REQUIRED"
+        "CREDENTIAL_REFRESH_FAILING"
+        "PERMISSION_DENIED"
+        "SESSION_CAPACITY_EXHAUSTED"
+        "BOOT_TIMED_OUT"
+        "RECONCILE_TIMED_OUT"
+        "CODING_AGENT_BINARY_MISSING"
+        "CODING_AGENT_BINARY_CORRUPT"
+        "CREDENTIALS_EXPIRED"
+        "CONFIG_APPLY_FAILED"
+        "DCV_CHANNEL_UNAVAILABLE"
+        "WORKSPACE_NOT_RUNNING"
+        "AGENT_UNREACHABLE"
+    end
+
+    enum AgenticRuntimeStatus
+        "AVAILABLE"
+        "PENDING"
+        "IMPAIRED"
+        "ERROR"
+        "UNKNOWN"
+    end
+
+    -- Describes the current health of the agent on a WorkSpace, as the agent reports it.
+    record AgenticRuntimeState
+        -- The health of the agent. UNKNOWN indicates that the service couldn't determine the agent's health, for example, because the WorkSpace isn't running.
+        Status: string
+        -- The check or operation that set the agent's health status. This field isn't returned when the health status is AVAILABLE, and might not be returned for other statuses. The service can add values, so make sure that your code handles values that aren't in the list of valid values.
+        ErrorCode: string
+        -- A description of the agent's health status. This field isn't returned when the health status is AVAILABLE. It's returned for every other status, even when ErrorCode isn't returned.
+        ErrorMessage: string
+    end
+
+    -- Describes the agent runtime of a WorkSpace.
+    record WorkspaceAgentRuntime
+        -- The identifier of the agent runtime.
+        Id: string
+        -- The name of the agent runtime.
+        Name: string
+    end
+
+    -- Describes an agentic connector associated with a WorkSpace.
+    record WorkspaceAgenticConnector
+        -- The identifier of the connector.
+        Id: string
+        -- The name of the connector.
+        Name: string
+    end
+
+    -- Describes an agentic context associated with a WorkSpace.
+    record WorkspaceAgenticContext
+        -- The identifier of the context.
+        Id: string
+        -- The name of the context.
+        Name: string
+        -- The type of the context. Valid values:
+        -- STEERING – Guidance that shapes how the agent behaves.
+        -- SKILL – A reusable capability that the agent can use.
+        -- WORKFLOW – A multi-step procedure that the agent follows.
+        ContextType: string
+        -- The name of the Markdown file that the context is written to on the WorkSpace.
+        FileName: string
+    end
+
+    -- Describes a model associated with a WorkSpace.
+    record WorkspaceModel
+        -- The identifier of the model.
+        Id: string
+        -- The name of the model.
+        Name: string
+    end
+
+    -- Describes the WorkSpace-enforced policy associated with a WorkSpace, and whether the WorkSpace has applied it.
+    record WorkspaceEnforcedPolicyAssociation
+        -- The identifier of the policy.
+        PolicyId: string
+        -- Whether the policy is applied:
+        -- PENDING_UPDATE – The WorkSpace hasn't confirmed the policy yet.
+        -- IN_SYNC – The policy is applied.
+        -- FAILED – The policy isn't applied.
+        -- This field isn't returned if the service can't determine the status. Don't treat a missing value as IN_SYNC.
+        SyncStatus: string
+        -- The reason that the policy wasn't applied. This field is returned only when SyncStatus is FAILED because of this policy. If SyncStatus is FAILED and this field isn't returned, the failure has another cause.
+        ErrorCode: string
+        -- A description of why the policy wasn't applied to the WorkSpace. This field is usually returned when ErrorCode is returned.
+        ErrorMessage: string
+    end
+
+    -- Describes the agentic configuration of a WorkSpace.
+    record AgenticWorkspaceConfiguration
+        -- The models associated with the WorkSpace.
+        Models: {WorkspaceModel}
+        -- The agent runtime of the WorkSpace.
+        AgentRuntime: WorkspaceAgentRuntime
+        -- The connectors associated with the WorkSpace.
+        Connectors: {WorkspaceAgenticConnector}
+        -- The contexts associated with the WorkSpace.
+        Contexts: {WorkspaceAgenticContext}
+        -- The WorkSpace-enforced policy associated with the WorkSpace. This field is absent if none is associated.
+        WorkspaceEnforcedPolicy: WorkspaceEnforcedPolicyAssociation
+        -- The agent-enforced policy associated with the WorkSpace. This field is absent if none is associated.
+        AgentEnforcedPolicy: AgentEnforcedPolicyAssociation
+        -- The health of the agent on the WorkSpace. This field isn't returned if the service can't get the agent's health.
+        AgenticRuntimeState: AgenticRuntimeState
+    end
+
+    -- Describes an agent runtime.
+    record AgentRuntime
+        -- The identifier of the agent runtime.
+        Id: string
+        -- The name of the agent runtime.
+        Name: string
+    end
+
+    enum AgentRuntimeErrorCode
+        "NOT_FOUND"
+    end
+
+    -- Describes an agent runtime that the service couldn't return.
+    record AgentRuntimeError
+        -- The identifier of the agent runtime.
+        AgentRuntimeId: string
+        -- The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        ErrorCode: string
+        -- A description of the error.
+        Message: string
     end
 
     enum Application
@@ -241,6 +764,50 @@ local record M
         S3BucketName: string
     end
 
+    record AssociateAccountModelsInput
+        -- The identifiers of the models to add to your account's model list.
+        ModelIds: {string}
+    end
+
+    record AssociateAccountModelsOutput
+    end
+
+    -- The request would exceed a service quota. Request a quota increase or reduce the number of resources in your request.
+    record ServiceQuotaExceededException
+        -- The exception error message.
+        message: string
+        -- The identifier of the resource whose quota would be exceeded. This field is present only when known.
+        ResourceId: string
+        -- The type of the resource whose quota would be exceeded. This field is present only when known.
+        ResourceType: string
+        -- The code of the service that owns the quota. This field is present only when known.
+        ServiceCode: string
+        -- The code of the quota that would be exceeded. This field is present only when known.
+        QuotaCode: string
+    end
+
+    -- The request was throttled. Retry the request with exponential backoff.
+    record ThrottlingException
+        -- The exception error message.
+        message: string
+    end
+
+    record AssociateAgentEnforcedPolicyInput
+        -- The identifier of the WorkSpace.
+        WorkspaceId: string
+        -- The identifier of the policy.
+        PolicyId: string
+    end
+
+    record AssociateAgentEnforcedPolicyOutput
+    end
+
+    -- The service associated the enforced policy, but it couldn't apply it: the WorkSpace or its agent rejected it, or the service couldn't deliver it to the WorkSpace. Don't retry. Fix the policy and associate it again. To see why, call GetAgenticWorkspaceConfiguration.
+    record PolicyApplyFailedException
+        -- The exception error message.
+        message: string
+    end
+
     record AssociateConnectionAliasInput
         -- The identifier of the connection alias.
         AliasId: string
@@ -292,6 +859,26 @@ local record M
     record ResourceLimitExceededException
         -- The exception error message.
         message: string
+    end
+
+    record AssociateWorkspaceAgenticConnectorsInput
+        -- The identifier of the WorkSpace.
+        WorkspaceId: string
+        -- The identifiers of the connectors to associate.
+        AgenticConnectorIds: {string}
+    end
+
+    record AssociateWorkspaceAgenticConnectorsOutput
+    end
+
+    record AssociateWorkspaceAgenticContextsInput
+        -- The identifier of the WorkSpace.
+        WorkspaceId: string
+        -- The identifiers of the contexts to associate.
+        AgenticContextIds: {string}
+    end
+
+    record AssociateWorkspaceAgenticContextsOutput
     end
 
     record AssociateWorkspaceApplicationInput
@@ -352,6 +939,26 @@ local record M
         ResourceId: string
     end
 
+    record AssociateWorkspaceEnforcedPolicyInput
+        -- The identifier of the WorkSpace.
+        WorkspaceId: string
+        -- The identifier of the policy.
+        PolicyId: string
+    end
+
+    record AssociateWorkspaceEnforcedPolicyOutput
+    end
+
+    record AssociateWorkspaceModelsInput
+        -- The identifier of the WorkSpace.
+        WorkspaceId: string
+        -- The identifiers of the models to associate.
+        ModelIds: {string}
+    end
+
+    record AssociateWorkspaceModelsOutput
+    end
+
     enum AssociationStatus
         "NOT_ASSOCIATED"
         "ASSOCIATED_WITH_OWNER_ACCOUNT"
@@ -380,6 +987,142 @@ local record M
     end
 
     record AuthorizeIpRulesOutput
+    end
+
+    record BatchGetAgentEnforcedPolicyInput
+        -- The identifiers of the policies to describe. If you specify an identifier more than once, the response includes it only once.
+        PolicyIds: {string}
+    end
+
+    record BatchGetAgentEnforcedPolicyOutput
+        -- The policies.
+        Policies: {AgentEnforcedPolicy}
+        -- The identifiers that the service couldn't return, with the reason for each.
+        Errors: {AgentEnforcedPolicyError}
+    end
+
+    record BatchGetAgenticConnectorInput
+        -- The identifiers of the connectors to describe. If you specify an identifier more than once, the response includes it only once.
+        AgenticConnectorIds: {string}
+    end
+
+    record BatchGetAgenticConnectorOutput
+        -- The connectors.
+        Connectors: {AgenticConnector}
+        -- The identifiers that the service couldn't return, with the reason for each.
+        Errors: {AgenticConnectorError}
+    end
+
+    record BatchGetAgenticContextMetadataInput
+        -- The identifiers of the contexts to describe. If you specify an identifier more than once, the response includes it only once.
+        AgenticContextIds: {string}
+    end
+
+    record BatchGetAgenticContextMetadataOutput
+        -- The agentic context metadata.
+        AgenticContextMetadata: {AgenticContextMetadata}
+        -- The identifiers that the service couldn't return, with the reason for each.
+        Errors: {AgenticContextError}
+    end
+
+    record BatchGetAgenticPersonaConfigurationInput
+        -- The identifiers of the persona configurations to describe. If you specify an identifier more than once, the response includes it only once.
+        AgenticPersonaConfigurationIds: {string}
+    end
+
+    record BatchGetAgenticPersonaConfigurationOutput
+        -- The agentic persona configurations.
+        AgenticPersonaConfigurations: {AgenticPersonaConfiguration}
+        -- The identifiers that the service couldn't return, with the reason for each.
+        Errors: {AgenticPersonaConfigurationError}
+    end
+
+    record BatchGetAgentRuntimeInput
+        -- The identifiers of the agent runtimes to describe. If you specify an identifier more than once, the response includes it only once.
+        AgentRuntimeIds: {string}
+    end
+
+    record BatchGetAgentRuntimeOutput
+        -- The agent runtimes.
+        AgentRuntimes: {AgentRuntime}
+        -- The identifiers that the service couldn't return, with the reason for each.
+        Errors: {AgentRuntimeError}
+    end
+
+    record BatchGetModelInput
+        -- The identifiers of the models to describe. If you specify an identifier more than once, the response includes it only once.
+        ModelIds: {string}
+    end
+
+    enum ModelErrorCode
+        "NOT_FOUND"
+    end
+
+    -- Describes a model that the service couldn't return.
+    record ModelError
+        -- The identifier of the model.
+        ModelId: string
+        -- The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        ErrorCode: string
+        -- A description of the error.
+        Message: string
+    end
+
+    -- Describes a model from the supported model catalog.
+    record Model
+        -- The identifier of the model.
+        ModelId: string
+        -- The name of the model.
+        Name: string
+    end
+
+    record BatchGetModelOutput
+        -- The models.
+        Models: {Model}
+        -- The identifiers that the service couldn't return, with the reason for each.
+        Errors: {ModelError}
+    end
+
+    record BatchGetWorkspaceEnforcedPolicyInput
+        -- The identifiers of the policies to describe. If you specify an identifier more than once, the response includes it only once.
+        PolicyIds: {string}
+    end
+
+    enum WorkspaceEnforcedPolicyErrorCode
+        "NOT_FOUND"
+    end
+
+    -- Describes a WorkSpace-enforced policy that the service couldn't return.
+    record WorkspaceEnforcedPolicyError
+        -- The identifier of the policy.
+        PolicyId: string
+        -- The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        ErrorCode: string
+        -- A description of the error.
+        Message: string
+    end
+
+    -- Describes a WorkSpace-enforced policy.
+    record WorkspaceEnforcedPolicy
+        -- The identifier of the WorkSpace-enforced policy.
+        Id: string
+        -- The name of the WorkSpace-enforced policy.
+        Name: string
+        -- Specifies the policy document, in JSON format, that defines the enforced policy. It can be up to 65,536 characters long.
+        PolicyBody: string
+        -- The time when the WorkSpace-enforced policy was created.
+        CreatedAt: number
+        -- The owner of the WorkSpace-enforced policy:
+        -- SELF – Your account owns the policy.
+        -- AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        Owner: string
+    end
+
+    record BatchGetWorkspaceEnforcedPolicyOutput
+        -- The policies.
+        Policies: {WorkspaceEnforcedPolicy}
+        -- The identifiers that the service couldn't return, with the reason for each.
+        Errors: {WorkspaceEnforcedPolicyError}
     end
 
     enum BundleAssociatedResourceType
@@ -691,6 +1434,76 @@ local record M
         AccountLink: AccountLink
     end
 
+    record CreateAgentEnforcedPolicyInput
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request with the same parameters, the service returns the result of that request and doesn't create another agent-enforced policy.
+        -- If you reuse the token with different parameters, the operation returns ValidationException. If you deleted the policy created with this token, the operation returns ConflictException.
+        ClientToken: string
+        -- The name of the agent-enforced policy.
+        Name: string
+        -- Specifies the policy document, in JSON format, that defines the enforced policy. It can be up to 65,536 characters long and can't contain control characters other than tab, line feed, and carriage return.
+        PolicyBody: string
+        -- The tags to add to the agent-enforced policy. Each tag key can appear only once.
+        Tags: {Tag}
+    end
+
+    record CreateAgentEnforcedPolicyOutput
+        -- Summary information about the new policy. The response doesn't include the policy document.
+        PolicySummary: AgentEnforcedPolicySummary
+    end
+
+    record CreateAgenticContextInput
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request with the same parameters, the service returns the result of that request and doesn't create another context.
+        -- If you reuse the token with different parameters, the operation returns ValidationException. If you deleted the context created with this token, the operation returns ResourceNotFoundException.
+        ClientToken: string
+        -- The name of the context.
+        Name: string
+        -- The description of the context.
+        Description: string
+        -- The type of the context. Valid values:
+        -- STEERING – Guidance that shapes how the agent behaves.
+        -- SKILL – A reusable capability that the agent can use.
+        -- WORKFLOW – A multi-step procedure that the agent follows.
+        ContextType: string
+        -- The name of the Markdown file that the context is written to on the WorkSpace, for example code-review.md. This is a file name, not a path. It can contain letters, digits, periods (.), underscores (_), and hyphens (-), can be 1–255 characters long, and can't be . or ...
+        TargetFilePath: string
+        -- The Markdown content of the context, up to 1 MiB of UTF-8 text. Currently, you must specify this field.
+        ContextBody: string
+        -- The tags to add to the context. Each tag key can appear only once.
+        Tags: {Tag}
+    end
+
+    record CreateAgenticContextOutput
+        -- The identifier of the context.
+        AgenticContextId: string
+    end
+
+    record CreateAgenticPersonaConfigurationInput
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request with the same parameters, the service returns the result of that request and doesn't create another persona configuration.
+        -- If you reuse the token with different parameters, the operation returns ValidationException. If you deleted the persona configuration created with this token, the operation returns ResourceNotFoundException.
+        ClientToken: string
+        -- The name of the persona configuration.
+        Name: string
+        -- The description of the persona configuration.
+        Description: string
+        -- The identifiers of the models that WorkSpaces created with this configuration can use. Specify 1–25 models. The models must be on your account's model list.
+        ModelIds: {string}
+        -- The identifiers of the connectors to add to WorkSpaces created with this configuration. The connectors must be activated for your account.
+        AgenticConnectorIds: {string}
+        -- The identifiers of the contexts to add to WorkSpaces created with this configuration.
+        AgenticContextIds: {string}
+        -- The identifier of the WorkSpace-enforced policy to apply to WorkSpaces created with this configuration.
+        WorkspaceEnforcedPolicyId: string
+        -- The identifier of the agent-enforced policy to apply to WorkSpaces created with this configuration.
+        AgentEnforcedPolicyId: string
+        -- The tags to add to the persona configuration.
+        Tags: {Tag}
+    end
+
+    record CreateAgenticPersonaConfigurationOutput
+        -- The identifier of the persona configuration.
+        AgenticPersonaConfigurationId: string
+    end
+
     record CreateConnectClientAddInInput
         -- The directory identifier for which to configure the client add-in.
         ResourceId: string
@@ -823,8 +1636,9 @@ local record M
 
     record CreateTagsInput
         -- The identifier of the WorkSpaces resource. The supported resource types are WorkSpaces,
-        -- registered directories, images, custom bundles, IP access control groups, and connection
-        -- aliases.
+        -- registered directories, images, custom bundles, IP access control groups, connection
+        -- aliases, agentic persona configurations, agentic contexts (Markdown content files for
+        -- agents), WorkSpace-enforced policies, and agent-enforced policies.
         ResourceId: string
         -- The tags. Each WorkSpaces resource can have a maximum of 50 tags.
         Tags: {Tag}
@@ -870,6 +1684,37 @@ local record M
 
     record CreateWorkspaceBundleOutput
         WorkspaceBundle: WorkspaceBundle
+    end
+
+    record CreateWorkspaceEnforcedPolicyInput
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request with the same parameters, the service returns the result of that request and doesn't create another WorkSpace-enforced policy.
+        -- If you reuse the token with different parameters, the operation returns ValidationException. If you deleted the policy created with this token, the operation returns ConflictException.
+        ClientToken: string
+        -- The name of the WorkSpace-enforced policy.
+        Name: string
+        -- Specifies the policy document, in JSON format, that defines the enforced policy. It can be up to 65,536 characters long and can't contain control characters other than tab, line feed, and carriage return.
+        PolicyBody: string
+        -- The tags to add to the WorkSpace-enforced policy. Each tag key can appear only once.
+        Tags: {Tag}
+    end
+
+    -- Summary information about a WorkSpace-enforced policy.
+    record WorkspaceEnforcedPolicySummary
+        -- The identifier of the WorkSpace-enforced policy.
+        Id: string
+        -- The name of the WorkSpace-enforced policy.
+        Name: string
+        -- The time when the WorkSpace-enforced policy was created.
+        CreatedAt: number
+        -- The owner of the WorkSpace-enforced policy:
+        -- SELF – Your account owns the policy.
+        -- AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        Owner: string
+    end
+
+    record CreateWorkspaceEnforcedPolicyOutput
+        -- Summary information about the new policy. The response doesn't include the policy document.
+        PolicySummary: WorkspaceEnforcedPolicySummary
     end
 
     record CreateWorkspaceImageInput
@@ -1042,6 +1887,16 @@ local record M
         WorkspaceName: string
         -- The IPv6 address for the WorkSpace.
         Ipv6Address: string
+        -- The identifier of the agentic persona configuration to apply when you create the WorkSpace. If you omit this field, the service creates the WorkSpace without a persona configuration.
+        -- The persona configuration must be in your account, and your account must have its agentic models set up. The models in the persona configuration must be allowed for your account, and its connectors must be activated.
+        -- The bundle must meet all of these requirements:
+        -- It runs Windows Server 2025.
+        -- It uses the DCV (formerly WSP) protocol.
+        -- It isn't a Bring Your Own License or Bring Your Own Protocol bundle.
+        -- It doesn't use the Value, Standard, or Performance compute type.
+        -- If the persona configuration isn't found or your account can't use it, the request is listed in FailedRequests with the error code AgenticWorkspaceInvalidPersona, and the WorkSpace isn't created. An unsupported bundle is also listed in FailedRequests, and the WorkSpace isn't created.
+        -- A WorkSpace that you create with a persona configuration has the AGENTIC category. If you delete the persona configuration before the WorkSpace is provisioned, the WorkSpace goes to the ERROR state with the error code AgenticConfiguration.PersonaNotFound.
+        AgenticPersonaConfigurationId: string
     end
 
     record CreateWorkspacesInput
@@ -1120,6 +1975,11 @@ local record M
         RecoverySnapshotTime: number
     end
 
+    enum WorkspaceCategory
+        "PERSONAL"
+        "AGENTIC"
+    end
+
     -- Describes a WorkSpace.
     record Workspace
         -- The identifier of the WorkSpace.
@@ -1188,6 +2048,8 @@ local record M
         DataReplicationSettings: DataReplicationSettings
         -- The properties of the standby WorkSpace
         StandbyWorkspacesProperties: {StandbyWorkspacesProperties}
+        -- The category of the WorkSpace: PERSONAL or AGENTIC.
+        WorkspaceCategory: string
     end
 
     record CreateWorkspacesOutput
@@ -1493,6 +2355,30 @@ local record M
         AccountLink: AccountLink
     end
 
+    record DeleteAgentEnforcedPolicyInput
+        -- The identifier of the policy.
+        PolicyId: string
+    end
+
+    record DeleteAgentEnforcedPolicyOutput
+    end
+
+    record DeleteAgenticContextInput
+        -- The identifier of the context.
+        AgenticContextId: string
+    end
+
+    record DeleteAgenticContextOutput
+    end
+
+    record DeleteAgenticPersonaConfigurationInput
+        -- The identifier of the persona configuration.
+        AgenticPersonaConfigurationId: string
+    end
+
+    record DeleteAgenticPersonaConfigurationOutput
+    end
+
     record DeleteClientBrandingInput
         -- The directory identifier of the WorkSpace for which you want to delete client
         -- branding.
@@ -1532,8 +2418,9 @@ local record M
 
     record DeleteTagsInput
         -- The identifier of the WorkSpaces resource. The supported resource types are WorkSpaces,
-        -- registered directories, images, custom bundles, IP access control groups, and connection
-        -- aliases.
+        -- registered directories, images, custom bundles, IP access control groups, connection
+        -- aliases, agentic persona configurations, agentic contexts (Markdown content files for
+        -- agents), WorkSpace-enforced policies, and agent-enforced policies.
         ResourceId: string
         -- The tag keys.
         TagKeys: {string}
@@ -1548,6 +2435,14 @@ local record M
     end
 
     record DeleteWorkspaceBundleOutput
+    end
+
+    record DeleteWorkspaceEnforcedPolicyInput
+        -- The identifier of the policy.
+        PolicyId: string
+    end
+
+    record DeleteWorkspaceEnforcedPolicyOutput
     end
 
     record DeleteWorkspaceImageInput
@@ -1946,8 +2841,9 @@ local record M
 
     record DescribeTagsInput
         -- The identifier of the WorkSpaces resource. The supported resource types are WorkSpaces,
-        -- registered directories, images, custom bundles, IP access control groups, and connection
-        -- aliases.
+        -- registered directories, images, custom bundles, IP access control groups, connection
+        -- aliases, agentic persona configurations, agentic contexts (Markdown content files for
+        -- agents), WorkSpace-enforced policies, and agent-enforced policies.
         ResourceId: string
     end
 
@@ -2088,6 +2984,15 @@ local record M
         -- Specifies whether users can rebuild the operating system of a WorkSpace to its original
         -- state.
         RebuildWorkspace: string
+        -- Specifies whether users can enable or disable nested virtualization on their WorkSpace.
+        -- The default value is DISABLED. For more information, see Nested virtualization
+        -- for Amazon WorkSpaces.
+        NestedVirtualization: string
+        -- Specifies whether users can use End User Advisor in the WorkSpaces client for Windows to
+        -- see their session health and get recommended actions for common issues. The default value
+        -- is ENABLED. For more information, see Proactive troubleshooting for your
+        -- WorkSpaces users.
+        EnableEndUserAdvisor: string
     end
 
     enum WorkspaceDirectoryState
@@ -2639,6 +3544,14 @@ local record M
         NextToken: string
     end
 
+    record DisassociateAccountModelsInput
+        -- The identifiers of the models to remove from your account's model list.
+        ModelIds: {string}
+    end
+
+    record DisassociateAccountModelsOutput
+    end
+
     record DisassociateConnectionAliasInput
         -- The identifier of the connection alias to disassociate.
         AliasId: string
@@ -2657,6 +3570,26 @@ local record M
     record DisassociateIpGroupsOutput
     end
 
+    record DisassociateWorkspaceAgenticConnectorsInput
+        -- The identifier of the WorkSpace.
+        WorkspaceId: string
+        -- The identifiers of the connectors to disassociate.
+        AgenticConnectorIds: {string}
+    end
+
+    record DisassociateWorkspaceAgenticConnectorsOutput
+    end
+
+    record DisassociateWorkspaceAgenticContextsInput
+        -- The identifier of the WorkSpace.
+        WorkspaceId: string
+        -- The identifiers of the contexts to disassociate.
+        AgenticContextIds: {string}
+    end
+
+    record DisassociateWorkspaceAgenticContextsOutput
+    end
+
     record DisassociateWorkspaceApplicationInput
         -- The identifier of the WorkSpace.
         WorkspaceId: string
@@ -2667,6 +3600,16 @@ local record M
     record DisassociateWorkspaceApplicationOutput
         -- Information about the targeted association.
         Association: WorkspaceResourceAssociation
+    end
+
+    record DisassociateWorkspaceModelsInput
+        -- The identifier of the WorkSpace.
+        WorkspaceId: string
+        -- The identifiers of the models to disassociate.
+        ModelIds: {string}
+    end
+
+    record DisassociateWorkspaceModelsOutput
     end
 
     -- Describes a WorkSpace that could not be rebooted. (RebootWorkspaces),
@@ -2691,6 +3634,34 @@ local record M
     record GetAccountLinkOutput
         -- The account link of the account link to retrieve.
         AccountLink: AccountLink
+    end
+
+    record GetAgenticAccountSetupInput
+    end
+
+    record GetAgenticAccountSetupOutput
+        -- The agentic account setup.
+        AgenticAccountSetup: AgenticAccountSetup
+    end
+
+    record GetAgenticContextInput
+        -- The identifier of the context.
+        AgenticContextId: string
+    end
+
+    record GetAgenticContextOutput
+        -- The agentic context.
+        AgenticContext: AgenticContext
+    end
+
+    record GetAgenticWorkspaceConfigurationInput
+        -- The identifier of the WorkSpace.
+        WorkspaceId: string
+    end
+
+    record GetAgenticWorkspaceConfigurationOutput
+        -- The agentic configuration of the WorkSpace.
+        AgenticWorkspaceConfiguration: AgenticWorkspaceConfiguration
     end
 
     enum ImageComputeType
@@ -2892,6 +3863,82 @@ local record M
         NextToken: string
     end
 
+    record ListAccountModelsInput
+        -- The maximum number of items to return. Valid range: 1–100.
+        MaxResults: number
+        -- If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+        NextToken: string
+    end
+
+    record ListAccountModelsOutput
+        -- The models.
+        Models: {AccountModel}
+        -- The token to use to retrieve the next page of results, or null if there are no more results.
+        NextToken: string
+    end
+
+    record ListAgentEnforcedPoliciesInput
+        -- If you specify this field, the operation returns only policies with this owner: SELF or AMAZON. Omit it to return both.
+        Owner: string
+        -- The maximum number of items to return. Valid range: 1–100.
+        MaxResults: number
+        -- If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+        NextToken: string
+    end
+
+    record ListAgentEnforcedPoliciesOutput
+        -- The policy summaries.
+        PolicySummaries: {AgentEnforcedPolicyListSummary}
+        -- The token to use to retrieve the next page of results, or null if there are no more results.
+        NextToken: string
+    end
+
+    record ListAgenticConnectorsInput
+        -- If you specify this field, the operation returns only connectors with this activation status. Omit it to return connectors in every status.
+        ActivationStatus: string
+        -- The maximum number of items to return. Valid range: 1–25. The default is 25.
+        MaxResults: number
+        -- If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+        NextToken: string
+    end
+
+    record ListAgenticConnectorsOutput
+        -- The agentic connector summaries.
+        AgenticConnectorSummaries: {AgenticConnectorSummary}
+        -- The token to use to retrieve the next page of results, or null if there are no more results.
+        NextToken: string
+    end
+
+    record ListAgenticContextsInput
+        -- If you specify this field, the operation returns only contexts of this type. Omit it to return contexts of every type. When you filter by type, a page can contain fewer than MaxResults items, or none, even when more results are available. Continue to call the operation until the response doesn't include a NextToken.
+        ContextType: string
+        -- The maximum number of items to return. Valid range: 1–100.
+        MaxResults: number
+        -- If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+        NextToken: string
+    end
+
+    record ListAgenticContextsOutput
+        -- The agentic context summaries.
+        AgenticContextSummaries: {AgenticContextSummary}
+        -- The token to use to retrieve the next page of results, or null if there are no more results.
+        NextToken: string
+    end
+
+    record ListAgenticPersonaConfigurationsInput
+        -- The maximum number of items to return. Valid range: 1–100.
+        MaxResults: number
+        -- If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+        NextToken: string
+    end
+
+    record ListAgenticPersonaConfigurationsOutput
+        -- The agentic persona configuration summaries.
+        AgenticPersonaConfigurationSummaries: {AgenticPersonaConfigurationSummary}
+        -- The token to use to retrieve the next page of results, or null if there are no more results.
+        NextToken: string
+    end
+
     record ListAvailableManagementCidrRangesInput
         -- The IP address range to search. Specify an IP address range that is compatible with your
         -- network and in CIDR notation (that is, specify the range as an IPv4 CIDR block).
@@ -2908,6 +3955,56 @@ local record M
         ManagementCidrRanges: {string}
         -- The token to use to retrieve the next page of results. This value is null when there are
         -- no more results to return.
+        NextToken: string
+    end
+
+    record ListSupportedModelsInput
+        -- The maximum number of items to return. Valid range: 1–100.
+        MaxResults: number
+        -- If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+        NextToken: string
+    end
+
+    -- Summary information about a model in the supported model catalog.
+    record ModelSummary
+        -- The identifier of the model.
+        ModelId: string
+        -- The name of the model.
+        Name: string
+    end
+
+    record ListSupportedModelsOutput
+        -- The model summaries.
+        ModelSummaries: {ModelSummary}
+        -- The token to use to retrieve the next page of results, or null if there are no more results.
+        NextToken: string
+    end
+
+    record ListWorkspaceEnforcedPoliciesInput
+        -- If you specify this field, the operation returns only policies with this owner: SELF or AMAZON. Omit it to return both.
+        Owner: string
+        -- The maximum number of items to return. Valid range: 1–100.
+        MaxResults: number
+        -- If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+        NextToken: string
+    end
+
+    -- Summary information about a WorkSpace-enforced policy in a list.
+    record WorkspaceEnforcedPolicyListSummary
+        -- The identifier of the WorkSpace-enforced policy.
+        Id: string
+        -- The name of the WorkSpace-enforced policy.
+        Name: string
+        -- The owner of the WorkSpace-enforced policy:
+        -- SELF – Your account owns the policy.
+        -- AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        Owner: string
+    end
+
+    record ListWorkspaceEnforcedPoliciesOutput
+        -- The policy summaries.
+        PolicySummaries: {WorkspaceEnforcedPolicyListSummary}
+        -- The token to use to retrieve the next page of results, or null if there are no more results.
         NextToken: string
     end
 
@@ -3223,6 +4320,16 @@ local record M
     record RevokeIpRulesOutput
     end
 
+    record StartAgenticAccountSetupInput
+        -- A unique, case-sensitive identifier that you provide to make the request idempotent. A new token starts setup only when the status is NOT_SET_UP or SETUP_FAILED; otherwise the current setup is returned.
+        ClientToken: string
+    end
+
+    record StartAgenticAccountSetupOutput
+        -- The agentic account setup.
+        AgenticAccountSetup: AgenticAccountSetup
+    end
+
     -- Information used to start a WorkSpace.
     record StartRequest
         -- The identifier of the WorkSpace.
@@ -3301,6 +4408,20 @@ local record M
     end
 
     record TerminateWorkspacesPoolSessionOutput
+    end
+
+    record UpdateAgenticConnectorActivationStatusInput
+        -- The identifier of the connector.
+        AgenticConnectorId: string
+        -- The activation status to set:
+        -- ACTIVATED – You activated the connector.
+        -- DEACTIVATED – You deactivated the connector.
+        ActivationStatus: string
+    end
+
+    record UpdateAgenticConnectorActivationStatusOutput
+        -- The agentic connector.
+        AgenticConnector: AgenticConnector
     end
 
     record UpdateConnectClientAddInInput

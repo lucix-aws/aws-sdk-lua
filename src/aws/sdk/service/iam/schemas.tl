@@ -44,6 +44,8 @@ M.CertificationMapType = schema.new({ type = "map", map_key = prelude.String, ma
 
 M.AccessDetails = schema.new({ type = "list", list_member = M.AccessDetail })
 
+M.SAMLKeyHashListType = schema.new({ type = "list", list_member = M.SAMLKeyHashEntry })
+
 M.privateKeyList = schema.new({ type = "list", list_member = M.SAMLPrivateKey })
 
 M.ServicesLastAccessed = schema.new({ type = "list", list_member = M.ServiceLastAccessed })
@@ -96,6 +98,12 @@ M.SSHPublicKeyListType = schema.new({ type = "list", list_member = M.SSHPublicKe
 
 M.virtualMFADeviceListType = schema.new({ type = "list", list_member = M.VirtualMFADevice })
 
+M.workloadIdentityOutboundSignerSummaryListType = schema.new({ type = "list", list_member = M.WorkloadIdentityOutboundSignerSummary })
+
+M.workloadIdentityProviderListType = schema.new({ type = "list", list_member = M.WorkloadIdentityProviderListEntry })
+
+M.workloadIdentityTemplateSummaryListType = schema.new({ type = "list", list_member = M.WorkloadIdentityTemplateSummary })
+
 M.OrganizationPolicyListType = schema.new({ type = "list", list_member = M.OrderedOrganizationPolicyType })
 
 M.ActionNameListType = schema.new({ type = "list", list_member = prelude.String })
@@ -111,6 +119,14 @@ M.PolicyExclusionsListType = schema.new({ type = "list", list_member = M.PolicyI
 M.tagKeyListType = schema.new({ type = "list", list_member = prelude.String })
 
 M.policyParameterListType = schema.new({ type = "list", list_member = M.PolicyParameter })
+
+M.keyDefinitionListType = schema.new({ type = "list", list_member = M.ContextProviderKeyDefinition })
+
+M.workloadIdentityX509OutboundSignerListType = schema.new({ type = "list", list_member = M.WorkloadIdentityX509OutboundSignerDetail })
+
+M.workloadIdentityJwtOutboundSignerListType = schema.new({ type = "list", list_member = M.WorkloadIdentityJwtOutboundSignerDetail })
+
+M.mapStringWorkloadIdentityReplacementValueEntry = schema.new({ type = "map", map_key = prelude.String, map_value = M.WorkloadIdentityReplacementValueEntry })
 
 M.rolePermissionRestrictionArnListType = schema.new({ type = "list", list_member = prelude.String })
 
@@ -130,6 +146,8 @@ M.policyDetailListType = schema.new({ type = "list", list_member = M.PolicyDetai
 
 M.groupNameListType = schema.new({ type = "list", list_member = prelude.String })
 
+M.KeyHashListType = schema.new({ type = "list", list_member = prelude.String })
+
 M.TrackedActionsLastAccessed = schema.new({ type = "list", list_member = M.TrackedActionLastAccessed })
 
 M.policyGrantingServiceAccessListType = schema.new({ type = "list", list_member = M.PolicyGrantingServiceAccess })
@@ -143,6 +161,8 @@ M.EvalDecisionDetailsType = schema.new({ type = "map", map_key = prelude.String,
 M.ResourceSpecificResultListType = schema.new({ type = "list", list_member = M.ResourceSpecificResult })
 
 M.policyParameterValuesListType = schema.new({ type = "list", list_member = prelude.String })
+
+M.workloadIdentityReplacementValueListType = schema.new({ type = "list", list_member = prelude.String })
 
 M.ArnListType = schema.new({ type = "list", list_member = prelude.String })
 
@@ -591,6 +611,12 @@ M.Role = schema.new({
             id = id.from(_N, "Role", "MaxSessionDuration"),
             type = "integer",
             name = "MaxSessionDuration",
+            target_id = prelude.Integer.id,
+        }),
+        MaxSigninSessionDuration = schema.new({
+            id = id.from(_N, "Role", "MaxSigninSessionDuration"),
+            type = "integer",
+            name = "MaxSigninSessionDuration",
             target_id = prelude.Integer.id,
         }),
         PermissionsBoundary = schema.new({
@@ -1495,6 +1521,12 @@ M.CreateLoginProfileInput = schema.new({
                 [traits.DEFAULT] = { value = false },
             },
         }),
+        MaxSigninSessionDuration = schema.new({
+            id = id.from(_N, "CreateLoginProfileInput", "MaxSigninSessionDuration"),
+            type = "integer",
+            name = "MaxSigninSessionDuration",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 
@@ -1529,6 +1561,12 @@ M.LoginProfile = schema.new({
                 [traits.DEFAULT] = { value = false },
             },
         }),
+        MaxSigninSessionDuration = schema.new({
+            id = id.from(_N, "LoginProfile", "MaxSigninSessionDuration"),
+            type = "integer",
+            name = "MaxSigninSessionDuration",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 
@@ -1545,6 +1583,63 @@ M.CreateLoginProfileOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.ContextProviderKeyDefinition = schema.new({
+    id = id.from(_N, "ContextProviderKeyDefinition"),
+    type = "structure",
+    members = {
+        SourceKey = schema.new({
+            id = id.from(_N, "ContextProviderKeyDefinition", "SourceKey"),
+            type = "string",
+            name = "SourceKey",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetKey = schema.new({
+            id = id.from(_N, "ContextProviderKeyDefinition", "TargetKey"),
+            type = "string",
+            name = "TargetKey",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ContextProvider = schema.new({
+    id = id.from(_N, "ContextProvider"),
+    type = "structure",
+    members = {
+        KeyDefinitionList = schema.new({
+            id = id.from(_N, "ContextProvider", "KeyDefinitionList"),
+            type = "list",
+            name = "KeyDefinitionList",
+            target_id = prelude.Document.id,
+            list_member = M.ContextProviderKeyDefinition,
+        }),
+        SubjectSourceKey = schema.new({
+            id = id.from(_N, "ContextProvider", "SubjectSourceKey"),
+            type = "string",
+            name = "SubjectSourceKey",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SubjectTypeValue = schema.new({
+            id = id.from(_N, "ContextProvider", "SubjectTypeValue"),
+            type = "string",
+            name = "SubjectTypeValue",
+            target_id = prelude.String.id,
+        }),
+        SubjectTypeSourceKey = schema.new({
+            id = id.from(_N, "ContextProvider", "SubjectTypeSourceKey"),
+            type = "string",
+            name = "SubjectTypeSourceKey",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1582,6 +1677,19 @@ M.CreateOpenIDConnectProviderInput = schema.new({
             name = "Tags",
             target_id = prelude.Document.id,
             list_member = M.Tag,
+        }),
+        ContextProvider = schema.new({
+            id = id.from(_N, "CreateOpenIDConnectProviderInput", "ContextProvider"),
+            type = "structure",
+            name = "ContextProvider",
+            target_id = id.from(_N, "ContextProvider"),
+            target = M.ContextProvider,
+        }),
+        IdentityCenterInstanceArn = schema.new({
+            id = id.from(_N, "CreateOpenIDConnectProviderInput", "IdentityCenterInstanceArn"),
+            type = "string",
+            name = "IdentityCenterInstanceArn",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1886,6 +1994,12 @@ M.CreateRoleInput = schema.new({
             name = "MaxSessionDuration",
             target_id = prelude.Integer.id,
         }),
+        MaxSigninSessionDuration = schema.new({
+            id = id.from(_N, "CreateRoleInput", "MaxSigninSessionDuration"),
+            type = "integer",
+            name = "MaxSigninSessionDuration",
+            target_id = prelude.Integer.id,
+        }),
         PermissionsBoundary = schema.new({
             id = id.from(_N, "CreateRoleInput", "PermissionsBoundary"),
             type = "string",
@@ -1958,6 +2072,19 @@ M.CreateSAMLProviderInput = schema.new({
             id = id.from(_N, "CreateSAMLProviderInput", "AddPrivateKey"),
             type = "string",
             name = "AddPrivateKey",
+            target_id = prelude.String.id,
+        }),
+        ContextProvider = schema.new({
+            id = id.from(_N, "CreateSAMLProviderInput", "ContextProvider"),
+            type = "structure",
+            name = "ContextProvider",
+            target_id = id.from(_N, "ContextProvider"),
+            target = M.ContextProvider,
+        }),
+        IdentityCenterInstanceArn = schema.new({
+            id = id.from(_N, "CreateSAMLProviderInput", "IdentityCenterInstanceArn"),
+            type = "string",
+            name = "IdentityCenterInstanceArn",
             target_id = prelude.String.id,
         }),
     },
@@ -2383,6 +2510,531 @@ M.CreateVirtualMFADeviceOutput = schema.new({
             name = "VirtualMFADevice",
             target_id = id.from(_N, "VirtualMFADevice"),
             target = M.VirtualMFADevice,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateWorkloadIdentityProviderInput = schema.new({
+    id = id.from(_N, "CreateWorkloadIdentityProviderRequest"),
+    type = "structure",
+    members = {
+        ProviderName = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderInput", "ProviderName"),
+            type = "string",
+            name = "ProviderName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Scheme = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderInput", "Scheme"),
+            type = "string",
+            name = "Scheme",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WorkloadIdentityDomain = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderInput", "WorkloadIdentityDomain"),
+            type = "string",
+            name = "WorkloadIdentityDomain",
+            target_id = prelude.String.id,
+        }),
+        ResourceScope = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderInput", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.WorkloadIdentityJwtSignerConfiguration = schema.new({
+    id = id.from(_N, "WorkloadIdentityJwtSignerConfiguration"),
+    type = "structure",
+    members = {
+        KeyAlgorithm = schema.new({
+            id = id.from(_N, "WorkloadIdentityJwtSignerConfiguration", "KeyAlgorithm"),
+            type = "string",
+            name = "KeyAlgorithm",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkloadIdentityJwtOutboundSignerDetail = schema.new({
+    id = id.from(_N, "WorkloadIdentityJwtOutboundSignerDetail"),
+    type = "structure",
+    members = {
+        SigningAlgorithm = schema.new({
+            id = id.from(_N, "WorkloadIdentityJwtOutboundSignerDetail", "SigningAlgorithm"),
+            type = "string",
+            name = "SigningAlgorithm",
+            target_id = prelude.String.id,
+        }),
+        Configuration = schema.new({
+            id = id.from(_N, "WorkloadIdentityJwtOutboundSignerDetail", "Configuration"),
+            type = "structure",
+            name = "Configuration",
+            target_id = id.from(_N, "WorkloadIdentityJwtSignerConfiguration"),
+            target = M.WorkloadIdentityJwtSignerConfiguration,
+        }),
+        StartSigningTime = schema.new({
+            id = id.from(_N, "WorkloadIdentityJwtOutboundSignerDetail", "StartSigningTime"),
+            type = "timestamp",
+            name = "StartSigningTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.WorkloadIdentityPrivateCa = schema.new({
+    id = id.from(_N, "WorkloadIdentityPrivateCa"),
+    type = "structure",
+    members = {
+        CertificateAuthorityId = schema.new({
+            id = id.from(_N, "WorkloadIdentityPrivateCa", "CertificateAuthorityId"),
+            type = "string",
+            name = "CertificateAuthorityId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccountId = schema.new({
+            id = id.from(_N, "WorkloadIdentityPrivateCa", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkloadIdentityX509OutboundSignerDetail = schema.new({
+    id = id.from(_N, "WorkloadIdentityX509OutboundSignerDetail"),
+    type = "structure",
+    members = {
+        Configuration = schema.new({
+            id = id.from(_N, "WorkloadIdentityX509OutboundSignerDetail", "Configuration"),
+            type = "structure",
+            name = "Configuration",
+            target_id = id.from(_N, "WorkloadIdentityPrivateCa"),
+            target = M.WorkloadIdentityPrivateCa,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "WorkloadIdentityX509OutboundSignerDetail", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        StartSigningTime = schema.new({
+            id = id.from(_N, "WorkloadIdentityX509OutboundSignerDetail", "StartSigningTime"),
+            type = "timestamp",
+            name = "StartSigningTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        EndSigningTime = schema.new({
+            id = id.from(_N, "WorkloadIdentityX509OutboundSignerDetail", "EndSigningTime"),
+            type = "timestamp",
+            name = "EndSigningTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        DiscoveryExpirationTime = schema.new({
+            id = id.from(_N, "WorkloadIdentityX509OutboundSignerDetail", "DiscoveryExpirationTime"),
+            type = "timestamp",
+            name = "DiscoveryExpirationTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.WorkloadIdentityOutboundSigners = schema.new({
+    id = id.from(_N, "WorkloadIdentityOutboundSigners"),
+    type = "structure",
+    members = {
+        X509 = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSigners", "X509"),
+            type = "list",
+            name = "X509",
+            target_id = prelude.Document.id,
+            list_member = M.WorkloadIdentityX509OutboundSignerDetail,
+        }),
+        Jwt = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSigners", "Jwt"),
+            type = "list",
+            name = "Jwt",
+            target_id = prelude.Document.id,
+            list_member = M.WorkloadIdentityJwtOutboundSignerDetail,
+        }),
+        OidcIssuerUri = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSigners", "OidcIssuerUri"),
+            type = "string",
+            name = "OidcIssuerUri",
+            target_id = prelude.String.id,
+        }),
+        BundleEndpointUrl = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSigners", "BundleEndpointUrl"),
+            type = "string",
+            name = "BundleEndpointUrl",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateWorkloadIdentityProviderOutput = schema.new({
+    id = id.from(_N, "CreateWorkloadIdentityProviderResponse"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceScope = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProviderName = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "ProviderName"),
+            type = "string",
+            name = "ProviderName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProviderId = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "ProviderId"),
+            type = "string",
+            name = "ProviderId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Scheme = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "Scheme"),
+            type = "string",
+            name = "Scheme",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WorkloadIdentityDomain = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "WorkloadIdentityDomain"),
+            type = "string",
+            name = "WorkloadIdentityDomain",
+            target_id = prelude.String.id,
+        }),
+        OutboundSigners = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "OutboundSigners"),
+            type = "structure",
+            name = "OutboundSigners",
+            target_id = id.from(_N, "WorkloadIdentityOutboundSigners"),
+            target = M.WorkloadIdentityOutboundSigners,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        CreateDate = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutput", "CreateDate"),
+            type = "timestamp",
+            name = "CreateDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkloadIdentityOutboundSignerConfiguration = schema.new({
+    id = id.from(_N, "WorkloadIdentityOutboundSignerConfiguration"),
+    type = "union",
+    members = {
+        X509 = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerConfiguration", "X509"),
+            type = "structure",
+            name = "X509",
+            target_id = id.from(_N, "WorkloadIdentityPrivateCa"),
+            target = M.WorkloadIdentityPrivateCa,
+        }),
+    },
+})
+
+M.CreateWorkloadIdentityProviderOutboundSignerInput = schema.new({
+    id = id.from(_N, "CreateWorkloadIdentityProviderOutboundSignerRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutboundSignerInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OutboundSigner = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutboundSignerInput", "OutboundSigner"),
+            type = "union",
+            name = "OutboundSigner",
+            target_id = id.from(_N, "WorkloadIdentityOutboundSignerConfiguration"),
+            target = M.WorkloadIdentityOutboundSignerConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SigningDelayInHours = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityProviderOutboundSignerInput", "SigningDelayInHours"),
+            type = "integer",
+            name = "SigningDelayInHours",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.CreateWorkloadIdentityProviderOutboundSignerOutput = schema.new({
+    id = id.from(_N, "CreateWorkloadIdentityProviderOutboundSignerResponse"),
+    type = "structure",
+})
+
+M.WorkloadIdentityReplacementValueEntry = schema.new({
+    id = id.from(_N, "WorkloadIdentityReplacementValueEntry"),
+    type = "structure",
+    members = {
+        Values = schema.new({
+            id = id.from(_N, "WorkloadIdentityReplacementValueEntry", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkloadIdentityTemplateDefinitionType = schema.new({
+    id = id.from(_N, "WorkloadIdentityTemplateDefinitionType"),
+    type = "structure",
+    members = {
+        TemplateDefinitionArn = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateDefinitionType", "TemplateDefinitionArn"),
+            type = "string",
+            name = "TemplateDefinitionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReplacementValues = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateDefinitionType", "ReplacementValues"),
+            type = "map",
+            name = "ReplacementValues",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = M.WorkloadIdentityReplacementValueEntry,
+        }),
+    },
+})
+
+M.CreateWorkloadIdentityTemplateInput = schema.new({
+    id = id.from(_N, "CreateWorkloadIdentityTemplateRequest"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ResourceScope = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateInput", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+        }),
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+        }),
+        PathPrefix = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateInput", "PathPrefix"),
+            type = "string",
+            name = "PathPrefix",
+            target_id = prelude.String.id,
+        }),
+        PathPattern = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateInput", "PathPattern"),
+            type = "string",
+            name = "PathPattern",
+            target_id = prelude.String.id,
+        }),
+        AttestationPolicy = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateInput", "AttestationPolicy"),
+            type = "string",
+            name = "AttestationPolicy",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        TemplateDefinition = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateInput", "TemplateDefinition"),
+            type = "structure",
+            name = "TemplateDefinition",
+            target_id = id.from(_N, "WorkloadIdentityTemplateDefinitionType"),
+            target = M.WorkloadIdentityTemplateDefinitionType,
+        }),
+    },
+})
+
+M.CreateWorkloadIdentityTemplateOutput = schema.new({
+    id = id.from(_N, "CreateWorkloadIdentityTemplateResponse"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TemplateId = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "TemplateId"),
+            type = "string",
+            name = "TemplateId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ResourceScope = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PathPrefix = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "PathPrefix"),
+            type = "string",
+            name = "PathPrefix",
+            target_id = prelude.String.id,
+        }),
+        PathPattern = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "PathPattern"),
+            type = "string",
+            name = "PathPattern",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AttestationPolicy = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "AttestationPolicy"),
+            type = "string",
+            name = "AttestationPolicy",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        CreateDate = schema.new({
+            id = id.from(_N, "CreateWorkloadIdentityTemplateOutput", "CreateDate"),
+            type = "timestamp",
+            name = "CreateDate",
+            target_id = prelude.Timestamp.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -2905,6 +3557,179 @@ M.DeleteVirtualMFADeviceInput = schema.new({
 
 M.DeleteVirtualMFADeviceOutput = prelude.Unit
 
+M.DeleteWorkloadIdentityProviderInput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityProviderRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityProviderInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteWorkloadIdentityProviderOutput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityProviderResponse"),
+    type = "structure",
+    members = {
+        DeletionTaskId = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityProviderOutput", "DeletionTaskId"),
+            type = "string",
+            name = "DeletionTaskId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteWorkloadIdentityProviderOutboundSignerInput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityProviderOutboundSignerRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityProviderOutboundSignerInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OutboundSigner = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityProviderOutboundSignerInput", "OutboundSigner"),
+            type = "union",
+            name = "OutboundSigner",
+            target_id = id.from(_N, "WorkloadIdentityOutboundSignerConfiguration"),
+            target = M.WorkloadIdentityOutboundSignerConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteWorkloadIdentityProviderOutboundSignerOutput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityProviderOutboundSignerResponse"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityProviderOutboundSignerOutput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OutboundSigner = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityProviderOutboundSignerOutput", "OutboundSigner"),
+            type = "union",
+            name = "OutboundSigner",
+            target_id = id.from(_N, "WorkloadIdentityOutboundSignerConfiguration"),
+            target = M.WorkloadIdentityOutboundSignerConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityProviderOutboundSignerOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteWorkloadIdentityProviderResourcePolicyInput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityProviderResourcePolicyRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityProviderResourcePolicyInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteWorkloadIdentityProviderResourcePolicyOutput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityProviderResourcePolicyResponse"),
+    type = "structure",
+})
+
+M.DeleteWorkloadIdentityTemplateInput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityTemplateRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityTemplateInput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteWorkloadIdentityTemplateOutput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityTemplateResponse"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityTemplateOutput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityTemplateOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteWorkloadIdentityTemplateAttestationPolicyInput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityTemplateAttestationPolicyRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "DeleteWorkloadIdentityTemplateAttestationPolicyInput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteWorkloadIdentityTemplateAttestationPolicyOutput = schema.new({
+    id = id.from(_N, "DeleteWorkloadIdentityTemplateAttestationPolicyResponse"),
+    type = "structure",
+})
+
 M.DetachGroupPolicyInput = schema.new({
     id = id.from(_N, "DetachGroupPolicyRequest"),
     type = "structure",
@@ -2986,27 +3811,59 @@ M.DetachUserPolicyInput = schema.new({
 
 M.DetachUserPolicyOutput = prelude.Unit
 
-M.DisableOrganizationsRootCredentialsManagementInput = schema.new({
-    id = id.from(_N, "DisableOrganizationsRootCredentialsManagementRequest"),
+M.CallerIsNotManagementAccountException = schema.new({
+    id = id.from(_N, "CallerIsNotManagementAccountException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "CallerIsNotManagementAccountException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DisableOrganizationLevelResourcesInput = schema.new({
+    id = id.from(_N, "DisableOrganizationLevelResourcesRequest"),
     type = "structure",
 })
 
-M.DisableOrganizationsRootCredentialsManagementOutput = schema.new({
-    id = id.from(_N, "DisableOrganizationsRootCredentialsManagementResponse"),
+M.DisableOrganizationLevelResourcesOutput = schema.new({
+    id = id.from(_N, "DisableOrganizationLevelResourcesResponse"),
     type = "structure",
     members = {
         OrganizationId = schema.new({
-            id = id.from(_N, "DisableOrganizationsRootCredentialsManagementOutput", "OrganizationId"),
+            id = id.from(_N, "DisableOrganizationLevelResourcesOutput", "OrganizationId"),
             type = "string",
             name = "OrganizationId",
             target_id = prelude.String.id,
         }),
         EnabledFeatures = schema.new({
-            id = id.from(_N, "DisableOrganizationsRootCredentialsManagementOutput", "EnabledFeatures"),
+            id = id.from(_N, "DisableOrganizationLevelResourcesOutput", "EnabledFeatures"),
             type = "list",
             name = "EnabledFeatures",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+    },
+})
+
+M.OrganizationLevelResourcesExistException = schema.new({
+    id = id.from(_N, "OrganizationLevelResourcesExistException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "OrganizationLevelResourcesExistException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3059,6 +3916,31 @@ M.ServiceAccessNotEnabledException = schema.new({
     },
 })
 
+M.DisableOrganizationsRootCredentialsManagementInput = schema.new({
+    id = id.from(_N, "DisableOrganizationsRootCredentialsManagementRequest"),
+    type = "structure",
+})
+
+M.DisableOrganizationsRootCredentialsManagementOutput = schema.new({
+    id = id.from(_N, "DisableOrganizationsRootCredentialsManagementResponse"),
+    type = "structure",
+    members = {
+        OrganizationId = schema.new({
+            id = id.from(_N, "DisableOrganizationsRootCredentialsManagementOutput", "OrganizationId"),
+            type = "string",
+            name = "OrganizationId",
+            target_id = prelude.String.id,
+        }),
+        EnabledFeatures = schema.new({
+            id = id.from(_N, "DisableOrganizationsRootCredentialsManagementOutput", "EnabledFeatures"),
+            type = "list",
+            name = "EnabledFeatures",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.DisableOrganizationsRootSessionsInput = schema.new({
     id = id.from(_N, "DisableOrganizationsRootSessionsRequest"),
     type = "structure",
@@ -3103,6 +3985,36 @@ M.FeatureDisabledException = schema.new({
             target_id = prelude.String.id,
         }),
     },
+})
+
+M.DisableWorkloadIdentityProviderOutboundSignerInput = schema.new({
+    id = id.from(_N, "DisableWorkloadIdentityProviderOutboundSignerRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "DisableWorkloadIdentityProviderOutboundSignerInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SignerType = schema.new({
+            id = id.from(_N, "DisableWorkloadIdentityProviderOutboundSignerInput", "SignerType"),
+            type = "string",
+            name = "SignerType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DisableWorkloadIdentityProviderOutboundSignerOutput = schema.new({
+    id = id.from(_N, "DisableWorkloadIdentityProviderOutboundSignerResponse"),
+    type = "structure",
 })
 
 M.EnableMFADeviceInput = schema.new({
@@ -3167,18 +4079,27 @@ M.InvalidAuthenticationCodeException = schema.new({
     },
 })
 
-M.CallerIsNotManagementAccountException = schema.new({
-    id = id.from(_N, "CallerIsNotManagementAccountException"),
+M.EnableOrganizationLevelResourcesInput = schema.new({
+    id = id.from(_N, "EnableOrganizationLevelResourcesRequest"),
     type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
+})
+
+M.EnableOrganizationLevelResourcesOutput = schema.new({
+    id = id.from(_N, "EnableOrganizationLevelResourcesResponse"),
+    type = "structure",
     members = {
-        Message = schema.new({
-            id = id.from(_N, "CallerIsNotManagementAccountException", "Message"),
+        OrganizationId = schema.new({
+            id = id.from(_N, "EnableOrganizationLevelResourcesOutput", "OrganizationId"),
             type = "string",
-            name = "Message",
+            name = "OrganizationId",
             target_id = prelude.String.id,
+        }),
+        EnabledFeatures = schema.new({
+            id = id.from(_N, "EnableOrganizationLevelResourcesOutput", "EnabledFeatures"),
+            type = "list",
+            name = "EnabledFeatures",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
     },
 })
@@ -3263,6 +4184,42 @@ M.FeatureEnabledException = schema.new({
             target_id = prelude.String.id,
         }),
     },
+})
+
+M.EnableWorkloadIdentityProviderOutboundSignerInput = schema.new({
+    id = id.from(_N, "EnableWorkloadIdentityProviderOutboundSignerRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "EnableWorkloadIdentityProviderOutboundSignerInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SignerType = schema.new({
+            id = id.from(_N, "EnableWorkloadIdentityProviderOutboundSignerInput", "SignerType"),
+            type = "string",
+            name = "SignerType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SigningDelayInHours = schema.new({
+            id = id.from(_N, "EnableWorkloadIdentityProviderOutboundSignerInput", "SigningDelayInHours"),
+            type = "integer",
+            name = "SigningDelayInHours",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.EnableWorkloadIdentityProviderOutboundSignerOutput = schema.new({
+    id = id.from(_N, "EnableWorkloadIdentityProviderOutboundSignerResponse"),
+    type = "structure",
 })
 
 M.GenerateCredentialReportInput = prelude.Unit
@@ -4615,6 +5572,25 @@ M.GetOpenIDConnectProviderOutput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.Tag,
         }),
+        ContextProvider = schema.new({
+            id = id.from(_N, "GetOpenIDConnectProviderOutput", "ContextProvider"),
+            type = "structure",
+            name = "ContextProvider",
+            target_id = id.from(_N, "ContextProvider"),
+            target = M.ContextProvider,
+        }),
+        IdentityCenterInstanceArn = schema.new({
+            id = id.from(_N, "GetOpenIDConnectProviderOutput", "IdentityCenterInstanceArn"),
+            type = "string",
+            name = "IdentityCenterInstanceArn",
+            target_id = prelude.String.id,
+        }),
+        IdentityStoreArn = schema.new({
+            id = id.from(_N, "GetOpenIDConnectProviderOutput", "IdentityStoreArn"),
+            type = "string",
+            name = "IdentityStoreArn",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5274,6 +6250,26 @@ M.SAMLPrivateKey = schema.new({
     },
 })
 
+M.SAMLKeyHashEntry = schema.new({
+    id = id.from(_N, "SAMLKeyHashEntry"),
+    type = "structure",
+    members = {
+        IssuerURL = schema.new({
+            id = id.from(_N, "SAMLKeyHashEntry", "IssuerURL"),
+            type = "string",
+            name = "IssuerURL",
+            target_id = prelude.String.id,
+        }),
+        KeyHashes = schema.new({
+            id = id.from(_N, "SAMLKeyHashEntry", "KeyHashes"),
+            type = "list",
+            name = "KeyHashes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.GetSAMLProviderOutput = schema.new({
     id = id.from(_N, "GetSAMLProviderResponse"),
     type = "structure",
@@ -5289,6 +6285,20 @@ M.GetSAMLProviderOutput = schema.new({
             type = "string",
             name = "SAMLMetadataDocument",
             target_id = prelude.String.id,
+        }),
+        ContextProvider = schema.new({
+            id = id.from(_N, "GetSAMLProviderOutput", "ContextProvider"),
+            type = "structure",
+            name = "ContextProvider",
+            target_id = id.from(_N, "ContextProvider"),
+            target = M.ContextProvider,
+        }),
+        SAMLKeyHashes = schema.new({
+            id = id.from(_N, "GetSAMLProviderOutput", "SAMLKeyHashes"),
+            type = "list",
+            name = "SAMLKeyHashes",
+            target_id = prelude.Document.id,
+            list_member = M.SAMLKeyHashEntry,
         }),
         CreateDate = schema.new({
             id = id.from(_N, "GetSAMLProviderOutput", "CreateDate"),
@@ -5321,6 +6331,18 @@ M.GetSAMLProviderOutput = schema.new({
             name = "PrivateKeyList",
             target_id = prelude.Document.id,
             list_member = M.SAMLPrivateKey,
+        }),
+        IdentityCenterInstanceArn = schema.new({
+            id = id.from(_N, "GetSAMLProviderOutput", "IdentityCenterInstanceArn"),
+            type = "string",
+            name = "IdentityCenterInstanceArn",
+            target_id = prelude.String.id,
+        }),
+        IdentityStoreArn = schema.new({
+            id = id.from(_N, "GetSAMLProviderOutput", "IdentityStoreArn"),
+            type = "string",
+            name = "IdentityStoreArn",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -6097,6 +7119,337 @@ M.GetUserPolicyOutput = schema.new({
             id = id.from(_N, "GetUserPolicyOutput", "PolicyDocument"),
             type = "string",
             name = "PolicyDocument",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityProviderInput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityProviderRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityProviderOutput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityProviderResponse"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceScope = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProviderName = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "ProviderName"),
+            type = "string",
+            name = "ProviderName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProviderId = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "ProviderId"),
+            type = "string",
+            name = "ProviderId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Scheme = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "Scheme"),
+            type = "string",
+            name = "Scheme",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WorkloadIdentityDomain = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "WorkloadIdentityDomain"),
+            type = "string",
+            name = "WorkloadIdentityDomain",
+            target_id = prelude.String.id,
+        }),
+        OutboundSigners = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "OutboundSigners"),
+            type = "structure",
+            name = "OutboundSigners",
+            target_id = id.from(_N, "WorkloadIdentityOutboundSigners"),
+            target = M.WorkloadIdentityOutboundSigners,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        CreateDate = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderOutput", "CreateDate"),
+            type = "timestamp",
+            name = "CreateDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityProviderDeletionStatusInput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityProviderDeletionStatusRequest"),
+    type = "structure",
+    members = {
+        DeletionTaskId = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderDeletionStatusInput", "DeletionTaskId"),
+            type = "string",
+            name = "DeletionTaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityProviderDeletionStatusOutput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityProviderDeletionStatusResponse"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderDeletionStatusOutput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderDeletionStatusOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityProviderResourcePolicyInput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityProviderResourcePolicyRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderResourcePolicyInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityProviderResourcePolicyOutput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityProviderResourcePolicyResponse"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderResourcePolicyOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyDocument = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityProviderResourcePolicyOutput", "PolicyDocument"),
+            type = "string",
+            name = "PolicyDocument",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityTemplateInput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityTemplateRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateInput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityTemplateOutput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityTemplateResponse"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TemplateId = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "TemplateId"),
+            type = "string",
+            name = "TemplateId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ResourceScope = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PathPrefix = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "PathPrefix"),
+            type = "string",
+            name = "PathPrefix",
+            target_id = prelude.String.id,
+        }),
+        PathPattern = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "PathPattern"),
+            type = "string",
+            name = "PathPattern",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        CreateDate = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateOutput", "CreateDate"),
+            type = "timestamp",
+            name = "CreateDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityTemplateAttestationPolicyInput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityTemplateAttestationPolicyRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateAttestationPolicyInput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetWorkloadIdentityTemplateAttestationPolicyOutput = schema.new({
+    id = id.from(_N, "GetWorkloadIdentityTemplateAttestationPolicyResponse"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateAttestationPolicyOutput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AttestationPolicy = schema.new({
+            id = id.from(_N, "GetWorkloadIdentityTemplateAttestationPolicyOutput", "AttestationPolicy"),
+            type = "string",
+            name = "AttestationPolicy",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -7122,6 +8475,15 @@ M.OpenIDConnectProviderListEntry = schema.new({
             name = "Arn",
             target_id = prelude.String.id,
         }),
+        IsTrustedIdentityPropagationEnabled = schema.new({
+            id = id.from(_N, "OpenIDConnectProviderListEntry", "IsTrustedIdentityPropagationEnabled"),
+            type = "boolean",
+            name = "IsTrustedIdentityPropagationEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
     },
 })
 
@@ -7746,6 +9108,15 @@ M.SAMLProviderListEntry = schema.new({
             type = "timestamp",
             name = "CreateDate",
             target_id = prelude.Timestamp.id,
+        }),
+        IsTrustedIdentityPropagationEnabled = schema.new({
+            id = id.from(_N, "SAMLProviderListEntry", "IsTrustedIdentityPropagationEnabled"),
+            type = "boolean",
+            name = "IsTrustedIdentityPropagationEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
         }),
     },
 })
@@ -8517,6 +9888,540 @@ M.ListVirtualMFADevicesOutput = schema.new({
     },
 })
 
+M.ListWorkloadIdentityProviderOutboundSignersInput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityProviderOutboundSignersRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderOutboundSignersInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderOutboundSignersInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+        MaxItems = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderOutboundSignersInput", "MaxItems"),
+            type = "integer",
+            name = "MaxItems",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.WorkloadIdentityOutboundSignerDetailConfiguration = schema.new({
+    id = id.from(_N, "WorkloadIdentityOutboundSignerDetailConfiguration"),
+    type = "union",
+    members = {
+        X509 = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerDetailConfiguration", "X509"),
+            type = "structure",
+            name = "X509",
+            target_id = id.from(_N, "WorkloadIdentityPrivateCa"),
+            target = M.WorkloadIdentityPrivateCa,
+        }),
+        Jwt = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerDetailConfiguration", "Jwt"),
+            type = "structure",
+            name = "Jwt",
+            target_id = id.from(_N, "WorkloadIdentityJwtSignerConfiguration"),
+            target = M.WorkloadIdentityJwtSignerConfiguration,
+        }),
+    },
+})
+
+M.WorkloadIdentityOutboundSignerSummary = schema.new({
+    id = id.from(_N, "WorkloadIdentityOutboundSignerSummary"),
+    type = "structure",
+    members = {
+        SignerType = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerSummary", "SignerType"),
+            type = "string",
+            name = "SignerType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Configuration = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerSummary", "Configuration"),
+            type = "union",
+            name = "Configuration",
+            target_id = id.from(_N, "WorkloadIdentityOutboundSignerDetailConfiguration"),
+            target = M.WorkloadIdentityOutboundSignerDetailConfiguration,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        SigningAlgorithm = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerSummary", "SigningAlgorithm"),
+            type = "string",
+            name = "SigningAlgorithm",
+            target_id = prelude.String.id,
+        }),
+        StartSigningTime = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerSummary", "StartSigningTime"),
+            type = "timestamp",
+            name = "StartSigningTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndSigningTime = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerSummary", "EndSigningTime"),
+            type = "timestamp",
+            name = "EndSigningTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        DiscoveryExpirationTime = schema.new({
+            id = id.from(_N, "WorkloadIdentityOutboundSignerSummary", "DiscoveryExpirationTime"),
+            type = "timestamp",
+            name = "DiscoveryExpirationTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListWorkloadIdentityProviderOutboundSignersOutput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityProviderOutboundSignersResponse"),
+    type = "structure",
+    members = {
+        OutboundSigners = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderOutboundSignersOutput", "OutboundSigners"),
+            type = "list",
+            name = "OutboundSigners",
+            target_id = prelude.Document.id,
+            list_member = M.WorkloadIdentityOutboundSignerSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IsTruncated = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderOutboundSignersOutput", "IsTruncated"),
+            type = "boolean",
+            name = "IsTruncated",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderOutboundSignersOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListWorkloadIdentityProvidersInput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityProvidersRequest"),
+    type = "structure",
+    members = {
+        ResourceScope = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProvidersInput", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProvidersInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+        MaxItems = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProvidersInput", "MaxItems"),
+            type = "integer",
+            name = "MaxItems",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.WorkloadIdentityProviderListEntry = schema.new({
+    id = id.from(_N, "WorkloadIdentityProviderListEntry"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "WorkloadIdentityProviderListEntry", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProviderName = schema.new({
+            id = id.from(_N, "WorkloadIdentityProviderListEntry", "ProviderName"),
+            type = "string",
+            name = "ProviderName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProviderId = schema.new({
+            id = id.from(_N, "WorkloadIdentityProviderListEntry", "ProviderId"),
+            type = "string",
+            name = "ProviderId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceScope = schema.new({
+            id = id.from(_N, "WorkloadIdentityProviderListEntry", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Scheme = schema.new({
+            id = id.from(_N, "WorkloadIdentityProviderListEntry", "Scheme"),
+            type = "string",
+            name = "Scheme",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "WorkloadIdentityProviderListEntry", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        WorkloadIdentityDomain = schema.new({
+            id = id.from(_N, "WorkloadIdentityProviderListEntry", "WorkloadIdentityDomain"),
+            type = "string",
+            name = "WorkloadIdentityDomain",
+            target_id = prelude.String.id,
+        }),
+        CreateDate = schema.new({
+            id = id.from(_N, "WorkloadIdentityProviderListEntry", "CreateDate"),
+            type = "timestamp",
+            name = "CreateDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListWorkloadIdentityProvidersOutput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityProvidersResponse"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviders = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProvidersOutput", "WorkloadIdentityProviders"),
+            type = "list",
+            name = "WorkloadIdentityProviders",
+            target_id = prelude.Document.id,
+            list_member = M.WorkloadIdentityProviderListEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IsTruncated = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProvidersOutput", "IsTruncated"),
+            type = "boolean",
+            name = "IsTruncated",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProvidersOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListWorkloadIdentityProviderTagsInput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityProviderTagsRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderTagsInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderTagsInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+        MaxItems = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderTagsInput", "MaxItems"),
+            type = "integer",
+            name = "MaxItems",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ListWorkloadIdentityProviderTagsOutput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityProviderTagsResponse"),
+    type = "structure",
+    members = {
+        Tags = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderTagsOutput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IsTruncated = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderTagsOutput", "IsTruncated"),
+            type = "boolean",
+            name = "IsTruncated",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityProviderTagsOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListWorkloadIdentityTemplatesInput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityTemplatesRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplatesInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceScope = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplatesInput", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplatesInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+        MaxItems = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplatesInput", "MaxItems"),
+            type = "integer",
+            name = "MaxItems",
+            target_id = prelude.Integer.id,
+        }),
+        Filter = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplatesInput", "Filter"),
+            type = "string",
+            name = "Filter",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.WorkloadIdentityTemplateSummary = schema.new({
+    id = id.from(_N, "WorkloadIdentityTemplateSummary"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateSummary", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceScope = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateSummary", "ResourceScope"),
+            type = "string",
+            name = "ResourceScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateSummary", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        PathPrefix = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateSummary", "PathPrefix"),
+            type = "string",
+            name = "PathPrefix",
+            target_id = prelude.String.id,
+        }),
+        PathPattern = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateSummary", "PathPattern"),
+            type = "string",
+            name = "PathPattern",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreateDate = schema.new({
+            id = id.from(_N, "WorkloadIdentityTemplateSummary", "CreateDate"),
+            type = "timestamp",
+            name = "CreateDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListWorkloadIdentityTemplatesOutput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityTemplatesResponse"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplates = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplatesOutput", "WorkloadIdentityTemplates"),
+            type = "list",
+            name = "WorkloadIdentityTemplates",
+            target_id = prelude.Document.id,
+            list_member = M.WorkloadIdentityTemplateSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IsTruncated = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplatesOutput", "IsTruncated"),
+            type = "boolean",
+            name = "IsTruncated",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplatesOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListWorkloadIdentityTemplateTagsInput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityTemplateTagsRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplateTagsInput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplateTagsInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+        MaxItems = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplateTagsInput", "MaxItems"),
+            type = "integer",
+            name = "MaxItems",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ListWorkloadIdentityTemplateTagsOutput = schema.new({
+    id = id.from(_N, "ListWorkloadIdentityTemplateTagsResponse"),
+    type = "structure",
+    members = {
+        Tags = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplateTagsOutput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IsTruncated = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplateTagsOutput", "IsTruncated"),
+            type = "boolean",
+            name = "IsTruncated",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListWorkloadIdentityTemplateTagsOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.PutAccountPropertiesInput = schema.new({
     id = id.from(_N, "PutAccountPropertiesRequest"),
     type = "structure",
@@ -8701,6 +10606,66 @@ M.PutUserPolicyInput = schema.new({
 })
 
 M.PutUserPolicyOutput = prelude.Unit
+
+M.PutWorkloadIdentityProviderResourcePolicyInput = schema.new({
+    id = id.from(_N, "PutWorkloadIdentityProviderResourcePolicyRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "PutWorkloadIdentityProviderResourcePolicyInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyDocument = schema.new({
+            id = id.from(_N, "PutWorkloadIdentityProviderResourcePolicyInput", "PolicyDocument"),
+            type = "string",
+            name = "PolicyDocument",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutWorkloadIdentityProviderResourcePolicyOutput = schema.new({
+    id = id.from(_N, "PutWorkloadIdentityProviderResourcePolicyResponse"),
+    type = "structure",
+})
+
+M.PutWorkloadIdentityTemplateAttestationPolicyInput = schema.new({
+    id = id.from(_N, "PutWorkloadIdentityTemplateAttestationPolicyRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "PutWorkloadIdentityTemplateAttestationPolicyInput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AttestationPolicy = schema.new({
+            id = id.from(_N, "PutWorkloadIdentityTemplateAttestationPolicyInput", "AttestationPolicy"),
+            type = "string",
+            name = "AttestationPolicy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutWorkloadIdentityTemplateAttestationPolicyOutput = schema.new({
+    id = id.from(_N, "PutWorkloadIdentityTemplateAttestationPolicyResponse"),
+    type = "structure",
+})
 
 M.RejectDelegationRequestInput = schema.new({
     id = id.from(_N, "RejectDelegationRequestRequest"),
@@ -9756,6 +11721,62 @@ M.TagUserInput = schema.new({
 
 M.TagUserOutput = prelude.Unit
 
+M.TagWorkloadIdentityProviderInput = schema.new({
+    id = id.from(_N, "TagWorkloadIdentityProviderRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "TagWorkloadIdentityProviderInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "TagWorkloadIdentityProviderInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TagWorkloadIdentityProviderOutput = prelude.Unit
+
+M.TagWorkloadIdentityTemplateInput = schema.new({
+    id = id.from(_N, "TagWorkloadIdentityTemplateRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "TagWorkloadIdentityTemplateInput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "TagWorkloadIdentityTemplateInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TagWorkloadIdentityTemplateOutput = prelude.Unit
+
 M.UntagInstanceProfileInput = schema.new({
     id = id.from(_N, "UntagInstanceProfileRequest"),
     type = "structure",
@@ -9980,6 +12001,62 @@ M.UntagUserInput = schema.new({
 
 M.UntagUserOutput = prelude.Unit
 
+M.UntagWorkloadIdentityProviderInput = schema.new({
+    id = id.from(_N, "UntagWorkloadIdentityProviderRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "UntagWorkloadIdentityProviderInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagKeys = schema.new({
+            id = id.from(_N, "UntagWorkloadIdentityProviderInput", "TagKeys"),
+            type = "list",
+            name = "TagKeys",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UntagWorkloadIdentityProviderOutput = prelude.Unit
+
+M.UntagWorkloadIdentityTemplateInput = schema.new({
+    id = id.from(_N, "UntagWorkloadIdentityTemplateRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "UntagWorkloadIdentityTemplateInput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagKeys = schema.new({
+            id = id.from(_N, "UntagWorkloadIdentityTemplateInput", "TagKeys"),
+            type = "list",
+            name = "TagKeys",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UntagWorkloadIdentityTemplateOutput = prelude.Unit
+
 M.UpdateAccessKeyInput = schema.new({
     id = id.from(_N, "UpdateAccessKeyRequest"),
     type = "structure",
@@ -10197,10 +12274,71 @@ M.UpdateLoginProfileInput = schema.new({
             name = "PasswordResetRequired",
             target_id = prelude.Boolean.id,
         }),
+        MaxSigninSessionDuration = schema.new({
+            id = id.from(_N, "UpdateLoginProfileInput", "MaxSigninSessionDuration"),
+            type = "integer",
+            name = "MaxSigninSessionDuration",
+            target_id = prelude.Integer.id,
+        }),
+        ResetMaxSigninSessionDuration = schema.new({
+            id = id.from(_N, "UpdateLoginProfileInput", "ResetMaxSigninSessionDuration"),
+            type = "boolean",
+            name = "ResetMaxSigninSessionDuration",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 
 M.UpdateLoginProfileOutput = prelude.Unit
+
+M.UpdateOpenIDConnectProviderInput = schema.new({
+    id = id.from(_N, "UpdateOpenIDConnectProviderRequest"),
+    type = "structure",
+    members = {
+        OpenIDConnectProviderArn = schema.new({
+            id = id.from(_N, "UpdateOpenIDConnectProviderInput", "OpenIDConnectProviderArn"),
+            type = "string",
+            name = "OpenIDConnectProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ContextProvider = schema.new({
+            id = id.from(_N, "UpdateOpenIDConnectProviderInput", "ContextProvider"),
+            type = "structure",
+            name = "ContextProvider",
+            target_id = id.from(_N, "ContextProvider"),
+            target = M.ContextProvider,
+        }),
+        IdentityCenterInstanceArn = schema.new({
+            id = id.from(_N, "UpdateOpenIDConnectProviderInput", "IdentityCenterInstanceArn"),
+            type = "string",
+            name = "IdentityCenterInstanceArn",
+            target_id = prelude.String.id,
+        }),
+        RemoveContextProvider = schema.new({
+            id = id.from(_N, "UpdateOpenIDConnectProviderInput", "RemoveContextProvider"),
+            type = "boolean",
+            name = "RemoveContextProvider",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        RemoveIdentityCenterInstance = schema.new({
+            id = id.from(_N, "UpdateOpenIDConnectProviderInput", "RemoveIdentityCenterInstance"),
+            type = "boolean",
+            name = "RemoveIdentityCenterInstance",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+    },
+})
+
+M.UpdateOpenIDConnectProviderOutput = prelude.Unit
 
 M.UpdateOpenIDConnectProviderThumbprintInput = schema.new({
     id = id.from(_N, "UpdateOpenIDConnectProviderThumbprintRequest"),
@@ -10254,6 +12392,18 @@ M.UpdateRoleInput = schema.new({
             type = "integer",
             name = "MaxSessionDuration",
             target_id = prelude.Integer.id,
+        }),
+        MaxSigninSessionDuration = schema.new({
+            id = id.from(_N, "UpdateRoleInput", "MaxSigninSessionDuration"),
+            type = "integer",
+            name = "MaxSigninSessionDuration",
+            target_id = prelude.Integer.id,
+        }),
+        ResetMaxSigninSessionDuration = schema.new({
+            id = id.from(_N, "UpdateRoleInput", "ResetMaxSigninSessionDuration"),
+            type = "boolean",
+            name = "ResetMaxSigninSessionDuration",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -10338,6 +12488,37 @@ M.UpdateSAMLProviderInput = schema.new({
             type = "string",
             name = "RemovePrivateKey",
             target_id = prelude.String.id,
+        }),
+        ContextProvider = schema.new({
+            id = id.from(_N, "UpdateSAMLProviderInput", "ContextProvider"),
+            type = "structure",
+            name = "ContextProvider",
+            target_id = id.from(_N, "ContextProvider"),
+            target = M.ContextProvider,
+        }),
+        IdentityCenterInstanceArn = schema.new({
+            id = id.from(_N, "UpdateSAMLProviderInput", "IdentityCenterInstanceArn"),
+            type = "string",
+            name = "IdentityCenterInstanceArn",
+            target_id = prelude.String.id,
+        }),
+        RemoveContextProvider = schema.new({
+            id = id.from(_N, "UpdateSAMLProviderInput", "RemoveContextProvider"),
+            type = "boolean",
+            name = "RemoveContextProvider",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        RemoveIdentityCenterInstance = schema.new({
+            id = id.from(_N, "UpdateSAMLProviderInput", "RemoveIdentityCenterInstance"),
+            type = "boolean",
+            name = "RemoveIdentityCenterInstance",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
         }),
     },
 })
@@ -10516,6 +12697,43 @@ M.UpdateUserInput = schema.new({
 })
 
 M.UpdateUserOutput = prelude.Unit
+
+M.UpdateWorkloadIdentityProviderOutboundSignerInput = schema.new({
+    id = id.from(_N, "UpdateWorkloadIdentityProviderOutboundSignerRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityProviderArn = schema.new({
+            id = id.from(_N, "UpdateWorkloadIdentityProviderOutboundSignerInput", "WorkloadIdentityProviderArn"),
+            type = "string",
+            name = "WorkloadIdentityProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OutboundSigner = schema.new({
+            id = id.from(_N, "UpdateWorkloadIdentityProviderOutboundSignerInput", "OutboundSigner"),
+            type = "union",
+            name = "OutboundSigner",
+            target_id = id.from(_N, "WorkloadIdentityOutboundSignerConfiguration"),
+            target = M.WorkloadIdentityOutboundSignerConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SigningDelayInHours = schema.new({
+            id = id.from(_N, "UpdateWorkloadIdentityProviderOutboundSignerInput", "SigningDelayInHours"),
+            type = "integer",
+            name = "SigningDelayInHours",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.UpdateWorkloadIdentityProviderOutboundSignerOutput = schema.new({
+    id = id.from(_N, "UpdateWorkloadIdentityProviderOutboundSignerResponse"),
+    type = "structure",
+})
 
 M.KeyPairMismatchException = schema.new({
     id = id.from(_N, "KeyPairMismatchException"),
@@ -11071,6 +13289,39 @@ M.CreateVirtualMFADevice = schema.operation({
     },
 })
 
+M.CreateWorkloadIdentityProvider = schema.operation({
+    id = id.from("com.amazonaws.iam", "CreateWorkloadIdentityProvider"),
+    input = M.CreateWorkloadIdentityProviderInput,
+    output = M.CreateWorkloadIdentityProviderOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateWorkloadIdentityProviderOutboundSigner = schema.operation({
+    id = id.from("com.amazonaws.iam", "CreateWorkloadIdentityProviderOutboundSigner"),
+    input = M.CreateWorkloadIdentityProviderOutboundSignerInput,
+    output = M.CreateWorkloadIdentityProviderOutboundSignerOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateWorkloadIdentityTemplate = schema.operation({
+    id = id.from("com.amazonaws.iam", "CreateWorkloadIdentityTemplate"),
+    input = M.CreateWorkloadIdentityTemplateInput,
+    output = M.CreateWorkloadIdentityTemplateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeactivateMFADevice = schema.operation({
     id = id.from("com.amazonaws.iam", "DeactivateMFADevice"),
     input = M.DeactivateMFADeviceInput,
@@ -11335,6 +13586,61 @@ M.DeleteVirtualMFADevice = schema.operation({
     },
 })
 
+M.DeleteWorkloadIdentityProvider = schema.operation({
+    id = id.from("com.amazonaws.iam", "DeleteWorkloadIdentityProvider"),
+    input = M.DeleteWorkloadIdentityProviderInput,
+    output = M.DeleteWorkloadIdentityProviderOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteWorkloadIdentityProviderOutboundSigner = schema.operation({
+    id = id.from("com.amazonaws.iam", "DeleteWorkloadIdentityProviderOutboundSigner"),
+    input = M.DeleteWorkloadIdentityProviderOutboundSignerInput,
+    output = M.DeleteWorkloadIdentityProviderOutboundSignerOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteWorkloadIdentityProviderResourcePolicy = schema.operation({
+    id = id.from("com.amazonaws.iam", "DeleteWorkloadIdentityProviderResourcePolicy"),
+    input = M.DeleteWorkloadIdentityProviderResourcePolicyInput,
+    output = M.DeleteWorkloadIdentityProviderResourcePolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteWorkloadIdentityTemplate = schema.operation({
+    id = id.from("com.amazonaws.iam", "DeleteWorkloadIdentityTemplate"),
+    input = M.DeleteWorkloadIdentityTemplateInput,
+    output = M.DeleteWorkloadIdentityTemplateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteWorkloadIdentityTemplateAttestationPolicy = schema.operation({
+    id = id.from("com.amazonaws.iam", "DeleteWorkloadIdentityTemplateAttestationPolicy"),
+    input = M.DeleteWorkloadIdentityTemplateAttestationPolicyInput,
+    output = M.DeleteWorkloadIdentityTemplateAttestationPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DetachGroupPolicy = schema.operation({
     id = id.from("com.amazonaws.iam", "DetachGroupPolicy"),
     input = M.DetachGroupPolicyInput,
@@ -11361,6 +13667,17 @@ M.DetachUserPolicy = schema.operation({
     id = id.from("com.amazonaws.iam", "DetachUserPolicy"),
     input = M.DetachUserPolicyInput,
     output = M.DetachUserPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DisableOrganizationLevelResources = schema.operation({
+    id = id.from("com.amazonaws.iam", "DisableOrganizationLevelResources"),
+    input = M.DisableOrganizationLevelResourcesInput,
+    output = M.DisableOrganizationLevelResourcesOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -11401,10 +13718,32 @@ M.DisableOutboundWebIdentityFederation = schema.operation({
     },
 })
 
+M.DisableWorkloadIdentityProviderOutboundSigner = schema.operation({
+    id = id.from("com.amazonaws.iam", "DisableWorkloadIdentityProviderOutboundSigner"),
+    input = M.DisableWorkloadIdentityProviderOutboundSignerInput,
+    output = M.DisableWorkloadIdentityProviderOutboundSignerOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.EnableMFADevice = schema.operation({
     id = id.from("com.amazonaws.iam", "EnableMFADevice"),
     input = M.EnableMFADeviceInput,
     output = M.EnableMFADeviceOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.EnableOrganizationLevelResources = schema.operation({
+    id = id.from("com.amazonaws.iam", "EnableOrganizationLevelResources"),
+    input = M.EnableOrganizationLevelResourcesInput,
+    output = M.EnableOrganizationLevelResourcesOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -11438,6 +13777,17 @@ M.EnableOutboundWebIdentityFederation = schema.operation({
     id = id.from("com.amazonaws.iam", "EnableOutboundWebIdentityFederation"),
     input = M.EnableOutboundWebIdentityFederationInput,
     output = M.EnableOutboundWebIdentityFederationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.EnableWorkloadIdentityProviderOutboundSigner = schema.operation({
+    id = id.from("com.amazonaws.iam", "EnableWorkloadIdentityProviderOutboundSigner"),
+    input = M.EnableWorkloadIdentityProviderOutboundSignerInput,
+    output = M.EnableWorkloadIdentityProviderOutboundSignerOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -11812,6 +14162,61 @@ M.GetUserPolicy = schema.operation({
     id = id.from("com.amazonaws.iam", "GetUserPolicy"),
     input = M.GetUserPolicyInput,
     output = M.GetUserPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetWorkloadIdentityProvider = schema.operation({
+    id = id.from("com.amazonaws.iam", "GetWorkloadIdentityProvider"),
+    input = M.GetWorkloadIdentityProviderInput,
+    output = M.GetWorkloadIdentityProviderOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetWorkloadIdentityProviderDeletionStatus = schema.operation({
+    id = id.from("com.amazonaws.iam", "GetWorkloadIdentityProviderDeletionStatus"),
+    input = M.GetWorkloadIdentityProviderDeletionStatusInput,
+    output = M.GetWorkloadIdentityProviderDeletionStatusOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetWorkloadIdentityProviderResourcePolicy = schema.operation({
+    id = id.from("com.amazonaws.iam", "GetWorkloadIdentityProviderResourcePolicy"),
+    input = M.GetWorkloadIdentityProviderResourcePolicyInput,
+    output = M.GetWorkloadIdentityProviderResourcePolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetWorkloadIdentityTemplate = schema.operation({
+    id = id.from("com.amazonaws.iam", "GetWorkloadIdentityTemplate"),
+    input = M.GetWorkloadIdentityTemplateInput,
+    output = M.GetWorkloadIdentityTemplateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetWorkloadIdentityTemplateAttestationPolicy = schema.operation({
+    id = id.from("com.amazonaws.iam", "GetWorkloadIdentityTemplateAttestationPolicy"),
+    input = M.GetWorkloadIdentityTemplateAttestationPolicyInput,
+    output = M.GetWorkloadIdentityTemplateAttestationPolicyOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -12215,6 +14620,61 @@ M.ListVirtualMFADevices = schema.operation({
     },
 })
 
+M.ListWorkloadIdentityProviderOutboundSigners = schema.operation({
+    id = id.from("com.amazonaws.iam", "ListWorkloadIdentityProviderOutboundSigners"),
+    input = M.ListWorkloadIdentityProviderOutboundSignersInput,
+    output = M.ListWorkloadIdentityProviderOutboundSignersOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListWorkloadIdentityProviders = schema.operation({
+    id = id.from("com.amazonaws.iam", "ListWorkloadIdentityProviders"),
+    input = M.ListWorkloadIdentityProvidersInput,
+    output = M.ListWorkloadIdentityProvidersOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListWorkloadIdentityProviderTags = schema.operation({
+    id = id.from("com.amazonaws.iam", "ListWorkloadIdentityProviderTags"),
+    input = M.ListWorkloadIdentityProviderTagsInput,
+    output = M.ListWorkloadIdentityProviderTagsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListWorkloadIdentityTemplates = schema.operation({
+    id = id.from("com.amazonaws.iam", "ListWorkloadIdentityTemplates"),
+    input = M.ListWorkloadIdentityTemplatesInput,
+    output = M.ListWorkloadIdentityTemplatesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListWorkloadIdentityTemplateTags = schema.operation({
+    id = id.from("com.amazonaws.iam", "ListWorkloadIdentityTemplateTags"),
+    input = M.ListWorkloadIdentityTemplateTagsInput,
+    output = M.ListWorkloadIdentityTemplateTagsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.PutAccountProperties = schema.operation({
     id = id.from("com.amazonaws.iam", "PutAccountProperties"),
     input = M.PutAccountPropertiesInput,
@@ -12274,6 +14734,28 @@ M.PutUserPolicy = schema.operation({
     id = id.from("com.amazonaws.iam", "PutUserPolicy"),
     input = M.PutUserPolicyInput,
     output = M.PutUserPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutWorkloadIdentityProviderResourcePolicy = schema.operation({
+    id = id.from("com.amazonaws.iam", "PutWorkloadIdentityProviderResourcePolicy"),
+    input = M.PutWorkloadIdentityProviderResourcePolicyInput,
+    output = M.PutWorkloadIdentityProviderResourcePolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutWorkloadIdentityTemplateAttestationPolicy = schema.operation({
+    id = id.from("com.amazonaws.iam", "PutWorkloadIdentityTemplateAttestationPolicy"),
+    input = M.PutWorkloadIdentityTemplateAttestationPolicyInput,
+    output = M.PutWorkloadIdentityTemplateAttestationPolicyOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -12490,6 +14972,28 @@ M.TagUser = schema.operation({
     },
 })
 
+M.TagWorkloadIdentityProvider = schema.operation({
+    id = id.from("com.amazonaws.iam", "TagWorkloadIdentityProvider"),
+    input = M.TagWorkloadIdentityProviderInput,
+    output = M.TagWorkloadIdentityProviderOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.TagWorkloadIdentityTemplate = schema.operation({
+    id = id.from("com.amazonaws.iam", "TagWorkloadIdentityTemplate"),
+    input = M.TagWorkloadIdentityTemplateInput,
+    output = M.TagWorkloadIdentityTemplateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.UntagInstanceProfile = schema.operation({
     id = id.from("com.amazonaws.iam", "UntagInstanceProfile"),
     input = M.UntagInstanceProfileInput,
@@ -12578,6 +15082,28 @@ M.UntagUser = schema.operation({
     },
 })
 
+M.UntagWorkloadIdentityProvider = schema.operation({
+    id = id.from("com.amazonaws.iam", "UntagWorkloadIdentityProvider"),
+    input = M.UntagWorkloadIdentityProviderInput,
+    output = M.UntagWorkloadIdentityProviderOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UntagWorkloadIdentityTemplate = schema.operation({
+    id = id.from("com.amazonaws.iam", "UntagWorkloadIdentityTemplate"),
+    input = M.UntagWorkloadIdentityTemplateInput,
+    output = M.UntagWorkloadIdentityTemplateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.UpdateAccessKey = schema.operation({
     id = id.from("com.amazonaws.iam", "UpdateAccessKey"),
     input = M.UpdateAccessKeyInput,
@@ -12637,6 +15163,17 @@ M.UpdateLoginProfile = schema.operation({
     id = id.from("com.amazonaws.iam", "UpdateLoginProfile"),
     input = M.UpdateLoginProfileInput,
     output = M.UpdateLoginProfileOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateOpenIDConnectProvider = schema.operation({
+    id = id.from("com.amazonaws.iam", "UpdateOpenIDConnectProvider"),
+    input = M.UpdateOpenIDConnectProviderInput,
+    output = M.UpdateOpenIDConnectProviderOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -12736,6 +15273,17 @@ M.UpdateUser = schema.operation({
     id = id.from("com.amazonaws.iam", "UpdateUser"),
     input = M.UpdateUserInput,
     output = M.UpdateUserOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateWorkloadIdentityProviderOutboundSigner = schema.operation({
+    id = id.from("com.amazonaws.iam", "UpdateWorkloadIdentityProviderOutboundSigner"),
+    input = M.UpdateWorkloadIdentityProviderOutboundSignerInput,
+    output = M.UpdateWorkloadIdentityProviderOutboundSignerOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

@@ -756,6 +756,26 @@ local record M
         listingStatus: string
     end
 
+    enum AssetOwnershipTransferStatus
+        "IN_PROGRESS"
+        "SUCCEEDED"
+        "FAILED"
+    end
+
+    -- The details of an asset ownership transfer.
+    record AssetOwnershipTransfer
+        -- The status of the ownership transfer. Valid values: IN_PROGRESS — The transfer is in progress. Requests that change the asset or its listing fail until the transfer completes. SUCCEEDED — The transfer completed. The target project owns the asset, its listing, and the subscriptions to the asset. FAILED — The transfer didn't complete, and the service rolled back its changes. The source project owns the asset.
+        status: string
+        -- The ID of the project that owned the asset when the transfer started.
+        sourceProjectId: string
+        -- The ID of the project that the asset is transferred to.
+        targetProjectId: string
+        -- The timestamp of when the transfer started.
+        startedAt: number
+        -- The timestamp of when the status of the transfer was last updated.
+        updatedAt: number
+    end
+
     -- The details of a metadata form.
     record FormInput
         -- The name of the metadata form.
@@ -986,6 +1006,28 @@ local record M
         readOnlyFormsOutput: {FormOutput}
         -- The latest data point that was imported into the time series form for the asset.
         latestTimeSeriesDataPointFormsOutput: {TimeSeriesDataPointSummaryFormOutput}
+        -- The most recent ownership transfer of the asset. The response omits this member if the asset has never had an ownership transfer.
+        ownershipTransfer: AssetOwnershipTransfer
+    end
+
+    record UpdateAssetOwnerInput
+        -- The ID of the Amazon DataZone domain that contains the asset.
+        domainIdentifier: string
+        -- The ID of the asset whose ownership is transferred.
+        identifier: string
+        -- The ID of the project that the asset is transferred to. The project must be in the same domain and must be different from the project that currently owns the asset. If the domain's administration project owns the asset, the target can be any project. Otherwise, the target must be the administration project.
+        targetProjectIdentifier: string
+        -- A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request while its transfer is in progress, the service returns that transfer and doesn't start a new one. This field is automatically populated if not provided.
+        clientToken: string
+    end
+
+    record UpdateAssetOwnerOutput
+        -- The ID of the asset.
+        id: string
+        -- The revision of the asset that was created when the transfer started.
+        revision: string
+        -- The state of the ownership transfer that the request started.
+        ownershipTransfer: AssetOwnershipTransfer
     end
 
     -- The column configuration of the asset filter.
@@ -4067,6 +4109,8 @@ local record M
     record EnvironmentConfigurationUserParameter
         -- The ID of the environment.
         environmentId: string
+        -- The ID of the environment blueprint.
+        environmentBlueprintId: string
         -- Specifies the account/Region that is to be used during project creation for a particular blueprint.
         environmentResolvedAccount: EnvironmentResolvedAccount
         -- The environment configuration name.
@@ -10215,6 +10259,10 @@ local record M
         rolePrincipalId: string
     end
 
+    enum ProjectProfileAction
+        "DISASSOCIATE"
+    end
+
     record UpdateProjectInput
         -- The ID of the Amazon DataZone domain where a project is being updated.
         domainIdentifier: string
@@ -10236,6 +10284,8 @@ local record M
         userParameters: {EnvironmentConfigurationUserParameter}
         -- The project profile version to which the project should be updated. You can only specify the following string for this parameter: latest.
         projectProfileVersion: string
+        -- The action to perform on the project profile of the project. Specify DISASSOCIATE to disassociate the project from its project profile.
+        projectProfileAction: string
     end
 
     record UpdateProjectOutput

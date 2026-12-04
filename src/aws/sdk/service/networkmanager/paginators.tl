@@ -274,6 +274,24 @@ function M.items_get_sites(client, input)
     })
 end
 
+--- Returns a page iterator for getSseConnectRoutes.
+function M.pages_get_sse_connect_routes(client, input)
+    return paginator.pages(client, "getSseConnectRoutes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Routes",
+    })
+end
+
+--- Returns an item iterator for getSseConnectRoutes.
+function M.items_get_sse_connect_routes(client, input)
+    return paginator.items(client, "getSseConnectRoutes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Routes",
+    })
+end
+
 --- Returns a page iterator for getTransitGatewayConnectPeerAssociations.
 function M.pages_get_transit_gateway_connect_peer_associations(client, input)
     return paginator.pages(client, "getTransitGatewayConnectPeerAssociations", input, {
@@ -454,6 +472,24 @@ function M.items_list_contexts(client, input)
     })
 end
 
+--- Returns a page iterator for listCoreNetworkDryRunRoutes.
+function M.pages_list_core_network_dry_run_routes(client, input)
+    return paginator.pages(client, "listCoreNetworkDryRunRoutes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "NetworkRoutes",
+    })
+end
+
+--- Returns an item iterator for listCoreNetworkDryRunRoutes.
+function M.items_list_core_network_dry_run_routes(client, input)
+    return paginator.items(client, "listCoreNetworkDryRunRoutes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "NetworkRoutes",
+    })
+end
+
 --- Returns a page iterator for listCoreNetworkPolicyVersions.
 function M.pages_list_core_network_policy_versions(client, input)
     return paginator.pages(client, "listCoreNetworkPolicyVersions", input, {
@@ -526,6 +562,42 @@ function M.items_list_core_networks(client, input)
     })
 end
 
+--- Returns a page iterator for listNetworkScopePrincipals.
+function M.pages_list_network_scope_principals(client, input)
+    return paginator.pages(client, "listNetworkScopePrincipals", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "NetworkScopePrincipals",
+    })
+end
+
+--- Returns an item iterator for listNetworkScopePrincipals.
+function M.items_list_network_scope_principals(client, input)
+    return paginator.items(client, "listNetworkScopePrincipals", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "NetworkScopePrincipals",
+    })
+end
+
+--- Returns a page iterator for listNetworkScopes.
+function M.pages_list_network_scopes(client, input)
+    return paginator.pages(client, "listNetworkScopes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "NetworkScopes",
+    })
+end
+
+--- Returns an item iterator for listNetworkScopes.
+function M.items_list_network_scopes(client, input)
+    return paginator.items(client, "listNetworkScopes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "NetworkScopes",
+    })
+end
+
 --- Returns a page iterator for listPeerings.
 function M.pages_list_peerings(client, input)
     return paginator.pages(client, "listPeerings", input, {
@@ -541,6 +613,60 @@ function M.items_list_peerings(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "Peerings",
+    })
+end
+
+--- Returns a page iterator for listSSERegions.
+function M.pages_list_s_s_e_regions(client, input)
+    return paginator.pages(client, "listSSERegions", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Regions",
+    })
+end
+
+--- Returns an item iterator for listSSERegions.
+function M.items_list_s_s_e_regions(client, input)
+    return paginator.items(client, "listSSERegions", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Regions",
+    })
+end
+
+--- Returns a page iterator for listSseConnectTransitGatewayAttachments.
+function M.pages_list_sse_connect_transit_gateway_attachments(client, input)
+    return paginator.pages(client, "listSseConnectTransitGatewayAttachments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SseConnectTransitGatewayAttachments",
+    })
+end
+
+--- Returns an item iterator for listSseConnectTransitGatewayAttachments.
+function M.items_list_sse_connect_transit_gateway_attachments(client, input)
+    return paginator.items(client, "listSseConnectTransitGatewayAttachments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SseConnectTransitGatewayAttachments",
+    })
+end
+
+--- Returns a page iterator for listSseConnects.
+function M.pages_list_sse_connects(client, input)
+    return paginator.pages(client, "listSseConnects", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SseConnects",
+    })
+end
+
+--- Returns an item iterator for listSseConnects.
+function M.items_list_sse_connects(client, input)
+    return paginator.items(client, "listSseConnects", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SseConnects",
     })
 end
 

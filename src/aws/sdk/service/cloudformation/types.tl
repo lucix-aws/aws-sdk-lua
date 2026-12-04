@@ -379,6 +379,7 @@ local record M
         "ACTIVATED"
         "THIRD_PARTY"
         "AWS_TYPES"
+        "AWS_MANAGED"
     end
 
     enum ChangeAction
@@ -1142,13 +1143,13 @@ local record M
         -- Determines what action will be taken if stack creation fails. If this parameter is
         -- specified, the DisableRollback parameter to the ExecuteChangeSet API operation must not be specified. This must be one of these
         -- values:
-        -- DELETE - Deletes the change set if the stack creation fails. This is only
+        -- DELETE – Deletes the stack if the stack creation fails. This is only
         -- valid when the ChangeSetType parameter is set to CREATE. If the
         -- deletion of the stack fails, the status of the stack is DELETE_FAILED.
-        -- DO_NOTHING - if the stack creation fails, do nothing. This is equivalent
+        -- DO_NOTHING – If the stack creation fails, do nothing. This is equivalent
         -- to specifying true for the DisableRollback parameter to the
         -- ExecuteChangeSet API operation.
-        -- ROLLBACK - if the stack creation fails, roll back the stack. This is
+        -- ROLLBACK – If the stack creation fails, roll back the stack. This is
         -- equivalent to specifying false for the DisableRollback parameter
         -- to the ExecuteChangeSet API operation.
         -- For nested stacks, when the OnStackFailure parameter is set to
@@ -1790,10 +1791,17 @@ local record M
         -- reviewing the resulting changes in a change set. To create the StackSet directly, you must
         -- acknowledge this capability. For more information, see Perform custom processing
         -- on CloudFormation templates with template macros.
-        -- StackSets with service-managed permissions don't currently support the use of macros
-        -- in templates. (This includes the AWS::Include and AWS::Serverless transforms, which are macros hosted by CloudFormation.) Even if
-        -- you specify this capability for a StackSet with service-managed permissions, if you
-        -- reference a macro in your template the StackSet operation will fail.
+        -- With service-managed permissions, CloudFormation can process macros, nested stacks, and
+        -- transforms in your StackSet template only when you provide a custom execution role
+        -- template. (Macros include the AWS::Include and AWS::Serverless transforms, which are macros hosted by CloudFormation.) The
+        -- default service-managed execution role can't provision them: if you reference a macro
+        -- in your template, the StackSet operation fails even when you specify this
+        -- capability.
+        -- To use macros, nested stacks, or transforms with service-managed permissions,
+        -- specify a custom execution role template in
+        -- ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl, and
+        -- specify both CAPABILITY_NAMED_IAM and
+        -- CAPABILITY_AUTO_EXPAND.
         Capabilities: {string}
         -- The key-value pairs to associate with this StackSet and the stacks created from it.
         -- CloudFormation also propagates these tags to supported resources that are created in the stacks. A
@@ -1810,12 +1818,16 @@ local record M
         -- self-managed permissions in the CloudFormation User Guide.
         -- Valid only if the permissions model is SELF_MANAGED.
         AdministrationRoleARN: string
-        -- The name of the IAM execution role to use to create the StackSet. If you do not specify
-        -- an execution role, CloudFormation uses the AWSCloudFormationStackSetExecutionRole
-        -- role for the StackSet operation.
-        -- Specify an IAM role only if you are using customized execution roles to control which
-        -- stack resources users and groups can include in their StackSets.
-        -- Valid only if the permissions model is SELF_MANAGED.
+        -- The name of the IAM execution role that CloudFormation uses for StackSet operations in your
+        -- target accounts.
+        -- [Self-managed permissions] If you do not specify an execution role, CloudFormation uses the
+        -- AWSCloudFormationStackSetExecutionRole role for the StackSet operation. Specify
+        -- an IAM role only if you are using customized execution roles to control which stack
+        -- resources users and groups can include in their StackSets.
+        -- [Service-managed permissions] Set this name when you use custom execution roles. The role
+        -- that your custom execution role template provisions in your target accounts must have this
+        -- same name, and the name must begin with
+        -- stacksets-exec-custom-.
         ExecutionRoleName: string
         -- Describes how the IAM roles required for StackSet operations are created. By default,
         -- SELF-MANAGED is specified.
@@ -1854,6 +1866,18 @@ local record M
         -- Describes whether CloudFormation performs non-conflicting operations concurrently and queues
         -- conflicting operations.
         ManagedExecution: ManagedExecution
+        -- The body of the template that creates a custom execution role in target accounts. This parameter applies only when the permissions model is SERVICE_MANAGED.
+        -- Conditional: Specify either ExecutionRoleTemplateBody or
+        -- ExecutionRoleTemplateUrl, but not both. If you don't specify either, CloudFormation
+        -- uses the default service-managed execution role in target accounts.
+        ExecutionRoleTemplateBody: string
+        -- The URL of an Amazon S3 object that contains the template that creates a custom execution role in target accounts. This parameter applies only when the permissions model is SERVICE_MANAGED.
+        -- Conditional: Specify either ExecutionRoleTemplateBody or
+        -- ExecutionRoleTemplateUrl, but not both. If you don't specify either, CloudFormation
+        -- uses the default service-managed execution role in target accounts.
+        ExecutionRoleTemplateUrl: string
+        -- The name of the Amazon S3 bucket that stores the execution role stack template body. CloudFormation uses this bucket only when you specify a custom execution role template.
+        StackSetOutputBucket: string
     end
 
     record CreateStackSetOutput
@@ -2181,13 +2205,13 @@ local record M
         -- Determines what action will be taken if stack creation fails. When this parameter is
         -- specified, the DisableRollback parameter to the ExecuteChangeSet API operation must not be specified. This must be one of these
         -- values:
-        -- DELETE - Deletes the change set if the stack creation fails. This is only
+        -- DELETE – Deletes the stack if the stack creation fails. This is only
         -- valid when the ChangeSetType parameter is set to CREATE. If the
         -- deletion of the stack fails, the status of the stack is DELETE_FAILED.
-        -- DO_NOTHING - if the stack creation fails, do nothing. This is equivalent
+        -- DO_NOTHING – If the stack creation fails, do nothing. This is equivalent
         -- to specifying true for the DisableRollback parameter to the
         -- ExecuteChangeSet API operation.
-        -- ROLLBACK - if the stack creation fails, roll back the stack. This is
+        -- ROLLBACK – If the stack creation fails, roll back the stack. This is
         -- equivalent to specifying false for the DisableRollback parameter
         -- to the ExecuteChangeSet API operation.
         OnStackFailure: string
@@ -3623,6 +3647,8 @@ local record M
         -- Returns a list of all Amazon Web Services Regions the given StackSet has stack instances deployed in. The
         -- Amazon Web Services Regions list output is in no particular order.
         Regions: {string}
+        -- The Amazon S3 bucket path where CloudFormation stores the execution role stack template body. CloudFormation uses this bucket only when you specify a custom execution role template.
+        StackSetOutputBucketPath: string
     end
 
     record DescribeStackSetOutput
@@ -3656,6 +3682,56 @@ local record M
         "DETECT_DRIFT"
     end
 
+    enum StageStatus
+        "PENDING"
+        "NOT_APPLICABLE"
+        "NOT_STARTED"
+        "IN_PROGRESS"
+        "SUCCEEDED"
+        "PARTIAL_SUCCESS"
+        "FAILED"
+    end
+
+    -- Provides visibility into the stack instances deployment stage for a single Region, including per-stack-instance progress counts and a completion percentage for that Region.
+    record RegionalStackInstancesDeployment
+        -- The status of the stack instances deployment stage can be one of the following values:
+        -- NOT_APPLICABLE: The operation does not deploy stack instances, such as a drift detection operation.
+        -- NOT_STARTED: Stack instances deployment has not started. The operation is still provisioning roles, has not begun, or failed before this stage was reached.
+        -- IN_PROGRESS: At least one stack instance has started deploying.
+        -- SUCCEEDED: Deployment finished and succeeded for all stack instances that were not skipped.
+        -- PARTIAL_SUCCESS: Deployment finished with a mix of succeeded, failed, and canceled stack instances.
+        -- FAILED: Deployment finished and every stack instance that was not skipped failed or was canceled.
+        Status: string
+        -- The number of stack instances that deployed successfully in this Region.
+        SucceededStackInstancesCount: number
+        -- The number of stack instances that failed to deploy in this Region.
+        FailedStackInstancesCount: number
+        -- The number of stack instances in this Region that have reached a final state. This count includes stack instances that succeeded, failed, were skipped, or were canceled.
+        CompletedStackInstancesCount: number
+        -- The number of stack instances in this Region that have not reached a final state. This is the total number of stack instances in this Region minus the completed count.
+        PendingStackInstancesCount: number
+        -- The number of stack instances in this Region that were canceled because the operation exceeded its failure tolerance or was stopped.
+        CancelledStackInstancesCount: number
+        -- The number of stack instances in this Region that were skipped because role provisioning failed for their target account.
+        SkippedStackInstancesCount: number
+        -- The total number of stack instances targeted by this operation in this Region.
+        TotalStackInstancesCount: number
+        -- The percentage of stack instances in this Region that have reached a final state.
+        PercentageCompleted: number
+    end
+
+    -- Contains the progress information for the individual stages of a StackSet operation in a single Region. Currently reports the stack instances deployment stage for the Region.
+    record RegionalStages
+        -- The progress detail for the stack instances deployment stage in this Region.
+        RegionalStackInstancesDeployment: RegionalStackInstancesDeployment
+    end
+
+    -- Contains the progress detail for a single Region of a StackSet operation. This information is returned only by DescribeStackSetOperation.
+    record RegionalStatusDetail
+        -- The progress information for the individual stages of the operation in this Region.
+        Stages: RegionalStages
+    end
+
     enum StackSetOperationStatus
         "RUNNING"
         "SUCCEEDED"
@@ -3665,8 +3741,70 @@ local record M
         "QUEUED"
     end
 
+    -- Provides visibility into the role provisioning stage of a StackSet operation, including per-account progress counts and a completion percentage. For operations that do not provision IAM roles in target accounts, the Status is NOT_APPLICABLE and the progress counts are omitted.
+    record RoleProvisioning
+        -- The status of the role provisioning stage can be one of the following values:
+        -- NOT_APPLICABLE: The operation does not provision roles. This includes self-managed operations and service-managed operations whose configuration does not require role provisioning.
+        -- NOT_STARTED: Role provisioning has not started. The operation has not begun resolving target accounts, or it failed or stopped before the total number of target accounts was resolved.
+        -- IN_PROGRESS: Role provisioning is actively processing target accounts.
+        -- SUCCEEDED: Role provisioning finished and succeeded for all target accounts.
+        -- PARTIAL_SUCCESS: Role provisioning finished, but succeeded for only a subset of target accounts; one or more accounts failed.
+        -- FAILED: Role provisioning finished and failed for all target accounts.
+        Status: string
+        -- The number of accounts for which role provisioning succeeded.
+        SucceededAccountsCount: number
+        -- The number of accounts for which role provisioning failed.
+        FailedAccountsCount: number
+        -- The number of accounts that have finished role provisioning, including both succeeded and failed accounts.
+        CompletedAccountsCount: number
+        -- The number of accounts that are still awaiting role provisioning.
+        PendingAccountsCount: number
+        -- The percentage of accounts that have completed role provisioning.
+        PercentageCompleted: number
+    end
+
+    -- Provides visibility into the stack instances deployment stage of a StackSet operation, including per-stack-instance progress counts and a completion percentage. For service-managed operations that provision roles, this stage begins after role provisioning finishes.
+    record StackInstancesDeployment
+        -- The status of the stack instances deployment stage can be one of the following values:
+        -- NOT_APPLICABLE: The operation does not deploy stack instances, such as a drift detection operation.
+        -- NOT_STARTED: Stack instances deployment has not started. The operation is still provisioning roles, has not begun, or failed before this stage was reached.
+        -- IN_PROGRESS: At least one stack instance has started deploying.
+        -- SUCCEEDED: Deployment finished and succeeded for all stack instances that were not skipped.
+        -- PARTIAL_SUCCESS: Deployment finished with a mix of succeeded, failed, and canceled stack instances.
+        -- FAILED: Deployment finished and every stack instance that was not skipped failed or was canceled.
+        Status: string
+        -- The number of stack instances that deployed successfully.
+        SucceededStackInstancesCount: number
+        -- The number of stack instances that failed to deploy.
+        FailedStackInstancesCount: number
+        -- The number of stack instances that have reached a final state. This count includes stack instances that succeeded, failed, were skipped, or were canceled.
+        CompletedStackInstancesCount: number
+        -- The number of stack instances that have not reached a final state. This is the total number of stack instances minus the completed count.
+        PendingStackInstancesCount: number
+        -- The number of stack instances that were canceled because the operation exceeded its failure tolerance or was stopped.
+        CancelledStackInstancesCount: number
+        -- The number of stack instances that were skipped because role provisioning failed for their target account.
+        SkippedStackInstancesCount: number
+        -- The percentage of stack instances that have reached a final state.
+        PercentageCompleted: number
+    end
+
+    -- Contains detailed progress information for the individual stages of a StackSet operation: the role provisioning stage and the stack instances deployment stage.
+    record Stages
+        -- The progress detail for the role provisioning stage. For operations that do not provision roles, this stage is present with a Status of NOT_APPLICABLE.
+        RoleProvisioning: RoleProvisioning
+        -- The progress detail for the stack instances deployment stage. This stage reports the deployment of stack instances to the target accounts and Amazon Web Services Regions, after any role provisioning has finished.
+        StackInstancesDeployment: StackInstancesDeployment
+    end
+
     -- Detailed information about the StackSet operation.
     record StackSetOperationStatusDetails
+        -- The detailed progress information for the individual stages of the StackSet operation: the role provisioning stage and the stack instances deployment stage.
+        Stages: Stages
+        -- The total number of accounts targeted by this StackSet operation. Self-managed operations and service-managed operations that do not provision roles also report this value when it is known. CloudFormation populates this value after it resolves the target accounts. Until then, this field is not present.
+        TotalAccountsCount: number
+        -- The total number of stack instances targeted by this StackSet operation. CloudFormation populates this value after it resolves the target stack instances. Until then, this field is not present.
+        TotalStackInstancesCount: number
         -- The number of stack instances for which the StackSet operation failed.
         FailedStackInstancesCount: number
     end
@@ -3738,6 +3876,8 @@ local record M
         StatusReason: string
         -- Detailed information about the StackSet operation.
         StatusDetails: StackSetOperationStatusDetails
+        -- The progress detail for each Region of the operation, keyed by Region. Each entry reports the stack instances deployment progress for that Region. This field is returned only by DescribeStackSetOperation. It is not included in the ListStackSetOperations summary.
+        RegionalStatusDetails: {string : RegionalStatusDetail}
     end
 
     record DescribeStackSetOperationOutput
@@ -4548,6 +4688,11 @@ local record M
         NextToken: string
     end
 
+    enum HookCategory
+        "MANAGED"
+        "CUSTOM"
+    end
+
     enum ListHookResultsTargetType
         "CHANGE_SET"
         "STACK"
@@ -4580,6 +4725,15 @@ local record M
         -- The token for the next set of items to return. (You received this token from a previous
         -- call.)
         NextToken: string
+        -- Filters results by Hook category. Can be used alone or with a CHANGE_SET
+        -- target. Can't be used with TypeArn or Status. Valid values
+        -- are:
+        -- MANAGED
+        -- Results from Hooks managed by Amazon Web Services.
+        -- CUSTOM
+        -- Results from all other Hooks, including Amazon Web Services published Hooks that you
+        -- activate.
+        HookCategory: string
     end
 
     -- A ListHookResults call returns a summary of a Hook invocation.
@@ -4620,6 +4774,8 @@ local record M
         -- Only shown in responses when the request does not specify TargetType and
         -- TargetId filters.
         HookExecutionTarget: string
+        -- The category of the Hook, either MANAGED or CUSTOM.
+        HookCategory: string
     end
 
     record ListHookResultsOutput
@@ -5608,15 +5764,19 @@ local record M
     -- Filter criteria to use in determining which extensions to return.
     record TypeFilters
         -- The category of extensions to return.
-        -- REGISTERED: Private extensions that have been registered for this account and
-        -- Region.
-        -- ACTIVATED: Public extensions that have been activated for this account and
-        -- Region.
-        -- THIRD_PARTY: Extensions available for use from publishers other than Amazon.
-        -- This includes:
+        -- REGISTERED
+        -- Private extensions that have been registered for this account and Region.
+        -- ACTIVATED
+        -- Public extensions that have been activated for this account and Region.
+        -- THIRD_PARTY
+        -- Extensions available for use from publishers other than Amazon. This includes:
         -- Private extensions registered in the account.
         -- Public extensions from publishers other than Amazon, whether activated or not.
-        -- AWS_TYPES: Extensions available for use from Amazon.
+        -- AWS_TYPES
+        -- Extensions available for use from Amazon.
+        -- AWS_MANAGED
+        -- Hooks managed by Amazon. Use with Type set to HOOK and
+        -- Visibility set to PUBLIC.
         Category: string
         -- The id of the publisher of the extension.
         -- Extensions published by Amazon aren't assigned a publisher ID. Use the
@@ -6581,10 +6741,17 @@ local record M
         -- reviewing the resulting changes in a change set. To update the StackSet directly, you must
         -- acknowledge this capability. For more information, see Perform custom processing
         -- on CloudFormation templates with template macros.
-        -- StackSets with service-managed permissions do not currently support the use of
-        -- macros in templates. (This includes the AWS::Include and AWS::Serverless transforms, which are macros hosted by CloudFormation.) Even if
-        -- you specify this capability for a StackSet with service-managed permissions, if you
-        -- reference a macro in your template the StackSet operation will fail.
+        -- With service-managed permissions, CloudFormation can process macros, nested stacks, and
+        -- transforms in your StackSet template only when you provide a custom execution role
+        -- template. (Macros include the AWS::Include and AWS::Serverless transforms, which are macros hosted by CloudFormation.) The
+        -- default service-managed execution role can't provision them: if you reference a macro
+        -- in your template, the StackSet operation fails even when you specify this
+        -- capability.
+        -- To use macros, nested stacks, or transforms with service-managed permissions,
+        -- specify a custom execution role template in
+        -- ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl, and
+        -- specify both CAPABILITY_NAMED_IAM and
+        -- CAPABILITY_AUTO_EXPAND.
         Capabilities: {string}
         -- The key-value pairs to associate with this StackSet and the stacks created from it.
         -- CloudFormation also propagates these tags to supported resources that are created in the stacks.
@@ -6620,15 +6787,22 @@ local record M
         -- specify a customized administrator role, even if it is the same customized administrator role
         -- used with this StackSet previously.
         AdministrationRoleARN: string
+        -- The name of the IAM execution role that CloudFormation uses for StackSet operations in your
+        -- target accounts.
         -- [Self-managed permissions] The name of the IAM execution role to use to update the stack
         -- set. If you do not specify an execution role, CloudFormation uses the
-        -- AWSCloudFormationStackSetExecutionRole role for the StackSet operation.
-        -- Specify an IAM role only if you are using customized execution roles to control which
-        -- stack resources users and groups can include in their StackSets.
+        -- AWSCloudFormationStackSetExecutionRole role for the StackSet operation. Specify
+        -- an IAM role only if you are using customized execution roles to control which stack
+        -- resources users and groups can include in their StackSets.
         -- If you specify a customized execution role, CloudFormation uses that role to update the stack.
         -- If you do not specify a customized execution role, CloudFormation performs the update using the
         -- role previously associated with the StackSet, so long as you have permissions to perform
         -- operations on the StackSet.
+        -- [Service-managed permissions] Set this name when you use custom execution roles. The role
+        -- that your custom execution role template provisions in your target accounts must have this
+        -- same name, and the name must begin with
+        -- stacksets-exec-custom-. You don't need to specify this parameter if an
+        -- execution role name is already configured for the StackSet and you aren't changing it.
         ExecutionRoleName: string
         -- [Service-managed permissions] The Organizations accounts in which to update
         -- associated stack instances.
@@ -6708,6 +6882,21 @@ local record M
         -- Describes whether CloudFormation performs non-conflicting operations concurrently and queues
         -- conflicting operations.
         ManagedExecution: ManagedExecution
+        -- The body of the template that creates or updates a custom execution role in target accounts. This parameter applies only when the permissions model is SERVICE_MANAGED.
+        -- Conditional: Specify either ExecutionRoleTemplateBody or
+        -- ExecutionRoleTemplateUrl, but not both. If you don't specify either, CloudFormation
+        -- uses the default service-managed execution role in target accounts.
+        ExecutionRoleTemplateBody: string
+        -- The URL of an Amazon S3 object that contains the template that creates or updates a custom execution role in target accounts. This parameter applies only when the permissions model is SERVICE_MANAGED.
+        -- Conditional: Specify either ExecutionRoleTemplateBody or
+        -- ExecutionRoleTemplateUrl, but not both. If you don't specify either, CloudFormation
+        -- uses the default service-managed execution role in target accounts.
+        ExecutionRoleTemplateUrl: string
+        -- Specifies whether CloudFormation uses the default service-managed execution role instead of a custom execution role in target accounts.
+        -- If you set this to true, CloudFormation ignores any custom execution role template specified in ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl.
+        UseAdminExecutionRole: boolean
+        -- The name of the Amazon S3 bucket that stores the execution role stack template body. CloudFormation uses this bucket only when you specify a custom execution role template.
+        StackSetOutputBucket: string
     end
 
     record UpdateStackSetOutput

@@ -3982,6 +3982,69 @@ M.GetTestRunInput = schema.new({
     },
 })
 
+M.TestRunEffectivePolicyValues = schema.new({
+    id = id.from(_N, "TestRunEffectivePolicyValues"),
+    type = "structure",
+    members = {
+        availabilitySlo = schema.new({
+            id = id.from(_N, "TestRunEffectivePolicyValues", "availabilitySlo"),
+            type = "structure",
+            name = "availabilitySlo",
+            target_id = id.from(_N, "SloSource"),
+            target = M.SloSource,
+        }),
+        multiAzRto = schema.new({
+            id = id.from(_N, "TestRunEffectivePolicyValues", "multiAzRto"),
+            type = "structure",
+            name = "multiAzRto",
+            target_id = id.from(_N, "TargetSource"),
+            target = M.TargetSource,
+        }),
+        multiAzRpo = schema.new({
+            id = id.from(_N, "TestRunEffectivePolicyValues", "multiAzRpo"),
+            type = "structure",
+            name = "multiAzRpo",
+            target_id = id.from(_N, "TargetSource"),
+            target = M.TargetSource,
+        }),
+        multiAzDrApproach = schema.new({
+            id = id.from(_N, "TestRunEffectivePolicyValues", "multiAzDrApproach"),
+            type = "structure",
+            name = "multiAzDrApproach",
+            target_id = id.from(_N, "DisasterRecoverySource"),
+            target = M.DisasterRecoverySource,
+        }),
+        multiRegionRto = schema.new({
+            id = id.from(_N, "TestRunEffectivePolicyValues", "multiRegionRto"),
+            type = "structure",
+            name = "multiRegionRto",
+            target_id = id.from(_N, "TargetSource"),
+            target = M.TargetSource,
+        }),
+        multiRegionRpo = schema.new({
+            id = id.from(_N, "TestRunEffectivePolicyValues", "multiRegionRpo"),
+            type = "structure",
+            name = "multiRegionRpo",
+            target_id = id.from(_N, "TargetSource"),
+            target = M.TargetSource,
+        }),
+        multiRegionDrApproach = schema.new({
+            id = id.from(_N, "TestRunEffectivePolicyValues", "multiRegionDrApproach"),
+            type = "structure",
+            name = "multiRegionDrApproach",
+            target_id = id.from(_N, "DisasterRecoverySource"),
+            target = M.DisasterRecoverySource,
+        }),
+        dataRecoveryTimeBetweenBackups = schema.new({
+            id = id.from(_N, "TestRunEffectivePolicyValues", "dataRecoveryTimeBetweenBackups"),
+            type = "structure",
+            name = "dataRecoveryTimeBetweenBackups",
+            target_id = id.from(_N, "TargetSource"),
+            target = M.TargetSource,
+        }),
+    },
+})
+
 M.TestRunPolicySnapshot = schema.new({
     id = id.from(_N, "TestRunPolicySnapshot"),
     type = "structure",
@@ -4167,6 +4230,13 @@ M.TestRun = schema.new({
             name = "policy",
             target_id = id.from(_N, "TestRunPolicySnapshot"),
             target = M.TestRunPolicySnapshot,
+        }),
+        effectivePolicyValues = schema.new({
+            id = id.from(_N, "TestRun", "effectivePolicyValues"),
+            type = "structure",
+            name = "effectivePolicyValues",
+            target_id = id.from(_N, "TestRunEffectivePolicyValues"),
+            target = M.TestRunEffectivePolicyValues,
         }),
         reportOutput = schema.new({
             id = id.from(_N, "TestRun", "reportOutput"),
@@ -8656,6 +8726,27 @@ M.ListTestSourcesOutput = schema.new({
 M.ListTestTemplatesInput = schema.new({
     id = id.from(_N, "ListTestTemplatesRequest"),
     type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListTestTemplatesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 100 },
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListTestTemplatesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
 })
 
 M.TestTemplateSummary = schema.new({
@@ -8705,6 +8796,12 @@ M.ListTestTemplatesOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListTestTemplatesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
         }),
     },
 })

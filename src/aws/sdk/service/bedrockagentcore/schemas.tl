@@ -54,15 +54,25 @@ M.EvaluationResults = schema.new({ type = "list", list_member = M.EvaluationResu
 
 M.ErrorDetailsList = schema.new({ type = "list", list_member = prelude.String })
 
+M.InsightSampleSessionList = schema.new({ type = "list", list_member = M.SampleSession })
+
+M.InsightRootCauseList = schema.new({ type = "list", list_member = M.InsightRootCause })
+
 M.EvaluatorList = schema.new({ type = "list", list_member = M.Evaluator })
 
 M.InsightList = schema.new({ type = "list", list_member = M.Insight })
 
 M.InsightResultList = schema.new({ type = "list", list_member = M.InsightResult })
 
+M.GenerationErrorDetailsList = schema.new({ type = "list", list_member = M.GenerationErrorDetail })
+
 M.ABTestSummaryList = schema.new({ type = "list", list_member = M.ABTestSummary })
 
+M.AgentInsightSummaryList = schema.new({ type = "list", list_member = M.AgentInsightSummary })
+
 M.BatchEvaluationSummaryList = schema.new({ type = "list", list_member = M.BatchEvaluationSummary })
+
+M.DatasetGenerationSummaryList = schema.new({ type = "list", list_member = M.DatasetGenerationSummary })
 
 M.RecommendationSummaryList = schema.new({ type = "list", list_member = M.RecommendationSummary })
 
@@ -124,6 +134,8 @@ M.UserIntentClusterList = schema.new({ type = "list", list_member = M.UserIntent
 
 M.ExecutionSummaryClusterList = schema.new({ type = "list", list_member = M.ExecutionSummaryCluster })
 
+M.FindingCountMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.Integer })
+
 M.SessionMetadataList = schema.new({ type = "list", list_member = M.SessionMetadataShape })
 
 M.NamespaceVariablesMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
@@ -133,6 +145,10 @@ M.NamespacesList = schema.new({ type = "list", list_member = prelude.String })
 M.MemoryRecordMetadataMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.MemoryRecordMetadataValue })
 
 M.EventMetadataFilterList = schema.new({ type = "list", list_member = M.EventMetadataFilterExpression })
+
+M.PaymentLineItems = schema.new({ type = "list", list_member = M.PaymentLineItem })
+
+M.CaptureList = schema.new({ type = "list", list_member = M.Capture })
 
 M.ContentBlockList = schema.new({ type = "list", list_member = M.ContentBlock })
 
@@ -148,15 +164,15 @@ M.EvaluationContentList = schema.new({ type = "list", list_member = M.Evaluation
 
 M.IgnoredReferenceInputFields = schema.new({ type = "list", list_member = prelude.String })
 
+M.SessionFindingList = schema.new({ type = "list", list_member = M.SessionFinding })
+
 M.EvaluationStringList = schema.new({ type = "list", list_member = prelude.String })
 
 M.LogGroupNameList = schema.new({ type = "list", list_member = prelude.String })
 
 M.LogGroupNamePrefixList = schema.new({ type = "list", list_member = prelude.String })
 
-M.InsightSampleSessionList = schema.new({ type = "list", list_member = M.SampleSession })
-
-M.InsightRootCauseList = schema.new({ type = "list", list_member = M.InsightRootCause })
+M.GenerationErrorSessionIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ToolDescriptionResultList = schema.new({ type = "list", list_member = M.ToolDescriptionOutput })
 
@@ -182,6 +198,14 @@ M.UserIntentAffectedSessionList = schema.new({ type = "list", list_member = M.Us
 
 M.ExecutionSummaryAffectedSessionList = schema.new({ type = "list", list_member = M.ExecutionSummaryAffectedSession })
 
+M.GroundTruthFieldList = schema.new({ type = "list", list_member = prelude.String })
+
+M.EvaluatorFilterList = schema.new({ type = "list", list_member = M.EvaluatorFilter })
+
+M.RedactionIdentifierList = schema.new({ type = "list", list_member = prelude.String })
+
+M.CustomDataIdentifierList = schema.new({ type = "list", list_member = M.CustomDataIdentifier })
+
 M.RecommendationEvaluatorList = schema.new({ type = "list", list_member = M.RecommendationEvaluatorReference })
 
 M.StringMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
@@ -192,15 +216,23 @@ M.MessagesList = schema.new({ type = "list", list_member = M.MessageMetadata })
 
 M.HttpHeadersMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
-M.SessionFindingList = schema.new({ type = "list", list_member = M.SessionFinding })
+M.CloudWatchLogsSourceConfigLogGroupNamesList = schema.new({ type = "list", list_member = prelude.String })
 
-M.LogGroupArnList = schema.new({ type = "list", list_member = prelude.String })
+M.CloudWatchLogsSourceConfigLogGroupNamePrefixesList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ServiceNameList = schema.new({ type = "list", list_member = prelude.String })
+
+M.GenerationAttributeFilterList = schema.new({ type = "list", list_member = M.GenerationAttributeFilter })
+
+M.LogGroupArnList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ToolDescriptionList = schema.new({ type = "list", list_member = M.ToolDescriptionInput })
 
 M.ConfigurationBundleToolEntryList = schema.new({ type = "list", list_member = M.ConfigurationBundleToolEntry })
+
+M.GenerationSessionIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.GenerationTraceIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.HarnessToolResultContentBlocks = schema.new({ type = "list", list_member = M.HarnessToolResultContentBlock })
 
@@ -717,6 +749,59 @@ M.AffectedSession = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.AgentCoreRuntimeInvocation = schema.new({
+    id = id.from(_N, "AgentCoreRuntimeInvocation"),
+    type = "structure",
+    members = {
+        agentRuntimeEndpointArn = schema.new({
+            id = id.from(_N, "AgentCoreRuntimeInvocation", "agentRuntimeEndpointArn"),
+            type = "string",
+            name = "agentRuntimeEndpointArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        requestTemplate = schema.new({
+            id = id.from(_N, "AgentCoreRuntimeInvocation", "requestTemplate"),
+            type = "string",
+            name = "requestTemplate",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgentCoreRuntimeInvocationDetails = schema.new({
+    id = id.from(_N, "AgentCoreRuntimeInvocationDetails"),
+    type = "structure",
+    members = {
+        agentRuntimeEndpointArn = schema.new({
+            id = id.from(_N, "AgentCoreRuntimeInvocationDetails", "agentRuntimeEndpointArn"),
+            type = "string",
+            name = "agentRuntimeEndpointArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agentRuntimeVersion = schema.new({
+            id = id.from(_N, "AgentCoreRuntimeInvocationDetails", "agentRuntimeVersion"),
+            type = "string",
+            name = "agentRuntimeVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        requestTemplate = schema.new({
+            id = id.from(_N, "AgentCoreRuntimeInvocationDetails", "requestTemplate"),
+            type = "string",
+            name = "requestTemplate",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1675,6 +1760,145 @@ M.UnauthorizedException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgentInsightSummary = schema.new({
+    id = id.from(_N, "AgentInsightSummary"),
+    type = "structure",
+    members = {
+        type = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        affectedSessionCount = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "affectedSessionCount"),
+            type = "integer",
+            name = "affectedSessionCount",
+            target_id = prelude.Integer.id,
+        }),
+        agentInsightId = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "agentInsightId"),
+            type = "string",
+            name = "agentInsightId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        applicationName = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "applicationName"),
+            type = "string",
+            name = "applicationName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        batchEvaluationId = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "batchEvaluationId"),
+            type = "string",
+            name = "batchEvaluationId",
+            target_id = prelude.String.id,
+        }),
+        customerMetadataStatus = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "customerMetadataStatus"),
+            type = "string",
+            name = "customerMetadataStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        lastSeenAt = schema.new({
+            id = id.from(_N, "AgentInsightSummary", "lastSeenAt"),
+            type = "timestamp",
+            name = "lastSeenAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.AgentInvocationConfig = schema.new({
+    id = id.from(_N, "AgentInvocationConfig"),
+    type = "union",
+    members = {
+        agentCoreRuntime = schema.new({
+            id = id.from(_N, "AgentInvocationConfig", "agentCoreRuntime"),
+            type = "structure",
+            name = "agentCoreRuntime",
+            target_id = id.from(_N, "AgentCoreRuntimeInvocation"),
+            target = M.AgentCoreRuntimeInvocation,
+        }),
+    },
+})
+
+M.AgentInvocationDetails = schema.new({
+    id = id.from(_N, "AgentInvocationDetails"),
+    type = "union",
+    members = {
+        agentCoreRuntime = schema.new({
+            id = id.from(_N, "AgentInvocationDetails", "agentCoreRuntime"),
+            type = "structure",
+            name = "agentCoreRuntime",
+            target_id = id.from(_N, "AgentCoreRuntimeInvocationDetails"),
+            target = M.AgentCoreRuntimeInvocationDetails,
         }),
     },
 })
@@ -4624,6 +4848,58 @@ M.DeleteBatchEvaluationOutput = schema.new({
     },
 })
 
+M.DeleteDatasetGenerationInput = schema.new({
+    id = id.from(_N, "DeleteDatasetGenerationRequest"),
+    type = "structure",
+    members = {
+        datasetId = schema.new({
+            id = id.from(_N, "DeleteDatasetGenerationInput", "datasetId"),
+            type = "string",
+            name = "datasetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        generationId = schema.new({
+            id = id.from(_N, "DeleteDatasetGenerationInput", "generationId"),
+            type = "string",
+            name = "generationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteDatasetGenerationOutput = schema.new({
+    id = id.from(_N, "DeleteDatasetGenerationResponse"),
+    type = "structure",
+    members = {
+        generationId = schema.new({
+            id = id.from(_N, "DeleteDatasetGenerationOutput", "generationId"),
+            type = "string",
+            name = "generationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "DeleteDatasetGenerationOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.DeleteRecommendationInput = schema.new({
     id = id.from(_N, "DeleteRecommendationRequest"),
     type = "structure",
@@ -5174,6 +5450,274 @@ M.GetABTestOutput = schema.new({
     },
 })
 
+M.GetAgentInsightInput = schema.new({
+    id = id.from(_N, "GetAgentInsightRequest"),
+    type = "structure",
+    members = {
+        applicationName = schema.new({
+            id = id.from(_N, "GetAgentInsightInput", "applicationName"),
+            type = "string",
+            name = "applicationName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "applicationName" },
+            },
+        }),
+        agentInsightId = schema.new({
+            id = id.from(_N, "GetAgentInsightInput", "agentInsightId"),
+            type = "string",
+            name = "agentInsightId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.SessionFinding = schema.new({
+    id = id.from(_N, "SessionFinding"),
+    type = "structure",
+    members = {
+        targetId = schema.new({
+            id = id.from(_N, "SessionFinding", "targetId"),
+            type = "string",
+            name = "targetId",
+            target_id = prelude.String.id,
+        }),
+        targetType = schema.new({
+            id = id.from(_N, "SessionFinding", "targetType"),
+            type = "string",
+            name = "targetType",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "SessionFinding", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        category = schema.new({
+            id = id.from(_N, "SessionFinding", "category"),
+            type = "string",
+            name = "category",
+            target_id = prelude.String.id,
+        }),
+        confidence = schema.new({
+            id = id.from(_N, "SessionFinding", "confidence"),
+            type = "double",
+            name = "confidence",
+            target_id = prelude.Double.id,
+        }),
+    },
+})
+
+M.SampleSession = schema.new({
+    id = id.from(_N, "SampleSession"),
+    type = "structure",
+    members = {
+        sessionId = schema.new({
+            id = id.from(_N, "SampleSession", "sessionId"),
+            type = "string",
+            name = "sessionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        lastSeenAt = schema.new({
+            id = id.from(_N, "SampleSession", "lastSeenAt"),
+            type = "timestamp",
+            name = "lastSeenAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        findings = schema.new({
+            id = id.from(_N, "SampleSession", "findings"),
+            type = "list",
+            name = "findings",
+            target_id = prelude.Document.id,
+            list_member = M.SessionFinding,
+        }),
+    },
+})
+
+M.InsightRootCause = schema.new({
+    id = id.from(_N, "InsightRootCause"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "InsightRootCause", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        explanation = schema.new({
+            id = id.from(_N, "InsightRootCause", "explanation"),
+            type = "string",
+            name = "explanation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        affectedSessionCount = schema.new({
+            id = id.from(_N, "InsightRootCause", "affectedSessionCount"),
+            type = "integer",
+            name = "affectedSessionCount",
+            target_id = prelude.Integer.id,
+        }),
+        suggestedFix = schema.new({
+            id = id.from(_N, "InsightRootCause", "suggestedFix"),
+            type = "string",
+            name = "suggestedFix",
+            target_id = prelude.String.id,
+        }),
+        sampleSessions = schema.new({
+            id = id.from(_N, "InsightRootCause", "sampleSessions"),
+            type = "list",
+            name = "sampleSessions",
+            target_id = prelude.Document.id,
+            list_member = M.SampleSession,
+        }),
+    },
+})
+
+M.GetAgentInsightOutput = schema.new({
+    id = id.from(_N, "GetAgentInsightResponse"),
+    type = "structure",
+    members = {
+        type = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        affectedSessionCount = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "affectedSessionCount"),
+            type = "integer",
+            name = "affectedSessionCount",
+            target_id = prelude.Integer.id,
+        }),
+        sampleSessions = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "sampleSessions"),
+            type = "list",
+            name = "sampleSessions",
+            target_id = prelude.Document.id,
+            list_member = M.SampleSession,
+        }),
+        rootCauses = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "rootCauses"),
+            type = "list",
+            name = "rootCauses",
+            target_id = prelude.Document.id,
+            list_member = M.InsightRootCause,
+        }),
+        agentInsightId = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "agentInsightId"),
+            type = "string",
+            name = "agentInsightId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        applicationName = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "applicationName"),
+            type = "string",
+            name = "applicationName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        batchEvaluationId = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "batchEvaluationId"),
+            type = "string",
+            name = "batchEvaluationId",
+            target_id = prelude.String.id,
+        }),
+        customerMetadataStatus = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "customerMetadataStatus"),
+            type = "string",
+            name = "customerMetadataStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        lastSeenAt = schema.new({
+            id = id.from(_N, "GetAgentInsightOutput", "lastSeenAt"),
+            type = "timestamp",
+            name = "lastSeenAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
 M.GetBatchEvaluationInput = schema.new({
     id = id.from(_N, "GetBatchEvaluationRequest"),
     type = "structure",
@@ -5186,6 +5730,58 @@ M.GetBatchEvaluationInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DatasetDetails = schema.new({
+    id = id.from(_N, "DatasetDetails"),
+    type = "structure",
+    members = {
+        datasetId = schema.new({
+            id = id.from(_N, "DatasetDetails", "datasetId"),
+            type = "string",
+            name = "datasetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        datasetVersion = schema.new({
+            id = id.from(_N, "DatasetDetails", "datasetVersion"),
+            type = "string",
+            name = "datasetVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DatasetExecutionDetails = schema.new({
+    id = id.from(_N, "DatasetExecutionDetails"),
+    type = "structure",
+    members = {
+        dataset = schema.new({
+            id = id.from(_N, "DatasetExecutionDetails", "dataset"),
+            type = "structure",
+            name = "dataset",
+            target_id = id.from(_N, "DatasetDetails"),
+            target = M.DatasetDetails,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agentInvocation = schema.new({
+            id = id.from(_N, "DatasetExecutionDetails", "agentInvocation"),
+            type = "union",
+            name = "agentInvocation",
+            target_id = id.from(_N, "AgentInvocationDetails"),
+            target = M.AgentInvocationDetails,
+            traits = {
+                [traits.REQUIRED] = {},
             },
         }),
     },
@@ -5755,122 +6351,6 @@ M.FailureAnalysisResultContent = schema.new({
     },
 })
 
-M.SessionFinding = schema.new({
-    id = id.from(_N, "SessionFinding"),
-    type = "structure",
-    members = {
-        targetId = schema.new({
-            id = id.from(_N, "SessionFinding", "targetId"),
-            type = "string",
-            name = "targetId",
-            target_id = prelude.String.id,
-        }),
-        targetType = schema.new({
-            id = id.from(_N, "SessionFinding", "targetType"),
-            type = "string",
-            name = "targetType",
-            target_id = prelude.String.id,
-        }),
-        description = schema.new({
-            id = id.from(_N, "SessionFinding", "description"),
-            type = "string",
-            name = "description",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        category = schema.new({
-            id = id.from(_N, "SessionFinding", "category"),
-            type = "string",
-            name = "category",
-            target_id = prelude.String.id,
-        }),
-        confidence = schema.new({
-            id = id.from(_N, "SessionFinding", "confidence"),
-            type = "double",
-            name = "confidence",
-            target_id = prelude.Double.id,
-        }),
-    },
-})
-
-M.SampleSession = schema.new({
-    id = id.from(_N, "SampleSession"),
-    type = "structure",
-    members = {
-        sessionId = schema.new({
-            id = id.from(_N, "SampleSession", "sessionId"),
-            type = "string",
-            name = "sessionId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        lastSeenAt = schema.new({
-            id = id.from(_N, "SampleSession", "lastSeenAt"),
-            type = "timestamp",
-            name = "lastSeenAt",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
-            },
-        }),
-        findings = schema.new({
-            id = id.from(_N, "SampleSession", "findings"),
-            type = "list",
-            name = "findings",
-            target_id = prelude.Document.id,
-            list_member = M.SessionFinding,
-        }),
-    },
-})
-
-M.InsightRootCause = schema.new({
-    id = id.from(_N, "InsightRootCause"),
-    type = "structure",
-    members = {
-        name = schema.new({
-            id = id.from(_N, "InsightRootCause", "name"),
-            type = "string",
-            name = "name",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        explanation = schema.new({
-            id = id.from(_N, "InsightRootCause", "explanation"),
-            type = "string",
-            name = "explanation",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        affectedSessionCount = schema.new({
-            id = id.from(_N, "InsightRootCause", "affectedSessionCount"),
-            type = "integer",
-            name = "affectedSessionCount",
-            target_id = prelude.Integer.id,
-        }),
-        suggestedFix = schema.new({
-            id = id.from(_N, "InsightRootCause", "suggestedFix"),
-            type = "string",
-            name = "suggestedFix",
-            target_id = prelude.String.id,
-        }),
-        sampleSessions = schema.new({
-            id = id.from(_N, "InsightRootCause", "sampleSessions"),
-            type = "list",
-            name = "sampleSessions",
-            target_id = prelude.Document.id,
-            list_member = M.SampleSession,
-        }),
-    },
-})
-
 M.InsightResult = schema.new({
     id = id.from(_N, "InsightResult"),
     type = "structure",
@@ -6241,6 +6721,728 @@ M.GetBatchEvaluationOutput = schema.new({
             type = "string",
             name = "kmsKeyArn",
             target_id = prelude.String.id,
+        }),
+        datasetExecutionDetails = schema.new({
+            id = id.from(_N, "GetBatchEvaluationOutput", "datasetExecutionDetails"),
+            type = "structure",
+            name = "datasetExecutionDetails",
+            target_id = id.from(_N, "DatasetExecutionDetails"),
+            target = M.DatasetExecutionDetails,
+        }),
+    },
+})
+
+M.GetDatasetGenerationInput = schema.new({
+    id = id.from(_N, "GetDatasetGenerationRequest"),
+    type = "structure",
+    members = {
+        datasetId = schema.new({
+            id = id.from(_N, "GetDatasetGenerationInput", "datasetId"),
+            type = "string",
+            name = "datasetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        generationId = schema.new({
+            id = id.from(_N, "GetDatasetGenerationInput", "generationId"),
+            type = "string",
+            name = "generationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GenerationErrorDetail = schema.new({
+    id = id.from(_N, "GenerationErrorDetail"),
+    type = "structure",
+    members = {
+        errorCode = schema.new({
+            id = id.from(_N, "GenerationErrorDetail", "errorCode"),
+            type = "string",
+            name = "errorCode",
+            target_id = prelude.String.id,
+        }),
+        errorMessage = schema.new({
+            id = id.from(_N, "GenerationErrorDetail", "errorMessage"),
+            type = "string",
+            name = "errorMessage",
+            target_id = prelude.String.id,
+        }),
+        count = schema.new({
+            id = id.from(_N, "GenerationErrorDetail", "count"),
+            type = "integer",
+            name = "count",
+            target_id = prelude.Integer.id,
+        }),
+        sessionIds = schema.new({
+            id = id.from(_N, "GenerationErrorDetail", "sessionIds"),
+            type = "list",
+            name = "sessionIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.GenerationResults = schema.new({
+    id = id.from(_N, "GenerationResults"),
+    type = "structure",
+    members = {
+        sessionsMatched = schema.new({
+            id = id.from(_N, "GenerationResults", "sessionsMatched"),
+            type = "integer",
+            name = "sessionsMatched",
+            target_id = prelude.Integer.id,
+        }),
+        sessionsSelected = schema.new({
+            id = id.from(_N, "GenerationResults", "sessionsSelected"),
+            type = "integer",
+            name = "sessionsSelected",
+            target_id = prelude.Integer.id,
+        }),
+        sessionsUnscored = schema.new({
+            id = id.from(_N, "GenerationResults", "sessionsUnscored"),
+            type = "integer",
+            name = "sessionsUnscored",
+            target_id = prelude.Integer.id,
+        }),
+        sessionsFailed = schema.new({
+            id = id.from(_N, "GenerationResults", "sessionsFailed"),
+            type = "integer",
+            name = "sessionsFailed",
+            target_id = prelude.Integer.id,
+        }),
+        scenariosGenerated = schema.new({
+            id = id.from(_N, "GenerationResults", "scenariosGenerated"),
+            type = "integer",
+            name = "scenariosGenerated",
+            target_id = prelude.Integer.id,
+        }),
+        scenariosDeduplicated = schema.new({
+            id = id.from(_N, "GenerationResults", "scenariosDeduplicated"),
+            type = "integer",
+            name = "scenariosDeduplicated",
+            target_id = prelude.Integer.id,
+        }),
+        examplesWritten = schema.new({
+            id = id.from(_N, "GenerationResults", "examplesWritten"),
+            type = "integer",
+            name = "examplesWritten",
+            target_id = prelude.Integer.id,
+        }),
+        examplesWithGroundTruth = schema.new({
+            id = id.from(_N, "GenerationResults", "examplesWithGroundTruth"),
+            type = "integer",
+            name = "examplesWithGroundTruth",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.RedactionSummary = schema.new({
+    id = id.from(_N, "RedactionSummary"),
+    type = "structure",
+    members = {
+        scenariosScanned = schema.new({
+            id = id.from(_N, "RedactionSummary", "scenariosScanned"),
+            type = "integer",
+            name = "scenariosScanned",
+            target_id = prelude.Integer.id,
+        }),
+        findingCounts = schema.new({
+            id = id.from(_N, "RedactionSummary", "findingCounts"),
+            type = "map",
+            name = "findingCounts",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Integer,
+        }),
+    },
+})
+
+M.GenerationFilterValue = schema.new({
+    id = id.from(_N, "GenerationFilterValue"),
+    type = "union",
+    members = {
+        stringValue = schema.new({
+            id = id.from(_N, "GenerationFilterValue", "stringValue"),
+            type = "string",
+            name = "stringValue",
+            target_id = prelude.String.id,
+        }),
+        doubleValue = schema.new({
+            id = id.from(_N, "GenerationFilterValue", "doubleValue"),
+            type = "double",
+            name = "doubleValue",
+            target_id = prelude.Double.id,
+        }),
+        booleanValue = schema.new({
+            id = id.from(_N, "GenerationFilterValue", "booleanValue"),
+            type = "boolean",
+            name = "booleanValue",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.EvaluatorFilter = schema.new({
+    id = id.from(_N, "EvaluatorFilter"),
+    type = "structure",
+    members = {
+        evaluatorId = schema.new({
+            id = id.from(_N, "EvaluatorFilter", "evaluatorId"),
+            type = "string",
+            name = "evaluatorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        evaluationDimensionName = schema.new({
+            id = id.from(_N, "EvaluatorFilter", "evaluationDimensionName"),
+            type = "string",
+            name = "evaluationDimensionName",
+            target_id = prelude.String.id,
+        }),
+        operator = schema.new({
+            id = id.from(_N, "EvaluatorFilter", "operator"),
+            type = "string",
+            name = "operator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "EvaluatorFilter", "value"),
+            type = "union",
+            name = "value",
+            target_id = id.from(_N, "GenerationFilterValue"),
+            target = M.GenerationFilterValue,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        aggregation = schema.new({
+            id = id.from(_N, "EvaluatorFilter", "aggregation"),
+            type = "string",
+            name = "aggregation",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GroundTruthConfig = schema.new({
+    id = id.from(_N, "GroundTruthConfig"),
+    type = "structure",
+    members = {
+        fields = schema.new({
+            id = id.from(_N, "GroundTruthConfig", "fields"),
+            type = "list",
+            name = "fields",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        qualityFilters = schema.new({
+            id = id.from(_N, "GroundTruthConfig", "qualityFilters"),
+            type = "list",
+            name = "qualityFilters",
+            target_id = prelude.Document.id,
+            list_member = M.EvaluatorFilter,
+        }),
+    },
+})
+
+M.CustomDataIdentifier = schema.new({
+    id = id.from(_N, "CustomDataIdentifier"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "CustomDataIdentifier", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        regex = schema.new({
+            id = id.from(_N, "CustomDataIdentifier", "regex"),
+            type = "string",
+            name = "regex",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RedactionConfiguration = schema.new({
+    id = id.from(_N, "RedactionConfiguration"),
+    type = "structure",
+    members = {
+        identifiers = schema.new({
+            id = id.from(_N, "RedactionConfiguration", "identifiers"),
+            type = "list",
+            name = "identifiers",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        customDataIdentifiers = schema.new({
+            id = id.from(_N, "RedactionConfiguration", "customDataIdentifiers"),
+            type = "list",
+            name = "customDataIdentifiers",
+            target_id = prelude.Document.id,
+            list_member = M.CustomDataIdentifier,
+        }),
+    },
+})
+
+M.GenerationSamplingConfig = schema.new({
+    id = id.from(_N, "GenerationSamplingConfig"),
+    type = "structure",
+    members = {
+        maxScenarios = schema.new({
+            id = id.from(_N, "GenerationSamplingConfig", "maxScenarios"),
+            type = "integer",
+            name = "maxScenarios",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.GenerationAttributeFilter = schema.new({
+    id = id.from(_N, "GenerationAttributeFilter"),
+    type = "structure",
+    members = {
+        key = schema.new({
+            id = id.from(_N, "GenerationAttributeFilter", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        operator = schema.new({
+            id = id.from(_N, "GenerationAttributeFilter", "operator"),
+            type = "string",
+            name = "operator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "GenerationAttributeFilter", "value"),
+            type = "union",
+            name = "value",
+            target_id = id.from(_N, "GenerationFilterValue"),
+            target = M.GenerationFilterValue,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TurnCountRange = schema.new({
+    id = id.from(_N, "TurnCountRange"),
+    type = "structure",
+    members = {
+        min = schema.new({
+            id = id.from(_N, "TurnCountRange", "min"),
+            type = "integer",
+            name = "min",
+            target_id = prelude.Integer.id,
+        }),
+        max = schema.new({
+            id = id.from(_N, "TurnCountRange", "max"),
+            type = "integer",
+            name = "max",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.GenerationFilters = schema.new({
+    id = id.from(_N, "GenerationFilters"),
+    type = "structure",
+    members = {
+        attributeFilters = schema.new({
+            id = id.from(_N, "GenerationFilters", "attributeFilters"),
+            type = "list",
+            name = "attributeFilters",
+            target_id = prelude.Document.id,
+            list_member = M.GenerationAttributeFilter,
+        }),
+        turnCount = schema.new({
+            id = id.from(_N, "GenerationFilters", "turnCount"),
+            type = "structure",
+            name = "turnCount",
+            target_id = id.from(_N, "TurnCountRange"),
+            target = M.TurnCountRange,
+        }),
+        evaluatorFilters = schema.new({
+            id = id.from(_N, "GenerationFilters", "evaluatorFilters"),
+            type = "list",
+            name = "evaluatorFilters",
+            target_id = prelude.Document.id,
+            list_member = M.EvaluatorFilter,
+        }),
+    },
+})
+
+M.GenerationIdentifierCounts = schema.new({
+    id = id.from(_N, "GenerationIdentifierCounts"),
+    type = "structure",
+    members = {
+        sessionIdCount = schema.new({
+            id = id.from(_N, "GenerationIdentifierCounts", "sessionIdCount"),
+            type = "integer",
+            name = "sessionIdCount",
+            target_id = prelude.Integer.id,
+        }),
+        traceIdCount = schema.new({
+            id = id.from(_N, "GenerationIdentifierCounts", "traceIdCount"),
+            type = "integer",
+            name = "traceIdCount",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.GenerationSelectionRecord = schema.new({
+    id = id.from(_N, "GenerationSelectionRecord"),
+    type = "union",
+    members = {
+        filters = schema.new({
+            id = id.from(_N, "GenerationSelectionRecord", "filters"),
+            type = "structure",
+            name = "filters",
+            target_id = id.from(_N, "GenerationFilters"),
+            target = M.GenerationFilters,
+        }),
+        identifiers = schema.new({
+            id = id.from(_N, "GenerationSelectionRecord", "identifiers"),
+            type = "structure",
+            name = "identifiers",
+            target_id = id.from(_N, "GenerationIdentifierCounts"),
+            target = M.GenerationIdentifierCounts,
+        }),
+    },
+})
+
+M.BatchEvaluationSourceConfig = schema.new({
+    id = id.from(_N, "BatchEvaluationSourceConfig"),
+    type = "structure",
+    members = {
+        batchEvaluationArn = schema.new({
+            id = id.from(_N, "BatchEvaluationSourceConfig", "batchEvaluationArn"),
+            type = "string",
+            name = "batchEvaluationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CloudWatchLogsSourceConfig = schema.new({
+    id = id.from(_N, "CloudWatchLogsSourceConfig"),
+    type = "structure",
+    members = {
+        logGroupNames = schema.new({
+            id = id.from(_N, "CloudWatchLogsSourceConfig", "logGroupNames"),
+            type = "list",
+            name = "logGroupNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        logGroupNamePrefixes = schema.new({
+            id = id.from(_N, "CloudWatchLogsSourceConfig", "logGroupNamePrefixes"),
+            type = "list",
+            name = "logGroupNamePrefixes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        serviceNames = schema.new({
+            id = id.from(_N, "CloudWatchLogsSourceConfig", "serviceNames"),
+            type = "list",
+            name = "serviceNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        startTime = schema.new({
+            id = id.from(_N, "CloudWatchLogsSourceConfig", "startTime"),
+            type = "timestamp",
+            name = "startTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        endTime = schema.new({
+            id = id.from(_N, "CloudWatchLogsSourceConfig", "endTime"),
+            type = "timestamp",
+            name = "endTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.OnlineEvaluationSourceConfig = schema.new({
+    id = id.from(_N, "OnlineEvaluationSourceConfig"),
+    type = "structure",
+    members = {
+        onlineEvaluationConfigArn = schema.new({
+            id = id.from(_N, "OnlineEvaluationSourceConfig", "onlineEvaluationConfigArn"),
+            type = "string",
+            name = "onlineEvaluationConfigArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        startTime = schema.new({
+            id = id.from(_N, "OnlineEvaluationSourceConfig", "startTime"),
+            type = "timestamp",
+            name = "startTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        endTime = schema.new({
+            id = id.from(_N, "OnlineEvaluationSourceConfig", "endTime"),
+            type = "timestamp",
+            name = "endTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.TraceSourceConfig = schema.new({
+    id = id.from(_N, "TraceSourceConfig"),
+    type = "union",
+    members = {
+        cloudWatchLogs = schema.new({
+            id = id.from(_N, "TraceSourceConfig", "cloudWatchLogs"),
+            type = "structure",
+            name = "cloudWatchLogs",
+            target_id = id.from(_N, "CloudWatchLogsSourceConfig"),
+            target = M.CloudWatchLogsSourceConfig,
+        }),
+        onlineEvaluation = schema.new({
+            id = id.from(_N, "TraceSourceConfig", "onlineEvaluation"),
+            type = "structure",
+            name = "onlineEvaluation",
+            target_id = id.from(_N, "OnlineEvaluationSourceConfig"),
+            target = M.OnlineEvaluationSourceConfig,
+        }),
+        batchEvaluation = schema.new({
+            id = id.from(_N, "TraceSourceConfig", "batchEvaluation"),
+            type = "structure",
+            name = "batchEvaluation",
+            target_id = id.from(_N, "BatchEvaluationSourceConfig"),
+            target = M.BatchEvaluationSourceConfig,
+        }),
+    },
+})
+
+M.TraceGenerationRecord = schema.new({
+    id = id.from(_N, "TraceGenerationRecord"),
+    type = "structure",
+    members = {
+        sourceConfig = schema.new({
+            id = id.from(_N, "TraceGenerationRecord", "sourceConfig"),
+            type = "union",
+            name = "sourceConfig",
+            target_id = id.from(_N, "TraceSourceConfig"),
+            target = M.TraceSourceConfig,
+        }),
+        selection = schema.new({
+            id = id.from(_N, "TraceGenerationRecord", "selection"),
+            type = "union",
+            name = "selection",
+            target_id = id.from(_N, "GenerationSelectionRecord"),
+            target = M.GenerationSelectionRecord,
+        }),
+        sampling = schema.new({
+            id = id.from(_N, "TraceGenerationRecord", "sampling"),
+            type = "structure",
+            name = "sampling",
+            target_id = id.from(_N, "GenerationSamplingConfig"),
+            target = M.GenerationSamplingConfig,
+        }),
+        groundTruth = schema.new({
+            id = id.from(_N, "TraceGenerationRecord", "groundTruth"),
+            type = "structure",
+            name = "groundTruth",
+            target_id = id.from(_N, "GroundTruthConfig"),
+            target = M.GroundTruthConfig,
+        }),
+        redactionConfiguration = schema.new({
+            id = id.from(_N, "TraceGenerationRecord", "redactionConfiguration"),
+            type = "structure",
+            name = "redactionConfiguration",
+            target_id = id.from(_N, "RedactionConfiguration"),
+            target = M.RedactionConfiguration,
+        }),
+    },
+})
+
+M.GenerationSourceRecord = schema.new({
+    id = id.from(_N, "GenerationSourceRecord"),
+    type = "union",
+    members = {
+        traceGeneration = schema.new({
+            id = id.from(_N, "GenerationSourceRecord", "traceGeneration"),
+            type = "structure",
+            name = "traceGeneration",
+            target_id = id.from(_N, "TraceGenerationRecord"),
+            target = M.TraceGenerationRecord,
+        }),
+    },
+})
+
+M.GetDatasetGenerationOutput = schema.new({
+    id = id.from(_N, "GetDatasetGenerationResponse"),
+    type = "structure",
+    members = {
+        generationId = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "generationId"),
+            type = "string",
+            name = "generationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        datasetId = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "datasetId"),
+            type = "string",
+            name = "datasetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        scenarioType = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "scenarioType"),
+            type = "string",
+            name = "scenarioType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        failureReason = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "failureReason"),
+            type = "string",
+            name = "failureReason",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        completedAt = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "completedAt"),
+            type = "timestamp",
+            name = "completedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        source = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "source"),
+            type = "union",
+            name = "source",
+            target_id = id.from(_N, "GenerationSourceRecord"),
+            target = M.GenerationSourceRecord,
+        }),
+        generationResults = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "generationResults"),
+            type = "structure",
+            name = "generationResults",
+            target_id = id.from(_N, "GenerationResults"),
+            target = M.GenerationResults,
+        }),
+        redactionSummary = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "redactionSummary"),
+            type = "structure",
+            name = "redactionSummary",
+            target_id = id.from(_N, "RedactionSummary"),
+            target = M.RedactionSummary,
+        }),
+        errorDetails = schema.new({
+            id = id.from(_N, "GetDatasetGenerationOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.GenerationErrorDetail,
         }),
     },
 })
@@ -6862,6 +8064,81 @@ M.ListABTestsOutput = schema.new({
     },
 })
 
+M.ListAgentInsightsInput = schema.new({
+    id = id.from(_N, "ListAgentInsightsRequest"),
+    type = "structure",
+    members = {
+        applicationName = schema.new({
+            id = id.from(_N, "ListAgentInsightsInput", "applicationName"),
+            type = "string",
+            name = "applicationName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "applicationName" },
+            },
+        }),
+        batchEvaluationId = schema.new({
+            id = id.from(_N, "ListAgentInsightsInput", "batchEvaluationId"),
+            type = "string",
+            name = "batchEvaluationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "batchEvaluationId" },
+            },
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "ListAgentInsightsInput", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "archiveStatus" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListAgentInsightsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgentInsightsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListAgentInsightsOutput = schema.new({
+    id = id.from(_N, "ListAgentInsightsResponse"),
+    type = "structure",
+    members = {
+        agentInsights = schema.new({
+            id = id.from(_N, "ListAgentInsightsOutput", "agentInsights"),
+            type = "list",
+            name = "agentInsights",
+            target_id = prelude.Document.id,
+            list_member = M.AgentInsightSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgentInsightsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListBatchEvaluationsInput = schema.new({
     id = id.from(_N, "ListBatchEvaluationsRequest"),
     type = "structure",
@@ -7012,6 +8289,141 @@ M.ListBatchEvaluationsOutput = schema.new({
     },
 })
 
+M.ListDatasetGenerationsInput = schema.new({
+    id = id.from(_N, "ListDatasetGenerationsRequest"),
+    type = "structure",
+    members = {
+        datasetId = schema.new({
+            id = id.from(_N, "ListDatasetGenerationsInput", "datasetId"),
+            type = "string",
+            name = "datasetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListDatasetGenerationsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListDatasetGenerationsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.DatasetGenerationSummary = schema.new({
+    id = id.from(_N, "DatasetGenerationSummary"),
+    type = "structure",
+    members = {
+        generationId = schema.new({
+            id = id.from(_N, "DatasetGenerationSummary", "generationId"),
+            type = "string",
+            name = "generationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        datasetId = schema.new({
+            id = id.from(_N, "DatasetGenerationSummary", "datasetId"),
+            type = "string",
+            name = "datasetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "DatasetGenerationSummary", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "DatasetGenerationSummary", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        scenarioType = schema.new({
+            id = id.from(_N, "DatasetGenerationSummary", "scenarioType"),
+            type = "string",
+            name = "scenarioType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "DatasetGenerationSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "DatasetGenerationSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        completedAt = schema.new({
+            id = id.from(_N, "DatasetGenerationSummary", "completedAt"),
+            type = "timestamp",
+            name = "completedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.ListDatasetGenerationsOutput = schema.new({
+    id = id.from(_N, "ListDatasetGenerationsResponse"),
+    type = "structure",
+    members = {
+        datasetGenerations = schema.new({
+            id = id.from(_N, "ListDatasetGenerationsOutput", "datasetGenerations"),
+            type = "list",
+            name = "datasetGenerations",
+            target_id = prelude.Document.id,
+            list_member = M.DatasetGenerationSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListDatasetGenerationsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListRecommendationsInput = schema.new({
     id = id.from(_N, "ListRecommendationsRequest"),
     type = "structure",
@@ -7143,6 +8555,55 @@ M.ListRecommendationsOutput = schema.new({
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DatasetSource = schema.new({
+    id = id.from(_N, "DatasetSource"),
+    type = "structure",
+    members = {
+        datasetId = schema.new({
+            id = id.from(_N, "DatasetSource", "datasetId"),
+            type = "string",
+            name = "datasetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        datasetVersion = schema.new({
+            id = id.from(_N, "DatasetSource", "datasetVersion"),
+            type = "string",
+            name = "datasetVersion",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DatasetExecutionConfig = schema.new({
+    id = id.from(_N, "DatasetExecutionConfig"),
+    type = "structure",
+    members = {
+        dataset = schema.new({
+            id = id.from(_N, "DatasetExecutionConfig", "dataset"),
+            type = "structure",
+            name = "dataset",
+            target_id = id.from(_N, "DatasetSource"),
+            target = M.DatasetSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agentInvocation = schema.new({
+            id = id.from(_N, "DatasetExecutionConfig", "agentInvocation"),
+            type = "union",
+            name = "agentInvocation",
+            target_id = id.from(_N, "AgentInvocationConfig"),
+            target = M.AgentInvocationConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -7354,6 +8815,13 @@ M.StartBatchEvaluationInput = schema.new({
             target_id = id.from(_N, "OutputConfig"),
             target = M.OutputConfig,
         }),
+        datasetExecutionConfig = schema.new({
+            id = id.from(_N, "StartBatchEvaluationInput", "datasetExecutionConfig"),
+            type = "structure",
+            name = "datasetExecutionConfig",
+            target_id = id.from(_N, "DatasetExecutionConfig"),
+            target = M.DatasetExecutionConfig,
+        }),
     },
 })
 
@@ -7447,6 +8915,217 @@ M.StartBatchEvaluationOutput = schema.new({
             type = "string",
             name = "description",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GenerationIdentifiers = schema.new({
+    id = id.from(_N, "GenerationIdentifiers"),
+    type = "structure",
+    members = {
+        sessionIds = schema.new({
+            id = id.from(_N, "GenerationIdentifiers", "sessionIds"),
+            type = "list",
+            name = "sessionIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        traceIds = schema.new({
+            id = id.from(_N, "GenerationIdentifiers", "traceIds"),
+            type = "list",
+            name = "traceIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.GenerationSelection = schema.new({
+    id = id.from(_N, "GenerationSelection"),
+    type = "union",
+    members = {
+        filters = schema.new({
+            id = id.from(_N, "GenerationSelection", "filters"),
+            type = "structure",
+            name = "filters",
+            target_id = id.from(_N, "GenerationFilters"),
+            target = M.GenerationFilters,
+        }),
+        identifiers = schema.new({
+            id = id.from(_N, "GenerationSelection", "identifiers"),
+            type = "structure",
+            name = "identifiers",
+            target_id = id.from(_N, "GenerationIdentifiers"),
+            target = M.GenerationIdentifiers,
+        }),
+    },
+})
+
+M.TraceGenerationSource = schema.new({
+    id = id.from(_N, "TraceGenerationSource"),
+    type = "structure",
+    members = {
+        sourceConfig = schema.new({
+            id = id.from(_N, "TraceGenerationSource", "sourceConfig"),
+            type = "union",
+            name = "sourceConfig",
+            target_id = id.from(_N, "TraceSourceConfig"),
+            target = M.TraceSourceConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        selection = schema.new({
+            id = id.from(_N, "TraceGenerationSource", "selection"),
+            type = "union",
+            name = "selection",
+            target_id = id.from(_N, "GenerationSelection"),
+            target = M.GenerationSelection,
+        }),
+        sampling = schema.new({
+            id = id.from(_N, "TraceGenerationSource", "sampling"),
+            type = "structure",
+            name = "sampling",
+            target_id = id.from(_N, "GenerationSamplingConfig"),
+            target = M.GenerationSamplingConfig,
+        }),
+        groundTruth = schema.new({
+            id = id.from(_N, "TraceGenerationSource", "groundTruth"),
+            type = "structure",
+            name = "groundTruth",
+            target_id = id.from(_N, "GroundTruthConfig"),
+            target = M.GroundTruthConfig,
+        }),
+        redactionConfiguration = schema.new({
+            id = id.from(_N, "TraceGenerationSource", "redactionConfiguration"),
+            type = "structure",
+            name = "redactionConfiguration",
+            target_id = id.from(_N, "RedactionConfiguration"),
+            target = M.RedactionConfiguration,
+        }),
+    },
+})
+
+M.GenerationSource = schema.new({
+    id = id.from(_N, "GenerationSource"),
+    type = "union",
+    members = {
+        traceGeneration = schema.new({
+            id = id.from(_N, "GenerationSource", "traceGeneration"),
+            type = "structure",
+            name = "traceGeneration",
+            target_id = id.from(_N, "TraceGenerationSource"),
+            target = M.TraceGenerationSource,
+        }),
+    },
+})
+
+M.StartDatasetGenerationInput = schema.new({
+    id = id.from(_N, "StartDatasetGenerationRequest"),
+    type = "structure",
+    members = {
+        datasetId = schema.new({
+            id = id.from(_N, "StartDatasetGenerationInput", "datasetId"),
+            type = "string",
+            name = "datasetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "StartDatasetGenerationInput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "StartDatasetGenerationInput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        scenarioType = schema.new({
+            id = id.from(_N, "StartDatasetGenerationInput", "scenarioType"),
+            type = "string",
+            name = "scenarioType",
+            target_id = prelude.String.id,
+        }),
+        source = schema.new({
+            id = id.from(_N, "StartDatasetGenerationInput", "source"),
+            type = "union",
+            name = "source",
+            target_id = id.from(_N, "GenerationSource"),
+            target = M.GenerationSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "StartDatasetGenerationInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.StartDatasetGenerationOutput = schema.new({
+    id = id.from(_N, "StartDatasetGenerationResponse"),
+    type = "structure",
+    members = {
+        generationId = schema.new({
+            id = id.from(_N, "StartDatasetGenerationOutput", "generationId"),
+            type = "string",
+            name = "generationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "StartDatasetGenerationOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        datasetId = schema.new({
+            id = id.from(_N, "StartDatasetGenerationOutput", "datasetId"),
+            type = "string",
+            name = "datasetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "StartDatasetGenerationOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "StartDatasetGenerationOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
         }),
     },
 })
@@ -7783,6 +9462,77 @@ M.UpdateABTestOutput = schema.new({
     },
 })
 
+M.UpdateAgentInsightInput = schema.new({
+    id = id.from(_N, "UpdateAgentInsightRequest"),
+    type = "structure",
+    members = {
+        applicationName = schema.new({
+            id = id.from(_N, "UpdateAgentInsightInput", "applicationName"),
+            type = "string",
+            name = "applicationName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "applicationName" },
+            },
+        }),
+        agentInsightId = schema.new({
+            id = id.from(_N, "UpdateAgentInsightInput", "agentInsightId"),
+            type = "string",
+            name = "agentInsightId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "UpdateAgentInsightInput", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateAgentInsightOutput = schema.new({
+    id = id.from(_N, "UpdateAgentInsightResponse"),
+    type = "structure",
+    members = {
+        agentInsightId = schema.new({
+            id = id.from(_N, "UpdateAgentInsightOutput", "agentInsightId"),
+            type = "string",
+            name = "agentInsightId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "UpdateAgentInsightOutput", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "UpdateAgentInsightOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
 M.GetResourceApiKeyInput = schema.new({
     id = id.from(_N, "GetResourceApiKeyRequest"),
     type = "structure",
@@ -7991,6 +9741,11 @@ M.CoinbaseCdpTokenRequestInput = schema.new({
     },
 })
 
+M.PayPalTokenRequestInput = schema.new({
+    id = id.from(_N, "PayPalTokenRequestInput"),
+    type = "structure",
+})
+
 M.StripePrivyTokenRequestInput = schema.new({
     id = id.from(_N, "StripePrivyTokenRequestInput"),
     type = "structure",
@@ -8031,6 +9786,11 @@ M.StripePrivyTokenRequestInput = schema.new({
     },
 })
 
+M.StripeTokenRequestInput = schema.new({
+    id = id.from(_N, "StripeTokenRequestInput"),
+    type = "structure",
+})
+
 M.PaymentTokenRequestInput = schema.new({
     id = id.from(_N, "PaymentTokenRequestInput"),
     type = "union",
@@ -8048,6 +9808,20 @@ M.PaymentTokenRequestInput = schema.new({
             name = "stripePrivyTokenRequest",
             target_id = id.from(_N, "StripePrivyTokenRequestInput"),
             target = M.StripePrivyTokenRequestInput,
+        }),
+        stripeTokenRequest = schema.new({
+            id = id.from(_N, "PaymentTokenRequestInput", "stripeTokenRequest"),
+            type = "structure",
+            name = "stripeTokenRequest",
+            target_id = id.from(_N, "StripeTokenRequestInput"),
+            target = M.StripeTokenRequestInput,
+        }),
+        payPalTokenRequest = schema.new({
+            id = id.from(_N, "PaymentTokenRequestInput", "payPalTokenRequest"),
+            type = "structure",
+            name = "payPalTokenRequest",
+            target_id = id.from(_N, "PayPalTokenRequestInput"),
+            target = M.PayPalTokenRequestInput,
         }),
     },
 })
@@ -8109,6 +9883,40 @@ M.CoinbaseCdpTokenResponseOutput = schema.new({
     },
 })
 
+M.PayPalTokenResponseOutput = schema.new({
+    id = id.from(_N, "PayPalTokenResponseOutput"),
+    type = "structure",
+    members = {
+        bearerToken = schema.new({
+            id = id.from(_N, "PayPalTokenResponseOutput", "bearerToken"),
+            type = "string",
+            name = "bearerToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        tokenExpiry = schema.new({
+            id = id.from(_N, "PayPalTokenResponseOutput", "tokenExpiry"),
+            type = "long",
+            name = "tokenExpiry",
+            target_id = prelude.Long.id,
+        }),
+        scope = schema.new({
+            id = id.from(_N, "PayPalTokenResponseOutput", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
+        }),
+        environment = schema.new({
+            id = id.from(_N, "PayPalTokenResponseOutput", "environment"),
+            type = "string",
+            name = "environment",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.StripePrivyTokenResponseOutput = schema.new({
     id = id.from(_N, "StripePrivyTokenResponseOutput"),
     type = "structure",
@@ -8146,6 +9954,28 @@ M.StripePrivyTokenResponseOutput = schema.new({
     },
 })
 
+M.StripeTokenResponseOutput = schema.new({
+    id = id.from(_N, "StripeTokenResponseOutput"),
+    type = "structure",
+    members = {
+        bearerToken = schema.new({
+            id = id.from(_N, "StripeTokenResponseOutput", "bearerToken"),
+            type = "string",
+            name = "bearerToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publishableKey = schema.new({
+            id = id.from(_N, "StripeTokenResponseOutput", "publishableKey"),
+            type = "string",
+            name = "publishableKey",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.PaymentTokenResponseOutput = schema.new({
     id = id.from(_N, "PaymentTokenResponseOutput"),
     type = "union",
@@ -8163,6 +9993,20 @@ M.PaymentTokenResponseOutput = schema.new({
             name = "stripePrivyTokenResponse",
             target_id = id.from(_N, "StripePrivyTokenResponseOutput"),
             target = M.StripePrivyTokenResponseOutput,
+        }),
+        stripeTokenResponse = schema.new({
+            id = id.from(_N, "PaymentTokenResponseOutput", "stripeTokenResponse"),
+            type = "structure",
+            name = "stripeTokenResponse",
+            target_id = id.from(_N, "StripeTokenResponseOutput"),
+            target = M.StripeTokenResponseOutput,
+        }),
+        payPalTokenResponse = schema.new({
+            id = id.from(_N, "PaymentTokenResponseOutput", "payPalTokenResponse"),
+            type = "structure",
+            name = "payPalTokenResponse",
+            target_id = id.from(_N, "PayPalTokenResponseOutput"),
+            target = M.PayPalTokenResponseOutput,
         }),
     },
 })
@@ -10357,6 +12201,19 @@ M.WebSearchFilters = schema.new({
     },
 })
 
+M.WebSearchUserLocation = schema.new({
+    id = id.from(_N, "WebSearchUserLocation"),
+    type = "structure",
+    members = {
+        country = schema.new({
+            id = id.from(_N, "WebSearchUserLocation", "country"),
+            type = "string",
+            name = "country",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.InvokeWebSearchInput = schema.new({
     id = id.from(_N, "InvokeWebSearchInput"),
     type = "structure",
@@ -10392,6 +12249,13 @@ M.InvokeWebSearchInput = schema.new({
             name = "filters",
             target_id = id.from(_N, "WebSearchFilters"),
             target = M.WebSearchFilters,
+        }),
+        userLocation = schema.new({
+            id = id.from(_N, "InvokeWebSearchInput", "userLocation"),
+            type = "structure",
+            name = "userLocation",
+            target_id = id.from(_N, "WebSearchUserLocation"),
+            target = M.WebSearchUserLocation,
         }),
     },
 })
@@ -13555,6 +15419,975 @@ M.ListPaymentInstrumentsOutput = schema.new({
     },
 })
 
+M.AuthorizePaymentIntentInput = schema.new({
+    id = id.from(_N, "AuthorizePaymentIntentRequest"),
+    type = "structure",
+    members = {
+        userId = schema.new({
+            id = id.from(_N, "AuthorizePaymentIntentInput", "userId"),
+            type = "string",
+            name = "userId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-User-Id" },
+            },
+        }),
+        agentName = schema.new({
+            id = id.from(_N, "AuthorizePaymentIntentInput", "agentName"),
+            type = "string",
+            name = "agentName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name" },
+            },
+        }),
+        paymentManagerArn = schema.new({
+            id = id.from(_N, "AuthorizePaymentIntentInput", "paymentManagerArn"),
+            type = "string",
+            name = "paymentManagerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentIntentId = schema.new({
+            id = id.from(_N, "AuthorizePaymentIntentInput", "paymentIntentId"),
+            type = "string",
+            name = "paymentIntentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        partnerCallbackResult = schema.new({
+            id = id.from(_N, "AuthorizePaymentIntentInput", "partnerCallbackResult"),
+            type = "string",
+            name = "partnerCallbackResult",
+            target_id = prelude.String.id,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "AuthorizePaymentIntentInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.PaymentIntentAmount = schema.new({
+    id = id.from(_N, "PaymentIntentAmount"),
+    type = "structure",
+    members = {
+        value = schema.new({
+            id = id.from(_N, "PaymentIntentAmount", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        currency = schema.new({
+            id = id.from(_N, "PaymentIntentAmount", "currency"),
+            type = "string",
+            name = "currency",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Capture = schema.new({
+    id = id.from(_N, "Capture"),
+    type = "structure",
+    members = {
+        captureId = schema.new({
+            id = id.from(_N, "Capture", "captureId"),
+            type = "string",
+            name = "captureId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        captureAmount = schema.new({
+            id = id.from(_N, "Capture", "captureAmount"),
+            type = "structure",
+            name = "captureAmount",
+            target_id = id.from(_N, "PaymentIntentAmount"),
+            target = M.PaymentIntentAmount,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "Capture", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        partnerCaptureReference = schema.new({
+            id = id.from(_N, "Capture", "partnerCaptureReference"),
+            type = "string",
+            name = "partnerCaptureReference",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "Capture", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "Capture", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PaymentIntentAmountBreakdown = schema.new({
+    id = id.from(_N, "PaymentIntentAmountBreakdown"),
+    type = "structure",
+    members = {
+        shipping = schema.new({
+            id = id.from(_N, "PaymentIntentAmountBreakdown", "shipping"),
+            type = "structure",
+            name = "shipping",
+            target_id = id.from(_N, "PaymentIntentAmount"),
+            target = M.PaymentIntentAmount,
+        }),
+        tax = schema.new({
+            id = id.from(_N, "PaymentIntentAmountBreakdown", "tax"),
+            type = "structure",
+            name = "tax",
+            target_id = id.from(_N, "PaymentIntentAmount"),
+            target = M.PaymentIntentAmount,
+        }),
+        discount = schema.new({
+            id = id.from(_N, "PaymentIntentAmountBreakdown", "discount"),
+            type = "structure",
+            name = "discount",
+            target_id = id.from(_N, "PaymentIntentAmount"),
+            target = M.PaymentIntentAmount,
+        }),
+    },
+})
+
+M.PaymentLineItem = schema.new({
+    id = id.from(_N, "PaymentLineItem"),
+    type = "structure",
+    members = {
+        sku = schema.new({
+            id = id.from(_N, "PaymentLineItem", "sku"),
+            type = "string",
+            name = "sku",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        quantity = schema.new({
+            id = id.from(_N, "PaymentLineItem", "quantity"),
+            type = "integer",
+            name = "quantity",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        amount = schema.new({
+            id = id.from(_N, "PaymentLineItem", "amount"),
+            type = "structure",
+            name = "amount",
+            target_id = id.from(_N, "PaymentIntentAmount"),
+            target = M.PaymentIntentAmount,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Merchant = schema.new({
+    id = id.from(_N, "Merchant"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "Merchant", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        website = schema.new({
+            id = id.from(_N, "Merchant", "website"),
+            type = "string",
+            name = "website",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PaymentIntentCheckoutDetails = schema.new({
+    id = id.from(_N, "PaymentIntentCheckoutDetails"),
+    type = "structure",
+    members = {
+        lineItems = schema.new({
+            id = id.from(_N, "PaymentIntentCheckoutDetails", "lineItems"),
+            type = "list",
+            name = "lineItems",
+            target_id = prelude.Document.id,
+            list_member = M.PaymentLineItem,
+        }),
+        totalAmount = schema.new({
+            id = id.from(_N, "PaymentIntentCheckoutDetails", "totalAmount"),
+            type = "structure",
+            name = "totalAmount",
+            target_id = id.from(_N, "PaymentIntentAmount"),
+            target = M.PaymentIntentAmount,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        amountBreakdown = schema.new({
+            id = id.from(_N, "PaymentIntentCheckoutDetails", "amountBreakdown"),
+            type = "structure",
+            name = "amountBreakdown",
+            target_id = id.from(_N, "PaymentIntentAmountBreakdown"),
+            target = M.PaymentIntentAmountBreakdown,
+        }),
+        amountMode = schema.new({
+            id = id.from(_N, "PaymentIntentCheckoutDetails", "amountMode"),
+            type = "string",
+            name = "amountMode",
+            target_id = prelude.String.id,
+        }),
+        returnUrl = schema.new({
+            id = id.from(_N, "PaymentIntentCheckoutDetails", "returnUrl"),
+            type = "string",
+            name = "returnUrl",
+            target_id = prelude.String.id,
+        }),
+        referenceId = schema.new({
+            id = id.from(_N, "PaymentIntentCheckoutDetails", "referenceId"),
+            type = "string",
+            name = "referenceId",
+            target_id = prelude.String.id,
+        }),
+        merchant = schema.new({
+            id = id.from(_N, "PaymentIntentCheckoutDetails", "merchant"),
+            type = "structure",
+            name = "merchant",
+            target_id = id.from(_N, "Merchant"),
+            target = M.Merchant,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PaymentIntent = schema.new({
+    id = id.from(_N, "PaymentIntent"),
+    type = "structure",
+    members = {
+        paymentIntentId = schema.new({
+            id = id.from(_N, "PaymentIntent", "paymentIntentId"),
+            type = "string",
+            name = "paymentIntentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentManagerArn = schema.new({
+            id = id.from(_N, "PaymentIntent", "paymentManagerArn"),
+            type = "string",
+            name = "paymentManagerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        version = schema.new({
+            id = id.from(_N, "PaymentIntent", "version"),
+            type = "integer",
+            name = "version",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        buyerApprovalStatus = schema.new({
+            id = id.from(_N, "PaymentIntent", "buyerApprovalStatus"),
+            type = "string",
+            name = "buyerApprovalStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentConnectorId = schema.new({
+            id = id.from(_N, "PaymentIntent", "paymentConnectorId"),
+            type = "string",
+            name = "paymentConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        checkoutDetails = schema.new({
+            id = id.from(_N, "PaymentIntent", "checkoutDetails"),
+            type = "structure",
+            name = "checkoutDetails",
+            target_id = id.from(_N, "PaymentIntentCheckoutDetails"),
+            target = M.PaymentIntentCheckoutDetails,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "PaymentIntent", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        captureStrategy = schema.new({
+            id = id.from(_N, "PaymentIntent", "captureStrategy"),
+            type = "string",
+            name = "captureStrategy",
+            target_id = prelude.String.id,
+        }),
+        authorizedAmount = schema.new({
+            id = id.from(_N, "PaymentIntent", "authorizedAmount"),
+            type = "structure",
+            name = "authorizedAmount",
+            target_id = id.from(_N, "PaymentIntentAmount"),
+            target = M.PaymentIntentAmount,
+        }),
+        capturedAmount = schema.new({
+            id = id.from(_N, "PaymentIntent", "capturedAmount"),
+            type = "structure",
+            name = "capturedAmount",
+            target_id = id.from(_N, "PaymentIntentAmount"),
+            target = M.PaymentIntentAmount,
+        }),
+        partnerIntentReference = schema.new({
+            id = id.from(_N, "PaymentIntent", "partnerIntentReference"),
+            type = "string",
+            name = "partnerIntentReference",
+            target_id = prelude.String.id,
+        }),
+        partnerAuthorizationReference = schema.new({
+            id = id.from(_N, "PaymentIntent", "partnerAuthorizationReference"),
+            type = "string",
+            name = "partnerAuthorizationReference",
+            target_id = prelude.String.id,
+        }),
+        captures = schema.new({
+            id = id.from(_N, "PaymentIntent", "captures"),
+            type = "list",
+            name = "captures",
+            target_id = prelude.Document.id,
+            list_member = M.Capture,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "PaymentIntent", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "PaymentIntent", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AuthorizePaymentIntentOutput = schema.new({
+    id = id.from(_N, "AuthorizePaymentIntentResponse"),
+    type = "structure",
+    members = {
+        paymentIntent = schema.new({
+            id = id.from(_N, "AuthorizePaymentIntentOutput", "paymentIntent"),
+            type = "structure",
+            name = "paymentIntent",
+            target_id = id.from(_N, "PaymentIntent"),
+            target = M.PaymentIntent,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        capture = schema.new({
+            id = id.from(_N, "AuthorizePaymentIntentOutput", "capture"),
+            type = "structure",
+            name = "capture",
+            target_id = id.from(_N, "Capture"),
+            target = M.Capture,
+        }),
+    },
+})
+
+M.CancelPaymentIntentInput = schema.new({
+    id = id.from(_N, "CancelPaymentIntentRequest"),
+    type = "structure",
+    members = {
+        userId = schema.new({
+            id = id.from(_N, "CancelPaymentIntentInput", "userId"),
+            type = "string",
+            name = "userId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-User-Id" },
+            },
+        }),
+        agentName = schema.new({
+            id = id.from(_N, "CancelPaymentIntentInput", "agentName"),
+            type = "string",
+            name = "agentName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name" },
+            },
+        }),
+        paymentManagerArn = schema.new({
+            id = id.from(_N, "CancelPaymentIntentInput", "paymentManagerArn"),
+            type = "string",
+            name = "paymentManagerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentIntentId = schema.new({
+            id = id.from(_N, "CancelPaymentIntentInput", "paymentIntentId"),
+            type = "string",
+            name = "paymentIntentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CancelPaymentIntentInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CancelPaymentIntentOutput = schema.new({
+    id = id.from(_N, "CancelPaymentIntentResponse"),
+    type = "structure",
+    members = {
+        paymentIntent = schema.new({
+            id = id.from(_N, "CancelPaymentIntentOutput", "paymentIntent"),
+            type = "structure",
+            name = "paymentIntent",
+            target_id = id.from(_N, "PaymentIntent"),
+            target = M.PaymentIntent,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CapturePaymentIntentInput = schema.new({
+    id = id.from(_N, "CapturePaymentIntentRequest"),
+    type = "structure",
+    members = {
+        userId = schema.new({
+            id = id.from(_N, "CapturePaymentIntentInput", "userId"),
+            type = "string",
+            name = "userId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-User-Id" },
+            },
+        }),
+        agentName = schema.new({
+            id = id.from(_N, "CapturePaymentIntentInput", "agentName"),
+            type = "string",
+            name = "agentName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name" },
+            },
+        }),
+        paymentManagerArn = schema.new({
+            id = id.from(_N, "CapturePaymentIntentInput", "paymentManagerArn"),
+            type = "string",
+            name = "paymentManagerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentIntentId = schema.new({
+            id = id.from(_N, "CapturePaymentIntentInput", "paymentIntentId"),
+            type = "string",
+            name = "paymentIntentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        captureAmount = schema.new({
+            id = id.from(_N, "CapturePaymentIntentInput", "captureAmount"),
+            type = "structure",
+            name = "captureAmount",
+            target_id = id.from(_N, "PaymentIntentAmount"),
+            target = M.PaymentIntentAmount,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CapturePaymentIntentInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CapturePaymentIntentOutput = schema.new({
+    id = id.from(_N, "CapturePaymentIntentResponse"),
+    type = "structure",
+    members = {
+        paymentIntent = schema.new({
+            id = id.from(_N, "CapturePaymentIntentOutput", "paymentIntent"),
+            type = "structure",
+            name = "paymentIntent",
+            target_id = id.from(_N, "PaymentIntent"),
+            target = M.PaymentIntent,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        capture = schema.new({
+            id = id.from(_N, "CapturePaymentIntentOutput", "capture"),
+            type = "structure",
+            name = "capture",
+            target_id = id.from(_N, "Capture"),
+            target = M.Capture,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateBuyerApprovalUrlInput = schema.new({
+    id = id.from(_N, "CreateBuyerApprovalUrlRequest"),
+    type = "structure",
+    members = {
+        userId = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlInput", "userId"),
+            type = "string",
+            name = "userId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-User-Id" },
+            },
+        }),
+        agentName = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlInput", "agentName"),
+            type = "string",
+            name = "agentName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name" },
+            },
+        }),
+        paymentManagerArn = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlInput", "paymentManagerArn"),
+            type = "string",
+            name = "paymentManagerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentIntentId = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlInput", "paymentIntentId"),
+            type = "string",
+            name = "paymentIntentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        parentOrigin = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlInput", "parentOrigin"),
+            type = "string",
+            name = "parentOrigin",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CreateBuyerApprovalUrlOutput = schema.new({
+    id = id.from(_N, "CreateBuyerApprovalUrlResponse"),
+    type = "structure",
+    members = {
+        paymentIntentId = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlOutput", "paymentIntentId"),
+            type = "string",
+            name = "paymentIntentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentIntentVersion = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlOutput", "paymentIntentVersion"),
+            type = "integer",
+            name = "paymentIntentVersion",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        buyerApprovalUrl = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlOutput", "buyerApprovalUrl"),
+            type = "string",
+            name = "buyerApprovalUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        expiresAt = schema.new({
+            id = id.from(_N, "CreateBuyerApprovalUrlOutput", "expiresAt"),
+            type = "timestamp",
+            name = "expiresAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreatePaymentIntentInput = schema.new({
+    id = id.from(_N, "CreatePaymentIntentRequest"),
+    type = "structure",
+    members = {
+        userId = schema.new({
+            id = id.from(_N, "CreatePaymentIntentInput", "userId"),
+            type = "string",
+            name = "userId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-User-Id" },
+            },
+        }),
+        agentName = schema.new({
+            id = id.from(_N, "CreatePaymentIntentInput", "agentName"),
+            type = "string",
+            name = "agentName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name" },
+            },
+        }),
+        paymentManagerArn = schema.new({
+            id = id.from(_N, "CreatePaymentIntentInput", "paymentManagerArn"),
+            type = "string",
+            name = "paymentManagerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentConnectorId = schema.new({
+            id = id.from(_N, "CreatePaymentIntentInput", "paymentConnectorId"),
+            type = "string",
+            name = "paymentConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        checkoutDetails = schema.new({
+            id = id.from(_N, "CreatePaymentIntentInput", "checkoutDetails"),
+            type = "structure",
+            name = "checkoutDetails",
+            target_id = id.from(_N, "PaymentIntentCheckoutDetails"),
+            target = M.PaymentIntentCheckoutDetails,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        captureStrategy = schema.new({
+            id = id.from(_N, "CreatePaymentIntentInput", "captureStrategy"),
+            type = "string",
+            name = "captureStrategy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CreatePaymentIntentInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CreatePaymentIntentOutput = schema.new({
+    id = id.from(_N, "CreatePaymentIntentResponse"),
+    type = "structure",
+    members = {
+        paymentIntent = schema.new({
+            id = id.from(_N, "CreatePaymentIntentOutput", "paymentIntent"),
+            type = "structure",
+            name = "paymentIntent",
+            target_id = id.from(_N, "PaymentIntent"),
+            target = M.PaymentIntent,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetPaymentIntentInput = schema.new({
+    id = id.from(_N, "GetPaymentIntentRequest"),
+    type = "structure",
+    members = {
+        userId = schema.new({
+            id = id.from(_N, "GetPaymentIntentInput", "userId"),
+            type = "string",
+            name = "userId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-User-Id" },
+            },
+        }),
+        agentName = schema.new({
+            id = id.from(_N, "GetPaymentIntentInput", "agentName"),
+            type = "string",
+            name = "agentName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name" },
+            },
+        }),
+        paymentManagerArn = schema.new({
+            id = id.from(_N, "GetPaymentIntentInput", "paymentManagerArn"),
+            type = "string",
+            name = "paymentManagerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentIntentId = schema.new({
+            id = id.from(_N, "GetPaymentIntentInput", "paymentIntentId"),
+            type = "string",
+            name = "paymentIntentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetPaymentIntentOutput = schema.new({
+    id = id.from(_N, "GetPaymentIntentResponse"),
+    type = "structure",
+    members = {
+        paymentIntent = schema.new({
+            id = id.from(_N, "GetPaymentIntentOutput", "paymentIntent"),
+            type = "structure",
+            name = "paymentIntent",
+            target_id = id.from(_N, "PaymentIntent"),
+            target = M.PaymentIntent,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InitiatePaymentIntentInput = schema.new({
+    id = id.from(_N, "InitiatePaymentIntentRequest"),
+    type = "structure",
+    members = {
+        userId = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentInput", "userId"),
+            type = "string",
+            name = "userId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-User-Id" },
+            },
+        }),
+        agentName = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentInput", "agentName"),
+            type = "string",
+            name = "agentName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name" },
+            },
+        }),
+        paymentManagerArn = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentInput", "paymentManagerArn"),
+            type = "string",
+            name = "paymentManagerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentIntentId = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentInput", "paymentIntentId"),
+            type = "string",
+            name = "paymentIntentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.InitiatePaymentIntentOutput = schema.new({
+    id = id.from(_N, "InitiatePaymentIntentResponse"),
+    type = "structure",
+    members = {
+        paymentManagerArn = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentOutput", "paymentManagerArn"),
+            type = "string",
+            name = "paymentManagerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentConnectorId = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentOutput", "paymentConnectorId"),
+            type = "string",
+            name = "paymentConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentIntentId = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentOutput", "paymentIntentId"),
+            type = "string",
+            name = "paymentIntentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        partnerIntentReference = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentOutput", "partnerIntentReference"),
+            type = "string",
+            name = "partnerIntentReference",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        partnerIntentData = schema.new({
+            id = id.from(_N, "InitiatePaymentIntentOutput", "partnerIntentData"),
+            type = "document",
+            name = "partnerIntentData",
+            target_id = prelude.Document.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.Amount = schema.new({
     id = id.from(_N, "Amount"),
     type = "structure",
@@ -14027,6 +16860,95 @@ M.ListPaymentSessionsOutput = schema.new({
     },
 })
 
+M.DpopJwk = schema.new({
+    id = id.from(_N, "DpopJwk"),
+    type = "structure",
+    members = {
+        kty = schema.new({
+            id = id.from(_N, "DpopJwk", "kty"),
+            type = "string",
+            name = "kty",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        crv = schema.new({
+            id = id.from(_N, "DpopJwk", "crv"),
+            type = "string",
+            name = "crv",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        x = schema.new({
+            id = id.from(_N, "DpopJwk", "x"),
+            type = "string",
+            name = "x",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        y = schema.new({
+            id = id.from(_N, "DpopJwk", "y"),
+            type = "string",
+            name = "y",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AwsBillingPaymentOptions = schema.new({
+    id = id.from(_N, "AwsBillingPaymentOptions"),
+    type = "structure",
+    members = {
+        dpopJwk = schema.new({
+            id = id.from(_N, "AwsBillingPaymentOptions", "dpopJwk"),
+            type = "structure",
+            name = "dpopJwk",
+            target_id = id.from(_N, "DpopJwk"),
+            target = M.DpopJwk,
+        }),
+    },
+})
+
+M.AwsBillingX402PaymentInput = schema.new({
+    id = id.from(_N, "AwsBillingX402PaymentInput"),
+    type = "structure",
+    members = {
+        version = schema.new({
+            id = id.from(_N, "AwsBillingX402PaymentInput", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        payload = schema.new({
+            id = id.from(_N, "AwsBillingX402PaymentInput", "payload"),
+            type = "document",
+            name = "payload",
+            target_id = prelude.Document.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        options = schema.new({
+            id = id.from(_N, "AwsBillingX402PaymentInput", "options"),
+            type = "structure",
+            name = "options",
+            target_id = id.from(_N, "AwsBillingPaymentOptions"),
+            target = M.AwsBillingPaymentOptions,
+        }),
+    },
+})
+
 M.CryptoX402PaymentInput = schema.new({
     id = id.from(_N, "CryptoX402PaymentInput"),
     type = "structure",
@@ -14107,6 +17029,13 @@ M.PaymentInput = schema.new({
             name = "mpp",
             target_id = id.from(_N, "MppPaymentInput"),
             target = M.MppPaymentInput,
+        }),
+        awsBillingX402 = schema.new({
+            id = id.from(_N, "PaymentInput", "awsBillingX402"),
+            type = "structure",
+            name = "awsBillingX402",
+            target_id = id.from(_N, "AwsBillingX402PaymentInput"),
+            target = M.AwsBillingX402PaymentInput,
         }),
     },
 })
@@ -14191,6 +17120,31 @@ M.ProcessPaymentInput = schema.new({
     },
 })
 
+M.AwsBillingX402PaymentOutput = schema.new({
+    id = id.from(_N, "AwsBillingX402PaymentOutput"),
+    type = "structure",
+    members = {
+        version = schema.new({
+            id = id.from(_N, "AwsBillingX402PaymentOutput", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        paymentToken = schema.new({
+            id = id.from(_N, "AwsBillingX402PaymentOutput", "paymentToken"),
+            type = "string",
+            name = "paymentToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CryptoX402PaymentOutput = schema.new({
     id = id.from(_N, "CryptoX402PaymentOutput"),
     type = "structure",
@@ -14267,6 +17221,13 @@ M.PaymentOutput = schema.new({
             name = "mpp",
             target_id = id.from(_N, "MppPaymentOutput"),
             target = M.MppPaymentOutput,
+        }),
+        awsBillingX402 = schema.new({
+            id = id.from(_N, "PaymentOutput", "awsBillingX402"),
+            type = "structure",
+            name = "awsBillingX402",
+            target_id = id.from(_N, "AwsBillingX402PaymentOutput"),
+            target = M.AwsBillingX402PaymentOutput,
         }),
     },
 })
@@ -14676,6 +17637,18 @@ M.Service = schema.service({
     },
 })
 
+M.AuthorizePaymentIntent = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "AuthorizePaymentIntent"),
+    input = M.AuthorizePaymentIntentInput,
+    output = M.AuthorizePaymentIntentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/payments/authorizePaymentIntent" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.BatchCreateMemoryRecords = schema.operation({
     id = id.from("com.amazonaws.bedrockagentcore", "BatchCreateMemoryRecords"),
     input = M.BatchCreateMemoryRecordsInput,
@@ -14712,6 +17685,30 @@ M.BatchUpdateMemoryRecords = schema.operation({
     },
 })
 
+M.CancelPaymentIntent = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "CancelPaymentIntent"),
+    input = M.CancelPaymentIntentInput,
+    output = M.CancelPaymentIntentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/payments/cancelPaymentIntent" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CapturePaymentIntent = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "CapturePaymentIntent"),
+    input = M.CapturePaymentIntentInput,
+    output = M.CapturePaymentIntentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/payments/capturePaymentIntent" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CompleteResourceTokenAuth = schema.operation({
     id = id.from("com.amazonaws.bedrockagentcore", "CompleteResourceTokenAuth"),
     input = M.CompleteResourceTokenAuthInput,
@@ -14736,6 +17733,18 @@ M.CreateABTest = schema.operation({
     },
 })
 
+M.CreateBuyerApprovalUrl = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "CreateBuyerApprovalUrl"),
+    input = M.CreateBuyerApprovalUrlInput,
+    output = M.CreateBuyerApprovalUrlOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/payments/createBuyerApprovalUrl" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateEvent = schema.operation({
     id = id.from("com.amazonaws.bedrockagentcore", "CreateEvent"),
     input = M.CreateEventInput,
@@ -14754,6 +17763,18 @@ M.CreatePaymentInstrument = schema.operation({
     output = M.CreatePaymentInstrumentOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/payments/createPaymentInstrument" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreatePaymentIntent = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "CreatePaymentIntent"),
+    input = M.CreatePaymentIntentInput,
+    output = M.CreatePaymentIntentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/payments/createPaymentIntent" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -14802,6 +17823,18 @@ M.DeleteCapacityProviderSession = schema.operation({
     output = M.DeleteCapacityProviderSessionOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/capacity-providers/{capacityProviderId}/sessions/{sessionId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteDatasetGeneration = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "DeleteDatasetGeneration"),
+    input = M.DeleteDatasetGenerationInput,
+    output = M.DeleteDatasetGenerationOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/datasets/{datasetId}/generations/{generationId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -14904,6 +17937,18 @@ M.GetAgentCard = schema.operation({
     },
 })
 
+M.GetAgentInsight = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "GetAgentInsight"),
+    input = M.GetAgentInsightInput,
+    output = M.GetAgentInsightOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/agentinsights/{agentInsightId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetBatchEvaluation = schema.operation({
     id = id.from("com.amazonaws.bedrockagentcore", "GetBatchEvaluation"),
     input = M.GetBatchEvaluationInput,
@@ -14934,6 +17979,18 @@ M.GetCodeInterpreterSession = schema.operation({
     output = M.GetCodeInterpreterSessionOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/code-interpreters/{codeInterpreterIdentifier}/sessions/get" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetDatasetGeneration = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "GetDatasetGeneration"),
+    input = M.GetDatasetGenerationInput,
+    output = M.GetDatasetGenerationOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/datasets/{datasetId}/generations/{generationId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -14982,6 +18039,18 @@ M.GetPaymentInstrumentBalance = schema.operation({
     output = M.GetPaymentInstrumentBalanceOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/payments/getPaymentInstrumentBalance" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetPaymentIntent = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "GetPaymentIntent"),
+    input = M.GetPaymentIntentInput,
+    output = M.GetPaymentIntentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/payments/getPaymentIntent" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -15096,6 +18165,18 @@ M.IngestData = schema.operation({
     },
 })
 
+M.InitiatePaymentIntent = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "InitiatePaymentIntent"),
+    input = M.InitiatePaymentIntentInput,
+    output = M.InitiatePaymentIntentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/payments/initiatePaymentIntent" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.InvokeAgentRuntime = schema.operation({
     id = id.from("com.amazonaws.bedrockagentcore", "InvokeAgentRuntime"),
     input = M.InvokeAgentRuntimeInput,
@@ -15195,6 +18276,18 @@ M.ListActors = schema.operation({
     },
 })
 
+M.ListAgentInsights = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "ListAgentInsights"),
+    input = M.ListAgentInsightsInput,
+    output = M.ListAgentInsightsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/agentinsights" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListBatchEvaluations = schema.operation({
     id = id.from("com.amazonaws.bedrockagentcore", "ListBatchEvaluations"),
     input = M.ListBatchEvaluationsInput,
@@ -15225,6 +18318,18 @@ M.ListCodeInterpreterSessions = schema.operation({
     output = M.ListCodeInterpreterSessionsOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/code-interpreters/{codeInterpreterIdentifier}/sessions/list" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListDatasetGenerations = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "ListDatasetGenerations"),
+    input = M.ListDatasetGenerationsInput,
+    output = M.ListDatasetGenerationsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/datasets/{datasetId}/generations" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -15399,6 +18504,18 @@ M.StartCodeInterpreterSession = schema.operation({
     },
 })
 
+M.StartDatasetGeneration = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "StartDatasetGeneration"),
+    input = M.StartDatasetGenerationInput,
+    output = M.StartDatasetGenerationOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/datasets/{datasetId}/generations" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.StartMemoryExtractionJob = schema.operation({
     id = id.from("com.amazonaws.bedrockagentcore", "StartMemoryExtractionJob"),
     input = M.StartMemoryExtractionJobInput,
@@ -15477,6 +18594,18 @@ M.UpdateABTest = schema.operation({
     output = M.UpdateABTestOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/ab-tests/{abTestId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAgentInsight = schema.operation({
+    id = id.from("com.amazonaws.bedrockagentcore", "UpdateAgentInsight"),
+    input = M.UpdateAgentInsightInput,
+    output = M.UpdateAgentInsightOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/agentinsights/{agentInsightId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

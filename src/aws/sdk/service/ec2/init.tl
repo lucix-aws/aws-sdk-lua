@@ -24,6 +24,7 @@ local record Client
     acceptTransitGatewayClientVpnAttachment: function(Client, types.AcceptTransitGatewayClientVpnAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.AcceptTransitGatewayClientVpnAttachmentOutput>
     acceptTransitGatewayMulticastDomainAssociations: function(Client, types.AcceptTransitGatewayMulticastDomainAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.AcceptTransitGatewayMulticastDomainAssociationsOutput>
     acceptTransitGatewayPeeringAttachment: function(Client, types.AcceptTransitGatewayPeeringAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.AcceptTransitGatewayPeeringAttachmentOutput>
+    acceptTransitGatewaySseConnectAttachment: function(Client, types.AcceptTransitGatewaySseConnectAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.AcceptTransitGatewaySseConnectAttachmentOutput>
     acceptTransitGatewayVpcAttachment: function(Client, types.AcceptTransitGatewayVpcAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.AcceptTransitGatewayVpcAttachmentOutput>
     acceptVpcEndpointConnections: function(Client, types.AcceptVpcEndpointConnectionsInput, ? base_client.InvokeOptions): async.Operation<types.AcceptVpcEndpointConnectionsOutput>
     acceptVpcPeeringConnection: function(Client, types.AcceptVpcPeeringConnectionInput, ? base_client.InvokeOptions): async.Operation<types.AcceptVpcPeeringConnectionOutput>
@@ -154,6 +155,9 @@ local record Client
     createRouteServerPeer: function(Client, types.CreateRouteServerPeerInput, ? base_client.InvokeOptions): async.Operation<types.CreateRouteServerPeerOutput>
     createRouteTable: function(Client, types.CreateRouteTableInput, ? base_client.InvokeOptions): async.Operation<types.CreateRouteTableOutput>
     createSecondaryNetwork: function(Client, types.CreateSecondaryNetworkInput, ? base_client.InvokeOptions): async.Operation<types.CreateSecondaryNetworkOutput>
+    createSecondaryNetworkAcl: function(Client, types.CreateSecondaryNetworkAclInput, ? base_client.InvokeOptions): async.Operation<types.CreateSecondaryNetworkAclOutput>
+    createSecondaryNetworkAclAssociation: function(Client, types.CreateSecondaryNetworkAclAssociationInput, ? base_client.InvokeOptions): async.Operation<types.CreateSecondaryNetworkAclAssociationOutput>
+    createSecondaryNetworkAclEntries: function(Client, types.CreateSecondaryNetworkAclEntriesInput, ? base_client.InvokeOptions): async.Operation<types.CreateSecondaryNetworkAclEntriesOutput>
     createSecondarySubnet: function(Client, types.CreateSecondarySubnetInput, ? base_client.InvokeOptions): async.Operation<types.CreateSecondarySubnetOutput>
     createSecurityGroup: function(Client, types.CreateSecurityGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateSecurityGroupOutput>
     createSnapshot: function(Client, types.CreateSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.CreateSnapshotOutput>
@@ -186,6 +190,12 @@ local record Client
     createVerifiedAccessGroup: function(Client, types.CreateVerifiedAccessGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateVerifiedAccessGroupOutput>
     createVerifiedAccessInstance: function(Client, types.CreateVerifiedAccessInstanceInput, ? base_client.InvokeOptions): async.Operation<types.CreateVerifiedAccessInstanceOutput>
     createVerifiedAccessTrustProvider: function(Client, types.CreateVerifiedAccessTrustProviderInput, ? base_client.InvokeOptions): async.Operation<types.CreateVerifiedAccessTrustProviderOutput>
+    createVirtualEdgeNetworkGateway: function(Client, types.CreateVirtualEdgeNetworkGatewayInput, ? base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayOutput>
+    createVirtualEdgeNetworkGatewayAllowedAdvertisement: function(Client, types.CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, ? base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>
+    createVirtualEdgeNetworkGatewayRoutes: function(Client, types.CreateVirtualEdgeNetworkGatewayRoutesInput, ? base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayRoutesOutput>
+    createVirtualEdgeNetworkGatewayRouteTable: function(Client, types.CreateVirtualEdgeNetworkGatewayRouteTableInput, ? base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayRouteTableOutput>
+    createVirtualEdgeNetworkGatewayRouteTableAssociation: function(Client, types.CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, ? base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>
+    createVirtualEdgeNetworkRouteServerPeer: function(Client, types.CreateVirtualEdgeNetworkRouteServerPeerInput, ? base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkRouteServerPeerOutput>
     createVolume: function(Client, types.CreateVolumeInput, ? base_client.InvokeOptions): async.Operation<types.CreateVolumeOutput>
     createVpc: function(Client, types.CreateVpcInput, ? base_client.InvokeOptions): async.Operation<types.CreateVpcOutput>
     createVpcBlockPublicAccessExclusion: function(Client, types.CreateVpcBlockPublicAccessExclusionInput, ? base_client.InvokeOptions): async.Operation<types.CreateVpcBlockPublicAccessExclusionOutput>
@@ -256,6 +266,9 @@ local record Client
     deleteRouteServerPeer: function(Client, types.DeleteRouteServerPeerInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRouteServerPeerOutput>
     deleteRouteTable: function(Client, types.DeleteRouteTableInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRouteTableOutput>
     deleteSecondaryNetwork: function(Client, types.DeleteSecondaryNetworkInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSecondaryNetworkOutput>
+    deleteSecondaryNetworkAcl: function(Client, types.DeleteSecondaryNetworkAclInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSecondaryNetworkAclOutput>
+    deleteSecondaryNetworkAclAssociation: function(Client, types.DeleteSecondaryNetworkAclAssociationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSecondaryNetworkAclAssociationOutput>
+    deleteSecondaryNetworkAclEntries: function(Client, types.DeleteSecondaryNetworkAclEntriesInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSecondaryNetworkAclEntriesOutput>
     deleteSecondarySubnet: function(Client, types.DeleteSecondarySubnetInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSecondarySubnetOutput>
     deleteSecurityGroup: function(Client, types.DeleteSecurityGroupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSecurityGroupOutput>
     deleteSnapshot: function(Client, types.DeleteSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSnapshotOutput>
@@ -287,6 +300,12 @@ local record Client
     deleteVerifiedAccessGroup: function(Client, types.DeleteVerifiedAccessGroupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVerifiedAccessGroupOutput>
     deleteVerifiedAccessInstance: function(Client, types.DeleteVerifiedAccessInstanceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVerifiedAccessInstanceOutput>
     deleteVerifiedAccessTrustProvider: function(Client, types.DeleteVerifiedAccessTrustProviderInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVerifiedAccessTrustProviderOutput>
+    deleteVirtualEdgeNetworkGateway: function(Client, types.DeleteVirtualEdgeNetworkGatewayInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayOutput>
+    deleteVirtualEdgeNetworkGatewayAllowedAdvertisement: function(Client, types.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>
+    deleteVirtualEdgeNetworkGatewayRoutes: function(Client, types.DeleteVirtualEdgeNetworkGatewayRoutesInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayRoutesOutput>
+    deleteVirtualEdgeNetworkGatewayRouteTable: function(Client, types.DeleteVirtualEdgeNetworkGatewayRouteTableInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayRouteTableOutput>
+    deleteVirtualEdgeNetworkGatewayRouteTableAssociation: function(Client, types.DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>
+    deleteVirtualEdgeNetworkRouteServerPeer: function(Client, types.DeleteVirtualEdgeNetworkRouteServerPeerInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkRouteServerPeerOutput>
     deleteVolume: function(Client, types.DeleteVolumeInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVolumeOutput>
     deleteVpc: function(Client, types.DeleteVpcInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVpcOutput>
     deleteVpcBlockPublicAccessExclusion: function(Client, types.DeleteVpcBlockPublicAccessExclusionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVpcBlockPublicAccessExclusionOutput>
@@ -440,6 +459,9 @@ local record Client
     describeScheduledInstanceAvailability: function(Client, types.DescribeScheduledInstanceAvailabilityInput, ? base_client.InvokeOptions): async.Operation<types.DescribeScheduledInstanceAvailabilityOutput>
     describeScheduledInstances: function(Client, types.DescribeScheduledInstancesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeScheduledInstancesOutput>
     describeSecondaryInterfaces: function(Client, types.DescribeSecondaryInterfacesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSecondaryInterfacesOutput>
+    describeSecondaryNetworkAclAssociations: function(Client, types.DescribeSecondaryNetworkAclAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSecondaryNetworkAclAssociationsOutput>
+    describeSecondaryNetworkAclEntries: function(Client, types.DescribeSecondaryNetworkAclEntriesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSecondaryNetworkAclEntriesOutput>
+    describeSecondaryNetworkAcls: function(Client, types.DescribeSecondaryNetworkAclsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSecondaryNetworkAclsOutput>
     describeSecondaryNetworks: function(Client, types.DescribeSecondaryNetworksInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSecondaryNetworksOutput>
     describeSecondarySubnets: function(Client, types.DescribeSecondarySubnetsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSecondarySubnetsOutput>
     describeSecurityGroupReferences: function(Client, types.DescribeSecurityGroupReferencesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSecurityGroupReferencesOutput>
@@ -482,6 +504,14 @@ local record Client
     describeVerifiedAccessInstanceLoggingConfigurations: function(Client, types.DescribeVerifiedAccessInstanceLoggingConfigurationsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVerifiedAccessInstanceLoggingConfigurationsOutput>
     describeVerifiedAccessInstances: function(Client, types.DescribeVerifiedAccessInstancesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVerifiedAccessInstancesOutput>
     describeVerifiedAccessTrustProviders: function(Client, types.DescribeVerifiedAccessTrustProvidersInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVerifiedAccessTrustProvidersOutput>
+    describeVirtualEdgeNetworkGatewayAllowedAdvertisements: function(Client, types.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>
+    describeVirtualEdgeNetworkGatewayRoutes: function(Client, types.DescribeVirtualEdgeNetworkGatewayRoutesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRoutesOutput>
+    describeVirtualEdgeNetworkGatewayRouteTableAssociations: function(Client, types.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>
+    describeVirtualEdgeNetworkGatewayRouteTableFib: function(Client, types.DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>
+    describeVirtualEdgeNetworkGatewayRouteTableRib: function(Client, types.DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>
+    describeVirtualEdgeNetworkGatewayRouteTables: function(Client, types.DescribeVirtualEdgeNetworkGatewayRouteTablesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>
+    describeVirtualEdgeNetworkGateways: function(Client, types.DescribeVirtualEdgeNetworkGatewaysInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewaysOutput>
+    describeVirtualEdgeNetworkRouteServerPeers: function(Client, types.DescribeVirtualEdgeNetworkRouteServerPeersInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkRouteServerPeersOutput>
     describeVolumeAttribute: function(Client, types.DescribeVolumeAttributeInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVolumeAttributeOutput>
     describeVolumes: function(Client, types.DescribeVolumesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVolumesOutput>
     describeVolumesModifications: function(Client, types.DescribeVolumesModificationsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVolumesModificationsOutput>
@@ -584,6 +614,7 @@ local record Client
     exportImage: function(Client, types.ExportImageInput, ? base_client.InvokeOptions): async.Operation<types.ExportImageOutput>
     exportTransitGatewayRoutes: function(Client, types.ExportTransitGatewayRoutesInput, ? base_client.InvokeOptions): async.Operation<types.ExportTransitGatewayRoutesOutput>
     exportVerifiedAccessInstanceClientConfiguration: function(Client, types.ExportVerifiedAccessInstanceClientConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.ExportVerifiedAccessInstanceClientConfigurationOutput>
+    failoverVolumes: function(Client, types.FailoverVolumesInput, ? base_client.InvokeOptions): async.Operation<types.FailoverVolumesOutput>
     getActiveVpnTunnelStatus: function(Client, types.GetActiveVpnTunnelStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetActiveVpnTunnelStatusOutput>
     getAllowedImagesSettings: function(Client, types.GetAllowedImagesSettingsInput, ? base_client.InvokeOptions): async.Operation<types.GetAllowedImagesSettingsOutput>
     getAssociatedEnclaveCertificateIamRoles: function(Client, types.GetAssociatedEnclaveCertificateIamRolesInput, ? base_client.InvokeOptions): async.Operation<types.GetAssociatedEnclaveCertificateIamRolesOutput>
@@ -737,6 +768,7 @@ local record Client
     modifyTransitGatewayAttachmentNatConfiguration: function(Client, types.ModifyTransitGatewayAttachmentNatConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.ModifyTransitGatewayAttachmentNatConfigurationOutput>
     modifyTransitGatewayMeteringPolicy: function(Client, types.ModifyTransitGatewayMeteringPolicyInput, ? base_client.InvokeOptions): async.Operation<types.ModifyTransitGatewayMeteringPolicyOutput>
     modifyTransitGatewayNetworkFunctionAttachment: function(Client, types.ModifyTransitGatewayNetworkFunctionAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.ModifyTransitGatewayNetworkFunctionAttachmentOutput>
+    modifyTransitGatewayPeeringAttachment: function(Client, types.ModifyTransitGatewayPeeringAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.ModifyTransitGatewayPeeringAttachmentOutput>
     modifyTransitGatewayPolicyTableEntry: function(Client, types.ModifyTransitGatewayPolicyTableEntryInput, ? base_client.InvokeOptions): async.Operation<types.ModifyTransitGatewayPolicyTableEntryOutput>
     modifyTransitGatewayPrefixListReference: function(Client, types.ModifyTransitGatewayPrefixListReferenceInput, ? base_client.InvokeOptions): async.Operation<types.ModifyTransitGatewayPrefixListReferenceOutput>
     modifyTransitGatewayVpcAttachment: function(Client, types.ModifyTransitGatewayVpcAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.ModifyTransitGatewayVpcAttachmentOutput>
@@ -787,6 +819,7 @@ local record Client
     rejectTransitGatewayClientVpnAttachment: function(Client, types.RejectTransitGatewayClientVpnAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.RejectTransitGatewayClientVpnAttachmentOutput>
     rejectTransitGatewayMulticastDomainAssociations: function(Client, types.RejectTransitGatewayMulticastDomainAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.RejectTransitGatewayMulticastDomainAssociationsOutput>
     rejectTransitGatewayPeeringAttachment: function(Client, types.RejectTransitGatewayPeeringAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.RejectTransitGatewayPeeringAttachmentOutput>
+    rejectTransitGatewaySseConnectAttachment: function(Client, types.RejectTransitGatewaySseConnectAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.RejectTransitGatewaySseConnectAttachmentOutput>
     rejectTransitGatewayVpcAttachment: function(Client, types.RejectTransitGatewayVpcAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.RejectTransitGatewayVpcAttachmentOutput>
     rejectVpcEndpointConnections: function(Client, types.RejectVpcEndpointConnectionsInput, ? base_client.InvokeOptions): async.Operation<types.RejectVpcEndpointConnectionsOutput>
     rejectVpcPeeringConnection: function(Client, types.RejectVpcPeeringConnectionInput, ? base_client.InvokeOptions): async.Operation<types.RejectVpcPeeringConnectionOutput>
@@ -913,6 +946,10 @@ end
 
 function C:acceptTransitGatewayPeeringAttachment(input: types.AcceptTransitGatewayPeeringAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.AcceptTransitGatewayPeeringAttachmentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AcceptTransitGatewayPeeringAttachment as schema.OperationSchema, input, options) as async.Operation<types.AcceptTransitGatewayPeeringAttachmentOutput>
+end
+
+function C:acceptTransitGatewaySseConnectAttachment(input: types.AcceptTransitGatewaySseConnectAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.AcceptTransitGatewaySseConnectAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AcceptTransitGatewaySseConnectAttachment as schema.OperationSchema, input, options) as async.Operation<types.AcceptTransitGatewaySseConnectAttachmentOutput>
 end
 
 function C:acceptTransitGatewayVpcAttachment(input: types.AcceptTransitGatewayVpcAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.AcceptTransitGatewayVpcAttachmentOutput>
@@ -1435,6 +1472,18 @@ function C:createSecondaryNetwork(input: types.CreateSecondaryNetworkInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSecondaryNetwork as schema.OperationSchema, input, options) as async.Operation<types.CreateSecondaryNetworkOutput>
 end
 
+function C:createSecondaryNetworkAcl(input: types.CreateSecondaryNetworkAclInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSecondaryNetworkAclOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSecondaryNetworkAcl as schema.OperationSchema, input, options) as async.Operation<types.CreateSecondaryNetworkAclOutput>
+end
+
+function C:createSecondaryNetworkAclAssociation(input: types.CreateSecondaryNetworkAclAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSecondaryNetworkAclAssociationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSecondaryNetworkAclAssociation as schema.OperationSchema, input, options) as async.Operation<types.CreateSecondaryNetworkAclAssociationOutput>
+end
+
+function C:createSecondaryNetworkAclEntries(input: types.CreateSecondaryNetworkAclEntriesInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSecondaryNetworkAclEntriesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSecondaryNetworkAclEntries as schema.OperationSchema, input, options) as async.Operation<types.CreateSecondaryNetworkAclEntriesOutput>
+end
+
 function C:createSecondarySubnet(input: types.CreateSecondarySubnetInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSecondarySubnetOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSecondarySubnet as schema.OperationSchema, input, options) as async.Operation<types.CreateSecondarySubnetOutput>
 end
@@ -1561,6 +1610,30 @@ end
 
 function C:createVerifiedAccessTrustProvider(input: types.CreateVerifiedAccessTrustProviderInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVerifiedAccessTrustProviderOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVerifiedAccessTrustProvider as schema.OperationSchema, input, options) as async.Operation<types.CreateVerifiedAccessTrustProviderOutput>
+end
+
+function C:createVirtualEdgeNetworkGateway(input: types.CreateVirtualEdgeNetworkGatewayInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVirtualEdgeNetworkGateway as schema.OperationSchema, input, options) as async.Operation<types.CreateVirtualEdgeNetworkGatewayOutput>
+end
+
+function C:createVirtualEdgeNetworkGatewayAllowedAdvertisement(input: types.CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVirtualEdgeNetworkGatewayAllowedAdvertisement as schema.OperationSchema, input, options) as async.Operation<types.CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>
+end
+
+function C:createVirtualEdgeNetworkGatewayRoutes(input: types.CreateVirtualEdgeNetworkGatewayRoutesInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayRoutesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVirtualEdgeNetworkGatewayRoutes as schema.OperationSchema, input, options) as async.Operation<types.CreateVirtualEdgeNetworkGatewayRoutesOutput>
+end
+
+function C:createVirtualEdgeNetworkGatewayRouteTable(input: types.CreateVirtualEdgeNetworkGatewayRouteTableInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayRouteTableOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVirtualEdgeNetworkGatewayRouteTable as schema.OperationSchema, input, options) as async.Operation<types.CreateVirtualEdgeNetworkGatewayRouteTableOutput>
+end
+
+function C:createVirtualEdgeNetworkGatewayRouteTableAssociation(input: types.CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVirtualEdgeNetworkGatewayRouteTableAssociation as schema.OperationSchema, input, options) as async.Operation<types.CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>
+end
+
+function C:createVirtualEdgeNetworkRouteServerPeer(input: types.CreateVirtualEdgeNetworkRouteServerPeerInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVirtualEdgeNetworkRouteServerPeerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVirtualEdgeNetworkRouteServerPeer as schema.OperationSchema, input, options) as async.Operation<types.CreateVirtualEdgeNetworkRouteServerPeerOutput>
 end
 
 function C:createVolume(input: types.CreateVolumeInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVolumeOutput>
@@ -1843,6 +1916,18 @@ function C:deleteSecondaryNetwork(input: types.DeleteSecondaryNetworkInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSecondaryNetwork as schema.OperationSchema, input, options) as async.Operation<types.DeleteSecondaryNetworkOutput>
 end
 
+function C:deleteSecondaryNetworkAcl(input: types.DeleteSecondaryNetworkAclInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSecondaryNetworkAclOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSecondaryNetworkAcl as schema.OperationSchema, input, options) as async.Operation<types.DeleteSecondaryNetworkAclOutput>
+end
+
+function C:deleteSecondaryNetworkAclAssociation(input: types.DeleteSecondaryNetworkAclAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSecondaryNetworkAclAssociationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSecondaryNetworkAclAssociation as schema.OperationSchema, input, options) as async.Operation<types.DeleteSecondaryNetworkAclAssociationOutput>
+end
+
+function C:deleteSecondaryNetworkAclEntries(input: types.DeleteSecondaryNetworkAclEntriesInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSecondaryNetworkAclEntriesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSecondaryNetworkAclEntries as schema.OperationSchema, input, options) as async.Operation<types.DeleteSecondaryNetworkAclEntriesOutput>
+end
+
 function C:deleteSecondarySubnet(input: types.DeleteSecondarySubnetInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSecondarySubnetOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSecondarySubnet as schema.OperationSchema, input, options) as async.Operation<types.DeleteSecondarySubnetOutput>
 end
@@ -1965,6 +2050,30 @@ end
 
 function C:deleteVerifiedAccessTrustProvider(input: types.DeleteVerifiedAccessTrustProviderInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVerifiedAccessTrustProviderOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVerifiedAccessTrustProvider as schema.OperationSchema, input, options) as async.Operation<types.DeleteVerifiedAccessTrustProviderOutput>
+end
+
+function C:deleteVirtualEdgeNetworkGateway(input: types.DeleteVirtualEdgeNetworkGatewayInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVirtualEdgeNetworkGateway as schema.OperationSchema, input, options) as async.Operation<types.DeleteVirtualEdgeNetworkGatewayOutput>
+end
+
+function C:deleteVirtualEdgeNetworkGatewayAllowedAdvertisement(input: types.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement as schema.OperationSchema, input, options) as async.Operation<types.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>
+end
+
+function C:deleteVirtualEdgeNetworkGatewayRoutes(input: types.DeleteVirtualEdgeNetworkGatewayRoutesInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayRoutesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVirtualEdgeNetworkGatewayRoutes as schema.OperationSchema, input, options) as async.Operation<types.DeleteVirtualEdgeNetworkGatewayRoutesOutput>
+end
+
+function C:deleteVirtualEdgeNetworkGatewayRouteTable(input: types.DeleteVirtualEdgeNetworkGatewayRouteTableInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayRouteTableOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVirtualEdgeNetworkGatewayRouteTable as schema.OperationSchema, input, options) as async.Operation<types.DeleteVirtualEdgeNetworkGatewayRouteTableOutput>
+end
+
+function C:deleteVirtualEdgeNetworkGatewayRouteTableAssociation(input: types.DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVirtualEdgeNetworkGatewayRouteTableAssociation as schema.OperationSchema, input, options) as async.Operation<types.DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>
+end
+
+function C:deleteVirtualEdgeNetworkRouteServerPeer(input: types.DeleteVirtualEdgeNetworkRouteServerPeerInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVirtualEdgeNetworkRouteServerPeerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVirtualEdgeNetworkRouteServerPeer as schema.OperationSchema, input, options) as async.Operation<types.DeleteVirtualEdgeNetworkRouteServerPeerOutput>
 end
 
 function C:deleteVolume(input: types.DeleteVolumeInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVolumeOutput>
@@ -2579,6 +2688,18 @@ function C:describeSecondaryInterfaces(input: types.DescribeSecondaryInterfacesI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSecondaryInterfaces as schema.OperationSchema, input, options) as async.Operation<types.DescribeSecondaryInterfacesOutput>
 end
 
+function C:describeSecondaryNetworkAclAssociations(input: types.DescribeSecondaryNetworkAclAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeSecondaryNetworkAclAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSecondaryNetworkAclAssociations as schema.OperationSchema, input, options) as async.Operation<types.DescribeSecondaryNetworkAclAssociationsOutput>
+end
+
+function C:describeSecondaryNetworkAclEntries(input: types.DescribeSecondaryNetworkAclEntriesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeSecondaryNetworkAclEntriesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSecondaryNetworkAclEntries as schema.OperationSchema, input, options) as async.Operation<types.DescribeSecondaryNetworkAclEntriesOutput>
+end
+
+function C:describeSecondaryNetworkAcls(input: types.DescribeSecondaryNetworkAclsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeSecondaryNetworkAclsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSecondaryNetworkAcls as schema.OperationSchema, input, options) as async.Operation<types.DescribeSecondaryNetworkAclsOutput>
+end
+
 function C:describeSecondaryNetworks(input: types.DescribeSecondaryNetworksInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeSecondaryNetworksOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSecondaryNetworks as schema.OperationSchema, input, options) as async.Operation<types.DescribeSecondaryNetworksOutput>
 end
@@ -2745,6 +2866,38 @@ end
 
 function C:describeVerifiedAccessTrustProviders(input: types.DescribeVerifiedAccessTrustProvidersInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVerifiedAccessTrustProvidersOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVerifiedAccessTrustProviders as schema.OperationSchema, input, options) as async.Operation<types.DescribeVerifiedAccessTrustProvidersOutput>
+end
+
+function C:describeVirtualEdgeNetworkGatewayAllowedAdvertisements(input: types.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements as schema.OperationSchema, input, options) as async.Operation<types.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>
+end
+
+function C:describeVirtualEdgeNetworkGatewayRoutes(input: types.DescribeVirtualEdgeNetworkGatewayRoutesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRoutesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVirtualEdgeNetworkGatewayRoutes as schema.OperationSchema, input, options) as async.Operation<types.DescribeVirtualEdgeNetworkGatewayRoutesOutput>
+end
+
+function C:describeVirtualEdgeNetworkGatewayRouteTableAssociations(input: types.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVirtualEdgeNetworkGatewayRouteTableAssociations as schema.OperationSchema, input, options) as async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>
+end
+
+function C:describeVirtualEdgeNetworkGatewayRouteTableFib(input: types.DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVirtualEdgeNetworkGatewayRouteTableFib as schema.OperationSchema, input, options) as async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>
+end
+
+function C:describeVirtualEdgeNetworkGatewayRouteTableRib(input: types.DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVirtualEdgeNetworkGatewayRouteTableRib as schema.OperationSchema, input, options) as async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>
+end
+
+function C:describeVirtualEdgeNetworkGatewayRouteTables(input: types.DescribeVirtualEdgeNetworkGatewayRouteTablesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVirtualEdgeNetworkGatewayRouteTables as schema.OperationSchema, input, options) as async.Operation<types.DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>
+end
+
+function C:describeVirtualEdgeNetworkGateways(input: types.DescribeVirtualEdgeNetworkGatewaysInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkGatewaysOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVirtualEdgeNetworkGateways as schema.OperationSchema, input, options) as async.Operation<types.DescribeVirtualEdgeNetworkGatewaysOutput>
+end
+
+function C:describeVirtualEdgeNetworkRouteServerPeers(input: types.DescribeVirtualEdgeNetworkRouteServerPeersInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVirtualEdgeNetworkRouteServerPeersOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVirtualEdgeNetworkRouteServerPeers as schema.OperationSchema, input, options) as async.Operation<types.DescribeVirtualEdgeNetworkRouteServerPeersOutput>
 end
 
 function C:describeVolumeAttribute(input: types.DescribeVolumeAttributeInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVolumeAttributeOutput>
@@ -3153,6 +3306,10 @@ end
 
 function C:exportVerifiedAccessInstanceClientConfiguration(input: types.ExportVerifiedAccessInstanceClientConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.ExportVerifiedAccessInstanceClientConfigurationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ExportVerifiedAccessInstanceClientConfiguration as schema.OperationSchema, input, options) as async.Operation<types.ExportVerifiedAccessInstanceClientConfigurationOutput>
+end
+
+function C:failoverVolumes(input: types.FailoverVolumesInput, options?: base_client.InvokeOptions): async.Operation<types.FailoverVolumesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.FailoverVolumes as schema.OperationSchema, input, options) as async.Operation<types.FailoverVolumesOutput>
 end
 
 function C:getActiveVpnTunnelStatus(input: types.GetActiveVpnTunnelStatusInput, options?: base_client.InvokeOptions): async.Operation<types.GetActiveVpnTunnelStatusOutput>
@@ -3767,6 +3924,10 @@ function C:modifyTransitGatewayNetworkFunctionAttachment(input: types.ModifyTran
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyTransitGatewayNetworkFunctionAttachment as schema.OperationSchema, input, options) as async.Operation<types.ModifyTransitGatewayNetworkFunctionAttachmentOutput>
 end
 
+function C:modifyTransitGatewayPeeringAttachment(input: types.ModifyTransitGatewayPeeringAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyTransitGatewayPeeringAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyTransitGatewayPeeringAttachment as schema.OperationSchema, input, options) as async.Operation<types.ModifyTransitGatewayPeeringAttachmentOutput>
+end
+
 function C:modifyTransitGatewayPolicyTableEntry(input: types.ModifyTransitGatewayPolicyTableEntryInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyTransitGatewayPolicyTableEntryOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyTransitGatewayPolicyTableEntry as schema.OperationSchema, input, options) as async.Operation<types.ModifyTransitGatewayPolicyTableEntryOutput>
 end
@@ -3965,6 +4126,10 @@ end
 
 function C:rejectTransitGatewayPeeringAttachment(input: types.RejectTransitGatewayPeeringAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.RejectTransitGatewayPeeringAttachmentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RejectTransitGatewayPeeringAttachment as schema.OperationSchema, input, options) as async.Operation<types.RejectTransitGatewayPeeringAttachmentOutput>
+end
+
+function C:rejectTransitGatewaySseConnectAttachment(input: types.RejectTransitGatewaySseConnectAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.RejectTransitGatewaySseConnectAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RejectTransitGatewaySseConnectAttachment as schema.OperationSchema, input, options) as async.Operation<types.RejectTransitGatewaySseConnectAttachmentOutput>
 end
 
 function C:rejectTransitGatewayVpcAttachment(input: types.RejectTransitGatewayVpcAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.RejectTransitGatewayVpcAttachmentOutput>

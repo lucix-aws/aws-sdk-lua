@@ -111,6 +111,14 @@ local record M
         AddressDefinition: string
     end
 
+    -- The public IP addresses that an internet gateway firewall uses for network address translation in one Availability Zone. Resources that don't have a public IP address reach the internet through these addresses. Network Firewall manages the addresses for you: it allocates them in your account and adds or removes addresses automatically based on traffic.
+    record AddressTranslations
+        -- The public IPv6 addresses that the internet gateway firewall uses for network address translation in this Availability Zone.
+        PublicIPv6Addresses: {string}
+        -- The public IPv4 addresses that the internet gateway firewall uses for network address translation in this Availability Zone.
+        PublicIPv4Addresses: {string}
+    end
+
     enum EnabledAnalysisType
         "TLS_SNI"
         "HTTP_HOST"
@@ -191,6 +199,11 @@ local record M
         AvailabilityZone: string
     end
 
+    enum FirewallType
+        "FIREWALL"
+        "IGW_FIREWALL"
+    end
+
     record AssociateAvailabilityZonesInput
         -- An optional token that you can use for optimistic locking. Network Firewall returns a token to your requests that access the firewall. The token marks the state of the firewall resource at the time of the request.
         -- To make an unconditional change to the firewall, omit the token in your update request. Without the token, Network Firewall performs your updates regardless of whether the firewall has changed since you last retrieved it.
@@ -204,6 +217,11 @@ local record M
         FirewallName: string
         -- Required. The Availability Zones where you want to create firewall endpoints. You must specify at least one Availability Zone.
         AvailabilityZoneMappings: {AvailabilityZoneMapping}
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     record AssociateAvailabilityZonesOutput
@@ -249,6 +267,11 @@ local record M
         FirewallName: string
         -- The Amazon Resource Name (ARN) of the firewall policy.
         FirewallPolicyArn: string
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     record AssociateFirewallPolicyOutput
@@ -332,6 +355,7 @@ local record M
         "ERROR"
         "SCALING"
         "READY"
+        "STANDBY"
     end
 
     -- The definition and status of the firewall endpoint for a single subnet. In each configured subnet, Network Firewall instantiates a firewall
@@ -349,6 +373,8 @@ local record M
         -- The current status of the firewall endpoint instantiation in the subnet.
         -- When this value is READY, the endpoint is available to handle network traffic. Otherwise,
         -- this value reflects its state, for example CREATING or DELETING.
+        -- For an internet gateway firewall, STANDBY indicates an Availability Zone that has no resources yet.
+        -- Network Firewall provisions the endpoint there when the first resource is launched in that Availability Zone.
         Status: string
         -- If Network Firewall fails to create or delete the firewall endpoint in the subnet, it populates this with the reason for the error or failure and how to resolve it.
         -- A FAILED status indicates a non-recoverable state, and a ERROR status indicates an issue that you can fix.
@@ -639,6 +665,16 @@ local record M
         Type: string
     end
 
+    enum EnforcementMode
+        "POLICY_CONTROLLED"
+    end
+
+    -- Contains the settings that configure an internet gateway firewall. An internet gateway firewall inspects all traffic between your VPC and its internet gateway, without changes to your subnets or route tables. You can describe and list internet gateway firewalls in Network Firewall, but you can't create, modify, or delete them directly, because Amazon Web Services Network Security Manager creates and manages them on your behalf.
+    record IgwFirewallConfiguration
+        -- How the internet gateway firewall enforces its rules. The only supported value is POLICY_CONTROLLED, which means that the enforcement mode is set by the firewall policy that Amazon Web Services Network Security Manager associates with the firewall.
+        EnforcementMode: string
+    end
+
     enum ListenerPropertyType
         "HTTP"
         "HTTPS"
@@ -724,6 +760,9 @@ local record M
         -- Optional. A setting indicating whether the firewall is protected against changes to its Availability Zone configuration. When set to TRUE, you cannot add or remove Availability Zones without first disabling this protection using UpdateAvailabilityZoneChangeProtection.
         -- Default value: FALSE
         AvailabilityZoneChangeProtection: boolean
+        -- Settings that make this firewall an internet gateway firewall. An internet gateway firewall inspects all traffic between a VPC and its internet gateway, without changes to your subnets or route tables. Amazon Web Services Network Security Manager creates and manages internet gateway firewalls on your behalf, so you don't include this setting when you create a standard Network Firewall firewall.
+        -- When this setting is present, FirewallName must equal the VpcId, AvailabilityZoneMappings is required and must use Availability Zone IDs, and you can't specify SubnetMappings or a transit gateway.
+        IgwFirewallConfiguration: IgwFirewallConfiguration
         -- The NAT gateways that Network Firewall creates for a proxy mode firewall, one for each Availability Zone. When you specify this, you create a proxy mode firewall. Destinations see the IP address of the NAT gateway in the client's Availability Zone as the source of the traffic.
         -- Specify one mapping for each Availability Zone in VpcEndpoint, and no other Availability Zones. Each NAT gateway subnet must be in the VpcEndpoint VPC and can't be one of the firewall endpoint subnets.
         -- You need permission to call the Amazon EC2 CreateNatGateway action.
@@ -794,6 +833,8 @@ local record M
         AvailabilityZoneMappings: {AvailabilityZoneMapping}
         -- A setting indicating whether the firewall is protected against changes to its Availability Zone configuration. When set to TRUE, you must first disable this protection before adding or removing Availability Zones.
         AvailabilityZoneChangeProtection: boolean
+        -- Contains the settings that configure an internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC. Network Firewall returns this setting only for an internet gateway firewall. For a standard firewall, this setting isn't present.
+        IgwFirewallConfiguration: IgwFirewallConfiguration
         -- The NAT gateways that you specified for Network Firewall to create for a proxy mode firewall. To get the IDs and status of the NAT gateways that are attached to the firewall, see NatGatewayAttachments in the firewall's SyncStates.
         NatGatewayCreateMappings: {NatGatewayCreateMapping}
         -- The proxy settings of a proxy mode firewall: its listeners and, if you specified them, your own CertificateArn and DomainName.
@@ -813,6 +854,7 @@ local record M
         "DELETING"
         "READY"
         "FAILED"
+        "STANDBY"
     end
 
     enum PerObjectSyncStatus
@@ -874,6 +916,8 @@ local record M
         -- you add a subnet or modify the associated firewall policy, Network Firewall synchronizes the
         -- rules in the endpoint, so it can properly filter network traffic.
         Config: {string : PerObjectStatus}
+        -- The public IP addresses that an internet gateway firewall uses for network address translation in this Availability Zone. Network Firewall allocates these addresses in your account and adds or removes addresses automatically based on traffic. This setting is only present for an internet gateway firewall.
+        AddressTranslations: AddressTranslations
         -- The NAT gateway that's attached to a proxy mode firewall in the Availability Zone, and the status of the attachment. To get NAT gateway details, such as IP addresses, use the Amazon EC2 DescribeNatGateways action.
         -- A proxy mode firewall is READY when at least one Availability Zone's firewall endpoint and NAT gateway attachment are READY.
         NatGatewayAttachments: {NatGatewayAttachment}
@@ -918,6 +962,9 @@ local record M
         -- the ConfigurationSyncStateSummary value is IN_SYNC and the
         -- Attachment
         -- Status values for all of the configured subnets are READY.
+        -- For an internet gateway firewall, this setting is STANDBY while no Availability Zone in the VPC has resources
+        -- that need the firewall. Network Firewall provisions the firewall in an Availability Zone when the first resource is
+        -- launched there.
         Status: string
         -- The configuration sync state for the firewall. This summarizes the Config
         -- settings in the SyncStates for this firewall status object.
@@ -2551,6 +2598,11 @@ local record M
         -- The Amazon Resource Name (ARN) of the firewall.
         -- You must specify the ARN or the name, and you can specify both.
         FirewallArn: string
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
         -- Specifies whether to delete the NAT gateways that Network Firewall created for a proxy mode firewall when you delete the firewall. You can choose from the following values:
         -- FALSE - Network Firewall detaches the NAT gateways from the firewall and keeps them. This is the default.
         -- TRUE - Network Firewall also deletes the NAT gateways. The firewall status stays DELETING until they're deleted. You need permission to call the Amazon EC2 DeleteNatGateway action.
@@ -2746,6 +2798,11 @@ local record M
         -- The Amazon Resource Name (ARN) of the firewall.
         -- You must specify the ARN or the name, and you can specify both.
         FirewallArn: string
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     record DescribeFirewallOutput
@@ -2777,6 +2834,9 @@ local record M
         -- the ConfigurationSyncStateSummary value is IN_SYNC and the
         -- Attachment
         -- Status values for all of the configured subnets are READY.
+        -- For an internet gateway firewall, this setting is STANDBY while no Availability Zone in the VPC has resources
+        -- that need the firewall. Network Firewall provisions the firewall in an Availability Zone when the first resource is
+        -- launched there.
         Status: string
         -- The Availability Zones that the firewall currently supports. This includes all Availability Zones for which
         -- the firewall has a subnet defined.
@@ -2922,6 +2982,11 @@ local record M
         -- The descriptive name of the firewall. You can't change the name of a firewall after you create it.
         -- You must specify the ARN or the name, and you can specify both.
         FirewallName: string
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     enum LogDestinationType
@@ -3266,6 +3331,11 @@ local record M
         FirewallName: string
         -- Required. The Availability Zones to remove from the firewall's configuration.
         AvailabilityZoneMappings: {AvailabilityZoneMapping}
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     record DisassociateAvailabilityZonesOutput
@@ -3536,6 +3606,11 @@ local record M
         -- objects are available, in the response, Network Firewall provides a
         -- NextToken value that you can use in a subsequent call to get the next batch of objects.
         MaxResults: number
+        -- Specifies the firewall type to filter the results by. You can specify one of the following values:
+        -- IGW_FIREWALL - Returns only internet gateway firewalls, which Amazon Web Services Network Security Manager creates and manages for your VPCs.
+        -- FIREWALL - Returns only standard Network Firewall firewalls.
+        -- If you don't specify a type, the default is to return firewalls of both types.
+        FirewallType: string
     end
 
     record ListFirewallsOutput
@@ -4077,6 +4152,11 @@ local record M
         -- To make an unconditional change to the firewall, omit the token in your update request. Without the token, Network Firewall performs your updates regardless of whether the firewall has changed since you last retrieved it.
         -- To make a conditional change to the firewall, provide the token in your update request. Network Firewall uses the token to ensure that the firewall hasn't changed since you last retrieved it. If it has changed, the operation fails with an InvalidTokenException. If this happens, retrieve the firewall again to get a current copy of it with a new token. Reapply your changes as needed, then try the operation again using the new token.
         UpdateToken: string
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     record UpdateFirewallAnalysisSettingsOutput
@@ -4109,6 +4189,11 @@ local record M
         -- that the firewall is protected against deletion. Use this setting to protect against
         -- accidentally deleting a firewall that is in use. When you create a firewall, the operation initializes this flag to TRUE.
         DeleteProtection: boolean
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     record UpdateFirewallDeleteProtectionOutput
@@ -4140,6 +4225,11 @@ local record M
         -- The new description for the firewall. If you omit this setting, Network Firewall removes
         -- the description for the firewall.
         Description: string
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     record UpdateFirewallDescriptionOutput
@@ -4165,6 +4255,11 @@ local record M
         -- The descriptive name of the firewall. You can't change the name of a firewall after you create it.
         FirewallName: string
         EncryptionConfiguration: EncryptionConfiguration
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     record UpdateFirewallEncryptionConfigurationOutput
@@ -4227,6 +4322,11 @@ local record M
         -- Use this setting to protect against
         -- accidentally modifying the firewall policy for a firewall that is in use. When you create a firewall, the operation initializes this setting to TRUE.
         FirewallPolicyChangeProtection: boolean
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
     end
 
     record UpdateFirewallPolicyChangeProtectionOutput
@@ -4284,6 +4384,11 @@ local record M
         -- The descriptive name of the firewall. You can't change the name of a firewall after you create it.
         -- You must specify the ARN or the name, and you can specify both.
         FirewallName: string
+        -- The type of firewall that the request targets. Network Firewall supports the following firewall types:
+        -- IGW_FIREWALL - An internet gateway firewall, which Amazon Web Services Network Security Manager creates and manages for a VPC.
+        -- FIREWALL - A standard Network Firewall firewall.
+        -- If you specify the firewall ARN, the type must match the resource type in the ARN. If you specify only the firewall name, Network Firewall uses this value to identify the firewall. If you don't specify a type, the default is FIREWALL.
+        FirewallType: string
         -- Defines how Network Firewall performs logging for a firewall. If you omit this setting,
         -- Network Firewall disables logging for the firewall.
         LoggingConfiguration: LoggingConfiguration

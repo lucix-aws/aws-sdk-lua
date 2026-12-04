@@ -310,6 +310,24 @@ function M.items_list_model_invocation_jobs(client, input)
     })
 end
 
+--- Returns a page iterator for listProjects.
+function M.pages_list_projects(client, input)
+    return paginator.pages(client, "listProjects", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "projectSummaries",
+    })
+end
+
+--- Returns an item iterator for listProjects.
+function M.items_list_projects(client, input)
+    return paginator.items(client, "listProjects", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "projectSummaries",
+    })
+end
+
 --- Returns a page iterator for listPromptRouters.
 function M.pages_list_prompt_routers(client, input)
     return paginator.pages(client, "listPromptRouters", input, {
@@ -343,6 +361,24 @@ function M.items_list_provisioned_model_throughputs(client, input)
         input_token = "nextToken",
         output_token = "nextToken",
         items = "provisionedModelSummaries",
+    })
+end
+
+--- Returns a page iterator for listTrustedAccessPrograms.
+function M.pages_list_trusted_access_programs(client, input)
+    return paginator.pages(client, "listTrustedAccessPrograms", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "programSummaries",
+    })
+end
+
+--- Returns an item iterator for listTrustedAccessPrograms.
+function M.items_list_trusted_access_programs(client, input)
+    return paginator.items(client, "listTrustedAccessPrograms", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "programSummaries",
     })
 end
 

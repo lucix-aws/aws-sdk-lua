@@ -32,7 +32,7 @@ return
         ServiceType = {
             type = "string",
             required = true,
-            documentation = "The service type: ACM or ACM-ACME. Injected via @staticContextParams.",
+            documentation = "The service type: ACM, ACM-ACME or ACM-INVENTORY. Injected via @staticContextParams.",
         },
     },
     rules = {
@@ -199,6 +199,49 @@ return
                             conditions = {},
                             error = "ACME operations are only available in the aws and aws-us-gov partitions",
                             type = "error",
+                        },
+                    },
+                },
+                {
+                    documentation = "Certificate inventory operations",
+                    type = "tree",
+                    conditions = {
+                        {
+                            fn = "stringEquals",
+                            argv = {
+                                {
+                                    ref = "ServiceType",
+                                },
+                                "ACM-INVENTORY",
+                            },
+                        },
+                    },
+                    rules = {
+                        {
+                            documentation = "Certificate inventory FIPS (always dual-stack)",
+                            conditions = {
+                                {
+                                    fn = "booleanEquals",
+                                    argv = {
+                                        {
+                                            ref = "UseFIPS",
+                                        },
+                                        true,
+                                    },
+                                },
+                            },
+                            endpoint = {
+                                url = "https://acm-inventory-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                            },
+                            type = "endpoint",
+                        },
+                        {
+                            documentation = "Certificate inventory standard (always dual-stack)",
+                            conditions = {},
+                            endpoint = {
+                                url = "https://acm-inventory.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                            },
+                            type = "endpoint",
                         },
                     },
                 },

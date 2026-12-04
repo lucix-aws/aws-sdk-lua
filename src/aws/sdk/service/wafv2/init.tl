@@ -39,6 +39,8 @@ local record Client
     disassociateWebACL: function(Client, types.DisassociateWebACLInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateWebACLOutput>
     generateMobileSdkReleaseUrl: function(Client, types.GenerateMobileSdkReleaseUrlInput, ? base_client.InvokeOptions): async.Operation<types.GenerateMobileSdkReleaseUrlOutput>
     getDecryptedAPIKey: function(Client, types.GetDecryptedAPIKeyInput, ? base_client.InvokeOptions): async.Operation<types.GetDecryptedAPIKeyOutput>
+    getEvent: function(Client, types.GetEventInput, ? base_client.InvokeOptions): async.Operation<types.GetEventOutput>
+    getEventActor: function(Client, types.GetEventActorInput, ? base_client.InvokeOptions): async.Operation<types.GetEventActorOutput>
     getIPSet: function(Client, types.GetIPSetInput, ? base_client.InvokeOptions): async.Operation<types.GetIPSetOutput>
     getLoggingConfiguration: function(Client, types.GetLoggingConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetLoggingConfigurationOutput>
     getManagedRuleSet: function(Client, types.GetManagedRuleSetInput, ? base_client.InvokeOptions): async.Operation<types.GetManagedRuleSetOutput>
@@ -57,6 +59,9 @@ local record Client
     listAPIKeys: function(Client, types.ListAPIKeysInput, ? base_client.InvokeOptions): async.Operation<types.ListAPIKeysOutput>
     listAvailableManagedRuleGroups: function(Client, types.ListAvailableManagedRuleGroupsInput, ? base_client.InvokeOptions): async.Operation<types.ListAvailableManagedRuleGroupsOutput>
     listAvailableManagedRuleGroupVersions: function(Client, types.ListAvailableManagedRuleGroupVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListAvailableManagedRuleGroupVersionsOutput>
+    listEventActors: function(Client, types.ListEventActorsInput, ? base_client.InvokeOptions): async.Operation<types.ListEventActorsOutput>
+    listEvents: function(Client, types.ListEventsInput, ? base_client.InvokeOptions): async.Operation<types.ListEventsOutput>
+    listEventsByWebACL: function(Client, types.ListEventsByWebACLInput, ? base_client.InvokeOptions): async.Operation<types.ListEventsByWebACLOutput>
     listIPSets: function(Client, types.ListIPSetsInput, ? base_client.InvokeOptions): async.Operation<types.ListIPSetsOutput>
     listLoggingConfigurations: function(Client, types.ListLoggingConfigurationsInput, ? base_client.InvokeOptions): async.Operation<types.ListLoggingConfigurationsOutput>
     listManagedRuleSets: function(Client, types.ListManagedRuleSetsInput, ? base_client.InvokeOptions): async.Operation<types.ListManagedRuleSetsOutput>
@@ -205,6 +210,14 @@ function C:getDecryptedAPIKey(input: types.GetDecryptedAPIKeyInput, options?: ba
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDecryptedAPIKey as schema.OperationSchema, input, options) as async.Operation<types.GetDecryptedAPIKeyOutput>
 end
 
+function C:getEvent(input: types.GetEventInput, options?: base_client.InvokeOptions): async.Operation<types.GetEventOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetEvent as schema.OperationSchema, input, options) as async.Operation<types.GetEventOutput>
+end
+
+function C:getEventActor(input: types.GetEventActorInput, options?: base_client.InvokeOptions): async.Operation<types.GetEventActorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetEventActor as schema.OperationSchema, input, options) as async.Operation<types.GetEventActorOutput>
+end
+
 function C:getIPSet(input: types.GetIPSetInput, options?: base_client.InvokeOptions): async.Operation<types.GetIPSetOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIPSet as schema.OperationSchema, input, options) as async.Operation<types.GetIPSetOutput>
 end
@@ -275,6 +288,18 @@ end
 
 function C:listAvailableManagedRuleGroupVersions(input: types.ListAvailableManagedRuleGroupVersionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAvailableManagedRuleGroupVersionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAvailableManagedRuleGroupVersions as schema.OperationSchema, input, options) as async.Operation<types.ListAvailableManagedRuleGroupVersionsOutput>
+end
+
+function C:listEventActors(input: types.ListEventActorsInput, options?: base_client.InvokeOptions): async.Operation<types.ListEventActorsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListEventActors as schema.OperationSchema, input, options) as async.Operation<types.ListEventActorsOutput>
+end
+
+function C:listEvents(input: types.ListEventsInput, options?: base_client.InvokeOptions): async.Operation<types.ListEventsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListEvents as schema.OperationSchema, input, options) as async.Operation<types.ListEventsOutput>
+end
+
+function C:listEventsByWebACL(input: types.ListEventsByWebACLInput, options?: base_client.InvokeOptions): async.Operation<types.ListEventsByWebACLOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListEventsByWebACL as schema.OperationSchema, input, options) as async.Operation<types.ListEventsByWebACLOutput>
 end
 
 function C:listIPSets(input: types.ListIPSetsInput, options?: base_client.InvokeOptions): async.Operation<types.ListIPSetsOutput>

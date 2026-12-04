@@ -32,6 +32,8 @@ M.FeatureNameList = schema.new({ type = "list", list_member = prelude.String })
 
 M.CACertificateIdentifiersList = schema.new({ type = "list", list_member = prelude.String })
 
+M.EncryptionContextMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.AvailabilityZones = schema.new({ type = "list", list_member = prelude.String })
 
 M.VpcSecurityGroupIdList = schema.new({ type = "list", list_member = prelude.String })
@@ -52,8 +54,6 @@ M.EventCategoriesList = schema.new({ type = "list", list_member = prelude.String
 
 M.SourceIdsList = schema.new({ type = "list", list_member = prelude.String })
 
-M.EncryptionContextMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
-
 M.IntegrationErrorList = schema.new({ type = "list", list_member = M.IntegrationError })
 
 M.AccountQuotaList = schema.new({ type = "list", list_member = M.AccountQuota })
@@ -62,7 +62,13 @@ M.FilterList = schema.new({ type = "list", list_member = M.Filter })
 
 M.BlueGreenDeploymentList = schema.new({ type = "list", list_member = M.BlueGreenDeployment })
 
+M.BranchList = schema.new({ type = "list", list_member = M.Branch })
+
 M.CertificateList = schema.new({ type = "list", list_member = M.Certificate })
+
+M.DataGroupRestoreWindowList = schema.new({ type = "list", list_member = M.DataGroupRestoreWindow })
+
+M.DataGroupList = schema.new({ type = "list", list_member = M.DataGroup })
 
 M.DBCapacityReservationList = schema.new({ type = "list", list_member = M.DBCapacityReservation })
 
@@ -72,11 +78,21 @@ M.DBClusterBacktrackList = schema.new({ type = "list", list_member = M.DBCluster
 
 M.DBClusterEndpointList = schema.new({ type = "list", list_member = M.DBClusterEndpoint })
 
+M.DBClusterGroupAutomatedBackupMemberList = schema.new({ type = "list", list_member = M.DBClusterGroupAutomatedBackupMember })
+
+M.DBClusterGroupAutomatedBackupList = schema.new({ type = "list", list_member = M.DBClusterGroupAutomatedBackup })
+
+M.DBClusterGroupList = schema.new({ type = "list", list_member = M.DBClusterGroup })
+
+M.DBClusterGroupSnapshotList = schema.new({ type = "list", list_member = M.DBClusterGroupSnapshot })
+
 M.DBClusterParameterGroupList = schema.new({ type = "list", list_member = M.DBClusterParameterGroup })
 
 M.ParametersList = schema.new({ type = "list", list_member = M.Parameter })
 
 M.DBClusterList = schema.new({ type = "list", list_member = M.DBCluster })
+
+M.DBClusterSnapshotDataGroupsList = schema.new({ type = "list", list_member = M.DBClusterSnapshotDataGroup })
 
 M.DBClusterSnapshotList = schema.new({ type = "list", list_member = M.DBClusterSnapshot })
 
@@ -154,6 +170,12 @@ M.OptionNamesList = schema.new({ type = "list", list_member = prelude.String })
 
 M.KeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.DataGroupRestoreConfigurationList = schema.new({ type = "list", list_member = M.DataGroupRestoreConfiguration })
+
+M.MemberClusterOverrideList = schema.new({ type = "list", list_member = M.MemberClusterOverride })
+
+M.TableIdentifierList = schema.new({ type = "list", list_member = prelude.String })
+
 M.PendingMaintenanceActionDetails = schema.new({ type = "list", list_member = M.PendingMaintenanceAction })
 
 M.EC2SecurityGroupList = schema.new({ type = "list", list_member = M.EC2SecurityGroup })
@@ -168,6 +190,8 @@ M.SwitchoverDetailList = schema.new({ type = "list", list_member = M.SwitchoverD
 
 M.BlueGreenDeploymentTaskList = schema.new({ type = "list", list_member = M.BlueGreenDeploymentTask })
 
+M.VpcSecurityGroupMembershipList = schema.new({ type = "list", list_member = M.VpcSecurityGroupMembership })
+
 M.DBClusterOptionGroupMemberships = schema.new({ type = "list", list_member = M.DBClusterOptionGroupStatus })
 
 M.ReadReplicaIdentifierList = schema.new({ type = "list", list_member = prelude.String })
@@ -176,11 +200,15 @@ M.DBClusterStatusInfoList = schema.new({ type = "list", list_member = M.DBCluste
 
 M.DBClusterMemberList = schema.new({ type = "list", list_member = M.DBClusterMember })
 
-M.VpcSecurityGroupMembershipList = schema.new({ type = "list", list_member = M.VpcSecurityGroupMembership })
-
 M.DBClusterRoles = schema.new({ type = "list", list_member = M.DBClusterRole })
 
 M.DomainMembershipList = schema.new({ type = "list", list_member = M.DomainMembership })
+
+M.RoutingEndpointConfigurationParameterMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.DBClusterGroupMemberList = schema.new({ type = "list", list_member = M.DBClusterGroupMember })
+
+M.DBClusterGroupMemberSnapshotList = schema.new({ type = "list", list_member = M.DBClusterGroupMemberSnapshot })
 
 M.DBSecurityGroupMembershipList = schema.new({ type = "list", list_member = M.DBSecurityGroupMembership })
 
@@ -281,6 +309,124 @@ M.AccountQuota = schema.new({
             type = "long",
             name = "Max",
             target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.AddDBClusterToDBClusterGroupInput = schema.new({
+    id = id.from(_N, "AddDBClusterToDBClusterGroupMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "AddDBClusterToDBClusterGroupInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "AddDBClusterToDBClusterGroupInput", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DBClusterGroupUpgradeWave = schema.new({
+            id = id.from(_N, "AddDBClusterToDBClusterGroupInput", "DBClusterGroupUpgradeWave"),
+            type = "integer",
+            name = "DBClusterGroupUpgradeWave",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.AddDBClusterToDBClusterGroupOutput = prelude.Unit
+
+M.DBClusterGroupMemberQuotaExceededFault = schema.new({
+    id = id.from(_N, "DBClusterGroupMemberQuotaExceededFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterGroupMemberQuotaExceeded", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterGroupMemberQuotaExceededFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterGroupNotFoundFault = schema.new({
+    id = id.from(_N, "DBClusterGroupNotFoundFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterGroupNotFound", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterGroupNotFoundFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterNotFoundFault = schema.new({
+    id = id.from(_N, "DBClusterNotFoundFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterNotFoundFault", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterNotFoundFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidDBClusterGroupStateFault = schema.new({
+    id = id.from(_N, "InvalidDBClusterGroupStateFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidDBClusterGroupState", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidDBClusterGroupStateFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidDBClusterStateFault = schema.new({
+    id = id.from(_N, "InvalidDBClusterStateFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidDBClusterStateFault", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidDBClusterStateFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -425,23 +571,6 @@ M.AddRoleToDBClusterInput = schema.new({
 
 M.AddRoleToDBClusterOutput = prelude.Unit
 
-M.DBClusterNotFoundFault = schema.new({
-    id = id.from(_N, "DBClusterNotFoundFault"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-        [traits.AWS_QUERY_ERROR] = { code = "DBClusterNotFoundFault", httpResponseCode = 404 },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "DBClusterNotFoundFault", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.DBClusterRoleAlreadyExistsFault = schema.new({
     id = id.from(_N, "DBClusterRoleAlreadyExistsFault"),
     type = "structure",
@@ -469,23 +598,6 @@ M.DBClusterRoleQuotaExceededFault = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "DBClusterRoleQuotaExceededFault", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.InvalidDBClusterStateFault = schema.new({
-    id = id.from(_N, "InvalidDBClusterStateFault"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-        [traits.AWS_QUERY_ERROR] = { code = "InvalidDBClusterStateFault", httpResponseCode = 400 },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InvalidDBClusterStateFault", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -803,6 +915,40 @@ M.BlueGreenDeploymentNotFoundFault = schema.new({
     },
 })
 
+M.BranchNotFoundFault = schema.new({
+    id = id.from(_N, "BranchNotFoundFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "BranchNotFound", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "BranchNotFoundFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DataGroupNotFoundFault = schema.new({
+    id = id.from(_N, "DataGroupNotFoundFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DataGroupNotFoundFault", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DataGroupNotFoundFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DBCapacityReservationNotFoundFault = schema.new({
     id = id.from(_N, "DBCapacityReservationNotFoundFault"),
     type = "structure",
@@ -813,6 +959,40 @@ M.DBCapacityReservationNotFoundFault = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "DBCapacityReservationNotFoundFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterGroupAutomatedBackupNotFoundFault = schema.new({
+    id = id.from(_N, "DBClusterGroupAutomatedBackupNotFoundFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterGroupAutomatedBackupNotFound", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackupNotFoundFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterGroupSnapshotNotFoundFault = schema.new({
+    id = id.from(_N, "DBClusterGroupSnapshotNotFoundFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterGroupSnapshotNotFound", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshotNotFoundFault", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -2103,6 +2283,12 @@ M.DBClusterSnapshot = schema.new({
             type = "string",
             name = "DBSystemId",
             target_id = prelude.String.id,
+        }),
+        CustomDataGroupPresent = schema.new({
+            id = id.from(_N, "DBClusterSnapshot", "CustomDataGroupPresent"),
+            type = "boolean",
+            name = "CustomDataGroupPresent",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -3462,6 +3648,328 @@ M.StorageQuotaExceededFault = schema.new({
     },
 })
 
+M.BranchAlreadyExistsFault = schema.new({
+    id = id.from(_N, "BranchAlreadyExistsFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "BranchAlreadyExists", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "BranchAlreadyExistsFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BranchQuotaExceededFault = schema.new({
+    id = id.from(_N, "BranchQuotaExceededFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "BranchQuotaExceeded", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "BranchQuotaExceededFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BranchScalingConfiguration = schema.new({
+    id = id.from(_N, "BranchScalingConfiguration"),
+    type = "structure",
+    members = {
+        MaxCapacity = schema.new({
+            id = id.from(_N, "BranchScalingConfiguration", "MaxCapacity"),
+            type = "double",
+            name = "MaxCapacity",
+            target_id = prelude.Double.id,
+        }),
+        SecondsUntilAutoPause = schema.new({
+            id = id.from(_N, "BranchScalingConfiguration", "SecondsUntilAutoPause"),
+            type = "integer",
+            name = "SecondsUntilAutoPause",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.CreateBranchInput = schema.new({
+    id = id.from(_N, "CreateBranchMessage"),
+    type = "structure",
+    members = {
+        BranchName = schema.new({
+            id = id.from(_N, "CreateBranchInput", "BranchName"),
+            type = "string",
+            name = "BranchName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ScalingConfiguration = schema.new({
+            id = id.from(_N, "CreateBranchInput", "ScalingConfiguration"),
+            type = "structure",
+            name = "ScalingConfiguration",
+            target_id = id.from(_N, "BranchScalingConfiguration"),
+            target = M.BranchScalingConfiguration,
+        }),
+        SourceBranchName = schema.new({
+            id = id.from(_N, "CreateBranchInput", "SourceBranchName"),
+            type = "string",
+            name = "SourceBranchName",
+            target_id = prelude.String.id,
+        }),
+        SourceDBClusterIdentifier = schema.new({
+            id = id.from(_N, "CreateBranchInput", "SourceDBClusterIdentifier"),
+            type = "string",
+            name = "SourceDBClusterIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateBranchInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+        TtlSeconds = schema.new({
+            id = id.from(_N, "CreateBranchInput", "TtlSeconds"),
+            type = "long",
+            name = "TtlSeconds",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.Branch = schema.new({
+    id = id.from(_N, "Branch"),
+    type = "structure",
+    members = {
+        BranchArn = schema.new({
+            id = id.from(_N, "Branch", "BranchArn"),
+            type = "string",
+            name = "BranchArn",
+            target_id = prelude.String.id,
+        }),
+        BranchCreateTime = schema.new({
+            id = id.from(_N, "Branch", "BranchCreateTime"),
+            type = "timestamp",
+            name = "BranchCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        BranchExpiryTime = schema.new({
+            id = id.from(_N, "Branch", "BranchExpiryTime"),
+            type = "timestamp",
+            name = "BranchExpiryTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        BranchName = schema.new({
+            id = id.from(_N, "Branch", "BranchName"),
+            type = "string",
+            name = "BranchName",
+            target_id = prelude.String.id,
+        }),
+        BranchResourceId = schema.new({
+            id = id.from(_N, "Branch", "BranchResourceId"),
+            type = "string",
+            name = "BranchResourceId",
+            target_id = prelude.String.id,
+        }),
+        DBClusterParameterGroup = schema.new({
+            id = id.from(_N, "Branch", "DBClusterParameterGroup"),
+            type = "string",
+            name = "DBClusterParameterGroup",
+            target_id = prelude.String.id,
+        }),
+        DBSubnetGroup = schema.new({
+            id = id.from(_N, "Branch", "DBSubnetGroup"),
+            type = "string",
+            name = "DBSubnetGroup",
+            target_id = prelude.String.id,
+        }),
+        Endpoint = schema.new({
+            id = id.from(_N, "Branch", "Endpoint"),
+            type = "string",
+            name = "Endpoint",
+            target_id = prelude.String.id,
+        }),
+        Engine = schema.new({
+            id = id.from(_N, "Branch", "Engine"),
+            type = "string",
+            name = "Engine",
+            target_id = prelude.String.id,
+        }),
+        EngineVersion = schema.new({
+            id = id.from(_N, "Branch", "EngineVersion"),
+            type = "string",
+            name = "EngineVersion",
+            target_id = prelude.String.id,
+        }),
+        HttpEndpointEnabled = schema.new({
+            id = id.from(_N, "Branch", "HttpEndpointEnabled"),
+            type = "boolean",
+            name = "HttpEndpointEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        IAMDatabaseAuthenticationEnabled = schema.new({
+            id = id.from(_N, "Branch", "IAMDatabaseAuthenticationEnabled"),
+            type = "boolean",
+            name = "IAMDatabaseAuthenticationEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        InternetAccessGatewayEnabled = schema.new({
+            id = id.from(_N, "Branch", "InternetAccessGatewayEnabled"),
+            type = "boolean",
+            name = "InternetAccessGatewayEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        Port = schema.new({
+            id = id.from(_N, "Branch", "Port"),
+            type = "integer",
+            name = "Port",
+            target_id = prelude.Integer.id,
+        }),
+        RootArn = schema.new({
+            id = id.from(_N, "Branch", "RootArn"),
+            type = "string",
+            name = "RootArn",
+            target_id = prelude.String.id,
+        }),
+        ScalingConfiguration = schema.new({
+            id = id.from(_N, "Branch", "ScalingConfiguration"),
+            type = "structure",
+            name = "ScalingConfiguration",
+            target_id = id.from(_N, "BranchScalingConfiguration"),
+            target = M.BranchScalingConfiguration,
+        }),
+        SourceArn = schema.new({
+            id = id.from(_N, "Branch", "SourceArn"),
+            type = "string",
+            name = "SourceArn",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "Branch", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        TagList = schema.new({
+            id = id.from(_N, "Branch", "TagList"),
+            type = "list",
+            name = "TagList",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+        TtlSeconds = schema.new({
+            id = id.from(_N, "Branch", "TtlSeconds"),
+            type = "long",
+            name = "TtlSeconds",
+            target_id = prelude.Long.id,
+        }),
+        VpcSecurityGroups = schema.new({
+            id = id.from(_N, "Branch", "VpcSecurityGroups"),
+            type = "list",
+            name = "VpcSecurityGroups",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VpcSecurityGroupMembership, traits = { [traits.XML_NAME] = { name = "VpcSecurityGroupMembership" } } }),
+        }),
+    },
+})
+
+M.CreateBranchOutput = schema.new({
+    id = id.from(_N, "CreateBranchResult"),
+    type = "structure",
+    members = {
+        Branch = schema.new({
+            id = id.from(_N, "CreateBranchOutput", "Branch"),
+            type = "structure",
+            name = "Branch",
+            target_id = id.from(_N, "Branch"),
+            target = M.Branch,
+        }),
+    },
+})
+
+M.InsufficientCapacityFault = schema.new({
+    id = id.from(_N, "InsufficientCapacityFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InsufficientCapacity", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InsufficientCapacityFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidBranchSourceFault = schema.new({
+    id = id.from(_N, "InvalidBranchSourceFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidBranchSource", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidBranchSourceFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidBranchStateFault = schema.new({
+    id = id.from(_N, "InvalidBranchStateFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidBranchState", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidBranchStateFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidVPCNetworkStateFault = schema.new({
+    id = id.from(_N, "InvalidVPCNetworkStateFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidVPCNetworkStateFault", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidVPCNetworkStateFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CreateCustomDBEngineVersionFault = schema.new({
     id = id.from(_N, "CreateCustomDBEngineVersionFault"),
     type = "structure",
@@ -3713,6 +4221,12 @@ M.UpgradeTarget = schema.new({
             name = "SupportsIntegrations",
             target_id = prelude.Boolean.id,
         }),
+        SupportsDataGroups = schema.new({
+            id = id.from(_N, "UpgradeTarget", "SupportsDataGroups"),
+            type = "boolean",
+            name = "SupportsDataGroups",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 
@@ -3948,12 +4462,24 @@ M.CreateCustomDBEngineVersionOutput = schema.new({
             name = "SupportsIntegrations",
             target_id = prelude.Boolean.id,
         }),
+        SupportsDataGroups = schema.new({
+            id = id.from(_N, "CreateCustomDBEngineVersionOutput", "SupportsDataGroups"),
+            type = "boolean",
+            name = "SupportsDataGroups",
+            target_id = prelude.Boolean.id,
+        }),
         ServerlessV2FeaturesSupport = schema.new({
             id = id.from(_N, "CreateCustomDBEngineVersionOutput", "ServerlessV2FeaturesSupport"),
             type = "structure",
             name = "ServerlessV2FeaturesSupport",
             target_id = id.from(_N, "ServerlessV2FeaturesSupport"),
             target = M.ServerlessV2FeaturesSupport,
+        }),
+        SupportsDBClusterGroup = schema.new({
+            id = id.from(_N, "CreateCustomDBEngineVersionOutput", "SupportsDBClusterGroup"),
+            type = "boolean",
+            name = "SupportsDBClusterGroup",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -4036,6 +4562,257 @@ M.InvalidCustomDBEngineVersionStateFault = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "InvalidCustomDBEngineVersionStateFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateDataGroupInput = schema.new({
+    id = id.from(_N, "CreateDataGroupMessage"),
+    type = "structure",
+    members = {
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "CreateDataGroupInput", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DataGroupName = schema.new({
+            id = id.from(_N, "CreateDataGroupInput", "DataGroupName"),
+            type = "string",
+            name = "DataGroupName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "CreateDataGroupInput", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+        AdditionalEncryptionContext = schema.new({
+            id = id.from(_N, "CreateDataGroupInput", "AdditionalEncryptionContext"),
+            type = "map",
+            name = "AdditionalEncryptionContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        EnableEndpoint = schema.new({
+            id = id.from(_N, "CreateDataGroupInput", "EnableEndpoint"),
+            type = "boolean",
+            name = "EnableEndpoint",
+            target_id = prelude.Boolean.id,
+        }),
+        DataGroupEndpointName = schema.new({
+            id = id.from(_N, "CreateDataGroupInput", "DataGroupEndpointName"),
+            type = "string",
+            name = "DataGroupEndpointName",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateDataGroupInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+    },
+})
+
+M.DataGroup = schema.new({
+    id = id.from(_N, "DataGroup"),
+    type = "structure",
+    members = {
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "DataGroup", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+        }),
+        TargetDBClusterIdentifier = schema.new({
+            id = id.from(_N, "DataGroup", "TargetDBClusterIdentifier"),
+            type = "string",
+            name = "TargetDBClusterIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DataGroupName = schema.new({
+            id = id.from(_N, "DataGroup", "DataGroupName"),
+            type = "string",
+            name = "DataGroupName",
+            target_id = prelude.String.id,
+        }),
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "DataGroup", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DataGroupArn = schema.new({
+            id = id.from(_N, "DataGroup", "DataGroupArn"),
+            type = "string",
+            name = "DataGroupArn",
+            target_id = prelude.String.id,
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "DataGroup", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+        AdditionalEncryptionContext = schema.new({
+            id = id.from(_N, "DataGroup", "AdditionalEncryptionContext"),
+            type = "map",
+            name = "AdditionalEncryptionContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DataGroup", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Endpoint = schema.new({
+            id = id.from(_N, "DataGroup", "Endpoint"),
+            type = "string",
+            name = "Endpoint",
+            target_id = prelude.String.id,
+        }),
+        ReaderEndpoint = schema.new({
+            id = id.from(_N, "DataGroup", "ReaderEndpoint"),
+            type = "string",
+            name = "ReaderEndpoint",
+            target_id = prelude.String.id,
+        }),
+        HostedZoneId = schema.new({
+            id = id.from(_N, "DataGroup", "HostedZoneId"),
+            type = "string",
+            name = "HostedZoneId",
+            target_id = prelude.String.id,
+        }),
+        TagList = schema.new({
+            id = id.from(_N, "DataGroup", "TagList"),
+            type = "list",
+            name = "TagList",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+        DataGroupCreateTime = schema.new({
+            id = id.from(_N, "DataGroup", "DataGroupCreateTime"),
+            type = "timestamp",
+            name = "DataGroupCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        StorageEncryptionType = schema.new({
+            id = id.from(_N, "DataGroup", "StorageEncryptionType"),
+            type = "string",
+            name = "StorageEncryptionType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateDataGroupOutput = schema.new({
+    id = id.from(_N, "CreateDataGroupResult"),
+    type = "structure",
+    members = {
+        DataGroup = schema.new({
+            id = id.from(_N, "CreateDataGroupOutput", "DataGroup"),
+            type = "structure",
+            name = "DataGroup",
+            target_id = id.from(_N, "DataGroup"),
+            target = M.DataGroup,
+        }),
+    },
+})
+
+M.DataGroupEndpointAlreadyExistsFault = schema.new({
+    id = id.from(_N, "DataGroupEndpointAlreadyExistsFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DataGroupEndpointAlreadyExistsFault", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DataGroupEndpointAlreadyExistsFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DataGroupEndpointNameRequiredFault = schema.new({
+    id = id.from(_N, "DataGroupEndpointNameRequiredFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DataGroupEndpointNameRequiredFault", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DataGroupEndpointNameRequiredFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DataGroupEndpointQuotaExceededFault = schema.new({
+    id = id.from(_N, "DataGroupEndpointQuotaExceededFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DataGroupEndpointQuotaExceededFault", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DataGroupEndpointQuotaExceededFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DataGroupNameInUseFault = schema.new({
+    id = id.from(_N, "DataGroupNameInUseFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DataGroupNameInUseFault", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DataGroupNameInUseFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DataGroupQuotaExceededFault = schema.new({
+    id = id.from(_N, "DataGroupQuotaExceededFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DataGroupQuotaExceededFault", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DataGroupQuotaExceededFault", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -4673,10 +5450,22 @@ M.CreateDBClusterInput = schema.new({
             name = "MasterUserAuthenticationType",
             target_id = prelude.String.id,
         }),
+        EnableVPCNetworking = schema.new({
+            id = id.from(_N, "CreateDBClusterInput", "EnableVPCNetworking"),
+            type = "boolean",
+            name = "EnableVPCNetworking",
+            target_id = prelude.Boolean.id,
+        }),
         WithExpressConfiguration = schema.new({
             id = id.from(_N, "CreateDBClusterInput", "WithExpressConfiguration"),
             type = "boolean",
             name = "WithExpressConfiguration",
+            target_id = prelude.Boolean.id,
+        }),
+        EnableInternetAccessGateway = schema.new({
+            id = id.from(_N, "CreateDBClusterInput", "EnableInternetAccessGateway"),
+            type = "boolean",
+            name = "EnableInternetAccessGateway",
             target_id = prelude.Boolean.id,
         }),
         AssociatedRoles = schema.new({
@@ -4970,6 +5759,18 @@ M.ClusterPendingModifiedValues = schema.new({
             name = "CertificateDetails",
             target_id = id.from(_N, "CertificateDetails"),
             target = M.CertificateDetails,
+        }),
+        VPCNetworkingEnabled = schema.new({
+            id = id.from(_N, "ClusterPendingModifiedValues", "VPCNetworkingEnabled"),
+            type = "boolean",
+            name = "VPCNetworkingEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        InternetAccessGatewayEnabled = schema.new({
+            id = id.from(_N, "ClusterPendingModifiedValues", "InternetAccessGatewayEnabled"),
+            type = "boolean",
+            name = "InternetAccessGatewayEnabled",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -5623,6 +6424,30 @@ M.DBCluster = schema.new({
             name = "InternetAccessGatewayEnabled",
             target_id = prelude.Boolean.id,
         }),
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "DBCluster", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupUpgradeWave = schema.new({
+            id = id.from(_N, "DBCluster", "DBClusterGroupUpgradeWave"),
+            type = "integer",
+            name = "DBClusterGroupUpgradeWave",
+            target_id = prelude.Integer.id,
+        }),
+        CustomDataGroupPresent = schema.new({
+            id = id.from(_N, "DBCluster", "CustomDataGroupPresent"),
+            type = "boolean",
+            name = "CustomDataGroupPresent",
+            target_id = prelude.Boolean.id,
+        }),
+        DataGroupDomainIdentifier = schema.new({
+            id = id.from(_N, "DBCluster", "DataGroupDomainIdentifier"),
+            type = "string",
+            name = "DataGroupDomainIdentifier",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5803,23 +6628,6 @@ M.InvalidSubnet = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "InvalidSubnet", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.InvalidVPCNetworkStateFault = schema.new({
-    id = id.from(_N, "InvalidVPCNetworkStateFault"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-        [traits.AWS_QUERY_ERROR] = { code = "InvalidVPCNetworkStateFault", httpResponseCode = 400 },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InvalidVPCNetworkStateFault", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -6029,6 +6837,638 @@ M.DBClusterEndpointQuotaExceededFault = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "DBClusterEndpointQuotaExceededFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RoutingEndpointConfiguration = schema.new({
+    id = id.from(_N, "RoutingEndpointConfiguration"),
+    type = "structure",
+    members = {
+        VpcSubnetIds = schema.new({
+            id = id.from(_N, "RoutingEndpointConfiguration", "VpcSubnetIds"),
+            type = "list",
+            name = "VpcSubnetIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "SubnetIdentifier" } } }),
+        }),
+        VpcSecurityGroupIds = schema.new({
+            id = id.from(_N, "RoutingEndpointConfiguration", "VpcSecurityGroupIds"),
+            type = "list",
+            name = "VpcSecurityGroupIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "VpcSecurityGroupId" } } }),
+        }),
+        NetworkType = schema.new({
+            id = id.from(_N, "RoutingEndpointConfiguration", "NetworkType"),
+            type = "string",
+            name = "NetworkType",
+            target_id = prelude.String.id,
+        }),
+        Parameters = schema.new({
+            id = id.from(_N, "RoutingEndpointConfiguration", "Parameters"),
+            type = "map",
+            name = "Parameters",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CreateDBClusterGroupInput = schema.new({
+    id = id.from(_N, "CreateDBClusterGroupMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Engine = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "Engine"),
+            type = "string",
+            name = "Engine",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PreferredMaintenanceWindow = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "PreferredMaintenanceWindow"),
+            type = "string",
+            name = "PreferredMaintenanceWindow",
+            target_id = prelude.String.id,
+        }),
+        CopyTagsToSnapshot = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "CopyTagsToSnapshot"),
+            type = "boolean",
+            name = "CopyTagsToSnapshot",
+            target_id = prelude.Boolean.id,
+        }),
+        PreferredBackupWindow = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "PreferredBackupWindow"),
+            type = "string",
+            name = "PreferredBackupWindow",
+            target_id = prelude.String.id,
+        }),
+        BackupRetentionPeriod = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "BackupRetentionPeriod"),
+            type = "integer",
+            name = "BackupRetentionPeriod",
+            target_id = prelude.Integer.id,
+        }),
+        DeletionProtection = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "DeletionProtection"),
+            type = "boolean",
+            name = "DeletionProtection",
+            target_id = prelude.Boolean.id,
+        }),
+        EnableRouting = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "EnableRouting"),
+            type = "boolean",
+            name = "EnableRouting",
+            target_id = prelude.Boolean.id,
+        }),
+        RoutingEndpointConfiguration = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "RoutingEndpointConfiguration"),
+            type = "structure",
+            name = "RoutingEndpointConfiguration",
+            target_id = id.from(_N, "RoutingEndpointConfiguration"),
+            target = M.RoutingEndpointConfiguration,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+        }),
+        AdminUsername = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "AdminUsername"),
+            type = "string",
+            name = "AdminUsername",
+            target_id = prelude.String.id,
+        }),
+        AdminUserPassword = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupInput", "AdminUserPassword"),
+            type = "string",
+            name = "AdminUserPassword",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterGroupMember = schema.new({
+    id = id.from(_N, "DBClusterGroupMember"),
+    type = "structure",
+    members = {
+        DBClusterArn = schema.new({
+            id = id.from(_N, "DBClusterGroupMember", "DBClusterArn"),
+            type = "string",
+            name = "DBClusterArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterGroupPendingModifiedValues = schema.new({
+    id = id.from(_N, "DBClusterGroupPendingModifiedValues"),
+    type = "structure",
+    members = {
+        EngineVersion = schema.new({
+            id = id.from(_N, "DBClusterGroupPendingModifiedValues", "EngineVersion"),
+            type = "string",
+            name = "EngineVersion",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RoutingEndpointConfigurationInfo = schema.new({
+    id = id.from(_N, "RoutingEndpointConfigurationInfo"),
+    type = "structure",
+    members = {
+        VpcSubnetIds = schema.new({
+            id = id.from(_N, "RoutingEndpointConfigurationInfo", "VpcSubnetIds"),
+            type = "list",
+            name = "VpcSubnetIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "SubnetIdentifier" } } }),
+        }),
+        VpcSecurityGroupIds = schema.new({
+            id = id.from(_N, "RoutingEndpointConfigurationInfo", "VpcSecurityGroupIds"),
+            type = "list",
+            name = "VpcSecurityGroupIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "VpcSecurityGroupId" } } }),
+        }),
+        NetworkType = schema.new({
+            id = id.from(_N, "RoutingEndpointConfigurationInfo", "NetworkType"),
+            type = "string",
+            name = "NetworkType",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "RoutingEndpointConfigurationInfo", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Endpoint = schema.new({
+            id = id.from(_N, "RoutingEndpointConfigurationInfo", "Endpoint"),
+            type = "string",
+            name = "Endpoint",
+            target_id = prelude.String.id,
+        }),
+        ReaderEndpoint = schema.new({
+            id = id.from(_N, "RoutingEndpointConfigurationInfo", "ReaderEndpoint"),
+            type = "string",
+            name = "ReaderEndpoint",
+            target_id = prelude.String.id,
+        }),
+        Port = schema.new({
+            id = id.from(_N, "RoutingEndpointConfigurationInfo", "Port"),
+            type = "integer",
+            name = "Port",
+            target_id = prelude.Integer.id,
+        }),
+        VpcId = schema.new({
+            id = id.from(_N, "RoutingEndpointConfigurationInfo", "VpcId"),
+            type = "string",
+            name = "VpcId",
+            target_id = prelude.String.id,
+        }),
+        Parameters = schema.new({
+            id = id.from(_N, "RoutingEndpointConfigurationInfo", "Parameters"),
+            type = "map",
+            name = "Parameters",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.DBClusterGroup = schema.new({
+    id = id.from(_N, "DBClusterGroup"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "DBClusterGroup", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupResourceId = schema.new({
+            id = id.from(_N, "DBClusterGroup", "DBClusterGroupResourceId"),
+            type = "string",
+            name = "DBClusterGroupResourceId",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupArn = schema.new({
+            id = id.from(_N, "DBClusterGroup", "DBClusterGroupArn"),
+            type = "string",
+            name = "DBClusterGroupArn",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DBClusterGroup", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Engine = schema.new({
+            id = id.from(_N, "DBClusterGroup", "Engine"),
+            type = "string",
+            name = "Engine",
+            target_id = prelude.String.id,
+        }),
+        MinEngineVersion = schema.new({
+            id = id.from(_N, "DBClusterGroup", "MinEngineVersion"),
+            type = "string",
+            name = "MinEngineVersion",
+            target_id = prelude.String.id,
+        }),
+        MaxEngineVersion = schema.new({
+            id = id.from(_N, "DBClusterGroup", "MaxEngineVersion"),
+            type = "string",
+            name = "MaxEngineVersion",
+            target_id = prelude.String.id,
+        }),
+        PendingModifiedValues = schema.new({
+            id = id.from(_N, "DBClusterGroup", "PendingModifiedValues"),
+            type = "structure",
+            name = "PendingModifiedValues",
+            target_id = id.from(_N, "DBClusterGroupPendingModifiedValues"),
+            target = M.DBClusterGroupPendingModifiedValues,
+        }),
+        PreferredMaintenanceWindow = schema.new({
+            id = id.from(_N, "DBClusterGroup", "PreferredMaintenanceWindow"),
+            type = "string",
+            name = "PreferredMaintenanceWindow",
+            target_id = prelude.String.id,
+        }),
+        CopyTagsToSnapshot = schema.new({
+            id = id.from(_N, "DBClusterGroup", "CopyTagsToSnapshot"),
+            type = "boolean",
+            name = "CopyTagsToSnapshot",
+            target_id = prelude.Boolean.id,
+        }),
+        PreferredBackupWindow = schema.new({
+            id = id.from(_N, "DBClusterGroup", "PreferredBackupWindow"),
+            type = "string",
+            name = "PreferredBackupWindow",
+            target_id = prelude.String.id,
+        }),
+        BackupRetentionPeriod = schema.new({
+            id = id.from(_N, "DBClusterGroup", "BackupRetentionPeriod"),
+            type = "integer",
+            name = "BackupRetentionPeriod",
+            target_id = prelude.Integer.id,
+        }),
+        EarliestRestorableTime = schema.new({
+            id = id.from(_N, "DBClusterGroup", "EarliestRestorableTime"),
+            type = "timestamp",
+            name = "EarliestRestorableTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        LatestRestorableTime = schema.new({
+            id = id.from(_N, "DBClusterGroup", "LatestRestorableTime"),
+            type = "timestamp",
+            name = "LatestRestorableTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        DBClusterGroupCreateTime = schema.new({
+            id = id.from(_N, "DBClusterGroup", "DBClusterGroupCreateTime"),
+            type = "timestamp",
+            name = "DBClusterGroupCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        DeletionProtection = schema.new({
+            id = id.from(_N, "DBClusterGroup", "DeletionProtection"),
+            type = "boolean",
+            name = "DeletionProtection",
+            target_id = prelude.Boolean.id,
+        }),
+        RoutingEnabled = schema.new({
+            id = id.from(_N, "DBClusterGroup", "RoutingEnabled"),
+            type = "boolean",
+            name = "RoutingEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        RoutingEndpointConfigurationInfo = schema.new({
+            id = id.from(_N, "DBClusterGroup", "RoutingEndpointConfigurationInfo"),
+            type = "structure",
+            name = "RoutingEndpointConfigurationInfo",
+            target_id = id.from(_N, "RoutingEndpointConfigurationInfo"),
+            target = M.RoutingEndpointConfigurationInfo,
+        }),
+        TagList = schema.new({
+            id = id.from(_N, "DBClusterGroup", "TagList"),
+            type = "list",
+            name = "TagList",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+        DBClusterGroupMembers = schema.new({
+            id = id.from(_N, "DBClusterGroup", "DBClusterGroupMembers"),
+            type = "list",
+            name = "DBClusterGroupMembers",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DBClusterGroupMember, traits = { [traits.XML_NAME] = { name = "DBClusterGroupMember" } } }),
+        }),
+        AdminUsername = schema.new({
+            id = id.from(_N, "DBClusterGroup", "AdminUsername"),
+            type = "string",
+            name = "AdminUsername",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateDBClusterGroupOutput = schema.new({
+    id = id.from(_N, "CreateDBClusterGroupResult"),
+    type = "structure",
+    members = {
+        DBClusterGroup = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupOutput", "DBClusterGroup"),
+            type = "structure",
+            name = "DBClusterGroup",
+            target_id = id.from(_N, "DBClusterGroup"),
+            target = M.DBClusterGroup,
+        }),
+    },
+})
+
+M.DBClusterGroupAlreadyExistsFault = schema.new({
+    id = id.from(_N, "DBClusterGroupAlreadyExistsFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterGroupAlreadyExists", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterGroupAlreadyExistsFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterGroupQuotaExceededFault = schema.new({
+    id = id.from(_N, "DBClusterGroupQuotaExceededFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterGroupQuotaExceeded", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterGroupQuotaExceededFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InsufficientAvailableIPsInSubnetFault = schema.new({
+    id = id.from(_N, "InsufficientAvailableIPsInSubnetFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InsufficientAvailableIPsInSubnetFault", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InsufficientAvailableIPsInSubnetFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateDBClusterGroupSnapshotInput = schema.new({
+    id = id.from(_N, "CreateDBClusterGroupSnapshotMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupSnapshotInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DBClusterGroupSnapshotIdentifier = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupSnapshotInput", "DBClusterGroupSnapshotIdentifier"),
+            type = "string",
+            name = "DBClusterGroupSnapshotIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupSnapshotInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+    },
+})
+
+M.DBClusterGroupMemberSnapshot = schema.new({
+    id = id.from(_N, "DBClusterGroupMemberSnapshot"),
+    type = "structure",
+    members = {
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "DBClusterGroupMemberSnapshot", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterResourceId = schema.new({
+            id = id.from(_N, "DBClusterGroupMemberSnapshot", "DBClusterResourceId"),
+            type = "string",
+            name = "DBClusterResourceId",
+            target_id = prelude.String.id,
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "DBClusterGroupMemberSnapshot", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+        EngineVersion = schema.new({
+            id = id.from(_N, "DBClusterGroupMemberSnapshot", "EngineVersion"),
+            type = "string",
+            name = "EngineVersion",
+            target_id = prelude.String.id,
+        }),
+        StorageEncryptionType = schema.new({
+            id = id.from(_N, "DBClusterGroupMemberSnapshot", "StorageEncryptionType"),
+            type = "string",
+            name = "StorageEncryptionType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterGroupSnapshot = schema.new({
+    id = id.from(_N, "DBClusterGroupSnapshot"),
+    type = "structure",
+    members = {
+        DBClusterGroupSnapshotIdentifier = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "DBClusterGroupSnapshotIdentifier"),
+            type = "string",
+            name = "DBClusterGroupSnapshotIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupResourceId = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "DBClusterGroupResourceId"),
+            type = "string",
+            name = "DBClusterGroupResourceId",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupSnapshotArn = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "DBClusterGroupSnapshotArn"),
+            type = "string",
+            name = "DBClusterGroupSnapshotArn",
+            target_id = prelude.String.id,
+        }),
+        SnapshotType = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "SnapshotType"),
+            type = "string",
+            name = "SnapshotType",
+            target_id = prelude.String.id,
+        }),
+        SnapshotCreateTime = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "SnapshotCreateTime"),
+            type = "timestamp",
+            name = "SnapshotCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        Engine = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "Engine"),
+            type = "string",
+            name = "Engine",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        SnapshotDatabaseTime = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "SnapshotDatabaseTime"),
+            type = "timestamp",
+            name = "SnapshotDatabaseTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        DBClusterGroupMemberSnapshots = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "DBClusterGroupMemberSnapshots"),
+            type = "list",
+            name = "DBClusterGroupMemberSnapshots",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DBClusterGroupMemberSnapshot, traits = { [traits.XML_NAME] = { name = "DBClusterGroupMemberSnapshot" } } }),
+        }),
+        BackupRetentionPeriod = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "BackupRetentionPeriod"),
+            type = "integer",
+            name = "BackupRetentionPeriod",
+            target_id = prelude.Integer.id,
+        }),
+        PreferredBackupWindow = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "PreferredBackupWindow"),
+            type = "string",
+            name = "PreferredBackupWindow",
+            target_id = prelude.String.id,
+        }),
+        AdminUsername = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "AdminUsername"),
+            type = "string",
+            name = "AdminUsername",
+            target_id = prelude.String.id,
+        }),
+        TagList = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshot", "TagList"),
+            type = "list",
+            name = "TagList",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+    },
+})
+
+M.CreateDBClusterGroupSnapshotOutput = schema.new({
+    id = id.from(_N, "CreateDBClusterGroupSnapshotResult"),
+    type = "structure",
+    members = {
+        DBClusterGroupSnapshot = schema.new({
+            id = id.from(_N, "CreateDBClusterGroupSnapshotOutput", "DBClusterGroupSnapshot"),
+            type = "structure",
+            name = "DBClusterGroupSnapshot",
+            target_id = id.from(_N, "DBClusterGroupSnapshot"),
+            target = M.DBClusterGroupSnapshot,
+        }),
+    },
+})
+
+M.DBClusterGroupSnapshotAlreadyExistsFault = schema.new({
+    id = id.from(_N, "DBClusterGroupSnapshotAlreadyExistsFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterGroupSnapshotAlreadyExists", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshotAlreadyExistsFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterGroupSnapshotQuotaExceededFault = schema.new({
+    id = id.from(_N, "DBClusterGroupSnapshotQuotaExceededFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterGroupSnapshotQuotaExceeded", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterGroupSnapshotQuotaExceededFault", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -6985,6 +8425,25 @@ M.PendingModifiedValues = schema.new({
     },
 })
 
+M.PrimaryEndpoint = schema.new({
+    id = id.from(_N, "PrimaryEndpoint"),
+    type = "structure",
+    members = {
+        Address = schema.new({
+            id = id.from(_N, "PrimaryEndpoint", "Address"),
+            type = "string",
+            name = "Address",
+            target_id = prelude.String.id,
+        }),
+        HostedZoneId = schema.new({
+            id = id.from(_N, "PrimaryEndpoint", "HostedZoneId"),
+            type = "string",
+            name = "HostedZoneId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DBInstanceStatusInfo = schema.new({
     id = id.from(_N, "DBInstanceStatusInfo"),
     type = "structure",
@@ -7062,6 +8521,13 @@ M.DBInstance = schema.new({
             name = "Endpoint",
             target_id = id.from(_N, "Endpoint"),
             target = M.Endpoint,
+        }),
+        PrimaryEndpoint = schema.new({
+            id = id.from(_N, "DBInstance", "PrimaryEndpoint"),
+            type = "structure",
+            name = "PrimaryEndpoint",
+            target_id = id.from(_N, "PrimaryEndpoint"),
+            target = M.PrimaryEndpoint,
         }),
         AllocatedStorage = schema.new({
             id = id.from(_N, "DBInstance", "AllocatedStorage"),
@@ -7603,6 +9069,12 @@ M.DBInstance = schema.new({
             type = "string",
             name = "DBCapacityReservationIdentifier",
             target_id = prelude.String.id,
+        }),
+        VPCNetworkingEnabled = schema.new({
+            id = id.from(_N, "DBInstance", "VPCNetworkingEnabled"),
+            type = "boolean",
+            name = "VPCNetworkingEnabled",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -9606,6 +11078,12 @@ M.CreateIntegrationInput = schema.new({
             name = "Description",
             target_id = prelude.String.id,
         }),
+        DataRules = schema.new({
+            id = id.from(_N, "CreateIntegrationInput", "DataRules"),
+            type = "string",
+            name = "DataRules",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -9627,6 +11105,37 @@ M.IntegrationError = schema.new({
             type = "string",
             name = "ErrorMessage",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.IntegrationStatistics = schema.new({
+    id = id.from(_N, "IntegrationStatistics"),
+    type = "structure",
+    members = {
+        ReplicationLagMilliseconds = schema.new({
+            id = id.from(_N, "IntegrationStatistics", "ReplicationLagMilliseconds"),
+            type = "long",
+            name = "ReplicationLagMilliseconds",
+            target_id = prelude.Long.id,
+        }),
+        TablesReplicating = schema.new({
+            id = id.from(_N, "IntegrationStatistics", "TablesReplicating"),
+            type = "long",
+            name = "TablesReplicating",
+            target_id = prelude.Long.id,
+        }),
+        TablesErrored = schema.new({
+            id = id.from(_N, "IntegrationStatistics", "TablesErrored"),
+            type = "long",
+            name = "TablesErrored",
+            target_id = prelude.Long.id,
+        }),
+        TablesDropped = schema.new({
+            id = id.from(_N, "IntegrationStatistics", "TablesDropped"),
+            type = "long",
+            name = "TablesDropped",
+            target_id = prelude.Long.id,
         }),
     },
 })
@@ -9686,6 +11195,18 @@ M.CreateIntegrationOutput = schema.new({
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
         }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "CreateIntegrationOutput", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+        IntegrationCreateTime = schema.new({
+            id = id.from(_N, "CreateIntegrationOutput", "IntegrationCreateTime"),
+            type = "timestamp",
+            name = "IntegrationCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
         DataFilter = schema.new({
             id = id.from(_N, "CreateIntegrationOutput", "DataFilter"),
             type = "string",
@@ -9696,6 +11217,12 @@ M.CreateIntegrationOutput = schema.new({
             id = id.from(_N, "CreateIntegrationOutput", "Description"),
             type = "string",
             name = "Description",
+            target_id = prelude.String.id,
+        }),
+        DataRules = schema.new({
+            id = id.from(_N, "CreateIntegrationOutput", "DataRules"),
+            type = "string",
+            name = "DataRules",
             target_id = prelude.String.id,
         }),
         CreateTime = schema.new({
@@ -9710,6 +11237,13 @@ M.CreateIntegrationOutput = schema.new({
             name = "Errors",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.IntegrationError, traits = { [traits.XML_NAME] = { name = "IntegrationError" } } }),
+        }),
+        Statistics = schema.new({
+            id = id.from(_N, "CreateIntegrationOutput", "Statistics"),
+            type = "structure",
+            name = "Statistics",
+            target_id = id.from(_N, "IntegrationStatistics"),
+            target = M.IntegrationStatistics,
         }),
     },
 })
@@ -10097,6 +11631,45 @@ M.InvalidBlueGreenDeploymentStateFault = schema.new({
     },
 })
 
+M.DeleteBranchInput = schema.new({
+    id = id.from(_N, "DeleteBranchMessage"),
+    type = "structure",
+    members = {
+        BranchName = schema.new({
+            id = id.from(_N, "DeleteBranchInput", "BranchName"),
+            type = "string",
+            name = "BranchName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "DeleteBranchInput", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteBranchOutput = schema.new({
+    id = id.from(_N, "DeleteBranchResult"),
+    type = "structure",
+    members = {
+        Branch = schema.new({
+            id = id.from(_N, "DeleteBranchOutput", "Branch"),
+            type = "structure",
+            name = "Branch",
+            target_id = id.from(_N, "Branch"),
+            target = M.Branch,
+        }),
+    },
+})
+
 M.DeleteCustomDBEngineVersionInput = schema.new({
     id = id.from(_N, "DeleteCustomDBEngineVersionMessage"),
     type = "structure",
@@ -10354,12 +11927,71 @@ M.DeleteCustomDBEngineVersionOutput = schema.new({
             name = "SupportsIntegrations",
             target_id = prelude.Boolean.id,
         }),
+        SupportsDataGroups = schema.new({
+            id = id.from(_N, "DeleteCustomDBEngineVersionOutput", "SupportsDataGroups"),
+            type = "boolean",
+            name = "SupportsDataGroups",
+            target_id = prelude.Boolean.id,
+        }),
         ServerlessV2FeaturesSupport = schema.new({
             id = id.from(_N, "DeleteCustomDBEngineVersionOutput", "ServerlessV2FeaturesSupport"),
             type = "structure",
             name = "ServerlessV2FeaturesSupport",
             target_id = id.from(_N, "ServerlessV2FeaturesSupport"),
             target = M.ServerlessV2FeaturesSupport,
+        }),
+        SupportsDBClusterGroup = schema.new({
+            id = id.from(_N, "DeleteCustomDBEngineVersionOutput", "SupportsDBClusterGroup"),
+            type = "boolean",
+            name = "SupportsDBClusterGroup",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.DeleteDataGroupInput = schema.new({
+    id = id.from(_N, "DeleteDataGroupMessage"),
+    type = "structure",
+    members = {
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "DeleteDataGroupInput", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteDataGroupOutput = schema.new({
+    id = id.from(_N, "DeleteDataGroupResult"),
+    type = "structure",
+    members = {
+        DataGroup = schema.new({
+            id = id.from(_N, "DeleteDataGroupOutput", "DataGroup"),
+            type = "structure",
+            name = "DataGroup",
+            target_id = id.from(_N, "DataGroup"),
+            target = M.DataGroup,
+        }),
+    },
+})
+
+M.InvalidDataGroupStateFault = schema.new({
+    id = id.from(_N, "InvalidDataGroupStateFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidDataGroupStateFault", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidDataGroupStateFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -10410,6 +12042,12 @@ M.DeleteDBClusterInput = schema.new({
             id = id.from(_N, "DeleteDBClusterInput", "DeleteAutomatedBackups"),
             type = "boolean",
             name = "DeleteAutomatedBackups",
+            target_id = prelude.Boolean.id,
+        }),
+        DeleteDBInstances = schema.new({
+            id = id.from(_N, "DeleteDBClusterInput", "DeleteDBInstances"),
+            type = "boolean",
+            name = "DeleteDBInstances",
             target_id = prelude.Boolean.id,
         }),
     },
@@ -10656,6 +12294,12 @@ M.DBClusterAutomatedBackup = schema.new({
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
         }),
+        CustomDataGroupPresent = schema.new({
+            id = id.from(_N, "DBClusterAutomatedBackup", "CustomDataGroupPresent"),
+            type = "boolean",
+            name = "CustomDataGroupPresent",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 
@@ -10787,6 +12431,217 @@ M.DeleteDBClusterEndpointOutput = schema.new({
             id = id.from(_N, "DeleteDBClusterEndpointOutput", "DBClusterEndpointArn"),
             type = "string",
             name = "DBClusterEndpointArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteDBClusterGroupInput = schema.new({
+    id = id.from(_N, "DeleteDBClusterGroupMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "DeleteDBClusterGroupInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeleteAutomatedBackups = schema.new({
+            id = id.from(_N, "DeleteDBClusterGroupInput", "DeleteAutomatedBackups"),
+            type = "boolean",
+            name = "DeleteAutomatedBackups",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.DeleteDBClusterGroupOutput = schema.new({
+    id = id.from(_N, "DeleteDBClusterGroupResult"),
+    type = "structure",
+    members = {
+        DBClusterGroup = schema.new({
+            id = id.from(_N, "DeleteDBClusterGroupOutput", "DBClusterGroup"),
+            type = "structure",
+            name = "DBClusterGroup",
+            target_id = id.from(_N, "DBClusterGroup"),
+            target = M.DBClusterGroup,
+        }),
+    },
+})
+
+M.DeleteDBClusterGroupAutomatedBackupInput = schema.new({
+    id = id.from(_N, "DeleteDBClusterGroupAutomatedBackupMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupResourceId = schema.new({
+            id = id.from(_N, "DeleteDBClusterGroupAutomatedBackupInput", "DBClusterGroupResourceId"),
+            type = "string",
+            name = "DBClusterGroupResourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DBClusterGroupAutomatedBackup = schema.new({
+    id = id.from(_N, "DBClusterGroupAutomatedBackup"),
+    type = "structure",
+    members = {
+        Engine = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "Engine"),
+            type = "string",
+            name = "Engine",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupAutomatedBackupArn = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "DBClusterGroupAutomatedBackupArn"),
+            type = "string",
+            name = "DBClusterGroupAutomatedBackupArn",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupArn = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "DBClusterGroupArn"),
+            type = "string",
+            name = "DBClusterGroupArn",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupResourceId = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "DBClusterGroupResourceId"),
+            type = "string",
+            name = "DBClusterGroupResourceId",
+            target_id = prelude.String.id,
+        }),
+        RestoreWindow = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "RestoreWindow"),
+            type = "structure",
+            name = "RestoreWindow",
+            target_id = id.from(_N, "RestoreWindow"),
+            target = M.RestoreWindow,
+        }),
+        Region = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        BackupRetentionPeriod = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "BackupRetentionPeriod"),
+            type = "integer",
+            name = "BackupRetentionPeriod",
+            target_id = prelude.Integer.id,
+        }),
+        PreferredBackupWindow = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "PreferredBackupWindow"),
+            type = "string",
+            name = "PreferredBackupWindow",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupCreateTime = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "DBClusterGroupCreateTime"),
+            type = "timestamp",
+            name = "DBClusterGroupCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        TagList = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackup", "TagList"),
+            type = "list",
+            name = "TagList",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+    },
+})
+
+M.DeleteDBClusterGroupAutomatedBackupOutput = schema.new({
+    id = id.from(_N, "DeleteDBClusterGroupAutomatedBackupResult"),
+    type = "structure",
+    members = {
+        DBClusterGroupAutomatedBackup = schema.new({
+            id = id.from(_N, "DeleteDBClusterGroupAutomatedBackupOutput", "DBClusterGroupAutomatedBackup"),
+            type = "structure",
+            name = "DBClusterGroupAutomatedBackup",
+            target_id = id.from(_N, "DBClusterGroupAutomatedBackup"),
+            target = M.DBClusterGroupAutomatedBackup,
+        }),
+    },
+})
+
+M.InvalidDBClusterGroupAutomatedBackupStateFault = schema.new({
+    id = id.from(_N, "InvalidDBClusterGroupAutomatedBackupStateFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidDBClusterGroupAutomatedBackupState", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidDBClusterGroupAutomatedBackupStateFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteDBClusterGroupSnapshotInput = schema.new({
+    id = id.from(_N, "DeleteDBClusterGroupSnapshotMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupSnapshotIdentifier = schema.new({
+            id = id.from(_N, "DeleteDBClusterGroupSnapshotInput", "DBClusterGroupSnapshotIdentifier"),
+            type = "string",
+            name = "DBClusterGroupSnapshotIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteDBClusterGroupSnapshotOutput = schema.new({
+    id = id.from(_N, "DeleteDBClusterGroupSnapshotResult"),
+    type = "structure",
+    members = {
+        DBClusterGroupSnapshot = schema.new({
+            id = id.from(_N, "DeleteDBClusterGroupSnapshotOutput", "DBClusterGroupSnapshot"),
+            type = "structure",
+            name = "DBClusterGroupSnapshot",
+            target_id = id.from(_N, "DBClusterGroupSnapshot"),
+            target = M.DBClusterGroupSnapshot,
+        }),
+    },
+})
+
+M.InvalidDBClusterGroupSnapshotStateFault = schema.new({
+    id = id.from(_N, "InvalidDBClusterGroupSnapshotStateFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidDBClusterGroupSnapshotState", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidDBClusterGroupSnapshotStateFault", "message"),
+            type = "string",
+            name = "message",
             target_id = prelude.String.id,
         }),
     },
@@ -11626,6 +13481,18 @@ M.DeleteIntegrationOutput = schema.new({
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
         }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "DeleteIntegrationOutput", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+        IntegrationCreateTime = schema.new({
+            id = id.from(_N, "DeleteIntegrationOutput", "IntegrationCreateTime"),
+            type = "timestamp",
+            name = "IntegrationCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
         DataFilter = schema.new({
             id = id.from(_N, "DeleteIntegrationOutput", "DataFilter"),
             type = "string",
@@ -11636,6 +13503,12 @@ M.DeleteIntegrationOutput = schema.new({
             id = id.from(_N, "DeleteIntegrationOutput", "Description"),
             type = "string",
             name = "Description",
+            target_id = prelude.String.id,
+        }),
+        DataRules = schema.new({
+            id = id.from(_N, "DeleteIntegrationOutput", "DataRules"),
+            type = "string",
+            name = "DataRules",
             target_id = prelude.String.id,
         }),
         CreateTime = schema.new({
@@ -11650,6 +13523,13 @@ M.DeleteIntegrationOutput = schema.new({
             name = "Errors",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.IntegrationError, traits = { [traits.XML_NAME] = { name = "IntegrationError" } } }),
+        }),
+        Statistics = schema.new({
+            id = id.from(_N, "DeleteIntegrationOutput", "Statistics"),
+            type = "structure",
+            name = "Statistics",
+            target_id = id.from(_N, "IntegrationStatistics"),
+            target = M.IntegrationStatistics,
         }),
     },
 })
@@ -11912,6 +13792,64 @@ M.DescribeBlueGreenDeploymentsOutput = schema.new({
     },
 })
 
+M.DescribeBranchesInput = schema.new({
+    id = id.from(_N, "DescribeBranchesMessage"),
+    type = "structure",
+    members = {
+        BranchName = schema.new({
+            id = id.from(_N, "DescribeBranchesInput", "BranchName"),
+            type = "string",
+            name = "BranchName",
+            target_id = prelude.String.id,
+        }),
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "DescribeBranchesInput", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeBranchesInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeBranchesInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+        MaxRecords = schema.new({
+            id = id.from(_N, "DescribeBranchesInput", "MaxRecords"),
+            type = "integer",
+            name = "MaxRecords",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.DescribeBranchesOutput = schema.new({
+    id = id.from(_N, "DescribeBranchesResponse"),
+    type = "structure",
+    members = {
+        Branches = schema.new({
+            id = id.from(_N, "DescribeBranchesOutput", "Branches"),
+            type = "list",
+            name = "Branches",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Branch, traits = { [traits.XML_NAME] = { name = "Branch" } } }),
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeBranchesOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DescribeCertificatesInput = schema.new({
     id = id.from(_N, "DescribeCertificatesMessage"),
     type = "structure",
@@ -12018,6 +13956,184 @@ M.DescribeCertificatesOutput = schema.new({
         }),
         Marker = schema.new({
             id = id.from(_N, "DescribeCertificatesOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DataGroupRestoreWindowNotFoundFault = schema.new({
+    id = id.from(_N, "DataGroupRestoreWindowNotFoundFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DataGroupRestoreWindowNotFoundFault", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DataGroupRestoreWindowNotFoundFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDataGroupRestoreWindowsInput = schema.new({
+    id = id.from(_N, "DescribeDataGroupRestoreWindowsMessage"),
+    type = "structure",
+    members = {
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "DescribeDataGroupRestoreWindowsInput", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterAutomatedBackupsArn = schema.new({
+            id = id.from(_N, "DescribeDataGroupRestoreWindowsInput", "DBClusterAutomatedBackupsArn"),
+            type = "string",
+            name = "DBClusterAutomatedBackupsArn",
+            target_id = prelude.String.id,
+        }),
+        RestoreToTime = schema.new({
+            id = id.from(_N, "DescribeDataGroupRestoreWindowsInput", "RestoreToTime"),
+            type = "timestamp",
+            name = "RestoreToTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        MaxRecords = schema.new({
+            id = id.from(_N, "DescribeDataGroupRestoreWindowsInput", "MaxRecords"),
+            type = "integer",
+            name = "MaxRecords",
+            target_id = prelude.Integer.id,
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDataGroupRestoreWindowsInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DataGroupRestoreWindow = schema.new({
+    id = id.from(_N, "DataGroupRestoreWindow"),
+    type = "structure",
+    members = {
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "DataGroupRestoreWindow", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterAutomatedBackupsArn = schema.new({
+            id = id.from(_N, "DataGroupRestoreWindow", "DBClusterAutomatedBackupsArn"),
+            type = "string",
+            name = "DBClusterAutomatedBackupsArn",
+            target_id = prelude.String.id,
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "DataGroupRestoreWindow", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+        StorageEncryptionType = schema.new({
+            id = id.from(_N, "DataGroupRestoreWindow", "StorageEncryptionType"),
+            type = "string",
+            name = "StorageEncryptionType",
+            target_id = prelude.String.id,
+        }),
+        AdditionalEncryptionContext = schema.new({
+            id = id.from(_N, "DataGroupRestoreWindow", "AdditionalEncryptionContext"),
+            type = "map",
+            name = "AdditionalEncryptionContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        RestoreWindow = schema.new({
+            id = id.from(_N, "DataGroupRestoreWindow", "RestoreWindow"),
+            type = "structure",
+            name = "RestoreWindow",
+            target_id = id.from(_N, "RestoreWindow"),
+            target = M.RestoreWindow,
+        }),
+    },
+})
+
+M.DescribeDataGroupRestoreWindowsOutput = schema.new({
+    id = id.from(_N, "DescribeDataGroupRestoreWindowsResponse"),
+    type = "structure",
+    members = {
+        DataGroupRestoreWindows = schema.new({
+            id = id.from(_N, "DescribeDataGroupRestoreWindowsOutput", "DataGroupRestoreWindows"),
+            type = "list",
+            name = "DataGroupRestoreWindows",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DataGroupRestoreWindow, traits = { [traits.XML_NAME] = { name = "DataGroupRestoreWindow" } } }),
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDataGroupRestoreWindowsOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDataGroupsInput = schema.new({
+    id = id.from(_N, "DescribeDataGroupsMessage"),
+    type = "structure",
+    members = {
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "DescribeDataGroupsInput", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "DescribeDataGroupsInput", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeDataGroupsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+        }),
+        MaxRecords = schema.new({
+            id = id.from(_N, "DescribeDataGroupsInput", "MaxRecords"),
+            type = "integer",
+            name = "MaxRecords",
+            target_id = prelude.Integer.id,
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDataGroupsInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDataGroupsOutput = schema.new({
+    id = id.from(_N, "DescribeDataGroupsResponse"),
+    type = "structure",
+    members = {
+        DataGroups = schema.new({
+            id = id.from(_N, "DescribeDataGroupsOutput", "DataGroups"),
+            type = "list",
+            name = "DataGroups",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DataGroup, traits = { [traits.XML_NAME] = { name = "DataGroup" } } }),
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDataGroupsOutput", "Marker"),
             type = "string",
             name = "Marker",
             target_id = prelude.String.id,
@@ -12383,6 +14499,312 @@ M.DescribeDBClusterEndpointsOutput = schema.new({
     },
 })
 
+M.DescribeDBClusterGroupAutomatedBackupMembersInput = schema.new({
+    id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupResourceId = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersInput", "DBClusterGroupResourceId"),
+            type = "string",
+            name = "DBClusterGroupResourceId",
+            target_id = prelude.String.id,
+        }),
+        DBClusterResourceId = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersInput", "DBClusterResourceId"),
+            type = "string",
+            name = "DBClusterResourceId",
+            target_id = prelude.String.id,
+        }),
+        RestoreToTime = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersInput", "RestoreToTime"),
+            type = "timestamp",
+            name = "RestoreToTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        MaxRecords = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersInput", "MaxRecords"),
+            type = "integer",
+            name = "MaxRecords",
+            target_id = prelude.Integer.id,
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.MembershipInterval = schema.new({
+    id = id.from(_N, "MembershipInterval"),
+    type = "structure",
+    members = {
+        Start = schema.new({
+            id = id.from(_N, "MembershipInterval", "Start"),
+            type = "timestamp",
+            name = "Start",
+            target_id = prelude.Timestamp.id,
+        }),
+        End = schema.new({
+            id = id.from(_N, "MembershipInterval", "End"),
+            type = "timestamp",
+            name = "End",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.DBClusterGroupAutomatedBackupMember = schema.new({
+    id = id.from(_N, "DBClusterGroupAutomatedBackupMember"),
+    type = "structure",
+    members = {
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackupMember", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterResourceId = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackupMember", "DBClusterResourceId"),
+            type = "string",
+            name = "DBClusterResourceId",
+            target_id = prelude.String.id,
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackupMember", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+        StorageEncryptionType = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackupMember", "StorageEncryptionType"),
+            type = "string",
+            name = "StorageEncryptionType",
+            target_id = prelude.String.id,
+        }),
+        EnableIAMDatabaseAuthentication = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackupMember", "EnableIAMDatabaseAuthentication"),
+            type = "boolean",
+            name = "EnableIAMDatabaseAuthentication",
+            target_id = prelude.Boolean.id,
+        }),
+        EngineVersion = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackupMember", "EngineVersion"),
+            type = "string",
+            name = "EngineVersion",
+            target_id = prelude.String.id,
+        }),
+        MembershipInterval = schema.new({
+            id = id.from(_N, "DBClusterGroupAutomatedBackupMember", "MembershipInterval"),
+            type = "structure",
+            name = "MembershipInterval",
+            target_id = id.from(_N, "MembershipInterval"),
+            target = M.MembershipInterval,
+        }),
+    },
+})
+
+M.DescribeDBClusterGroupAutomatedBackupMembersOutput = schema.new({
+    id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersResponse"),
+    type = "structure",
+    members = {
+        DBClusterGroupAutomatedBackupMembers = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersOutput", "DBClusterGroupAutomatedBackupMembers"),
+            type = "list",
+            name = "DBClusterGroupAutomatedBackupMembers",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DBClusterGroupAutomatedBackupMember, traits = { [traits.XML_NAME] = { name = "DBClusterGroupAutomatedBackupMember" } } }),
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupMembersOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDBClusterGroupAutomatedBackupsInput = schema.new({
+    id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupsMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupsInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupResourceId = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupsInput", "DBClusterGroupResourceId"),
+            type = "string",
+            name = "DBClusterGroupResourceId",
+            target_id = prelude.String.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+        }),
+        MaxRecords = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupsInput", "MaxRecords"),
+            type = "integer",
+            name = "MaxRecords",
+            target_id = prelude.Integer.id,
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupsInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDBClusterGroupAutomatedBackupsOutput = schema.new({
+    id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupsResponse"),
+    type = "structure",
+    members = {
+        DBClusterGroupAutomatedBackups = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupsOutput", "DBClusterGroupAutomatedBackups"),
+            type = "list",
+            name = "DBClusterGroupAutomatedBackups",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DBClusterGroupAutomatedBackup, traits = { [traits.XML_NAME] = { name = "DBClusterGroupAutomatedBackup" } } }),
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupAutomatedBackupsOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDBClusterGroupsInput = schema.new({
+    id = id.from(_N, "DescribeDBClusterGroupsMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupsInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+        }),
+        MaxRecords = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupsInput", "MaxRecords"),
+            type = "integer",
+            name = "MaxRecords",
+            target_id = prelude.Integer.id,
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupsInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDBClusterGroupsOutput = schema.new({
+    id = id.from(_N, "DescribeDBClusterGroupsResponse"),
+    type = "structure",
+    members = {
+        DBClusterGroups = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupsOutput", "DBClusterGroups"),
+            type = "list",
+            name = "DBClusterGroups",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DBClusterGroup, traits = { [traits.XML_NAME] = { name = "DBClusterGroup" } } }),
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupsOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDBClusterGroupSnapshotsInput = schema.new({
+    id = id.from(_N, "DescribeDBClusterGroupSnapshotsMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupSnapshotsInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupSnapshotIdentifier = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupSnapshotsInput", "DBClusterGroupSnapshotIdentifier"),
+            type = "string",
+            name = "DBClusterGroupSnapshotIdentifier",
+            target_id = prelude.String.id,
+        }),
+        SnapshotType = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupSnapshotsInput", "SnapshotType"),
+            type = "string",
+            name = "SnapshotType",
+            target_id = prelude.String.id,
+        }),
+        MaxRecords = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupSnapshotsInput", "MaxRecords"),
+            type = "integer",
+            name = "MaxRecords",
+            target_id = prelude.Integer.id,
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupSnapshotsInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupSnapshotsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+        }),
+    },
+})
+
+M.DescribeDBClusterGroupSnapshotsOutput = schema.new({
+    id = id.from(_N, "DescribeDBClusterGroupSnapshotsResponse"),
+    type = "structure",
+    members = {
+        DBClusterGroupSnapshots = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupSnapshotsOutput", "DBClusterGroupSnapshots"),
+            type = "list",
+            name = "DBClusterGroupSnapshots",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DBClusterGroupSnapshot, traits = { [traits.XML_NAME] = { name = "DBClusterGroupSnapshot" } } }),
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterGroupSnapshotsOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DescribeDBClusterParameterGroupsInput = schema.new({
     id = id.from(_N, "DescribeDBClusterParameterGroupsMessage"),
     type = "structure",
@@ -12694,6 +15116,131 @@ M.DescribeDBClusterSnapshotAttributesOutput = schema.new({
             name = "DBClusterSnapshotAttributesResult",
             target_id = id.from(_N, "DBClusterSnapshotAttributesResult"),
             target = M.DBClusterSnapshotAttributesResult,
+        }),
+    },
+})
+
+M.DBClusterSnapshotDataGroupNotFoundFault = schema.new({
+    id = id.from(_N, "DBClusterSnapshotDataGroupNotFoundFault"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "DBClusterSnapshotDataGroupNotFoundFault", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DBClusterSnapshotDataGroupNotFoundFault", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDBClusterSnapshotDataGroupsInput = schema.new({
+    id = id.from(_N, "DescribeDBClusterSnapshotDataGroupsMessage"),
+    type = "structure",
+    members = {
+        DBClusterSnapshotIdentifier = schema.new({
+            id = id.from(_N, "DescribeDBClusterSnapshotDataGroupsInput", "DBClusterSnapshotIdentifier"),
+            type = "string",
+            name = "DBClusterSnapshotIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "DescribeDBClusterSnapshotDataGroupsInput", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        MaxRecords = schema.new({
+            id = id.from(_N, "DescribeDBClusterSnapshotDataGroupsInput", "MaxRecords"),
+            type = "integer",
+            name = "MaxRecords",
+            target_id = prelude.Integer.id,
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterSnapshotDataGroupsInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DBClusterSnapshotDataGroup = schema.new({
+    id = id.from(_N, "DBClusterSnapshotDataGroup"),
+    type = "structure",
+    members = {
+        DBClusterSnapshotIdentifier = schema.new({
+            id = id.from(_N, "DBClusterSnapshotDataGroup", "DBClusterSnapshotIdentifier"),
+            type = "string",
+            name = "DBClusterSnapshotIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "DBClusterSnapshotDataGroup", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DataGroupName = schema.new({
+            id = id.from(_N, "DBClusterSnapshotDataGroup", "DataGroupName"),
+            type = "string",
+            name = "DataGroupName",
+            target_id = prelude.String.id,
+        }),
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "DBClusterSnapshotDataGroup", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        DBClusterSnapshotCreateTime = schema.new({
+            id = id.from(_N, "DBClusterSnapshotDataGroup", "DBClusterSnapshotCreateTime"),
+            type = "timestamp",
+            name = "DBClusterSnapshotCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "DBClusterSnapshotDataGroup", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+        AdditionalEncryptionContext = schema.new({
+            id = id.from(_N, "DBClusterSnapshotDataGroup", "AdditionalEncryptionContext"),
+            type = "map",
+            name = "AdditionalEncryptionContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        StorageEncryptionType = schema.new({
+            id = id.from(_N, "DBClusterSnapshotDataGroup", "StorageEncryptionType"),
+            type = "string",
+            name = "StorageEncryptionType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeDBClusterSnapshotDataGroupsOutput = schema.new({
+    id = id.from(_N, "DescribeDBClusterSnapshotDataGroupsResponse"),
+    type = "structure",
+    members = {
+        DBClusterSnapshotDataGroups = schema.new({
+            id = id.from(_N, "DescribeDBClusterSnapshotDataGroupsOutput", "DBClusterSnapshotDataGroups"),
+            type = "list",
+            name = "DBClusterSnapshotDataGroups",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DBClusterSnapshotDataGroup, traits = { [traits.XML_NAME] = { name = "DBClusterSnapshotDataGroup" } } }),
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "DescribeDBClusterSnapshotDataGroupsOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -13080,12 +15627,24 @@ M.DBEngineVersion = schema.new({
             name = "SupportsIntegrations",
             target_id = prelude.Boolean.id,
         }),
+        SupportsDataGroups = schema.new({
+            id = id.from(_N, "DBEngineVersion", "SupportsDataGroups"),
+            type = "boolean",
+            name = "SupportsDataGroups",
+            target_id = prelude.Boolean.id,
+        }),
         ServerlessV2FeaturesSupport = schema.new({
             id = id.from(_N, "DBEngineVersion", "ServerlessV2FeaturesSupport"),
             type = "structure",
             name = "ServerlessV2FeaturesSupport",
             target_id = id.from(_N, "ServerlessV2FeaturesSupport"),
             target = M.ServerlessV2FeaturesSupport,
+        }),
+        SupportsDBClusterGroup = schema.new({
+            id = id.from(_N, "DBEngineVersion", "SupportsDBClusterGroup"),
+            type = "boolean",
+            name = "SupportsDBClusterGroup",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -15676,6 +18235,18 @@ M.Integration = schema.new({
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
         }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "Integration", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+        IntegrationCreateTime = schema.new({
+            id = id.from(_N, "Integration", "IntegrationCreateTime"),
+            type = "timestamp",
+            name = "IntegrationCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
         DataFilter = schema.new({
             id = id.from(_N, "Integration", "DataFilter"),
             type = "string",
@@ -15686,6 +18257,12 @@ M.Integration = schema.new({
             id = id.from(_N, "Integration", "Description"),
             type = "string",
             name = "Description",
+            target_id = prelude.String.id,
+        }),
+        DataRules = schema.new({
+            id = id.from(_N, "Integration", "DataRules"),
+            type = "string",
+            name = "DataRules",
             target_id = prelude.String.id,
         }),
         CreateTime = schema.new({
@@ -15700,6 +18277,13 @@ M.Integration = schema.new({
             name = "Errors",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.IntegrationError, traits = { [traits.XML_NAME] = { name = "IntegrationError" } } }),
+        }),
+        Statistics = schema.new({
+            id = id.from(_N, "Integration", "Statistics"),
+            type = "structure",
+            name = "Statistics",
+            target_id = id.from(_N, "IntegrationStatistics"),
+            target = M.IntegrationStatistics,
         }),
     },
 })
@@ -16474,6 +19058,12 @@ M.OrderableDBInstanceOption = schema.new({
             name = "AvailableAdditionalStorageVolumesOptions",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.AvailableAdditionalStorageVolumesOption, traits = { [traits.XML_NAME] = { name = "AvailableAdditionalStorageVolumesOption" } } }),
+        }),
+        SupportsDBClusterGroup = schema.new({
+            id = id.from(_N, "OrderableDBInstanceOption", "SupportsDBClusterGroup"),
+            type = "boolean",
+            name = "SupportsDBClusterGroup",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -18150,12 +20740,66 @@ M.ModifyCustomDBEngineVersionOutput = schema.new({
             name = "SupportsIntegrations",
             target_id = prelude.Boolean.id,
         }),
+        SupportsDataGroups = schema.new({
+            id = id.from(_N, "ModifyCustomDBEngineVersionOutput", "SupportsDataGroups"),
+            type = "boolean",
+            name = "SupportsDataGroups",
+            target_id = prelude.Boolean.id,
+        }),
         ServerlessV2FeaturesSupport = schema.new({
             id = id.from(_N, "ModifyCustomDBEngineVersionOutput", "ServerlessV2FeaturesSupport"),
             type = "structure",
             name = "ServerlessV2FeaturesSupport",
             target_id = id.from(_N, "ServerlessV2FeaturesSupport"),
             target = M.ServerlessV2FeaturesSupport,
+        }),
+        SupportsDBClusterGroup = schema.new({
+            id = id.from(_N, "ModifyCustomDBEngineVersionOutput", "SupportsDBClusterGroup"),
+            type = "boolean",
+            name = "SupportsDBClusterGroup",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ModifyDataGroupInput = schema.new({
+    id = id.from(_N, "ModifyDataGroupMessage"),
+    type = "structure",
+    members = {
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "ModifyDataGroupInput", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EnableEndpoint = schema.new({
+            id = id.from(_N, "ModifyDataGroupInput", "EnableEndpoint"),
+            type = "boolean",
+            name = "EnableEndpoint",
+            target_id = prelude.Boolean.id,
+        }),
+        DataGroupEndpointName = schema.new({
+            id = id.from(_N, "ModifyDataGroupInput", "DataGroupEndpointName"),
+            type = "string",
+            name = "DataGroupEndpointName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ModifyDataGroupOutput = schema.new({
+    id = id.from(_N, "ModifyDataGroupResult"),
+    type = "structure",
+    members = {
+        DataGroup = schema.new({
+            id = id.from(_N, "ModifyDataGroupOutput", "DataGroup"),
+            type = "structure",
+            name = "DataGroup",
+            target_id = id.from(_N, "DataGroup"),
+            target = M.DataGroup,
         }),
     },
 })
@@ -18528,6 +21172,30 @@ M.ModifyDBClusterInput = schema.new({
             name = "EngineLifecycleSupport",
             target_id = prelude.String.id,
         }),
+        EnableInternetAccessGateway = schema.new({
+            id = id.from(_N, "ModifyDBClusterInput", "EnableInternetAccessGateway"),
+            type = "boolean",
+            name = "EnableInternetAccessGateway",
+            target_id = prelude.Boolean.id,
+        }),
+        EnableVPCNetworking = schema.new({
+            id = id.from(_N, "ModifyDBClusterInput", "EnableVPCNetworking"),
+            type = "boolean",
+            name = "EnableVPCNetworking",
+            target_id = prelude.Boolean.id,
+        }),
+        DBSubnetGroupName = schema.new({
+            id = id.from(_N, "ModifyDBClusterInput", "DBSubnetGroupName"),
+            type = "string",
+            name = "DBSubnetGroupName",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupUpgradeWave = schema.new({
+            id = id.from(_N, "ModifyDBClusterInput", "DBClusterGroupUpgradeWave"),
+            type = "integer",
+            name = "DBClusterGroupUpgradeWave",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 
@@ -18663,6 +21331,103 @@ M.ModifyDBClusterEndpointOutput = schema.new({
             type = "string",
             name = "DBClusterEndpointArn",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ModifyDBClusterGroupInput = schema.new({
+    id = id.from(_N, "ModifyDBClusterGroupMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PreferredMaintenanceWindow = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "PreferredMaintenanceWindow"),
+            type = "string",
+            name = "PreferredMaintenanceWindow",
+            target_id = prelude.String.id,
+        }),
+        PreferredBackupWindow = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "PreferredBackupWindow"),
+            type = "string",
+            name = "PreferredBackupWindow",
+            target_id = prelude.String.id,
+        }),
+        BackupRetentionPeriod = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "BackupRetentionPeriod"),
+            type = "integer",
+            name = "BackupRetentionPeriod",
+            target_id = prelude.Integer.id,
+        }),
+        CopyTagsToSnapshot = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "CopyTagsToSnapshot"),
+            type = "boolean",
+            name = "CopyTagsToSnapshot",
+            target_id = prelude.Boolean.id,
+        }),
+        DeletionProtection = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "DeletionProtection"),
+            type = "boolean",
+            name = "DeletionProtection",
+            target_id = prelude.Boolean.id,
+        }),
+        EnableRouting = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "EnableRouting"),
+            type = "boolean",
+            name = "EnableRouting",
+            target_id = prelude.Boolean.id,
+        }),
+        RoutingEndpointConfiguration = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "RoutingEndpointConfiguration"),
+            type = "structure",
+            name = "RoutingEndpointConfiguration",
+            target_id = id.from(_N, "RoutingEndpointConfiguration"),
+            target = M.RoutingEndpointConfiguration,
+        }),
+        EngineVersion = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "EngineVersion"),
+            type = "string",
+            name = "EngineVersion",
+            target_id = prelude.String.id,
+        }),
+        ApplyImmediately = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "ApplyImmediately"),
+            type = "boolean",
+            name = "ApplyImmediately",
+            target_id = prelude.Boolean.id,
+        }),
+        AdminUsername = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "AdminUsername"),
+            type = "string",
+            name = "AdminUsername",
+            target_id = prelude.String.id,
+        }),
+        AdminUserPassword = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupInput", "AdminUserPassword"),
+            type = "string",
+            name = "AdminUserPassword",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ModifyDBClusterGroupOutput = schema.new({
+    id = id.from(_N, "ModifyDBClusterGroupResult"),
+    type = "structure",
+    members = {
+        DBClusterGroup = schema.new({
+            id = id.from(_N, "ModifyDBClusterGroupOutput", "DBClusterGroup"),
+            type = "structure",
+            name = "DBClusterGroup",
+            target_id = id.from(_N, "DBClusterGroup"),
+            target = M.DBClusterGroup,
         }),
     },
 })
@@ -20004,6 +22769,12 @@ M.ModifyIntegrationInput = schema.new({
             name = "Description",
             target_id = prelude.String.id,
         }),
+        DataRules = schema.new({
+            id = id.from(_N, "ModifyIntegrationInput", "DataRules"),
+            type = "string",
+            name = "DataRules",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -20062,6 +22833,18 @@ M.ModifyIntegrationOutput = schema.new({
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
         }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "ModifyIntegrationOutput", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+        IntegrationCreateTime = schema.new({
+            id = id.from(_N, "ModifyIntegrationOutput", "IntegrationCreateTime"),
+            type = "timestamp",
+            name = "IntegrationCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
         DataFilter = schema.new({
             id = id.from(_N, "ModifyIntegrationOutput", "DataFilter"),
             type = "string",
@@ -20072,6 +22855,12 @@ M.ModifyIntegrationOutput = schema.new({
             id = id.from(_N, "ModifyIntegrationOutput", "Description"),
             type = "string",
             name = "Description",
+            target_id = prelude.String.id,
+        }),
+        DataRules = schema.new({
+            id = id.from(_N, "ModifyIntegrationOutput", "DataRules"),
+            type = "string",
+            name = "DataRules",
             target_id = prelude.String.id,
         }),
         CreateTime = schema.new({
@@ -20086,6 +22875,13 @@ M.ModifyIntegrationOutput = schema.new({
             name = "Errors",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.IntegrationError, traits = { [traits.XML_NAME] = { name = "IntegrationError" } } }),
+        }),
+        Statistics = schema.new({
+            id = id.from(_N, "ModifyIntegrationOutput", "Statistics"),
+            type = "structure",
+            name = "Statistics",
+            target_id = id.from(_N, "IntegrationStatistics"),
+            target = M.IntegrationStatistics,
         }),
     },
 })
@@ -20254,6 +23050,51 @@ M.ModifyTenantDatabaseOutput = schema.new({
             name = "TenantDatabase",
             target_id = id.from(_N, "TenantDatabase"),
             target = M.TenantDatabase,
+        }),
+    },
+})
+
+M.MoveDataGroupInput = schema.new({
+    id = id.from(_N, "MoveDataGroupMessage"),
+    type = "structure",
+    members = {
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "MoveDataGroupInput", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MoveOperation = schema.new({
+            id = id.from(_N, "MoveDataGroupInput", "MoveOperation"),
+            type = "string",
+            name = "MoveOperation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetDBClusterIdentifier = schema.new({
+            id = id.from(_N, "MoveDataGroupInput", "TargetDBClusterIdentifier"),
+            type = "string",
+            name = "TargetDBClusterIdentifier",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.MoveDataGroupOutput = schema.new({
+    id = id.from(_N, "MoveDataGroupResult"),
+    type = "structure",
+    members = {
+        DataGroup = schema.new({
+            id = id.from(_N, "MoveDataGroupOutput", "DataGroup"),
+            type = "structure",
+            name = "DataGroup",
+            target_id = id.from(_N, "DataGroup"),
+            target = M.DataGroup,
         }),
     },
 })
@@ -20593,23 +23434,6 @@ M.DBProxyTargetAlreadyRegisteredFault = schema.new({
     },
 })
 
-M.InsufficientAvailableIPsInSubnetFault = schema.new({
-    id = id.from(_N, "InsufficientAvailableIPsInSubnetFault"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-        [traits.AWS_QUERY_ERROR] = { code = "InsufficientAvailableIPsInSubnetFault", httpResponseCode = 400 },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InsufficientAvailableIPsInSubnetFault", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.RegisterDBProxyTargetsInput = schema.new({
     id = id.from(_N, "RegisterDBProxyTargetsRequest"),
     type = "structure",
@@ -20659,6 +23483,33 @@ M.RegisterDBProxyTargetsOutput = schema.new({
         }),
     },
 })
+
+M.RemoveDBClusterFromDBClusterGroupInput = schema.new({
+    id = id.from(_N, "RemoveDBClusterFromDBClusterGroupMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "RemoveDBClusterFromDBClusterGroupInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "RemoveDBClusterFromDBClusterGroupInput", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RemoveDBClusterFromDBClusterGroupOutput = prelude.Unit
 
 M.RemoveFromGlobalClusterInput = schema.new({
     id = id.from(_N, "RemoveFromGlobalClusterMessage"),
@@ -21287,6 +24138,36 @@ M.InvalidRestoreFault = schema.new({
     },
 })
 
+M.DataGroupRestoreConfiguration = schema.new({
+    id = id.from(_N, "DataGroupRestoreConfiguration"),
+    type = "structure",
+    members = {
+        DataGroupIdentifier = schema.new({
+            id = id.from(_N, "DataGroupRestoreConfiguration", "DataGroupIdentifier"),
+            type = "string",
+            name = "DataGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AdditionalEncryptionContext = schema.new({
+            id = id.from(_N, "DataGroupRestoreConfiguration", "AdditionalEncryptionContext"),
+            type = "map",
+            name = "AdditionalEncryptionContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "DataGroupRestoreConfiguration", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.RestoreDBClusterFromSnapshotInput = schema.new({
     id = id.from(_N, "RestoreDBClusterFromSnapshotMessage"),
     type = "structure",
@@ -21555,6 +24436,13 @@ M.RestoreDBClusterFromSnapshotInput = schema.new({
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.DBClusterAssociatedRole, traits = { [traits.XML_NAME] = { name = "DBClusterAssociatedRole" } } }),
         }),
+        DataGroupRestoreConfigurations = schema.new({
+            id = id.from(_N, "RestoreDBClusterFromSnapshotInput", "DataGroupRestoreConfigurations"),
+            type = "list",
+            name = "DataGroupRestoreConfigurations",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DataGroupRestoreConfiguration, traits = { [traits.XML_NAME] = { name = "DataGroupRestoreConfiguration" } } }),
+        }),
     },
 })
 
@@ -21568,6 +24456,345 @@ M.RestoreDBClusterFromSnapshotOutput = schema.new({
             name = "DBCluster",
             target_id = id.from(_N, "DBCluster"),
             target = M.DBCluster,
+        }),
+    },
+})
+
+M.MemberClusterProvisioningConfiguration = schema.new({
+    id = id.from(_N, "MemberClusterProvisioningConfiguration"),
+    type = "structure",
+    members = {
+        CopyTagsToSnapshot = schema.new({
+            id = id.from(_N, "MemberClusterProvisioningConfiguration", "CopyTagsToSnapshot"),
+            type = "boolean",
+            name = "CopyTagsToSnapshot",
+            target_id = prelude.Boolean.id,
+        }),
+        DBSubnetGroupName = schema.new({
+            id = id.from(_N, "MemberClusterProvisioningConfiguration", "DBSubnetGroupName"),
+            type = "string",
+            name = "DBSubnetGroupName",
+            target_id = prelude.String.id,
+        }),
+        DeletionProtection = schema.new({
+            id = id.from(_N, "MemberClusterProvisioningConfiguration", "DeletionProtection"),
+            type = "boolean",
+            name = "DeletionProtection",
+            target_id = prelude.Boolean.id,
+        }),
+        EngineLifecycleSupport = schema.new({
+            id = id.from(_N, "MemberClusterProvisioningConfiguration", "EngineLifecycleSupport"),
+            type = "string",
+            name = "EngineLifecycleSupport",
+            target_id = prelude.String.id,
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "MemberClusterProvisioningConfiguration", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "MemberClusterProvisioningConfiguration", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "MemberClusterProvisioningConfiguration", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+        }),
+    },
+})
+
+M.MemberClusterOverride = schema.new({
+    id = id.from(_N, "MemberClusterOverride"),
+    type = "structure",
+    members = {
+        SourceDBClusterResourceId = schema.new({
+            id = id.from(_N, "MemberClusterOverride", "SourceDBClusterResourceId"),
+            type = "string",
+            name = "SourceDBClusterResourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DBClusterIdentifier = schema.new({
+            id = id.from(_N, "MemberClusterOverride", "DBClusterIdentifier"),
+            type = "string",
+            name = "DBClusterIdentifier",
+            target_id = prelude.String.id,
+        }),
+        ProvisioningConfiguration = schema.new({
+            id = id.from(_N, "MemberClusterOverride", "ProvisioningConfiguration"),
+            type = "structure",
+            name = "ProvisioningConfiguration",
+            target_id = id.from(_N, "MemberClusterProvisioningConfiguration"),
+            target = M.MemberClusterProvisioningConfiguration,
+        }),
+    },
+})
+
+M.RestoreDBClusterGroupFromSnapshotInput = schema.new({
+    id = id.from(_N, "RestoreDBClusterGroupFromSnapshotMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MemberClusterProvisioningConfiguration = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "MemberClusterProvisioningConfiguration"),
+            type = "structure",
+            name = "MemberClusterProvisioningConfiguration",
+            target_id = id.from(_N, "MemberClusterProvisioningConfiguration"),
+            target = M.MemberClusterProvisioningConfiguration,
+        }),
+        MemberClusterOverrides = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "MemberClusterOverrides"),
+            type = "list",
+            name = "MemberClusterOverrides",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.MemberClusterOverride, traits = { [traits.XML_NAME] = { name = "MemberClusterOverride" } } }),
+        }),
+        PreferredMaintenanceWindow = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "PreferredMaintenanceWindow"),
+            type = "string",
+            name = "PreferredMaintenanceWindow",
+            target_id = prelude.String.id,
+        }),
+        CopyTagsToSnapshot = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "CopyTagsToSnapshot"),
+            type = "boolean",
+            name = "CopyTagsToSnapshot",
+            target_id = prelude.Boolean.id,
+        }),
+        PreferredBackupWindow = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "PreferredBackupWindow"),
+            type = "string",
+            name = "PreferredBackupWindow",
+            target_id = prelude.String.id,
+        }),
+        BackupRetentionPeriod = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "BackupRetentionPeriod"),
+            type = "integer",
+            name = "BackupRetentionPeriod",
+            target_id = prelude.Integer.id,
+        }),
+        DeletionProtection = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "DeletionProtection"),
+            type = "boolean",
+            name = "DeletionProtection",
+            target_id = prelude.Boolean.id,
+        }),
+        EnableRouting = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "EnableRouting"),
+            type = "boolean",
+            name = "EnableRouting",
+            target_id = prelude.Boolean.id,
+        }),
+        RoutingEndpointConfiguration = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "RoutingEndpointConfiguration"),
+            type = "structure",
+            name = "RoutingEndpointConfiguration",
+            target_id = id.from(_N, "RoutingEndpointConfiguration"),
+            target = M.RoutingEndpointConfiguration,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+        }),
+        AdminUsername = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "AdminUsername"),
+            type = "string",
+            name = "AdminUsername",
+            target_id = prelude.String.id,
+        }),
+        AdminUserPassword = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "AdminUserPassword"),
+            type = "string",
+            name = "AdminUserPassword",
+            target_id = prelude.String.id,
+        }),
+        DBClusterGroupSnapshotIdentifier = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotInput", "DBClusterGroupSnapshotIdentifier"),
+            type = "string",
+            name = "DBClusterGroupSnapshotIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RestoreDBClusterGroupFromSnapshotOutput = schema.new({
+    id = id.from(_N, "RestoreDBClusterGroupFromSnapshotResult"),
+    type = "structure",
+    members = {
+        DBClusterGroup = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupFromSnapshotOutput", "DBClusterGroup"),
+            type = "structure",
+            name = "DBClusterGroup",
+            target_id = id.from(_N, "DBClusterGroup"),
+            target = M.DBClusterGroup,
+        }),
+    },
+})
+
+M.RestoreDBClusterGroupToPointInTimeInput = schema.new({
+    id = id.from(_N, "RestoreDBClusterGroupToPointInTimeMessage"),
+    type = "structure",
+    members = {
+        DBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "DBClusterGroupIdentifier"),
+            type = "string",
+            name = "DBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MemberClusterProvisioningConfiguration = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "MemberClusterProvisioningConfiguration"),
+            type = "structure",
+            name = "MemberClusterProvisioningConfiguration",
+            target_id = id.from(_N, "MemberClusterProvisioningConfiguration"),
+            target = M.MemberClusterProvisioningConfiguration,
+        }),
+        MemberClusterOverrides = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "MemberClusterOverrides"),
+            type = "list",
+            name = "MemberClusterOverrides",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.MemberClusterOverride, traits = { [traits.XML_NAME] = { name = "MemberClusterOverride" } } }),
+        }),
+        PreferredMaintenanceWindow = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "PreferredMaintenanceWindow"),
+            type = "string",
+            name = "PreferredMaintenanceWindow",
+            target_id = prelude.String.id,
+        }),
+        CopyTagsToSnapshot = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "CopyTagsToSnapshot"),
+            type = "boolean",
+            name = "CopyTagsToSnapshot",
+            target_id = prelude.Boolean.id,
+        }),
+        PreferredBackupWindow = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "PreferredBackupWindow"),
+            type = "string",
+            name = "PreferredBackupWindow",
+            target_id = prelude.String.id,
+        }),
+        BackupRetentionPeriod = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "BackupRetentionPeriod"),
+            type = "integer",
+            name = "BackupRetentionPeriod",
+            target_id = prelude.Integer.id,
+        }),
+        DeletionProtection = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "DeletionProtection"),
+            type = "boolean",
+            name = "DeletionProtection",
+            target_id = prelude.Boolean.id,
+        }),
+        EnableRouting = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "EnableRouting"),
+            type = "boolean",
+            name = "EnableRouting",
+            target_id = prelude.Boolean.id,
+        }),
+        RoutingEndpointConfiguration = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "RoutingEndpointConfiguration"),
+            type = "structure",
+            name = "RoutingEndpointConfiguration",
+            target_id = id.from(_N, "RoutingEndpointConfiguration"),
+            target = M.RoutingEndpointConfiguration,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+        }),
+        AdminUsername = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "AdminUsername"),
+            type = "string",
+            name = "AdminUsername",
+            target_id = prelude.String.id,
+        }),
+        AdminUserPassword = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "AdminUserPassword"),
+            type = "string",
+            name = "AdminUserPassword",
+            target_id = prelude.String.id,
+        }),
+        SourceDBClusterGroupIdentifier = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "SourceDBClusterGroupIdentifier"),
+            type = "string",
+            name = "SourceDBClusterGroupIdentifier",
+            target_id = prelude.String.id,
+        }),
+        SourceDBClusterGroupResourceId = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "SourceDBClusterGroupResourceId"),
+            type = "string",
+            name = "SourceDBClusterGroupResourceId",
+            target_id = prelude.String.id,
+        }),
+        RestoreToTime = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "RestoreToTime"),
+            type = "timestamp",
+            name = "RestoreToTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        UseLatestRestorableTime = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeInput", "UseLatestRestorableTime"),
+            type = "boolean",
+            name = "UseLatestRestorableTime",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.RestoreDBClusterGroupToPointInTimeOutput = schema.new({
+    id = id.from(_N, "RestoreDBClusterGroupToPointInTimeResult"),
+    type = "structure",
+    members = {
+        DBClusterGroup = schema.new({
+            id = id.from(_N, "RestoreDBClusterGroupToPointInTimeOutput", "DBClusterGroup"),
+            type = "structure",
+            name = "DBClusterGroup",
+            target_id = id.from(_N, "DBClusterGroup"),
+            target = M.DBClusterGroup,
         }),
     },
 })
@@ -21832,6 +25059,13 @@ M.RestoreDBClusterToPointInTimeInput = schema.new({
             name = "AssociatedRoles",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.DBClusterAssociatedRole, traits = { [traits.XML_NAME] = { name = "DBClusterAssociatedRole" } } }),
+        }),
+        DataGroupRestoreConfigurations = schema.new({
+            id = id.from(_N, "RestoreDBClusterToPointInTimeInput", "DataGroupRestoreConfigurations"),
+            type = "list",
+            name = "DataGroupRestoreConfigurations",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.DataGroupRestoreConfiguration, traits = { [traits.XML_NAME] = { name = "DataGroupRestoreConfiguration" } } }),
         }),
     },
 })
@@ -22920,6 +26154,143 @@ M.RestoreDBInstanceToPointInTimeOutput = schema.new({
     },
 })
 
+M.ResyncIntegrationInput = schema.new({
+    id = id.from(_N, "ResyncIntegrationMessage"),
+    type = "structure",
+    members = {
+        IntegrationIdentifier = schema.new({
+            id = id.from(_N, "ResyncIntegrationInput", "IntegrationIdentifier"),
+            type = "string",
+            name = "IntegrationIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tables = schema.new({
+            id = id.from(_N, "ResyncIntegrationInput", "Tables"),
+            type = "list",
+            name = "Tables",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        FullResync = schema.new({
+            id = id.from(_N, "ResyncIntegrationInput", "FullResync"),
+            type = "boolean",
+            name = "FullResync",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ResyncIntegrationOutput = schema.new({
+    id = id.from(_N, "Integration"),
+    type = "structure",
+    members = {
+        SourceArn = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "SourceArn"),
+            type = "string",
+            name = "SourceArn",
+            target_id = prelude.String.id,
+        }),
+        TargetArn = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "TargetArn"),
+            type = "string",
+            name = "TargetArn",
+            target_id = prelude.String.id,
+        }),
+        IntegrationName = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "IntegrationName"),
+            type = "string",
+            name = "IntegrationName",
+            target_id = prelude.String.id,
+        }),
+        IntegrationArn = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "IntegrationArn"),
+            type = "string",
+            name = "IntegrationArn",
+            target_id = prelude.String.id,
+        }),
+        KMSKeyId = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "KMSKeyId"),
+            type = "string",
+            name = "KMSKeyId",
+            target_id = prelude.String.id,
+        }),
+        AdditionalEncryptionContext = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "AdditionalEncryptionContext"),
+            type = "map",
+            name = "AdditionalEncryptionContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+        IntegrationCreateTime = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "IntegrationCreateTime"),
+            type = "timestamp",
+            name = "IntegrationCreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        DataFilter = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "DataFilter"),
+            type = "string",
+            name = "DataFilter",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        DataRules = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "DataRules"),
+            type = "string",
+            name = "DataRules",
+            target_id = prelude.String.id,
+        }),
+        CreateTime = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "CreateTime"),
+            type = "timestamp",
+            name = "CreateTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.IntegrationError, traits = { [traits.XML_NAME] = { name = "IntegrationError" } } }),
+        }),
+        Statistics = schema.new({
+            id = id.from(_N, "ResyncIntegrationOutput", "Statistics"),
+            type = "structure",
+            name = "Statistics",
+            target_id = id.from(_N, "IntegrationStatistics"),
+            target = M.IntegrationStatistics,
+        }),
+    },
+})
+
 M.RevokeDBSecurityGroupIngressInput = schema.new({
     id = id.from(_N, "RevokeDBSecurityGroupIngressMessage"),
     type = "structure",
@@ -23717,6 +27088,17 @@ M.Service = schema.service({
     },
 })
 
+M.AddDBClusterToDBClusterGroup = schema.operation({
+    id = id.from("com.amazonaws.rds", "AddDBClusterToDBClusterGroup"),
+    input = M.AddDBClusterToDBClusterGroupInput,
+    output = M.AddDBClusterToDBClusterGroupOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.AddRoleToDBCluster = schema.operation({
     id = id.from("com.amazonaws.rds", "AddRoleToDBCluster"),
     input = M.AddRoleToDBClusterInput,
@@ -23882,10 +27264,32 @@ M.CreateBlueGreenDeployment = schema.operation({
     },
 })
 
+M.CreateBranch = schema.operation({
+    id = id.from("com.amazonaws.rds", "CreateBranch"),
+    input = M.CreateBranchInput,
+    output = M.CreateBranchOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateCustomDBEngineVersion = schema.operation({
     id = id.from("com.amazonaws.rds", "CreateCustomDBEngineVersion"),
     input = M.CreateCustomDBEngineVersionInput,
     output = M.CreateCustomDBEngineVersionOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateDataGroup = schema.operation({
+    id = id.from("com.amazonaws.rds", "CreateDataGroup"),
+    input = M.CreateDataGroupInput,
+    output = M.CreateDataGroupOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -23919,6 +27323,28 @@ M.CreateDBClusterEndpoint = schema.operation({
     id = id.from("com.amazonaws.rds", "CreateDBClusterEndpoint"),
     input = M.CreateDBClusterEndpointInput,
     output = M.CreateDBClusterEndpointOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateDBClusterGroup = schema.operation({
+    id = id.from("com.amazonaws.rds", "CreateDBClusterGroup"),
+    input = M.CreateDBClusterGroupInput,
+    output = M.CreateDBClusterGroupOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateDBClusterGroupSnapshot = schema.operation({
+    id = id.from("com.amazonaws.rds", "CreateDBClusterGroupSnapshot"),
+    input = M.CreateDBClusterGroupSnapshotInput,
+    output = M.CreateDBClusterGroupSnapshotOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -24113,10 +27539,32 @@ M.DeleteBlueGreenDeployment = schema.operation({
     },
 })
 
+M.DeleteBranch = schema.operation({
+    id = id.from("com.amazonaws.rds", "DeleteBranch"),
+    input = M.DeleteBranchInput,
+    output = M.DeleteBranchOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteCustomDBEngineVersion = schema.operation({
     id = id.from("com.amazonaws.rds", "DeleteCustomDBEngineVersion"),
     input = M.DeleteCustomDBEngineVersionInput,
     output = M.DeleteCustomDBEngineVersionOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteDataGroup = schema.operation({
+    id = id.from("com.amazonaws.rds", "DeleteDataGroup"),
+    input = M.DeleteDataGroupInput,
+    output = M.DeleteDataGroupOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -24150,6 +27598,39 @@ M.DeleteDBClusterEndpoint = schema.operation({
     id = id.from("com.amazonaws.rds", "DeleteDBClusterEndpoint"),
     input = M.DeleteDBClusterEndpointInput,
     output = M.DeleteDBClusterEndpointOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteDBClusterGroup = schema.operation({
+    id = id.from("com.amazonaws.rds", "DeleteDBClusterGroup"),
+    input = M.DeleteDBClusterGroupInput,
+    output = M.DeleteDBClusterGroupOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteDBClusterGroupAutomatedBackup = schema.operation({
+    id = id.from("com.amazonaws.rds", "DeleteDBClusterGroupAutomatedBackup"),
+    input = M.DeleteDBClusterGroupAutomatedBackupInput,
+    output = M.DeleteDBClusterGroupAutomatedBackupOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteDBClusterGroupSnapshot = schema.operation({
+    id = id.from("com.amazonaws.rds", "DeleteDBClusterGroupSnapshot"),
+    input = M.DeleteDBClusterGroupSnapshotInput,
+    output = M.DeleteDBClusterGroupSnapshotOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -24366,10 +27847,43 @@ M.DescribeBlueGreenDeployments = schema.operation({
     },
 })
 
+M.DescribeBranches = schema.operation({
+    id = id.from("com.amazonaws.rds", "DescribeBranches"),
+    input = M.DescribeBranchesInput,
+    output = M.DescribeBranchesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DescribeCertificates = schema.operation({
     id = id.from("com.amazonaws.rds", "DescribeCertificates"),
     input = M.DescribeCertificatesInput,
     output = M.DescribeCertificatesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeDataGroupRestoreWindows = schema.operation({
+    id = id.from("com.amazonaws.rds", "DescribeDataGroupRestoreWindows"),
+    input = M.DescribeDataGroupRestoreWindowsInput,
+    output = M.DescribeDataGroupRestoreWindowsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeDataGroups = schema.operation({
+    id = id.from("com.amazonaws.rds", "DescribeDataGroups"),
+    input = M.DescribeDataGroupsInput,
+    output = M.DescribeDataGroupsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -24421,6 +27935,50 @@ M.DescribeDBClusterEndpoints = schema.operation({
     },
 })
 
+M.DescribeDBClusterGroupAutomatedBackupMembers = schema.operation({
+    id = id.from("com.amazonaws.rds", "DescribeDBClusterGroupAutomatedBackupMembers"),
+    input = M.DescribeDBClusterGroupAutomatedBackupMembersInput,
+    output = M.DescribeDBClusterGroupAutomatedBackupMembersOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeDBClusterGroupAutomatedBackups = schema.operation({
+    id = id.from("com.amazonaws.rds", "DescribeDBClusterGroupAutomatedBackups"),
+    input = M.DescribeDBClusterGroupAutomatedBackupsInput,
+    output = M.DescribeDBClusterGroupAutomatedBackupsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeDBClusterGroups = schema.operation({
+    id = id.from("com.amazonaws.rds", "DescribeDBClusterGroups"),
+    input = M.DescribeDBClusterGroupsInput,
+    output = M.DescribeDBClusterGroupsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeDBClusterGroupSnapshots = schema.operation({
+    id = id.from("com.amazonaws.rds", "DescribeDBClusterGroupSnapshots"),
+    input = M.DescribeDBClusterGroupSnapshotsInput,
+    output = M.DescribeDBClusterGroupSnapshotsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DescribeDBClusterParameterGroups = schema.operation({
     id = id.from("com.amazonaws.rds", "DescribeDBClusterParameterGroups"),
     input = M.DescribeDBClusterParameterGroupsInput,
@@ -24458,6 +28016,17 @@ M.DescribeDBClusterSnapshotAttributes = schema.operation({
     id = id.from("com.amazonaws.rds", "DescribeDBClusterSnapshotAttributes"),
     input = M.DescribeDBClusterSnapshotAttributesInput,
     output = M.DescribeDBClusterSnapshotAttributesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeDBClusterSnapshotDataGroups = schema.operation({
+    id = id.from("com.amazonaws.rds", "DescribeDBClusterSnapshotDataGroups"),
+    input = M.DescribeDBClusterSnapshotDataGroupsInput,
+    output = M.DescribeDBClusterSnapshotDataGroupsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -24982,6 +28551,17 @@ M.ModifyCustomDBEngineVersion = schema.operation({
     },
 })
 
+M.ModifyDataGroup = schema.operation({
+    id = id.from("com.amazonaws.rds", "ModifyDataGroup"),
+    input = M.ModifyDataGroupInput,
+    output = M.ModifyDataGroupOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ModifyDBCapacityReservation = schema.operation({
     id = id.from("com.amazonaws.rds", "ModifyDBCapacityReservation"),
     input = M.ModifyDBCapacityReservationInput,
@@ -25008,6 +28588,17 @@ M.ModifyDBClusterEndpoint = schema.operation({
     id = id.from("com.amazonaws.rds", "ModifyDBClusterEndpoint"),
     input = M.ModifyDBClusterEndpointInput,
     output = M.ModifyDBClusterEndpointOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ModifyDBClusterGroup = schema.operation({
+    id = id.from("com.amazonaws.rds", "ModifyDBClusterGroup"),
+    input = M.ModifyDBClusterGroupInput,
+    output = M.ModifyDBClusterGroupOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -25202,6 +28793,17 @@ M.ModifyTenantDatabase = schema.operation({
     },
 })
 
+M.MoveDataGroup = schema.operation({
+    id = id.from("com.amazonaws.rds", "MoveDataGroup"),
+    input = M.MoveDataGroupInput,
+    output = M.MoveDataGroupOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.PromoteReadReplica = schema.operation({
     id = id.from("com.amazonaws.rds", "PromoteReadReplica"),
     input = M.PromoteReadReplicaInput,
@@ -25272,6 +28874,17 @@ M.RegisterDBProxyTargets = schema.operation({
     id = id.from("com.amazonaws.rds", "RegisterDBProxyTargets"),
     input = M.RegisterDBProxyTargetsInput,
     output = M.RegisterDBProxyTargetsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.RemoveDBClusterFromDBClusterGroup = schema.operation({
+    id = id.from("com.amazonaws.rds", "RemoveDBClusterFromDBClusterGroup"),
+    input = M.RemoveDBClusterFromDBClusterGroupInput,
+    output = M.RemoveDBClusterFromDBClusterGroupOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -25378,6 +28991,28 @@ M.RestoreDBClusterFromSnapshot = schema.operation({
     },
 })
 
+M.RestoreDBClusterGroupFromSnapshot = schema.operation({
+    id = id.from("com.amazonaws.rds", "RestoreDBClusterGroupFromSnapshot"),
+    input = M.RestoreDBClusterGroupFromSnapshotInput,
+    output = M.RestoreDBClusterGroupFromSnapshotOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.RestoreDBClusterGroupToPointInTime = schema.operation({
+    id = id.from("com.amazonaws.rds", "RestoreDBClusterGroupToPointInTime"),
+    input = M.RestoreDBClusterGroupToPointInTimeInput,
+    output = M.RestoreDBClusterGroupToPointInTimeOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.RestoreDBClusterToPointInTime = schema.operation({
     id = id.from("com.amazonaws.rds", "RestoreDBClusterToPointInTime"),
     input = M.RestoreDBClusterToPointInTimeInput,
@@ -25415,6 +29050,17 @@ M.RestoreDBInstanceToPointInTime = schema.operation({
     id = id.from("com.amazonaws.rds", "RestoreDBInstanceToPointInTime"),
     input = M.RestoreDBInstanceToPointInTimeInput,
     output = M.RestoreDBInstanceToPointInTimeOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ResyncIntegration = schema.operation({
+    id = id.from("com.amazonaws.rds", "ResyncIntegration"),
+    input = M.ResyncIntegrationInput,
+    output = M.ResyncIntegrationOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

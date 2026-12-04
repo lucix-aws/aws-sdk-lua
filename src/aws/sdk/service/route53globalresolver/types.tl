@@ -19,6 +19,7 @@ local record M
     enum IpAddressType
         "IPV4"
         "IPV6"
+        "NONE"
     end
 
     enum DnsProtocol
@@ -32,10 +33,14 @@ local record M
         cidr: string
         -- A unique string that identifies the request and ensures idempotency.
         clientToken: string
-        -- The IP address type for this access source. Valid values are IPv4 and IPv6 (if the Route 53 Global Resolver supports dual-stack).
+        -- The IP address type for this access source. Valid values are IPV4, IPV6, and NONE. If you provide a CIDR range, this defaults to IPV4; otherwise it defaults to NONE.
         ipAddressType: string
         -- A descriptive name for the access source.
         name: string
+        -- The ID of the core network endpoint to associate with this access source.
+        coreNetworkEndpointId: string
+        -- The name of the segment to associate with this access source.
+        segment: string
         -- The ID of the DNS view to associate with this access source.
         dnsViewId: string
         -- The DNS protocol that is permitted for this access source. Valid values are Do53 (DNS over port 53), DoT (DNS over TLS), and DoH (DNS over HTTPS).
@@ -60,8 +65,12 @@ local record M
         createdAt: number
         -- The unique identifier for the access source.
         id: string
-        -- The IP address type for this access source (IPv4 or IPv6).
+        -- The IP address type for this access source. Valid values are IPV4, IPV6, and NONE.
         ipAddressType: string
+        -- The ID of the core network endpoint associated with this access source.
+        coreNetworkEndpointId: string
+        -- The name of the segment associated with this access source.
+        segment: string
         -- The descriptive name of the access source.
         name: string
         -- The ID of the DNS view associated with this access source.
@@ -148,11 +157,13 @@ local record M
         arn: string
         -- The IP address or CIDR range of the deleted access source.
         cidr: string
+        -- The ID of the core network endpoint associated with this access source.
+        coreNetworkEndpointId: string
         -- The date and time when the access source was originally created.
         createdAt: number
         -- The unique identifier of the deleted access source.
         id: string
-        -- The IP address type of the deleted access source (IPv4 or IPv6).
+        -- The IP address type of the deleted access source. Valid values are IPV4, IPV6, and NONE.
         ipAddressType: string
         -- The name of the deleted access source.
         name: string
@@ -160,6 +171,8 @@ local record M
         dnsViewId: string
         -- The DNS protocol that was permitted for the deleted access source.
         protocol: string
+        -- The name of the segment associated with this access source.
+        segment: string
         -- The final status of the deleted access source.
         status: string
         -- The date and time when the access source was last updated before deletion.
@@ -176,6 +189,8 @@ local record M
         arn: string
         -- The IP range for the rule's parameters in CIDR notation.
         cidr: string
+        -- The ID of the core network endpoint associated with this access source.
+        coreNetworkEndpointId: string
         -- The time and date the rule was created.
         createdAt: number
         -- ID for the rule.
@@ -188,6 +203,8 @@ local record M
         dnsViewId: string
         -- The protocol determines how data is transmitted to a Global Resolver instance.
         protocol: string
+        -- The name of the segment associated with this access source.
+        segment: string
         -- Information about the status of the rule.
         status: string
         -- The time and date the access source was updated.
@@ -209,6 +226,8 @@ local record M
         arn: string
         -- The CIDR block that defines the IP address range for the access source.
         cidr: string
+        -- The ID of the core network endpoint associated with this access source.
+        coreNetworkEndpointId: string
         -- The date and time when the access source was created.
         createdAt: number
         -- The unique identifier of the access source.
@@ -221,6 +240,8 @@ local record M
         dnsViewId: string
         -- The protocol used by the access source.
         protocol: string
+        -- The name of the segment associated with this access source.
+        segment: string
         -- The current status of the access source.
         status: string
         -- The date and time when the access source was last updated.
@@ -230,7 +251,7 @@ local record M
     record ListAccessSourcesOutput
         -- A pagination token used for large sets of results that can't be returned in a single response. Provide this token in the next call to get the results not returned in this call.
         nextToken: string
-        -- An array containing information about the access sources, such as the ID, CIDR etc.
+        -- An array containing information about the access sources, such as the ID and CIDR.
         accessSources: {AccessSourcesItem}
     end
 
@@ -239,6 +260,8 @@ local record M
         accessSourceId: string
         -- The CIDR block for the access source.
         cidr: string
+        -- The ID of the DNS view to associate with this access source.
+        dnsViewId: string
         -- The IP address type for the access source.
         ipAddressType: string
         -- The name of the access source.
@@ -252,6 +275,8 @@ local record M
         arn: string
         -- The CIDR block of the updated access source.
         cidr: string
+        -- The ID of the core network endpoint associated with this access source.
+        coreNetworkEndpointId: string
         -- The date and time when the access source was originally created.
         createdAt: number
         -- The unique identifier of the updated access source.
@@ -264,6 +289,8 @@ local record M
         dnsViewId: string
         -- The protocol of the updated access source.
         protocol: string
+        -- The name of the segment associated with this access source.
+        segment: string
         -- The current status of the updated access source.
         status: string
         -- The date and time when the access source was last updated.
@@ -694,6 +721,229 @@ local record M
         successes: {BatchUpdateFirewallRuleOutputItem}
     end
 
+    enum RegionScopeType
+        "ALL"
+        "REGIONAL"
+    end
+
+    -- A DNS IP address configuration that you provide when you create a core network endpoint. Each item specifies an IP address for the endpoint to receive DNS queries, along with its DNS label, and the scope and Amazon Web Services Regions in which the address applies.
+    record CoreNetworkEndpointDnsIpInputItem
+        -- The IPv4 address for the core network endpoint to receive DNS queries.
+        ipv4Address: string
+        -- The IPv6 address for the core network endpoint to receive DNS queries.
+        ipv6Address: string
+        -- The DNS label to associate with the IP address.
+        dnsLabel: string
+        -- Indicates whether the IP address applies to all Amazon Web Services Regions or only to the specific Regions that you identify. When the value is REGIONAL, the Regions are listed in the regions field.
+        regionScope: string
+        -- The Amazon Web Services Regions in which the IP address applies when the region scope is REGIONAL.
+        regions: {string}
+    end
+
+    record CreateCoreNetworkEndpointInput
+        -- A unique, case-sensitive identifier that ensures the request is idempotent. Making the same request multiple times with the same clientToken produces the same result every time.
+        clientToken: string
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Cloud WAN core network to connect to this endpoint.
+        coreNetworkArn: string
+        -- The ID of the Route 53 Global Resolver to associate with this core network endpoint.
+        globalResolverId: string
+        -- The IP addresses that the core network endpoint uses to resolve DNS queries within the Amazon Web Services Cloud WAN core network.
+        ipAddresses: {CoreNetworkEndpointDnsIpInputItem}
+        -- A descriptive name for the core network endpoint.
+        name: string
+        -- An array of user-defined keys and optional values that you can use to categorize and organize the core network endpoint.
+        tags: {string : string}
+    end
+
+    -- A DNS IP address configuration returned for a core network endpoint. Each item describes an IP address that the endpoint uses to receive DNS queries, along with its DNS label and name, and the scope and Amazon Web Services Regions in which the address applies.
+    record CoreNetworkEndpointDnsIpItem
+        -- The IPv4 address that the core network endpoint uses to receive DNS queries.
+        ipv4Address: string
+        -- The IPv6 address that the core network endpoint uses to receive DNS queries.
+        ipv6Address: string
+        -- The DNS label associated with the IP address.
+        dnsLabel: string
+        -- The fully qualified DNS name associated with the IP address.
+        dnsName: string
+        -- Indicates whether the IP address applies to all Amazon Web Services Regions or only to the specific Regions that you identify. When the value is REGIONAL, the Regions are listed in the regions field.
+        regionScope: string
+        -- The Amazon Web Services Regions in which the IP address applies when the region scope is REGIONAL.
+        regions: {string}
+    end
+
+    record CreateCoreNetworkEndpointOutput
+        -- The Amazon Resource Name (ARN) of the core network endpoint.
+        arn: string
+        -- The Amazon Web Services Regions in which the core network endpoint is available.
+        availableRegions: {string}
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Cloud WAN core network connected to the endpoint.
+        coreNetworkArn: string
+        -- The date and time when the core network endpoint was created.
+        createdAt: number
+        -- The ID of the Route 53 Global Resolver associated with the core network endpoint.
+        globalResolverId: string
+        -- The unique identifier of the core network endpoint.
+        id: string
+        -- The IP addresses that the core network endpoint uses to resolve DNS queries within the Amazon Web Services Cloud WAN core network.
+        ipAddresses: {CoreNetworkEndpointDnsIpItem}
+        -- The name of the core network endpoint.
+        name: string
+        -- The current status of the core network endpoint.
+        status: string
+        -- The date and time when the core network endpoint was last updated.
+        updatedAt: number
+    end
+
+    record DeleteCoreNetworkEndpointInput
+        -- The unique identifier of the core network endpoint to delete.
+        coreNetworkEndpointId: string
+    end
+
+    record DeleteCoreNetworkEndpointOutput
+        -- The Amazon Resource Name (ARN) of the deleted core network endpoint.
+        arn: string
+        -- The Amazon Web Services Regions in which the deleted core network endpoint was available.
+        availableRegions: {string}
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Cloud WAN core network that was connected to the deleted endpoint.
+        coreNetworkArn: string
+        -- The date and time when the core network endpoint was originally created.
+        createdAt: number
+        -- The ID of the Route 53 Global Resolver that was associated with the deleted core network endpoint.
+        globalResolverId: string
+        -- The unique identifier of the deleted core network endpoint.
+        id: string
+        -- The IP addresses that the deleted core network endpoint used to resolve DNS queries within the Amazon Web Services Cloud WAN core network.
+        ipAddresses: {CoreNetworkEndpointDnsIpItem}
+        -- The name of the deleted core network endpoint.
+        name: string
+        -- The final status of the deleted core network endpoint.
+        status: string
+        -- The date and time when the core network endpoint was last updated before deletion.
+        updatedAt: number
+    end
+
+    record GetCoreNetworkEndpointInput
+        -- The unique identifier of the core network endpoint to retrieve information about.
+        coreNetworkEndpointId: string
+    end
+
+    record GetCoreNetworkEndpointOutput
+        -- The Amazon Resource Name (ARN) of the core network endpoint.
+        arn: string
+        -- The Amazon Web Services Regions in which the core network endpoint is available.
+        availableRegions: {string}
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Cloud WAN core network connected to the endpoint.
+        coreNetworkArn: string
+        -- The date and time when the core network endpoint was created.
+        createdAt: number
+        -- The ID of the Route 53 Global Resolver associated with the core network endpoint.
+        globalResolverId: string
+        -- The unique identifier of the core network endpoint.
+        id: string
+        -- The IP addresses that the core network endpoint uses to resolve DNS queries within the Amazon Web Services Cloud WAN core network.
+        ipAddresses: {CoreNetworkEndpointDnsIpItem}
+        -- The name of the core network endpoint.
+        name: string
+        -- The current status of the core network endpoint.
+        status: string
+        -- The date and time when the core network endpoint was last updated.
+        updatedAt: number
+    end
+
+    record ListCoreNetworkEndpointsInput
+        -- The maximum number of results to retrieve in a single call.
+        maxResults: number
+        -- A pagination token used for large sets of results that can't be returned in a single response.
+        nextToken: string
+        -- Values to filter the results.
+        filters: {string : {string}}
+    end
+
+    -- Summary information about a core network endpoint. Route 53 Global Resolver returns one of these items for each endpoint in the response to a ListCoreNetworkEndpoints request. Each item describes the endpoint's identifiers, the Global Resolver and Cloud WAN core network that it connects, its DNS IP addresses, and its current status.
+    record CoreNetworkEndpointsItem
+        -- The Amazon Resource Name (ARN) of the core network endpoint.
+        arn: string
+        -- The Amazon Web Services Regions in which the core network endpoint is available.
+        availableRegions: {string}
+        -- The Amazon Resource Name (ARN) of the Cloud WAN core network that the endpoint connects to.
+        coreNetworkArn: string
+        -- The date and time when the core network endpoint was created.
+        createdAt: number
+        -- The identifier of the Route 53 Global Resolver that the core network endpoint is associated with.
+        globalResolverId: string
+        -- The unique identifier of the core network endpoint.
+        id: string
+        -- The DNS IP addresses that the core network endpoint uses to receive DNS queries.
+        ipAddresses: {CoreNetworkEndpointDnsIpItem}
+        -- The name of the core network endpoint.
+        name: string
+        -- The current status of the core network endpoint.
+        status: string
+        -- The date and time when the core network endpoint was last updated.
+        updatedAt: number
+    end
+
+    record ListCoreNetworkEndpointsOutput
+        -- A pagination token used for large sets of results that can't be returned in a single response. Provide this token in the next call to get the results not returned in this call.
+        nextToken: string
+        -- An array of information about the core network endpoints.
+        coreNetworkEndpoints: {CoreNetworkEndpointsItem}
+    end
+
+    enum UpdateIpAddressOperation
+        "ADD"
+        "REMOVE"
+        "UPDATE"
+    end
+
+    -- A single change to apply to the DNS IP addresses of a core network endpoint when you update it. Each entry specifies the operation to perform and the IP address details that the operation acts on.
+    record UpdateIpAddressEntry
+        -- The operation to perform on the IP address. Valid values are ADD, REMOVE, and UPDATE.
+        operation: string
+        -- The IPv4 address that the operation acts on.
+        ipv4Address: string
+        -- The IPv6 address that the operation acts on.
+        ipv6Address: string
+        -- The DNS label associated with the IP address.
+        dnsLabel: string
+        -- Indicates whether the IP address applies to all Amazon Web Services Regions or only to the specific Regions that you identify. When the value is REGIONAL, the Regions are listed in the regions field.
+        regionScope: string
+        -- The Amazon Web Services Regions in which the IP address applies when the region scope is REGIONAL.
+        regions: {string}
+    end
+
+    record UpdateCoreNetworkEndpointInput
+        -- The unique identifier of the core network endpoint to update.
+        coreNetworkEndpointId: string
+        -- The name of the core network endpoint.
+        name: string
+        -- The IP address changes to apply to the core network endpoint. Use this parameter to add or remove the IP addresses that the endpoint uses to resolve DNS queries within the Amazon Web Services Cloud WAN core network.
+        updateIpAddresses: {UpdateIpAddressEntry}
+    end
+
+    record UpdateCoreNetworkEndpointOutput
+        -- The Amazon Resource Name (ARN) of the updated core network endpoint.
+        arn: string
+        -- The Amazon Web Services Regions in which the updated core network endpoint is available.
+        availableRegions: {string}
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Cloud WAN core network connected to the updated endpoint.
+        coreNetworkArn: string
+        -- The date and time when the core network endpoint was originally created.
+        createdAt: number
+        -- The ID of the Route 53 Global Resolver associated with the updated core network endpoint.
+        globalResolverId: string
+        -- The unique identifier of the updated core network endpoint.
+        id: string
+        -- The IP addresses that the updated core network endpoint uses to resolve DNS queries within the Amazon Web Services Cloud WAN core network.
+        ipAddresses: {CoreNetworkEndpointDnsIpItem}
+        -- The name of the updated core network endpoint.
+        name: string
+        -- The current status of the updated core network endpoint.
+        status: string
+        -- The date and time when the core network endpoint was last updated.
+        updatedAt: number
+    end
+
     enum DnsSecValidationType
         "ENABLED"
         "DISABLED"
@@ -872,6 +1122,12 @@ local record M
         "DUAL_STACK"
     end
 
+    enum PublicIpStatus
+        "ENABLED_RESERVED"
+        "DISABLED_RESERVED"
+        "DISABLED_RELEASED"
+    end
+
     record CreateGlobalResolverInput
         -- A unique string that identifies the request and ensures idempotency. If you make multiple requests with the same client token, only one Route 53 Global Resolver is created.
         clientToken: string
@@ -879,6 +1135,8 @@ local record M
         description: string
         -- The IP address type for the Route 53 Global Resolver. Valid values are IPV4 (default) or DUAL_STACK for both IPv4 and IPv6 support.
         ipAddressType: string
+        -- Specifies the public IP connectivity to configure for the Route 53 Global Resolver. Public IP addresses let DNS clients send queries to the resolver over the internet. Valid values are the following: ENABLED_RESERVED - Public IP connectivity is enabled, and the global anycast public IP addresses are reserved for the Route 53 Global Resolver. DISABLED_RESERVED - Public IP connectivity is disabled, and the global anycast public IP addresses remain reserved for the Route 53 Global Resolver. DISABLED_RELEASED - Public IP connectivity is disabled, and the global anycast public IP addresses are released.
+        publicIpStatus: string
         -- A descriptive name for the Route 53 Global Resolver instance. Maximum length of 64 characters.
         name: string
         -- The Amazon Web Services Region where query resolution logs and metrics will be aggregated and delivered. If not specified, logging is not enabled.
@@ -904,6 +1162,8 @@ local record M
         dnsName: string
         -- The IP address type configured for the Route 53 Global Resolver (IPV4 or DUAL_STACK).
         ipAddressType: string
+        -- The public IP connectivity configured for the Route 53 Global Resolver. Public IP addresses let DNS clients send queries to the resolver over the internet. Valid values are the following: ENABLED_RESERVED - Public IP connectivity is enabled, and the global anycast public IP addresses are reserved for the Route 53 Global Resolver. DISABLED_RESERVED - Public IP connectivity is disabled, and the global anycast public IP addresses remain reserved for the Route 53 Global Resolver. DISABLED_RELEASED - Public IP connectivity is disabled, and the global anycast public IP addresses are released.
+        publicIpStatus: string
         -- The global anycast IPv4 addresses associated with the Route 53 Global Resolver. DNS clients can send queries to these addresses from anywhere on the internet.
         ipv4Addresses: {string}
         -- The global anycast IPv6 addresses associated with the Route 53 Global Resolver. This field is only populated when ipAddressType is DUAL_STACK. DNS clients can send queries to these addresses from anywhere on the internet.
@@ -1208,7 +1468,7 @@ local record M
     record ListDNSViewsOutput
         -- A pagination token used for large sets of results that can't be returned in a single response. Provide this token in the next call to get the results not returned in this call.
         nextToken: string
-        -- An array of information about the DNS views, such as whether DNSSEC is enabled, creation time, etc.
+        -- An array of information about the DNS views, such as whether DNSSEC is enabled and the creation time.
         dnsViews: {DNSViewSummary}
     end
 
@@ -1568,6 +1828,8 @@ local record M
         ipv6Addresses: {string}
         -- The IP address type configured for the Global Resolver.
         ipAddressType: string
+        -- The public IP connectivity configured for the Route 53 Global Resolver. Public IP addresses let DNS clients send queries to the resolver over the internet. Valid values are the following: ENABLED_RESERVED - Public IP connectivity is enabled, and the global anycast public IP addresses are reserved for the Route 53 Global Resolver. DISABLED_RESERVED - Public IP connectivity is disabled, and the global anycast public IP addresses remain reserved for the Route 53 Global Resolver. DISABLED_RELEASED - Public IP connectivity is disabled, and the global anycast public IP addresses are released.
+        publicIpStatus: string
     end
 
     record ListGlobalResolversInput
@@ -1607,6 +1869,8 @@ local record M
         ipv6Addresses: {string}
         -- The IP address type configured for the global resolver.
         ipAddressType: string
+        -- The public IP connectivity configured for the Route 53 Global Resolver. Public IP addresses let DNS clients send queries to the resolver over the internet. Valid values are the following: ENABLED_RESERVED - Public IP connectivity is enabled, and the global anycast public IP addresses are reserved for the Route 53 Global Resolver. DISABLED_RESERVED - Public IP connectivity is disabled, and the global anycast public IP addresses remain reserved for the Route 53 Global Resolver. DISABLED_RELEASED - Public IP connectivity is disabled, and the global anycast public IP addresses are released.
+        publicIpStatus: string
     end
 
     record ListGlobalResolversOutput
@@ -1627,6 +1891,8 @@ local record M
         description: string
         -- The IP address type for the Global Resolver. Valid values are IPV4 or DUAL_STACK for both IPv4 and IPv6 support.
         ipAddressType: string
+        -- Specifies the public IP connectivity to configure for the Route 53 Global Resolver. Public IP addresses let DNS clients send queries to the resolver over the internet. Valid values are the following: ENABLED_RESERVED - Public IP connectivity is enabled, and the global anycast public IP addresses are reserved for the Route 53 Global Resolver. DISABLED_RESERVED - Public IP connectivity is disabled, and the global anycast public IP addresses remain reserved for the Route 53 Global Resolver. DISABLED_RELEASED - Public IP connectivity is disabled, and the global anycast public IP addresses are released.
+        publicIpStatus: string
         -- The list of Amazon Web Services Regions where the Global Resolver will operate. The resolver will be distributed across these Regions to provide global availability and low-latency DNS resolution.
         regions: {string}
     end
@@ -1660,6 +1926,8 @@ local record M
         ipv6Addresses: {string}
         -- The IP address type configured for the updated Global Resolver.
         ipAddressType: string
+        -- The public IP connectivity configured for the Route 53 Global Resolver. Public IP addresses let DNS clients send queries to the resolver over the internet. Valid values are the following: ENABLED_RESERVED - Public IP connectivity is enabled, and the global anycast public IP addresses are reserved for the Route 53 Global Resolver. DISABLED_RESERVED - Public IP connectivity is disabled, and the global anycast public IP addresses remain reserved for the Route 53 Global Resolver. DISABLED_RELEASED - Public IP connectivity is disabled, and the global anycast public IP addresses are released.
+        publicIpStatus: string
     end
 
     record GetHostedZoneAssociationInput

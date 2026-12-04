@@ -85,6 +85,25 @@ local record M
         "ONLINE"
         "OFFLINE"
         "RETIRED"
+        "PAUSED"
+    end
+
+    enum DeviceStatusReasonCode
+        "OUTSIDE_AVAILABILITY_WINDOW"
+        "MAINTENANCE"
+        "RESERVATION"
+    end
+
+    -- Provides information about the reason for the current status of a device.
+    record DeviceStatusReason
+        -- The reason code for the current status of the device.
+        reason: string
+        -- The time at which the device status reason started.
+        startedAt: number
+        -- The estimated time at which the current status reason will end.
+        estimatedEndAt: number
+        -- The time of the most recent update to the device status reason.
+        updatedAt: number
     end
 
     enum DeviceType
@@ -103,6 +122,8 @@ local record M
         deviceType: string
         -- The status of the device.
         deviceStatus: string
+        -- The reason for the current status of the device, including status reason codes and timestamps.
+        deviceStatusReason: DeviceStatusReason
         -- Details about the capabilities of the device.
         deviceCapabilities: string
         -- The number of quantum tasks and hybrid jobs currently queued on the device.
@@ -272,13 +293,6 @@ local record M
         "ml.c5n.4xlarge"
         "ml.c5n.9xlarge"
         "ml.c5n.18xlarge"
-        "ml.p2.xlarge"
-        "ml.p2.8xlarge"
-        "ml.p2.16xlarge"
-        "ml.p3.2xlarge"
-        "ml.p3.8xlarge"
-        "ml.p3.16xlarge"
-        "ml.p3dn.24xlarge"
         "ml.p4d.24xlarge"
         "ml.g4dn.xlarge"
         "ml.g4dn.2xlarge"
@@ -486,13 +500,13 @@ local record M
         "CONTAINS"
     end
 
-    -- A filter used to search for Amazon Braket hybrid jobs.
+    -- A filter used to search for Amazon Braket hybrid jobs. You can combine multiple filters in a single request, except that jobArn cannot be combined with any other filter.
     record SearchJobsFilter
-        -- The name of the hybrid job parameter to filter based on. Filter name can be either jobArn or createdAt.
+        -- The name of the hybrid job parameter to filter based on. Supported filter names: jobArn — Filter by the job ARN. Supports the EQUAL operator only. Cannot be combined with other filters. jobName — Filter by the job name. Supports the EQUAL operator for exact match, or the CONTAINS operator for substring match. For example, use CONTAINS with a value of my-experiment to find all jobs whose name includes "my-experiment". deviceArn — Filter by the target device. Supports the EQUAL operator only. The value can be a device ARN (for example, arn:aws:braket:us-east-1::device/qpu/ionq/Aria-1) or a local simulator identifier (for example, local:braket/default). createdAt — Filter by the job creation time. Supports the EQUAL, GT, GTE, LT, LTE, and BETWEEN operators. Values must be in RFC 3339 date-time format.
         name: string
-        -- The values used to filter hybrid jobs based on the filter name and operator.
+        -- The values used to filter hybrid jobs based on the filter name and operator. Each filter accepts an array of values. Most filters accept a single value, except createdAt with the BETWEEN operator, which requires exactly two values.
         values: {string}
-        -- An operator to use for the filter.
+        -- An operator to use for the filter. The supported operators depend on the filter name. See the name parameter for details.
         operator: string
     end
 
@@ -578,7 +592,7 @@ local record M
         shots: number
         -- The S3 bucket to store quantum task result files in.
         outputS3Bucket: string
-        -- The key prefix for the location in the S3 bucket to store quantum task results in.
+        -- The key prefix for the location in the S3 bucket to store quantum task results in. For example, results/. Must not contain path traversal sequences such as ../ or ./. The following characters are not valid in the key prefix: Braces ({ or }) Brackets ([ or ]) Less than or greater than sign (< or >) Backslash (\) Vertical bar or pipe (|) Caret or circumflex (^) Tilde (~) Grave accent or backtick (`) Percent character (%) Pound sign (#) Quotation mark (") Non-printable ASCII characters (128–255 decimal characters)
         outputS3KeyPrefix: string
         -- The action associated with the quantum task.
         action: string
@@ -764,7 +778,7 @@ local record M
 
     -- Specifies filter criteria for searching spending limits. Use filters to narrow down results based on specific attributes.
     record SearchSpendingLimitsFilter
-        -- The name of the field to filter on. Currently only supports deviceArn.
+        -- The name of the field to filter on. Currently supports deviceArn and spendingLimitArn.
         name: string
         -- An array of values to match against the specified field.
         values: {string}

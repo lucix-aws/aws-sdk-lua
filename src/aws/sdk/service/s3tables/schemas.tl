@@ -18,6 +18,8 @@ M.NamespaceList = schema.new({ type = "list", list_member = prelude.String })
 
 M.NamespaceSummaryList = schema.new({ type = "list", list_member = M.NamespaceSummary })
 
+M.StorageLensConfigurationSummaryList = schema.new({ type = "list", list_member = M.StorageLensConfigurationSummary })
+
 M.TableBucketMaintenanceConfiguration = schema.new({ type = "map", map_key = prelude.String, map_value = M.TableBucketMaintenanceConfigurationValue })
 
 M.TableBucketSummaryList = schema.new({ type = "list", list_member = M.TableBucketSummary })
@@ -32,9 +34,15 @@ M.MigrationSummaryList = schema.new({ type = "list", list_member = M.MigrationSu
 
 M.TableSummaryList = schema.new({ type = "list", list_member = M.TableSummary })
 
+M.StorageLensMetricsCategoryList = schema.new({ type = "list", list_member = prelude.String })
+
 M.TableBucketReplicationRules = schema.new({ type = "list", list_member = M.TableBucketReplicationRule })
 
 M.TableReplicationRules = schema.new({ type = "list", list_member = M.TableReplicationRule })
+
+M.TableBucketARNList = schema.new({ type = "list", list_member = prelude.String })
+
+M.RegionList = schema.new({ type = "list", list_member = prelude.String })
 
 M.TableProperties = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
@@ -950,6 +958,25 @@ M.DeleteNamespaceInput = schema.new({
 
 M.DeleteNamespaceOutput = prelude.Unit
 
+M.DeleteStorageLensConfigurationInput = schema.new({
+    id = id.from(_N, "DeleteStorageLensConfigurationRequest"),
+    type = "structure",
+    members = {
+        storageLensId = schema.new({
+            id = id.from(_N, "DeleteStorageLensConfigurationInput", "storageLensId"),
+            type = "string",
+            name = "storageLensId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteStorageLensConfigurationOutput = prelude.Unit
+
 M.DeleteTableInput = schema.new({
     id = id.from(_N, "DeleteTableRequest"),
     type = "structure",
@@ -1290,6 +1317,92 @@ M.DestinationTable = schema.new({
     },
 })
 
+M.DisassociateTableReplicationInput = schema.new({
+    id = id.from(_N, "DisassociateTableReplicationRequest"),
+    type = "structure",
+    members = {
+        tableArn = schema.new({
+            id = id.from(_N, "DisassociateTableReplicationInput", "tableArn"),
+            type = "string",
+            name = "tableArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "tableArn" },
+            },
+        }),
+    },
+})
+
+M.DisassociateTableReplicationOutput = schema.new({
+    id = id.from(_N, "DisassociateTableReplicationResponse"),
+    type = "structure",
+})
+
+M.GetChannelInput = schema.new({
+    id = id.from(_N, "GetChannelRequest"),
+    type = "structure",
+    members = {
+        tableARN = schema.new({
+            id = id.from(_N, "GetChannelInput", "tableARN"),
+            type = "string",
+            name = "tableARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "tableArn" },
+            },
+        }),
+        channelId = schema.new({
+            id = id.from(_N, "GetChannelInput", "channelId"),
+            type = "string",
+            name = "channelId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.DEFAULT] = { value = "default" },
+                [traits.HTTP_QUERY] = { name = "channelId" },
+            },
+        }),
+    },
+})
+
+M.GetChannelOutput = schema.new({
+    id = id.from(_N, "GetChannelResponse"),
+    type = "structure",
+    members = {
+        state = schema.new({
+            id = id.from(_N, "GetChannelOutput", "state"),
+            type = "string",
+            name = "state",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        approximateNumberOfBufferedRows = schema.new({
+            id = id.from(_N, "GetChannelOutput", "approximateNumberOfBufferedRows"),
+            type = "long",
+            name = "approximateNumberOfBufferedRows",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        errorCode = schema.new({
+            id = id.from(_N, "GetChannelOutput", "errorCode"),
+            type = "string",
+            name = "errorCode",
+            target_id = prelude.String.id,
+        }),
+        errorMessage = schema.new({
+            id = id.from(_N, "GetChannelOutput", "errorMessage"),
+            type = "string",
+            name = "errorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.GetNamespaceInput = schema.new({
     id = id.from(_N, "GetNamespaceRequest"),
     type = "structure",
@@ -1370,6 +1483,266 @@ M.GetNamespaceOutput = schema.new({
             type = "string",
             name = "tableBucketId",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetStorageLensConfigurationInput = schema.new({
+    id = id.from(_N, "GetStorageLensConfigurationRequest"),
+    type = "structure",
+    members = {
+        storageLensId = schema.new({
+            id = id.from(_N, "GetStorageLensConfigurationInput", "storageLensId"),
+            type = "string",
+            name = "storageLensId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.StorageLensAwsOrg = schema.new({
+    id = id.from(_N, "StorageLensAwsOrg"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "StorageLensAwsOrg", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StorageLensConfigurationItem = schema.new({
+    id = id.from(_N, "StorageLensConfigurationItem"),
+    type = "structure",
+    members = {
+        isEnabled = schema.new({
+            id = id.from(_N, "StorageLensConfigurationItem", "isEnabled"),
+            type = "boolean",
+            name = "isEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.S3BucketDestination = schema.new({
+    id = id.from(_N, "S3BucketDestination"),
+    type = "structure",
+    members = {
+        format = schema.new({
+            id = id.from(_N, "S3BucketDestination", "format"),
+            type = "string",
+            name = "format",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        outputSchemaVersion = schema.new({
+            id = id.from(_N, "S3BucketDestination", "outputSchemaVersion"),
+            type = "string",
+            name = "outputSchemaVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        accountId = schema.new({
+            id = id.from(_N, "S3BucketDestination", "accountId"),
+            type = "string",
+            name = "accountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        arn = schema.new({
+            id = id.from(_N, "S3BucketDestination", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        prefix = schema.new({
+            id = id.from(_N, "S3BucketDestination", "prefix"),
+            type = "string",
+            name = "prefix",
+            target_id = prelude.String.id,
+        }),
+        encryption = schema.new({
+            id = id.from(_N, "S3BucketDestination", "encryption"),
+            type = "structure",
+            name = "encryption",
+            target_id = id.from(_N, "EncryptionConfiguration"),
+            target = M.EncryptionConfiguration,
+        }),
+    },
+})
+
+M.StorageLensTableDestination = schema.new({
+    id = id.from(_N, "StorageLensTableDestination"),
+    type = "structure",
+    members = {
+        isEnabled = schema.new({
+            id = id.from(_N, "StorageLensTableDestination", "isEnabled"),
+            type = "boolean",
+            name = "isEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        encryption = schema.new({
+            id = id.from(_N, "StorageLensTableDestination", "encryption"),
+            type = "structure",
+            name = "encryption",
+            target_id = id.from(_N, "EncryptionConfiguration"),
+            target = M.EncryptionConfiguration,
+        }),
+    },
+})
+
+M.StorageLensDataExport = schema.new({
+    id = id.from(_N, "StorageLensDataExport"),
+    type = "structure",
+    members = {
+        cloudWatchMetrics = schema.new({
+            id = id.from(_N, "StorageLensDataExport", "cloudWatchMetrics"),
+            type = "structure",
+            name = "cloudWatchMetrics",
+            target_id = id.from(_N, "StorageLensConfigurationItem"),
+            target = M.StorageLensConfigurationItem,
+        }),
+        s3BucketDestination = schema.new({
+            id = id.from(_N, "StorageLensDataExport", "s3BucketDestination"),
+            type = "structure",
+            name = "s3BucketDestination",
+            target_id = id.from(_N, "S3BucketDestination"),
+            target = M.S3BucketDestination,
+        }),
+        storageLensTableDestination = schema.new({
+            id = id.from(_N, "StorageLensDataExport", "storageLensTableDestination"),
+            type = "structure",
+            name = "storageLensTableDestination",
+            target_id = id.from(_N, "StorageLensTableDestination"),
+            target = M.StorageLensTableDestination,
+        }),
+    },
+})
+
+M.StorageLensScope = schema.new({
+    id = id.from(_N, "StorageLensScope"),
+    type = "structure",
+    members = {
+        tableBuckets = schema.new({
+            id = id.from(_N, "StorageLensScope", "tableBuckets"),
+            type = "list",
+            name = "tableBuckets",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        regions = schema.new({
+            id = id.from(_N, "StorageLensScope", "regions"),
+            type = "list",
+            name = "regions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.StorageLensConfiguration = schema.new({
+    id = id.from(_N, "StorageLensConfiguration"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        advancedMetricsCategories = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "advancedMetricsCategories"),
+            type = "list",
+            name = "advancedMetricsCategories",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        include = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "include"),
+            type = "structure",
+            name = "include",
+            target_id = id.from(_N, "StorageLensScope"),
+            target = M.StorageLensScope,
+        }),
+        exclude = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "exclude"),
+            type = "structure",
+            name = "exclude",
+            target_id = id.from(_N, "StorageLensScope"),
+            target = M.StorageLensScope,
+        }),
+        dataExport = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "dataExport"),
+            type = "structure",
+            name = "dataExport",
+            target_id = id.from(_N, "StorageLensDataExport"),
+            target = M.StorageLensDataExport,
+        }),
+        isEnabled = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "isEnabled"),
+            type = "boolean",
+            name = "isEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        awsOrg = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "awsOrg"),
+            type = "structure",
+            name = "awsOrg",
+            target_id = id.from(_N, "StorageLensAwsOrg"),
+            target = M.StorageLensAwsOrg,
+        }),
+        storageLensArn = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "storageLensArn"),
+            type = "string",
+            name = "storageLensArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetStorageLensConfigurationOutput = schema.new({
+    id = id.from(_N, "GetStorageLensConfigurationResponse"),
+    type = "structure",
+    members = {
+        storageLensConfiguration = schema.new({
+            id = id.from(_N, "GetStorageLensConfigurationOutput", "storageLensConfiguration"),
+            type = "structure",
+            name = "storageLensConfiguration",
+            target_id = id.from(_N, "StorageLensConfiguration"),
+            target = M.StorageLensConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -3475,6 +3848,85 @@ M.ListNamespacesOutput = schema.new({
     },
 })
 
+M.ListStorageLensConfigurationsInput = schema.new({
+    id = id.from(_N, "ListStorageLensConfigurationsRequest"),
+    type = "structure",
+    members = {
+        nextToken = schema.new({
+            id = id.from(_N, "ListStorageLensConfigurationsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.StorageLensConfigurationSummary = schema.new({
+    id = id.from(_N, "StorageLensConfigurationSummary"),
+    type = "structure",
+    members = {
+        homeRegion = schema.new({
+            id = id.from(_N, "StorageLensConfigurationSummary", "homeRegion"),
+            type = "string",
+            name = "homeRegion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        id = schema.new({
+            id = id.from(_N, "StorageLensConfigurationSummary", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageLensArn = schema.new({
+            id = id.from(_N, "StorageLensConfigurationSummary", "storageLensArn"),
+            type = "string",
+            name = "storageLensArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        isEnabled = schema.new({
+            id = id.from(_N, "StorageLensConfigurationSummary", "isEnabled"),
+            type = "boolean",
+            name = "isEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ListStorageLensConfigurationsOutput = schema.new({
+    id = id.from(_N, "ListStorageLensConfigurationsResponse"),
+    type = "structure",
+    members = {
+        nextToken = schema.new({
+            id = id.from(_N, "ListStorageLensConfigurationsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        storageLensConfigurations = schema.new({
+            id = id.from(_N, "ListStorageLensConfigurationsOutput", "storageLensConfigurations"),
+            type = "list",
+            name = "storageLensConfigurations",
+            target_id = prelude.Document.id,
+            list_member = M.StorageLensConfigurationSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ListTableBucketsInput = schema.new({
     id = id.from(_N, "ListTableBucketsRequest"),
     type = "structure",
@@ -4026,6 +4478,145 @@ M.MigrationOutputConfiguration = schema.new({
             name = "prefixes",
             target_id = id.from(_N, "MigrationReportPrefixes"),
             target = M.MigrationReportPrefixes,
+        }),
+    },
+})
+
+M.PutRowsInput = schema.new({
+    id = id.from(_N, "PutRowsRequest"),
+    type = "structure",
+    members = {
+        tableARN = schema.new({
+            id = id.from(_N, "PutRowsInput", "tableARN"),
+            type = "string",
+            name = "tableARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "tableArn" },
+            },
+        }),
+        channelId = schema.new({
+            id = id.from(_N, "PutRowsInput", "channelId"),
+            type = "string",
+            name = "channelId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.DEFAULT] = { value = "default" },
+                [traits.HTTP_QUERY] = { name = "channelId" },
+            },
+        }),
+        payload = schema.new({
+            id = id.from(_N, "PutRowsInput", "payload"),
+            type = "blob",
+            name = "payload",
+            target_id = prelude.Blob.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_PAYLOAD] = {},
+            },
+        }),
+        payloadFormat = schema.new({
+            id = id.from(_N, "PutRowsInput", "payloadFormat"),
+            type = "string",
+            name = "payloadFormat",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_HEADER] = { name = "x-amz-payload-format" },
+            },
+        }),
+        checksumAlgorithm = schema.new({
+            id = id.from(_N, "PutRowsInput", "checksumAlgorithm"),
+            type = "string",
+            name = "checksumAlgorithm",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-sdk-checksum-algorithm" },
+            },
+        }),
+    },
+})
+
+M.PutRowsOutput = schema.new({
+    id = id.from(_N, "PutRowsResponse"),
+    type = "structure",
+    members = {
+        acceptedRows = schema.new({
+            id = id.from(_N, "PutRowsOutput", "acceptedRows"),
+            type = "long",
+            name = "acceptedRows",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ServiceUnavailableException = schema.new({
+    id = id.from(_N, "ServiceUnavailableException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "server" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ServiceUnavailableException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutStorageLensConfigurationInput = schema.new({
+    id = id.from(_N, "PutStorageLensConfigurationRequest"),
+    type = "structure",
+    members = {
+        storageLensId = schema.new({
+            id = id.from(_N, "PutStorageLensConfigurationInput", "storageLensId"),
+            type = "string",
+            name = "storageLensId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        storageLensConfiguration = schema.new({
+            id = id.from(_N, "PutStorageLensConfigurationInput", "storageLensConfiguration"),
+            type = "structure",
+            name = "storageLensConfiguration",
+            target_id = id.from(_N, "StorageLensConfiguration"),
+            target = M.StorageLensConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "PutStorageLensConfigurationInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.PutStorageLensConfigurationOutput = schema.new({
+    id = id.from(_N, "PutStorageLensConfigurationResponse"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "PutStorageLensConfigurationOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -5013,6 +5604,18 @@ M.DeleteNamespace = schema.operation({
     },
 })
 
+M.DeleteStorageLensConfiguration = schema.operation({
+    id = id.from("com.amazonaws.s3tables", "DeleteStorageLensConfiguration"),
+    input = M.DeleteStorageLensConfigurationInput,
+    output = M.DeleteStorageLensConfigurationOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/storagelens/{storageLensId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteTable = schema.operation({
     id = id.from("com.amazonaws.s3tables", "DeleteTable"),
     input = M.DeleteTableInput,
@@ -5109,12 +5712,54 @@ M.DeleteTableReplication = schema.operation({
     },
 })
 
+M.DisassociateTableReplication = schema.operation({
+    id = id.from("com.amazonaws.s3tables", "DisassociateTableReplication"),
+    input = M.DisassociateTableReplicationInput,
+    output = M.DisassociateTableReplicationOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/table-replication/disassociate" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetChannel = schema.operation({
+    id = id.from("com.amazonaws.s3tables", "GetChannel"),
+    input = M.GetChannelInput,
+    output = M.GetChannelOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/tables/channel" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            TableResourceArn = "tableARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            IsPutRowsEndpoint = { value = true },
+        },
+    },
+})
+
 M.GetNamespace = schema.operation({
     id = id.from("com.amazonaws.s3tables", "GetNamespace"),
     input = M.GetNamespaceInput,
     output = M.GetNamespaceOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/namespaces/{tableBucketARN}/{namespace}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetStorageLensConfiguration = schema.operation({
+    id = id.from("com.amazonaws.s3tables", "GetStorageLensConfiguration"),
+    input = M.GetStorageLensConfigurationInput,
+    output = M.GetStorageLensConfigurationOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/storagelens/{storageLensId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5373,6 +6018,18 @@ M.ListNamespaces = schema.operation({
     },
 })
 
+M.ListStorageLensConfigurations = schema.operation({
+    id = id.from("com.amazonaws.s3tables", "ListStorageLensConfigurations"),
+    input = M.ListStorageLensConfigurationsInput,
+    output = M.ListStorageLensConfigurationsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/storagelens" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListTableBuckets = schema.operation({
     id = id.from("com.amazonaws.s3tables", "ListTableBuckets"),
     input = M.ListTableBucketsInput,
@@ -5415,6 +6072,36 @@ M.ListTagsForResource = schema.operation({
     output = M.ListTagsForResourceOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/tag/{resourceArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutRows = schema.operation({
+    id = id.from("com.amazonaws.s3tables", "PutRows"),
+    input = M.PutRowsInput,
+    output = M.PutRowsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/tables/rows" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            TableResourceArn = "tableARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            IsPutRowsEndpoint = { value = true },
+        },
+    },
+})
+
+M.PutStorageLensConfiguration = schema.operation({
+    id = id.from("com.amazonaws.s3tables", "PutStorageLensConfiguration"),
+    input = M.PutStorageLensConfigurationInput,
+    output = M.PutStorageLensConfigurationOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/storagelens/{storageLensId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

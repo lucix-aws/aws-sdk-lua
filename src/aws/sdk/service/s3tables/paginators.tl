@@ -22,6 +22,24 @@ function M.items_list_namespaces(client, input)
     })
 end
 
+--- Returns a page iterator for listStorageLensConfigurations.
+function M.pages_list_storage_lens_configurations(client, input)
+    return paginator.pages(client, "listStorageLensConfigurations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "storageLensConfigurations",
+    })
+end
+
+--- Returns an item iterator for listStorageLensConfigurations.
+function M.items_list_storage_lens_configurations(client, input)
+    return paginator.items(client, "listStorageLensConfigurations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "storageLensConfigurations",
+    })
+end
+
 --- Returns a page iterator for listTableBuckets.
 function M.pages_list_table_buckets(client, input)
     return paginator.pages(client, "listTableBuckets", input, {

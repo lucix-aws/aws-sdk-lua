@@ -47,16 +47,25 @@ local record M
         "DIRECTORY_USER"
         "DIRECTORY_GROUP"
         "IAM"
+        "ATTRIBUTE"
     end
 
-    -- The user, group, or role to which you are granting access. You can grant access to an IAM user or role. If you have added your corporate directory to Amazon Web Services IAM Identity Center and associated your Identity Center instance with your S3 Access Grants instance, the grantee can also be a corporate directory user or group.
+    -- The user, group, role, or attribute to which you are granting access. The grantee can be an IAM user or role, a directory user or group, or an attribute. A directory user or group comes from your corporate directory. Your users can sign in through IAM Identity Center or through IAM federation with trusted identity propagation (TIP). IAM Identity Center instances use the legacy experience until you turn on the simplified experience for trusted identity propagation. If your instance uses the legacy experience, associate it with your S3 Access Grants instance.
     record Grantee
         -- The type of the grantee to which access has been granted. It can be one of the following values:
         -- IAM - An IAM user or role.
-        -- DIRECTORY_USER - Your corporate directory user. You can use this option if you have added your corporate identity directory to IAM Identity Center and associated the IAM Identity Center instance with your S3 Access Grants instance.
-        -- DIRECTORY_GROUP - Your corporate directory group. You can use this option if you have added your corporate identity directory to IAM Identity Center and associated the IAM Identity Center instance with your S3 Access Grants instance.
+        -- DIRECTORY_USER - A user from your corporate directory. The user can sign in through IAM Identity Center or through IAM federation with your external identity provider.
+        -- DIRECTORY_GROUP - A group from your corporate directory. Group grants match users who sign in through IAM Identity Center. They also match users who sign in through IAM federation when the IAM identity provider is configured for group-based access.
+        -- ATTRIBUTE - A runtime claim that you map on your IAM identity provider, such as a department. The grant matches every user who signs in through IAM federation with this runtime claim and value.
         GranteeType: string
-        -- The unique identifier of the Grantee. If the grantee type is IAM, the identifier is the IAM Amazon Resource Name (ARN) of the user or role. If the grantee type is a directory user or group, the identifier is 128-bit universally unique identifier (UUID) in the format a1b2c3d4-5678-90ab-cdef-EXAMPLE11111. You can obtain this UUID from your Amazon Web Services IAM Identity Center instance.
+        -- The unique identifier of the Grantee. The format depends on the grantee type:
+        -- IAM - The IAM Amazon Resource Name (ARN) of the user or role.
+        -- DIRECTORY_USER - The user's name, or the ID that IAM Identity Center uses for the user, for example, a1b2c3d4-5678-90ab-cdef-EXAMPLE11111. For IAM federation, the name is the subject that IAM sets from your identity provider token, for example, the user ID 00u1a2b3c4EXAMPLE. For IAM Identity Center, the name is the user's username.
+        -- DIRECTORY_GROUP - The group's display name in IAM Identity Center, for example, finance-analysts, or the group's IAM Identity Center ID.
+        -- ATTRIBUTE - One runtime claim and its value, in the form aws:TransactionContext/IdentityProvider/key=value
+        -- , for example, aws:TransactionContext/IdentityProvider/department=Finance. Each attribute grant contains one key and one value.
+        -- S3 Access Grants stores the identifier exactly as you enter it. It compares identifiers exactly, and the comparison is case sensitive. S3 Access Grants doesn't check that the user, group, or attribute exists when you create the grant.
+        -- User names can be up to 128 characters long. They can contain letters, numbers, spaces, and the characters _ . : / = + - @. Group names can be up to 128 characters long. They can contain any character that IAM Identity Center allows in a group display name, such as R&D or Finance (EU). Attribute keys and values can each be up to 128 characters long. Both can contain letters, numbers, and the characters _ . : / + - @. Values can also contain spaces and =. As a best practice, use an immutable user ID from your identity provider instead of an email address.
         GranteeIdentifier: string
     end
 
@@ -74,7 +83,7 @@ local record M
         AccessGrantId: string
         -- The Amazon Resource Name (ARN) of the access grant.
         AccessGrantArn: string
-        -- The user, group, or role to which you are granting access. You can grant access to an IAM user or role. If you have added your corporate directory to Amazon Web Services IAM Identity Center and associated your Identity Center instance with your S3 Access Grants instance, the grantee can also be a corporate directory user or group.
+        -- The user, group, role, or attribute to which you are granting access. The grantee can be an IAM user or role, a directory user or group, or an attribute. A directory user or group comes from your corporate directory. Your users can sign in through IAM Identity Center or through IAM federation with trusted identity propagation (TIP). IAM Identity Center instances use the legacy experience until you turn on the simplified experience for trusted identity propagation. If your instance uses the legacy experience, associate it with your S3 Access Grants instance.
         Grantee: Grantee
         -- The type of access granted to your S3 data, which can be set to one of the following values:
         -- READ – Grant read-only access to the S3 data.
@@ -88,6 +97,7 @@ local record M
         -- The S3 path of the data to which you are granting access. It is the result of appending the Subprefix to the location scope.
         GrantScope: string
         -- The Amazon Resource Name (ARN) of an Amazon Web Services IAM Identity Center application associated with your Identity Center instance. If the grant includes an application ARN, the grantee can only access the S3 data through this application.
+        -- Grants with an application ARN match only users who sign in through an IAM Identity Center instance that uses the legacy experience, not the simplified experience for trusted identity propagation.
         ApplicationArn: string
     end
 
@@ -452,14 +462,14 @@ local record M
         AccessGrantsLocationId: string
         -- The configuration options of the grant location. The grant location is the S3 path to the data to which you are granting access. It contains the S3SubPrefix field. The grant scope is the result of appending the subprefix to the location scope of the registered location.
         AccessGrantsLocationConfiguration: AccessGrantsLocationConfiguration
-        -- The user, group, or role to which you are granting access. You can grant access to an IAM user or role. If you have added your corporate directory to Amazon Web Services IAM Identity Center and associated your Identity Center instance with your S3 Access Grants instance, the grantee can also be a corporate directory user or group.
+        -- The user, group, role, or attribute to which you are granting access. The grantee can be an IAM user or role, a directory user or group, or an attribute. A directory user or group comes from your corporate directory. Your users can sign in through IAM Identity Center or through IAM federation with trusted identity propagation (TIP). IAM Identity Center instances use the legacy experience until you turn on the simplified experience for trusted identity propagation. If your instance uses the legacy experience, associate it with your S3 Access Grants instance.
         Grantee: Grantee
         -- The type of access that you are granting to your S3 data, which can be set to one of the following values:
         -- READ – Grant read-only access to the S3 data.
         -- WRITE – Grant write-only access to the S3 data.
         -- READWRITE – Grant both read and write access to the S3 data.
         Permission: string
-        -- The Amazon Resource Name (ARN) of an Amazon Web Services IAM Identity Center application associated with your Identity Center instance. If an application ARN is included in the request to create an access grant, the grantee can only access the S3 data through this application.
+        -- The Amazon Resource Name (ARN) of an Amazon Web Services IAM Identity Center application associated with your Identity Center instance. If you include an application ARN in the request, the grantee can access the S3 data only through this application. This is an application-scoped grant. You can create one only for a directory user or group. Your S3 Access Grants instance must also be associated with an IAM Identity Center instance that uses the legacy experience, not the simplified experience for trusted identity propagation. Otherwise, the request fails with an InvalidRequest error.
         ApplicationArn: string
         -- The type of S3SubPrefix. The only possible value is Object. Pass this value if the access grant scope is an object. Do not pass this value if the access grant scope is a bucket or a bucket and a prefix.
         S3PrefixType: string
@@ -474,7 +484,7 @@ local record M
         AccessGrantId: string
         -- The Amazon Resource Name (ARN) of the access grant.
         AccessGrantArn: string
-        -- The user, group, or role to which you are granting access. You can grant access to an IAM user or role. If you have added your corporate directory to Amazon Web Services IAM Identity Center and associated your Identity Center instance with your S3 Access Grants instance, the grantee can also be a corporate directory user or group.
+        -- The user, group, role, or attribute to which you are granting access. The grantee can be an IAM user or role, a directory user or group, or an attribute. A directory user or group comes from your corporate directory. Your users can sign in through IAM Identity Center or through IAM federation with trusted identity propagation (TIP). IAM Identity Center instances use the legacy experience until you turn on the simplified experience for trusted identity propagation. If your instance uses the legacy experience, associate it with your S3 Access Grants instance.
         Grantee: Grantee
         -- The ID of the registered location to which you are granting access. S3 Access Grants assigns this ID when you register the location. S3 Access Grants assigns the ID default to the default location s3:// and assigns an auto-generated ID to other locations that you register.
         AccessGrantsLocationId: string
@@ -486,6 +496,7 @@ local record M
         -- READWRITE – Grant both read and write access to the S3 data.
         Permission: string
         -- The Amazon Resource Name (ARN) of an Amazon Web Services IAM Identity Center application associated with your Identity Center instance. If the grant includes an application ARN, the grantee can only access the S3 data through this application.
+        -- Grants with an application ARN match only users who sign in through an IAM Identity Center instance that uses the legacy experience, not the simplified experience for trusted identity propagation.
         ApplicationArn: string
         -- The S3 path of the data to which you are granting access. It is the result of appending the Subprefix to the location scope.
         GrantScope: string
@@ -494,7 +505,7 @@ local record M
     record CreateAccessGrantsInstanceInput
         -- The Amazon Web Services account ID of the S3 Access Grants instance.
         AccountId: string
-        -- If you would like to associate your S3 Access Grants instance with an Amazon Web Services IAM Identity Center instance, use this field to pass the Amazon Resource Name (ARN) of the Amazon Web Services IAM Identity Center instance that you are associating with your S3 Access Grants instance. An IAM Identity Center instance is your corporate identity directory that you added to the IAM Identity Center. You can use the ListInstances API operation to retrieve a list of your Identity Center instances and their ARNs.
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services IAM Identity Center instance that you are associating with your S3 Access Grants instance. Pass this field only if your IAM Identity Center instance uses the legacy experience. IAM Identity Center instances, including new ones, use the legacy experience until you turn on the simplified experience for trusted identity propagation. Instances that use the simplified experience don't need an association. Neither do users who sign in through IAM federation. An IAM Identity Center instance is your corporate identity directory that you added to the IAM Identity Center. You can use the ListInstances API operation to retrieve a list of your Identity Center instances and their ARNs.
         IdentityCenterArn: string
         -- The Amazon Web Services resource tags that you are adding to the S3 Access Grants instance. Each tag is a label consisting of a user-defined key and value. Tags can help you manage, identify, organize, search for, and filter resources.
         Tags: {Tag}
@@ -2091,7 +2102,7 @@ local record M
         AccessGrantId: string
         -- The Amazon Resource Name (ARN) of the access grant.
         AccessGrantArn: string
-        -- The user, group, or role to which you are granting access. You can grant access to an IAM user or role. If you have added a corporate directory to Amazon Web Services IAM Identity Center and associated this Identity Center instance with the S3 Access Grants instance, the grantee can also be a corporate directory user or group.
+        -- The user, group, role, or attribute to which you are granting access. The grantee can be an IAM user or role, a directory user or group, or an attribute. A directory user or group comes from your corporate directory. Your users can sign in through IAM Identity Center or through IAM federation with trusted identity propagation (TIP). IAM Identity Center instances use the legacy experience until you turn on the simplified experience for trusted identity propagation. If your instance uses the legacy experience, associate it with your S3 Access Grants instance.
         Grantee: Grantee
         -- The type of permission that was granted in the access grant. Can be one of the following values:
         -- READ – Grant read-only access to the S3 data.
@@ -2105,6 +2116,7 @@ local record M
         -- The S3 path of the data to which you are granting access. It is the result of appending the Subprefix to the location scope.
         GrantScope: string
         -- The Amazon Resource Name (ARN) of an Amazon Web Services IAM Identity Center application associated with your Identity Center instance. If the grant includes an application ARN, the grantee can only access the S3 data through this application.
+        -- Grants with an application ARN match only users who sign in through an IAM Identity Center instance that uses the legacy experience, not the simplified experience for trusted identity propagation.
         ApplicationArn: string
     end
 
@@ -2897,7 +2909,7 @@ local record M
         Credentials: Credentials
         -- The S3 URI path of the data to which you are being granted temporary access credentials.
         MatchedGrantTarget: string
-        -- The user, group, or role that was granted access to the S3 location scope. For directory identities, this API also returns the grants of the IAM role used for the identity-aware request. For more information on identity-aware sessions, see Granting permissions to use identity-aware console sessions.
+        -- The user, group, role, or attribute that you granted access to the S3 location scope. For directory identities, this API also returns the grants of the IAM role used for the identity-aware request. For more information on identity-aware sessions, see Granting permissions to use identity-aware console sessions.
         Grantee: Grantee
         -- The Amazon Resource Name (ARN) of the S3 Access Grants instance containing the grant that matched the requested S3 URI path.
         MatchedInstanceArn: string
@@ -3108,6 +3120,44 @@ local record M
         Arn: string
     end
 
+    -- A container for the selection criteria used by the S3 Storage Lens Amazon Web Services Cost and Usage Reports (Amazon Web Services CUR)
+    -- publish configuration. The selection criteria specifies the minimum and maximum
+    -- prefix depth (both inclusive) for which cost data is published to
+    -- Amazon Web Services CUR. You must provide both MinDepth and MaxDepth
+    -- together, or neither; MinDepth must be less than or equal to
+    -- MaxDepth, and the difference must not exceed 4. If neither is
+    -- provided, MinDepth defaults to 1 and
+    -- MaxDepth defaults to 3.
+    record StorageLensCostAndUsageReportsSelectionCriteria
+        -- The minimum prefix depth (inclusive) for which cost data is published
+        -- to Amazon Web Services CUR. You must provide both MinDepth and
+        -- MaxDepth together, or neither. If neither is provided,
+        -- MinDepth defaults to 1.
+        MinDepth: number
+        -- The maximum prefix depth (inclusive) for which cost data is published
+        -- to Amazon Web Services CUR. You must provide both MinDepth and
+        -- MaxDepth together, or neither. If neither is provided,
+        -- MaxDepth defaults to 3.
+        MaxDepth: number
+    end
+
+    -- A container for the prefix-level configuration that determines the prefixes
+    -- for which S3 Storage Lens publishes cost data to Amazon Web Services Cost and Usage Reports (Amazon Web Services CUR).
+    record StorageLensCostAndUsageReportsPrefixLevel
+        -- Indicates whether prefix-level cost data publishing to Amazon Web Services CUR is enabled.
+        IsEnabled: boolean
+        -- A container for the selection criteria that determines the prefix depths for
+        -- which cost data is published to Amazon Web Services CUR.
+        SelectionCriteria: StorageLensCostAndUsageReportsSelectionCriteria
+    end
+
+    -- A container for the configuration used to publish S3 Storage Lens cost data to Amazon Web Services Cost and Usage Reports (Amazon Web Services CUR).
+    record StorageLensCostAndUsageReportsPublish
+        -- A container for the prefix-level configuration that determines the prefixes
+        -- for which S3 Storage Lens publishes cost data to Amazon Web Services CUR.
+        PrefixLevel: StorageLensCostAndUsageReportsPrefixLevel
+    end
+
     -- A container for enabling Amazon CloudWatch publishing for S3 Storage Lens metrics.
     -- For more information about publishing S3 Storage Lens metrics to CloudWatch, see Monitor
     -- S3 Storage Lens metrics in CloudWatch in the Amazon S3 User Guide.
@@ -3211,6 +3261,15 @@ local record M
         Regions: {string}
     end
 
+    -- The container for S3 Storage Lens Intelligent-Tiering access tier metrics.
+    -- When enabled, S3 Storage Lens produces metrics for each individual S3 Intelligent-Tiering access tier
+    -- instead of reporting a single aggregate value for the INTELLIGENT_TIERING storage class.
+    -- For more information about S3 Storage Lens, see Assessing your storage activity and usage with S3 Storage Lens in the Amazon S3 User Guide. For a complete list of S3 Storage Lens metrics, see S3 Storage Lens metrics glossary in the Amazon S3 User Guide.
+    record IntAccessTiers
+        -- A container that indicates whether S3 Storage Lens Intelligent-Tiering access tier metrics are enabled.
+        IsEnabled: boolean
+    end
+
     -- A container for the Amazon S3 Storage Lens configuration.
     record StorageLensConfiguration
         -- A container for the Amazon S3 Storage Lens configuration ID.
@@ -3229,6 +3288,8 @@ local record M
         DataExport: StorageLensDataExport
         -- A container that configures your S3 Storage Lens expanded prefixes metrics report.
         ExpandedPrefixesDataExport: StorageLensExpandedPrefixesDataExport
+        -- A container for the configuration used to publish S3 Storage Lens cost data to Amazon Web Services Cost and Usage Reports (Amazon Web Services CUR).
+        CostAndUsageReportsPublish: StorageLensCostAndUsageReportsPublish
         -- A container for whether the S3 Storage Lens configuration is enabled.
         IsEnabled: boolean
         -- A container for the Amazon Web Services organization for this S3 Storage Lens configuration.
@@ -3248,6 +3309,8 @@ local record M
         -- delimiter must specify the same special character. Otherwise, your request results
         -- in an error.
         PrefixDelimiter: string
+        -- A container element for S3 Storage Lens Intelligent-Tiering access tier metrics.
+        IntAccessTiers: IntAccessTiers
     end
 
     record GetStorageLensConfigurationOutput
@@ -3293,10 +3356,19 @@ local record M
         MaxResults: number
         -- The type of the grantee to which access has been granted. It can be one of the following values:
         -- IAM - An IAM user or role.
-        -- DIRECTORY_USER - Your corporate directory user. You can use this option if you have added your corporate identity directory to IAM Identity Center and associated the IAM Identity Center instance with your S3 Access Grants instance.
-        -- DIRECTORY_GROUP - Your corporate directory group. You can use this option if you have added your corporate identity directory to IAM Identity Center and associated the IAM Identity Center instance with your S3 Access Grants instance.
+        -- DIRECTORY_USER - A user from your corporate directory. The user can sign in through IAM Identity Center or through IAM federation with your external identity provider.
+        -- DIRECTORY_GROUP - A group from your corporate directory. Group grants match users who sign in through IAM Identity Center. They also match users who sign in through IAM federation when the IAM identity provider is configured for group-based access.
+        -- ATTRIBUTE - A runtime claim that you map on your IAM identity provider, such as a department. The grant matches every user who signs in through IAM federation with this runtime claim and value.
         GranteeType: string
-        -- The unique identifer of the Grantee. If the grantee type is IAM, the identifier is the IAM Amazon Resource Name (ARN) of the user or role. If the grantee type is a directory user or group, the identifier is 128-bit universally unique identifier (UUID) in the format a1b2c3d4-5678-90ab-cdef-EXAMPLE11111. You can obtain this UUID from your Amazon Web Services IAM Identity Center instance.
+        -- The unique identifier of the Grantee. The format depends on the grantee type:
+        -- IAM - The IAM Amazon Resource Name (ARN) of the user or role.
+        -- DIRECTORY_USER - The user's name, or the ID that IAM Identity Center uses for the user, for example, a1b2c3d4-5678-90ab-cdef-EXAMPLE11111. For IAM federation, the name is the subject that IAM sets from your identity provider token, for example, the user ID 00u1a2b3c4EXAMPLE. For IAM Identity Center, the name is the user's username.
+        -- DIRECTORY_GROUP - The group's display name in IAM Identity Center, for example, finance-analysts, or the group's IAM Identity Center ID.
+        -- ATTRIBUTE - One runtime claim and its value, in the form aws:TransactionContext/IdentityProvider/key=value
+        -- , for example, aws:TransactionContext/IdentityProvider/department=Finance. Each attribute grant contains one key and one value.
+        -- S3 Access Grants stores the identifier exactly as you enter it. It compares identifiers exactly, and the comparison is case sensitive. S3 Access Grants doesn't check that the user, group, or attribute exists when you create the grant.
+        -- User names can be up to 128 characters long. They can contain letters, numbers, spaces, and the characters _ . : / = + - @. Group names can be up to 128 characters long. They can contain any character that IAM Identity Center allows in a group display name, such as R&D or Finance (EU). Attribute keys and values can each be up to 128 characters long. Both can contain letters, numbers, and the characters _ . : / + - @. Values can also contain spaces and =. As a best practice, use an immutable user ID from your identity provider instead of an email address.
+        -- The filter matches the identifier stored in the grant. A grant for a user's name and a grant for the same user's IAM Identity Center user ID are separate grants.
         GranteeIdentifier: string
         -- The type of permission granted to your S3 data, which can be set to one of the following values:
         -- READ – Grant read-only access to the S3 data.
@@ -3306,6 +3378,7 @@ local record M
         -- The S3 path of the data to which you are granting access. It is the result of appending the Subprefix to the location scope.
         GrantScope: string
         -- The Amazon Resource Name (ARN) of an Amazon Web Services IAM Identity Center application associated with your Identity Center instance. If the grant includes an application ARN, the grantee can only access the S3 data through this application.
+        -- Grants with an application ARN match only users who sign in through an IAM Identity Center instance that uses the legacy experience, not the simplified experience for trusted identity propagation.
         ApplicationArn: string
     end
 
@@ -3447,10 +3520,12 @@ local record M
         -- The S3 path of the data that you would like to access. Must start with s3://. You can optionally pass only the beginning characters of a path, and S3 Access Grants will search for all applicable grants for the path fragment.
         GrantScope: string
         -- A pagination token to request the next page of results. Pass this value into a subsequent List Caller Access Grants request in order to retrieve the next page of results.
+        -- If the caller's identity changes between requests, the request fails with an InvalidNextToken error. For example, this happens when the user is renamed. Start a new request without NextToken.
         NextToken: string
         -- The maximum number of access grants that you would like returned in the List Caller Access Grants response. If the results include the pagination token NextToken, make another call using the NextToken to determine if there are more results.
         MaxResults: number
         -- If this optional parameter is passed in the request, a filter is applied to the results. The results will include only the access grants for the caller's Identity Center application or for any other applications (ALL).
+        -- Some sessions come from IAM federation or from an IAM Identity Center instance that uses the simplified experience for trusted identity propagation. The results for these sessions never include grants with an application ARN, so this filter doesn't change them.
         AllowedByApplication: boolean
         -- The scope of S3 Access Grants instances to list grants from.
         -- SELF – Lists grants from the instance of the Amazon Web Services account ID in the request.
@@ -3469,6 +3544,7 @@ local record M
         -- The S3 path of the data to which you have been granted access.
         GrantScope: string
         -- The Amazon Resource Name (ARN) of an Amazon Web Services IAM Identity Center application associated with your Identity Center instance. If the grant includes an application ARN, the grantee can only access the S3 data through this application.
+        -- Grants with an application ARN match only users who sign in through an IAM Identity Center instance that uses the legacy experience, not the simplified experience for trusted identity propagation.
         ApplicationArn: string
         -- The Amazon Resource Name (ARN) of the S3 Access Grants instance in which the grant was created.
         AccessGrantsInstanceArn: string

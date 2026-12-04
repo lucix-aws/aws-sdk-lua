@@ -16,6 +16,10 @@ M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.ChannelContractStatusFilterList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ChannelContractSummaries = schema.new({ type = "list", list_member = M.ChannelContractSummary })
+
 M.HandshakeStatusList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AssociatedResourceIdentifierList = schema.new({ type = "list", list_member = prelude.String })
@@ -39,6 +43,14 @@ M.RelationshipDisplayNameList = schema.new({ type = "list", list_member = prelud
 M.ProgramManagementAccountIdentifierList = schema.new({ type = "list", list_member = prelude.String })
 
 M.RelationshipSummaries = schema.new({ type = "list", list_member = M.RelationshipSummary })
+
+M.RelationshipIdentifierFilterList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ChannelContractLegalEntityNameFilterList = schema.new({ type = "list", list_member = prelude.String })
+
+M.MemberAccountIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ManagedServicesSupportedServiceList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ServicePeriodTypeList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -281,6 +293,186 @@ M.ValidationException = schema.new({
     },
 })
 
+M.Address = schema.new({
+    id = id.from(_N, "Address"),
+    type = "structure",
+    members = {
+        city = schema.new({
+            id = id.from(_N, "Address", "city"),
+            type = "string",
+            name = "city",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        stateOrRegion = schema.new({
+            id = id.from(_N, "Address", "stateOrRegion"),
+            type = "string",
+            name = "stateOrRegion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        postalCode = schema.new({
+            id = id.from(_N, "Address", "postalCode"),
+            type = "string",
+            name = "postalCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        countryCode = schema.new({
+            id = id.from(_N, "Address", "countryCode"),
+            type = "string",
+            name = "countryCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        addressLine = schema.new({
+            id = id.from(_N, "Address", "addressLine"),
+            type = "string",
+            name = "addressLine",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        addressLine2 = schema.new({
+            id = id.from(_N, "Address", "addressLine2"),
+            type = "string",
+            name = "addressLine2",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CancelChannelContractInput = schema.new({
+    id = id.from(_N, "CancelChannelContractRequest"),
+    type = "structure",
+    members = {
+        catalog = schema.new({
+            id = id.from(_N, "CancelChannelContractInput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        identifier = schema.new({
+            id = id.from(_N, "CancelChannelContractInput", "identifier"),
+            type = "string",
+            name = "identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        reason = schema.new({
+            id = id.from(_N, "CancelChannelContractInput", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CancelChannelContractInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CancelChannelContractDetail = schema.new({
+    id = id.from(_N, "CancelChannelContractDetail"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "CancelChannelContractDetail", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+        }),
+        arn = schema.new({
+            id = id.from(_N, "CancelChannelContractDetail", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "CancelChannelContractDetail", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        cancellationReason = schema.new({
+            id = id.from(_N, "CancelChannelContractDetail", "cancellationReason"),
+            type = "string",
+            name = "cancellationReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CancelChannelContractOutput = schema.new({
+    id = id.from(_N, "CancelChannelContractResponse"),
+    type = "structure",
+    members = {
+        channelContractDetail = schema.new({
+            id = id.from(_N, "CancelChannelContractOutput", "channelContractDetail"),
+            type = "structure",
+            name = "channelContractDetail",
+            target_id = id.from(_N, "CancelChannelContractDetail"),
+            target = M.CancelChannelContractDetail,
+        }),
+    },
+})
+
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConflictException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ConflictException", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "ConflictException", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CancelChannelHandshakeInput = schema.new({
     id = id.from(_N, "CancelChannelHandshakeRequest"),
     type = "structure",
@@ -341,6 +533,845 @@ M.CancelChannelHandshakeOutput = schema.new({
             name = "channelHandshakeDetail",
             target_id = id.from(_N, "CancelChannelHandshakeDetail"),
             target = M.CancelChannelHandshakeDetail,
+        }),
+    },
+})
+
+M.ManagedServicesAttestationDetails = schema.new({
+    id = id.from(_N, "ManagedServicesAttestationDetails"),
+    type = "structure",
+    members = {
+        legalEntityName = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationDetails", "legalEntityName"),
+            type = "string",
+            name = "legalEntityName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        relationshipIdentifier = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationDetails", "relationshipIdentifier"),
+            type = "string",
+            name = "relationshipIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        programManagementAccountIdentifier = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationDetails", "programManagementAccountIdentifier"),
+            type = "string",
+            name = "programManagementAccountIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        memberAccountIds = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationDetails", "memberAccountIds"),
+            type = "list",
+            name = "memberAccountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        endDate = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationDetails", "endDate"),
+            type = "timestamp",
+            name = "endDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        supportedServices = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationDetails", "supportedServices"),
+            type = "list",
+            name = "supportedServices",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        signatoryName = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationDetails", "signatoryName"),
+            type = "string",
+            name = "signatoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        signatoryEmail = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationDetails", "signatoryEmail"),
+            type = "string",
+            name = "signatoryEmail",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        legalEntityAddress = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationDetails", "legalEntityAddress"),
+            type = "structure",
+            name = "legalEntityAddress",
+            target_id = id.from(_N, "Address"),
+            target = M.Address,
+        }),
+    },
+})
+
+M.ChannelContractDetails = schema.new({
+    id = id.from(_N, "ChannelContractDetails"),
+    type = "union",
+    members = {
+        managedServicesAttestationDetails = schema.new({
+            id = id.from(_N, "ChannelContractDetails", "managedServicesAttestationDetails"),
+            type = "structure",
+            name = "managedServicesAttestationDetails",
+            target_id = id.from(_N, "ManagedServicesAttestationDetails"),
+            target = M.ManagedServicesAttestationDetails,
+        }),
+    },
+})
+
+M.ChannelContractDetail = schema.new({
+    id = id.from(_N, "ChannelContractDetail"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        arn = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        catalog = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        contractType = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "contractType"),
+            type = "string",
+            name = "contractType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        respondedAt = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "respondedAt"),
+            type = "timestamp",
+            name = "respondedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        cancellationReason = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "cancellationReason"),
+            type = "string",
+            name = "cancellationReason",
+            target_id = prelude.String.id,
+        }),
+        details = schema.new({
+            id = id.from(_N, "ChannelContractDetail", "details"),
+            type = "union",
+            name = "details",
+            target_id = id.from(_N, "ChannelContractDetails"),
+            target = M.ChannelContractDetails,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ManagedServicesAttestationPayload = schema.new({
+    id = id.from(_N, "ManagedServicesAttestationPayload"),
+    type = "structure",
+    members = {
+        legalEntityName = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationPayload", "legalEntityName"),
+            type = "string",
+            name = "legalEntityName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        relationshipIdentifier = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationPayload", "relationshipIdentifier"),
+            type = "string",
+            name = "relationshipIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        programManagementAccountIdentifier = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationPayload", "programManagementAccountIdentifier"),
+            type = "string",
+            name = "programManagementAccountIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        memberAccountIds = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationPayload", "memberAccountIds"),
+            type = "list",
+            name = "memberAccountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        endDate = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationPayload", "endDate"),
+            type = "timestamp",
+            name = "endDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        supportedServices = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationPayload", "supportedServices"),
+            type = "list",
+            name = "supportedServices",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        legalEntityAddress = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationPayload", "legalEntityAddress"),
+            type = "structure",
+            name = "legalEntityAddress",
+            target_id = id.from(_N, "Address"),
+            target = M.Address,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        signatoryName = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationPayload", "signatoryName"),
+            type = "string",
+            name = "signatoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        signatoryEmail = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationPayload", "signatoryEmail"),
+            type = "string",
+            name = "signatoryEmail",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ChannelContractPayload = schema.new({
+    id = id.from(_N, "ChannelContractPayload"),
+    type = "union",
+    members = {
+        managedServicesAttestationPayload = schema.new({
+            id = id.from(_N, "ChannelContractPayload", "managedServicesAttestationPayload"),
+            type = "structure",
+            name = "managedServicesAttestationPayload",
+            target_id = id.from(_N, "ManagedServicesAttestationPayload"),
+            target = M.ManagedServicesAttestationPayload,
+        }),
+    },
+})
+
+M.Tag = schema.new({
+    id = id.from(_N, "Tag"),
+    type = "structure",
+    members = {
+        key = schema.new({
+            id = id.from(_N, "Tag", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "Tag", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateChannelContractInput = schema.new({
+    id = id.from(_N, "CreateChannelContractRequest"),
+    type = "structure",
+    members = {
+        contractType = schema.new({
+            id = id.from(_N, "CreateChannelContractInput", "contractType"),
+            type = "string",
+            name = "contractType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        catalog = schema.new({
+            id = id.from(_N, "CreateChannelContractInput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        payload = schema.new({
+            id = id.from(_N, "CreateChannelContractInput", "payload"),
+            type = "union",
+            name = "payload",
+            target_id = id.from(_N, "ChannelContractPayload"),
+            target = M.ChannelContractPayload,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CreateChannelContractInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateChannelContractInput", "tags"),
+            type = "list",
+            name = "tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateChannelContractDetail = schema.new({
+    id = id.from(_N, "CreateChannelContractDetail"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "CreateChannelContractDetail", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+        }),
+        arn = schema.new({
+            id = id.from(_N, "CreateChannelContractDetail", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateChannelContractOutput = schema.new({
+    id = id.from(_N, "CreateChannelContractResponse"),
+    type = "structure",
+    members = {
+        channelContractDetail = schema.new({
+            id = id.from(_N, "CreateChannelContractOutput", "channelContractDetail"),
+            type = "structure",
+            name = "channelContractDetail",
+            target_id = id.from(_N, "CreateChannelContractDetail"),
+            target = M.CreateChannelContractDetail,
+        }),
+    },
+})
+
+M.ServiceQuotaExceededException = schema.new({
+    id = id.from(_N, "ServiceQuotaExceededException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        quotaCode = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "quotaCode"),
+            type = "string",
+            name = "quotaCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetChannelContractInput = schema.new({
+    id = id.from(_N, "GetChannelContractRequest"),
+    type = "structure",
+    members = {
+        catalog = schema.new({
+            id = id.from(_N, "GetChannelContractInput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        identifier = schema.new({
+            id = id.from(_N, "GetChannelContractInput", "identifier"),
+            type = "string",
+            name = "identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetChannelContractOutput = schema.new({
+    id = id.from(_N, "GetChannelContractResponse"),
+    type = "structure",
+    members = {
+        channelContractDetail = schema.new({
+            id = id.from(_N, "GetChannelContractOutput", "channelContractDetail"),
+            type = "structure",
+            name = "channelContractDetail",
+            target_id = id.from(_N, "ChannelContractDetail"),
+            target = M.ChannelContractDetail,
+        }),
+    },
+})
+
+M.ManagedServicesAttestationTypeFilters = schema.new({
+    id = id.from(_N, "ManagedServicesAttestationTypeFilters"),
+    type = "structure",
+    members = {
+        relationshipIdentifiers = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationTypeFilters", "relationshipIdentifiers"),
+            type = "list",
+            name = "relationshipIdentifiers",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        legalEntityNames = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationTypeFilters", "legalEntityNames"),
+            type = "list",
+            name = "legalEntityNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.ListChannelContractsTypeFilters = schema.new({
+    id = id.from(_N, "ListChannelContractsTypeFilters"),
+    type = "union",
+    members = {
+        managedServicesAttestationTypeFilters = schema.new({
+            id = id.from(_N, "ListChannelContractsTypeFilters", "managedServicesAttestationTypeFilters"),
+            type = "structure",
+            name = "managedServicesAttestationTypeFilters",
+            target_id = id.from(_N, "ManagedServicesAttestationTypeFilters"),
+            target = M.ManagedServicesAttestationTypeFilters,
+        }),
+    },
+})
+
+M.ManagedServicesAttestationTypeSort = schema.new({
+    id = id.from(_N, "ManagedServicesAttestationTypeSort"),
+    type = "structure",
+    members = {
+        sortOrder = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationTypeSort", "sortOrder"),
+            type = "string",
+            name = "sortOrder",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        sortBy = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationTypeSort", "sortBy"),
+            type = "string",
+            name = "sortBy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListChannelContractsTypeSort = schema.new({
+    id = id.from(_N, "ListChannelContractsTypeSort"),
+    type = "union",
+    members = {
+        managedServicesAttestationTypeSort = schema.new({
+            id = id.from(_N, "ListChannelContractsTypeSort", "managedServicesAttestationTypeSort"),
+            type = "structure",
+            name = "managedServicesAttestationTypeSort",
+            target_id = id.from(_N, "ManagedServicesAttestationTypeSort"),
+            target = M.ManagedServicesAttestationTypeSort,
+        }),
+    },
+})
+
+M.ListChannelContractsInput = schema.new({
+    id = id.from(_N, "ListChannelContractsRequest"),
+    type = "structure",
+    members = {
+        catalog = schema.new({
+            id = id.from(_N, "ListChannelContractsInput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        contractType = schema.new({
+            id = id.from(_N, "ListChannelContractsInput", "contractType"),
+            type = "string",
+            name = "contractType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statuses = schema.new({
+            id = id.from(_N, "ListChannelContractsInput", "statuses"),
+            type = "list",
+            name = "statuses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        contractTypeFilters = schema.new({
+            id = id.from(_N, "ListChannelContractsInput", "contractTypeFilters"),
+            type = "union",
+            name = "contractTypeFilters",
+            target_id = id.from(_N, "ListChannelContractsTypeFilters"),
+            target = M.ListChannelContractsTypeFilters,
+        }),
+        contractTypeSort = schema.new({
+            id = id.from(_N, "ListChannelContractsInput", "contractTypeSort"),
+            type = "union",
+            name = "contractTypeSort",
+            target_id = id.from(_N, "ListChannelContractsTypeSort"),
+            target = M.ListChannelContractsTypeSort,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListChannelContractsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 20 },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListChannelContractsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ManagedServicesAttestationSummaryDetails = schema.new({
+    id = id.from(_N, "ManagedServicesAttestationSummaryDetails"),
+    type = "structure",
+    members = {
+        legalEntityName = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationSummaryDetails", "legalEntityName"),
+            type = "string",
+            name = "legalEntityName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        relationshipIdentifier = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationSummaryDetails", "relationshipIdentifier"),
+            type = "string",
+            name = "relationshipIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        programManagementAccountIdentifier = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationSummaryDetails", "programManagementAccountIdentifier"),
+            type = "string",
+            name = "programManagementAccountIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        memberAccountIds = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationSummaryDetails", "memberAccountIds"),
+            type = "list",
+            name = "memberAccountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        endDate = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationSummaryDetails", "endDate"),
+            type = "timestamp",
+            name = "endDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        supportedServices = schema.new({
+            id = id.from(_N, "ManagedServicesAttestationSummaryDetails", "supportedServices"),
+            type = "list",
+            name = "supportedServices",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ChannelContractSummaryDetails = schema.new({
+    id = id.from(_N, "ChannelContractSummaryDetails"),
+    type = "union",
+    members = {
+        managedServicesAttestationDetails = schema.new({
+            id = id.from(_N, "ChannelContractSummaryDetails", "managedServicesAttestationDetails"),
+            type = "structure",
+            name = "managedServicesAttestationDetails",
+            target_id = id.from(_N, "ManagedServicesAttestationSummaryDetails"),
+            target = M.ManagedServicesAttestationSummaryDetails,
+        }),
+    },
+})
+
+M.ChannelContractSummary = schema.new({
+    id = id.from(_N, "ChannelContractSummary"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "ChannelContractSummary", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        arn = schema.new({
+            id = id.from(_N, "ChannelContractSummary", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        catalog = schema.new({
+            id = id.from(_N, "ChannelContractSummary", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        contractType = schema.new({
+            id = id.from(_N, "ChannelContractSummary", "contractType"),
+            type = "string",
+            name = "contractType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "ChannelContractSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "ChannelContractSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "ChannelContractSummary", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        respondedAt = schema.new({
+            id = id.from(_N, "ChannelContractSummary", "respondedAt"),
+            type = "timestamp",
+            name = "respondedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        details = schema.new({
+            id = id.from(_N, "ChannelContractSummary", "details"),
+            type = "union",
+            name = "details",
+            target_id = id.from(_N, "ChannelContractSummaryDetails"),
+            target = M.ChannelContractSummaryDetails,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListChannelContractsOutput = schema.new({
+    id = id.from(_N, "ListChannelContractsResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListChannelContractsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.ChannelContractSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListChannelContractsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -434,68 +1465,6 @@ M.ChannelHandshakePayload = schema.new({
     },
 })
 
-M.ConflictException = schema.new({
-    id = id.from(_N, "ConflictException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ConflictException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceId = schema.new({
-            id = id.from(_N, "ConflictException", "resourceId"),
-            type = "string",
-            name = "resourceId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceType = schema.new({
-            id = id.from(_N, "ConflictException", "resourceType"),
-            type = "string",
-            name = "resourceType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.Tag = schema.new({
-    id = id.from(_N, "Tag"),
-    type = "structure",
-    members = {
-        key = schema.new({
-            id = id.from(_N, "Tag", "key"),
-            type = "string",
-            name = "key",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        value = schema.new({
-            id = id.from(_N, "Tag", "value"),
-            type = "string",
-            name = "value",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
 M.CreateChannelHandshakeInput = schema.new({
     id = id.from(_N, "CreateChannelHandshakeRequest"),
     type = "structure",
@@ -582,52 +1551,6 @@ M.CreateChannelHandshakeOutput = schema.new({
             name = "channelHandshakeDetail",
             target_id = id.from(_N, "CreateChannelHandshakeDetail"),
             target = M.CreateChannelHandshakeDetail,
-        }),
-    },
-})
-
-M.ServiceQuotaExceededException = schema.new({
-    id = id.from(_N, "ServiceQuotaExceededException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceId = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "resourceId"),
-            type = "string",
-            name = "resourceId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceType = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "resourceType"),
-            type = "string",
-            name = "resourceType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        quotaCode = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "quotaCode"),
-            type = "string",
-            name = "quotaCode",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
     },
 })
@@ -1241,6 +2164,12 @@ M.CreateProgramManagementAccountInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.Tag,
         }),
+        type = schema.new({
+            id = id.from(_N, "CreateProgramManagementAccountInput", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1434,9 +2363,6 @@ M.CreateRelationshipInput = schema.new({
             type = "string",
             name = "associatedAccountId",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         displayName = schema.new({
             id = id.from(_N, "CreateRelationshipInput", "displayName"),
@@ -1484,6 +2410,21 @@ M.CreateRelationshipInput = schema.new({
             name = "requestedSupportPlan",
             target_id = id.from(_N, "SupportPlan"),
             target = M.SupportPlan,
+        }),
+        accountScope = schema.new({
+            id = id.from(_N, "CreateRelationshipInput", "accountScope"),
+            type = "string",
+            name = "accountScope",
+            target_id = prelude.String.id,
+        }),
+        startDate = schema.new({
+            id = id.from(_N, "CreateRelationshipInput", "startDate"),
+            type = "timestamp",
+            name = "startDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
         }),
     },
 })
@@ -1706,6 +2647,18 @@ M.RelationshipDetail = schema.new({
             name = "sector",
             target_id = prelude.String.id,
         }),
+        accountScope = schema.new({
+            id = id.from(_N, "RelationshipDetail", "accountScope"),
+            type = "string",
+            name = "accountScope",
+            target_id = prelude.String.id,
+        }),
+        channelContractId = schema.new({
+            id = id.from(_N, "RelationshipDetail", "channelContractId"),
+            type = "string",
+            name = "channelContractId",
+            target_id = prelude.String.id,
+        }),
         createdAt = schema.new({
             id = id.from(_N, "RelationshipDetail", "createdAt"),
             type = "timestamp",
@@ -1728,6 +2681,15 @@ M.RelationshipDetail = schema.new({
             id = id.from(_N, "RelationshipDetail", "startDate"),
             type = "timestamp",
             name = "startDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        endDate = schema.new({
+            id = id.from(_N, "RelationshipDetail", "endDate"),
+            type = "timestamp",
+            name = "endDate",
             target_id = prelude.Timestamp.id,
             traits = {
                 [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
@@ -1838,6 +2800,12 @@ M.ListProgramManagementAccountsInput = schema.new({
             name = "nextToken",
             target_id = prelude.String.id,
         }),
+        type = schema.new({
+            id = id.from(_N, "ListProgramManagementAccountsInput", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1918,6 +2886,12 @@ M.ProgramManagementAccountSummary = schema.new({
             id = id.from(_N, "ProgramManagementAccountSummary", "status"),
             type = "string",
             name = "status",
+            target_id = prelude.String.id,
+        }),
+        type = schema.new({
+            id = id.from(_N, "ProgramManagementAccountSummary", "type"),
+            type = "string",
+            name = "type",
             target_id = prelude.String.id,
         }),
     },
@@ -2453,12 +3427,38 @@ M.AcceptChannelHandshake = schema.operation({
     },
 })
 
+M.CancelChannelContract = schema.operation({
+    id = id.from("com.amazonaws.partnercentralchannel", "CancelChannelContract"),
+    input = M.CancelChannelContractInput,
+    output = M.CancelChannelContractOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/CancelChannelContract" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4a" },
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CancelChannelHandshake = schema.operation({
     id = id.from("com.amazonaws.partnercentralchannel", "CancelChannelHandshake"),
     input = M.CancelChannelHandshakeInput,
     output = M.CancelChannelHandshakeOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/CancelChannelHandshake" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4a" },
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateChannelContract = schema.operation({
+    id = id.from("com.amazonaws.partnercentralchannel", "CreateChannelContract"),
+    input = M.CreateChannelContractInput,
+    output = M.CreateChannelContractOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/CreateChannelContract" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4a" },
             { scheme_id = "aws.auth#sigv4" },
@@ -2531,12 +3531,38 @@ M.DeleteRelationship = schema.operation({
     },
 })
 
+M.GetChannelContract = schema.operation({
+    id = id.from("com.amazonaws.partnercentralchannel", "GetChannelContract"),
+    input = M.GetChannelContractInput,
+    output = M.GetChannelContractOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetChannelContract" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4a" },
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetRelationship = schema.operation({
     id = id.from("com.amazonaws.partnercentralchannel", "GetRelationship"),
     input = M.GetRelationshipInput,
     output = M.GetRelationshipOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/GetRelationship" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4a" },
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListChannelContracts = schema.operation({
+    id = id.from("com.amazonaws.partnercentralchannel", "ListChannelContracts"),
+    input = M.ListChannelContractsInput,
+    output = M.ListChannelContractsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListChannelContracts" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4a" },
             { scheme_id = "aws.auth#sigv4" },

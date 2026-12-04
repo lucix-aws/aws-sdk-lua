@@ -76,6 +76,8 @@ M.ClassificationList = schema.new({ type = "list", list_member = M.Classificatio
 
 M.ColumnList = schema.new({ type = "list", list_member = M.Column })
 
+M.TargetQueryAttemptsList = schema.new({ type = "list", list_member = prelude.String })
+
 M.ColumnInfoList = schema.new({ type = "list", list_member = M.ColumnInfo })
 
 M.QueryStages = schema.new({ type = "list", list_member = M.QueryStage })
@@ -123,6 +125,43 @@ M.BatchGetNamedQueryInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.NamedQueryCompatibilityResult = schema.new({
+    id = id.from(_N, "NamedQueryCompatibilityResult"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "NamedQueryCompatibilityResult", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+        TargetQuery = schema.new({
+            id = id.from(_N, "NamedQueryCompatibilityResult", "TargetQuery"),
+            type = "string",
+            name = "TargetQuery",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "NamedQueryCompatibilityResult", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Confidence = schema.new({
+            id = id.from(_N, "NamedQueryCompatibilityResult", "Confidence"),
+            type = "string",
+            name = "Confidence",
+            target_id = prelude.String.id,
+        }),
+        ResultSummary = schema.new({
+            id = id.from(_N, "NamedQueryCompatibilityResult", "ResultSummary"),
+            type = "string",
+            name = "ResultSummary",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -175,6 +214,13 @@ M.NamedQuery = schema.new({
             type = "string",
             name = "WorkGroup",
             target_id = prelude.String.id,
+        }),
+        CompatibilityResult = schema.new({
+            id = id.from(_N, "NamedQuery", "CompatibilityResult"),
+            type = "structure",
+            name = "CompatibilityResult",
+            target_id = id.from(_N, "NamedQueryCompatibilityResult"),
+            target = M.NamedQueryCompatibilityResult,
         }),
     },
 })
@@ -284,6 +330,7 @@ M.BatchGetPreparedStatementInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -385,6 +432,159 @@ M.BatchGetQueryExecutionInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.CompatibilityContext = schema.new({
+    id = id.from(_N, "CompatibilityContext"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "CompatibilityContext", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+        SourceQueryExecutionId = schema.new({
+            id = id.from(_N, "CompatibilityContext", "SourceQueryExecutionId"),
+            type = "string",
+            name = "SourceQueryExecutionId",
+            target_id = prelude.String.id,
+        }),
+        SourceWorkGroup = schema.new({
+            id = id.from(_N, "CompatibilityContext", "SourceWorkGroup"),
+            type = "string",
+            name = "SourceWorkGroup",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CompatibilityResult = schema.new({
+    id = id.from(_N, "CompatibilityResult"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "CompatibilityResult", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+        TargetQuery = schema.new({
+            id = id.from(_N, "CompatibilityResult", "TargetQuery"),
+            type = "string",
+            name = "TargetQuery",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CompatibilityResult", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Confidence = schema.new({
+            id = id.from(_N, "CompatibilityResult", "Confidence"),
+            type = "string",
+            name = "Confidence",
+            target_id = prelude.String.id,
+        }),
+        SourceQueryExecutionId = schema.new({
+            id = id.from(_N, "CompatibilityResult", "SourceQueryExecutionId"),
+            type = "string",
+            name = "SourceQueryExecutionId",
+            target_id = prelude.String.id,
+        }),
+        TargetQueryExecutionId = schema.new({
+            id = id.from(_N, "CompatibilityResult", "TargetQueryExecutionId"),
+            type = "string",
+            name = "TargetQueryExecutionId",
+            target_id = prelude.String.id,
+        }),
+        TargetQueryExecutionAttempts = schema.new({
+            id = id.from(_N, "CompatibilityResult", "TargetQueryExecutionAttempts"),
+            type = "list",
+            name = "TargetQueryExecutionAttempts",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        ResultSummary = schema.new({
+            id = id.from(_N, "CompatibilityResult", "ResultSummary"),
+            type = "string",
+            name = "ResultSummary",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.Classification = schema.new({
+    id = id.from(_N, "Classification"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "Classification", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Properties = schema.new({
+            id = id.from(_N, "Classification", "Properties"),
+            type = "map",
+            name = "Properties",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.EngineConfiguration = schema.new({
+    id = id.from(_N, "EngineConfiguration"),
+    type = "structure",
+    members = {
+        CoordinatorDpuSize = schema.new({
+            id = id.from(_N, "EngineConfiguration", "CoordinatorDpuSize"),
+            type = "integer",
+            name = "CoordinatorDpuSize",
+            target_id = prelude.Integer.id,
+        }),
+        MaxConcurrentDpus = schema.new({
+            id = id.from(_N, "EngineConfiguration", "MaxConcurrentDpus"),
+            type = "integer",
+            name = "MaxConcurrentDpus",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 20 },
+            },
+        }),
+        DefaultExecutorDpuSize = schema.new({
+            id = id.from(_N, "EngineConfiguration", "DefaultExecutorDpuSize"),
+            type = "integer",
+            name = "DefaultExecutorDpuSize",
+            target_id = prelude.Integer.id,
+        }),
+        AdditionalConfigs = schema.new({
+            id = id.from(_N, "EngineConfiguration", "AdditionalConfigs"),
+            type = "map",
+            name = "AdditionalConfigs",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        SparkProperties = schema.new({
+            id = id.from(_N, "EngineConfiguration", "SparkProperties"),
+            type = "map",
+            name = "SparkProperties",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        Classifications = schema.new({
+            id = id.from(_N, "EngineConfiguration", "Classifications"),
+            type = "list",
+            name = "Classifications",
+            target_id = prelude.Document.id,
+            list_member = M.Classification,
         }),
     },
 })
@@ -672,6 +872,12 @@ M.QueryExecutionStatistics = schema.new({
             name = "DpuCount",
             target_id = prelude.Double.id,
         }),
+        DpuConsumedInMillis = schema.new({
+            id = id.from(_N, "QueryExecutionStatistics", "DpuConsumedInMillis"),
+            type = "long",
+            name = "DpuConsumedInMillis",
+            target_id = prelude.Long.id,
+        }),
     },
 })
 
@@ -844,6 +1050,27 @@ M.QueryExecution = schema.new({
             target_id = id.from(_N, "QueryResultsS3AccessGrantsConfiguration"),
             target = M.QueryResultsS3AccessGrantsConfiguration,
         }),
+        EngineConfiguration = schema.new({
+            id = id.from(_N, "QueryExecution", "EngineConfiguration"),
+            type = "structure",
+            name = "EngineConfiguration",
+            target_id = id.from(_N, "EngineConfiguration"),
+            target = M.EngineConfiguration,
+        }),
+        CompatibilityResult = schema.new({
+            id = id.from(_N, "QueryExecution", "CompatibilityResult"),
+            type = "structure",
+            name = "CompatibilityResult",
+            target_id = id.from(_N, "CompatibilityResult"),
+            target = M.CompatibilityResult,
+        }),
+        CompatibilityContext = schema.new({
+            id = id.from(_N, "QueryExecution", "CompatibilityContext"),
+            type = "structure",
+            name = "CompatibilityContext",
+            target_id = id.from(_N, "CompatibilityContext"),
+            target = M.CompatibilityContext,
+        }),
     },
 })
 
@@ -904,6 +1131,7 @@ M.CancelCapacityReservationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -1166,6 +1394,7 @@ M.CreateNotebookInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         Name = schema.new({
@@ -1241,6 +1470,7 @@ M.CreatePreparedStatementInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         QueryStatement = schema.new({
@@ -1277,6 +1507,7 @@ M.CreatePresignedNotebookUrlInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -1419,78 +1650,6 @@ M.CustomerContentEncryptionConfiguration = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
-        }),
-    },
-})
-
-M.Classification = schema.new({
-    id = id.from(_N, "Classification"),
-    type = "structure",
-    members = {
-        Name = schema.new({
-            id = id.from(_N, "Classification", "Name"),
-            type = "string",
-            name = "Name",
-            target_id = prelude.String.id,
-        }),
-        Properties = schema.new({
-            id = id.from(_N, "Classification", "Properties"),
-            type = "map",
-            name = "Properties",
-            target_id = prelude.Document.id,
-            map_key = prelude.String,
-            map_value = prelude.String,
-        }),
-    },
-})
-
-M.EngineConfiguration = schema.new({
-    id = id.from(_N, "EngineConfiguration"),
-    type = "structure",
-    members = {
-        CoordinatorDpuSize = schema.new({
-            id = id.from(_N, "EngineConfiguration", "CoordinatorDpuSize"),
-            type = "integer",
-            name = "CoordinatorDpuSize",
-            target_id = prelude.Integer.id,
-        }),
-        MaxConcurrentDpus = schema.new({
-            id = id.from(_N, "EngineConfiguration", "MaxConcurrentDpus"),
-            type = "integer",
-            name = "MaxConcurrentDpus",
-            target_id = prelude.Integer.id,
-            traits = {
-                [traits.DEFAULT] = { value = 20 },
-            },
-        }),
-        DefaultExecutorDpuSize = schema.new({
-            id = id.from(_N, "EngineConfiguration", "DefaultExecutorDpuSize"),
-            type = "integer",
-            name = "DefaultExecutorDpuSize",
-            target_id = prelude.Integer.id,
-        }),
-        AdditionalConfigs = schema.new({
-            id = id.from(_N, "EngineConfiguration", "AdditionalConfigs"),
-            type = "map",
-            name = "AdditionalConfigs",
-            target_id = prelude.Document.id,
-            map_key = prelude.String,
-            map_value = prelude.String,
-        }),
-        SparkProperties = schema.new({
-            id = id.from(_N, "EngineConfiguration", "SparkProperties"),
-            type = "map",
-            name = "SparkProperties",
-            target_id = prelude.Document.id,
-            map_key = prelude.String,
-            map_value = prelude.String,
-        }),
-        Classifications = schema.new({
-            id = id.from(_N, "EngineConfiguration", "Classifications"),
-            type = "list",
-            name = "Classifications",
-            target_id = prelude.Document.id,
-            list_member = M.Classification,
         }),
     },
 })
@@ -1817,6 +1976,7 @@ M.DeleteCapacityReservationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -1838,6 +1998,7 @@ M.DeleteDataCatalogInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         DeleteCatalogOnly = schema.new({
@@ -1847,6 +2008,7 @@ M.DeleteDataCatalogInput = schema.new({
             target_id = prelude.Boolean.id,
             traits = {
                 [traits.DEFAULT] = { value = false },
+                [traits.HTTP_QUERY] = { name = "DeleteCatalogOnly" },
             },
         }),
     },
@@ -1877,6 +2039,7 @@ M.DeleteNamedQueryInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
                 [traits.IDEMPOTENCY_TOKEN] = {},
             },
         }),
@@ -1899,6 +2062,7 @@ M.DeleteNotebookInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -1920,6 +2084,7 @@ M.DeletePreparedStatementInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         WorkGroup = schema.new({
@@ -1929,6 +2094,7 @@ M.DeletePreparedStatementInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -1950,6 +2116,7 @@ M.DeleteSystemTableConfigurationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -1971,6 +2138,7 @@ M.DeleteWorkGroupInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         RecursiveDeleteOption = schema.new({
@@ -1978,6 +2146,9 @@ M.DeleteWorkGroupInput = schema.new({
             type = "boolean",
             name = "RecursiveDeleteOption",
             target_id = prelude.Boolean.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "RecursiveDeleteOption" },
+            },
         }),
     },
 })
@@ -1998,6 +2169,7 @@ M.ExportNotebookInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2077,6 +2249,7 @@ M.GetCalculationExecutionInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2226,6 +2399,7 @@ M.GetCalculationExecutionCodeInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2255,6 +2429,7 @@ M.GetCalculationExecutionStatusInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2292,6 +2467,7 @@ M.GetCapacityAssignmentConfigurationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2359,6 +2535,7 @@ M.GetCapacityReservationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2494,6 +2671,7 @@ M.GetDatabaseInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         DatabaseName = schema.new({
@@ -2503,6 +2681,7 @@ M.GetDatabaseInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         WorkGroup = schema.new({
@@ -2510,6 +2689,9 @@ M.GetDatabaseInput = schema.new({
             type = "string",
             name = "WorkGroup",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "WorkGroup" },
+            },
         }),
     },
 })
@@ -2585,6 +2767,7 @@ M.GetDataCatalogInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         WorkGroup = schema.new({
@@ -2592,6 +2775,9 @@ M.GetDataCatalogInput = schema.new({
             type = "string",
             name = "WorkGroup",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "WorkGroup" },
+            },
         }),
     },
 })
@@ -2621,6 +2807,7 @@ M.GetNamedQueryInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2651,6 +2838,7 @@ M.GetNotebookMetadataInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2681,6 +2869,7 @@ M.GetPreparedStatementInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         WorkGroup = schema.new({
@@ -2690,6 +2879,7 @@ M.GetPreparedStatementInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2720,6 +2910,7 @@ M.GetQueryExecutionInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -2750,6 +2941,7 @@ M.GetQueryResultsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         NextToken = schema.new({
@@ -2757,18 +2949,27 @@ M.GetQueryResultsInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "GetQueryResultsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         QueryResultType = schema.new({
             id = id.from(_N, "GetQueryResultsInput", "QueryResultType"),
             type = "string",
             name = "QueryResultType",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "QueryResultType" },
+            },
         }),
     },
 })
@@ -2943,6 +3144,97 @@ M.GetQueryResultsOutput = schema.new({
     },
 })
 
+M.GetQueryResultStreamInput = schema.new({
+    id = id.from(_N, "GetQueryResultStreamInput"),
+    type = "structure",
+    members = {
+        QueryExecutionId = schema.new({
+            id = id.from(_N, "GetQueryResultStreamInput", "QueryExecutionId"),
+            type = "string",
+            name = "QueryExecutionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Range = schema.new({
+            id = id.from(_N, "GetQueryResultStreamInput", "Range"),
+            type = "string",
+            name = "Range",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "Range" },
+            },
+        }),
+    },
+})
+
+M.GetQueryResultStreamOutput = schema.new({
+    id = id.from(_N, "GetQueryResultStreamOutput"),
+    type = "structure",
+    members = {
+        Body = schema.new({
+            id = id.from(_N, "GetQueryResultStreamOutput", "Body"),
+            type = "blob",
+            name = "Body",
+            target_id = prelude.Blob.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_PAYLOAD] = {},
+                [traits.STREAMING] = {},
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_PAYLOAD] = {},
+            },
+        }),
+        ContentType = schema.new({
+            id = id.from(_N, "GetQueryResultStreamOutput", "ContentType"),
+            type = "string",
+            name = "ContentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "Content-Type" },
+            },
+        }),
+        ContentRange = schema.new({
+            id = id.from(_N, "GetQueryResultStreamOutput", "ContentRange"),
+            type = "string",
+            name = "ContentRange",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "Content-Range" },
+            },
+        }),
+        AcceptRanges = schema.new({
+            id = id.from(_N, "GetQueryResultStreamOutput", "AcceptRanges"),
+            type = "string",
+            name = "AcceptRanges",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "Accept-Ranges" },
+            },
+        }),
+    },
+})
+
+M.RangeNotSatisfiableException = schema.new({
+    id = id.from(_N, "RangeNotSatisfiableException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "RangeNotSatisfiableException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.GetQueryRuntimeStatisticsInput = schema.new({
     id = id.from(_N, "GetQueryRuntimeStatisticsInput"),
     type = "structure",
@@ -2954,6 +3246,7 @@ M.GetQueryRuntimeStatisticsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -3044,6 +3337,7 @@ M.GetResourceDashboardInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -3076,6 +3370,7 @@ M.GetSessionInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -3258,6 +3553,7 @@ M.GetSessionEndpointInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -3308,6 +3604,7 @@ M.GetSessionStatusInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -3344,6 +3641,7 @@ M.GetSystemTableConfigurationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -3391,6 +3689,7 @@ M.GetTableMetadataInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         DatabaseName = schema.new({
@@ -3400,6 +3699,7 @@ M.GetTableMetadataInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         TableName = schema.new({
@@ -3409,6 +3709,7 @@ M.GetTableMetadataInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         WorkGroup = schema.new({
@@ -3416,6 +3717,9 @@ M.GetTableMetadataInput = schema.new({
             type = "string",
             name = "WorkGroup",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "WorkGroup" },
+            },
         }),
     },
 })
@@ -3529,6 +3833,7 @@ M.GetWorkGroupInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -3606,6 +3911,7 @@ M.ImportNotebookInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         Name = schema.new({
@@ -3669,12 +3975,18 @@ M.ListApplicationDPUSizesInput = schema.new({
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListApplicationDPUSizesInput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
     },
 })
@@ -3730,6 +4042,7 @@ M.ListCalculationExecutionsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         StateFilter = schema.new({
@@ -3737,18 +4050,27 @@ M.ListCalculationExecutionsInput = schema.new({
             type = "string",
             name = "StateFilter",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "StateFilter" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListCalculationExecutionsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListCalculationExecutionsInput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
     },
 })
@@ -3808,12 +4130,18 @@ M.ListCapacityReservationsInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListCapacityReservationsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
     },
 })
@@ -3852,6 +4180,7 @@ M.ListDatabasesInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         NextToken = schema.new({
@@ -3859,18 +4188,27 @@ M.ListDatabasesInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListDatabasesInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         WorkGroup = schema.new({
             id = id.from(_N, "ListDatabasesInput", "WorkGroup"),
             type = "string",
             name = "WorkGroup",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "WorkGroup" },
+            },
         }),
         AttributesToGet = schema.new({
             id = id.from(_N, "ListDatabasesInput", "AttributesToGet"),
@@ -3878,6 +4216,9 @@ M.ListDatabasesInput = schema.new({
             name = "AttributesToGet",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "AttributesToGet" },
+            },
         }),
     },
 })
@@ -3911,18 +4252,27 @@ M.ListDataCatalogsInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListDataCatalogsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         WorkGroup = schema.new({
             id = id.from(_N, "ListDataCatalogsInput", "WorkGroup"),
             type = "string",
             name = "WorkGroup",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "WorkGroup" },
+            },
         }),
     },
 })
@@ -3993,12 +4343,18 @@ M.ListEngineVersionsInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListEngineVersionsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
     },
 })
@@ -4034,6 +4390,7 @@ M.ListExecutorsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         ExecutorStateFilter = schema.new({
@@ -4041,18 +4398,27 @@ M.ListExecutorsInput = schema.new({
             type = "string",
             name = "ExecutorStateFilter",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "ExecutorStateFilter" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListExecutorsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListExecutorsInput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
     },
 })
@@ -4141,18 +4507,27 @@ M.ListNamedQueriesInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListNamedQueriesInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         WorkGroup = schema.new({
             id = id.from(_N, "ListNamedQueriesInput", "WorkGroup"),
             type = "string",
             name = "WorkGroup",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "WorkGroup" },
+            },
         }),
     },
 })
@@ -4220,6 +4595,7 @@ M.ListNotebookMetadataInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -4256,6 +4632,7 @@ M.ListNotebookSessionsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         MaxResults = schema.new({
@@ -4263,12 +4640,18 @@ M.ListNotebookSessionsInput = schema.new({
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListNotebookSessionsInput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
     },
 })
@@ -4326,6 +4709,7 @@ M.ListPreparedStatementsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         NextToken = schema.new({
@@ -4333,12 +4717,18 @@ M.ListPreparedStatementsInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListPreparedStatementsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
     },
 })
@@ -4391,18 +4781,27 @@ M.ListQueryExecutionsInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListQueryExecutionsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         WorkGroup = schema.new({
             id = id.from(_N, "ListQueryExecutionsInput", "WorkGroup"),
             type = "string",
             name = "WorkGroup",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "WorkGroup" },
+            },
         }),
     },
 })
@@ -4438,6 +4837,7 @@ M.ListSessionsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         StateFilter = schema.new({
@@ -4445,18 +4845,27 @@ M.ListSessionsInput = schema.new({
             type = "string",
             name = "StateFilter",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "StateFilter" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListSessionsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListSessionsInput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
     },
 })
@@ -4529,12 +4938,18 @@ M.ListSystemTableStatusesInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListSystemTableStatusesInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
     },
 })
@@ -4573,6 +4988,7 @@ M.ListTableMetadataInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         DatabaseName = schema.new({
@@ -4582,6 +4998,7 @@ M.ListTableMetadataInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         Expression = schema.new({
@@ -4589,24 +5006,36 @@ M.ListTableMetadataInput = schema.new({
             type = "string",
             name = "Expression",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "Expression" },
+            },
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListTableMetadataInput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListTableMetadataInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
         WorkGroup = schema.new({
             id = id.from(_N, "ListTableMetadataInput", "WorkGroup"),
             type = "string",
             name = "WorkGroup",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "WorkGroup" },
+            },
         }),
         AttributesToGet = schema.new({
             id = id.from(_N, "ListTableMetadataInput", "AttributesToGet"),
@@ -4614,6 +5043,9 @@ M.ListTableMetadataInput = schema.new({
             name = "AttributesToGet",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "AttributesToGet" },
+            },
         }),
     },
 })
@@ -4649,6 +5081,7 @@ M.ListTagsForResourceInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         NextToken = schema.new({
@@ -4656,12 +5089,18 @@ M.ListTagsForResourceInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListTagsForResourceInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
     },
 })
@@ -4695,12 +5134,18 @@ M.ListWorkGroupsInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "ListWorkGroupsInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
     },
 })
@@ -4780,6 +5225,7 @@ M.PutCapacityAssignmentConfigurationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         CapacityAssignments = schema.new({
@@ -4824,6 +5270,7 @@ M.StartCalculationExecutionInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         Description = schema.new({
@@ -4936,6 +5383,12 @@ M.StartQueryExecutionInput = schema.new({
             target_id = id.from(_N, "EngineConfiguration"),
             target = M.EngineConfiguration,
         }),
+        EngineVersion = schema.new({
+            id = id.from(_N, "StartQueryExecutionInput", "EngineVersion"),
+            type = "string",
+            name = "EngineVersion",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -4985,6 +5438,7 @@ M.StartSessionInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         EngineConfiguration = schema.new({
@@ -5074,6 +5528,7 @@ M.StopCalculationExecutionInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -5103,6 +5558,7 @@ M.StopQueryExecutionInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
                 [traits.IDEMPOTENCY_TOKEN] = {},
             },
         }),
@@ -5125,6 +5581,7 @@ M.TagResourceInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         Tags = schema.new({
@@ -5156,6 +5613,7 @@ M.TerminateSessionInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -5185,6 +5643,7 @@ M.UntagResourceInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         TagKeys = schema.new({
@@ -5195,6 +5654,7 @@ M.UntagResourceInput = schema.new({
             list_member = prelude.String,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "TagKeys" },
             },
         }),
     },
@@ -5225,6 +5685,7 @@ M.UpdateCapacityReservationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
@@ -5246,6 +5707,7 @@ M.UpdateDataCatalogInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         Type = schema.new({
@@ -5290,6 +5752,7 @@ M.UpdateNamedQueryInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         Name = schema.new({
@@ -5335,6 +5798,7 @@ M.UpdateNotebookInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         Payload = schema.new({
@@ -5386,6 +5850,7 @@ M.UpdateNotebookMetadataInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         ClientRequestToken = schema.new({
@@ -5422,6 +5887,7 @@ M.UpdatePreparedStatementInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         WorkGroup = schema.new({
@@ -5431,6 +5897,7 @@ M.UpdatePreparedStatementInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         QueryStatement = schema.new({
@@ -5467,6 +5934,7 @@ M.UpdateSystemTableConfigurationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         KmsKeyArn = schema.new({
@@ -5713,6 +6181,7 @@ M.UpdateWorkGroupInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
         Description = schema.new({
@@ -5910,6 +6379,7 @@ M.BatchGetNamedQuery = schema.operation({
     input = M.BatchGetNamedQueryInput,
     output = M.BatchGetNamedQueryOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/batch-get-named-queries" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5921,6 +6391,7 @@ M.BatchGetPreparedStatement = schema.operation({
     input = M.BatchGetPreparedStatementInput,
     output = M.BatchGetPreparedStatementOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/workgroups/{WorkGroup}/batch-get-prepared-statements" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5932,6 +6403,7 @@ M.BatchGetQueryExecution = schema.operation({
     input = M.BatchGetQueryExecutionInput,
     output = M.BatchGetQueryExecutionOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/batch-get-query-executions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5943,6 +6415,7 @@ M.CancelCapacityReservation = schema.operation({
     input = M.CancelCapacityReservationInput,
     output = M.CancelCapacityReservationOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/capacity-reservations/{Name}/cancel" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5954,6 +6427,7 @@ M.CreateCapacityReservation = schema.operation({
     input = M.CreateCapacityReservationInput,
     output = M.CreateCapacityReservationOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/capacity-reservations" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5965,6 +6439,7 @@ M.CreateDataCatalog = schema.operation({
     input = M.CreateDataCatalogInput,
     output = M.CreateDataCatalogOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/data-catalogs" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5976,6 +6451,7 @@ M.CreateNamedQuery = schema.operation({
     input = M.CreateNamedQueryInput,
     output = M.CreateNamedQueryOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/named-queries" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5987,6 +6463,7 @@ M.CreateNotebook = schema.operation({
     input = M.CreateNotebookInput,
     output = M.CreateNotebookOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/workgroups/{WorkGroup}/notebooks" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5998,6 +6475,7 @@ M.CreatePreparedStatement = schema.operation({
     input = M.CreatePreparedStatementInput,
     output = M.CreatePreparedStatementOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/workgroups/{WorkGroup}/prepared-statements" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6009,6 +6487,7 @@ M.CreatePresignedNotebookUrl = schema.operation({
     input = M.CreatePresignedNotebookUrlInput,
     output = M.CreatePresignedNotebookUrlOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/sessions/{SessionId}/presigned-notebook-url" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6020,6 +6499,7 @@ M.CreateSystemTableConfiguration = schema.operation({
     input = M.CreateSystemTableConfigurationInput,
     output = M.CreateSystemTableConfigurationOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/system-tables/configurations" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6031,6 +6511,7 @@ M.CreateWorkGroup = schema.operation({
     input = M.CreateWorkGroupInput,
     output = M.CreateWorkGroupOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/workgroups" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6042,6 +6523,7 @@ M.DeleteCapacityReservation = schema.operation({
     input = M.DeleteCapacityReservationInput,
     output = M.DeleteCapacityReservationOutput,
     traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/capacity-reservations/{Name}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6053,6 +6535,7 @@ M.DeleteDataCatalog = schema.operation({
     input = M.DeleteDataCatalogInput,
     output = M.DeleteDataCatalogOutput,
     traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/data-catalogs/{Name}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6064,6 +6547,7 @@ M.DeleteNamedQuery = schema.operation({
     input = M.DeleteNamedQueryInput,
     output = M.DeleteNamedQueryOutput,
     traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/named-queries/{NamedQueryId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6075,6 +6559,7 @@ M.DeleteNotebook = schema.operation({
     input = M.DeleteNotebookInput,
     output = M.DeleteNotebookOutput,
     traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/notebooks/{NotebookId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6086,6 +6571,7 @@ M.DeletePreparedStatement = schema.operation({
     input = M.DeletePreparedStatementInput,
     output = M.DeletePreparedStatementOutput,
     traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/workgroups/{WorkGroup}/prepared-statements/{StatementName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6097,6 +6583,7 @@ M.DeleteSystemTableConfiguration = schema.operation({
     input = M.DeleteSystemTableConfigurationInput,
     output = M.DeleteSystemTableConfigurationOutput,
     traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/system-tables/configurations/{TableName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6108,6 +6595,7 @@ M.DeleteWorkGroup = schema.operation({
     input = M.DeleteWorkGroupInput,
     output = M.DeleteWorkGroupOutput,
     traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/workgroups/{WorkGroup}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6119,6 +6607,7 @@ M.ExportNotebook = schema.operation({
     input = M.ExportNotebookInput,
     output = M.ExportNotebookOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/notebooks/{NotebookId}/export" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6130,6 +6619,7 @@ M.GetCalculationExecution = schema.operation({
     input = M.GetCalculationExecutionInput,
     output = M.GetCalculationExecutionOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/calculations/{CalculationExecutionId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6141,6 +6631,7 @@ M.GetCalculationExecutionCode = schema.operation({
     input = M.GetCalculationExecutionCodeInput,
     output = M.GetCalculationExecutionCodeOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/calculations/{CalculationExecutionId}/code" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6152,6 +6643,7 @@ M.GetCalculationExecutionStatus = schema.operation({
     input = M.GetCalculationExecutionStatusInput,
     output = M.GetCalculationExecutionStatusOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/calculations/{CalculationExecutionId}/status" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6163,6 +6655,7 @@ M.GetCapacityAssignmentConfiguration = schema.operation({
     input = M.GetCapacityAssignmentConfigurationInput,
     output = M.GetCapacityAssignmentConfigurationOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/capacity-reservations/{CapacityReservationName}/assignment-configuration" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6174,6 +6667,7 @@ M.GetCapacityReservation = schema.operation({
     input = M.GetCapacityReservationInput,
     output = M.GetCapacityReservationOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/capacity-reservations/{Name}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6185,6 +6679,7 @@ M.GetDatabase = schema.operation({
     input = M.GetDatabaseInput,
     output = M.GetDatabaseOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/data-catalogs/{CatalogName}/databases/{DatabaseName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6196,6 +6691,7 @@ M.GetDataCatalog = schema.operation({
     input = M.GetDataCatalogInput,
     output = M.GetDataCatalogOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/data-catalogs/{Name}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6207,6 +6703,7 @@ M.GetNamedQuery = schema.operation({
     input = M.GetNamedQueryInput,
     output = M.GetNamedQueryOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/named-queries/{NamedQueryId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6218,6 +6715,7 @@ M.GetNotebookMetadata = schema.operation({
     input = M.GetNotebookMetadataInput,
     output = M.GetNotebookMetadataOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/notebooks/{NotebookId}/metadata" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6229,6 +6727,7 @@ M.GetPreparedStatement = schema.operation({
     input = M.GetPreparedStatementInput,
     output = M.GetPreparedStatementOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/workgroups/{WorkGroup}/prepared-statements/{StatementName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6240,6 +6739,7 @@ M.GetQueryExecution = schema.operation({
     input = M.GetQueryExecutionInput,
     output = M.GetQueryExecutionOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/query-executions/{QueryExecutionId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6251,6 +6751,19 @@ M.GetQueryResults = schema.operation({
     input = M.GetQueryResultsInput,
     output = M.GetQueryResultsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/query-executions/{QueryExecutionId}/results" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetQueryResultStream = schema.operation({
+    id = id.from("com.amazonaws.athena", "GetQueryResultStream"),
+    input = M.GetQueryResultStreamInput,
+    output = M.GetQueryResultStreamOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/query-executions/{QueryExecutionId}/result-stream" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6262,6 +6775,7 @@ M.GetQueryRuntimeStatistics = schema.operation({
     input = M.GetQueryRuntimeStatisticsInput,
     output = M.GetQueryRuntimeStatisticsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/query-executions/{QueryExecutionId}/runtime-statistics" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6273,6 +6787,7 @@ M.GetResourceDashboard = schema.operation({
     input = M.GetResourceDashboardInput,
     output = M.GetResourceDashboardOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/resource-dashboard/{ResourceARN}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6284,6 +6799,7 @@ M.GetSession = schema.operation({
     input = M.GetSessionInput,
     output = M.GetSessionOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/sessions/{SessionId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6295,6 +6811,7 @@ M.GetSessionEndpoint = schema.operation({
     input = M.GetSessionEndpointInput,
     output = M.GetSessionEndpointOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/sessions/{SessionId}/endpoint" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6306,6 +6823,7 @@ M.GetSessionStatus = schema.operation({
     input = M.GetSessionStatusInput,
     output = M.GetSessionStatusOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/sessions/{SessionId}/status" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6317,6 +6835,7 @@ M.GetSystemTableConfiguration = schema.operation({
     input = M.GetSystemTableConfigurationInput,
     output = M.GetSystemTableConfigurationOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/system-tables/configurations/{TableName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6328,6 +6847,7 @@ M.GetTableMetadata = schema.operation({
     input = M.GetTableMetadataInput,
     output = M.GetTableMetadataOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/data-catalogs/{CatalogName}/databases/{DatabaseName}/tables/{TableName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6339,6 +6859,7 @@ M.GetWorkGroup = schema.operation({
     input = M.GetWorkGroupInput,
     output = M.GetWorkGroupOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/workgroups/{WorkGroup}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6350,6 +6871,7 @@ M.ImportNotebook = schema.operation({
     input = M.ImportNotebookInput,
     output = M.ImportNotebookOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/workgroups/{WorkGroup}/notebooks/import" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6361,6 +6883,7 @@ M.ListApplicationDPUSizes = schema.operation({
     input = M.ListApplicationDPUSizesInput,
     output = M.ListApplicationDPUSizesOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/application-dpu-sizes" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6372,6 +6895,7 @@ M.ListCalculationExecutions = schema.operation({
     input = M.ListCalculationExecutionsInput,
     output = M.ListCalculationExecutionsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/sessions/{SessionId}/calculations" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6383,6 +6907,7 @@ M.ListCapacityReservations = schema.operation({
     input = M.ListCapacityReservationsInput,
     output = M.ListCapacityReservationsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/capacity-reservations" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6394,6 +6919,7 @@ M.ListDatabases = schema.operation({
     input = M.ListDatabasesInput,
     output = M.ListDatabasesOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/data-catalogs/{CatalogName}/databases" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6405,6 +6931,7 @@ M.ListDataCatalogs = schema.operation({
     input = M.ListDataCatalogsInput,
     output = M.ListDataCatalogsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/data-catalogs" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6416,6 +6943,7 @@ M.ListEngineVersions = schema.operation({
     input = M.ListEngineVersionsInput,
     output = M.ListEngineVersionsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/engine-versions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6427,6 +6955,7 @@ M.ListExecutors = schema.operation({
     input = M.ListExecutorsInput,
     output = M.ListExecutorsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/sessions/{SessionId}/executors" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6438,6 +6967,7 @@ M.ListNamedQueries = schema.operation({
     input = M.ListNamedQueriesInput,
     output = M.ListNamedQueriesOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/named-queries" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6449,6 +6979,7 @@ M.ListNotebookMetadata = schema.operation({
     input = M.ListNotebookMetadataInput,
     output = M.ListNotebookMetadataOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/workgroups/{WorkGroup}/notebooks/list" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6460,6 +6991,7 @@ M.ListNotebookSessions = schema.operation({
     input = M.ListNotebookSessionsInput,
     output = M.ListNotebookSessionsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/notebooks/{NotebookId}/sessions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6471,6 +7003,7 @@ M.ListPreparedStatements = schema.operation({
     input = M.ListPreparedStatementsInput,
     output = M.ListPreparedStatementsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/workgroups/{WorkGroup}/prepared-statements" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6482,6 +7015,7 @@ M.ListQueryExecutions = schema.operation({
     input = M.ListQueryExecutionsInput,
     output = M.ListQueryExecutionsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/query-executions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6493,6 +7027,7 @@ M.ListSessions = schema.operation({
     input = M.ListSessionsInput,
     output = M.ListSessionsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/workgroups/{WorkGroup}/sessions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6504,6 +7039,7 @@ M.ListSystemTableStatuses = schema.operation({
     input = M.ListSystemTableStatusesInput,
     output = M.ListSystemTableStatusesOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/system-tables/statuses" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6515,6 +7051,7 @@ M.ListTableMetadata = schema.operation({
     input = M.ListTableMetadataInput,
     output = M.ListTableMetadataOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/data-catalogs/{CatalogName}/databases/{DatabaseName}/tables" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6526,6 +7063,7 @@ M.ListTagsForResource = schema.operation({
     input = M.ListTagsForResourceInput,
     output = M.ListTagsForResourceOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/tags/{ResourceARN}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6537,6 +7075,7 @@ M.ListWorkGroups = schema.operation({
     input = M.ListWorkGroupsInput,
     output = M.ListWorkGroupsOutput,
     traits = {
+        [traits.HTTP] = { method = "GET", path = "/workgroups" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6548,6 +7087,7 @@ M.PutCapacityAssignmentConfiguration = schema.operation({
     input = M.PutCapacityAssignmentConfigurationInput,
     output = M.PutCapacityAssignmentConfigurationOutput,
     traits = {
+        [traits.HTTP] = { method = "PUT", path = "/capacity-reservations/{CapacityReservationName}/assignment-configuration" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6559,6 +7099,7 @@ M.StartCalculationExecution = schema.operation({
     input = M.StartCalculationExecutionInput,
     output = M.StartCalculationExecutionOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/sessions/{SessionId}/calculations" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6570,6 +7111,7 @@ M.StartQueryExecution = schema.operation({
     input = M.StartQueryExecutionInput,
     output = M.StartQueryExecutionOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/query-executions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6581,6 +7123,7 @@ M.StartSession = schema.operation({
     input = M.StartSessionInput,
     output = M.StartSessionOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/workgroups/{WorkGroup}/sessions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6592,6 +7135,7 @@ M.StopCalculationExecution = schema.operation({
     input = M.StopCalculationExecutionInput,
     output = M.StopCalculationExecutionOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/calculations/{CalculationExecutionId}/stop" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6603,6 +7147,7 @@ M.StopQueryExecution = schema.operation({
     input = M.StopQueryExecutionInput,
     output = M.StopQueryExecutionOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/query-executions/{QueryExecutionId}/stop" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6614,6 +7159,7 @@ M.TagResource = schema.operation({
     input = M.TagResourceInput,
     output = M.TagResourceOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/tags/{ResourceARN}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6625,6 +7171,7 @@ M.TerminateSession = schema.operation({
     input = M.TerminateSessionInput,
     output = M.TerminateSessionOutput,
     traits = {
+        [traits.HTTP] = { method = "POST", path = "/sessions/{SessionId}/terminate" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6636,6 +7183,7 @@ M.UntagResource = schema.operation({
     input = M.UntagResourceInput,
     output = M.UntagResourceOutput,
     traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/tags/{ResourceARN}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6647,6 +7195,7 @@ M.UpdateCapacityReservation = schema.operation({
     input = M.UpdateCapacityReservationInput,
     output = M.UpdateCapacityReservationOutput,
     traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/capacity-reservations/{Name}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6658,6 +7207,7 @@ M.UpdateDataCatalog = schema.operation({
     input = M.UpdateDataCatalogInput,
     output = M.UpdateDataCatalogOutput,
     traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/data-catalogs/{Name}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6669,6 +7219,7 @@ M.UpdateNamedQuery = schema.operation({
     input = M.UpdateNamedQueryInput,
     output = M.UpdateNamedQueryOutput,
     traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/named-queries/{NamedQueryId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6680,6 +7231,7 @@ M.UpdateNotebook = schema.operation({
     input = M.UpdateNotebookInput,
     output = M.UpdateNotebookOutput,
     traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/notebooks/{NotebookId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6691,6 +7243,7 @@ M.UpdateNotebookMetadata = schema.operation({
     input = M.UpdateNotebookMetadataInput,
     output = M.UpdateNotebookMetadataOutput,
     traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/notebooks/{NotebookId}/metadata" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6702,6 +7255,7 @@ M.UpdatePreparedStatement = schema.operation({
     input = M.UpdatePreparedStatementInput,
     output = M.UpdatePreparedStatementOutput,
     traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/workgroups/{WorkGroup}/prepared-statements/{StatementName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6713,6 +7267,7 @@ M.UpdateSystemTableConfiguration = schema.operation({
     input = M.UpdateSystemTableConfigurationInput,
     output = M.UpdateSystemTableConfigurationOutput,
     traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/system-tables/configurations/{TableName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -6724,6 +7279,7 @@ M.UpdateWorkGroup = schema.operation({
     input = M.UpdateWorkGroupInput,
     output = M.UpdateWorkGroupOutput,
     traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/workgroups/{WorkGroup}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

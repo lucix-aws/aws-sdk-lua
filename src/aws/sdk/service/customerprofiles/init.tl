@@ -21,6 +21,7 @@ local record Client
     addProfileKey: function(Client, types.AddProfileKeyInput, ? base_client.InvokeOptions): async.Operation<types.AddProfileKeyOutput>
     associateStreamForSegments: function(Client, types.AssociateStreamForSegmentsInput, ? base_client.InvokeOptions): async.Operation<types.AssociateStreamForSegmentsOutput>
     batchGetCalculatedAttributeForProfile: function(Client, types.BatchGetCalculatedAttributeForProfileInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetCalculatedAttributeForProfileOutput>
+    batchGetIntentForProfile: function(Client, types.BatchGetIntentForProfileInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetIntentForProfileOutput>
     batchGetProfile: function(Client, types.BatchGetProfileInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetProfileOutput>
     batchPutProfileObject: function(Client, types.BatchPutProfileObjectInput, ? base_client.InvokeOptions): async.Operation<types.BatchPutProfileObjectOutput>
     createCalculatedAttributeDefinition: function(Client, types.CreateCalculatedAttributeDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.CreateCalculatedAttributeDefinitionOutput>
@@ -44,6 +45,7 @@ local record Client
     deleteEventStream: function(Client, types.DeleteEventStreamInput, ? base_client.InvokeOptions): async.Operation<types.DeleteEventStreamOutput>
     deleteEventTrigger: function(Client, types.DeleteEventTriggerInput, ? base_client.InvokeOptions): async.Operation<types.DeleteEventTriggerOutput>
     deleteIntegration: function(Client, types.DeleteIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIntegrationOutput>
+    deleteIntentDefinition: function(Client, types.DeleteIntentDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIntentDefinitionOutput>
     deleteProfile: function(Client, types.DeleteProfileInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProfileOutput>
     deleteProfileKey: function(Client, types.DeleteProfileKeyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProfileKeyOutput>
     deleteProfileObject: function(Client, types.DeleteProfileObjectInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProfileObjectOutput>
@@ -66,6 +68,7 @@ local record Client
     getEventTrigger: function(Client, types.GetEventTriggerInput, ? base_client.InvokeOptions): async.Operation<types.GetEventTriggerOutput>
     getIdentityResolutionJob: function(Client, types.GetIdentityResolutionJobInput, ? base_client.InvokeOptions): async.Operation<types.GetIdentityResolutionJobOutput>
     getIntegration: function(Client, types.GetIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.GetIntegrationOutput>
+    getIntentDefinition: function(Client, types.GetIntentDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.GetIntentDefinitionOutput>
     getMatches: function(Client, types.GetMatchesInput, ? base_client.InvokeOptions): async.Operation<types.GetMatchesOutput>
     getObjectTypeAttributeStatistics: function(Client, types.GetObjectTypeAttributeStatisticsInput, ? base_client.InvokeOptions): async.Operation<types.GetObjectTypeAttributeStatisticsOutput>
     getProfileHistoryRecord: function(Client, types.GetProfileHistoryRecordInput, ? base_client.InvokeOptions): async.Operation<types.GetProfileHistoryRecordOutput>
@@ -96,6 +99,7 @@ local record Client
     listEventTriggers: function(Client, types.ListEventTriggersInput, ? base_client.InvokeOptions): async.Operation<types.ListEventTriggersOutput>
     listIdentityResolutionJobs: function(Client, types.ListIdentityResolutionJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListIdentityResolutionJobsOutput>
     listIntegrations: function(Client, types.ListIntegrationsInput, ? base_client.InvokeOptions): async.Operation<types.ListIntegrationsOutput>
+    listIntentTypes: function(Client, types.ListIntentTypesInput, ? base_client.InvokeOptions): async.Operation<types.ListIntentTypesOutput>
     listObjectTypeAttributes: function(Client, types.ListObjectTypeAttributesInput, ? base_client.InvokeOptions): async.Operation<types.ListObjectTypeAttributesOutput>
     listObjectTypeAttributeValues: function(Client, types.ListObjectTypeAttributeValuesInput, ? base_client.InvokeOptions): async.Operation<types.ListObjectTypeAttributeValuesOutput>
     listProfileAttributeValues: function(Client, types.ListProfileAttributeValuesInput, ? base_client.InvokeOptions): async.Operation<types.ListProfileAttributeValuesOutput>
@@ -116,6 +120,7 @@ local record Client
     mergeProfiles: function(Client, types.MergeProfilesInput, ? base_client.InvokeOptions): async.Operation<types.MergeProfilesOutput>
     putDomainObjectType: function(Client, types.PutDomainObjectTypeInput, ? base_client.InvokeOptions): async.Operation<types.PutDomainObjectTypeOutput>
     putIntegration: function(Client, types.PutIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.PutIntegrationOutput>
+    putIntentDefinition: function(Client, types.PutIntentDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.PutIntentDefinitionOutput>
     putProfileObject: function(Client, types.PutProfileObjectInput, ? base_client.InvokeOptions): async.Operation<types.PutProfileObjectOutput>
     putProfileObjectType: function(Client, types.PutProfileObjectTypeInput, ? base_client.InvokeOptions): async.Operation<types.PutProfileObjectTypeOutput>
     putSegmentSubscription: function(Client, types.PutSegmentSubscriptionInput, ? base_client.InvokeOptions): async.Operation<types.PutSegmentSubscriptionOutput>
@@ -187,6 +192,10 @@ end
 
 function C:batchGetCalculatedAttributeForProfile(input: types.BatchGetCalculatedAttributeForProfileInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetCalculatedAttributeForProfileOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetCalculatedAttributeForProfile as schema.OperationSchema, input, options) as async.Operation<types.BatchGetCalculatedAttributeForProfileOutput>
+end
+
+function C:batchGetIntentForProfile(input: types.BatchGetIntentForProfileInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetIntentForProfileOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetIntentForProfile as schema.OperationSchema, input, options) as async.Operation<types.BatchGetIntentForProfileOutput>
 end
 
 function C:batchGetProfile(input: types.BatchGetProfileInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetProfileOutput>
@@ -281,6 +290,10 @@ function C:deleteIntegration(input: types.DeleteIntegrationInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteIntegration as schema.OperationSchema, input, options) as async.Operation<types.DeleteIntegrationOutput>
 end
 
+function C:deleteIntentDefinition(input: types.DeleteIntentDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteIntentDefinitionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteIntentDefinition as schema.OperationSchema, input, options) as async.Operation<types.DeleteIntentDefinitionOutput>
+end
+
 function C:deleteProfile(input: types.DeleteProfileInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteProfileOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteProfile as schema.OperationSchema, input, options) as async.Operation<types.DeleteProfileOutput>
 end
@@ -367,6 +380,10 @@ end
 
 function C:getIntegration(input: types.GetIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.GetIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIntegration as schema.OperationSchema, input, options) as async.Operation<types.GetIntegrationOutput>
+end
+
+function C:getIntentDefinition(input: types.GetIntentDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.GetIntentDefinitionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIntentDefinition as schema.OperationSchema, input, options) as async.Operation<types.GetIntentDefinitionOutput>
 end
 
 function C:getMatches(input: types.GetMatchesInput, options?: base_client.InvokeOptions): async.Operation<types.GetMatchesOutput>
@@ -489,6 +506,10 @@ function C:listIntegrations(input: types.ListIntegrationsInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIntegrations as schema.OperationSchema, input, options) as async.Operation<types.ListIntegrationsOutput>
 end
 
+function C:listIntentTypes(input: types.ListIntentTypesInput, options?: base_client.InvokeOptions): async.Operation<types.ListIntentTypesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIntentTypes as schema.OperationSchema, input, options) as async.Operation<types.ListIntentTypesOutput>
+end
+
 function C:listObjectTypeAttributes(input: types.ListObjectTypeAttributesInput, options?: base_client.InvokeOptions): async.Operation<types.ListObjectTypeAttributesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListObjectTypeAttributes as schema.OperationSchema, input, options) as async.Operation<types.ListObjectTypeAttributesOutput>
 end
@@ -567,6 +588,10 @@ end
 
 function C:putIntegration(input: types.PutIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.PutIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutIntegration as schema.OperationSchema, input, options) as async.Operation<types.PutIntegrationOutput>
+end
+
+function C:putIntentDefinition(input: types.PutIntentDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.PutIntentDefinitionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutIntentDefinition as schema.OperationSchema, input, options) as async.Operation<types.PutIntentDefinitionOutput>
 end
 
 function C:putProfileObject(input: types.PutProfileObjectInput, options?: base_client.InvokeOptions): async.Operation<types.PutProfileObjectOutput>

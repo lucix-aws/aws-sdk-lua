@@ -46,7 +46,9 @@ local record Client
     listSourceViewsForBillingView: function(Client, types.ListSourceViewsForBillingViewInput, ? base_client.InvokeOptions): async.Operation<types.ListSourceViewsForBillingViewOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     redeemCredits: function(Client, types.RedeemCreditsInput, ? base_client.InvokeOptions): async.Operation<types.RedeemCreditsOutput>
+    splitCredit: function(Client, types.SplitCreditInput, ? base_client.InvokeOptions): async.Operation<types.SplitCreditOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
+    transferCredit: function(Client, types.TransferCreditInput, ? base_client.InvokeOptions): async.Operation<types.TransferCreditOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateBillingPreferences: function(Client, types.UpdateBillingPreferencesInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBillingPreferencesOutput>
     updateBillingView: function(Client, types.UpdateBillingViewInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBillingViewOutput>
@@ -206,8 +208,16 @@ function C:redeemCredits(input: types.RedeemCreditsInput, options?: base_client.
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RedeemCredits as schema.OperationSchema, input, options) as async.Operation<types.RedeemCreditsOutput>
 end
 
+function C:splitCredit(input: types.SplitCreditInput, options?: base_client.InvokeOptions): async.Operation<types.SplitCreditOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SplitCredit as schema.OperationSchema, input, options) as async.Operation<types.SplitCreditOutput>
+end
+
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TagResource as schema.OperationSchema, input, options) as async.Operation<types.TagResourceOutput>
+end
+
+function C:transferCredit(input: types.TransferCreditInput, options?: base_client.InvokeOptions): async.Operation<types.TransferCreditOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TransferCredit as schema.OperationSchema, input, options) as async.Operation<types.TransferCreditOutput>
 end
 
 function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>

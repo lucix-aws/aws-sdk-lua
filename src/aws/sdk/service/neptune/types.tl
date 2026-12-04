@@ -842,6 +842,10 @@ local record M
         -- For more information, see Using Amazon Neptune Serverless in the
         -- Amazon Neptune User Guide.
         ServerlessV2ScalingConfiguration: ServerlessV2ScalingConfigurationInfo
+        -- The serverless platform version used by the Neptune Serverless DB cluster.
+        -- For more information, see Using Amazon Neptune Serverless in the
+        -- Amazon Neptune User Guide.
+        ServerlessV2PlatformVersion: string
         -- Contains a user-supplied global database cluster identifier.
         -- This identifier is the unique key that identifies a global database.
         GlobalClusterIdentifier: string
@@ -2962,6 +2966,75 @@ local record M
         -- response includes only records beyond the marker, up to a number of records specified by
         -- MaxRecords.
         Marker: string
+    end
+
+    record DescribeServerlessV2PlatformVersionsInput
+        -- A specific platform version to return details for.
+        -- Example: 3
+        ServerlessV2PlatformVersion: string
+        -- The database engine to return platform version details for.
+        Engine: string
+        -- This parameter isn't currently supported.
+        Filters: {Filter}
+        -- Specifies whether to return only the default platform versions for each engine. The default platform
+        -- version is the version used for new DB clusters.
+        DefaultOnly: boolean
+        -- Specifies whether to also include platform versions which are no longer in use.
+        IncludeAll: boolean
+        -- The maximum number of records to include in the response.
+        -- If more than the MaxRecords value is available, a pagination token called a marker is
+        -- included in the response so you can retrieve the remaining results.
+        -- Default: 20
+        -- Constraints: Minimum 1, maximum 200.
+        MaxRecords: number
+        -- An optional pagination token provided by a previous request.
+        -- If this parameter is specified, the response includes
+        -- only records beyond the marker,
+        -- up to the value specified by MaxRecords.
+        Marker: string
+    end
+
+    -- Specifies any Neptune Serverless properties or limits that differ between serverless platform versions.
+    record ServerlessV2FeaturesSupport
+        -- Specifies the lower Neptune capacity unit (NCU) limit that a serverless platform version supports.
+        MinCapacity: number
+        -- Specifies the upper Neptune capacity unit (NCU) limit that a serverless platform version supports.
+        MaxCapacity: number
+    end
+
+    -- This data type is used as a response element in the DescribeServerlessV2PlatformVersions action.
+    -- It describes the properties of a specific Neptune Serverless platform version.
+    -- For more information, see Using Amazon Neptune Serverless in the
+    -- Amazon Neptune User Guide.
+    record ServerlessV2PlatformVersionInfo
+        -- The version number of the serverless platform.
+        ServerlessV2PlatformVersion: string
+        -- The description of the serverless platform.
+        ServerlessV2PlatformVersionDescription: string
+        -- The name of the database engine.
+        Engine: string
+        -- Specifies any Neptune Serverless properties or limits that differ between serverless platform versions.
+        -- You can retrieve the platform version of an existing DB cluster and check whether that version
+        -- supports certain serverless features before you attempt to use those features.
+        ServerlessV2FeaturesSupport: ServerlessV2FeaturesSupport
+        -- The status of the serverless platform version. Valid statuses are the following:
+        -- enabled - The platform version is in use.
+        -- disabled - The platform version is not in use.
+        Status: string
+        -- Indicates whether this platform version is the default version for the engine. The default platform
+        -- version is the version used for new DB clusters.
+        IsDefault: boolean
+    end
+
+    -- Contains the result of a successful invocation of the DescribeServerlessV2PlatformVersions action.
+    record DescribeServerlessV2PlatformVersionsOutput
+        -- An optional pagination token provided by a previous request.
+        -- If this parameter is specified, the response includes
+        -- only records beyond the marker,
+        -- up to the value specified by MaxRecords.
+        Marker: string
+        -- A list of ServerlessV2PlatformVersionInfo elements.
+        ServerlessV2PlatformVersions: {ServerlessV2PlatformVersionInfo}
     end
 
     record DescribeValidDBInstanceModificationsInput

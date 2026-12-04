@@ -53,6 +53,7 @@ local record Client
     getBucketAcl: function(Client, types.GetBucketAclInput, ? base_client.InvokeOptions): async.Operation<types.GetBucketAclOutput>
     getBucketAnalyticsConfiguration: function(Client, types.GetBucketAnalyticsConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetBucketAnalyticsConfigurationOutput>
     getBucketCors: function(Client, types.GetBucketCorsInput, ? base_client.InvokeOptions): async.Operation<types.GetBucketCorsOutput>
+    getBucketDefaultStorageClass: function(Client, types.GetBucketDefaultStorageClassInput, ? base_client.InvokeOptions): async.Operation<types.GetBucketDefaultStorageClassOutput>
     getBucketEncryption: function(Client, types.GetBucketEncryptionInput, ? base_client.InvokeOptions): async.Operation<types.GetBucketEncryptionOutput>
     getBucketIntelligentTieringConfiguration: function(Client, types.GetBucketIntelligentTieringConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetBucketIntelligentTieringConfigurationOutput>
     getBucketInventoryConfiguration: function(Client, types.GetBucketInventoryConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetBucketInventoryConfigurationOutput>
@@ -80,6 +81,7 @@ local record Client
     getObjectRetention: function(Client, types.GetObjectRetentionInput, ? base_client.InvokeOptions): async.Operation<types.GetObjectRetentionOutput>
     getObjectTagging: function(Client, types.GetObjectTaggingInput, ? base_client.InvokeOptions): async.Operation<types.GetObjectTaggingOutput>
     getObjectTorrent: function(Client, types.GetObjectTorrentInput, ? base_client.InvokeOptions): async.Operation<types.GetObjectTorrentOutput>
+    getPart: function(Client, types.GetPartInput, ? base_client.InvokeOptions): async.Operation<types.GetPartOutput>
     getPublicAccessBlock: function(Client, types.GetPublicAccessBlockInput, ? base_client.InvokeOptions): async.Operation<types.GetPublicAccessBlockOutput>
     headBucket: function(Client, types.HeadBucketInput, ? base_client.InvokeOptions): async.Operation<types.HeadBucketOutput>
     headObject: function(Client, types.HeadObjectInput, ? base_client.InvokeOptions): async.Operation<types.HeadObjectOutput>
@@ -100,6 +102,7 @@ local record Client
     putBucketAcl: function(Client, types.PutBucketAclInput, ? base_client.InvokeOptions): async.Operation<types.PutBucketAclOutput>
     putBucketAnalyticsConfiguration: function(Client, types.PutBucketAnalyticsConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutBucketAnalyticsConfigurationOutput>
     putBucketCors: function(Client, types.PutBucketCorsInput, ? base_client.InvokeOptions): async.Operation<types.PutBucketCorsOutput>
+    putBucketDefaultStorageClass: function(Client, types.PutBucketDefaultStorageClassInput, ? base_client.InvokeOptions): async.Operation<types.PutBucketDefaultStorageClassOutput>
     putBucketEncryption: function(Client, types.PutBucketEncryptionInput, ? base_client.InvokeOptions): async.Operation<types.PutBucketEncryptionOutput>
     putBucketIntelligentTieringConfiguration: function(Client, types.PutBucketIntelligentTieringConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutBucketIntelligentTieringConfigurationOutput>
     putBucketInventoryConfiguration: function(Client, types.PutBucketInventoryConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutBucketInventoryConfigurationOutput>
@@ -311,6 +314,10 @@ function C:getBucketCors(input: types.GetBucketCorsInput, options?: base_client.
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBucketCors as schema.OperationSchema, input, options) as async.Operation<types.GetBucketCorsOutput>
 end
 
+function C:getBucketDefaultStorageClass(input: types.GetBucketDefaultStorageClassInput, options?: base_client.InvokeOptions): async.Operation<types.GetBucketDefaultStorageClassOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBucketDefaultStorageClass as schema.OperationSchema, input, options) as async.Operation<types.GetBucketDefaultStorageClassOutput>
+end
+
 function C:getBucketEncryption(input: types.GetBucketEncryptionInput, options?: base_client.InvokeOptions): async.Operation<types.GetBucketEncryptionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBucketEncryption as schema.OperationSchema, input, options) as async.Operation<types.GetBucketEncryptionOutput>
 end
@@ -419,6 +426,10 @@ function C:getObjectTorrent(input: types.GetObjectTorrentInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetObjectTorrent as schema.OperationSchema, input, options) as async.Operation<types.GetObjectTorrentOutput>
 end
 
+function C:getPart(input: types.GetPartInput, options?: base_client.InvokeOptions): async.Operation<types.GetPartOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPart as schema.OperationSchema, input, options) as async.Operation<types.GetPartOutput>
+end
+
 function C:getPublicAccessBlock(input: types.GetPublicAccessBlockInput, options?: base_client.InvokeOptions): async.Operation<types.GetPublicAccessBlockOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPublicAccessBlock as schema.OperationSchema, input, options) as async.Operation<types.GetPublicAccessBlockOutput>
 end
@@ -497,6 +508,10 @@ end
 
 function C:putBucketCors(input: types.PutBucketCorsInput, options?: base_client.InvokeOptions): async.Operation<types.PutBucketCorsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutBucketCors as schema.OperationSchema, input, options) as async.Operation<types.PutBucketCorsOutput>
+end
+
+function C:putBucketDefaultStorageClass(input: types.PutBucketDefaultStorageClassInput, options?: base_client.InvokeOptions): async.Operation<types.PutBucketDefaultStorageClassOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutBucketDefaultStorageClass as schema.OperationSchema, input, options) as async.Operation<types.PutBucketDefaultStorageClassOutput>
 end
 
 function C:putBucketEncryption(input: types.PutBucketEncryptionInput, options?: base_client.InvokeOptions): async.Operation<types.PutBucketEncryptionOutput>

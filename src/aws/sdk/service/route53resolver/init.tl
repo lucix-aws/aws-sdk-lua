@@ -62,6 +62,7 @@ local record Client
     listFirewallConfigs: function(Client, types.ListFirewallConfigsInput, ? base_client.InvokeOptions): async.Operation<types.ListFirewallConfigsOutput>
     listFirewallDomainLists: function(Client, types.ListFirewallDomainListsInput, ? base_client.InvokeOptions): async.Operation<types.ListFirewallDomainListsOutput>
     listFirewallDomains: function(Client, types.ListFirewallDomainsInput, ? base_client.InvokeOptions): async.Operation<types.ListFirewallDomainsOutput>
+    listFirewallRuleDomains: function(Client, types.ListFirewallRuleDomainsInput, ? base_client.InvokeOptions): async.Operation<types.ListFirewallRuleDomainsOutput>
     listFirewallRuleGroupAssociations: function(Client, types.ListFirewallRuleGroupAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListFirewallRuleGroupAssociationsOutput>
     listFirewallRuleGroups: function(Client, types.ListFirewallRuleGroupsInput, ? base_client.InvokeOptions): async.Operation<types.ListFirewallRuleGroupsOutput>
     listFirewallRules: function(Client, types.ListFirewallRulesInput, ? base_client.InvokeOptions): async.Operation<types.ListFirewallRulesOutput>
@@ -308,6 +309,10 @@ end
 
 function C:listFirewallDomains(input: types.ListFirewallDomainsInput, options?: base_client.InvokeOptions): async.Operation<types.ListFirewallDomainsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListFirewallDomains as schema.OperationSchema, input, options) as async.Operation<types.ListFirewallDomainsOutput>
+end
+
+function C:listFirewallRuleDomains(input: types.ListFirewallRuleDomainsInput, options?: base_client.InvokeOptions): async.Operation<types.ListFirewallRuleDomainsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListFirewallRuleDomains as schema.OperationSchema, input, options) as async.Operation<types.ListFirewallRuleDomainsOutput>
 end
 
 function C:listFirewallRuleGroupAssociations(input: types.ListFirewallRuleGroupAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListFirewallRuleGroupAssociationsOutput>

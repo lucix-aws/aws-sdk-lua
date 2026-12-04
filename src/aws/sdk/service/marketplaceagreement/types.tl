@@ -2,47 +2,32 @@
 
 local record M
 
-    record AcceptAgreementCancellationRequestInput
-        -- The unique identifier of the agreement associated with the cancellation request.
-        agreementId: string
-        -- The unique identifier of the cancellation request to accept.
-        agreementCancellationRequestId: string
+    -- A purchase order reference for a charge on the agreement request.
+    record AgreementApprovalPurchaseOrder
+        -- The unique identifier of the charge to associate the purchase order with. Use GetAgreementRequest to retrieve the charges of the agreement request.
+        chargeId: string
+        -- The purchase order reference to associate with the charge.
+        purchaseOrderReference: string
     end
 
-    enum AgreementCancellationRequestReasonCode
-        "INCORRECT_TERMS_ACCEPTED"
-        "REPLACING_AGREEMENT"
-        "TEST_AGREEMENT"
-        "ALTERNATIVE_PROCUREMENT_CHANNEL"
-        "PRODUCT_DISCONTINUED"
-        "UNINTENDED_RENEWAL"
-        "BUYER_DISSATISFACTION"
-        "OTHER"
+    -- The approval decision for an agreement approval.
+    record BuyerAgreementApprovalApproverInput
+        -- The unique identifier of the agreement approval to approve.
+        agreementApprovalId: string
+        -- An optional list of purchase order references to associate with charges on the agreement request.
+        purchaseOrders: {AgreementApprovalPurchaseOrder}
+        -- An optional note that explains the decision (1-1000 characters).
+        note: string
+        -- The approverOutcomeId of the approver to decide on behalf of. You must be the management account or a delegated administrator of your AWS organization to set this field. Use GetAgreementApproval to retrieve the approverOutcomeId of each approver.
+        approverOutcomeIdToOverride: string
     end
 
-    enum AgreementCancellationRequestStatus
-        "PENDING_APPROVAL"
-        "APPROVED"
-        "REJECTED"
-        "CANCELLED"
-        "VALIDATION_FAILED"
+    record AcceptAgreementApprovalInput
+        -- The approval decision for an agreement approval that the buyer's organization requires.
+        buyerAgreementApprovalApproverInput: BuyerAgreementApprovalApproverInput
     end
 
-    record AcceptAgreementCancellationRequestOutput
-        -- The unique identifier of the agreement associated with this cancellation request.
-        agreementId: string
-        -- The unique identifier of the accepted cancellation request.
-        agreementCancellationRequestId: string
-        -- The updated status of the cancellation request, which is APPROVED.
-        status: string
-        -- The original reason code provided when the cancellation request was created.
-        reasonCode: string
-        -- The detailed description of the cancellation reason, if provided.
-        description: string
-        -- The date and time when the cancellation request was originally created.
-        createdAt: number
-        -- The date and time when the cancellation request was accepted.
-        updatedAt: number
+    record AcceptAgreementApprovalOutput
     end
 
     enum AccessDeniedExceptionReason
@@ -72,6 +57,8 @@ local record M
         "Invoice"
         "AgreementCancellationRequest"
         "BillingAdjustmentRequest"
+        "AgreementApproval"
+        "AgreementRequestApprovalPlan"
     end
 
     -- Request was denied due to a resource conflict.
@@ -123,6 +110,13 @@ local record M
     end
 
     enum ValidationExceptionReason
+        "CLOSED_AGREEMENT_APPROVAL"
+        "QUEUED_AGREEMENT_APPROVAL"
+        "INVALID_AGREEMENT_APPROVAL_ID"
+        "MISSING_AGREEMENT_APPROVAL_ID"
+        "DUPLICATE_PLAN_REFERENCE"
+        "INVALID_PLAN_INPUTS"
+        "PENDING_APPROVAL_AGREEMENT_REQUEST"
         "MISSING_BILLING_ADJUSTMENTS"
         "BILLING_ADJUSTMENTS_LIMIT_EXCEEDED"
         "MISSING_INVOICE_ID"
@@ -192,6 +186,7 @@ local record M
         "INACTIVE_AGREEMENT"
         "SUPERSEDED_AGREEMENT_PROPOSAL"
         "EXPIRED_AGREEMENT_PROPOSAL"
+        "INVALID_ACCEPTOR_CONTACT"
         "MISSING_MANDATORY_TERMS"
         "INCOMPATIBLE_TERMS"
         "MISSING_USAGE_AGREEMENT"
@@ -204,7 +199,18 @@ local record M
         "DUPLICATE_CHARGES"
         "UNSUPPORTED_ACCOUNT_PLAN"
         "DUPLICATE_AGREEMENT_IN_ORGANIZATION"
+        "MISSING_AWS_LICENSE_MANAGER_USER_SUBSCRIPTIONS_SLR"
         "MISSING_PURCHASE_ORDER_REFERENCE"
+        "INVALID_RESOURCE_ID"
+        "CLOSED_AGREEMENT_REQUEST"
+        "INCOMPATIBLE_AGREEMENT_REQUEST"
+        "REJECTED_BY_AGREEMENT_APPROVAL_POLICY"
+        "MISSING_PLAN_INPUTS"
+        "INVALID_APPROVER_OUTCOME_ID_TO_OVERRIDE"
+        "INVALID_NOTE"
+        "MISSING_NOTE"
+        "INVALID_APPROVAL_TYPE"
+        "MISSING_SORT_BY"
     end
 
     -- The input fails to satisfy the constraints specified by the service.
@@ -217,6 +223,49 @@ local record M
         reason: string
         -- The fields associated with the error.
         fields: {ValidationExceptionField}
+    end
+
+    record AcceptAgreementCancellationRequestInput
+        -- The unique identifier of the agreement associated with the cancellation request.
+        agreementId: string
+        -- The unique identifier of the cancellation request to accept.
+        agreementCancellationRequestId: string
+    end
+
+    enum AgreementCancellationRequestReasonCode
+        "INCORRECT_TERMS_ACCEPTED"
+        "REPLACING_AGREEMENT"
+        "TEST_AGREEMENT"
+        "ALTERNATIVE_PROCUREMENT_CHANNEL"
+        "PRODUCT_DISCONTINUED"
+        "UNINTENDED_RENEWAL"
+        "BUYER_DISSATISFACTION"
+        "OTHER"
+    end
+
+    enum AgreementCancellationRequestStatus
+        "PENDING_APPROVAL"
+        "APPROVED"
+        "REJECTED"
+        "CANCELLED"
+        "VALIDATION_FAILED"
+    end
+
+    record AcceptAgreementCancellationRequestOutput
+        -- The unique identifier of the agreement associated with this cancellation request.
+        agreementId: string
+        -- The unique identifier of the accepted cancellation request.
+        agreementCancellationRequestId: string
+        -- The updated status of the cancellation request, which is APPROVED.
+        status: string
+        -- The original reason code provided when the cancellation request was created.
+        reasonCode: string
+        -- The detailed description of the cancellation reason, if provided.
+        description: string
+        -- The date and time when the cancellation request was originally created.
+        createdAt: number
+        -- The date and time when the cancellation request was accepted.
+        updatedAt: number
     end
 
     record AcceptAgreementPaymentRequestInput
@@ -282,6 +331,22 @@ local record M
         agreementId: string
     end
 
+    -- Request exceeded the maximum allowed limit (quota) for a specific resource or API operation.
+    record ServiceQuotaExceededException
+        -- The unique identifier for the error.
+        requestId: string
+        -- Description of the error.
+        message: string
+        -- The code of the quota that was exceeded.
+        quotaCode: string
+        -- The code of the service whose quota was exceeded.
+        serviceCode: string
+        -- The type of the resource that exceeded the quota.
+        resourceType: string
+        -- The unique identifier of the resource that exceeded the quota.
+        resourceId: string
+    end
+
     -- Enables you and your customers to move your existing agreements to AWS Marketplace. The customer won't be charged for product usage in AWS Marketplace because they already paid for the product outside of AWS Marketplace.
     record ByolPricingTerm
         -- The unique identifier for the term.
@@ -312,12 +377,22 @@ local record M
         quantityConfiguration: string
     end
 
+    -- A per-Region price override for a product dimension in a rate card.
+    record RegionalPrice
+        -- The AWS Region that the price override applies to.
+        region: string
+        -- The per unit price for the product dimension in the specified AWS Region.
+        price: string
+    end
+
     -- Defines the per unit rates for each individual product dimension.
     record RateCardItem
         -- Dimension for which the given entitlement applies. Dimensions represent categories of capacity in a product and are specified when the product is listed in AWS Marketplace.
         dimensionKey: string
-        -- Per unit price for the product dimension that’s used for calculating the amount to be charged.
+        -- Per unit price for the product dimension that's used for calculating the amount to be charged.
         price: string
+        -- The per-Region price overrides for the product dimension. When a Regional price is present for an AWS Region, it replaces the default price. This field is absent when the offer doesn't define regional price overrides.
+        regionalPrices: {RegionalPrice}
     end
 
     -- Differentiates between the mutually exclusive rate cards in the same pricing term to be selected by the buyer.
@@ -370,7 +445,7 @@ local record M
         grants: {GrantItem}
     end
 
-    -- Defines a short-term free pricing model where the buyers aren’t charged anything within a specified limit.
+    -- Defines a short-term free pricing model where the buyers aren't charged anything within a specified limit.
     record FreeTrialPricingTerm
         -- The unique identifier for the terms.
         id: string
@@ -390,7 +465,7 @@ local record M
 
     -- Defines the list of text agreements proposed to the acceptors. An example is the end user license agreement (EULA).
     record LegalTerm
-        -- The unique identifer for the term.
+        -- The unique identifier for the term.
         id: string
         -- List of references to legal resources proposed to the buyers. An example is the EULA.
         documents: {DocumentItem}
@@ -532,11 +607,11 @@ local record M
     record ValidityTerm
         -- The unique identifier for the term.
         id: string
-        -- Defines the duration that the agreement remains active. If AgreementStartDate isn’t provided, the agreement duration is relative to the agreement signature time. The duration is represented in the ISO_8601 format.
+        -- Defines the duration that the agreement remains active. If AgreementStartDate isn't provided, the agreement duration is relative to the agreement signature time. The duration is represented in the ISO_8601 format.
         agreementDuration: string
-        -- Defines the date when agreement starts. The agreement starts at 00:00:00.000 UTC on the date provided. If AgreementStartDate isn’t provided, the agreement start date is determined based on agreement signature time.
+        -- Defines the date when agreement starts. The agreement starts at 00:00:00.000 UTC on the date provided. If AgreementStartDate isn't provided, the agreement start date is determined based on agreement signature time.
         agreementStartDate: number
-        -- Defines the date when the agreement ends. The agreement ends at 23:59:59.999 UTC on the date provided. If AgreementEndDate isn’t provided, the agreement end date is determined by the validity of individual terms.
+        -- Defines the date when the agreement ends. The agreement ends at 23:59:59.999 UTC on the date provided. If AgreementEndDate isn't provided, the agreement end date is determined by the validity of individual terms.
         agreementEndDate: number
     end
 
@@ -549,7 +624,7 @@ local record M
     record VariablePaymentTermConfiguration
         -- Defines the strategy for approving payment requests. Values include AUTO_APPROVE_ON_EXPIRATION and WAIT_FOR_APPROVAL
         paymentRequestApprovalStrategy: string
-        -- Defines the duration after which a payment request is automatically approved if no further action is taken. This only applies when the payment request approval strategy is set to AUTO_APPROVE_ON_EXPIRATION. The duration is represented in the ISO_8601 format (e.g., P10D for 10 days).
+        -- Defines the duration after which a payment request is automatically approved if no further action is taken. This only applies when the payment request approval strategy is set to AUTO_APPROVE_ON_EXPIRATION. The duration is represented in the ISO_8601 format (for example, P10D for 10 days).
         expirationDuration: string
     end
 
@@ -585,7 +660,7 @@ local record M
         validityTerm: ValidityTerm
         -- Defines an installment-based pricing model where customers are charged a fixed price on different dates during the agreement validity period. This is used most commonly for flexible payment schedule pricing.
         paymentScheduleTerm: PaymentScheduleTerm
-        -- Defines a short-term free pricing model where the buyers aren’t charged anything within a specified limit.
+        -- Defines a short-term free pricing model where the buyers aren't charged anything within a specified limit.
         freeTrialPricingTerm: FreeTrialPricingTerm
         -- Defines a pre-paid pricing model where the customers are charged a fixed upfront amount.
         fixedUpfrontPricingTerm: FixedUpfrontPricingTerm
@@ -599,6 +674,184 @@ local record M
     record Acceptor
         -- The AWS account ID of the acceptor.
         accountId: string
+    end
+
+    -- The contact information of the acceptor.
+    record AcceptorContact
+        -- The first name of the acceptor contact.
+        firstName: string
+        -- The last name of the acceptor contact.
+        lastName: string
+        -- The email address of the acceptor contact.
+        emailAddress: string
+        -- The name of the company that the acceptor contact represents.
+        companyName: string
+        -- The ISO-3166 two-letter country code for the acceptor contact.
+        countryCode: string
+    end
+
+    enum AgreementApprovalPartyType
+        "REQUESTER"
+        "AWS_ORGANIZATION_ADMIN"
+    end
+
+    -- The approval criteria for a group of approvers.
+    record BuyerAgreementApprovalCriteria
+        -- The number of approvers in the group who must approve before the level is approved.
+        requiredApprovalCount: number
+    end
+
+    -- An approver that represents the administrators of the buyer's AWS organization. The management account or a delegated administrator of the organization can decide for this approver.
+    record AwsOrganizationAdminApprover
+        -- The ID of the AWS organization.
+        organizationId: string
+    end
+
+    -- An approver who is identified by an email address.
+    record EmailApprover
+        -- The email address of the approver.
+        emailAddress: string
+        -- The name of the approver.
+        name: string
+    end
+
+    -- A procurement system that approves through the buyer's procurement integration.
+    record ProcurementToolApprover
+        -- The name of the procurement system.
+        name: string
+    end
+
+    -- An approver in an approval plan.
+    record Approver
+        -- An approver who is identified by an email address.
+        emailApprover: EmailApprover
+        -- A procurement system that approves through the buyer's procurement integration.
+        procurementToolApprover: ProcurementToolApprover
+        -- The administrators of the buyer's AWS organization.
+        awsOrganizationAdminApprover: AwsOrganizationAdminApprover
+    end
+
+    -- A group of approvers and the number of approvals the group requires.
+    record BuyerAgreementApprovalPlanGroup
+        -- The number of approvers in the group who must approve.
+        approvalCriteria: BuyerAgreementApprovalCriteria
+        -- The approvers in the group.
+        approvers: {Approver}
+    end
+
+    -- A level of an approval plan.
+    record BuyerAgreementApprovalPlanLevel
+        -- The name of the level.
+        name: string
+        -- The group of approvers at this level.
+        groups: {BuyerAgreementApprovalPlanGroup}
+    end
+
+    -- An approval plan that the buyer's organization requires, with its approval levels and the approvers at each level.
+    record BuyerAgreementApprovalPlan
+        -- The identifier of the approval plan. Pass it in StartAgreementApprovals to start an agreement approval for this plan.
+        planReference: string
+        -- The name of the approval plan.
+        name: string
+        -- The approval levels of the plan, in the order they are evaluated. Approvers at a level can act only after the previous level is approved.
+        levels: {BuyerAgreementApprovalPlanLevel}
+    end
+
+    -- An approval plan that applies to an agreement request.
+    record AgreementApprovalPlan
+        -- An approval plan that the buyer's organization requires.
+        buyerAgreementApprovalPlan: BuyerAgreementApprovalPlan
+    end
+
+    -- The approval plan to start an agreement approval for, and an optional note for the approvers.
+    record BuyerAgreementApprovalPlanInput
+        -- The identifier of the approval plan. Use GetAgreementRequestApprovalPlans to retrieve the approval plans of the agreement request.
+        planReference: string
+        -- An optional note for the approvers, such as the business reason for the purchase (1-1000 characters).
+        requesterNote: string
+    end
+
+    -- The approval plan to start an agreement approval for.
+    record AgreementApprovalPlanInput
+        -- An approval plan that the buyer's organization requires.
+        buyerAgreementApprovalPlanInput: BuyerAgreementApprovalPlanInput
+    end
+
+    -- A resource involved in the agreement, such as a product.
+    record AgreementApprovalResource
+        -- The unique identifier of the resource.
+        id: string
+        -- The name of the product.
+        name: string
+        -- Whether the product is deployed on AWS (for example, DEPLOYED).
+        deployedOnAws: string
+    end
+
+    enum OfferVisibilityScope
+        "PUBLIC"
+        "PRIVATE"
+    end
+
+    -- A summary of the proposal received from the proposer.
+    record AgreementApprovalProposalSummary
+        -- The unique identifier of the offer in AWS Marketplace.
+        offerId: string
+        -- A unique identifier for the offer set containing this offer.
+        offerSetId: string
+        -- The list of resources involved in the agreement.
+        resources: {AgreementApprovalResource}
+        -- The visibility of the offer. Valid values are PUBLIC and PRIVATE.
+        visibilityScope: string
+    end
+
+    -- Details of the party proposing the agreement terms. This is commonly the seller for PurchaseAgreement.
+    record AgreementApprovalProposer
+        -- The AWS account ID of the proposer.
+        accountId: string
+        -- The legal name of the proposer.
+        legalName: string
+    end
+
+    -- The account that started an agreement approval.
+    record AgreementApprovalRequester
+        -- The AWS account ID of the requester, which is the buyer of the agreement request.
+        accountId: string
+    end
+
+    enum AgreementApprovalStatus
+        "PENDING_APPROVAL"
+        "APPROVED"
+        "REJECTED"
+        "EXPIRED"
+        "CANCELLED"
+    end
+
+    enum AgreementApprovalType
+        "BUYER_AGREEMENT_APPROVAL"
+    end
+
+    -- Summary view of an agreement approval.
+    record AgreementApprovalSummary
+        -- The type of the agreement approval. The only value is BUYER_AGREEMENT_APPROVAL, an approval that the buyer's organization requires before the agreement request can be accepted.
+        approvalType: string
+        -- The unique identifier of the agreement request that the agreement approval is for.
+        agreementRequestId: string
+        -- The unique identifier of the agreement approval.
+        agreementApprovalId: string
+        -- The descriptive name of the agreement approval.
+        name: string
+        -- The current status of the agreement approval. Possible values include PENDING_APPROVAL, APPROVED, REJECTED, EXPIRED, and CANCELLED.
+        status: string
+        -- The date and time when the agreement approval was created.
+        createdAt: number
+        -- The date and time when the agreement approval was last updated.
+        updatedAt: number
+        -- The date and time when approvers could start acting on the agreement approval.
+        startedAt: number
+        -- The date and time when the agreement approval expires if it isn't approved or rejected.
+        expiresAt: number
+        -- The date and time by which the agreement approval must be completed.
+        approvalNeededBy: number
     end
 
     -- Summary view of an agreement cancellation request.
@@ -688,7 +941,7 @@ local record M
         amount: string
         -- The maximum refundable amount as a string representation of a decimal number.
         maxAdjustmentAmount: string
-        -- The 3-letter ISO 4217 currency code (e.g., USD, EUR, JPY).
+        -- The 3-letter ISO 4217 currency code (for example, USD, EUR, JPY).
         currencyCode: string
     end
 
@@ -708,6 +961,69 @@ local record M
         invoiceType: string
         -- The entity that issues the invoice.
         invoicingEntity: InvoicingEntity
+    end
+
+    enum AgreementRequestStatus
+        "DRAFT"
+        "PENDING_APPROVAL"
+        "APPROVED"
+        "ACCEPTED"
+        "REJECTED"
+        "CANCELLED"
+    end
+
+    -- A summary of the proposal received from the proposer.
+    record ProposalSummary
+        -- The list of resources involved in the agreement.
+        resources: {Resource}
+        -- The unique identifier of the offer in AWS Marketplace.
+        offerId: string
+        -- A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context.
+        offerSetId: string
+    end
+
+    -- Summary view of an agreement request.
+    record AgreementRequestSummary
+        -- The unique identifier of the agreement request.
+        agreementRequestId: string
+        -- The type of agreement (for example, PurchaseAgreement).
+        agreementType: string
+        -- The current status of the agreement request. Possible values include DRAFT, PENDING_APPROVAL, APPROVED, ACCEPTED, REJECTED, and CANCELLED.
+        status: string
+        -- The unique identifier of the agreement that the agreement request is for.
+        agreementId: string
+        -- A summary of the proposal received from the proposer.
+        proposalSummary: ProposalSummary
+    end
+
+    -- A subset of terms proposed by the proposer, which have been requested by the acceptor as part of the agreement request.
+    record AgreementRequestTerm
+        -- Defines the list of text agreements proposed to the acceptors. An example is the end user license agreement (EULA).
+        legalTerm: LegalTerm
+        -- Defines the customer support available for the acceptors when they purchase the software.
+        supportTerm: SupportTerm
+        -- Defines that on graceful expiration of the agreement (when the agreement ends on its pre-defined end date), a new agreement will be created using the accepted terms on the existing agreement. In other words, the agreement will be renewed. Presence of RenewalTerm in the offer document means that auto-renewal is allowed. The acceptor will have the option to accept or decline auto-renewal at the offer acceptance/agreement creation. The acceptor can also change this flag from True to False or False to True, within the limits set by LockoutPeriod and MaxRenewals. Setting the flag to True doesn't by itself guarantee that the agreement renews, because the proposer can also opt out.
+        renewalTerm: RenewalTerm
+        -- Defines a usage-based pricing model (typically, pay-as-you-go pricing), where the customers are charged based on product usage.
+        usageBasedPricingTerm: UsageBasedPricingTerm
+        -- Defines a prepaid payment model that allows buyers to configure the entitlements they want to purchase and the duration.
+        configurableUpfrontPricingTerm: ConfigurableUpfrontPricingTerm
+        -- Enables you and your customers to move your existing agreements to AWS Marketplace. The customer won't be charged for product usage in AWS Marketplace because they already paid for the product outside of AWS Marketplace.
+        byolPricingTerm: ByolPricingTerm
+        -- Defines a pricing model where customers are charged a fixed recurring price at the end of each billing period.
+        recurringPaymentTerm: RecurringPaymentTerm
+        -- Defines the conditions that will keep an agreement created from this offer valid.
+        validityTerm: ValidityTerm
+        -- Defines an installment-based pricing model where customers are charged a fixed price on different dates during the agreement validity period. This is used most commonly for flexible payment schedule pricing.
+        paymentScheduleTerm: PaymentScheduleTerm
+        -- Defines a short-term free pricing model where the buyers aren't charged anything within a specified limit.
+        freeTrialPricingTerm: FreeTrialPricingTerm
+        -- Defines a pre-paid pricing model where the customers are charged a fixed upfront amount.
+        fixedUpfrontPricingTerm: FixedUpfrontPricingTerm
+        -- Defines a payment model where sellers can submit variable payment requests up to a maximum charge amount, with configurable approval strategies and expiration timelines.
+        variablePaymentTerm: VariablePaymentTerm
+        -- Defines the net payment due period for the agreement, specifying when payment is due after an invoice is issued.
+        netPaymentTerm: NetPaymentTerm
     end
 
     enum AgreementStatus
@@ -741,14 +1057,8 @@ local record M
         licenseArn: string
     end
 
-    -- A summary of the proposal received from the proposer.
-    record ProposalSummary
-        -- The list of resources involved in the agreement.
-        resources: {Resource}
-        -- The unique identifier of the offer in AWS Marketplace.
-        offerId: string
-        -- A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context.
-        offerSetId: string
+    enum ContactType
+        "ACCEPTOR"
     end
 
     -- Details of the party proposing the agreement terms,. This is commonly the seller for PurchaseAgreement.
@@ -765,7 +1075,7 @@ local record M
         acceptanceTime: number
         -- The date and time when the agreement starts.
         startTime: number
-        -- The date and time when the agreement ends. The field is null for pay-as-you-go agreements, which don’t have end dates.
+        -- The date and time when the agreement ends. The field is null for pay-as-you-go agreements, which don't have end dates.
         endTime: number
         -- The date and time when the agreement was last updated. An agreement is updated when any of its attributes or accepted terms change. Amendments, renewals, and a party changing whether the agreement renews are all examples. Use the BeforeLastUpdateTime and AfterLastUpdateTime filters to search on this value, and LastUpdateTime as the SortBy value to sort by it. Sorting by LastUpdateTime is supported only when PartyType is Proposer.
         lastUpdateTime: number
@@ -789,6 +1099,90 @@ local record M
         endTimeBehaviorReasonCode: string
         -- The date and time when the free trial of the agreement ends. This field is present only when the agreement includes a free trial. For an agreement that includes both a free trial and usage-based pricing, the agreement converts to paid usage at this time.
         freeTrialEndTime: number
+        -- The types of contact information on file for the agreement. For example, ACCEPTOR indicates that the acceptor's contact information is on file, which you can retrieve with GetAgreementContacts.
+        includesContactOfType: {string}
+    end
+
+    enum ApprovalRequirement
+        "REQUIRED"
+        "NOT_REQUIRED"
+    end
+
+    enum ApproverOutcomeStatus
+        "QUEUED"
+        "PENDING_APPROVAL"
+        "APPROVED"
+        "REJECTED"
+        "EXPIRED"
+        "SKIPPED"
+    end
+
+    -- The decision of the administrators of the buyer's AWS organization. The management account or a delegated administrator of the organization makes this decision.
+    record AwsOrganizationApproverOutcome
+        -- The note that the approver provided with the decision.
+        note: string
+        -- The decision status of the approver. Possible values include QUEUED, PENDING_APPROVAL, APPROVED, REJECTED, EXPIRED, and SKIPPED.
+        status: string
+        -- The date and time when the decision was last updated.
+        updatedAt: number
+        -- The unique identifier of this approver in the agreement approval.
+        approverOutcomeId: string
+        -- The purchase order references that the approver provided with the decision.
+        purchaseOrders: {AgreementApprovalPurchaseOrder}
+    end
+
+    -- The identity of a caller.
+    record CallerIdentity
+        -- The ARN of the IAM principal that made the call.
+        principalArn: string
+    end
+
+    -- The decision of an approver who is identified by an email address.
+    record EmailApproverOutcome
+        -- The note that the approver provided with the decision.
+        note: string
+        -- The decision status of the approver. Possible values include QUEUED, PENDING_APPROVAL, APPROVED, REJECTED, EXPIRED, and SKIPPED.
+        status: string
+        -- The date and time when the decision was last updated.
+        updatedAt: number
+        -- The unique identifier of this approver in the agreement approval. An administrator of the buyer's AWS organization passes it as approverOutcomeIdToOverride to decide on the approver's behalf.
+        approverOutcomeId: string
+        -- The email address of the approver.
+        emailAddress: string
+        -- The name of the approver.
+        name: string
+        -- The purchase order references that the approver provided with the decision.
+        purchaseOrders: {AgreementApprovalPurchaseOrder}
+        -- The identity that decided on the approver's behalf. This field is empty unless an administrator of the buyer's AWS organization decided for the approver.
+        overriddenBy: CallerIdentity
+    end
+
+    -- The decision of a procurement system.
+    record ProcurementToolApproverOutcome
+        -- The note that the approver provided with the decision.
+        note: string
+        -- The decision status of the approver. Possible values include QUEUED, PENDING_APPROVAL, APPROVED, REJECTED, EXPIRED, and SKIPPED.
+        status: string
+        -- The date and time when the decision was last updated.
+        updatedAt: number
+        -- The unique identifier of this approver in the agreement approval. An administrator of the buyer's AWS organization passes it as approverOutcomeIdToOverride to decide on the approver's behalf.
+        approverOutcomeId: string
+        -- The name of the procurement system.
+        name: string
+        -- The purchase order references that the approver provided with the decision.
+        purchaseOrders: {AgreementApprovalPurchaseOrder}
+        -- The identity that decided on the procurement system's behalf. This field is empty unless an administrator of the buyer's AWS organization decided for the procurement system.
+        overriddenBy: CallerIdentity
+    end
+
+    -- An approver in an agreement approval and the approver's decision.
+    record ApproverOutcome
+        -- The decision of an approver who is identified by an email address.
+        emailApproverOutcome: EmailApproverOutcome
+        -- The decision of a procurement system.
+        procurementToolApproverOutcome: ProcurementToolApproverOutcome
+        -- The decision of the administrators of the buyer's AWS organization.
+        awsOrganizationApproverOutcome: AwsOrganizationApproverOutcome
     end
 
     enum BillingAdjustmentReasonCode
@@ -920,6 +1314,14 @@ local record M
         updatedAt: number
     end
 
+    record CancelAgreementRequestInput
+        -- The unique identifier of the agreement request to cancel.
+        agreementRequestId: string
+    end
+
+    record CancelAgreementRequestOutput
+    end
+
     enum Intent
         "NEW"
         "AMEND"
@@ -965,6 +1367,8 @@ local record M
         agreementProposalIdentifier: string
         -- Configuration for tax estimation in the agreement request response.
         taxConfiguration: TaxConfiguration
+        -- The contact information of the acceptor. Don't provide this parameter if the intent is AMEND.
+        acceptorContact: AcceptorContact
     end
 
     -- Represents a single tax breakdown entry with amount, rate, and type.
@@ -987,6 +1391,7 @@ local record M
         "ON_ACCEPTANCE"
         "SCHEDULED"
         "BILLING_PERIOD"
+        "NOT_APPLICABLE"
     end
 
     -- Estimated charge for the request.
@@ -1003,6 +1408,8 @@ local record M
         timing: string
         -- Provides an aggregated view of estimated tax information for this specific charge.
         estimatedTaxes: EstimatedTaxes
+        -- The purchase order reference associated with the charge, if any.
+        purchaseOrderReference: string
     end
 
     -- A breakdown of individual charges or line items within a billing or pricing context.
@@ -1021,7 +1428,7 @@ local record M
 
     -- The ChargeSummary provides a detailed breakdown of charges that are associated with an agreement request. This is applicable only when a request is created for a PurchaseAgreement. Tax and invoicing fields (such as estimatedTaxes, amountAfterTax, newAgreementValueAfterTax, and invoicingEntity) are returned on a best-effort basis and do not cause the request to fail if unavailable. A null tax amount can have two meanings: Tax estimation was unavailable at the time of the request. The charge timing is BILLING_PERIOD, so the charge amount is not determined at request time. In this case, the tax breakdown may still include the tax rate and type.
     record ChargeSummary
-        -- The three-letter currency code for all charges (e.g., USD).
+        -- The three-letter currency code for all charges (for example, USD).
         currencyCode: string
         -- The total value of the agreement, which includes any amendments.
         newAgreementValue: string
@@ -1040,24 +1447,16 @@ local record M
     record CreateAgreementRequestOutput
         -- The unique identifier of the agreement request created. Use this identifier with AcceptAgreementRequest to accept the agreement.
         agreementRequestId: string
+        -- The type of agreement (for example, PurchaseAgreement).
+        agreementType: string
         -- Provides details of the charges associated with the agreement request. This is only applicable when a request is created for PurchaseAgreement.
         chargeSummary: ChargeSummary
-    end
-
-    -- Request exceeded the maximum allowed limit (quota) for a specific resource or API operation.
-    record ServiceQuotaExceededException
-        -- The unique identifier for the error.
-        requestId: string
-        -- Description of the error.
-        message: string
-        -- The code of the quota that was exceeded.
-        quotaCode: string
-        -- The code of the service whose quota was exceeded.
-        serviceCode: string
-        -- The type of the resource that exceeded the quota.
-        resourceType: string
-        -- The unique identifier of the resource that exceeded the quota.
-        resourceId: string
+        -- The current status of the agreement request. Possible values include: DRAFT – The agreement request has been created but not yet submitted for approval. PENDING_APPROVAL – The agreement request is waiting for one or more approvers to decide. APPROVED – All required approvals have been granted, but the agreement request wasn't accepted automatically. Call AcceptAgreementRequest to accept it. If the call fails, its error explains why. ACCEPTED – The agreement request has been accepted and the resulting agreement has been created. REJECTED – At least one approver rejected the agreement request. It won't proceed. CANCELLED – The agreement request was cancelled before completion, by the acceptor or because the acceptor's account left its AWS organization.
+        status: string
+        -- Indicates whether the agreement request requires approval before it can be accepted. Values are REQUIRED and NOT_REQUIRED.
+        approvalRequirement: string
+        -- The date and time when the agreement request was created.
+        createdAt: number
     end
 
     record DescribeAgreementInput
@@ -1122,6 +1521,66 @@ local record M
         freeTrialSummary: FreeTrialSummary
     end
 
+    record GetAgreementApprovalInput
+        -- The unique identifier of the agreement approval to retrieve.
+        agreementApprovalId: string
+    end
+
+    -- A group of approvers, the number of approvals the group requires, and the decision of each approver.
+    record BuyerAgreementApprovalGroup
+        -- The number of approvers in the group who must approve.
+        approvalCriteria: BuyerAgreementApprovalCriteria
+        -- The approvers in the group and the decision of each one.
+        approvers: {ApproverOutcome}
+    end
+
+    -- A level of an agreement approval, with the decision of each approver.
+    record BuyerAgreementApprovalLevel
+        -- The name of the level.
+        name: string
+        -- The group of approvers at this level.
+        groups: {BuyerAgreementApprovalGroup}
+    end
+
+    -- The details of an approval that the buyer's organization requires before the agreement request can be accepted, including the approval levels and the decision of each approver.
+    record BuyerAgreementApproval
+        -- The type of the agreement approval, which is BUYER_AGREEMENT_APPROVAL.
+        approvalType: string
+        -- The unique identifier of the agreement approval.
+        agreementApprovalId: string
+        -- The descriptive name of the agreement approval.
+        name: string
+        -- The unique identifier of the agreement request that the agreement approval is for. Use GetAgreementRequest to retrieve the agreement request details.
+        agreementRequestId: string
+        -- The current status of the agreement approval. Possible values include PENDING_APPROVAL, APPROVED, REJECTED, EXPIRED, and CANCELLED.
+        status: string
+        -- The account that started the agreement approval.
+        requester: AgreementApprovalRequester
+        -- The date and time when the agreement approval was created.
+        createdAt: number
+        -- The date and time when the agreement approval was last updated.
+        updatedAt: number
+        -- The date and time when approvers could start acting on the agreement approval.
+        startedAt: number
+        -- The date and time when the agreement approval expires if it isn't approved or rejected.
+        expiresAt: number
+        -- The date and time by which the agreement approval must be completed.
+        approvalNeededBy: number
+        -- The approval levels, in the order they are evaluated. Approvers at a level can act only after the previous level is approved. Each level lists its approvers and the decision of each one.
+        levels: {BuyerAgreementApprovalLevel}
+        -- The approval plan and the note that the requester provided in StartAgreementApprovals.
+        planInput: BuyerAgreementApprovalPlanInput
+        -- The details of the party proposing the agreement terms. This is commonly the seller for PurchaseAgreement.
+        proposer: AgreementApprovalProposer
+        -- A summary of the proposal received from the proposer.
+        proposalSummary: AgreementApprovalProposalSummary
+    end
+
+    record GetAgreementApprovalOutput
+        -- The details of the agreement approval, when it is a BUYER_AGREEMENT_APPROVAL.
+        buyerAgreementApproval: BuyerAgreementApproval
+    end
+
     record GetAgreementCancellationRequestInput
         -- The unique identifier of the cancellation request.
         agreementCancellationRequestId: string
@@ -1146,6 +1605,16 @@ local record M
         createdAt: number
         -- The date and time when the cancellation request was last updated.
         updatedAt: number
+    end
+
+    record GetAgreementContactsInput
+        -- The unique identifier of the agreement.
+        agreementId: string
+    end
+
+    record GetAgreementContactsOutput
+        -- The contact information that the acceptor provided when creating the agreement.
+        acceptorContact: AcceptorContact
     end
 
     record GetAgreementEntitlementsInput
@@ -1194,6 +1663,66 @@ local record M
         createdAt: number
         -- The date and time when the payment request was last updated.
         updatedAt: number
+    end
+
+    record GetAgreementRequestInput
+        -- The unique identifier of the agreement request.
+        agreementRequestId: string
+    end
+
+    record GetAgreementRequestOutput
+        -- The unique identifier of the agreement request.
+        agreementRequestId: string
+        -- The type of agreement (for example, PurchaseAgreement).
+        agreementType: string
+        -- The current status of the agreement request. Possible values include: DRAFT – The agreement request has been created but not yet submitted for approval. PENDING_APPROVAL – The agreement request is waiting for one or more approvers to decide. APPROVED – All required approvals have been granted, but the agreement request wasn't accepted automatically. Call AcceptAgreementRequest to accept it. If the call fails, its error explains why. ACCEPTED – The agreement request has been accepted and the resulting agreement has been created. REJECTED – At least one approver rejected the agreement request. It won't proceed. CANCELLED – The agreement request was cancelled before completion, by the acceptor or because the acceptor's account left its AWS organization.
+        status: string
+        -- Indicates whether the agreement request requires approval before it can be accepted. Values are REQUIRED and NOT_REQUIRED.
+        approvalRequirement: string
+        -- The unique identifier of the agreement that the agreement request is for.
+        agreementId: string
+        -- The purpose and desired outcome of the agreement request. NEW – Creates a new agreement for terms in the request. AMEND – Modifies an existing agreement with terms that are accepted in the request. REPLACE – Creates a new agreement with accepted terms and replaces the existing agreement.
+        intent: string
+        -- The date and time when the agreement request was created.
+        createdAt: number
+        -- Provides details of the charges associated with the agreement request. This is only applicable when a request is created for PurchaseAgreement.
+        chargeSummary: ChargeSummary
+        -- The details of the party proposing the agreement terms. This is commonly the seller for PurchaseAgreement.
+        proposer: Proposer
+        -- A summary of the proposal received from the proposer.
+        proposalSummary: ProposalSummary
+    end
+
+    record GetAgreementRequestApprovalPlansInput
+        -- The unique identifier of the agreement request to retrieve the approval plans for.
+        agreementRequestId: string
+        -- The maximum number of approval plans to return in a single response (1-50). Default is 10.
+        maxResults: number
+        -- A token to specify where to start pagination.
+        nextToken: string
+    end
+
+    record GetAgreementRequestApprovalPlansOutput
+        -- An array of AgreementApprovalPlan objects, one for each approval plan that applies to the agreement request.
+        items: {AgreementApprovalPlan}
+        -- The token used for pagination. The field is null if there are no more results.
+        nextToken: string
+    end
+
+    record GetAgreementRequestTermsInput
+        -- The unique identifier of the agreement request.
+        agreementRequestId: string
+        -- The maximum number of terms to return in the response.
+        maxResults: number
+        -- A token to specify where to start pagination.
+        nextToken: string
+    end
+
+    record GetAgreementRequestTermsOutput
+        -- The terms proposed for the agreement request. The terms are fixed when the agreement request is created.
+        terms: {AgreementRequestTerm}
+        -- The token used for pagination. The field is null if there are no more results.
+        nextToken: string
     end
 
     record GetAgreementTermsInput
@@ -1248,6 +1777,30 @@ local record M
         createdAt: number
         -- The date and time when the billing adjustment request was last updated.
         updatedAt: number
+    end
+
+    record ListAgreementApprovalsInput
+        -- An optional parameter to filter agreement approvals by catalog (for example, AWSMarketplace).
+        catalog: string
+        -- The party type for the agreement approvals. Required parameter. Use REQUESTER to list agreement approvals for agreement requests that you created, or AWS_ORGANIZATION_ADMIN to list agreement approvals as an AWS Organizations administrator.
+        partyType: string
+        -- An optional parameter to filter agreement approvals for a specific agreement request.
+        agreementRequestId: string
+        -- An optional parameter to filter agreement approvals by type. The only valid value is BUYER_AGREEMENT_APPROVAL.
+        approvalType: string
+        -- An optional parameter to filter agreement approvals by status. Valid values include PENDING_APPROVAL, APPROVED, REJECTED, EXPIRED, and CANCELLED. If you don't specify a status, agreement approvals of all statuses are returned.
+        status: string
+        -- The maximum number of agreement approvals to return in a single response (1-50). Default is 20.
+        maxResults: number
+        -- A token to specify where to start pagination.
+        nextToken: string
+    end
+
+    record ListAgreementApprovalsOutput
+        -- An array of AgreementApprovalSummary objects containing summary information about each agreement approval.
+        items: {AgreementApprovalSummary}
+        -- The token used for pagination. The field is null if there are no more results.
+        nextToken: string
     end
 
     record ListAgreementCancellationRequestsInput
@@ -1392,6 +1945,26 @@ local record M
         items: {PaymentRequestSummary}
     end
 
+    record ListAgreementRequestsInput
+        -- An optional parameter to list agreement requests by catalog (for example, AWSMarketplace).
+        catalog: string
+        -- An optional parameter to list agreement requests by status. Valid values include DRAFT, PENDING_APPROVAL, APPROVED, ACCEPTED, REJECTED, and CANCELLED. If you don't specify a status, agreement requests of all statuses are returned.
+        status: string
+        -- An optional parameter to list agreement requests for a specific resource, such as a product.
+        resourceId: string
+        -- The maximum number of agreement requests to return in a single response (1-50). Default is 20.
+        maxResults: number
+        -- A token to specify where to start pagination.
+        nextToken: string
+    end
+
+    record ListAgreementRequestsOutput
+        -- An array of AgreementRequestSummary objects containing summary information about each agreement request.
+        items: {AgreementRequestSummary}
+        -- The token used for pagination. The field is null if there are no more results.
+        nextToken: string
+    end
+
     record ListBillingAdjustmentRequestsInput
         -- The unique identifier of the agreement to list billing adjustment requests for.
         agreementId: string
@@ -1440,6 +2013,24 @@ local record M
         nextToken: string
         -- An array of BillingAdjustmentSummary objects containing summary information about each billing adjustment request.
         items: {BillingAdjustmentSummary}
+    end
+
+    -- The rejection decision for an agreement approval.
+    record BuyerAgreementApprovalRejectionInput
+        -- The unique identifier of the agreement approval to reject.
+        agreementApprovalId: string
+        -- The reason for the rejection.
+        note: string
+        -- The approverOutcomeId of the approver to decide on behalf of. You must be the management account or a delegated administrator of your AWS organization to set this field. Use GetAgreementApproval to retrieve the approverOutcomeId of each approver.
+        approverOutcomeIdToOverride: string
+    end
+
+    record RejectAgreementApprovalInput
+        -- The rejection decision for an agreement approval that the buyer's organization requires.
+        buyerAgreementApprovalRejectionInput: BuyerAgreementApprovalRejectionInput
+    end
+
+    record RejectAgreementApprovalOutput
     end
 
     record RejectAgreementCancellationRequestInput
@@ -1526,7 +2117,7 @@ local record M
     record SearchAgreementsInput
         -- The catalog in which the agreement was created.
         catalog: string
-        -- The filter name and value pair used to return a specific list of results. The following filters are supported: ResourceIdentifier – The unique identifier of the resource. ResourceType – Type of the resource, which is the product (AmiProduct, ContainerProduct, SaaSProduct, ProfessionalServicesProduct, or MachineLearningProduct). PartyType – The party type of the caller. Use Proposer or Acceptor. AcceptorAccountId – The AWS account ID of the party accepting the agreement terms. OfferId – The unique identifier of the offer in which the terms are registered in the agreement token. Status – The current status of the agreement. Values include ACTIVE, CANCELLED, EXPIRED, RENEWED, REPLACED, and TERMINATED. BeforeEndTime – A date used to filter agreements with a date before the endTime of an agreement. AfterEndTime – A date used to filter agreements with a date after the endTime of an agreement. BeforeStartTime – A date used to filter agreements with a date before the startTime of an agreement. AfterStartTime – A date used to filter agreements with a date after the startTime of an agreement. BeforeLastUpdateTime – A date used to filter agreements with a date before the lastUpdateTime of an agreement. AfterLastUpdateTime – A date used to filter agreements with a date after the lastUpdateTime of an agreement. AgreementType – The type of agreement. Supported value includes PurchaseAgreement. OfferSetId – A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context. EndTimeBehaviorType – What happens to the agreement when it reaches its end date. Values include RENEW, REPLACE, and EXPIRE. EndTimeBehaviorReasonCode – The reason why the agreement doesn't renew at its end date. Values include PROPOSER_RENEW_OPTED_OUT, ACCEPTOR_RENEW_OPTED_OUT, NO_RENEWAL_TERM, and RENEWAL_LIMIT_EXHAUSTED. InitialAgreementId – The unique identifier of the very first agreement in a chain of related agreements. Use this filter to return every agreement in the same chain. LicenseArn – The Amazon Resource Name (ARN) of the AWS License Manager license associated with an entitlement granted by the agreement. A proposer can use any combination of the preceding filters along with AgreementType, which is required. The following filter combinations are supported when the PartyType is Acceptor: AgreementType AgreementType + Status AgreementType + EndTime AgreementType + Status + EndTime AgreementType + ResourceIdentifier AgreementType + ResourceIdentifier + EndTime AgreementType + ResourceIdentifier + Status AgreementType + ResourceIdentifier + Status + EndTime AgreementType + ResourceType AgreementType + ResourceType + EndTime AgreementType + OfferId AgreementType + OfferId + EndTime AgreementType + OfferId + Status AgreementType + OfferId + Status + EndTime AgreementType + OfferSetId AgreementType + OfferSetId + EndTime AgreementType + OfferSetId + Status AgreementType + OfferSetId + Status + EndTime To filter by EndTime, you can use BeforeEndTime, AfterEndTime, or both.
+        -- The filter name and value pair used to return a specific list of results. The following filters are supported: ResourceIdentifier – The unique identifier of the resource. ResourceType – Type of the resource, which is the product (AmiProduct, ContainerProduct, SaaSProduct, ProfessionalServicesProduct, or MachineLearningProduct). PartyType – The party type of the caller. Use Proposer or Acceptor. AcceptorAccountId – The AWS account ID of the party accepting the agreement terms. OfferId – The unique identifier of the offer in which the terms are registered in the agreement token. Status – The current status of the agreement. Values include ACTIVE, CANCELLED, EXPIRED, RENEWED, REPLACED, and TERMINATED. BeforeEndTime – A date used to filter agreements with a date before the endTime of an agreement. AfterEndTime – A date used to filter agreements with a date after the endTime of an agreement. BeforeStartTime – A date used to filter agreements with a date before the startTime of an agreement. AfterStartTime – A date used to filter agreements with a date after the startTime of an agreement. BeforeLastUpdateTime – A date used to filter agreements with a date before the lastUpdateTime of an agreement. AfterLastUpdateTime – A date used to filter agreements with a date after the lastUpdateTime of an agreement. AgreementType – The type of agreement. Supported value includes PurchaseAgreement. OfferSetId – A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context. EndTimeBehaviorType – What happens to the agreement when it reaches its end date. Values include RENEW, REPLACE, and EXPIRE. EndTimeBehaviorReasonCode – The reason why the agreement doesn't renew at its end date. Values include PROPOSER_RENEW_OPTED_OUT, ACCEPTOR_RENEW_OPTED_OUT, NO_RENEWAL_TERM, and RENEWAL_LIMIT_EXHAUSTED. InitialAgreementId – The unique identifier of the very first agreement in a chain of related agreements. Use this filter to return every agreement in the same chain. LicenseArn – The Amazon Resource Name (ARN) of the AWS License Manager license associated with an entitlement granted by the agreement. IncludesContactOfType – The type of contact information on file for the agreement. Supported value includes ACCEPTOR. A proposer can use any combination of the preceding filters along with AgreementType, which is required. The following filter combinations are supported when the PartyType is Acceptor: AgreementType AgreementType + Status AgreementType + EndTime AgreementType + Status + EndTime AgreementType + ResourceIdentifier AgreementType + ResourceIdentifier + EndTime AgreementType + ResourceIdentifier + Status AgreementType + ResourceIdentifier + Status + EndTime AgreementType + ResourceType AgreementType + ResourceType + EndTime AgreementType + OfferId AgreementType + OfferId + EndTime AgreementType + OfferId + Status AgreementType + OfferId + Status + EndTime AgreementType + OfferSetId AgreementType + OfferSetId + EndTime AgreementType + OfferSetId + Status AgreementType + OfferSetId + Status + EndTime To filter by EndTime, you can use BeforeEndTime, AfterEndTime, or both.
         filters: {Filter}
         -- An object that contains the SortBy and SortOrder attributes. For SearchAgreements, SortBy supports EndTime for both party types, and StartTime and LastUpdateTime only when PartyType is Proposer. The default SortBy value is EndTime.
         sort: Sort
@@ -1603,6 +2194,20 @@ local record M
         currencyCode: string
         -- The time when the payment request was created.
         createdAt: number
+    end
+
+    record StartAgreementApprovalsInput
+        -- The unique identifier of the agreement request to start approvals for.
+        agreementRequestId: string
+        -- The approval plans to start agreement approvals for.
+        planInputs: {AgreementApprovalPlanInput}
+        -- An optional list of purchase order references to associate with charges on the agreement request.
+        purchaseOrders: {AgreementApprovalPurchaseOrder}
+    end
+
+    record StartAgreementApprovalsOutput
+        -- An array of AgreementApprovalSummary objects, one for each agreement approval that was started.
+        approvalSummaries: {AgreementApprovalSummary}
     end
 
     record UpdatePurchaseOrdersInput

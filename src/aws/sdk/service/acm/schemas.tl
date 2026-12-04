@@ -14,6 +14,10 @@ M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
 M.ThrottlingReasonList = schema.new({ type = "list", list_member = M.ThrottlingReason })
 
+M.InventoryAggregateRequestList = schema.new({ type = "list", list_member = M.InventoryAggregateRequest })
+
+M.InventoryAggregateResultList = schema.new({ type = "list", list_member = M.InventoryAggregateResult })
+
 M.AcmeAccountList = schema.new({ type = "list", list_member = M.AcmeAccountSummary })
 
 M.AcmeDomainValidationList = schema.new({ type = "list", list_member = M.AcmeDomainValidationSummary })
@@ -28,13 +32,23 @@ M.CertificateStatuses = schema.new({ type = "list", list_member = prelude.String
 
 M.CertificateKeyPairOrigins = schema.new({ type = "list", list_member = prelude.String })
 
+M.RootHierarchyTypes = schema.new({ type = "list", list_member = prelude.String })
+
 M.CertificateSummaryList = schema.new({ type = "list", list_member = M.CertificateSummary })
+
+M.InventoryFindingList = schema.new({ type = "list", list_member = M.InventoryFinding })
+
+M.InventoryRelatedResourceList = schema.new({ type = "list", list_member = M.InventoryRelatedResource })
+
+M.InventoryUsageList = schema.new({ type = "list", list_member = M.InventoryUsage })
 
 M.DomainList = schema.new({ type = "list", list_member = prelude.String })
 
 M.DomainValidationOptionList = schema.new({ type = "list", list_member = M.DomainValidationOption })
 
 M.CertificateSearchResultList = schema.new({ type = "list", list_member = M.CertificateSearchResult })
+
+M.InventoryCertificateList = schema.new({ type = "list", list_member = M.InventoryCertificate })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -54,9 +68,21 @@ M.KeyUsageFilterList = schema.new({ type = "list", list_member = prelude.String 
 
 M.KeyAlgorithmList = schema.new({ type = "list", list_member = prelude.String })
 
+M.RegionList = schema.new({ type = "list", list_member = prelude.String })
+
+M.OrganizationalUnitIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AccountIdList = schema.new({ type = "list", list_member = prelude.String })
+
 M.CertificateFilterStatementList = schema.new({ type = "list", list_member = M.CertificateFilterStatement })
 
+M.InventoryFilterStatementList = schema.new({ type = "list", list_member = M.InventoryFilterStatement })
+
 M.PublicKeyAlgorithmList = schema.new({ type = "list", list_member = prelude.String })
+
+M.InventoryAggregateGroupList = schema.new({ type = "list", list_member = M.InventoryAggregateGroup })
+
+M.InventoryCertificateTypeGroupList = schema.new({ type = "list", list_member = M.InventoryCertificateTypeGroup })
 
 M.KeyUsageNames = schema.new({ type = "list", list_member = prelude.String })
 
@@ -65,6 +91,10 @@ M.ExtendedKeyUsageNames = schema.new({ type = "list", list_member = prelude.Stri
 M.ValidationEmailList = schema.new({ type = "list", list_member = prelude.String })
 
 M.GeneralNameList = schema.new({ type = "list", list_member = M.GeneralName })
+
+M.IdentityIdentifierList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SubjectAlternativeNameList = schema.new({ type = "list", list_member = prelude.String })
 
 M.DomainComponentList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -83,6 +113,61 @@ M.AccessDeniedException = schema.new({
             type = "string",
             name = "Message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AccountScope = schema.new({
+    id = id.from(_N, "AccountScope"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "AccountScope", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OrganizationalUnitIds = schema.new({
+            id = id.from(_N, "AccountScope", "OrganizationalUnitIds"),
+            type = "list",
+            name = "OrganizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        AccountIds = schema.new({
+            id = id.from(_N, "AccountScope", "AccountIds"),
+            type = "list",
+            name = "AccountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.AcmCertificateArnPredicate = schema.new({
+    id = id.from(_N, "AcmCertificateArnPredicate"),
+    type = "structure",
+    members = {
+        Value = schema.new({
+            id = id.from(_N, "AcmCertificateArnPredicate", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Match = schema.new({
+            id = id.from(_N, "AcmCertificateArnPredicate", "Match"),
+            type = "string",
+            name = "Match",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -187,6 +272,18 @@ M.AcmCertificateMetadata = schema.new({
             name = "AcmeAccountId",
             target_id = prelude.String.id,
         }),
+        CertificateUsage = schema.new({
+            id = id.from(_N, "AcmCertificateMetadata", "CertificateUsage"),
+            type = "string",
+            name = "CertificateUsage",
+            target_id = prelude.String.id,
+        }),
+        RootHierarchyType = schema.new({
+            id = id.from(_N, "AcmCertificateMetadata", "RootHierarchyType"),
+            type = "string",
+            name = "RootHierarchyType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -258,6 +355,31 @@ M.AcmCertificateMetadataFilter = schema.new({
             id = id.from(_N, "AcmCertificateMetadataFilter", "AcmeAccountId"),
             type = "string",
             name = "AcmeAccountId",
+            target_id = prelude.String.id,
+        }),
+        RootHierarchyType = schema.new({
+            id = id.from(_N, "AcmCertificateMetadataFilter", "RootHierarchyType"),
+            type = "string",
+            name = "RootHierarchyType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AcmCertificateOptions = schema.new({
+    id = id.from(_N, "AcmCertificateOptions"),
+    type = "structure",
+    members = {
+        Export = schema.new({
+            id = id.from(_N, "AcmCertificateOptions", "Export"),
+            type = "string",
+            name = "Export",
+            target_id = prelude.String.id,
+        }),
+        ValidationMethod = schema.new({
+            id = id.from(_N, "AcmCertificateOptions", "ValidationMethod"),
+            type = "string",
+            name = "ValidationMethod",
             target_id = prelude.String.id,
         }),
     },
@@ -894,6 +1016,226 @@ M.AcmeExternalAccountBindingSummary = schema.new({
     },
 })
 
+M.AcmMetadataCertificateOptions = schema.new({
+    id = id.from(_N, "AcmMetadataCertificateOptions"),
+    type = "structure",
+    members = {
+        Export = schema.new({
+            id = id.from(_N, "AcmMetadataCertificateOptions", "Export"),
+            type = "string",
+            name = "Export",
+            target_id = prelude.String.id,
+        }),
+        ValidationMethod = schema.new({
+            id = id.from(_N, "AcmMetadataCertificateOptions", "ValidationMethod"),
+            type = "string",
+            name = "ValidationMethod",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AcmRenewalSummary = schema.new({
+    id = id.from(_N, "AcmRenewalSummary"),
+    type = "structure",
+    members = {
+        RenewalStatus = schema.new({
+            id = id.from(_N, "AcmRenewalSummary", "RenewalStatus"),
+            type = "string",
+            name = "RenewalStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RenewalStatusReason = schema.new({
+            id = id.from(_N, "AcmRenewalSummary", "RenewalStatusReason"),
+            type = "string",
+            name = "RenewalStatusReason",
+            target_id = prelude.String.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "AcmRenewalSummary", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AcmUpdateSummary = schema.new({
+    id = id.from(_N, "AcmUpdateSummary"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "AcmUpdateSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "AcmUpdateSummary", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        RequestedAt = schema.new({
+            id = id.from(_N, "AcmUpdateSummary", "RequestedAt"),
+            type = "timestamp",
+            name = "RequestedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "AcmUpdateSummary", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.AcmMetadataCertificate = schema.new({
+    id = id.from(_N, "AcmMetadataCertificate"),
+    type = "structure",
+    members = {
+        UpdatedAt = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DomainName = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+        }),
+        Serial = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "Serial"),
+            type = "string",
+            name = "Serial",
+            target_id = prelude.String.id,
+        }),
+        NotAfter = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "NotAfter"),
+            type = "timestamp",
+            name = "NotAfter",
+            target_id = prelude.Timestamp.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        InUseByCount = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "InUseByCount"),
+            type = "long",
+            name = "InUseByCount",
+            target_id = prelude.Long.id,
+        }),
+        RenewalEligibility = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "RenewalEligibility"),
+            type = "string",
+            name = "RenewalEligibility",
+            target_id = prelude.String.id,
+        }),
+        RenewalSummary = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "RenewalSummary"),
+            type = "structure",
+            name = "RenewalSummary",
+            target_id = id.from(_N, "AcmRenewalSummary"),
+            target = M.AcmRenewalSummary,
+        }),
+        Options = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "Options"),
+            type = "structure",
+            name = "Options",
+            target_id = id.from(_N, "AcmMetadataCertificateOptions"),
+            target = M.AcmMetadataCertificateOptions,
+        }),
+        UpdateSummary = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "UpdateSummary"),
+            type = "structure",
+            name = "UpdateSummary",
+            target_id = id.from(_N, "AcmUpdateSummary"),
+            target = M.AcmUpdateSummary,
+        }),
+        CertificateKeyPairOrigin = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "CertificateKeyPairOrigin"),
+            type = "string",
+            name = "CertificateKeyPairOrigin",
+            target_id = prelude.String.id,
+        }),
+        ManagedBy = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "ManagedBy"),
+            type = "string",
+            name = "ManagedBy",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        IssuedAt = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "IssuedAt"),
+            type = "timestamp",
+            name = "IssuedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        ImportedAt = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "ImportedAt"),
+            type = "timestamp",
+            name = "ImportedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        RevokedAt = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "RevokedAt"),
+            type = "timestamp",
+            name = "RevokedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        RevocationReason = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "RevocationReason"),
+            type = "string",
+            name = "RevocationReason",
+            target_id = prelude.String.id,
+        }),
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+        }),
+        AcmeEndpointArn = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "AcmeEndpointArn"),
+            type = "string",
+            name = "AcmeEndpointArn",
+            target_id = prelude.String.id,
+        }),
+        AcmeAccountId = schema.new({
+            id = id.from(_N, "AcmMetadataCertificate", "AcmeAccountId"),
+            type = "string",
+            name = "AcmeAccountId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.AddTagsToCertificateInput = schema.new({
     id = id.from(_N, "AddTagsToCertificateRequest"),
     type = "structure",
@@ -1074,6 +1416,65 @@ M.ValidationException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgentAutomationDetail = schema.new({
+    id = id.from(_N, "AgentAutomationDetail"),
+    type = "structure",
+    members = {
+        CertificateArn = schema.new({
+            id = id.from(_N, "AgentAutomationDetail", "CertificateArn"),
+            type = "string",
+            name = "CertificateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgentDiscoveryDetail = schema.new({
+    id = id.from(_N, "AgentDiscoveryDetail"),
+    type = "structure",
+    members = {
+        Port = schema.new({
+            id = id.from(_N, "AgentDiscoveryDetail", "Port"),
+            type = "integer",
+            name = "Port",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ServerName = schema.new({
+            id = id.from(_N, "AgentDiscoveryDetail", "ServerName"),
+            type = "string",
+            name = "ServerName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgentUsageDetail = schema.new({
+    id = id.from(_N, "AgentUsageDetail"),
+    type = "union",
+    members = {
+        Discovery = schema.new({
+            id = id.from(_N, "AgentUsageDetail", "Discovery"),
+            type = "structure",
+            name = "Discovery",
+            target_id = id.from(_N, "AgentDiscoveryDetail"),
+            target = M.AgentDiscoveryDetail,
+        }),
+        Automation = schema.new({
+            id = id.from(_N, "AgentUsageDetail", "Automation"),
+            type = "structure",
+            name = "Automation",
+            target_id = id.from(_N, "AgentAutomationDetail"),
+            target = M.AgentAutomationDetail,
         }),
     },
 })
@@ -1503,6 +1904,18 @@ M.CertificateDetail = schema.new({
             id = id.from(_N, "CertificateDetail", "AcmeAccountId"),
             type = "string",
             name = "AcmeAccountId",
+            target_id = prelude.String.id,
+        }),
+        CertificateUsage = schema.new({
+            id = id.from(_N, "CertificateDetail", "CertificateUsage"),
+            type = "string",
+            name = "CertificateUsage",
+            target_id = prelude.String.id,
+        }),
+        RootHierarchyType = schema.new({
+            id = id.from(_N, "CertificateDetail", "RootHierarchyType"),
+            type = "string",
+            name = "RootHierarchyType",
             target_id = prelude.String.id,
         }),
     },
@@ -2086,6 +2499,54 @@ M.ResourceInUseException = schema.new({
     },
 })
 
+M.DeleteMemberCertificateInput = schema.new({
+    id = id.from(_N, "DeleteMemberCertificateInput"),
+    type = "structure",
+    members = {
+        CertificateArn = schema.new({
+            id = id.from(_N, "DeleteMemberCertificateInput", "CertificateArn"),
+            type = "string",
+            name = "CertificateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteMemberCertificateOutput = schema.new({
+    id = id.from(_N, "DeleteMemberCertificateOutput"),
+    type = "structure",
+})
+
+M.DeleteMemberCertificateAuthorityInput = schema.new({
+    id = id.from(_N, "DeleteMemberCertificateAuthorityInput"),
+    type = "structure",
+    members = {
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "DeleteMemberCertificateAuthorityInput", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PermanentDeletionTimeInDays = schema.new({
+            id = id.from(_N, "DeleteMemberCertificateAuthorityInput", "PermanentDeletionTimeInDays"),
+            type = "integer",
+            name = "PermanentDeletionTimeInDays",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.DeleteMemberCertificateAuthorityOutput = schema.new({
+    id = id.from(_N, "DeleteMemberCertificateAuthorityOutput"),
+    type = "structure",
+})
+
 M.DescribeAcmeAccountInput = schema.new({
     id = id.from(_N, "DescribeAcmeAccountRequest"),
     type = "structure",
@@ -2406,6 +2867,584 @@ M.GetCertificateOutput = schema.new({
             type = "string",
             name = "CertificateChain",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetInventoryConfigurationInput = schema.new({
+    id = id.from(_N, "GetInventoryConfigurationInput"),
+    type = "structure",
+})
+
+M.InventoryExpiryNotification = schema.new({
+    id = id.from(_N, "InventoryExpiryNotification"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "InventoryExpiryNotification", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+        }),
+        Channel = schema.new({
+            id = id.from(_N, "InventoryExpiryNotification", "Channel"),
+            type = "string",
+            name = "Channel",
+            target_id = prelude.String.id,
+        }),
+        TopicArn = schema.new({
+            id = id.from(_N, "InventoryExpiryNotification", "TopicArn"),
+            type = "string",
+            name = "TopicArn",
+            target_id = prelude.String.id,
+        }),
+        LeadTimeDays = schema.new({
+            id = id.from(_N, "InventoryExpiryNotification", "LeadTimeDays"),
+            type = "integer",
+            name = "LeadTimeDays",
+            target_id = prelude.Integer.id,
+        }),
+        Frequency = schema.new({
+            id = id.from(_N, "InventoryExpiryNotification", "Frequency"),
+            type = "string",
+            name = "Frequency",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InventoryTierScheduledChange = schema.new({
+    id = id.from(_N, "InventoryTierScheduledChange"),
+    type = "structure",
+    members = {
+        Tier = schema.new({
+            id = id.from(_N, "InventoryTierScheduledChange", "Tier"),
+            type = "string",
+            name = "Tier",
+            target_id = prelude.String.id,
+        }),
+        EffectiveAt = schema.new({
+            id = id.from(_N, "InventoryTierScheduledChange", "EffectiveAt"),
+            type = "timestamp",
+            name = "EffectiveAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InventoryTierConfiguration = schema.new({
+    id = id.from(_N, "InventoryTierConfiguration"),
+    type = "structure",
+    members = {
+        Tier = schema.new({
+            id = id.from(_N, "InventoryTierConfiguration", "Tier"),
+            type = "string",
+            name = "Tier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "InventoryTierConfiguration", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ScheduledChange = schema.new({
+            id = id.from(_N, "InventoryTierConfiguration", "ScheduledChange"),
+            type = "structure",
+            name = "ScheduledChange",
+            target_id = id.from(_N, "InventoryTierScheduledChange"),
+            target = M.InventoryTierScheduledChange,
+        }),
+    },
+})
+
+M.InventoryNotificationDeliveryStatus = schema.new({
+    id = id.from(_N, "InventoryNotificationDeliveryStatus"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "InventoryNotificationDeliveryStatus", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "InventoryNotificationDeliveryStatus", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "InventoryNotificationDeliveryStatus", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ProvisioningStatusReason = schema.new({
+    id = id.from(_N, "ProvisioningStatusReason"),
+    type = "structure",
+    members = {
+        Code = schema.new({
+            id = id.from(_N, "ProvisioningStatusReason", "Code"),
+            type = "string",
+            name = "Code",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "ProvisioningStatusReason", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.LifecycleManagementConfiguration = schema.new({
+    id = id.from(_N, "LifecycleManagementConfiguration"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "LifecycleManagementConfiguration", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProvisioningStatus = schema.new({
+            id = id.from(_N, "LifecycleManagementConfiguration", "ProvisioningStatus"),
+            type = "string",
+            name = "ProvisioningStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProvisioningStatusReason = schema.new({
+            id = id.from(_N, "LifecycleManagementConfiguration", "ProvisioningStatusReason"),
+            type = "structure",
+            name = "ProvisioningStatusReason",
+            target_id = id.from(_N, "ProvisioningStatusReason"),
+            target = M.ProvisioningStatusReason,
+        }),
+    },
+})
+
+M.RegionalScope = schema.new({
+    id = id.from(_N, "RegionalScope"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "RegionalScope", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Regions = schema.new({
+            id = id.from(_N, "RegionalScope", "Regions"),
+            type = "list",
+            name = "Regions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.InventoryConfiguration = schema.new({
+    id = id.from(_N, "InventoryConfiguration"),
+    type = "structure",
+    members = {
+        RegionalScope = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "RegionalScope"),
+            type = "structure",
+            name = "RegionalScope",
+            target_id = id.from(_N, "RegionalScope"),
+            target = M.RegionalScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccountScope = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "AccountScope"),
+            type = "structure",
+            name = "AccountScope",
+            target_id = id.from(_N, "AccountScope"),
+            target = M.AccountScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DataRetentionDays = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "DataRetentionDays"),
+            type = "integer",
+            name = "DataRetentionDays",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProvisioningStatus = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "ProvisioningStatus"),
+            type = "string",
+            name = "ProvisioningStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProvisioningStatusReason = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "ProvisioningStatusReason"),
+            type = "structure",
+            name = "ProvisioningStatusReason",
+            target_id = id.from(_N, "ProvisioningStatusReason"),
+            target = M.ProvisioningStatusReason,
+        }),
+        HomeRegion = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "HomeRegion"),
+            type = "string",
+            name = "HomeRegion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LifecycleManagement = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "LifecycleManagement"),
+            type = "structure",
+            name = "LifecycleManagement",
+            target_id = id.from(_N, "LifecycleManagementConfiguration"),
+            target = M.LifecycleManagementConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ExpiryNotification = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "ExpiryNotification"),
+            type = "structure",
+            name = "ExpiryNotification",
+            target_id = id.from(_N, "InventoryExpiryNotification"),
+            target = M.InventoryExpiryNotification,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastDeliveryStatus = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "LastDeliveryStatus"),
+            type = "structure",
+            name = "LastDeliveryStatus",
+            target_id = id.from(_N, "InventoryNotificationDeliveryStatus"),
+            target = M.InventoryNotificationDeliveryStatus,
+        }),
+        InventoryTierConfiguration = schema.new({
+            id = id.from(_N, "InventoryConfiguration", "InventoryTierConfiguration"),
+            type = "structure",
+            name = "InventoryTierConfiguration",
+            target_id = id.from(_N, "InventoryTierConfiguration"),
+            target = M.InventoryTierConfiguration,
+        }),
+    },
+})
+
+M.GetInventoryConfigurationOutput = schema.new({
+    id = id.from(_N, "GetInventoryConfigurationOutput"),
+    type = "structure",
+    members = {
+        Configuration = schema.new({
+            id = id.from(_N, "GetInventoryConfigurationOutput", "Configuration"),
+            type = "structure",
+            name = "Configuration",
+            target_id = id.from(_N, "InventoryConfiguration"),
+            target = M.InventoryConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InventoryExpiryWindowOptions = schema.new({
+    id = id.from(_N, "InventoryExpiryWindowOptions"),
+    type = "structure",
+})
+
+M.InventoryHighestFindingSeverityOptions = schema.new({
+    id = id.from(_N, "InventoryHighestFindingSeverityOptions"),
+    type = "structure",
+    members = {
+        GroupBy = schema.new({
+            id = id.from(_N, "InventoryHighestFindingSeverityOptions", "GroupBy"),
+            type = "string",
+            name = "GroupBy",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InventoryInUseOptions = schema.new({
+    id = id.from(_N, "InventoryInUseOptions"),
+    type = "structure",
+})
+
+M.InventoryIssuanceTypeOptions = schema.new({
+    id = id.from(_N, "InventoryIssuanceTypeOptions"),
+    type = "structure",
+})
+
+M.InventoryKeyAlgorithmOptions = schema.new({
+    id = id.from(_N, "InventoryKeyAlgorithmOptions"),
+    type = "structure",
+})
+
+M.InventoryRegionOptions = schema.new({
+    id = id.from(_N, "InventoryRegionOptions"),
+    type = "structure",
+})
+
+M.InventoryAggregateRequest = schema.new({
+    id = id.from(_N, "InventoryAggregateRequest"),
+    type = "union",
+    members = {
+        ExpiryWindow = schema.new({
+            id = id.from(_N, "InventoryAggregateRequest", "ExpiryWindow"),
+            type = "structure",
+            name = "ExpiryWindow",
+            target_id = id.from(_N, "InventoryExpiryWindowOptions"),
+            target = M.InventoryExpiryWindowOptions,
+        }),
+        IssuanceType = schema.new({
+            id = id.from(_N, "InventoryAggregateRequest", "IssuanceType"),
+            type = "structure",
+            name = "IssuanceType",
+            target_id = id.from(_N, "InventoryIssuanceTypeOptions"),
+            target = M.InventoryIssuanceTypeOptions,
+        }),
+        Region = schema.new({
+            id = id.from(_N, "InventoryAggregateRequest", "Region"),
+            type = "structure",
+            name = "Region",
+            target_id = id.from(_N, "InventoryRegionOptions"),
+            target = M.InventoryRegionOptions,
+        }),
+        InUse = schema.new({
+            id = id.from(_N, "InventoryAggregateRequest", "InUse"),
+            type = "structure",
+            name = "InUse",
+            target_id = id.from(_N, "InventoryInUseOptions"),
+            target = M.InventoryInUseOptions,
+        }),
+        KeyAlgorithm = schema.new({
+            id = id.from(_N, "InventoryAggregateRequest", "KeyAlgorithm"),
+            type = "structure",
+            name = "KeyAlgorithm",
+            target_id = id.from(_N, "InventoryKeyAlgorithmOptions"),
+            target = M.InventoryKeyAlgorithmOptions,
+        }),
+        HighestFindingSeverity = schema.new({
+            id = id.from(_N, "InventoryAggregateRequest", "HighestFindingSeverity"),
+            type = "structure",
+            name = "HighestFindingSeverity",
+            target_id = id.from(_N, "InventoryHighestFindingSeverityOptions"),
+            target = M.InventoryHighestFindingSeverityOptions,
+        }),
+    },
+})
+
+M.GetInventoryInsightsInput = schema.new({
+    id = id.from(_N, "GetInventoryInsightsInput"),
+    type = "structure",
+    members = {
+        RequestedAggregates = schema.new({
+            id = id.from(_N, "GetInventoryInsightsInput", "RequestedAggregates"),
+            type = "list",
+            name = "RequestedAggregates",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryAggregateRequest,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InventoryAggregateGroup = schema.new({
+    id = id.from(_N, "InventoryAggregateGroup"),
+    type = "structure",
+    members = {
+        Value = schema.new({
+            id = id.from(_N, "InventoryAggregateGroup", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+        }),
+        Count = schema.new({
+            id = id.from(_N, "InventoryAggregateGroup", "Count"),
+            type = "long",
+            name = "Count",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MinDays = schema.new({
+            id = id.from(_N, "InventoryAggregateGroup", "MinDays"),
+            type = "integer",
+            name = "MinDays",
+            target_id = prelude.Integer.id,
+        }),
+        MaxDays = schema.new({
+            id = id.from(_N, "InventoryAggregateGroup", "MaxDays"),
+            type = "integer",
+            name = "MaxDays",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.InventoryCertificateTypeGroup = schema.new({
+    id = id.from(_N, "InventoryCertificateTypeGroup"),
+    type = "structure",
+    members = {
+        CertificateType = schema.new({
+            id = id.from(_N, "InventoryCertificateTypeGroup", "CertificateType"),
+            type = "string",
+            name = "CertificateType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CertificateCount = schema.new({
+            id = id.from(_N, "InventoryCertificateTypeGroup", "CertificateCount"),
+            type = "long",
+            name = "CertificateCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Groups = schema.new({
+            id = id.from(_N, "InventoryCertificateTypeGroup", "Groups"),
+            type = "list",
+            name = "Groups",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryAggregateGroup,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InventoryAggregateResult = schema.new({
+    id = id.from(_N, "InventoryAggregateResult"),
+    type = "structure",
+    members = {
+        Aggregate = schema.new({
+            id = id.from(_N, "InventoryAggregateResult", "Aggregate"),
+            type = "string",
+            name = "Aggregate",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "InventoryAggregateResult", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "InventoryAggregateResult", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        Groups = schema.new({
+            id = id.from(_N, "InventoryAggregateResult", "Groups"),
+            type = "list",
+            name = "Groups",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryAggregateGroup,
+        }),
+        OtherCount = schema.new({
+            id = id.from(_N, "InventoryAggregateResult", "OtherCount"),
+            type = "long",
+            name = "OtherCount",
+            target_id = prelude.Long.id,
+        }),
+        CertificateTypeGroups = schema.new({
+            id = id.from(_N, "InventoryAggregateResult", "CertificateTypeGroups"),
+            type = "list",
+            name = "CertificateTypeGroups",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryCertificateTypeGroup,
+        }),
+    },
+})
+
+M.GetInventoryInsightsOutput = schema.new({
+    id = id.from(_N, "GetInventoryInsightsOutput"),
+    type = "structure",
+    members = {
+        CertificateCount = schema.new({
+            id = id.from(_N, "GetInventoryInsightsOutput", "CertificateCount"),
+            type = "long",
+            name = "CertificateCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetInventoryInsightsOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        Aggregates = schema.new({
+            id = id.from(_N, "GetInventoryInsightsOutput", "Aggregates"),
+            type = "list",
+            name = "Aggregates",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryAggregateResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -2899,6 +3938,13 @@ M.ListCertificatesInput = schema.new({
             target_id = prelude.Document.id,
             list_member = prelude.String,
         }),
+        RootHierarchyTypes = schema.new({
+            id = id.from(_N, "ListCertificatesInput", "RootHierarchyTypes"),
+            type = "list",
+            name = "RootHierarchyTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
         Includes = schema.new({
             id = id.from(_N, "ListCertificatesInput", "Includes"),
             type = "structure",
@@ -3066,6 +4112,18 @@ M.CertificateSummary = schema.new({
             name = "CertificateKeyPairOrigin",
             target_id = prelude.String.id,
         }),
+        CertificateUsage = schema.new({
+            id = id.from(_N, "CertificateSummary", "CertificateUsage"),
+            type = "string",
+            name = "CertificateUsage",
+            target_id = prelude.String.id,
+        }),
+        RootHierarchyType = schema.new({
+            id = id.from(_N, "CertificateSummary", "RootHierarchyType"),
+            type = "string",
+            name = "RootHierarchyType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -3085,6 +4143,602 @@ M.ListCertificatesOutput = schema.new({
             name = "CertificateSummaryList",
             target_id = prelude.Document.id,
             list_member = M.CertificateSummary,
+        }),
+    },
+})
+
+M.ListInventoryFindingsInput = schema.new({
+    id = id.from(_N, "ListInventoryFindingsInput"),
+    type = "structure",
+    members = {
+        CertificateIdentifier = schema.new({
+            id = id.from(_N, "ListInventoryFindingsInput", "CertificateIdentifier"),
+            type = "string",
+            name = "CertificateIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Severity = schema.new({
+            id = id.from(_N, "ListInventoryFindingsInput", "Severity"),
+            type = "string",
+            name = "Severity",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListInventoryFindingsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInventoryFindingsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SeriesFindingContext = schema.new({
+    id = id.from(_N, "SeriesFindingContext"),
+    type = "structure",
+    members = {
+        CertificateArn = schema.new({
+            id = id.from(_N, "SeriesFindingContext", "CertificateArn"),
+            type = "string",
+            name = "CertificateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccountId = schema.new({
+            id = id.from(_N, "SeriesFindingContext", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Region = schema.new({
+            id = id.from(_N, "SeriesFindingContext", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.FindingScope = schema.new({
+    id = id.from(_N, "FindingScope"),
+    type = "union",
+    members = {
+        Series = schema.new({
+            id = id.from(_N, "FindingScope", "Series"),
+            type = "structure",
+            name = "Series",
+            target_id = id.from(_N, "SeriesFindingContext"),
+            target = M.SeriesFindingContext,
+        }),
+    },
+})
+
+M.InventoryFinding = schema.new({
+    id = id.from(_N, "InventoryFinding"),
+    type = "structure",
+    members = {
+        FindingId = schema.new({
+            id = id.from(_N, "InventoryFinding", "FindingId"),
+            type = "string",
+            name = "FindingId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CertificateIdentifier = schema.new({
+            id = id.from(_N, "InventoryFinding", "CertificateIdentifier"),
+            type = "string",
+            name = "CertificateIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RuleId = schema.new({
+            id = id.from(_N, "InventoryFinding", "RuleId"),
+            type = "string",
+            name = "RuleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Severity = schema.new({
+            id = id.from(_N, "InventoryFinding", "Severity"),
+            type = "string",
+            name = "Severity",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Scope = schema.new({
+            id = id.from(_N, "InventoryFinding", "Scope"),
+            type = "union",
+            name = "Scope",
+            target_id = id.from(_N, "FindingScope"),
+            target = M.FindingScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "InventoryFinding", "Reason"),
+            type = "string",
+            name = "Reason",
+            target_id = prelude.String.id,
+        }),
+        Expected = schema.new({
+            id = id.from(_N, "InventoryFinding", "Expected"),
+            type = "string",
+            name = "Expected",
+            target_id = prelude.String.id,
+        }),
+        Actual = schema.new({
+            id = id.from(_N, "InventoryFinding", "Actual"),
+            type = "string",
+            name = "Actual",
+            target_id = prelude.String.id,
+        }),
+        Remediation = schema.new({
+            id = id.from(_N, "InventoryFinding", "Remediation"),
+            type = "string",
+            name = "Remediation",
+            target_id = prelude.String.id,
+        }),
+        EvaluatedAt = schema.new({
+            id = id.from(_N, "InventoryFinding", "EvaluatedAt"),
+            type = "timestamp",
+            name = "EvaluatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListInventoryFindingsOutput = schema.new({
+    id = id.from(_N, "ListInventoryFindingsOutput"),
+    type = "structure",
+    members = {
+        Findings = schema.new({
+            id = id.from(_N, "ListInventoryFindingsOutput", "Findings"),
+            type = "list",
+            name = "Findings",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryFinding,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        HighestFindingSeverity = schema.new({
+            id = id.from(_N, "ListInventoryFindingsOutput", "HighestFindingSeverity"),
+            type = "string",
+            name = "HighestFindingSeverity",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInventoryFindingsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        TotalCount = schema.new({
+            id = id.from(_N, "ListInventoryFindingsOutput", "TotalCount"),
+            type = "long",
+            name = "TotalCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TotalCountRelation = schema.new({
+            id = id.from(_N, "ListInventoryFindingsOutput", "TotalCountRelation"),
+            type = "string",
+            name = "TotalCountRelation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListInventoryRelatedResourcesInput = schema.new({
+    id = id.from(_N, "ListInventoryRelatedResourcesInput"),
+    type = "structure",
+    members = {
+        CertificateIdentifier = schema.new({
+            id = id.from(_N, "ListInventoryRelatedResourcesInput", "CertificateIdentifier"),
+            type = "string",
+            name = "CertificateIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListInventoryRelatedResourcesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInventoryRelatedResourcesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PrivateCaMetadataCertificateAuthority = schema.new({
+    id = id.from(_N, "PrivateCaMetadataCertificateAuthority"),
+    type = "structure",
+    members = {
+        UpdatedAt = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        UsageMode = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "UsageMode"),
+            type = "string",
+            name = "UsageMode",
+            target_id = prelude.String.id,
+        }),
+        KeyStorageSecurityStandard = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "KeyStorageSecurityStandard"),
+            type = "string",
+            name = "KeyStorageSecurityStandard",
+            target_id = prelude.String.id,
+        }),
+        Serial = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "Serial"),
+            type = "string",
+            name = "Serial",
+            target_id = prelude.String.id,
+        }),
+        NotBefore = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "NotBefore"),
+            type = "timestamp",
+            name = "NotBefore",
+            target_id = prelude.Timestamp.id,
+        }),
+        NotAfter = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "NotAfter"),
+            type = "timestamp",
+            name = "NotAfter",
+            target_id = prelude.Timestamp.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        LastStateChangeAt = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "LastStateChangeAt"),
+            type = "timestamp",
+            name = "LastStateChangeAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        RestorableUntil = schema.new({
+            id = id.from(_N, "PrivateCaMetadataCertificateAuthority", "RestorableUntil"),
+            type = "timestamp",
+            name = "RestorableUntil",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.InventoryRelatedResourceMetadata = schema.new({
+    id = id.from(_N, "InventoryRelatedResourceMetadata"),
+    type = "union",
+    members = {
+        AcmCertificate = schema.new({
+            id = id.from(_N, "InventoryRelatedResourceMetadata", "AcmCertificate"),
+            type = "structure",
+            name = "AcmCertificate",
+            target_id = id.from(_N, "AcmMetadataCertificate"),
+            target = M.AcmMetadataCertificate,
+        }),
+        PcaCertificateAuthority = schema.new({
+            id = id.from(_N, "InventoryRelatedResourceMetadata", "PcaCertificateAuthority"),
+            type = "structure",
+            name = "PcaCertificateAuthority",
+            target_id = id.from(_N, "PrivateCaMetadataCertificateAuthority"),
+            target = M.PrivateCaMetadataCertificateAuthority,
+        }),
+    },
+})
+
+M.InventoryRelatedResource = schema.new({
+    id = id.from(_N, "InventoryRelatedResource"),
+    type = "structure",
+    members = {
+        ResourceType = schema.new({
+            id = id.from(_N, "InventoryRelatedResource", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceArn = schema.new({
+            id = id.from(_N, "InventoryRelatedResource", "ResourceArn"),
+            type = "string",
+            name = "ResourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IssuanceType = schema.new({
+            id = id.from(_N, "InventoryRelatedResource", "IssuanceType"),
+            type = "string",
+            name = "IssuanceType",
+            target_id = prelude.String.id,
+        }),
+        AssociationStatus = schema.new({
+            id = id.from(_N, "InventoryRelatedResource", "AssociationStatus"),
+            type = "string",
+            name = "AssociationStatus",
+            target_id = prelude.String.id,
+        }),
+        Metadata = schema.new({
+            id = id.from(_N, "InventoryRelatedResource", "Metadata"),
+            type = "union",
+            name = "Metadata",
+            target_id = id.from(_N, "InventoryRelatedResourceMetadata"),
+            target = M.InventoryRelatedResourceMetadata,
+        }),
+    },
+})
+
+M.ListInventoryRelatedResourcesOutput = schema.new({
+    id = id.from(_N, "ListInventoryRelatedResourcesOutput"),
+    type = "structure",
+    members = {
+        RelatedResources = schema.new({
+            id = id.from(_N, "ListInventoryRelatedResourcesOutput", "RelatedResources"),
+            type = "list",
+            name = "RelatedResources",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryRelatedResource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInventoryRelatedResourcesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        TotalCount = schema.new({
+            id = id.from(_N, "ListInventoryRelatedResourcesOutput", "TotalCount"),
+            type = "long",
+            name = "TotalCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TotalCountRelation = schema.new({
+            id = id.from(_N, "ListInventoryRelatedResourcesOutput", "TotalCountRelation"),
+            type = "string",
+            name = "TotalCountRelation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListInventoryUsagesInput = schema.new({
+    id = id.from(_N, "ListInventoryUsagesInput"),
+    type = "structure",
+    members = {
+        CertificateIdentifier = schema.new({
+            id = id.from(_N, "ListInventoryUsagesInput", "CertificateIdentifier"),
+            type = "string",
+            name = "CertificateIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListInventoryUsagesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInventoryUsagesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ResourceIdentifier = schema.new({
+    id = id.from(_N, "ResourceIdentifier"),
+    type = "structure",
+    members = {
+        ResourceType = schema.new({
+            id = id.from(_N, "ResourceIdentifier", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "ResourceIdentifier", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UsageTarget = schema.new({
+    id = id.from(_N, "UsageTarget"),
+    type = "union",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "UsageTarget", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        ResourceIdentifier = schema.new({
+            id = id.from(_N, "UsageTarget", "ResourceIdentifier"),
+            type = "structure",
+            name = "ResourceIdentifier",
+            target_id = id.from(_N, "ResourceIdentifier"),
+            target = M.ResourceIdentifier,
+        }),
+    },
+})
+
+M.InventoryUsage = schema.new({
+    id = id.from(_N, "InventoryUsage"),
+    type = "structure",
+    members = {
+        CertificateIdentifier = schema.new({
+            id = id.from(_N, "InventoryUsage", "CertificateIdentifier"),
+            type = "string",
+            name = "CertificateIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Target = schema.new({
+            id = id.from(_N, "InventoryUsage", "Target"),
+            type = "union",
+            name = "Target",
+            target_id = id.from(_N, "UsageTarget"),
+            target = M.UsageTarget,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastObservedAt = schema.new({
+            id = id.from(_N, "InventoryUsage", "LastObservedAt"),
+            type = "timestamp",
+            name = "LastObservedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccountId = schema.new({
+            id = id.from(_N, "InventoryUsage", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+        }),
+        Region = schema.new({
+            id = id.from(_N, "InventoryUsage", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+        }),
+        AgentReported = schema.new({
+            id = id.from(_N, "InventoryUsage", "AgentReported"),
+            type = "union",
+            name = "AgentReported",
+            target_id = id.from(_N, "AgentUsageDetail"),
+            target = M.AgentUsageDetail,
+        }),
+    },
+})
+
+M.ListInventoryUsagesOutput = schema.new({
+    id = id.from(_N, "ListInventoryUsagesOutput"),
+    type = "structure",
+    members = {
+        Usages = schema.new({
+            id = id.from(_N, "ListInventoryUsagesOutput", "Usages"),
+            type = "list",
+            name = "Usages",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryUsage,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInventoryUsagesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        TotalCount = schema.new({
+            id = id.from(_N, "ListInventoryUsagesOutput", "TotalCount"),
+            type = "long",
+            name = "TotalCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TotalCountRelation = schema.new({
+            id = id.from(_N, "ListInventoryUsagesOutput", "TotalCountRelation"),
+            type = "string",
+            name = "TotalCountRelation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -3174,6 +4828,101 @@ M.PutAccountConfigurationInput = schema.new({
 
 M.PutAccountConfigurationOutput = prelude.Unit
 
+M.LifecycleManagement = schema.new({
+    id = id.from(_N, "LifecycleManagement"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "LifecycleManagement", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutInventoryConfigurationInput = schema.new({
+    id = id.from(_N, "PutInventoryConfigurationInput"),
+    type = "structure",
+    members = {
+        RegionalScope = schema.new({
+            id = id.from(_N, "PutInventoryConfigurationInput", "RegionalScope"),
+            type = "structure",
+            name = "RegionalScope",
+            target_id = id.from(_N, "RegionalScope"),
+            target = M.RegionalScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccountScope = schema.new({
+            id = id.from(_N, "PutInventoryConfigurationInput", "AccountScope"),
+            type = "structure",
+            name = "AccountScope",
+            target_id = id.from(_N, "AccountScope"),
+            target = M.AccountScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DataRetentionDays = schema.new({
+            id = id.from(_N, "PutInventoryConfigurationInput", "DataRetentionDays"),
+            type = "integer",
+            name = "DataRetentionDays",
+            target_id = prelude.Integer.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "PutInventoryConfigurationInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LifecycleManagement = schema.new({
+            id = id.from(_N, "PutInventoryConfigurationInput", "LifecycleManagement"),
+            type = "structure",
+            name = "LifecycleManagement",
+            target_id = id.from(_N, "LifecycleManagement"),
+            target = M.LifecycleManagement,
+        }),
+        ExpiryNotification = schema.new({
+            id = id.from(_N, "PutInventoryConfigurationInput", "ExpiryNotification"),
+            type = "structure",
+            name = "ExpiryNotification",
+            target_id = id.from(_N, "InventoryExpiryNotification"),
+            target = M.InventoryExpiryNotification,
+        }),
+        InventoryTier = schema.new({
+            id = id.from(_N, "PutInventoryConfigurationInput", "InventoryTier"),
+            type = "string",
+            name = "InventoryTier",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutInventoryConfigurationOutput = schema.new({
+    id = id.from(_N, "PutInventoryConfigurationOutput"),
+    type = "structure",
+    members = {
+        Configuration = schema.new({
+            id = id.from(_N, "PutInventoryConfigurationOutput", "Configuration"),
+            type = "structure",
+            name = "Configuration",
+            target_id = id.from(_N, "InventoryConfiguration"),
+            target = M.InventoryConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.RemoveTagsFromCertificateInput = schema.new({
     id = id.from(_N, "RemoveTagsFromCertificateRequest"),
     type = "structure",
@@ -3219,6 +4968,27 @@ M.RenewCertificateInput = schema.new({
 })
 
 M.RenewCertificateOutput = prelude.Unit
+
+M.RenewMemberCertificateInput = schema.new({
+    id = id.from(_N, "RenewMemberCertificateInput"),
+    type = "structure",
+    members = {
+        CertificateArn = schema.new({
+            id = id.from(_N, "RenewMemberCertificateInput", "CertificateArn"),
+            type = "string",
+            name = "CertificateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RenewMemberCertificateOutput = schema.new({
+    id = id.from(_N, "RenewMemberCertificateOutput"),
+    type = "structure",
+})
 
 M.InvalidDomainValidationOptionsException = schema.new({
     id = id.from(_N, "InvalidDomainValidationOptionsException"),
@@ -3332,6 +5102,18 @@ M.RequestCertificateInput = schema.new({
             name = "ManagedBy",
             target_id = prelude.String.id,
         }),
+        CertificateUsage = schema.new({
+            id = id.from(_N, "RequestCertificateInput", "CertificateUsage"),
+            type = "string",
+            name = "CertificateUsage",
+            target_id = prelude.String.id,
+        }),
+        RootHierarchyType = schema.new({
+            id = id.from(_N, "RequestCertificateInput", "RootHierarchyType"),
+            type = "string",
+            name = "RootHierarchyType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -3399,6 +5181,27 @@ M.ResendValidationEmailInput = schema.new({
 })
 
 M.ResendValidationEmailOutput = prelude.Unit
+
+M.RestoreMemberCertificateAuthorityInput = schema.new({
+    id = id.from(_N, "RestoreMemberCertificateAuthorityInput"),
+    type = "structure",
+    members = {
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "RestoreMemberCertificateAuthorityInput", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RestoreMemberCertificateAuthorityOutput = schema.new({
+    id = id.from(_N, "RestoreMemberCertificateAuthorityOutput"),
+    type = "structure",
+})
 
 M.RevokeAcmeAccountInput = schema.new({
     id = id.from(_N, "RevokeAcmeAccountRequest"),
@@ -3481,6 +5284,83 @@ M.RevokeCertificateOutput = schema.new({
             target_id = prelude.String.id,
         }),
     },
+})
+
+M.RevokeMemberCertificateInput = schema.new({
+    id = id.from(_N, "RevokeMemberCertificateInput"),
+    type = "structure",
+    members = {
+        CertificateArn = schema.new({
+            id = id.from(_N, "RevokeMemberCertificateInput", "CertificateArn"),
+            type = "string",
+            name = "CertificateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RevocationReason = schema.new({
+            id = id.from(_N, "RevokeMemberCertificateInput", "RevocationReason"),
+            type = "string",
+            name = "RevocationReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RevokeMemberCertificateOutput = schema.new({
+    id = id.from(_N, "RevokeMemberCertificateOutput"),
+    type = "structure",
+    members = {
+        CertificateArn = schema.new({
+            id = id.from(_N, "RevokeMemberCertificateOutput", "CertificateArn"),
+            type = "string",
+            name = "CertificateArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RevokeMemberIssuedCertificateInput = schema.new({
+    id = id.from(_N, "RevokeMemberIssuedCertificateInput"),
+    type = "structure",
+    members = {
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "RevokeMemberIssuedCertificateInput", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CertificateSerial = schema.new({
+            id = id.from(_N, "RevokeMemberIssuedCertificateInput", "CertificateSerial"),
+            type = "string",
+            name = "CertificateSerial",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RevocationReason = schema.new({
+            id = id.from(_N, "RevokeMemberIssuedCertificateInput", "RevocationReason"),
+            type = "string",
+            name = "RevocationReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RevokeMemberIssuedCertificateOutput = schema.new({
+    id = id.from(_N, "RevokeMemberIssuedCertificateOutput"),
+    type = "structure",
 })
 
 M.CertificateMetadata = schema.new({
@@ -3804,6 +5684,498 @@ M.SearchCertificatesOutput = schema.new({
     },
 })
 
+M.DomainPredicate = schema.new({
+    id = id.from(_N, "DomainPredicate"),
+    type = "structure",
+    members = {
+        Value = schema.new({
+            id = id.from(_N, "DomainPredicate", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Match = schema.new({
+            id = id.from(_N, "DomainPredicate", "Match"),
+            type = "string",
+            name = "Match",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InventoryTimeRange = schema.new({
+    id = id.from(_N, "InventoryTimeRange"),
+    type = "structure",
+    members = {
+        After = schema.new({
+            id = id.from(_N, "InventoryTimeRange", "After"),
+            type = "timestamp",
+            name = "After",
+            target_id = prelude.Timestamp.id,
+        }),
+        Before = schema.new({
+            id = id.from(_N, "InventoryTimeRange", "Before"),
+            type = "timestamp",
+            name = "Before",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.PrivateCaCertificateAuthorityArnPredicate = schema.new({
+    id = id.from(_N, "PrivateCaCertificateAuthorityArnPredicate"),
+    type = "structure",
+    members = {
+        Value = schema.new({
+            id = id.from(_N, "PrivateCaCertificateAuthorityArnPredicate", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Relationship = schema.new({
+            id = id.from(_N, "PrivateCaCertificateAuthorityArnPredicate", "Relationship"),
+            type = "string",
+            name = "Relationship",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InventoryFilterPredicate = schema.new({
+    id = id.from(_N, "InventoryFilterPredicate"),
+    type = "union",
+    members = {
+        Identifier = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+        }),
+        MaterialType = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "MaterialType"),
+            type = "string",
+            name = "MaterialType",
+            target_id = prelude.String.id,
+        }),
+        AccountId = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+        }),
+        Region = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+        }),
+        IssuanceType = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "IssuanceType"),
+            type = "string",
+            name = "IssuanceType",
+            target_id = prelude.String.id,
+        }),
+        KeyAlgorithm = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "KeyAlgorithm"),
+            type = "string",
+            name = "KeyAlgorithm",
+            target_id = prelude.String.id,
+        }),
+        UsageStatus = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "UsageStatus"),
+            type = "string",
+            name = "UsageStatus",
+            target_id = prelude.String.id,
+        }),
+        Issuer = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "Issuer"),
+            type = "string",
+            name = "Issuer",
+            target_id = prelude.String.id,
+        }),
+        Domain = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "Domain"),
+            type = "structure",
+            name = "Domain",
+            target_id = id.from(_N, "DomainPredicate"),
+            target = M.DomainPredicate,
+        }),
+        NotAfter = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "NotAfter"),
+            type = "structure",
+            name = "NotAfter",
+            target_id = id.from(_N, "InventoryTimeRange"),
+            target = M.InventoryTimeRange,
+        }),
+        RelatedResourceType = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "RelatedResourceType"),
+            type = "string",
+            name = "RelatedResourceType",
+            target_id = prelude.String.id,
+        }),
+        HighestFindingSeverity = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "HighestFindingSeverity"),
+            type = "string",
+            name = "HighestFindingSeverity",
+            target_id = prelude.String.id,
+        }),
+        AcmCertificateArn = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "AcmCertificateArn"),
+            type = "structure",
+            name = "AcmCertificateArn",
+            target_id = id.from(_N, "AcmCertificateArnPredicate"),
+            target = M.AcmCertificateArnPredicate,
+        }),
+        PcaCertificateArn = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "PcaCertificateArn"),
+            type = "string",
+            name = "PcaCertificateArn",
+            target_id = prelude.String.id,
+        }),
+        PcaCertificateAuthorityArn = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "PcaCertificateAuthorityArn"),
+            type = "structure",
+            name = "PcaCertificateAuthorityArn",
+            target_id = id.from(_N, "PrivateCaCertificateAuthorityArnPredicate"),
+            target = M.PrivateCaCertificateAuthorityArnPredicate,
+        }),
+        IssuerWords = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "IssuerWords"),
+            type = "string",
+            name = "IssuerWords",
+            target_id = prelude.String.id,
+        }),
+        SignatureAlgorithm = schema.new({
+            id = id.from(_N, "InventoryFilterPredicate", "SignatureAlgorithm"),
+            type = "string",
+            name = "SignatureAlgorithm",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.FindingCounts = schema.new({
+    id = id.from(_N, "FindingCounts"),
+    type = "structure",
+    members = {
+        Critical = schema.new({
+            id = id.from(_N, "FindingCounts", "Critical"),
+            type = "long",
+            name = "Critical",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        High = schema.new({
+            id = id.from(_N, "FindingCounts", "High"),
+            type = "long",
+            name = "High",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Medium = schema.new({
+            id = id.from(_N, "FindingCounts", "Medium"),
+            type = "long",
+            name = "Medium",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Low = schema.new({
+            id = id.from(_N, "FindingCounts", "Low"),
+            type = "long",
+            name = "Low",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Informational = schema.new({
+            id = id.from(_N, "FindingCounts", "Informational"),
+            type = "long",
+            name = "Informational",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InventoryCertificateIdentity = schema.new({
+    id = id.from(_N, "InventoryCertificateIdentity"),
+    type = "structure",
+    members = {
+        Subject = schema.new({
+            id = id.from(_N, "InventoryCertificateIdentity", "Subject"),
+            type = "string",
+            name = "Subject",
+            target_id = prelude.String.id,
+        }),
+        Identifiers = schema.new({
+            id = id.from(_N, "InventoryCertificateIdentity", "Identifiers"),
+            type = "list",
+            name = "Identifiers",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        HasAdditionalIdentifiers = schema.new({
+            id = id.from(_N, "InventoryCertificateIdentity", "HasAdditionalIdentifiers"),
+            type = "boolean",
+            name = "HasAdditionalIdentifiers",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ValidityWindow = schema.new({
+    id = id.from(_N, "ValidityWindow"),
+    type = "structure",
+    members = {
+        NotBefore = schema.new({
+            id = id.from(_N, "ValidityWindow", "NotBefore"),
+            type = "timestamp",
+            name = "NotBefore",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NotAfter = schema.new({
+            id = id.from(_N, "ValidityWindow", "NotAfter"),
+            type = "timestamp",
+            name = "NotAfter",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InventoryX509Details = schema.new({
+    id = id.from(_N, "InventoryX509Details"),
+    type = "structure",
+    members = {
+        Issuer = schema.new({
+            id = id.from(_N, "InventoryX509Details", "Issuer"),
+            type = "string",
+            name = "Issuer",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SerialNumber = schema.new({
+            id = id.from(_N, "InventoryX509Details", "SerialNumber"),
+            type = "string",
+            name = "SerialNumber",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NotBefore = schema.new({
+            id = id.from(_N, "InventoryX509Details", "NotBefore"),
+            type = "timestamp",
+            name = "NotBefore",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NotAfter = schema.new({
+            id = id.from(_N, "InventoryX509Details", "NotAfter"),
+            type = "timestamp",
+            name = "NotAfter",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SubjectAlternativeNames = schema.new({
+            id = id.from(_N, "InventoryX509Details", "SubjectAlternativeNames"),
+            type = "list",
+            name = "SubjectAlternativeNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KeyAlgorithm = schema.new({
+            id = id.from(_N, "InventoryX509Details", "KeyAlgorithm"),
+            type = "string",
+            name = "KeyAlgorithm",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IssuanceType = schema.new({
+            id = id.from(_N, "InventoryX509Details", "IssuanceType"),
+            type = "string",
+            name = "IssuanceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SignatureAlgorithm = schema.new({
+            id = id.from(_N, "InventoryX509Details", "SignatureAlgorithm"),
+            type = "string",
+            name = "SignatureAlgorithm",
+            target_id = prelude.String.id,
+        }),
+        KeySizeBits = schema.new({
+            id = id.from(_N, "InventoryX509Details", "KeySizeBits"),
+            type = "integer",
+            name = "KeySizeBits",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.InventoryCertificate = schema.new({
+    id = id.from(_N, "InventoryCertificate"),
+    type = "structure",
+    members = {
+        Identifier = schema.new({
+            id = id.from(_N, "InventoryCertificate", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaterialType = schema.new({
+            id = id.from(_N, "InventoryCertificate", "MaterialType"),
+            type = "string",
+            name = "MaterialType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Validity = schema.new({
+            id = id.from(_N, "InventoryCertificate", "Validity"),
+            type = "structure",
+            name = "Validity",
+            target_id = id.from(_N, "ValidityWindow"),
+            target = M.ValidityWindow,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identity = schema.new({
+            id = id.from(_N, "InventoryCertificate", "Identity"),
+            type = "structure",
+            name = "Identity",
+            target_id = id.from(_N, "InventoryCertificateIdentity"),
+            target = M.InventoryCertificateIdentity,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UsageCount = schema.new({
+            id = id.from(_N, "InventoryCertificate", "UsageCount"),
+            type = "long",
+            name = "UsageCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FindingCounts = schema.new({
+            id = id.from(_N, "InventoryCertificate", "FindingCounts"),
+            type = "structure",
+            name = "FindingCounts",
+            target_id = id.from(_N, "FindingCounts"),
+            target = M.FindingCounts,
+        }),
+        X509Details = schema.new({
+            id = id.from(_N, "InventoryCertificate", "X509Details"),
+            type = "structure",
+            name = "X509Details",
+            target_id = id.from(_N, "InventoryX509Details"),
+            target = M.InventoryX509Details,
+        }),
+        HighestFindingSeverity = schema.new({
+            id = id.from(_N, "InventoryCertificate", "HighestFindingSeverity"),
+            type = "string",
+            name = "HighestFindingSeverity",
+            target_id = prelude.String.id,
+        }),
+        RelatedResourceCount = schema.new({
+            id = id.from(_N, "InventoryCertificate", "RelatedResourceCount"),
+            type = "long",
+            name = "RelatedResourceCount",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.SearchInventoryOutput = schema.new({
+    id = id.from(_N, "SearchInventoryOutput"),
+    type = "structure",
+    members = {
+        Certificates = schema.new({
+            id = id.from(_N, "SearchInventoryOutput", "Certificates"),
+            type = "list",
+            name = "Certificates",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryCertificate,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchInventoryOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        TotalCount = schema.new({
+            id = id.from(_N, "SearchInventoryOutput", "TotalCount"),
+            type = "long",
+            name = "TotalCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TotalCountRelation = schema.new({
+            id = id.from(_N, "SearchInventoryOutput", "TotalCountRelation"),
+            type = "string",
+            name = "TotalCountRelation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.TagResourceInput = schema.new({
     id = id.from(_N, "TagResourceRequest"),
     type = "structure",
@@ -3950,6 +6322,183 @@ M.UpdateCertificateOptionsInput = schema.new({
 
 M.UpdateCertificateOptionsOutput = prelude.Unit
 
+M.PrivateCaCrlDistributionPointExtensionConfiguration = schema.new({
+    id = id.from(_N, "PrivateCaCrlDistributionPointExtensionConfiguration"),
+    type = "structure",
+    members = {
+        OmitExtension = schema.new({
+            id = id.from(_N, "PrivateCaCrlDistributionPointExtensionConfiguration", "OmitExtension"),
+            type = "boolean",
+            name = "OmitExtension",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PrivateCaCrlConfiguration = schema.new({
+    id = id.from(_N, "PrivateCaCrlConfiguration"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "PrivateCaCrlConfiguration", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ExpirationInDays = schema.new({
+            id = id.from(_N, "PrivateCaCrlConfiguration", "ExpirationInDays"),
+            type = "integer",
+            name = "ExpirationInDays",
+            target_id = prelude.Integer.id,
+        }),
+        CustomCname = schema.new({
+            id = id.from(_N, "PrivateCaCrlConfiguration", "CustomCname"),
+            type = "string",
+            name = "CustomCname",
+            target_id = prelude.String.id,
+        }),
+        S3ObjectAcl = schema.new({
+            id = id.from(_N, "PrivateCaCrlConfiguration", "S3ObjectAcl"),
+            type = "string",
+            name = "S3ObjectAcl",
+            target_id = prelude.String.id,
+        }),
+        CrlDistributionPointExtensionConfiguration = schema.new({
+            id = id.from(_N, "PrivateCaCrlConfiguration", "CrlDistributionPointExtensionConfiguration"),
+            type = "structure",
+            name = "CrlDistributionPointExtensionConfiguration",
+            target_id = id.from(_N, "PrivateCaCrlDistributionPointExtensionConfiguration"),
+            target = M.PrivateCaCrlDistributionPointExtensionConfiguration,
+        }),
+        CrlType = schema.new({
+            id = id.from(_N, "PrivateCaCrlConfiguration", "CrlType"),
+            type = "string",
+            name = "CrlType",
+            target_id = prelude.String.id,
+        }),
+        CustomPath = schema.new({
+            id = id.from(_N, "PrivateCaCrlConfiguration", "CustomPath"),
+            type = "string",
+            name = "CustomPath",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PrivateCaOcspConfiguration = schema.new({
+    id = id.from(_N, "PrivateCaOcspConfiguration"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "PrivateCaOcspConfiguration", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OcspCustomCname = schema.new({
+            id = id.from(_N, "PrivateCaOcspConfiguration", "OcspCustomCname"),
+            type = "string",
+            name = "OcspCustomCname",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PrivateCaRevocationConfiguration = schema.new({
+    id = id.from(_N, "PrivateCaRevocationConfiguration"),
+    type = "structure",
+    members = {
+        CrlConfiguration = schema.new({
+            id = id.from(_N, "PrivateCaRevocationConfiguration", "CrlConfiguration"),
+            type = "structure",
+            name = "CrlConfiguration",
+            target_id = id.from(_N, "PrivateCaCrlConfiguration"),
+            target = M.PrivateCaCrlConfiguration,
+        }),
+        OcspConfiguration = schema.new({
+            id = id.from(_N, "PrivateCaRevocationConfiguration", "OcspConfiguration"),
+            type = "structure",
+            name = "OcspConfiguration",
+            target_id = id.from(_N, "PrivateCaOcspConfiguration"),
+            target = M.PrivateCaOcspConfiguration,
+        }),
+    },
+})
+
+M.UpdateMemberCertificateAuthorityInput = schema.new({
+    id = id.from(_N, "UpdateMemberCertificateAuthorityInput"),
+    type = "structure",
+    members = {
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "UpdateMemberCertificateAuthorityInput", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateMemberCertificateAuthorityInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        RevocationConfiguration = schema.new({
+            id = id.from(_N, "UpdateMemberCertificateAuthorityInput", "RevocationConfiguration"),
+            type = "structure",
+            name = "RevocationConfiguration",
+            target_id = id.from(_N, "PrivateCaRevocationConfiguration"),
+            target = M.PrivateCaRevocationConfiguration,
+        }),
+    },
+})
+
+M.UpdateMemberCertificateAuthorityOutput = schema.new({
+    id = id.from(_N, "UpdateMemberCertificateAuthorityOutput"),
+    type = "structure",
+})
+
+M.UpdateMemberCertificateOptionsInput = schema.new({
+    id = id.from(_N, "UpdateMemberCertificateOptionsInput"),
+    type = "structure",
+    members = {
+        CertificateArn = schema.new({
+            id = id.from(_N, "UpdateMemberCertificateOptionsInput", "CertificateArn"),
+            type = "string",
+            name = "CertificateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Options = schema.new({
+            id = id.from(_N, "UpdateMemberCertificateOptionsInput", "Options"),
+            type = "structure",
+            name = "Options",
+            target_id = id.from(_N, "AcmCertificateOptions"),
+            target = M.AcmCertificateOptions,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateMemberCertificateOptionsOutput = schema.new({
+    id = id.from(_N, "UpdateMemberCertificateOptionsOutput"),
+    type = "structure",
+})
+
 M.CertificateFilterStatement = schema.new({
     id = id.from(_N, "CertificateFilterStatement"),
     type = "union",
@@ -3981,6 +6530,41 @@ M.CertificateFilterStatement = schema.new({
             name = "Filter",
             target_id = id.from(_N, "CertificateFilter"),
             target = M.CertificateFilter,
+        }),
+    },
+})
+
+M.InventoryFilterStatement = schema.new({
+    id = id.from(_N, "InventoryFilterStatement"),
+    type = "union",
+    members = {
+        And = schema.new({
+            id = id.from(_N, "InventoryFilterStatement", "And"),
+            type = "list",
+            name = "And",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryFilterStatement,
+        }),
+        Or = schema.new({
+            id = id.from(_N, "InventoryFilterStatement", "Or"),
+            type = "list",
+            name = "Or",
+            target_id = prelude.Document.id,
+            list_member = M.InventoryFilterStatement,
+        }),
+        Not = schema.new({
+            id = id.from(_N, "InventoryFilterStatement", "Not"),
+            type = "union",
+            name = "Not",
+            target_id = id.from(_N, "InventoryFilterStatement"),
+            target = M.InventoryFilterStatement,
+        }),
+        Filter = schema.new({
+            id = id.from(_N, "InventoryFilterStatement", "Filter"),
+            type = "union",
+            name = "Filter",
+            target_id = id.from(_N, "InventoryFilterPredicate"),
+            target = M.InventoryFilterPredicate,
         }),
     },
 })
@@ -4028,6 +6612,44 @@ M.SearchCertificatesInput = schema.new({
             traits = {
                 [traits.DEFAULT] = { value = "ASCENDING" },
             },
+        }),
+    },
+})
+
+M.SearchInventoryInput = schema.new({
+    id = id.from(_N, "SearchInventoryInput"),
+    type = "structure",
+    members = {
+        Filter = schema.new({
+            id = id.from(_N, "SearchInventoryInput", "Filter"),
+            type = "union",
+            name = "Filter",
+            target_id = id.from(_N, "InventoryFilterStatement"),
+            target = M.InventoryFilterStatement,
+        }),
+        SortBy = schema.new({
+            id = id.from(_N, "SearchInventoryInput", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "SearchInventoryInput", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "SearchInventoryInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchInventoryInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -4169,6 +6791,34 @@ M.DeleteCertificate = schema.operation({
     },
 })
 
+M.DeleteMemberCertificate = schema.operation({
+    id = id.from("com.amazonaws.acm", "DeleteMemberCertificate"),
+    input = M.DeleteMemberCertificateInput,
+    output = M.DeleteMemberCertificateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
+M.DeleteMemberCertificateAuthority = schema.operation({
+    id = id.from("com.amazonaws.acm", "DeleteMemberCertificateAuthority"),
+    input = M.DeleteMemberCertificateAuthorityInput,
+    output = M.DeleteMemberCertificateAuthorityOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
 M.DescribeAcmeAccount = schema.operation({
     id = id.from("com.amazonaws.acm", "DescribeAcmeAccount"),
     input = M.DescribeAcmeAccountInput,
@@ -4295,6 +6945,34 @@ M.GetCertificate = schema.operation({
     },
 })
 
+M.GetInventoryConfiguration = schema.operation({
+    id = id.from("com.amazonaws.acm", "GetInventoryConfiguration"),
+    input = M.GetInventoryConfigurationInput,
+    output = M.GetInventoryConfigurationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
+M.GetInventoryInsights = schema.operation({
+    id = id.from("com.amazonaws.acm", "GetInventoryInsights"),
+    input = M.GetInventoryInsightsInput,
+    output = M.GetInventoryInsightsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
 M.ImportCertificate = schema.operation({
     id = id.from("com.amazonaws.acm", "ImportCertificate"),
     input = M.ImportCertificateInput,
@@ -4393,6 +7071,48 @@ M.ListCertificates = schema.operation({
     },
 })
 
+M.ListInventoryFindings = schema.operation({
+    id = id.from("com.amazonaws.acm", "ListInventoryFindings"),
+    input = M.ListInventoryFindingsInput,
+    output = M.ListInventoryFindingsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
+M.ListInventoryRelatedResources = schema.operation({
+    id = id.from("com.amazonaws.acm", "ListInventoryRelatedResources"),
+    input = M.ListInventoryRelatedResourcesInput,
+    output = M.ListInventoryRelatedResourcesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
+M.ListInventoryUsages = schema.operation({
+    id = id.from("com.amazonaws.acm", "ListInventoryUsages"),
+    input = M.ListInventoryUsagesInput,
+    output = M.ListInventoryUsagesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
 M.ListTagsForCertificate = schema.operation({
     id = id.from("com.amazonaws.acm", "ListTagsForCertificate"),
     input = M.ListTagsForCertificateInput,
@@ -4435,6 +7155,20 @@ M.PutAccountConfiguration = schema.operation({
     },
 })
 
+M.PutInventoryConfiguration = schema.operation({
+    id = id.from("com.amazonaws.acm", "PutInventoryConfiguration"),
+    input = M.PutInventoryConfigurationInput,
+    output = M.PutInventoryConfigurationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
 M.RemoveTagsFromCertificate = schema.operation({
     id = id.from("com.amazonaws.acm", "RemoveTagsFromCertificate"),
     input = M.RemoveTagsFromCertificateInput,
@@ -4463,6 +7197,20 @@ M.RenewCertificate = schema.operation({
     },
 })
 
+M.RenewMemberCertificate = schema.operation({
+    id = id.from("com.amazonaws.acm", "RenewMemberCertificate"),
+    input = M.RenewMemberCertificateInput,
+    output = M.RenewMemberCertificateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
 M.RequestCertificate = schema.operation({
     id = id.from("com.amazonaws.acm", "RequestCertificate"),
     input = M.RequestCertificateInput,
@@ -4487,6 +7235,20 @@ M.ResendValidationEmail = schema.operation({
         },
         [traits.STATIC_CONTEXT_PARAMS] = {
             ServiceType = { value = "ACM" },
+        },
+    },
+})
+
+M.RestoreMemberCertificateAuthority = schema.operation({
+    id = id.from("com.amazonaws.acm", "RestoreMemberCertificateAuthority"),
+    input = M.RestoreMemberCertificateAuthorityInput,
+    output = M.RestoreMemberCertificateAuthorityOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
         },
     },
 })
@@ -4533,6 +7295,34 @@ M.RevokeCertificate = schema.operation({
     },
 })
 
+M.RevokeMemberCertificate = schema.operation({
+    id = id.from("com.amazonaws.acm", "RevokeMemberCertificate"),
+    input = M.RevokeMemberCertificateInput,
+    output = M.RevokeMemberCertificateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
+M.RevokeMemberIssuedCertificate = schema.operation({
+    id = id.from("com.amazonaws.acm", "RevokeMemberIssuedCertificate"),
+    input = M.RevokeMemberIssuedCertificateInput,
+    output = M.RevokeMemberIssuedCertificateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
 M.SearchCertificates = schema.operation({
     id = id.from("com.amazonaws.acm", "SearchCertificates"),
     input = M.SearchCertificatesInput,
@@ -4543,6 +7333,20 @@ M.SearchCertificates = schema.operation({
         },
         [traits.STATIC_CONTEXT_PARAMS] = {
             ServiceType = { value = "ACM" },
+        },
+    },
+})
+
+M.SearchInventory = schema.operation({
+    id = id.from("com.amazonaws.acm", "SearchInventory"),
+    input = M.SearchInventoryInput,
+    output = M.SearchInventoryOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
         },
     },
 })
@@ -4613,6 +7417,34 @@ M.UpdateCertificateOptions = schema.operation({
         },
         [traits.STATIC_CONTEXT_PARAMS] = {
             ServiceType = { value = "ACM" },
+        },
+    },
+})
+
+M.UpdateMemberCertificateAuthority = schema.operation({
+    id = id.from("com.amazonaws.acm", "UpdateMemberCertificateAuthority"),
+    input = M.UpdateMemberCertificateAuthorityInput,
+    output = M.UpdateMemberCertificateAuthorityOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
+        },
+    },
+})
+
+M.UpdateMemberCertificateOptions = schema.operation({
+    id = id.from("com.amazonaws.acm", "UpdateMemberCertificateOptions"),
+    input = M.UpdateMemberCertificateOptionsInput,
+    output = M.UpdateMemberCertificateOptionsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ServiceType = { value = "ACM-INVENTORY" },
         },
     },
 })

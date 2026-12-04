@@ -74,6 +74,8 @@ M.NetworkMigrationDeployerJobList = schema.new({ type = "list", list_member = M.
 
 M.NetworkMigrationExecutionsList = schema.new({ type = "list", list_member = M.NetworkMigrationExecution })
 
+M.NetworkMigrationInsightsList = schema.new({ type = "list", list_member = M.NetworkMigrationInsight })
+
 M.NetworkMigrationMapperSegmentConstructs = schema.new({ type = "list", list_member = M.NetworkMigrationMapperSegmentConstruct })
 
 M.NetworkMigrationMapperSegmentsList = schema.new({ type = "list", list_member = M.NetworkMigrationMapperSegment })
@@ -90,6 +92,16 @@ M.StartNetworkMigrationMappingUpdateSegments = schema.new({ type = "list", list_
 
 M.referencedSegmentsList = schema.new({ type = "list", list_member = prelude.String })
 
+M.RemoteSourceActionJobsList = schema.new({ type = "list", list_member = M.RemoteSourceActionJob })
+
+M.RemoteSourceActionArns = schema.new({ type = "list", list_member = prelude.String })
+
+M.SourceServerArns = schema.new({ type = "list", list_member = prelude.String })
+
+M.RemoteSourceActionInvocationsList = schema.new({ type = "list", list_member = M.RemoteSourceActionInvocation })
+
+M.RemoteSourceActionsList = schema.new({ type = "list", list_member = M.RemoteSourceAction })
+
 M.ReplicationConfigurationTemplateIDs = schema.new({ type = "list", list_member = prelude.String })
 
 M.ReplicationConfigurationTemplates = schema.new({ type = "list", list_member = M.ReplicationConfigurationTemplate })
@@ -99,6 +111,8 @@ M.ReplicationServersSecurityGroupsIDs = schema.new({ type = "list", list_member 
 M.SourceServersList = schema.new({ type = "list", list_member = M.SourceServer })
 
 M.ReplicationConfigurationReplicatedDisks = schema.new({ type = "list", list_member = M.ReplicationConfigurationReplicatedDisk })
+
+M.RemoteSourceActionInvocationResultsList = schema.new({ type = "list", list_member = M.RemoteSourceActionInvocationResult })
 
 M.SourceServerActionDocuments = schema.new({ type = "list", list_member = M.SourceServerActionDocument })
 
@@ -138,6 +152,8 @@ M.NetworkMigrationDefintionsIDsFilter = schema.new({ type = "list", list_member 
 
 M.ConstructProperties = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.EnrichedProperties = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.Document })
+
 M.ListNetworkMigrationAnalysesIDsFilter = schema.new({ type = "list", list_member = prelude.String })
 
 M.VpcIDsFilter = schema.new({ type = "list", list_member = prelude.String })
@@ -152,6 +168,8 @@ M.NetworkMigrationExecutionIDsFilter = schema.new({ type = "list", list_member =
 
 M.NetworkMigrationExecutionStatusesFilter = schema.new({ type = "list", list_member = prelude.String })
 
+M.ListNetworkMigrationInsightsTypesFilter = schema.new({ type = "list", list_member = prelude.String })
+
 M.ListNetworkMigrationMapperSegmentConstructsIDsFilter = schema.new({ type = "list", list_member = prelude.String })
 
 M.ListNetworkMigrationMapperSegmentConstructTypesFilter = schema.new({ type = "list", list_member = prelude.String })
@@ -161,6 +179,16 @@ M.ListNetworkMigrationMapperSegmentsIDsFilter = schema.new({ type = "list", list
 M.ListNetworkMigrationMappingsIDsFilter = schema.new({ type = "list", list_member = prelude.String })
 
 M.ListNetworkMigrationMappingUpdatesIDsFilter = schema.new({ type = "list", list_member = prelude.String })
+
+M.RemoteSourceActionJobIDsFilter = schema.new({ type = "list", list_member = prelude.String })
+
+M.SourceServerArnsFilter = schema.new({ type = "list", list_member = prelude.String })
+
+M.RemoteSourceActionArnsFilter = schema.new({ type = "list", list_member = prelude.String })
+
+M.RemoteSourceActionInvocationStatusesFilter = schema.new({ type = "list", list_member = prelude.String })
+
+M.RemoteSourceActionIDsFilter = schema.new({ type = "list", list_member = prelude.String })
 
 M.DescribeSourceServersRequestFiltersIDs = schema.new({ type = "list", list_member = prelude.String })
 
@@ -192,9 +220,17 @@ M.DataReplicationInitiationSteps = schema.new({ type = "list", list_member = M.D
 
 M.IPsList = schema.new({ type = "list", list_member = prelude.String })
 
+M.AssociationCidrList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AssociationVmUUIDList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AssociationUserProvidedIDList = schema.new({ type = "list", list_member = prelude.String })
+
 M.MergeConstructs = schema.new({ type = "list", list_member = M.MergeConstruct })
 
 M.SplitConstructs = schema.new({ type = "list", list_member = M.SplitConstruct })
+
+M.PropertiesToDelete = schema.new({ type = "list", list_member = prelude.String })
 
 M.PostLaunchActionsLaunchStatusList = schema.new({ type = "list", list_member = M.JobPostLaunchActionsLaunchStatus })
 
@@ -2791,6 +2827,12 @@ M.CreateLaunchConfigurationTemplateInput = schema.new({
             name = "mapAutoTaggingMpeID",
             target_id = prelude.String.id,
         }),
+        mapAutoTaggingKey = schema.new({
+            id = id.from(_N, "CreateLaunchConfigurationTemplateInput", "mapAutoTaggingKey"),
+            type = "string",
+            name = "mapAutoTaggingKey",
+            target_id = prelude.String.id,
+        }),
         tags = schema.new({
             id = id.from(_N, "CreateLaunchConfigurationTemplateInput", "tags"),
             type = "map",
@@ -2916,6 +2958,12 @@ M.CreateLaunchConfigurationTemplateOutput = schema.new({
             id = id.from(_N, "CreateLaunchConfigurationTemplateOutput", "mapAutoTaggingMpeID"),
             type = "string",
             name = "mapAutoTaggingMpeID",
+            target_id = prelude.String.id,
+        }),
+        mapAutoTaggingKey = schema.new({
+            id = id.from(_N, "CreateLaunchConfigurationTemplateOutput", "mapAutoTaggingKey"),
+            type = "string",
+            name = "mapAutoTaggingKey",
             target_id = prelude.String.id,
         }),
         tags = schema.new({
@@ -3096,6 +3144,12 @@ M.LaunchConfigurationTemplate = schema.new({
             id = id.from(_N, "LaunchConfigurationTemplate", "mapAutoTaggingMpeID"),
             type = "string",
             name = "mapAutoTaggingMpeID",
+            target_id = prelude.String.id,
+        }),
+        mapAutoTaggingKey = schema.new({
+            id = id.from(_N, "LaunchConfigurationTemplate", "mapAutoTaggingKey"),
+            type = "string",
+            name = "mapAutoTaggingKey",
             target_id = prelude.String.id,
         }),
         tags = schema.new({
@@ -3632,6 +3686,12 @@ M.UpdateLaunchConfigurationTemplateInput = schema.new({
             name = "mapAutoTaggingMpeID",
             target_id = prelude.String.id,
         }),
+        mapAutoTaggingKey = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationTemplateInput", "mapAutoTaggingKey"),
+            type = "string",
+            name = "mapAutoTaggingKey",
+            target_id = prelude.String.id,
+        }),
         launchDisposition = schema.new({
             id = id.from(_N, "UpdateLaunchConfigurationTemplateInput", "launchDisposition"),
             type = "string",
@@ -3749,6 +3809,12 @@ M.UpdateLaunchConfigurationTemplateOutput = schema.new({
             id = id.from(_N, "UpdateLaunchConfigurationTemplateOutput", "mapAutoTaggingMpeID"),
             type = "string",
             name = "mapAutoTaggingMpeID",
+            target_id = prelude.String.id,
+        }),
+        mapAutoTaggingKey = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationTemplateOutput", "mapAutoTaggingKey"),
+            type = "string",
+            name = "mapAutoTaggingKey",
             target_id = prelude.String.id,
         }),
         tags = schema.new({
@@ -4345,6 +4411,12 @@ M.CreateNetworkMigrationDefinitionInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.SourceConfiguration,
         }),
+        definitionType = schema.new({
+            id = id.from(_N, "CreateNetworkMigrationDefinitionInput", "definitionType"),
+            type = "string",
+            name = "definitionType",
+            target_id = prelude.String.id,
+        }),
         targetS3Configuration = schema.new({
             id = id.from(_N, "CreateNetworkMigrationDefinitionInput", "targetS3Configuration"),
             type = "structure",
@@ -4437,6 +4509,12 @@ M.CreateNetworkMigrationDefinitionOutput = schema.new({
             name = "sourceConfigurations",
             target_id = prelude.Document.id,
             list_member = M.SourceConfiguration,
+        }),
+        definitionType = schema.new({
+            id = id.from(_N, "CreateNetworkMigrationDefinitionOutput", "definitionType"),
+            type = "string",
+            name = "definitionType",
+            target_id = prelude.String.id,
         }),
         targetS3Configuration = schema.new({
             id = id.from(_N, "CreateNetworkMigrationDefinitionOutput", "targetS3Configuration"),
@@ -4574,6 +4652,12 @@ M.GetNetworkMigrationDefinitionOutput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.SourceConfiguration,
         }),
+        definitionType = schema.new({
+            id = id.from(_N, "GetNetworkMigrationDefinitionOutput", "definitionType"),
+            type = "string",
+            name = "definitionType",
+            target_id = prelude.String.id,
+        }),
         targetS3Configuration = schema.new({
             id = id.from(_N, "GetNetworkMigrationDefinitionOutput", "targetS3Configuration"),
             type = "structure",
@@ -4681,6 +4765,82 @@ M.GetNetworkMigrationMapperSegmentConstructInput = schema.new({
     },
 })
 
+M.SecurityGroupAssociations = schema.new({
+    id = id.from(_N, "SecurityGroupAssociations"),
+    type = "structure",
+    members = {
+        cidrs = schema.new({
+            id = id.from(_N, "SecurityGroupAssociations", "cidrs"),
+            type = "list",
+            name = "cidrs",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        vmUUIDs = schema.new({
+            id = id.from(_N, "SecurityGroupAssociations", "vmUUIDs"),
+            type = "list",
+            name = "vmUUIDs",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        userProvidedIDs = schema.new({
+            id = id.from(_N, "SecurityGroupAssociations", "userProvidedIDs"),
+            type = "list",
+            name = "userProvidedIDs",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.SecurityGroupConfiguration = schema.new({
+    id = id.from(_N, "SecurityGroupConfiguration"),
+    type = "structure",
+    members = {
+        associations = schema.new({
+            id = id.from(_N, "SecurityGroupConfiguration", "associations"),
+            type = "structure",
+            name = "associations",
+            target_id = id.from(_N, "SecurityGroupAssociations"),
+            target = M.SecurityGroupAssociations,
+        }),
+    },
+})
+
+M.SecurityGroupRuleConfiguration = schema.new({
+    id = id.from(_N, "SecurityGroupRuleConfiguration"),
+    type = "structure",
+    members = {
+        enableReferencing = schema.new({
+            id = id.from(_N, "SecurityGroupRuleConfiguration", "enableReferencing"),
+            type = "boolean",
+            name = "enableReferencing",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.OperationConfigurationUnion = schema.new({
+    id = id.from(_N, "OperationConfigurationUnion"),
+    type = "union",
+    members = {
+        securityGroup = schema.new({
+            id = id.from(_N, "OperationConfigurationUnion", "securityGroup"),
+            type = "structure",
+            name = "securityGroup",
+            target_id = id.from(_N, "SecurityGroupConfiguration"),
+            target = M.SecurityGroupConfiguration,
+        }),
+        securityGroupRule = schema.new({
+            id = id.from(_N, "OperationConfigurationUnion", "securityGroupRule"),
+            type = "structure",
+            name = "securityGroupRule",
+            target_id = id.from(_N, "SecurityGroupRuleConfiguration"),
+            target = M.SecurityGroupRuleConfiguration,
+        }),
+    },
+})
+
 M.NetworkMigrationMapperSegmentConstruct = schema.new({
     id = id.from(_N, "NetworkMigrationMapperSegmentConstruct"),
     type = "structure",
@@ -4740,6 +4900,21 @@ M.NetworkMigrationMapperSegmentConstruct = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+        enrichedProperties = schema.new({
+            id = id.from(_N, "NetworkMigrationMapperSegmentConstruct", "enrichedProperties"),
+            type = "map",
+            name = "enrichedProperties",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Document,
+        }),
+        configuration = schema.new({
+            id = id.from(_N, "NetworkMigrationMapperSegmentConstruct", "configuration"),
+            type = "union",
+            name = "configuration",
+            target_id = id.from(_N, "OperationConfigurationUnion"),
+            target = M.OperationConfigurationUnion,
         }),
     },
 })
@@ -5519,6 +5694,12 @@ M.NetworkMigrationDefinitionSummary = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        definitionType = schema.new({
+            id = id.from(_N, "NetworkMigrationDefinitionSummary", "definitionType"),
+            type = "string",
+            name = "definitionType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5928,6 +6109,204 @@ M.ListNetworkMigrationExecutionsOutput = schema.new({
     },
 })
 
+M.ListNetworkMigrationInsightsFilters = schema.new({
+    id = id.from(_N, "ListNetworkMigrationInsightsFilters"),
+    type = "structure",
+    members = {
+        insightTypes = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsFilters", "insightTypes"),
+            type = "list",
+            name = "insightTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.ListNetworkMigrationInsightsInput = schema.new({
+    id = id.from(_N, "ListNetworkMigrationInsightsRequest"),
+    type = "structure",
+    members = {
+        networkMigrationDefinitionID = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsInput", "networkMigrationDefinitionID"),
+            type = "string",
+            name = "networkMigrationDefinitionID",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        networkMigrationExecutionID = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsInput", "networkMigrationExecutionID"),
+            type = "string",
+            name = "networkMigrationExecutionID",
+            target_id = prelude.String.id,
+        }),
+        producerID = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsInput", "producerID"),
+            type = "string",
+            name = "producerID",
+            target_id = prelude.String.id,
+        }),
+        segmentID = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsInput", "segmentID"),
+            type = "string",
+            name = "segmentID",
+            target_id = prelude.String.id,
+        }),
+        constructID = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsInput", "constructID"),
+            type = "string",
+            name = "constructID",
+            target_id = prelude.String.id,
+        }),
+        filters = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsInput", "filters"),
+            type = "structure",
+            name = "filters",
+            target_id = id.from(_N, "ListNetworkMigrationInsightsFilters"),
+            target = M.ListNetworkMigrationInsightsFilters,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InsightMessage = schema.new({
+    id = id.from(_N, "InsightMessage"),
+    type = "structure",
+    members = {
+        code = schema.new({
+            id = id.from(_N, "InsightMessage", "code"),
+            type = "string",
+            name = "code",
+            target_id = prelude.String.id,
+        }),
+        message = schema.new({
+            id = id.from(_N, "InsightMessage", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+        topic = schema.new({
+            id = id.from(_N, "InsightMessage", "topic"),
+            type = "string",
+            name = "topic",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.NetworkMigrationInsight = schema.new({
+    id = id.from(_N, "NetworkMigrationInsight"),
+    type = "structure",
+    members = {
+        networkMigrationDefinitionID = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "networkMigrationDefinitionID"),
+            type = "string",
+            name = "networkMigrationDefinitionID",
+            target_id = prelude.String.id,
+        }),
+        networkMigrationExecutionID = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "networkMigrationExecutionID"),
+            type = "string",
+            name = "networkMigrationExecutionID",
+            target_id = prelude.String.id,
+        }),
+        producerID = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "producerID"),
+            type = "string",
+            name = "producerID",
+            target_id = prelude.String.id,
+        }),
+        producerType = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "producerType"),
+            type = "string",
+            name = "producerType",
+            target_id = prelude.String.id,
+        }),
+        producerName = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "producerName"),
+            type = "string",
+            name = "producerName",
+            target_id = prelude.String.id,
+        }),
+        segmentID = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "segmentID"),
+            type = "string",
+            name = "segmentID",
+            target_id = prelude.String.id,
+        }),
+        constructID = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "constructID"),
+            type = "string",
+            name = "constructID",
+            target_id = prelude.String.id,
+        }),
+        insightID = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "insightID"),
+            type = "string",
+            name = "insightID",
+            target_id = prelude.String.id,
+        }),
+        insightLevel = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "insightLevel"),
+            type = "string",
+            name = "insightLevel",
+            target_id = prelude.String.id,
+        }),
+        insightType = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "insightType"),
+            type = "string",
+            name = "insightType",
+            target_id = prelude.String.id,
+        }),
+        insightMessage = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "insightMessage"),
+            type = "structure",
+            name = "insightMessage",
+            target_id = id.from(_N, "InsightMessage"),
+            target = M.InsightMessage,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "NetworkMigrationInsight", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListNetworkMigrationInsightsOutput = schema.new({
+    id = id.from(_N, "ListNetworkMigrationInsightsResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.NetworkMigrationInsight,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListNetworkMigrationInsightsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListNetworkMigrationMapperSegmentConstructsFilters = schema.new({
     id = id.from(_N, "ListNetworkMigrationMapperSegmentConstructsFilters"),
     type = "structure",
@@ -5998,6 +6377,18 @@ M.ListNetworkMigrationMapperSegmentConstructsInput = schema.new({
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
+        }),
+        includeEnrichedProperties = schema.new({
+            id = id.from(_N, "ListNetworkMigrationMapperSegmentConstructsInput", "includeEnrichedProperties"),
+            type = "boolean",
+            name = "includeEnrichedProperties",
+            target_id = prelude.Boolean.id,
+        }),
+        includeConfiguration = schema.new({
+            id = id.from(_N, "ListNetworkMigrationMapperSegmentConstructsInput", "includeConfiguration"),
+            type = "boolean",
+            name = "includeConfiguration",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -6621,6 +7012,40 @@ M.StartNetworkMigrationMappingOutput = schema.new({
     },
 })
 
+M.CreateOperation = schema.new({
+    id = id.from(_N, "CreateOperation"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "CreateOperation", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        excluded = schema.new({
+            id = id.from(_N, "CreateOperation", "excluded"),
+            type = "boolean",
+            name = "excluded",
+            target_id = prelude.Boolean.id,
+        }),
+        properties = schema.new({
+            id = id.from(_N, "CreateOperation", "properties"),
+            type = "map",
+            name = "properties",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Document,
+        }),
+        configuration = schema.new({
+            id = id.from(_N, "CreateOperation", "configuration"),
+            type = "union",
+            name = "configuration",
+            target_id = id.from(_N, "OperationConfigurationUnion"),
+            target = M.OperationConfigurationUnion,
+        }),
+    },
+})
+
 M.DeleteOperation = schema.new({
     id = id.from(_N, "DeleteOperation"),
     type = "structure",
@@ -6713,6 +7138,47 @@ M.UpdateOperation = schema.new({
     },
 })
 
+M.UpdateOperationV2 = schema.new({
+    id = id.from(_N, "UpdateOperationV2"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "UpdateOperationV2", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        excluded = schema.new({
+            id = id.from(_N, "UpdateOperationV2", "excluded"),
+            type = "boolean",
+            name = "excluded",
+            target_id = prelude.Boolean.id,
+        }),
+        properties = schema.new({
+            id = id.from(_N, "UpdateOperationV2", "properties"),
+            type = "map",
+            name = "properties",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Document,
+        }),
+        propertiesToDelete = schema.new({
+            id = id.from(_N, "UpdateOperationV2", "propertiesToDelete"),
+            type = "list",
+            name = "propertiesToDelete",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        configuration = schema.new({
+            id = id.from(_N, "UpdateOperationV2", "configuration"),
+            type = "union",
+            name = "configuration",
+            target_id = id.from(_N, "OperationConfigurationUnion"),
+            target = M.OperationConfigurationUnion,
+        }),
+    },
+})
+
 M.OperationUnion = schema.new({
     id = id.from(_N, "OperationUnion"),
     type = "union",
@@ -6745,6 +7211,20 @@ M.OperationUnion = schema.new({
             target_id = id.from(_N, "UpdateOperation"),
             target = M.UpdateOperation,
         }),
+        updateV2 = schema.new({
+            id = id.from(_N, "OperationUnion", "updateV2"),
+            type = "structure",
+            name = "updateV2",
+            target_id = id.from(_N, "UpdateOperationV2"),
+            target = M.UpdateOperationV2,
+        }),
+        create = schema.new({
+            id = id.from(_N, "OperationUnion", "create"),
+            type = "structure",
+            name = "create",
+            target_id = id.from(_N, "CreateOperation"),
+            target = M.CreateOperation,
+        }),
     },
 })
 
@@ -6757,18 +7237,18 @@ M.StartNetworkMigrationMappingUpdateConstruct = schema.new({
             type = "string",
             name = "segmentID",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
+        }),
+        segmentLogicalID = schema.new({
+            id = id.from(_N, "StartNetworkMigrationMappingUpdateConstruct", "segmentLogicalID"),
+            type = "string",
+            name = "segmentLogicalID",
+            target_id = prelude.String.id,
         }),
         constructID = schema.new({
             id = id.from(_N, "StartNetworkMigrationMappingUpdateConstruct", "constructID"),
             type = "string",
             name = "constructID",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         constructType = schema.new({
             id = id.from(_N, "StartNetworkMigrationMappingUpdateConstruct", "constructType"),
@@ -6779,12 +7259,120 @@ M.StartNetworkMigrationMappingUpdateConstruct = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        constructLogicalID = schema.new({
+            id = id.from(_N, "StartNetworkMigrationMappingUpdateConstruct", "constructLogicalID"),
+            type = "string",
+            name = "constructLogicalID",
+            target_id = prelude.String.id,
+        }),
         operation = schema.new({
             id = id.from(_N, "StartNetworkMigrationMappingUpdateConstruct", "operation"),
             type = "union",
             name = "operation",
             target_id = id.from(_N, "OperationUnion"),
             target = M.OperationUnion,
+        }),
+    },
+})
+
+M.SegmentCreateOperation = schema.new({
+    id = id.from(_N, "SegmentCreateOperation"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "SegmentCreateOperation", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "SegmentCreateOperation", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        targetAccount = schema.new({
+            id = id.from(_N, "SegmentCreateOperation", "targetAccount"),
+            type = "string",
+            name = "targetAccount",
+            target_id = prelude.String.id,
+        }),
+        scopeTags = schema.new({
+            id = id.from(_N, "SegmentCreateOperation", "scopeTags"),
+            type = "map",
+            name = "scopeTags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.SegmentDeleteOperation = schema.new({
+    id = id.from(_N, "SegmentDeleteOperation"),
+    type = "structure",
+})
+
+M.SegmentUpdateOperation = schema.new({
+    id = id.from(_N, "SegmentUpdateOperation"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "SegmentUpdateOperation", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "SegmentUpdateOperation", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        targetAccount = schema.new({
+            id = id.from(_N, "SegmentUpdateOperation", "targetAccount"),
+            type = "string",
+            name = "targetAccount",
+            target_id = prelude.String.id,
+        }),
+        scopeTags = schema.new({
+            id = id.from(_N, "SegmentUpdateOperation", "scopeTags"),
+            type = "map",
+            name = "scopeTags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.SegmentOperation = schema.new({
+    id = id.from(_N, "SegmentOperation"),
+    type = "union",
+    members = {
+        create = schema.new({
+            id = id.from(_N, "SegmentOperation", "create"),
+            type = "structure",
+            name = "create",
+            target_id = id.from(_N, "SegmentCreateOperation"),
+            target = M.SegmentCreateOperation,
+        }),
+        update = schema.new({
+            id = id.from(_N, "SegmentOperation", "update"),
+            type = "structure",
+            name = "update",
+            target_id = id.from(_N, "SegmentUpdateOperation"),
+            target = M.SegmentUpdateOperation,
+        }),
+        delete = schema.new({
+            id = id.from(_N, "SegmentOperation", "delete"),
+            type = "structure",
+            name = "delete",
+            target_id = id.from(_N, "SegmentDeleteOperation"),
+            target = M.SegmentDeleteOperation,
         }),
     },
 })
@@ -6798,9 +7386,19 @@ M.StartNetworkMigrationMappingUpdateSegment = schema.new({
             type = "string",
             name = "segmentID",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
+        }),
+        segmentLogicalID = schema.new({
+            id = id.from(_N, "StartNetworkMigrationMappingUpdateSegment", "segmentLogicalID"),
+            type = "string",
+            name = "segmentLogicalID",
+            target_id = prelude.String.id,
+        }),
+        operation = schema.new({
+            id = id.from(_N, "StartNetworkMigrationMappingUpdateSegment", "operation"),
+            type = "union",
+            name = "operation",
+            target_id = id.from(_N, "SegmentOperation"),
+            target = M.SegmentOperation,
         }),
         targetAccount = schema.new({
             id = id.from(_N, "StartNetworkMigrationMappingUpdateSegment", "targetAccount"),
@@ -6994,6 +7592,12 @@ M.UpdateNetworkMigrationDefinitionInput = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        definitionType = schema.new({
+            id = id.from(_N, "UpdateNetworkMigrationDefinitionInput", "definitionType"),
+            type = "string",
+            name = "definitionType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -7031,6 +7635,12 @@ M.UpdateNetworkMigrationDefinitionOutput = schema.new({
             name = "sourceConfigurations",
             target_id = prelude.Document.id,
             list_member = M.SourceConfiguration,
+        }),
+        definitionType = schema.new({
+            id = id.from(_N, "UpdateNetworkMigrationDefinitionOutput", "definitionType"),
+            type = "string",
+            name = "definitionType",
+            target_id = prelude.String.id,
         }),
         targetS3Configuration = schema.new({
             id = id.from(_N, "UpdateNetworkMigrationDefinitionOutput", "targetS3Configuration"),
@@ -7240,6 +7850,721 @@ M.UpdateNetworkMigrationMapperSegmentOutput = schema.new({
     },
 })
 
+M.ListRemoteSourceActionInvocationsRequestFilters = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionInvocationsRequestFilters"),
+    type = "structure",
+    members = {
+        sourceServerArns = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsRequestFilters", "sourceServerArns"),
+            type = "list",
+            name = "sourceServerArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        remoteSourceActionArns = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsRequestFilters", "remoteSourceActionArns"),
+            type = "list",
+            name = "remoteSourceActionArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        statuses = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsRequestFilters", "statuses"),
+            type = "list",
+            name = "statuses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.ListRemoteSourceActionInvocationsInput = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionInvocationsRequest"),
+    type = "structure",
+    members = {
+        remoteSourceActionJobID = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsInput", "remoteSourceActionJobID"),
+            type = "string",
+            name = "remoteSourceActionJobID",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        filters = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsInput", "filters"),
+            type = "structure",
+            name = "filters",
+            target_id = id.from(_N, "ListRemoteSourceActionInvocationsRequestFilters"),
+            target = M.ListRemoteSourceActionInvocationsRequestFilters,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RemoteSourceActionInvocation = schema.new({
+    id = id.from(_N, "RemoteSourceActionInvocation"),
+    type = "structure",
+    members = {
+        sourceServerArn = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocation", "sourceServerArn"),
+            type = "string",
+            name = "sourceServerArn",
+            target_id = prelude.String.id,
+        }),
+        remoteSourceActionArn = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocation", "remoteSourceActionArn"),
+            type = "string",
+            name = "remoteSourceActionArn",
+            target_id = prelude.String.id,
+        }),
+        ssmCommandInvocationID = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocation", "ssmCommandInvocationID"),
+            type = "string",
+            name = "ssmCommandInvocationID",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocation", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        startedAt = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocation", "startedAt"),
+            type = "timestamp",
+            name = "startedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        endedAt = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocation", "endedAt"),
+            type = "timestamp",
+            name = "endedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListRemoteSourceActionInvocationsOutput = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionInvocationsResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.RemoteSourceActionInvocation,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListRemoteSourceActionJobsRequestFilters = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionJobsRequestFilters"),
+    type = "structure",
+    members = {
+        remoteSourceActionJobIDs = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionJobsRequestFilters", "remoteSourceActionJobIDs"),
+            type = "list",
+            name = "remoteSourceActionJobIDs",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.ListRemoteSourceActionJobsInput = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionJobsRequest"),
+    type = "structure",
+    members = {
+        filters = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionJobsInput", "filters"),
+            type = "structure",
+            name = "filters",
+            target_id = id.from(_N, "ListRemoteSourceActionJobsRequestFilters"),
+            target = M.ListRemoteSourceActionJobsRequestFilters,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionJobsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionJobsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionJobsInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RemoteSourceActionJob = schema.new({
+    id = id.from(_N, "RemoteSourceActionJob"),
+    type = "structure",
+    members = {
+        remoteSourceActionJobID = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "remoteSourceActionJobID"),
+            type = "string",
+            name = "remoteSourceActionJobID",
+            target_id = prelude.String.id,
+        }),
+        arn = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        sourceServerArns = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "sourceServerArns"),
+            type = "list",
+            name = "sourceServerArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        remoteSourceActionArns = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "remoteSourceActionArns"),
+            type = "list",
+            name = "remoteSourceActionArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        connectorArn = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "connectorArn"),
+            type = "string",
+            name = "connectorArn",
+            target_id = prelude.String.id,
+        }),
+        startedAt = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "startedAt"),
+            type = "timestamp",
+            name = "startedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        endedAt = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "endedAt"),
+            type = "timestamp",
+            name = "endedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "RemoteSourceActionJob", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.ListRemoteSourceActionJobsOutput = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionJobsResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionJobsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.RemoteSourceActionJob,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionJobsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StartRemoteSourceActionJobInput = schema.new({
+    id = id.from(_N, "StartRemoteSourceActionJobRequest"),
+    type = "structure",
+    members = {
+        remoteSourceActionArns = schema.new({
+            id = id.from(_N, "StartRemoteSourceActionJobInput", "remoteSourceActionArns"),
+            type = "list",
+            name = "remoteSourceActionArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        connectorArn = schema.new({
+            id = id.from(_N, "StartRemoteSourceActionJobInput", "connectorArn"),
+            type = "string",
+            name = "connectorArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        sourceServerArns = schema.new({
+            id = id.from(_N, "StartRemoteSourceActionJobInput", "sourceServerArns"),
+            type = "list",
+            name = "sourceServerArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "StartRemoteSourceActionJobInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "StartRemoteSourceActionJobInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "StartRemoteSourceActionJobInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StartRemoteSourceActionJobOutput = schema.new({
+    id = id.from(_N, "StartRemoteSourceActionJobResponse"),
+    type = "structure",
+    members = {
+        remoteSourceActionJob = schema.new({
+            id = id.from(_N, "StartRemoteSourceActionJobOutput", "remoteSourceActionJob"),
+            type = "structure",
+            name = "remoteSourceActionJob",
+            target_id = id.from(_N, "RemoteSourceActionJob"),
+            target = M.RemoteSourceActionJob,
+        }),
+    },
+})
+
+M.CreateRemoteSourceActionInput = schema.new({
+    id = id.from(_N, "CreateRemoteSourceActionRequest"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionInput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionInput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        ssmParameterName = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionInput", "ssmParameterName"),
+            type = "string",
+            name = "ssmParameterName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        timeoutSeconds = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionInput", "timeoutSeconds"),
+            type = "integer",
+            name = "timeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        operatingSystem = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionInput", "operatingSystem"),
+            type = "string",
+            name = "operatingSystem",
+            target_id = prelude.String.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateRemoteSourceActionOutput = schema.new({
+    id = id.from(_N, "CreateRemoteSourceActionResponse"),
+    type = "structure",
+    members = {
+        remoteSourceActionID = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionOutput", "remoteSourceActionID"),
+            type = "string",
+            name = "remoteSourceActionID",
+            target_id = prelude.String.id,
+        }),
+        arn = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+        }),
+        name = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionOutput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        ssmParameterName = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionOutput", "ssmParameterName"),
+            type = "string",
+            name = "ssmParameterName",
+            target_id = prelude.String.id,
+        }),
+        timeoutSeconds = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionOutput", "timeoutSeconds"),
+            type = "integer",
+            name = "timeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        operatingSystem = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionOutput", "operatingSystem"),
+            type = "string",
+            name = "operatingSystem",
+            target_id = prelude.String.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateRemoteSourceActionOutput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.DeleteRemoteSourceActionInput = schema.new({
+    id = id.from(_N, "DeleteRemoteSourceActionRequest"),
+    type = "structure",
+    members = {
+        remoteSourceActionID = schema.new({
+            id = id.from(_N, "DeleteRemoteSourceActionInput", "remoteSourceActionID"),
+            type = "string",
+            name = "remoteSourceActionID",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "DeleteRemoteSourceActionInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteRemoteSourceActionOutput = schema.new({
+    id = id.from(_N, "DeleteRemoteSourceActionResponse"),
+    type = "structure",
+})
+
+M.ListRemoteSourceActionsRequestFilters = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionsRequestFilters"),
+    type = "structure",
+    members = {
+        remoteSourceActionIDs = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionsRequestFilters", "remoteSourceActionIDs"),
+            type = "list",
+            name = "remoteSourceActionIDs",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.ListRemoteSourceActionsInput = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionsRequest"),
+    type = "structure",
+    members = {
+        filters = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionsInput", "filters"),
+            type = "structure",
+            name = "filters",
+            target_id = id.from(_N, "ListRemoteSourceActionsRequestFilters"),
+            target = M.ListRemoteSourceActionsRequestFilters,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionsInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RemoteSourceAction = schema.new({
+    id = id.from(_N, "RemoteSourceAction"),
+    type = "structure",
+    members = {
+        remoteSourceActionID = schema.new({
+            id = id.from(_N, "RemoteSourceAction", "remoteSourceActionID"),
+            type = "string",
+            name = "remoteSourceActionID",
+            target_id = prelude.String.id,
+        }),
+        arn = schema.new({
+            id = id.from(_N, "RemoteSourceAction", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+        }),
+        name = schema.new({
+            id = id.from(_N, "RemoteSourceAction", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "RemoteSourceAction", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        ssmParameterName = schema.new({
+            id = id.from(_N, "RemoteSourceAction", "ssmParameterName"),
+            type = "string",
+            name = "ssmParameterName",
+            target_id = prelude.String.id,
+        }),
+        timeoutSeconds = schema.new({
+            id = id.from(_N, "RemoteSourceAction", "timeoutSeconds"),
+            type = "integer",
+            name = "timeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        operatingSystem = schema.new({
+            id = id.from(_N, "RemoteSourceAction", "operatingSystem"),
+            type = "string",
+            name = "operatingSystem",
+            target_id = prelude.String.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "RemoteSourceAction", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.ListRemoteSourceActionsOutput = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionsResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.RemoteSourceAction,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateRemoteSourceActionInput = schema.new({
+    id = id.from(_N, "UpdateRemoteSourceActionRequest"),
+    type = "structure",
+    members = {
+        remoteSourceActionID = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionInput", "remoteSourceActionID"),
+            type = "string",
+            name = "remoteSourceActionID",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionInput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionInput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        ssmParameterName = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionInput", "ssmParameterName"),
+            type = "string",
+            name = "ssmParameterName",
+            target_id = prelude.String.id,
+        }),
+        timeoutSeconds = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionInput", "timeoutSeconds"),
+            type = "integer",
+            name = "timeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        operatingSystem = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionInput", "operatingSystem"),
+            type = "string",
+            name = "operatingSystem",
+            target_id = prelude.String.id,
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateRemoteSourceActionOutput = schema.new({
+    id = id.from(_N, "UpdateRemoteSourceActionResponse"),
+    type = "structure",
+    members = {
+        remoteSourceActionID = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionOutput", "remoteSourceActionID"),
+            type = "string",
+            name = "remoteSourceActionID",
+            target_id = prelude.String.id,
+        }),
+        arn = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+        }),
+        name = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionOutput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        ssmParameterName = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionOutput", "ssmParameterName"),
+            type = "string",
+            name = "ssmParameterName",
+            target_id = prelude.String.id,
+        }),
+        timeoutSeconds = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionOutput", "timeoutSeconds"),
+            type = "integer",
+            name = "timeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        operatingSystem = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionOutput", "operatingSystem"),
+            type = "string",
+            name = "operatingSystem",
+            target_id = prelude.String.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "UpdateRemoteSourceActionOutput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
 M.FsxOntapConfiguration = schema.new({
     id = id.from(_N, "FsxOntapConfiguration"),
     type = "structure",
@@ -7427,6 +8752,12 @@ M.CreateReplicationConfigurationTemplateInput = schema.new({
             name = "storeSnapshotOnLocalZone",
             target_id = prelude.Boolean.id,
         }),
+        outpostSnapshotLocation = schema.new({
+            id = id.from(_N, "CreateReplicationConfigurationTemplateInput", "outpostSnapshotLocation"),
+            type = "string",
+            name = "outpostSnapshotLocation",
+            target_id = prelude.String.id,
+        }),
         storageConfiguration = schema.new({
             id = id.from(_N, "CreateReplicationConfigurationTemplateInput", "storageConfiguration"),
             type = "structure",
@@ -7559,6 +8890,12 @@ M.CreateReplicationConfigurationTemplateOutput = schema.new({
             type = "boolean",
             name = "storeSnapshotOnLocalZone",
             target_id = prelude.Boolean.id,
+        }),
+        outpostSnapshotLocation = schema.new({
+            id = id.from(_N, "CreateReplicationConfigurationTemplateOutput", "outpostSnapshotLocation"),
+            type = "string",
+            name = "outpostSnapshotLocation",
+            target_id = prelude.String.id,
         }),
         storageConfiguration = schema.new({
             id = id.from(_N, "CreateReplicationConfigurationTemplateOutput", "storageConfiguration"),
@@ -7740,6 +9077,12 @@ M.ReplicationConfigurationTemplate = schema.new({
             name = "storeSnapshotOnLocalZone",
             target_id = prelude.Boolean.id,
         }),
+        outpostSnapshotLocation = schema.new({
+            id = id.from(_N, "ReplicationConfigurationTemplate", "outpostSnapshotLocation"),
+            type = "string",
+            name = "outpostSnapshotLocation",
+            target_id = prelude.String.id,
+        }),
         storageConfiguration = schema.new({
             id = id.from(_N, "ReplicationConfigurationTemplate", "storageConfiguration"),
             type = "structure",
@@ -7885,6 +9228,12 @@ M.UpdateReplicationConfigurationTemplateInput = schema.new({
             name = "storeSnapshotOnLocalZone",
             target_id = prelude.Boolean.id,
         }),
+        outpostSnapshotLocation = schema.new({
+            id = id.from(_N, "UpdateReplicationConfigurationTemplateInput", "outpostSnapshotLocation"),
+            type = "string",
+            name = "outpostSnapshotLocation",
+            target_id = prelude.String.id,
+        }),
         storageConfiguration = schema.new({
             id = id.from(_N, "UpdateReplicationConfigurationTemplateInput", "storageConfiguration"),
             type = "structure",
@@ -8017,6 +9366,12 @@ M.UpdateReplicationConfigurationTemplateOutput = schema.new({
             type = "boolean",
             name = "storeSnapshotOnLocalZone",
             target_id = prelude.Boolean.id,
+        }),
+        outpostSnapshotLocation = schema.new({
+            id = id.from(_N, "UpdateReplicationConfigurationTemplateOutput", "outpostSnapshotLocation"),
+            type = "string",
+            name = "outpostSnapshotLocation",
+            target_id = prelude.String.id,
         }),
         storageConfiguration = schema.new({
             id = id.from(_N, "UpdateReplicationConfigurationTemplateOutput", "storageConfiguration"),
@@ -8261,6 +9616,12 @@ M.DataReplicationInfo = schema.new({
             id = id.from(_N, "DataReplicationInfo", "replicatorId"),
             type = "string",
             name = "replicatorId",
+            target_id = prelude.String.id,
+        }),
+        stagingOutpostArn = schema.new({
+            id = id.from(_N, "DataReplicationInfo", "stagingOutpostArn"),
+            type = "string",
+            name = "stagingOutpostArn",
             target_id = prelude.String.id,
         }),
     },
@@ -9377,6 +10738,107 @@ M.GetLaunchConfigurationOutput = schema.new({
             name = "mapAutoTaggingMpeID",
             target_id = prelude.String.id,
         }),
+        mapAutoTaggingKey = schema.new({
+            id = id.from(_N, "GetLaunchConfigurationOutput", "mapAutoTaggingKey"),
+            type = "string",
+            name = "mapAutoTaggingKey",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetLaunchConfigurationDefaultsInput = schema.new({
+    id = id.from(_N, "GetLaunchConfigurationDefaultsRequest"),
+    type = "structure",
+    members = {
+        sourceServerID = schema.new({
+            id = id.from(_N, "GetLaunchConfigurationDefaultsInput", "sourceServerID"),
+            type = "string",
+            name = "sourceServerID",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "GetLaunchConfigurationDefaultsInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SourceServerVolumeConfiguration = schema.new({
+    id = id.from(_N, "SourceServerVolumeConfiguration"),
+    type = "structure",
+    members = {
+        volumeType = schema.new({
+            id = id.from(_N, "SourceServerVolumeConfiguration", "volumeType"),
+            type = "string",
+            name = "volumeType",
+            target_id = prelude.String.id,
+        }),
+        iops = schema.new({
+            id = id.from(_N, "SourceServerVolumeConfiguration", "iops"),
+            type = "long",
+            name = "iops",
+            target_id = prelude.Long.id,
+        }),
+        throughput = schema.new({
+            id = id.from(_N, "SourceServerVolumeConfiguration", "throughput"),
+            type = "long",
+            name = "throughput",
+            target_id = prelude.Long.id,
+        }),
+        volumeInitializationRate = schema.new({
+            id = id.from(_N, "SourceServerVolumeConfiguration", "volumeInitializationRate"),
+            type = "long",
+            name = "volumeInitializationRate",
+            target_id = prelude.Long.id,
+        }),
+        deleteOnTermination = schema.new({
+            id = id.from(_N, "SourceServerVolumeConfiguration", "deleteOnTermination"),
+            type = "string",
+            name = "deleteOnTermination",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetLaunchConfigurationDefaultsOutput = schema.new({
+    id = id.from(_N, "GetLaunchConfigurationDefaultsResponse"),
+    type = "structure",
+    members = {
+        sourceServerID = schema.new({
+            id = id.from(_N, "GetLaunchConfigurationDefaultsOutput", "sourceServerID"),
+            type = "string",
+            name = "sourceServerID",
+            target_id = prelude.String.id,
+        }),
+        smallVolumeMaxSize = schema.new({
+            id = id.from(_N, "GetLaunchConfigurationDefaultsOutput", "smallVolumeMaxSize"),
+            type = "long",
+            name = "smallVolumeMaxSize",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        smallVolumeConfiguration = schema.new({
+            id = id.from(_N, "GetLaunchConfigurationDefaultsOutput", "smallVolumeConfiguration"),
+            type = "structure",
+            name = "smallVolumeConfiguration",
+            target_id = id.from(_N, "SourceServerVolumeConfiguration"),
+            target = M.SourceServerVolumeConfiguration,
+        }),
+        largeVolumeConfiguration = schema.new({
+            id = id.from(_N, "GetLaunchConfigurationDefaultsOutput", "largeVolumeConfiguration"),
+            type = "structure",
+            name = "largeVolumeConfiguration",
+            target_id = id.from(_N, "SourceServerVolumeConfiguration"),
+            target = M.SourceServerVolumeConfiguration,
+        }),
     },
 })
 
@@ -9564,12 +11026,109 @@ M.GetReplicationConfigurationOutput = schema.new({
             name = "storeSnapshotOnLocalZone",
             target_id = prelude.Boolean.id,
         }),
+        outpostSnapshotLocation = schema.new({
+            id = id.from(_N, "GetReplicationConfigurationOutput", "outpostSnapshotLocation"),
+            type = "string",
+            name = "outpostSnapshotLocation",
+            target_id = prelude.String.id,
+        }),
         storageConfiguration = schema.new({
             id = id.from(_N, "GetReplicationConfigurationOutput", "storageConfiguration"),
             type = "structure",
             name = "storageConfiguration",
             target_id = id.from(_N, "StorageConfiguration"),
             target = M.StorageConfiguration,
+        }),
+    },
+})
+
+M.ListRemoteSourceActionInvocationResultsInput = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionInvocationResultsRequest"),
+    type = "structure",
+    members = {
+        sourceServerID = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationResultsInput", "sourceServerID"),
+            type = "string",
+            name = "sourceServerID",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationResultsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationResultsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationResultsInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RemoteSourceActionInvocationResult = schema.new({
+    id = id.from(_N, "RemoteSourceActionInvocationResult"),
+    type = "structure",
+    members = {
+        remoteSourceActionID = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocationResult", "remoteSourceActionID"),
+            type = "string",
+            name = "remoteSourceActionID",
+            target_id = prelude.String.id,
+        }),
+        connectorOwnerAccountID = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocationResult", "connectorOwnerAccountID"),
+            type = "string",
+            name = "connectorOwnerAccountID",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocationResult", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        startedAt = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocationResult", "startedAt"),
+            type = "timestamp",
+            name = "startedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        endedAt = schema.new({
+            id = id.from(_N, "RemoteSourceActionInvocationResult", "endedAt"),
+            type = "timestamp",
+            name = "endedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListRemoteSourceActionInvocationResultsOutput = schema.new({
+    id = id.from(_N, "ListRemoteSourceActionInvocationResultsResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationResultsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.RemoteSourceActionInvocationResult,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListRemoteSourceActionInvocationResultsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -10891,6 +12450,12 @@ M.UpdateLaunchConfigurationInput = schema.new({
             name = "mapAutoTaggingMpeID",
             target_id = prelude.String.id,
         }),
+        mapAutoTaggingKey = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationInput", "mapAutoTaggingKey"),
+            type = "string",
+            name = "mapAutoTaggingKey",
+            target_id = prelude.String.id,
+        }),
         accountID = schema.new({
             id = id.from(_N, "UpdateLaunchConfigurationInput", "accountID"),
             type = "string",
@@ -10977,6 +12542,93 @@ M.UpdateLaunchConfigurationOutput = schema.new({
             type = "string",
             name = "mapAutoTaggingMpeID",
             target_id = prelude.String.id,
+        }),
+        mapAutoTaggingKey = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationOutput", "mapAutoTaggingKey"),
+            type = "string",
+            name = "mapAutoTaggingKey",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateLaunchConfigurationDefaultsInput = schema.new({
+    id = id.from(_N, "UpdateLaunchConfigurationDefaultsRequest"),
+    type = "structure",
+    members = {
+        sourceServerID = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationDefaultsInput", "sourceServerID"),
+            type = "string",
+            name = "sourceServerID",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        accountID = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationDefaultsInput", "accountID"),
+            type = "string",
+            name = "accountID",
+            target_id = prelude.String.id,
+        }),
+        smallVolumeMaxSize = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationDefaultsInput", "smallVolumeMaxSize"),
+            type = "long",
+            name = "smallVolumeMaxSize",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        smallVolumeConfiguration = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationDefaultsInput", "smallVolumeConfiguration"),
+            type = "structure",
+            name = "smallVolumeConfiguration",
+            target_id = id.from(_N, "SourceServerVolumeConfiguration"),
+            target = M.SourceServerVolumeConfiguration,
+        }),
+        largeVolumeConfiguration = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationDefaultsInput", "largeVolumeConfiguration"),
+            type = "structure",
+            name = "largeVolumeConfiguration",
+            target_id = id.from(_N, "SourceServerVolumeConfiguration"),
+            target = M.SourceServerVolumeConfiguration,
+        }),
+    },
+})
+
+M.UpdateLaunchConfigurationDefaultsOutput = schema.new({
+    id = id.from(_N, "UpdateLaunchConfigurationDefaultsResponse"),
+    type = "structure",
+    members = {
+        sourceServerID = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationDefaultsOutput", "sourceServerID"),
+            type = "string",
+            name = "sourceServerID",
+            target_id = prelude.String.id,
+        }),
+        smallVolumeMaxSize = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationDefaultsOutput", "smallVolumeMaxSize"),
+            type = "long",
+            name = "smallVolumeMaxSize",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        smallVolumeConfiguration = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationDefaultsOutput", "smallVolumeConfiguration"),
+            type = "structure",
+            name = "smallVolumeConfiguration",
+            target_id = id.from(_N, "SourceServerVolumeConfiguration"),
+            target = M.SourceServerVolumeConfiguration,
+        }),
+        largeVolumeConfiguration = schema.new({
+            id = id.from(_N, "UpdateLaunchConfigurationDefaultsOutput", "largeVolumeConfiguration"),
+            type = "structure",
+            name = "largeVolumeConfiguration",
+            target_id = id.from(_N, "SourceServerVolumeConfiguration"),
+            target = M.SourceServerVolumeConfiguration,
         }),
     },
 })
@@ -11109,6 +12761,12 @@ M.UpdateReplicationConfigurationInput = schema.new({
             name = "storeSnapshotOnLocalZone",
             target_id = prelude.Boolean.id,
         }),
+        outpostSnapshotLocation = schema.new({
+            id = id.from(_N, "UpdateReplicationConfigurationInput", "outpostSnapshotLocation"),
+            type = "string",
+            name = "outpostSnapshotLocation",
+            target_id = prelude.String.id,
+        }),
         storageConfiguration = schema.new({
             id = id.from(_N, "UpdateReplicationConfigurationInput", "storageConfiguration"),
             type = "structure",
@@ -11237,6 +12895,12 @@ M.UpdateReplicationConfigurationOutput = schema.new({
             type = "boolean",
             name = "storeSnapshotOnLocalZone",
             target_id = prelude.Boolean.id,
+        }),
+        outpostSnapshotLocation = schema.new({
+            id = id.from(_N, "UpdateReplicationConfigurationOutput", "outpostSnapshotLocation"),
+            type = "string",
+            name = "outpostSnapshotLocation",
+            target_id = prelude.String.id,
         }),
         storageConfiguration = schema.new({
             id = id.from(_N, "UpdateReplicationConfigurationOutput", "storageConfiguration"),
@@ -12573,6 +14237,18 @@ M.CreateNetworkMigrationDefinition = schema.operation({
     },
 })
 
+M.CreateRemoteSourceAction = schema.operation({
+    id = id.from("com.amazonaws.mgn", "CreateRemoteSourceAction"),
+    input = M.CreateRemoteSourceActionInput,
+    output = M.CreateRemoteSourceActionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/CreateRemoteSourceAction" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateReplicationConfigurationTemplate = schema.operation({
     id = id.from("com.amazonaws.mgn", "CreateReplicationConfigurationTemplate"),
     input = M.CreateReplicationConfigurationTemplateInput,
@@ -12651,6 +14327,18 @@ M.DeleteNetworkMigrationDefinition = schema.operation({
     output = M.DeleteNetworkMigrationDefinitionOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/network-migration/DeleteNetworkMigrationDefinition" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteRemoteSourceAction = schema.operation({
+    id = id.from("com.amazonaws.mgn", "DeleteRemoteSourceAction"),
+    input = M.DeleteRemoteSourceActionInput,
+    output = M.DeleteRemoteSourceActionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/DeleteRemoteSourceAction" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -12831,6 +14519,18 @@ M.GetLaunchConfiguration = schema.operation({
     output = M.GetLaunchConfigurationOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/GetLaunchConfiguration" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetLaunchConfigurationDefaults = schema.operation({
+    id = id.from("com.amazonaws.mgn", "GetLaunchConfigurationDefaults"),
+    input = M.GetLaunchConfigurationDefaultsInput,
+    output = M.GetLaunchConfigurationDefaultsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetLaunchConfigurationDefaults" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -13077,6 +14777,18 @@ M.ListNetworkMigrationExecutions = schema.operation({
     },
 })
 
+M.ListNetworkMigrationInsights = schema.operation({
+    id = id.from("com.amazonaws.mgn", "ListNetworkMigrationInsights"),
+    input = M.ListNetworkMigrationInsightsInput,
+    output = M.ListNetworkMigrationInsightsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/network-migration/ListNetworkMigrationInsights" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListNetworkMigrationMapperSegmentConstructs = schema.operation({
     id = id.from("com.amazonaws.mgn", "ListNetworkMigrationMapperSegmentConstructs"),
     input = M.ListNetworkMigrationMapperSegmentConstructsInput,
@@ -13119,6 +14831,54 @@ M.ListNetworkMigrationMappingUpdates = schema.operation({
     output = M.ListNetworkMigrationMappingUpdatesOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/network-migration/ListNetworkMigrationMappingUpdates" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListRemoteSourceActionInvocationResults = schema.operation({
+    id = id.from("com.amazonaws.mgn", "ListRemoteSourceActionInvocationResults"),
+    input = M.ListRemoteSourceActionInvocationResultsInput,
+    output = M.ListRemoteSourceActionInvocationResultsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListRemoteSourceActionInvocationResults" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListRemoteSourceActionInvocations = schema.operation({
+    id = id.from("com.amazonaws.mgn", "ListRemoteSourceActionInvocations"),
+    input = M.ListRemoteSourceActionInvocationsInput,
+    output = M.ListRemoteSourceActionInvocationsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListRemoteSourceActionInvocations" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListRemoteSourceActionJobs = schema.operation({
+    id = id.from("com.amazonaws.mgn", "ListRemoteSourceActionJobs"),
+    input = M.ListRemoteSourceActionJobsInput,
+    output = M.ListRemoteSourceActionJobsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListRemoteSourceActionJobs" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListRemoteSourceActions = schema.operation({
+    id = id.from("com.amazonaws.mgn", "ListRemoteSourceActions"),
+    input = M.ListRemoteSourceActionsInput,
+    output = M.ListRemoteSourceActionsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListRemoteSourceActions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -13377,6 +15137,18 @@ M.StartNetworkMigrationMappingUpdate = schema.operation({
     },
 })
 
+M.StartRemoteSourceActionJob = schema.operation({
+    id = id.from("com.amazonaws.mgn", "StartRemoteSourceActionJob"),
+    input = M.StartRemoteSourceActionJobInput,
+    output = M.StartRemoteSourceActionJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/StartRemoteSourceActionJob" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.StartReplication = schema.operation({
     id = id.from("com.amazonaws.mgn", "StartReplication"),
     input = M.StartReplicationInput,
@@ -13509,6 +15281,18 @@ M.UpdateLaunchConfiguration = schema.operation({
     },
 })
 
+M.UpdateLaunchConfigurationDefaults = schema.operation({
+    id = id.from("com.amazonaws.mgn", "UpdateLaunchConfigurationDefaults"),
+    input = M.UpdateLaunchConfigurationDefaultsInput,
+    output = M.UpdateLaunchConfigurationDefaultsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/UpdateLaunchConfigurationDefaults" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.UpdateLaunchConfigurationTemplate = schema.operation({
     id = id.from("com.amazonaws.mgn", "UpdateLaunchConfigurationTemplate"),
     input = M.UpdateLaunchConfigurationTemplateInput,
@@ -13539,6 +15323,18 @@ M.UpdateNetworkMigrationMapperSegment = schema.operation({
     output = M.UpdateNetworkMigrationMapperSegmentOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/network-migration/UpdateNetworkMigrationMapperSegment" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateRemoteSourceAction = schema.operation({
+    id = id.from("com.amazonaws.mgn", "UpdateRemoteSourceAction"),
+    input = M.UpdateRemoteSourceActionInput,
+    output = M.UpdateRemoteSourceActionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/UpdateRemoteSourceAction" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

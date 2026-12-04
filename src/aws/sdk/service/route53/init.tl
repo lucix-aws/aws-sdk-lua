@@ -25,6 +25,7 @@ local record Client
     changeTagsForResource: function(Client, types.ChangeTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ChangeTagsForResourceOutput>
     createCidrCollection: function(Client, types.CreateCidrCollectionInput, ? base_client.InvokeOptions): async.Operation<types.CreateCidrCollectionOutput>
     createHealthCheck: function(Client, types.CreateHealthCheckInput, ? base_client.InvokeOptions): async.Operation<types.CreateHealthCheckOutput>
+    createHealthCheckSource: function(Client, types.CreateHealthCheckSourceInput, ? base_client.InvokeOptions): async.Operation<types.CreateHealthCheckSourceOutput>
     createHostedZone: function(Client, types.CreateHostedZoneInput, ? base_client.InvokeOptions): async.Operation<types.CreateHostedZoneOutput>
     createKeySigningKey: function(Client, types.CreateKeySigningKeyInput, ? base_client.InvokeOptions): async.Operation<types.CreateKeySigningKeyOutput>
     createQueryLoggingConfig: function(Client, types.CreateQueryLoggingConfigInput, ? base_client.InvokeOptions): async.Operation<types.CreateQueryLoggingConfigOutput>
@@ -37,6 +38,7 @@ local record Client
     deactivateKeySigningKey: function(Client, types.DeactivateKeySigningKeyInput, ? base_client.InvokeOptions): async.Operation<types.DeactivateKeySigningKeyOutput>
     deleteCidrCollection: function(Client, types.DeleteCidrCollectionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCidrCollectionOutput>
     deleteHealthCheck: function(Client, types.DeleteHealthCheckInput, ? base_client.InvokeOptions): async.Operation<types.DeleteHealthCheckOutput>
+    deleteHealthCheckSource: function(Client, types.DeleteHealthCheckSourceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteHealthCheckSourceOutput>
     deleteHostedZone: function(Client, types.DeleteHostedZoneInput, ? base_client.InvokeOptions): async.Operation<types.DeleteHostedZoneOutput>
     deleteKeySigningKey: function(Client, types.DeleteKeySigningKeyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteKeySigningKeyOutput>
     deleteQueryLoggingConfig: function(Client, types.DeleteQueryLoggingConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteQueryLoggingConfigOutput>
@@ -56,8 +58,10 @@ local record Client
     getHealthCheck: function(Client, types.GetHealthCheckInput, ? base_client.InvokeOptions): async.Operation<types.GetHealthCheckOutput>
     getHealthCheckCount: function(Client, types.GetHealthCheckCountInput, ? base_client.InvokeOptions): async.Operation<types.GetHealthCheckCountOutput>
     getHealthCheckLastFailureReason: function(Client, types.GetHealthCheckLastFailureReasonInput, ? base_client.InvokeOptions): async.Operation<types.GetHealthCheckLastFailureReasonOutput>
+    getHealthCheckSource: function(Client, types.GetHealthCheckSourceInput, ? base_client.InvokeOptions): async.Operation<types.GetHealthCheckSourceOutput>
     getHealthCheckStatus: function(Client, types.GetHealthCheckStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetHealthCheckStatusOutput>
     getHostedZone: function(Client, types.GetHostedZoneInput, ? base_client.InvokeOptions): async.Operation<types.GetHostedZoneOutput>
+    getHostedZoneChangeBatch: function(Client, types.GetHostedZoneChangeBatchInput, ? base_client.InvokeOptions): async.Operation<types.GetHostedZoneChangeBatchOutput>
     getHostedZoneCount: function(Client, types.GetHostedZoneCountInput, ? base_client.InvokeOptions): async.Operation<types.GetHostedZoneCountOutput>
     getHostedZoneLimit: function(Client, types.GetHostedZoneLimitInput, ? base_client.InvokeOptions): async.Operation<types.GetHostedZoneLimitOutput>
     getQueryLoggingConfig: function(Client, types.GetQueryLoggingConfigInput, ? base_client.InvokeOptions): async.Operation<types.GetQueryLoggingConfigOutput>
@@ -71,10 +75,14 @@ local record Client
     listCidrLocations: function(Client, types.ListCidrLocationsInput, ? base_client.InvokeOptions): async.Operation<types.ListCidrLocationsOutput>
     listGeoLocations: function(Client, types.ListGeoLocationsInput, ? base_client.InvokeOptions): async.Operation<types.ListGeoLocationsOutput>
     listHealthChecks: function(Client, types.ListHealthChecksInput, ? base_client.InvokeOptions): async.Operation<types.ListHealthChecksOutput>
+    listHealthChecksBySource: function(Client, types.ListHealthChecksBySourceInput, ? base_client.InvokeOptions): async.Operation<types.ListHealthChecksBySourceOutput>
+    listHealthCheckSources: function(Client, types.ListHealthCheckSourcesInput, ? base_client.InvokeOptions): async.Operation<types.ListHealthCheckSourcesOutput>
+    listHostedZoneChangeBatches: function(Client, types.ListHostedZoneChangeBatchesInput, ? base_client.InvokeOptions): async.Operation<types.ListHostedZoneChangeBatchesOutput>
     listHostedZones: function(Client, types.ListHostedZonesInput, ? base_client.InvokeOptions): async.Operation<types.ListHostedZonesOutput>
     listHostedZonesByName: function(Client, types.ListHostedZonesByNameInput, ? base_client.InvokeOptions): async.Operation<types.ListHostedZonesByNameOutput>
     listHostedZonesByVPC: function(Client, types.ListHostedZonesByVPCInput, ? base_client.InvokeOptions): async.Operation<types.ListHostedZonesByVPCOutput>
     listQueryLoggingConfigs: function(Client, types.ListQueryLoggingConfigsInput, ? base_client.InvokeOptions): async.Operation<types.ListQueryLoggingConfigsOutput>
+    listResourceRecordSetChanges: function(Client, types.ListResourceRecordSetChangesInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceRecordSetChangesOutput>
     listResourceRecordSetProtections: function(Client, types.ListResourceRecordSetProtectionsInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceRecordSetProtectionsOutput>
     listResourceRecordSets: function(Client, types.ListResourceRecordSetsInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceRecordSetsOutput>
     listReusableDelegationSets: function(Client, types.ListReusableDelegationSetsInput, ? base_client.InvokeOptions): async.Operation<types.ListReusableDelegationSetsOutput>
@@ -90,6 +98,7 @@ local record Client
     updateHealthCheck: function(Client, types.UpdateHealthCheckInput, ? base_client.InvokeOptions): async.Operation<types.UpdateHealthCheckOutput>
     updateHostedZoneComment: function(Client, types.UpdateHostedZoneCommentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateHostedZoneCommentOutput>
     updateHostedZoneFeatures: function(Client, types.UpdateHostedZoneFeaturesInput, ? base_client.InvokeOptions): async.Operation<types.UpdateHostedZoneFeaturesOutput>
+    updateHostedZoneTier: function(Client, types.UpdateHostedZoneTierInput, ? base_client.InvokeOptions): async.Operation<types.UpdateHostedZoneTierOutput>
     updateTrafficPolicyComment: function(Client, types.UpdateTrafficPolicyCommentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTrafficPolicyCommentOutput>
     updateTrafficPolicyInstance: function(Client, types.UpdateTrafficPolicyInstanceInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTrafficPolicyInstanceOutput>
 end
@@ -164,6 +173,10 @@ function C:createHealthCheck(input: types.CreateHealthCheckInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateHealthCheck as schema.OperationSchema, input, options) as async.Operation<types.CreateHealthCheckOutput>
 end
 
+function C:createHealthCheckSource(input: types.CreateHealthCheckSourceInput, options?: base_client.InvokeOptions): async.Operation<types.CreateHealthCheckSourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateHealthCheckSource as schema.OperationSchema, input, options) as async.Operation<types.CreateHealthCheckSourceOutput>
+end
+
 function C:createHostedZone(input: types.CreateHostedZoneInput, options?: base_client.InvokeOptions): async.Operation<types.CreateHostedZoneOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateHostedZone as schema.OperationSchema, input, options) as async.Operation<types.CreateHostedZoneOutput>
 end
@@ -210,6 +223,10 @@ end
 
 function C:deleteHealthCheck(input: types.DeleteHealthCheckInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteHealthCheckOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteHealthCheck as schema.OperationSchema, input, options) as async.Operation<types.DeleteHealthCheckOutput>
+end
+
+function C:deleteHealthCheckSource(input: types.DeleteHealthCheckSourceInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteHealthCheckSourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteHealthCheckSource as schema.OperationSchema, input, options) as async.Operation<types.DeleteHealthCheckSourceOutput>
 end
 
 function C:deleteHostedZone(input: types.DeleteHostedZoneInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteHostedZoneOutput>
@@ -288,12 +305,20 @@ function C:getHealthCheckLastFailureReason(input: types.GetHealthCheckLastFailur
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetHealthCheckLastFailureReason as schema.OperationSchema, input, options) as async.Operation<types.GetHealthCheckLastFailureReasonOutput>
 end
 
+function C:getHealthCheckSource(input: types.GetHealthCheckSourceInput, options?: base_client.InvokeOptions): async.Operation<types.GetHealthCheckSourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetHealthCheckSource as schema.OperationSchema, input, options) as async.Operation<types.GetHealthCheckSourceOutput>
+end
+
 function C:getHealthCheckStatus(input: types.GetHealthCheckStatusInput, options?: base_client.InvokeOptions): async.Operation<types.GetHealthCheckStatusOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetHealthCheckStatus as schema.OperationSchema, input, options) as async.Operation<types.GetHealthCheckStatusOutput>
 end
 
 function C:getHostedZone(input: types.GetHostedZoneInput, options?: base_client.InvokeOptions): async.Operation<types.GetHostedZoneOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetHostedZone as schema.OperationSchema, input, options) as async.Operation<types.GetHostedZoneOutput>
+end
+
+function C:getHostedZoneChangeBatch(input: types.GetHostedZoneChangeBatchInput, options?: base_client.InvokeOptions): async.Operation<types.GetHostedZoneChangeBatchOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetHostedZoneChangeBatch as schema.OperationSchema, input, options) as async.Operation<types.GetHostedZoneChangeBatchOutput>
 end
 
 function C:getHostedZoneCount(input: types.GetHostedZoneCountInput, options?: base_client.InvokeOptions): async.Operation<types.GetHostedZoneCountOutput>
@@ -348,6 +373,18 @@ function C:listHealthChecks(input: types.ListHealthChecksInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListHealthChecks as schema.OperationSchema, input, options) as async.Operation<types.ListHealthChecksOutput>
 end
 
+function C:listHealthChecksBySource(input: types.ListHealthChecksBySourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListHealthChecksBySourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListHealthChecksBySource as schema.OperationSchema, input, options) as async.Operation<types.ListHealthChecksBySourceOutput>
+end
+
+function C:listHealthCheckSources(input: types.ListHealthCheckSourcesInput, options?: base_client.InvokeOptions): async.Operation<types.ListHealthCheckSourcesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListHealthCheckSources as schema.OperationSchema, input, options) as async.Operation<types.ListHealthCheckSourcesOutput>
+end
+
+function C:listHostedZoneChangeBatches(input: types.ListHostedZoneChangeBatchesInput, options?: base_client.InvokeOptions): async.Operation<types.ListHostedZoneChangeBatchesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListHostedZoneChangeBatches as schema.OperationSchema, input, options) as async.Operation<types.ListHostedZoneChangeBatchesOutput>
+end
+
 function C:listHostedZones(input: types.ListHostedZonesInput, options?: base_client.InvokeOptions): async.Operation<types.ListHostedZonesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListHostedZones as schema.OperationSchema, input, options) as async.Operation<types.ListHostedZonesOutput>
 end
@@ -362,6 +399,10 @@ end
 
 function C:listQueryLoggingConfigs(input: types.ListQueryLoggingConfigsInput, options?: base_client.InvokeOptions): async.Operation<types.ListQueryLoggingConfigsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListQueryLoggingConfigs as schema.OperationSchema, input, options) as async.Operation<types.ListQueryLoggingConfigsOutput>
+end
+
+function C:listResourceRecordSetChanges(input: types.ListResourceRecordSetChangesInput, options?: base_client.InvokeOptions): async.Operation<types.ListResourceRecordSetChangesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListResourceRecordSetChanges as schema.OperationSchema, input, options) as async.Operation<types.ListResourceRecordSetChangesOutput>
 end
 
 function C:listResourceRecordSetProtections(input: types.ListResourceRecordSetProtectionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListResourceRecordSetProtectionsOutput>
@@ -422,6 +463,10 @@ end
 
 function C:updateHostedZoneFeatures(input: types.UpdateHostedZoneFeaturesInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateHostedZoneFeaturesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateHostedZoneFeatures as schema.OperationSchema, input, options) as async.Operation<types.UpdateHostedZoneFeaturesOutput>
+end
+
+function C:updateHostedZoneTier(input: types.UpdateHostedZoneTierInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateHostedZoneTierOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateHostedZoneTier as schema.OperationSchema, input, options) as async.Operation<types.UpdateHostedZoneTierOutput>
 end
 
 function C:updateTrafficPolicyComment(input: types.UpdateTrafficPolicyCommentInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateTrafficPolicyCommentOutput>

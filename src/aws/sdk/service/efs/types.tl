@@ -119,8 +119,8 @@ local record M
         Message: string
     end
 
-    -- Returned if the Availability Zone that was specified for a mount target is
-    -- different from the Availability Zone that was specified for One Zone storage.
+    -- Returned if the Availability Zone that was specified for the mount target is
+    -- different from the file system's Availability Zone.
     -- For more information, see Regional and One Zone storage redundancy.
     record AvailabilityZonesMismatch
         ErrorCode: string
@@ -269,10 +269,10 @@ local record M
         -- Due to the higher per-operation latencies with Max I/O, we recommend using General Purpose performance mode for all file systems.
         -- Default is generalPurpose.
         PerformanceMode: string
-        -- A Boolean value that, if true, creates an encrypted file system. When creating an
-        -- encrypted file system, you have the option of specifying an existing Key Management Service key (KMS key).
+        -- Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new
+        -- file systems. The file system is encrypted even if you set this value to false. When creating a file system, you can specify an existing Key Management Service key (KMS key).
         -- If you don't specify a KMS key, then the default KMS key for
-        -- Amazon EFS, /aws/elasticfilesystem, is used to protect the encrypted file system.
+        -- Amazon EFS, /aws/elasticfilesystem, protects the file system.
         Encrypted: boolean
         -- The ID of the KMS key that you want to use to protect the encrypted file
         -- system. This parameter is required only if you want to use a non-default KMS key. If this parameter is not specified, the default KMS key for Amazon EFS is used. You can specify a KMS key ID using the following
@@ -285,8 +285,6 @@ local record M
         -- alias/projectKey1.
         -- Key alias ARN - An ARN for a key alias, for example
         -- arn:aws:kms:us-west-2:444455556666:alias/projectKey1.
-        -- If you use KmsKeyId, you must set the CreateFileSystemRequest$Encrypted
-        -- parameter to true.
         -- EFS accepts only symmetric KMS keys. You cannot use asymmetric
         -- KMS keys with Amazon EFS file systems.
         KmsKeyId: string
@@ -414,7 +412,8 @@ local record M
         SizeInBytes: FileSystemSize
         -- The performance mode of the file system.
         PerformanceMode: string
-        -- A Boolean value that, if true, indicates that the file system is encrypted.
+        -- Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new
+        -- file systems.
         Encrypted: boolean
         -- The ID of an KMS key used to protect the encrypted file system.
         KmsKeyId: string
@@ -479,6 +478,60 @@ local record M
         Message: string
     end
 
+    enum NetworkOrigin
+        "AWS_NETWORK"
+        "EXTERNAL_NETWORK"
+    end
+
+    -- The parameters for creating a mount session for an Amazon EFS file system.
+    record CreateMountSessionInput
+        -- The ID of the file system for which to create the mount session.
+        FileSystemId: string
+        -- The ID of the Availability Zone (for example, use1-az1) in which you prefer the
+        -- returned endpoints to be located. The Availability Zone must be in the same Amazon Web Services Region
+        -- as the file system. This preference is best effort: if Amazon EFS can't provide an
+        -- endpoint in the preferred Availability Zone, it returns endpoints in another Availability Zone instead of
+        -- failing the request. If you don't specify a value, Amazon EFS returns endpoints
+        -- without an Availability Zone preference.
+        PreferredAvailabilityZoneId: string
+        -- Indicates whether the client connects to the file system from within the Amazon Web Services Cloud
+        -- (AWS_NETWORK). External network (EXTERNAL_NETWORK) connections are
+        -- not supported.
+        NetworkOrigin: string
+    end
+
+    -- Describes a single endpoint that a client can use to mount an Amazon EFS file
+    -- system. An endpoint includes the network address, port, and mount token for the
+    -- connection.
+    record MountSessionEndpoint
+        -- The ID of the Availability Zone in which the endpoint is located.
+        AvailabilityZoneId: string
+        -- The IPv4 address to connect to for this endpoint.
+        Ipv4Address: string
+        -- The IPv6 address to connect to for this endpoint.
+        Ipv6Address: string
+        -- The port to connect to for this endpoint.
+        Port: number
+        -- An opaque token that the client presents when it connects to this endpoint to mount the
+        -- file system. Treat the mount token as a credential and keep it secret.
+        MountToken: string
+        -- The time at which this endpoint was issued.
+        IssuedAt: number
+    end
+
+    -- The endpoints that you can use to mount the file system, and the file system and
+    -- Availability Zone that they apply to.
+    record CreateMountSessionOutput
+        -- The ID of the file system that the mount session applies to.
+        FileSystemId: string
+        -- The ID of the preferred Availability Zone that was specified in the request, if any. The
+        -- Availability Zone of an individual endpoint can differ from this value.
+        PreferredAvailabilityZoneId: string
+        -- The endpoints that you can use to mount the file system. Each endpoint includes an IP
+        -- address, a port, and a mount token.
+        Endpoints: {MountSessionEndpoint}
+    end
+
     enum IpAddressType
         "IPV4_ONLY"
         "IPV6_ONLY"
@@ -489,26 +542,36 @@ local record M
         -- The ID of the file system for which to create the mount target.
         FileSystemId: string
         -- The ID of the subnet to add the mount target in. For One Zone file systems, use the subnet
-        -- that is associated with the file system's Availability Zone.
+        -- that is associated with the file system's Availability Zone. The subnet type must be the same type
+        -- as the IpAddressType.
         SubnetId: string
-        -- If the IP address type for the mount target is IPv4, then specify the IPv4 address within
-        -- the address range of the specified subnet.
+        -- If the IpAddressType for the mount target is IPv4 ( IPV4_ONLY or
+        -- DUAL_STACK), then specify the IPv4 address to use. If you do not specify an
+        -- IpAddress, then Amazon EFS selects an unused IP address from the subnet
+        -- specified for SubnetId.
         IpAddress: string
-        -- If the IP address type for the mount target is IPv6, then specify the IPv6 address within
-        -- the address range of the specified subnet.
+        -- If the IPAddressType for the mount target is IPv6 (IPV6_ONLY or
+        -- DUAL_STACK), then specify the IPv6 address to use. If you do not specify an
+        -- Ipv6Address, then Amazon EFS selects an unused IP address from the
+        -- subnet specified for SubnetId.
         Ipv6Address: string
-        -- Specify the type of IP address of the mount target you are creating. Options are IPv4,
-        -- dual stack, or IPv6. If you don’t specify an IpAddressType, then IPv4 is used.
-        -- IPV4_ONLY – Create mount target with IPv4 only subnet or dual-stack subnet.
-        -- DUAL_STACK – Create mount target with dual-stack subnet.
-        -- IPV6_ONLY – Create mount target with IPv6 only subnet.
-        -- Creating IPv6 mount target only ENI in dual-stack subnet is not supported.
+        -- The IP address type for the mount target. The possible values are IPV4_ONLY
+        -- (only IPv4 addresses), IPV6_ONLY (only IPv6 addresses), and
+        -- DUAL_STACK (dual-stack, both IPv4 and IPv6 addresses). If you don’t specify an
+        -- IpAddressType, then IPV4_ONLY is used.
+        -- The IPAddressType must match the IP type of the subnet. Additionally, the
+        -- IPAddressType parameter overrides the value set as the default IP address for
+        -- the subnet in the VPC. For example, if the IPAddressType is
+        -- IPV4_ONLY and AssignIpv6AddressOnCreation is true,
+        -- then IPv4 is used for the mount target. For more information, see Modify the IP
+        -- addressing attributes of your subnet.
         IpAddressType: string
         -- VPC security group IDs, of the form sg-xxxxxxxx. These must be for the same
         -- VPC as the subnet specified. The maximum number of security groups depends on account quota.
-        -- For more information, see Amazon VPC Quotas
-        -- in the Amazon VPC User Guide (see the Security Groups
-        -- table).
+        -- For more information, see Amazon VPC Quotas in the
+        -- Amazon VPC User Guide (see the Security
+        -- Groups table). If you don't specify a security group, then Amazon EFS
+        -- uses the default security group for the subnet's VPC.
         SecurityGroups: {string}
     end
 
@@ -524,7 +587,7 @@ local record M
         SubnetId: string
         -- Lifecycle state of the mount target.
         LifeCycleState: string
-        -- Address at which the file system can be mounted by using the mount target.
+        -- The IPv4 address for the mount target.
         IpAddress: string
         -- The IPv6 address for the mount target.
         Ipv6Address: string
@@ -542,9 +605,13 @@ local record M
         AvailabilityZoneName: string
         -- The virtual private cloud (VPC) ID that the mount target is configured in.
         VpcId: string
+        -- Message that provides details about the current lifecycle state of the mount target, such
+        -- as the reason a mount target is in the error state. This field is returned only
+        -- when a message is available.
+        StatusMessage: string
     end
 
-    -- Returned if the request specified an IpAddress that is already in use
+    -- Returned if the request specified an IP address (IpAddress or Ipv6Address) that is already in use
     -- in the subnet.
     record IpAddressInUse
         ErrorCode: string
@@ -569,8 +636,8 @@ local record M
         Message: string
     end
 
-    -- Returned if IpAddress was not specified in the request and there are
-    -- no free IP addresses in the subnet.
+    -- Returned no IpAddress or Ipv6Address was provided in the request and there are
+    -- no free IP addresses in the specified subnet.
     record NoFreeAddressesInSubnet
         ErrorCode: string
         Message: string
@@ -911,7 +978,8 @@ local record M
         BackupPolicy: BackupPolicy
     end
 
-    -- Returned if no backup is specified for a One Zone EFS file system.
+    -- Returned if the specified IAM policy or resource policy cannot be located or accessed. Depending on the action being performed, the error may also be returned if the default file system policy
+    -- is in effect for the EFS file system or if no backup policy is specified.
     record PolicyNotFound
         ErrorCode: string
         Message: string
@@ -985,7 +1053,8 @@ local record M
         SizeInBytes: FileSystemSize
         -- The performance mode of the file system.
         PerformanceMode: string
-        -- A Boolean value that, if true, indicates that the file system is encrypted.
+        -- Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new
+        -- file systems.
         Encrypted: boolean
         -- The ID of an KMS key used to protect the encrypted file system.
         KmsKeyId: string
@@ -1120,7 +1189,7 @@ local record M
         SubnetId: string
         -- Lifecycle state of the mount target.
         LifeCycleState: string
-        -- Address at which the file system can be mounted by using the mount target.
+        -- The IPv4 address for the mount target.
         IpAddress: string
         -- The IPv6 address for the mount target.
         Ipv6Address: string
@@ -1138,6 +1207,10 @@ local record M
         AvailabilityZoneName: string
         -- The virtual private cloud (VPC) ID that the mount target is configured in.
         VpcId: string
+        -- Message that provides details about the current lifecycle state of the mount target, such
+        -- as the reason a mount target is in the error state. This field is returned only
+        -- when a message is available.
+        StatusMessage: string
     end
 
     record DescribeMountTargetsOutput
@@ -1445,7 +1518,8 @@ local record M
         SizeInBytes: FileSystemSize
         -- The performance mode of the file system.
         PerformanceMode: string
-        -- A Boolean value that, if true, indicates that the file system is encrypted.
+        -- Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new
+        -- file systems.
         Encrypted: boolean
         -- The ID of an KMS key used to protect the encrypted file system.
         KmsKeyId: string

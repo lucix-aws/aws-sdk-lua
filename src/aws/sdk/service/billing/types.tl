@@ -119,7 +119,7 @@ local record M
     record AssociateSourceViewsInput
         -- The Amazon Resource Name (ARN) of the billing view to associate source views with.
         arn: string
-        -- A list of ARNs of the source billing views to associate.
+        -- A list of ARNs of the source billing views to associate. Source views can be of the following types: PRIMARY - The billing view that contains all cost management data associated with an account. CUSTOM - A billing view that a customer creates from one or more source views. BILLING_GROUP - The billing view for an Billing Conductor billing group. BILLING_TRANSFER - The billing view for the billing data that a bill transfer account is financially responsible for. BILLING_TRANSFER_SHOWBACK - The billing view for billing data configured for showback or chargeback purposes.
         sourceViews: {string}
     end
 
@@ -256,7 +256,7 @@ local record M
         name: string
         -- The description of the billing view.
         description: string
-        -- A list of billing views used as the data source for the custom billing view.
+        -- A list of billing views used as the data source for the custom billing view. Source views can be of the following types: PRIMARY - The billing view that contains all cost management data associated with an account. CUSTOM - A billing view that a customer creates from one or more source views. BILLING_GROUP - The billing view for an Billing Conductor billing group. BILLING_TRANSFER - The billing view for the billing data that a bill transfer account is financially responsible for. BILLING_TRANSFER_SHOWBACK - The billing view for billing data configured for showback or chargeback purposes.
         sourceViews: {string}
         -- See Expression. Billing view only supports LINKED_ACCOUNT, Tags, and CostCategories.
         dataFilterExpression: Expression
@@ -339,6 +339,7 @@ local record M
         "CREDIT_LEVEL_SHARING"
         "BILLING_ALERTS"
         "CREDIT_PREFERENCE_OPTIONS"
+        "BENEFIT_LEVEL_SHARING"
     end
 
     enum BillingFeatureFilterName
@@ -358,9 +359,9 @@ local record M
         nextToken: string
         -- The maximum number of records to return per page. Range: 1 to 50. Default: 50.
         maxResults: number
-        -- The feature to retrieve. Specify exactly one value. Valid values: BILLING_ALERTS, RI_SHARING, RI_SHARING_HISTORY, CREDIT_SHARING, CREDIT_SHARING_HISTORY, CREDIT_LEVEL_SHARING, CREDIT_PREFERENCE_OPTIONS.
+        -- The feature to retrieve. Specify exactly one value. Valid values: BILLING_ALERTS, RI_SHARING, RI_SHARING_HISTORY, CREDIT_SHARING, CREDIT_SHARING_HISTORY, CREDIT_LEVEL_SHARING, CREDIT_PREFERENCE_OPTIONS, BENEFIT_LEVEL_SHARING.
         features: {string}
-        -- Filters to narrow results. Specify exactly one filter when supplied. The supported filter name is PREFERENCE_KEY, which accepts 1 to 10 values to match preference keys.
+        -- Filters to narrow results. Specify exactly one filter when supplied. The supported filter name is PREFERENCE_KEY, which accepts 1 to 10 values to match preference keys. For BENEFIT_LEVEL_SHARING, this filter is required. Specify exactly one value that identifies the Reserved Instance (RI) or Savings Plan (SP), in the form benefit/{ri|sp}/{benefitId}.
         filters: {BillingFeatureFilter}
     end
 
@@ -447,7 +448,7 @@ local record M
         name: string
         -- The description of the billing view.
         description: string
-        -- The type of billing group.
+        -- The type of billing view. The following values are valid: PRIMARY - The billing view that contains all cost management data associated with an account. CUSTOM - A billing view that a customer creates from one or more source views. BILLING_GROUP - The billing view for an Billing Conductor billing group. BILLING_TRANSFER - The billing view for the billing data that a bill transfer account is financially responsible for. BILLING_TRANSFER_SHOWBACK - The billing view for billing data configured for showback or chargeback purposes.
         billingViewType: string
         -- The account owner of the billing view.
         ownerAccountId: string
@@ -529,9 +530,9 @@ local record M
         accountId: string
         -- Filters the result to a single credit. When omitted, returns allocation entries for all credits.
         creditId: number
-        -- Inclusive start date as Unix epoch seconds. Must be on or before endDate. The range from startDate to endDate cannot exceed 24 billing months.
+        -- The inclusive start date of the range, in Unix epoch seconds. This value must be earlier than endDate. You get credit allocations for bills whose billing period starts on or after startDate and before endDate. If startDate is in the middle of a billing period, that period isn't included. The range can't exceed 24 calendar months.
         startDate: number
-        -- Inclusive end date as Unix epoch seconds.
+        -- The exclusive end date of the range, in Unix epoch seconds. To get one billing month, set startDate to the first day of that month. Then set endDate to the first day of the next month. Use 00:00 UTC for both.
         endDate: number
         -- Pagination token from a previous response. Pass the value returned in nextToken to retrieve the next page of results.
         nextToken: string
@@ -829,7 +830,7 @@ local record M
         ownerAccountId: string
         -- The Amazon Web Services account ID that owns the source billing view, if this is a derived billing view.
         sourceAccountId: string
-        -- The type of billing view.
+        -- The type of billing view. The following values are valid: PRIMARY - The billing view that contains all cost management data associated with an account. CUSTOM - A billing view that a customer creates from one or more source views. BILLING_GROUP - The billing view for an Billing Conductor billing group. BILLING_TRANSFER - The billing view for the billing data that a bill transfer account is financially responsible for. BILLING_TRANSFER_SHOWBACK - The billing view for billing data configured for showback or chargeback purposes.
         billingViewType: string
         -- The current health status of the billing view.
         healthStatus: BillingViewHealthStatus
@@ -1308,6 +1309,42 @@ local record M
     record RedeemCreditsOutput
     end
 
+    -- One new credit to create from a split.
+    record SplitPortion
+        -- The amount of the new credit, in the currency of the credit that you split. The amount must be at least 100.00 in that currency. For example, if the credit is in USD, the amount must be at least USD $100.00.
+        amount: string
+        -- The description of the new credit. If you omit it, the new credit gets the original credit's description followed by its position in the request, for example MAP credit - 1/3. If you split that credit again, the name extends, for example MAP credit - 1/3 - 2/2. A generated name is at most 93 characters. If it would be longer, the name keeps only the beginning of the original description.
+        description: string
+    end
+
+    record SplitCreditInput
+        -- The ID of the credit to split.
+        creditId: string
+        -- The new credits to create, one for each portion, in the order listed.
+        portions: {SplitPortion}
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a successful request with the same client token and parameters, the retry completes without performing any further actions. If you reuse a client token with different parameters, the request fails with a ValidationException.
+        clientToken: string
+        -- Specifies whether to validate the request and return the result without changing any credit.
+        dryRun: boolean
+    end
+
+    -- A new credit that a split created.
+    record ChildCredit
+        -- The ID of the new credit. A dry run omits this field.
+        creditId: string
+        -- The amount of the new credit.
+        amount: string
+    end
+
+    record SplitCreditOutput
+        -- The ID of the credit that was split.
+        parentCreditId: string
+        -- The new credits, in the order of the requested portions.
+        childCredits: {ChildCredit}
+        -- Specifies whether the request was a dry run. If true, the operation didn't change any credit.
+        dryRun: boolean
+    end
+
     record TagResourceInput
         -- The Amazon Resource Name (ARN) of the resource.
         resourceArn: string
@@ -1316,6 +1353,30 @@ local record M
     end
 
     record TagResourceOutput
+    end
+
+    record TransferCreditInput
+        -- The ID of the credit to transfer.
+        creditId: string
+        -- The Amazon Web Services account ID that becomes the owner of the credit. The account must be in your consolidated billing family and must not be the current owner.
+        destinationAccountId: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a successful request with the same client token and parameters, the retry completes without performing any further actions. If you reuse a client token with different parameters, the request fails with a ValidationException.
+        clientToken: string
+        -- Specifies whether to validate the request and return the result without changing the credit.
+        dryRun: boolean
+    end
+
+    record TransferCreditOutput
+        -- The ID of the transferred credit. The credit keeps this ID.
+        sourceCreditId: string
+        -- Always the same as sourceCreditId, because a transfer moves the credit and creates no new one. A dry run omits this field.
+        newCreditId: string
+        -- The Amazon Web Services account ID that owns the credit after the transfer.
+        destinationAccountId: string
+        -- The available balance of the credit, which is its remaining balance minus any amount reserved for a bill that isn't finalized.
+        amount: string
+        -- Specifies whether the request was a dry run. If true, the operation didn't change the credit.
+        dryRun: boolean
     end
 
     record UntagResourceInput
@@ -1337,9 +1398,9 @@ local record M
     end
 
     record UpdateBillingPreferencesInput
-        -- The feature to update. Valid values: BILLING_ALERTS, RI_SHARING, CREDIT_SHARING, CREDIT_LEVEL_SHARING, CREDIT_PREFERENCE_OPTIONS. The history features (RI_SHARING_HISTORY and CREDIT_SHARING_HISTORY) are read-only and cannot be updated.
+        -- The feature to update. Valid values: BILLING_ALERTS, RI_SHARING, CREDIT_SHARING, CREDIT_LEVEL_SHARING, CREDIT_PREFERENCE_OPTIONS, BENEFIT_LEVEL_SHARING. The history features (RI_SHARING_HISTORY and CREDIT_SHARING_HISTORY) are read-only and cannot be updated.
         feature: string
-        -- Key/value pairs to apply. All keys in a single request must be valid for the specified feature and must not be duplicated. For CREDIT_PREFERENCE_OPTIONS, all keys must reference the same creditId.
+        -- Key/value pairs to apply. All keys in a single request must be valid for the specified feature and must not be duplicated. For CREDIT_PREFERENCE_OPTIONS, all keys must reference the same creditId. For BENEFIT_LEVEL_SHARING, all keys must reference the same Reserved Instance or Savings Plan. To share it with the accounts in one Cost Category rule, send these three keys with the value ENABLED: benefit/{ri|sp}/{benefitId}/sharing/costCategoryArn/{costCategoryArn} benefit/{ri|sp}/{benefitId}/sharing/ruleName/{ruleName} benefit/{ri|sp}/{benefitId}/sharing/mode/{prioritized|restricted} With prioritized, any benefit that the rule's accounts don't use goes to the rest of your consolidated billing family, following your family sharing settings. With restricted, only the owner and the rule's accounts receive it. The Cost Category must belong to your account. To stop sharing, send the same three keys with the value DISABLED. For RI_SHARING and CREDIT_SHARING, you can share benefits by account group. Each rule in a Cost Category is one group. Send exactly one of these group keys with the value ENABLED: open-sharing - Share across the whole consolidated billing family, with no groups. costcategory-prioritized/{costCategoryArn} - Share within each group first, then with the rest of the family. costcategory-restricted/{costCategoryArn} - An account in a group shares only with accounts in the same group. For RI_SHARING, the costcategory- keys use a Cost Category that supports the billing:rispgroupsharing resource type. To use a Cost Category that supports the billing:benefitgroupsharing resource type, use the benefitgroup-prioritized/ or benefitgroup-restricted/ prefix instead. For CREDIT_SHARING, the Cost Category must support the billing:benefitgroupsharing resource type. The Cost Category must belong to your account. GetBillingPreferences returns the group key that is in effect.
         billingPreferencesPerKey: {BillingPreferenceForKey}
     end
 

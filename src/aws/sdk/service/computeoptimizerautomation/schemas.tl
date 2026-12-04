@@ -18,9 +18,13 @@ M.RecommendedActionTypeList = schema.new({ type = "list", list_member = prelude.
 
 M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
+M.OrganizationEnrollmentConfigurationTypes = schema.new({ type = "list", list_member = prelude.String })
+
 M.AccountInfoList = schema.new({ type = "list", list_member = M.AccountInfo })
 
 M.AutomationEventFilterList = schema.new({ type = "list", list_member = M.AutomationEventFilter })
+
+M.OrganizationalUnitIds = schema.new({ type = "list", list_member = prelude.String })
 
 M.AutomationEvents = schema.new({ type = "list", list_member = M.AutomationEvent })
 
@@ -36,6 +40,10 @@ M.FilterList = schema.new({ type = "list", list_member = M.Filter })
 
 M.AutomationRules = schema.new({ type = "list", list_member = M.AutomationRule })
 
+M.OrganizationalUnitInfoList = schema.new({ type = "list", list_member = M.OrganizationalUnitInfo })
+
+M.OrganizationEnrollmentConfigurations = schema.new({ type = "list", list_member = M.OrganizationEnrollmentConfiguration })
+
 M.RecommendedActionFilterList = schema.new({ type = "list", list_member = M.RecommendedActionFilter })
 
 M.RecommendedActions = schema.new({ type = "list", list_member = M.RecommendedAction })
@@ -45,6 +53,8 @@ M.RecommendedActionSummaries = schema.new({ type = "list", list_member = M.Recom
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
 M.OrganizationConfigurationAccountIds = schema.new({ type = "list", list_member = prelude.String })
+
+M.OrganizationConfigurationOrganizationalUnitIds = schema.new({ type = "list", list_member = prelude.String })
 
 M.StringCriteriaConditionList = schema.new({ type = "list", list_member = M.StringCriteriaCondition })
 
@@ -80,6 +90,28 @@ M.AccessDeniedException = schema.new({
     },
 })
 
+M.OrganizationRuleModeSource = schema.new({
+    id = id.from(_N, "OrganizationRuleModeSource"),
+    type = "structure",
+    members = {
+        sourceType = schema.new({
+            id = id.from(_N, "OrganizationRuleModeSource", "sourceType"),
+            type = "string",
+            name = "sourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        sourceTargetId = schema.new({
+            id = id.from(_N, "OrganizationRuleModeSource", "sourceTargetId"),
+            type = "string",
+            name = "sourceTargetId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.AccountInfo = schema.new({
     id = id.from(_N, "AccountInfo"),
     type = "structure",
@@ -110,6 +142,13 @@ M.AccountInfo = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        organizationRuleModeSource = schema.new({
+            id = id.from(_N, "AccountInfo", "organizationRuleModeSource"),
+            type = "structure",
+            name = "organizationRuleModeSource",
+            target_id = id.from(_N, "OrganizationRuleModeSource"),
+            target = M.OrganizationRuleModeSource,
         }),
         statusReason = schema.new({
             id = id.from(_N, "AccountInfo", "statusReason"),
@@ -655,6 +694,27 @@ M.OrganizationConfiguration = schema.new({
             id = id.from(_N, "OrganizationConfiguration", "accountIds"),
             type = "list",
             name = "accountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        organizationalUnitIds = schema.new({
+            id = id.from(_N, "OrganizationConfiguration", "organizationalUnitIds"),
+            type = "list",
+            name = "organizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        excludedOrganizationalUnitIds = schema.new({
+            id = id.from(_N, "OrganizationConfiguration", "excludedOrganizationalUnitIds"),
+            type = "list",
+            name = "excludedOrganizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        excludedAccountIds = schema.new({
+            id = id.from(_N, "OrganizationConfiguration", "excludedAccountIds"),
+            type = "list",
+            name = "excludedAccountIds",
             target_id = prelude.Document.id,
             list_member = prelude.String,
         }),
@@ -1217,6 +1277,82 @@ M.DeleteAutomationRuleOutput = schema.new({
     type = "structure",
 })
 
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConflictException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.OrganizationTarget = schema.new({
+    id = id.from(_N, "OrganizationTarget"),
+    type = "union",
+    members = {
+        accountId = schema.new({
+            id = id.from(_N, "OrganizationTarget", "accountId"),
+            type = "string",
+            name = "accountId",
+            target_id = prelude.String.id,
+        }),
+        organizationalUnitId = schema.new({
+            id = id.from(_N, "OrganizationTarget", "organizationalUnitId"),
+            type = "string",
+            name = "organizationalUnitId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteOrganizationEnrollmentConfigurationInput = schema.new({
+    id = id.from(_N, "DeleteOrganizationEnrollmentConfigurationRequest"),
+    type = "structure",
+    members = {
+        target = schema.new({
+            id = id.from(_N, "DeleteOrganizationEnrollmentConfigurationInput", "target"),
+            type = "union",
+            name = "target",
+            target_id = id.from(_N, "OrganizationTarget"),
+            target = M.OrganizationTarget,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        configurationTypes = schema.new({
+            id = id.from(_N, "DeleteOrganizationEnrollmentConfigurationInput", "configurationTypes"),
+            type = "list",
+            name = "configurationTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "DeleteOrganizationEnrollmentConfigurationInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteOrganizationEnrollmentConfigurationOutput = schema.new({
+    id = id.from(_N, "DeleteOrganizationEnrollmentConfigurationResponse"),
+    type = "structure",
+})
+
 M.DisassociateAccountsInput = schema.new({
     id = id.from(_N, "DisassociateAccountsRequest"),
     type = "structure",
@@ -1538,6 +1674,12 @@ M.GetEnrollmentConfigurationOutput = schema.new({
             name = "lastUpdatedTimestamp",
             target_id = prelude.Timestamp.id,
         }),
+        organizationEnrollmentConfigurationStatus = schema.new({
+            id = id.from(_N, "GetEnrollmentConfigurationOutput", "organizationEnrollmentConfigurationStatus"),
+            type = "string",
+            name = "organizationEnrollmentConfigurationStatus",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1593,6 +1735,13 @@ M.ListAutomationEventsInput = schema.new({
             name = "filters",
             target_id = prelude.Document.id,
             list_member = M.AutomationEventFilter,
+        }),
+        organizationalUnitIds = schema.new({
+            id = id.from(_N, "ListAutomationEventsInput", "organizationalUnitIds"),
+            type = "list",
+            name = "organizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
         startTimeInclusive = schema.new({
             id = id.from(_N, "ListAutomationEventsInput", "startTimeInclusive"),
@@ -1700,6 +1849,13 @@ M.ListAutomationEventSummariesInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.AutomationEventFilter,
         }),
+        organizationalUnitIds = schema.new({
+            id = id.from(_N, "ListAutomationEventSummariesInput", "organizationalUnitIds"),
+            type = "list",
+            name = "organizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
         startDateInclusive = schema.new({
             id = id.from(_N, "ListAutomationEventSummariesInput", "startDateInclusive"),
             type = "string",
@@ -1755,6 +1911,27 @@ M.OrganizationScope = schema.new({
             id = id.from(_N, "OrganizationScope", "accountIds"),
             type = "list",
             name = "accountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        organizationalUnitIds = schema.new({
+            id = id.from(_N, "OrganizationScope", "organizationalUnitIds"),
+            type = "list",
+            name = "organizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        excludedOrganizationalUnitIds = schema.new({
+            id = id.from(_N, "OrganizationScope", "excludedOrganizationalUnitIds"),
+            type = "list",
+            name = "excludedOrganizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        excludedAccountIds = schema.new({
+            id = id.from(_N, "OrganizationScope", "excludedAccountIds"),
+            type = "list",
+            name = "excludedAccountIds",
             target_id = prelude.Document.id,
             list_member = prelude.String,
         }),
@@ -2189,6 +2366,178 @@ M.ListAutomationRulesOutput = schema.new({
     },
 })
 
+M.ListOrganizationalUnitsInput = schema.new({
+    id = id.from(_N, "ListOrganizationalUnitsRequest"),
+    type = "structure",
+    members = {
+        organizationalUnitIds = schema.new({
+            id = id.from(_N, "ListOrganizationalUnitsInput", "organizationalUnitIds"),
+            type = "list",
+            name = "organizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListOrganizationalUnitsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListOrganizationalUnitsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.OrganizationalUnitInfo = schema.new({
+    id = id.from(_N, "OrganizationalUnitInfo"),
+    type = "structure",
+    members = {
+        organizationalUnitId = schema.new({
+            id = id.from(_N, "OrganizationalUnitInfo", "organizationalUnitId"),
+            type = "string",
+            name = "organizationalUnitId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        autoEnrollMemberAccounts = schema.new({
+            id = id.from(_N, "OrganizationalUnitInfo", "autoEnrollMemberAccounts"),
+            type = "string",
+            name = "autoEnrollMemberAccounts",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        organizationRuleMode = schema.new({
+            id = id.from(_N, "OrganizationalUnitInfo", "organizationRuleMode"),
+            type = "string",
+            name = "organizationRuleMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        organizationRuleModeSource = schema.new({
+            id = id.from(_N, "OrganizationalUnitInfo", "organizationRuleModeSource"),
+            type = "structure",
+            name = "organizationRuleModeSource",
+            target_id = id.from(_N, "OrganizationRuleModeSource"),
+            target = M.OrganizationRuleModeSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListOrganizationalUnitsOutput = schema.new({
+    id = id.from(_N, "ListOrganizationalUnitsResponse"),
+    type = "structure",
+    members = {
+        organizationalUnits = schema.new({
+            id = id.from(_N, "ListOrganizationalUnitsOutput", "organizationalUnits"),
+            type = "list",
+            name = "organizationalUnits",
+            target_id = prelude.Document.id,
+            list_member = M.OrganizationalUnitInfo,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListOrganizationalUnitsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListOrganizationEnrollmentConfigurationsInput = schema.new({
+    id = id.from(_N, "ListOrganizationEnrollmentConfigurationsRequest"),
+    type = "structure",
+    members = {
+        targetType = schema.new({
+            id = id.from(_N, "ListOrganizationEnrollmentConfigurationsInput", "targetType"),
+            type = "string",
+            name = "targetType",
+            target_id = prelude.String.id,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListOrganizationEnrollmentConfigurationsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListOrganizationEnrollmentConfigurationsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.OrganizationEnrollmentConfiguration = schema.new({
+    id = id.from(_N, "OrganizationEnrollmentConfiguration"),
+    type = "structure",
+    members = {
+        targetId = schema.new({
+            id = id.from(_N, "OrganizationEnrollmentConfiguration", "targetId"),
+            type = "string",
+            name = "targetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        targetType = schema.new({
+            id = id.from(_N, "OrganizationEnrollmentConfiguration", "targetType"),
+            type = "string",
+            name = "targetType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        organizationRuleMode = schema.new({
+            id = id.from(_N, "OrganizationEnrollmentConfiguration", "organizationRuleMode"),
+            type = "string",
+            name = "organizationRuleMode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListOrganizationEnrollmentConfigurationsOutput = schema.new({
+    id = id.from(_N, "ListOrganizationEnrollmentConfigurationsResponse"),
+    type = "structure",
+    members = {
+        organizationEnrollmentConfigurations = schema.new({
+            id = id.from(_N, "ListOrganizationEnrollmentConfigurationsOutput", "organizationEnrollmentConfigurations"),
+            type = "list",
+            name = "organizationEnrollmentConfigurations",
+            target_id = prelude.Document.id,
+            list_member = M.OrganizationEnrollmentConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListOrganizationEnrollmentConfigurationsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.RecommendedActionFilter = schema.new({
     id = id.from(_N, "RecommendedActionFilter"),
     type = "structure",
@@ -2225,6 +2574,13 @@ M.ListRecommendedActionsInput = schema.new({
             name = "filters",
             target_id = prelude.Document.id,
             list_member = M.RecommendedActionFilter,
+        }),
+        organizationalUnitIds = schema.new({
+            id = id.from(_N, "ListRecommendedActionsInput", "organizationalUnitIds"),
+            type = "list",
+            name = "organizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
         maxResults = schema.new({
             id = id.from(_N, "ListRecommendedActionsInput", "maxResults"),
@@ -2373,6 +2729,13 @@ M.ListRecommendedActionSummariesInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.RecommendedActionFilter,
         }),
+        organizationalUnitIds = schema.new({
+            id = id.from(_N, "ListRecommendedActionSummariesInput", "organizationalUnitIds"),
+            type = "list",
+            name = "organizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
         maxResults = schema.new({
             id = id.from(_N, "ListRecommendedActionSummariesInput", "maxResults"),
             type = "integer",
@@ -2488,6 +2851,43 @@ M.ListTagsForResourceOutput = schema.new({
             list_member = M.Tag,
         }),
     },
+})
+
+M.PutOrganizationEnrollmentConfigurationInput = schema.new({
+    id = id.from(_N, "PutOrganizationEnrollmentConfigurationRequest"),
+    type = "structure",
+    members = {
+        target = schema.new({
+            id = id.from(_N, "PutOrganizationEnrollmentConfigurationInput", "target"),
+            type = "union",
+            name = "target",
+            target_id = id.from(_N, "OrganizationTarget"),
+            target = M.OrganizationTarget,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        organizationRuleMode = schema.new({
+            id = id.from(_N, "PutOrganizationEnrollmentConfigurationInput", "organizationRuleMode"),
+            type = "string",
+            name = "organizationRuleMode",
+            target_id = prelude.String.id,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "PutOrganizationEnrollmentConfigurationInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.PutOrganizationEnrollmentConfigurationOutput = schema.new({
+    id = id.from(_N, "PutOrganizationEnrollmentConfigurationResponse"),
+    type = "structure",
 })
 
 M.RollbackAutomationEventInput = schema.new({
@@ -2977,6 +3377,17 @@ M.DeleteAutomationRule = schema.operation({
     },
 })
 
+M.DeleteOrganizationEnrollmentConfiguration = schema.operation({
+    id = id.from("com.amazonaws.computeoptimizerautomation", "DeleteOrganizationEnrollmentConfiguration"),
+    input = M.DeleteOrganizationEnrollmentConfigurationInput,
+    output = M.DeleteOrganizationEnrollmentConfigurationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DisassociateAccounts = schema.operation({
     id = id.from("com.amazonaws.computeoptimizerautomation", "DisassociateAccounts"),
     input = M.DisassociateAccountsInput,
@@ -3098,6 +3509,28 @@ M.ListAutomationRules = schema.operation({
     },
 })
 
+M.ListOrganizationalUnits = schema.operation({
+    id = id.from("com.amazonaws.computeoptimizerautomation", "ListOrganizationalUnits"),
+    input = M.ListOrganizationalUnitsInput,
+    output = M.ListOrganizationalUnitsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListOrganizationEnrollmentConfigurations = schema.operation({
+    id = id.from("com.amazonaws.computeoptimizerautomation", "ListOrganizationEnrollmentConfigurations"),
+    input = M.ListOrganizationEnrollmentConfigurationsInput,
+    output = M.ListOrganizationEnrollmentConfigurationsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListRecommendedActions = schema.operation({
     id = id.from("com.amazonaws.computeoptimizerautomation", "ListRecommendedActions"),
     input = M.ListRecommendedActionsInput,
@@ -3124,6 +3557,17 @@ M.ListTagsForResource = schema.operation({
     id = id.from("com.amazonaws.computeoptimizerautomation", "ListTagsForResource"),
     input = M.ListTagsForResourceInput,
     output = M.ListTagsForResourceOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutOrganizationEnrollmentConfiguration = schema.operation({
+    id = id.from("com.amazonaws.computeoptimizerautomation", "PutOrganizationEnrollmentConfiguration"),
+    input = M.PutOrganizationEnrollmentConfigurationInput,
+    output = M.PutOrganizationEnrollmentConfigurationOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

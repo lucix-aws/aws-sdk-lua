@@ -147,6 +147,7 @@ local record M
         "ARN"
         "PLATFORM"
         "FORM_FACTOR"
+        "DEVICE_TYPE"
         "MANUFACTURER"
         "REMOTE_ACCESS_ENABLED"
         "REMOTE_DEBUG_ENABLED"
@@ -187,6 +188,9 @@ local record M
         -- AVAILABILITY
         -- The current availability of the device. Valid values are AVAILABLE,
         -- HIGHLY_AVAILABLE, BUSY, or TEMPORARY_NOT_AVAILABLE.
+        -- Supported operators: EQUALS
+        -- DEVICE_TYPE
+        -- The device type. Valid values are PHYSICAL or VIRTUAL.
         -- Supported operators: EQUALS
         -- FLEET_TYPE
         -- The fleet type. Valid values are PUBLIC or PRIVATE.
@@ -248,6 +252,10 @@ local record M
         -- The device pool's description.
         description: string
         -- The device pool's rules.
+        -- A device pool contains either physical devices or virtual devices, but not both. If you define the
+        -- pool with attribute rules and those rules do not include a DEVICE_TYPE rule, the pool
+        -- contains only physical devices. If you define the pool by listing device ARNs, the pool contains the
+        -- devices you list.
         rules: {Rule}
         -- The number of devices that Device Farm can add to your device pool. Device Farm adds devices that are
         -- available and meet the criteria that you assign for the rules parameter. Depending on how many
@@ -272,6 +280,10 @@ local record M
         -- The device pool's description.
         description: string
         -- Information about the device pool's rules.
+        -- A device pool contains either physical devices or virtual devices, but not both. If you define the
+        -- pool with attribute rules and those rules do not include a DEVICE_TYPE rule, the pool
+        -- contains only physical devices. If you define the pool by listing device ARNs, the pool contains the
+        -- devices you list.
         rules: {Rule}
         -- The number of devices that Device Farm can add to your device pool. Device Farm adds devices that are
         -- available and meet the criteria that you assign for the rules parameter. Depending on how many
@@ -597,7 +609,12 @@ local record M
         height: number
     end
 
-    -- Represents a device type that an app is tested against.
+    enum DeviceType
+        "PHYSICAL"
+        "VIRTUAL"
+    end
+
+    -- Represents a device that an app is tested against.
     record Device
         -- The device's ARN.
         arn: string
@@ -1553,6 +1570,7 @@ local record M
         "MODEL"
         "AVAILABILITY"
         "FORM_FACTOR"
+        "DEVICE_TYPE"
         "MANUFACTURER"
         "REMOTE_ACCESS_ENABLED"
         "REMOTE_DEBUG_ENABLED"
@@ -1595,6 +1613,9 @@ local record M
         -- FORM_FACTOR
         -- The device form factor. Valid values are PHONE or TABLET.
         -- Supported operators: EQUALS
+        -- DEVICE_TYPE
+        -- The device type. Valid values are PHYSICAL or VIRTUAL.
+        -- Supported operators: EQUALS
         -- MANUFACTURER
         -- The device manufacturer (for example, Apple).
         -- Supported operators: EQUALS, IN,
@@ -1632,6 +1653,7 @@ local record M
         -- The AVAILABILITY attribute can be set to AVAILABLE, HIGHLY_AVAILABLE, BUSY, or
         -- TEMPORARY_NOT_AVAILABLE.
         -- The FORM_FACTOR attribute can be set to PHONE or TABLET.
+        -- The DEVICE_TYPE attribute can be set to PHYSICAL or VIRTUAL.
         -- The FLEET_TYPE attribute can be set to PUBLIC or PRIVATE.
         values: {string}
     end
@@ -2085,6 +2107,7 @@ local record M
         -- AVAILABILITY: The current availability of the device. Valid values are AVAILABLE,
         -- HIGHLY_AVAILABLE, BUSY, or TEMPORARY_NOT_AVAILABLE.
         -- FORM_FACTOR: The device form factor. Valid values are PHONE or TABLET.
+        -- DEVICE_TYPE: The device type. Valid values are PHYSICAL or VIRTUAL.
         -- MANUFACTURER: The device manufacturer (for example, Apple).
         -- REMOTE_ACCESS_ENABLED: Whether the device is enabled for remote access. Valid values
         -- are TRUE or FALSE.
@@ -2693,6 +2716,8 @@ local record M
         -- TEMPORARY_NOT_AVAILABLE.
         -- FORM_FACTOR: The device form factor. Valid values are PHONE or
         -- TABLET.
+        -- DEVICE_TYPE: The device type. Valid values are PHYSICAL or
+        -- VIRTUAL.
         -- MANUFACTURER: The device manufacturer (for example,
         -- Apple).
         -- REMOTE_ACCESS_ENABLED: Whether the device is enabled for remote
@@ -2726,7 +2751,11 @@ local record M
         -- The AVAILABILITY attribute can be set to AVAILABLE, HIGHLY_AVAILABLE, BUSY, or
         -- TEMPORARY_NOT_AVAILABLE.
         -- The FORM_FACTOR attribute can be set to PHONE or TABLET.
+        -- The DEVICE_TYPE attribute can be set to PHYSICAL or VIRTUAL.
         -- The FLEET_TYPE attribute can be set to PUBLIC or PRIVATE.
+        -- If the filters select devices by attribute and do not include a DEVICE_TYPE filter, only
+        -- physical devices are selected. If the filters select devices by ARN, the run uses the devices you
+        -- list.
         filters: {DeviceFilter}
         -- The maximum number of devices to be included in a test run.
         maxDevices: number
@@ -2767,6 +2796,9 @@ local record M
         -- deviceSelectionConfiguration
         -- is required in a
         -- request.
+        -- If the filters select devices by attribute and do not include a DEVICE_TYPE filter, only
+        -- physical devices are selected. If the filters select devices by ARN, the run uses the devices you
+        -- list.
         deviceSelectionConfiguration: DeviceSelectionConfiguration
         -- The name for the run to be scheduled.
         name: string
@@ -2888,6 +2920,10 @@ local record M
         description: string
         -- Represents the rules to modify for the device pool. Updating rules is optional. If you update rules for
         -- your request, the update replaces the existing rules.
+        -- A device pool contains either physical devices or virtual devices, but not both. If you define the
+        -- pool with attribute rules and those rules do not include a DEVICE_TYPE rule, the pool
+        -- contains only physical devices. If you define the pool by listing device ARNs, the pool contains the
+        -- devices you list.
         rules: {Rule}
         -- The number of devices that Device Farm can add to your device pool. Device Farm adds
         -- devices that are available and that meet the criteria that you assign for the

@@ -38,6 +38,8 @@ M.DocumentRequiresList = schema.new({ type = "list", list_member = M.DocumentReq
 
 M.AttachmentsSourceList = schema.new({ type = "list", list_member = M.AttachmentsSource })
 
+M.CloudProviderList = schema.new({ type = "list", list_member = prelude.String })
+
 M.OpsItemOperationalData = schema.new({ type = "map", map_key = prelude.String, map_value = M.OpsItemDataValue })
 
 M.OpsItemNotifications = schema.new({ type = "list", list_member = M.OpsItemNotification })
@@ -2517,6 +2519,13 @@ M.CreateDocumentInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.Tag,
         }),
+        CloudProviders = schema.new({
+            id = id.from(_N, "CreateDocumentInput", "CloudProviders"),
+            type = "list",
+            name = "CloudProviders",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "CloudProvider" } } }),
+        }),
     },
 })
 
@@ -2780,6 +2789,13 @@ M.DocumentDescription = schema.new({
             name = "CategoryEnum",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+        CloudProviders = schema.new({
+            id = id.from(_N, "DocumentDescription", "CloudProviders"),
+            type = "list",
+            name = "CloudProviders",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "CloudProvider" } } }),
         }),
     },
 })
@@ -15319,6 +15335,13 @@ M.DocumentIdentifier = schema.new({
             name = "Author",
             target_id = prelude.String.id,
         }),
+        CloudProviders = schema.new({
+            id = id.from(_N, "DocumentIdentifier", "CloudProviders"),
+            type = "list",
+            name = "CloudProviders",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "CloudProvider" } } }),
+        }),
     },
 })
 
@@ -15436,6 +15459,13 @@ M.DocumentVersionInfo = schema.new({
             type = "string",
             name = "ReviewStatus",
             target_id = prelude.String.id,
+        }),
+        CloudProviders = schema.new({
+            id = id.from(_N, "DocumentVersionInfo", "CloudProviders"),
+            type = "list",
+            name = "CloudProviders",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "CloudProvider" } } }),
         }),
     },
 })
@@ -19251,6 +19281,13 @@ M.UpdateDocumentInput = schema.new({
             type = "string",
             name = "TargetType",
             target_id = prelude.String.id,
+        }),
+        CloudProviders = schema.new({
+            id = id.from(_N, "UpdateDocumentInput", "CloudProviders"),
+            type = "list",
+            name = "CloudProviders",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "CloudProvider" } } }),
         }),
     },
 })

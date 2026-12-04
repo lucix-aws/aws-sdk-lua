@@ -8,6 +8,111 @@ local record M
         message: string
     end
 
+    -- A dead-letter record to acknowledge, identified by its receipt handle.
+    record AcknowledgeDeadLetterQueueRecordsRequestEntry
+        -- The receipt handle of the record to acknowledge, as returned by
+        -- ReceiveDeadLetterQueueRecords.
+        ReceiptHandle: string
+    end
+
+    record AcknowledgeDeadLetterQueueRecordsInput
+        -- The ARN of the queue whose dead-letter records are acknowledged.
+        QueueARN: string
+        -- The dead-letter records to acknowledge, identified by their receipt handles.
+        Entries: {AcknowledgeDeadLetterQueueRecordsRequestEntry}
+    end
+
+    -- A dead-letter record that was not acknowledged, and why.
+    record AcknowledgeDeadLetterQueueRecordsErrorEntry
+        -- The receipt handle of the record that was not acknowledged.
+        ReceiptHandle: string
+        -- A code identifying the type of failure. One of
+        -- ResourceNotFoundException, InvalidArgumentException,
+        -- ThrottlingException, or InternalFailureException.
+        ErrorCode: string
+        -- A description of the cause of the failure.
+        ErrorMessage: string
+    end
+
+    -- A dead-letter record that was acknowledged.
+    record AcknowledgeDeadLetterQueueRecordsResultEntry
+        -- The receipt handle of the record that was acknowledged.
+        ReceiptHandle: string
+    end
+
+    record AcknowledgeDeadLetterQueueRecordsOutput
+        -- The records that were acknowledged.
+        Successful: {AcknowledgeDeadLetterQueueRecordsResultEntry}
+        -- The records that were not acknowledged, each with the reason the entry failed.
+        Failed: {AcknowledgeDeadLetterQueueRecordsErrorEntry}
+    end
+
+    -- The processing of the request failed because of an unknown error, exception, or
+    -- failure.
+    record InternalFailureException
+        message: string
+    end
+
+    -- A specified parameter exceeds its restrictions, is not supported, or can't be used.
+    -- For more information, see the returned message.
+    record InvalidArgumentException
+        -- A message that provides information about the error.
+        message: string
+    end
+
+    -- The requested resource could not be found. The stream might not be specified
+    -- correctly.
+    record ResourceNotFoundException
+        -- A message that provides information about the error.
+        message: string
+    end
+
+    -- The request was denied because the request rate is too high. Reduce the frequency of
+    -- your requests, and retry them with exponential backoff.
+    record ThrottlingException
+        -- A message that provides information about the error.
+        message: string
+    end
+
+    -- A record to acknowledge, identified by its receipt handle.
+    record AcknowledgeQueueRecordsRequestEntry
+        -- The receipt handle of the record to acknowledge, as returned by
+        -- ReceiveQueueRecords.
+        ReceiptHandle: string
+    end
+
+    record AcknowledgeQueueRecordsInput
+        -- The ARN of the queue the records were received from.
+        QueueARN: string
+        -- The records to acknowledge, identified by their receipt handles.
+        Entries: {AcknowledgeQueueRecordsRequestEntry}
+    end
+
+    -- A record that was not acknowledged, and why.
+    record AcknowledgeQueueRecordsErrorEntry
+        -- The receipt handle of the record that was not acknowledged.
+        ReceiptHandle: string
+        -- A code identifying the type of failure. One of
+        -- ResourceNotFoundException, InvalidArgumentException,
+        -- ThrottlingException, or InternalFailureException.
+        ErrorCode: string
+        -- A description of the cause of the failure.
+        ErrorMessage: string
+    end
+
+    -- A record that was acknowledged.
+    record AcknowledgeQueueRecordsResultEntry
+        -- The receipt handle of the record that was acknowledged.
+        ReceiptHandle: string
+    end
+
+    record AcknowledgeQueueRecordsOutput
+        -- The records that were acknowledged.
+        Successful: {AcknowledgeQueueRecordsResultEntry}
+        -- The records that were not acknowledged, each with the reason the entry failed.
+        Failed: {AcknowledgeQueueRecordsErrorEntry}
+    end
+
     -- Represents the input for AddTagsToStream.
     record AddTagsToStreamInput
         -- The name of the stream.
@@ -23,13 +128,6 @@ local record M
     record AddTagsToStreamOutput
     end
 
-    -- A specified parameter exceeds its restrictions, is not supported, or can't be used.
-    -- For more information, see the returned message.
-    record InvalidArgumentException
-        -- A message that provides information about the error.
-        message: string
-    end
-
     -- The requested resource exceeds the maximum number allowed, or the number of concurrent
     -- stream requests exceeds the maximum number allowed.
     record LimitExceededException
@@ -40,13 +138,6 @@ local record M
     -- The resource is not available for this operation. For successful operation, the
     -- resource must be in the ACTIVE state.
     record ResourceInUseException
-        -- A message that provides information about the error.
-        message: string
-    end
-
-    -- The requested resource could not be found. The stream might not be specified
-    -- correctly.
-    record ResourceNotFoundException
         -- A message that provides information about the error.
         message: string
     end
@@ -430,7 +521,7 @@ local record M
         message: string
     end
 
-    -- The request was rejected because the specified customer master key (CMK) isn't
+    -- The request was rejected because the specified KMS key isn't
     -- enabled.
     record KMSDisabledException
         -- A message that provides information about the error.
@@ -468,11 +559,147 @@ local record M
         message: string
     end
 
-    -- Specifies that you tried to invoke this API for a data stream with the on-demand
-    -- capacity mode. This API is only supported for data streams with the provisioned capacity
-    -- mode.
+    -- The request failed validation. For example, a parameter value is not valid, a
+    -- combination of parameters is not supported, or the operation is not supported for the
+    -- stream's capacity mode. The error message describes the specific reason.
     record ValidationException
         message: string
+    end
+
+    enum TargetType
+        "BUILT_IN"
+        "NONE"
+    end
+
+    -- The dead-letter handling configuration for a queue. Each queue has built-in dead-letter
+    -- handling. When a record has been received MaxReceiveCount times without being
+    -- acknowledged, it becomes a dead-letter record, and ReceiveQueueRecords no
+    -- longer returns it. The dead-letter record stays in the same queue, and you work with it
+    -- through ReceiveDeadLetterQueueRecords,
+    -- AcknowledgeDeadLetterQueueRecords,
+    -- UpdateDeadLetterQueueRecordsVisibility, and
+    -- RestoreDeadLetterQueueRecords, which use the same queue ARN.
+    -- Dead-letter handling is enabled by default, with a MaxReceiveCount of 6. To
+    -- use a different value, or to turn dead-letter handling off, specify this configuration in
+    -- QueueAttributes.
+    record DeadLetterConfiguration
+        -- Whether dead-letter handling is enabled for the queue. BUILT_IN enables it:
+        -- when a record has been received MaxReceiveCount times without being
+        -- acknowledged, it becomes a dead-letter record and ReceiveQueueRecords no
+        -- longer returns it. NONE disables it, and an unacknowledged record continues to
+        -- be redelivered until it is acknowledged or its retention period ends.
+        TargetType: string
+        -- The number of times a record can be received without being acknowledged before it
+        -- becomes a dead-letter record. Required when TargetType is
+        -- BUILT_IN. A queue that you create without
+        -- DeadLetterConfiguration gets a MaxReceiveCount of 6.
+        MaxReceiveCount: number
+    end
+
+    -- The configuration attributes for a queue.
+    record QueueAttributes
+        -- The duration, in seconds, that a record is in flight and not visible to any consumer
+        -- instance after it is received. A record that is not acknowledged before this duration elapses becomes
+        -- visible in the queue again and can be received by any consumer instance. If you omit this
+        -- attribute when you create a queue, the queue uses 30 seconds.
+        VisibilityTimeoutSeconds: number
+        -- The dead-letter handling configuration for the queue. If you omit this attribute,
+        -- dead-letter handling is enabled with a MaxReceiveCount of 6. If you specify
+        -- it with a TargetType of BUILT_IN, you must also specify
+        -- MaxReceiveCount.
+        DeadLetterConfiguration: DeadLetterConfiguration
+    end
+
+    enum QueueStartingPositionType
+        "TRIM_HORIZON"
+        "LATEST"
+        "AT_TIMESTAMP"
+    end
+
+    -- The position in a data stream from which a queue begins delivering records.
+    record QueueStartingPosition
+        -- You can set the starting position to one of the following values:
+        -- LATEST: Delivers records that arrive after you create the queue. This is
+        -- the default.
+        -- TRIM_HORIZON: Start delivering at the last untrimmed record in the
+        -- stream, which is the oldest record the stream still retains.
+        -- AT_TIMESTAMP: Delivers records that arrive at or after a time stamp that
+        -- you provide.
+        Type: string
+        -- The approximate time from which the queue begins delivering records. Records that arrive
+        -- at approximately this time or later are delivered.
+        -- In a request, specify this value only when Type is
+        -- AT_TIMESTAMP. It is required in that case, and specifying it for any
+        -- other type returns a ValidationException.
+        -- In a response, this value is approximate and reflects the queue's effective starting
+        -- position. While the queue is CREATING, the response echoes what you
+        -- configured: for AT_TIMESTAMP, the timestamp you provided, and for
+        -- TRIM_HORIZON and LATEST, this member is absent because the
+        -- effective position is not yet determined. Once the queue is ACTIVE, the
+        -- response always includes this member. For AT_TIMESTAMP, it is the timestamp you
+        -- provided or the earliest time the stream can be read from, whichever is later.
+        Timestamp: number
+    end
+
+    -- The data stream a queue delivers records from, and the position in that stream where
+    -- delivery begins.
+    record QueueStreamConfiguration
+        -- The ARN of the data stream.
+        StreamARN: string
+        -- The position in the stream from which the queue begins delivering records. The default
+        -- is LATEST.
+        StartingPosition: QueueStartingPosition
+    end
+
+    record CreateQueueInput
+        -- A name for the queue. The name is scoped to the Amazon Web Services account and Region
+        -- used by the request, so two queues in different accounts, or in the same account and
+        -- different Regions, can have the same name.
+        QueueName: string
+        -- The data stream the queue delivers records from, and the position in that stream
+        -- where delivery begins. The list must contain exactly one entry, because a queue
+        -- delivers records from a single data stream.
+        StreamConfigurationList: {QueueStreamConfiguration}
+        -- The configuration attributes for the queue, including its visibility timeout and its
+        -- dead-letter handling configuration.
+        QueueAttributes: QueueAttributes
+        -- A set of up to 50 key-value pairs to apply to the queue. You can also add, change, and
+        -- remove tags after the queue is created with TagResource and
+        -- UntagResource.
+        Tags: {string : string}
+    end
+
+    enum QueueStatus
+        "CREATING"
+        "ACTIVE"
+        "UPDATING"
+        "DELETING"
+    end
+
+    -- A description of a queue. Returned by CreateQueue,
+    -- UpdateQueue, and DescribeQueue.
+    record QueueDescription
+        -- The name of the queue.
+        QueueName: string
+        -- The ARN of the queue. The resource identifier in the ARN is generated when the queue is
+        -- created and is not derived from QueueName. Use the returned
+        -- QueueARN to identify the queue in subsequent requests.
+        QueueARN: string
+        -- The current status of the queue.
+        QueueStatus: string
+        -- The time the queue was created.
+        QueueCreationTimestamp: number
+        -- The data stream the queue delivers records from, and the position in that stream
+        -- where delivery begins. The list contains exactly one entry, because a queue delivers
+        -- records from a single data stream.
+        StreamConfigurationList: {QueueStreamConfiguration}
+        -- The configuration attributes of the queue.
+        QueueAttributes: QueueAttributes
+    end
+
+    record CreateQueueOutput
+        -- A description of the queue that was created.
+        QueueDescription: QueueDescription
     end
 
     enum RecordDistributionStrategy
@@ -558,8 +785,17 @@ local record M
     record DeleteChannelOutput
     end
 
+    record DeleteQueueInput
+        -- The ARN of the queue to delete.
+        QueueARN: string
+    end
+
+    record DeleteQueueOutput
+    end
+
     record DeleteResourcePolicyInput
-        -- The Amazon Resource Name (ARN) of the data stream or consumer.
+        -- The Amazon Resource Name (ARN) of a data stream, a queue, or an enhanced fan-out
+        -- consumer.
         ResourceARN: string
         -- Not Implemented. Reserved for future use.
         StreamId: string
@@ -573,8 +809,14 @@ local record M
         -- The name of the stream to delete.
         StreamName: string
         -- If this parameter is unset (null) or if you set it to false,
-        -- and the stream has registered consumers, the call to DeleteStream fails
+        -- and the stream has registered enhanced fan-out consumers, the call to
+        -- DeleteStream fails
         -- with a ResourceInUseException.
+        -- If you set it to true, DeleteStream deletes the stream and
+        -- every consumer registered with it.
+        -- This parameter does not apply to queues. A stream that has queues cannot be deleted
+        -- until every queue on it is deleted with DeleteQueue, whatever this
+        -- parameter is set to.
         EnforceConsumerDeletion: boolean
         -- The ARN of the stream.
         StreamARN: string
@@ -657,6 +899,16 @@ local record M
         ChannelCount: number
         -- The maximum number of channels allowed in the account.
         ChannelCountLimit: number
+    end
+
+    record DescribeQueueInput
+        -- The ARN of the queue to describe.
+        QueueARN: string
+    end
+
+    record DescribeQueueOutput
+        -- A description of the queue.
+        QueueDescription: QueueDescription
     end
 
     -- Represents the input for DescribeStream.
@@ -870,7 +1122,7 @@ local record M
         -- UPDATING state.
         StreamStatus: string
         -- Specifies the capacity mode to which you want to set your data stream. Currently, in
-        -- Kinesis Data Streams, you can choose between an on-demand ycapacity mode and a provisioned capacity mode for your data streams.
+        -- Kinesis Data Streams, you can choose between an on-demand capacity mode and a provisioned capacity mode for your data streams.
         StreamModeDetails: StreamModeDetails
         -- The current retention period, in hours.
         RetentionPeriodHours: number
@@ -898,7 +1150,10 @@ local record M
         KeyId: string
         -- The number of open shards in the stream.
         OpenShardCount: number
-        -- The number of enhanced fan-out consumers registered with the stream.
+        -- The number of enhanced fan-out consumers registered with the stream. Queues are not
+        -- included in this count, even though they share the stream's registered consumer limit
+        -- with enhanced fan-out consumers. QueueCount reports the number of
+        -- queues.
         ConsumerCount: number
         -- The warm throughput in MB/s for the stream. This represents the throughput capacity that will be immediately available for write operations.
         WarmThroughput: WarmThroughputObject
@@ -912,6 +1167,8 @@ local record M
         -- indicates that shard placement is determined by the partition key that producers supply.
         -- This field is only present for streams that use the on-demand capacity mode.
         RecordDistributionStrategy: string
+        -- The number of queues created on the data stream.
+        QueueCount: number
     end
 
     record DescribeStreamSummaryOutput
@@ -1077,12 +1334,6 @@ local record M
         ChildShards: {ChildShard}
     end
 
-    -- The processing of the request failed because of an unknown error, exception, or
-    -- failure.
-    record InternalFailureException
-        message: string
-    end
-
     -- The request rate for the stream is too high, or the requested data is too large for
     -- the available throughput. Reduce the frequency or size of your requests. For more
     -- information, see Streams Limits in the
@@ -1094,7 +1345,8 @@ local record M
     end
 
     record GetResourcePolicyInput
-        -- The Amazon Resource Name (ARN) of the data stream or consumer.
+        -- The Amazon Resource Name (ARN) of a data stream, a queue, or an enhanced fan-out
+        -- consumer.
         ResourceARN: string
         -- Not Implemented. Reserved for future use.
         StreamId: string
@@ -1200,6 +1452,59 @@ local record M
         -- A list of channel summaries.
         ChannelSummaries: {ChannelSummary}
         -- The pagination token to use in a subsequent call to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    -- Filters the queues returned by ListQueues to those created on a
+    -- particular data stream.
+    record QueueStreamFilter
+        -- The ARN of the data stream to filter on.
+        StreamARN: string
+        -- The time the data stream was created. Specify this value to distinguish between a deleted
+        -- stream and a stream that was recreated with the same name.
+        StreamCreationTimestamp: number
+    end
+
+    record ListQueuesInput
+        -- The maximum number of queue summaries to return in one response. The response might
+        -- contain fewer summaries than this value, and might contain a NextToken even
+        -- when it contains fewer.
+        MaxResults: number
+        -- The NextToken returned by a previous ListQueues request. Use it
+        -- to retrieve the next page of queue summaries.
+        NextToken: string
+        -- Lists only the queues created on the specified data stream.
+        StreamFilter: {QueueStreamFilter}
+    end
+
+    -- Identifies a data stream associated with a queue.
+    record QueueStreamIdentifier
+        -- The ARN of the data stream.
+        StreamARN: string
+        -- The time the data stream was created.
+        StreamCreationTimestamp: number
+    end
+
+    -- A summary of a queue. Returned by ListQueues. To retrieve a queue's
+    -- configuration attributes, use DescribeQueue.
+    record QueueSummary
+        -- The name of the queue.
+        QueueName: string
+        -- The ARN of the queue.
+        QueueARN: string
+        -- The current status of the queue.
+        QueueStatus: string
+        -- The time the queue was created.
+        QueueCreationTimestamp: number
+        -- The data stream the queue delivers records from.
+        Streams: {QueueStreamIdentifier}
+    end
+
+    record ListQueuesOutput
+        -- A summary of each queue that matched the request.
+        QueueSummaries: {QueueSummary}
+        -- The token to pass to the next ListQueues request to retrieve the next page
+        -- of queue summaries. This member is absent when no more queues are available.
         NextToken: string
     end
 
@@ -1643,7 +1948,8 @@ local record M
     end
 
     record PutResourcePolicyInput
-        -- The Amazon Resource Name (ARN) of the data stream or consumer.
+        -- The Amazon Resource Name (ARN) of a data stream, a queue, or an enhanced fan-out
+        -- consumer.
         ResourceARN: string
         -- Not Implemented. Reserved for future use.
         StreamId: string
@@ -1652,6 +1958,73 @@ local record M
     end
 
     record PutResourcePolicyOutput
+    end
+
+    record ReceiveDeadLetterQueueRecordsInput
+        -- The ARN of the queue whose dead-letter records are received.
+        QueueARN: string
+        -- The maximum number of records to return. The queue never returns more dead-letter records
+        -- than this value, and might return fewer. The default is 10.
+        Limit: number
+        -- The duration, in seconds, that the call waits for a record to become visible before
+        -- returning. The default is 9.
+        WaitTimeSeconds: number
+        -- The duration, in seconds, that the records returned by this request are in flight and not
+        -- visible to any consumer instance. If you do not specify this value, the queue's visibility
+        -- timeout is used.
+        VisibilityTimeoutSeconds: number
+    end
+
+    -- A data stream record, as delivered through a queue.
+    record QueueRecord
+        -- The identifier you use to acknowledge this record, change its visibility, or restore it
+        -- after it becomes a dead-letter record. A new receipt handle is issued each time the
+        -- record is received.
+        ReceiptHandle: string
+        -- The unique identifier of the record. This value stays the same across every delivery of
+        -- the record, and it is the same in every queue on the stream that delivers the record. To
+        -- identify a single delivery, use ReceiptHandle instead.
+        RecordId: string
+        -- The partition key the record was written to the data stream with.
+        PartitionKey: string
+        -- The data blob of the record. Amazon Kinesis Data Streams does not inspect, interpret, or
+        -- change the data.
+        Data: string
+        -- The approximate time the record arrived in the data stream. The difference between this
+        -- value and the current time is how long the record took to reach your queue consumer.
+        ApproximateArrivalTimestamp: number
+        -- The approximate time the record was first received from the queue.
+        FirstReceiveTimestamp: number
+        -- The number of times this record has been received without being
+        -- acknowledged.
+        ReceiveCount: number
+    end
+
+    record ReceiveDeadLetterQueueRecordsOutput
+        -- The dead-letter records received from the queue. This list is empty when no
+        -- dead-letter records are visible.
+        QueueRecords: {QueueRecord}
+    end
+
+    record ReceiveQueueRecordsInput
+        -- The ARN of the queue to receive records from.
+        QueueARN: string
+        -- The maximum number of records to return. The queue never returns more records than this
+        -- value, and might return fewer. The default is 10.
+        Limit: number
+        -- The duration, in seconds, that the call waits for a record to become visible before
+        -- returning. The default is 9.
+        WaitTimeSeconds: number
+        -- The duration, in seconds, that the records returned by this request are in flight and not
+        -- visible to any consumer instance. If you do not specify this value, the queue's visibility
+        -- timeout is used.
+        VisibilityTimeoutSeconds: number
+    end
+
+    record ReceiveQueueRecordsOutput
+        -- The records received from the queue. This list is empty when no records are
+        -- visible.
+        QueueRecords: {QueueRecord}
     end
 
     record RegisterStreamConsumerInput
@@ -1687,6 +2060,45 @@ local record M
     end
 
     record RemoveTagsFromStreamOutput
+    end
+
+    -- A dead-letter record to restore, identified by its receipt handle.
+    record RestoreDeadLetterQueueRecordsRequestEntry
+        -- The receipt handle of the record to restore, as returned by
+        -- ReceiveDeadLetterQueueRecords.
+        ReceiptHandle: string
+    end
+
+    record RestoreDeadLetterQueueRecordsInput
+        -- The ARN of the queue whose dead-letter records are restored.
+        QueueARN: string
+        -- The dead-letter records to restore, identified by their receipt handles.
+        Entries: {RestoreDeadLetterQueueRecordsRequestEntry}
+    end
+
+    -- A dead-letter record that was not restored, and why.
+    record RestoreDeadLetterQueueRecordsErrorEntry
+        -- The receipt handle of the record that was not restored.
+        ReceiptHandle: string
+        -- A code identifying the type of failure. One of
+        -- ResourceNotFoundException, InvalidArgumentException,
+        -- ThrottlingException, or InternalFailureException.
+        ErrorCode: string
+        -- A description of the cause of the failure.
+        ErrorMessage: string
+    end
+
+    -- A dead-letter record that was restored.
+    record RestoreDeadLetterQueueRecordsResultEntry
+        -- The receipt handle of the record that was restored.
+        ReceiptHandle: string
+    end
+
+    record RestoreDeadLetterQueueRecordsOutput
+        -- The records that were restored.
+        Successful: {RestoreDeadLetterQueueRecordsResultEntry}
+        -- The records that were not restored, each with the reason the entry failed.
+        Failed: {RestoreDeadLetterQueueRecordsErrorEntry}
     end
 
     -- Represents the input for SplitShard.
@@ -1835,8 +2247,8 @@ local record M
     -- receive over HTTP/2 after a call to SubscribeToShard.
     record SubscribeToShardEventStream
         -- After you call SubscribeToShard, Kinesis Data Streams sends events
-        -- of this type to your consumer. For an example of how to handle these events, see Enhanced Fan-Out
-        -- Using the Kinesis Data Streams API.
+        -- of this type to your consumer. For an example of how to handle these events, see Develop enhanced fan-out consumers
+        -- with the Amazon Web Services SDK for Java.
         SubscribeToShardEvent: SubscribeToShardEvent
         ResourceNotFoundException: ResourceNotFoundException
         ResourceInUseException: ResourceInUseException
@@ -1934,6 +2346,52 @@ local record M
         ChannelDescription: ChannelDescription
     end
 
+    -- A dead-letter record whose visibility timeout is changed, and the new visibility
+    -- timeout.
+    record UpdateDeadLetterQueueRecordsVisibilityRequestEntry
+        -- The receipt handle of the record, as returned by
+        -- ReceiveDeadLetterQueueRecords.
+        ReceiptHandle: string
+        -- The new duration, in seconds, that the record is in flight and not visible to any consumer
+        -- instance, measured from when this request is processed. Specify 0 to make the record
+        -- visible immediately.
+        VisibilityTimeoutSeconds: number
+    end
+
+    record UpdateDeadLetterQueueRecordsVisibilityInput
+        -- The ARN of the queue whose dead-letter records are updated.
+        QueueARN: string
+        -- The dead-letter records whose visibility timeout is changed, identified by their
+        -- receipt handles, and the new visibility timeout for each.
+        Entries: {UpdateDeadLetterQueueRecordsVisibilityRequestEntry}
+    end
+
+    -- A dead-letter record whose visibility timeout was not changed, and why.
+    record UpdateDeadLetterQueueRecordsVisibilityErrorEntry
+        -- The receipt handle of the record whose visibility timeout was not changed.
+        ReceiptHandle: string
+        -- A code identifying the type of failure. One of
+        -- ResourceNotFoundException, InvalidArgumentException,
+        -- ThrottlingException, or InternalFailureException.
+        ErrorCode: string
+        -- A description of the cause of the failure.
+        ErrorMessage: string
+    end
+
+    -- A dead-letter record whose visibility timeout was changed.
+    record UpdateDeadLetterQueueRecordsVisibilityResultEntry
+        -- The receipt handle of the record whose visibility timeout was changed.
+        ReceiptHandle: string
+    end
+
+    record UpdateDeadLetterQueueRecordsVisibilityOutput
+        -- The records whose visibility timeout was changed.
+        Successful: {UpdateDeadLetterQueueRecordsVisibilityResultEntry}
+        -- The records whose visibility timeout was not changed, each with the reason the entry
+        -- failed.
+        Failed: {UpdateDeadLetterQueueRecordsVisibilityErrorEntry}
+    end
+
     record UpdateMaxRecordSizeInput
         -- The Amazon Resource Name (ARN) of the stream for the MaxRecordSize update.
         StreamARN: string
@@ -1944,6 +2402,64 @@ local record M
     end
 
     record UpdateMaxRecordSizeOutput
+    end
+
+    record UpdateQueueInput
+        -- The ARN of the queue to update.
+        QueueARN: string
+        -- The configuration attributes to apply to the queue. Attributes you do not specify are
+        -- left unchanged.
+        QueueAttributes: QueueAttributes
+    end
+
+    record UpdateQueueOutput
+        -- A description of the queue, including the updated attributes.
+        QueueDescription: QueueDescription
+    end
+
+    -- A record whose visibility timeout is changed, and the new visibility timeout.
+    record UpdateQueueRecordsVisibilityRequestEntry
+        -- The receipt handle of the record, as returned by
+        -- ReceiveQueueRecords.
+        ReceiptHandle: string
+        -- The new duration, in seconds, that the record is in flight and not visible to any consumer
+        -- instance, measured from when this request is processed. Specify 0 to make the record
+        -- visible in the queue immediately.
+        VisibilityTimeoutSeconds: number
+    end
+
+    record UpdateQueueRecordsVisibilityInput
+        -- The ARN of the queue the records were received from.
+        QueueARN: string
+        -- The records whose visibility timeout is changed, identified by their receipt handles, and
+        -- the new visibility timeout for each.
+        Entries: {UpdateQueueRecordsVisibilityRequestEntry}
+    end
+
+    -- A record whose visibility timeout was not changed, and why.
+    record UpdateQueueRecordsVisibilityErrorEntry
+        -- The receipt handle of the record whose visibility timeout was not changed.
+        ReceiptHandle: string
+        -- A code identifying the type of failure. One of
+        -- ResourceNotFoundException, InvalidArgumentException,
+        -- ThrottlingException, or InternalFailureException.
+        ErrorCode: string
+        -- A description of the cause of the failure.
+        ErrorMessage: string
+    end
+
+    -- A record whose visibility timeout was changed.
+    record UpdateQueueRecordsVisibilityResultEntry
+        -- The receipt handle of the record whose visibility timeout was changed.
+        ReceiptHandle: string
+    end
+
+    record UpdateQueueRecordsVisibilityOutput
+        -- The records whose visibility timeout was changed.
+        Successful: {UpdateQueueRecordsVisibilityResultEntry}
+        -- The records whose visibility timeout was not changed, each with the reason the entry
+        -- failed.
+        Failed: {UpdateQueueRecordsVisibilityErrorEntry}
     end
 
     enum ScalingType

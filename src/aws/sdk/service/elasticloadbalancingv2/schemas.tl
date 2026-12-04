@@ -96,6 +96,8 @@ M.RulePriorityList = schema.new({ type = "list", list_member = M.RulePriorityPai
 
 M.AvailabilityZones = schema.new({ type = "list", list_member = M.AvailabilityZone })
 
+M.ClientCertificateIdentityFilters = schema.new({ type = "list", list_member = M.ClientCertificateIdentityFilter })
+
 M.ListOfString = schema.new({ type = "list", list_member = prelude.String })
 
 M.SslProtocols = schema.new({ type = "list", list_member = prelude.String })
@@ -1239,6 +1241,49 @@ M.Cipher = schema.new({
     },
 })
 
+M.ClientCertificateIdentityFilter = schema.new({
+    id = id.from(_N, "ClientCertificateIdentityFilter"),
+    type = "structure",
+    members = {
+        Field = schema.new({
+            id = id.from(_N, "ClientCertificateIdentityFilter", "Field"),
+            type = "string",
+            name = "Field",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Action = schema.new({
+            id = id.from(_N, "ClientCertificateIdentityFilter", "Action"),
+            type = "string",
+            name = "Action",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MatchType = schema.new({
+            id = id.from(_N, "ClientCertificateIdentityFilter", "MatchType"),
+            type = "string",
+            name = "MatchType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "ClientCertificateIdentityFilter", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.MutualAuthenticationAttributes = schema.new({
     id = id.from(_N, "MutualAuthenticationAttributes"),
     type = "structure",
@@ -1272,6 +1317,13 @@ M.MutualAuthenticationAttributes = schema.new({
             type = "string",
             name = "AdvertiseTrustStoreCaNames",
             target_id = prelude.String.id,
+        }),
+        ClientCertificateIdentityFilters = schema.new({
+            id = id.from(_N, "MutualAuthenticationAttributes", "ClientCertificateIdentityFilters"),
+            type = "list",
+            name = "ClientCertificateIdentityFilters",
+            target_id = prelude.Document.id,
+            list_member = M.ClientCertificateIdentityFilter,
         }),
     },
 })

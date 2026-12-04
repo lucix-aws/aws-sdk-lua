@@ -8,20 +8,93 @@ local endpoint = require("smithy.endpoint")
 local ruleset = require("aws.sdk.service.networkmanager.endpoint_rules")
 
 describe("endpoint rules", function()
-    it("For custom endpoint with region not set and fips disabled", function()
+    it("For region aws-global with FIPS disabled and DualStack disabled", function()
         local params = {
-            Endpoint = "https://example.com",
+            Region = "aws-global",
             UseFIPS = false,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-west-2.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-west-2",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("For region aws-us-gov-global with FIPS disabled and DualStack disabled", function()
+        local params = {
+            Region = "aws-us-gov-global",
+            UseFIPS = false,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-gov-west-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-gov-west-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("For custom endpoint with region set and fips disabled and dualstack disabled", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            Endpoint = "https://example.com",
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
         assert.are.equal("https://example.com", result.url)
     end)
 
-    it("For custom endpoint with fips enabled", function()
+    it("For custom endpoint with region not set and fips disabled and dualstack disabled", function()
         local params = {
+            UseFIPS = false,
+            UseDualStack = false,
             Endpoint = "https://example.com",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://example.com", result.url)
+    end)
+
+    it("For custom endpoint with fips enabled and dualstack disabled", function()
+        local params = {
+            Region = "us-east-1",
             UseFIPS = true,
+            UseDualStack = false,
+            Endpoint = "https://example.com",
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_nil(result, "expected error but got result")
@@ -31,9 +104,10 @@ describe("endpoint rules", function()
 
     it("For custom endpoint with fips disabled and dualstack enabled", function()
         local params = {
-            Endpoint = "https://example.com",
+            Region = "us-east-1",
             UseFIPS = false,
             UseDualStack = true,
+            Endpoint = "https://example.com",
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_nil(result, "expected error but got result")
@@ -41,91 +115,15 @@ describe("endpoint rules", function()
         assert.are.equal("Invalid Configuration: Dualstack and custom endpoint are not supported", err)
     end)
 
-    it("For region us-east-1 with FIPS enabled and DualStack enabled", function()
-        local params = {
-            Region = "us-east-1",
-            UseFIPS = true,
-            UseDualStack = true,
-        }
+    it("Missing region", function()
+        local params = {}
         local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager-fips.us-west-2.api.aws", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-west-2",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid Configuration: Missing Region", err)
     end)
 
-    it("For region us-east-1 with FIPS enabled and DualStack disabled", function()
-        local params = {
-            Region = "us-east-1",
-            UseFIPS = true,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager-fips.us-west-2.amazonaws.com", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-west-2",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-east-1 with FIPS disabled and DualStack enabled", function()
-        local params = {
-            Region = "us-east-1",
-            UseFIPS = false,
-            UseDualStack = true,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.us-west-2.api.aws", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-west-2",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-east-1 with FIPS disabled and DualStack disabled", function()
+    it("NetworkManager case: AWS partition, region=us-east-1, dualstack = false, fips = false.", function()
         local params = {
             Region = "us-east-1",
             UseFIPS = false,
@@ -138,36 +136,9 @@ describe("endpoint rules", function()
         local expected_props = {
             authSchemes = {
             {
-            name = "sigv4",
             signingRegion = "us-west-2",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region cn-northwest-1 with FIPS enabled and DualStack enabled", function()
-        local params = {
-            Region = "cn-northwest-1",
-            UseFIPS = true,
-            UseDualStack = true,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager-fips.cn-northwest-1.api.amazonwebservices.com.cn", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
             name = "sigv4",
-            signingRegion = "cn-northwest-1",
+            signingName = "networkmanager",
         },
         },
         }
@@ -181,49 +152,22 @@ describe("endpoint rules", function()
         assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
     end)
 
-    it("For region cn-northwest-1 with FIPS enabled and DualStack disabled", function()
+    it("NetworkManager case: AWS partition, region=us-east-1, dualstack = true, fips = false.", function()
         local params = {
-            Region = "cn-northwest-1",
-            UseFIPS = true,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager-fips.cn-northwest-1.amazonaws.com.cn", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "cn-northwest-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region cn-northwest-1 with FIPS disabled and DualStack enabled", function()
-        local params = {
-            Region = "cn-northwest-1",
+            Region = "us-east-1",
             UseFIPS = false,
             UseDualStack = true,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.cn-northwest-1.api.amazonwebservices.com.cn", result.url)
+        assert.are.equal("https://networkmanager.us-west-2.api.aws", result.url)
         assert.is_not_nil(result.properties, "missing properties")
         local expected_props = {
             authSchemes = {
             {
+            signingRegion = "us-west-2",
             name = "sigv4",
-            signingRegion = "cn-northwest-1",
+            signingName = "networkmanager",
         },
         },
         }
@@ -237,9 +181,415 @@ describe("endpoint rules", function()
         assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
     end)
 
-    it("For region cn-northwest-1 with FIPS disabled and DualStack disabled", function()
+    it("NetworkManager case: AWS partition, region=us-east-1, dualstack = false, fips = true.", function()
         local params = {
-            Region = "cn-northwest-1",
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager-fips.us-west-2.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-west-2",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: AWS partition, region=us-east-1, dualstack = true, fips = true.", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager-fips.us-west-2.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-west-2",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: AWS partition, region=us-west-2, dualstack = false, fips = false.", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = false,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-west-2.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-west-2",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: AWS partition, region=us-west-2, dualstack = true, fips = false.", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = false,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-west-2.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-west-2",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: AWS partition, region=us-west-2, dualstack = false, fips = true.", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = true,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager-fips.us-west-2.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-west-2",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: AWS partition, region=us-west-2, dualstack = true, fips = true.", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = true,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager-fips.us-west-2.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-west-2",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: GovCloud partition, region=us-gov-east-1, dualstack = false, fips = false.", function()
+        local params = {
+            Region = "us-gov-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-gov-west-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-gov-west-1",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: GovCloud partition, region=us-gov-east-1, dualstack = true, fips = false.", function()
+        local params = {
+            Region = "us-gov-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-gov-west-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-gov-west-1",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: GovCloud partition, region=us-gov-east-1, dualstack = false, fips = true.", function()
+        local params = {
+            Region = "us-gov-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-gov-west-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-gov-west-1",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: GovCloud partition, region=us-gov-east-1, dualstack = true, fips = true.", function()
+        local params = {
+            Region = "us-gov-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-gov-west-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-gov-west-1",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: GovCloud partition, region=us-gov-west-1, dualstack = false, fips = false.", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = false,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-gov-west-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-gov-west-1",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: GovCloud partition, region=us-gov-west-1, dualstack = true, fips = false.", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = false,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-gov-west-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-gov-west-1",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: GovCloud partition, region=us-gov-west-1, dualstack = false, fips = true.", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = true,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-gov-west-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-gov-west-1",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: GovCloud partition, region=us-gov-west-1, dualstack = true, fips = true.", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = true,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-gov-west-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingRegion = "us-gov-west-1",
+            name = "sigv4",
+            signingName = "networkmanager",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: China partition, region=cn-north-1, dualstack = false, fips = false.", function()
+        local params = {
+            Region = "cn-north-1",
             UseFIPS = false,
             UseDualStack = false,
         }
@@ -265,21 +615,49 @@ describe("endpoint rules", function()
         assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
     end)
 
-    it("For region eusc-de-east-1 with FIPS enabled and DualStack disabled", function()
+    it("NetworkManager case: China partition, region=cn-north-1, dualstack = true, fips = false.", function()
         local params = {
-            Region = "eusc-de-east-1",
+            Region = "cn-north-1",
+            UseFIPS = false,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.cn-northwest-1.api.amazonwebservices.com.cn", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingRegion = "cn-northwest-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkManager case: China partition, region=cn-north-1, dualstack = false, fips = true.", function()
+        local params = {
+            Region = "cn-north-1",
             UseFIPS = true,
             UseDualStack = false,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager-fips.eusc-de-east-1.amazonaws.eu", result.url)
+        assert.are.equal("https://networkmanager-fips.cn-northwest-1.amazonaws.com.cn", result.url)
         assert.is_not_nil(result.properties, "missing properties")
         local expected_props = {
             authSchemes = {
             {
             name = "sigv4",
-            signingRegion = "eusc-de-east-1",
+            signingRegion = "cn-northwest-1",
         },
         },
         }
@@ -293,273 +671,21 @@ describe("endpoint rules", function()
         assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
     end)
 
-    it("For region eusc-de-east-1 with FIPS disabled and DualStack disabled", function()
+    it("NetworkManager case: China partition, region=cn-north-1, dualstack = true, fips = true.", function()
         local params = {
-            Region = "eusc-de-east-1",
-            UseFIPS = false,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.eusc-de-east-1.amazonaws.eu", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "eusc-de-east-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-iso-east-1 with FIPS enabled and DualStack disabled", function()
-        local params = {
-            Region = "us-iso-east-1",
-            UseFIPS = true,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager-fips.us-iso-east-1.c2s.ic.gov", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-iso-east-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-iso-east-1 with FIPS disabled and DualStack disabled", function()
-        local params = {
-            Region = "us-iso-east-1",
-            UseFIPS = false,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.us-iso-east-1.c2s.ic.gov", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-iso-east-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-isob-east-1 with FIPS enabled and DualStack disabled", function()
-        local params = {
-            Region = "us-isob-east-1",
-            UseFIPS = true,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager-fips.us-isob-east-1.sc2s.sgov.gov", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-isob-east-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-isob-east-1 with FIPS disabled and DualStack disabled", function()
-        local params = {
-            Region = "us-isob-east-1",
-            UseFIPS = false,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.us-isob-east-1.sc2s.sgov.gov", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-isob-east-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region eu-isoe-west-1 with FIPS enabled and DualStack disabled", function()
-        local params = {
-            Region = "eu-isoe-west-1",
-            UseFIPS = true,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager-fips.eu-isoe-west-1.cloud.adc-e.uk", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "eu-isoe-west-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region eu-isoe-west-1 with FIPS disabled and DualStack disabled", function()
-        local params = {
-            Region = "eu-isoe-west-1",
-            UseFIPS = false,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.eu-isoe-west-1.cloud.adc-e.uk", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "eu-isoe-west-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-isof-south-1 with FIPS enabled and DualStack disabled", function()
-        local params = {
-            Region = "us-isof-south-1",
-            UseFIPS = true,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager-fips.us-isof-south-1.csp.hci.ic.gov", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-isof-south-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-isof-south-1 with FIPS disabled and DualStack disabled", function()
-        local params = {
-            Region = "us-isof-south-1",
-            UseFIPS = false,
-            UseDualStack = false,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.us-isof-south-1.csp.hci.ic.gov", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-isof-south-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-gov-west-1 with FIPS enabled and DualStack enabled", function()
-        local params = {
-            Region = "us-gov-west-1",
+            Region = "cn-north-1",
             UseFIPS = true,
             UseDualStack = true,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.us-gov-west-1.api.aws", result.url)
+        assert.are.equal("https://networkmanager-fips.cn-northwest-1.api.amazonwebservices.com.cn", result.url)
         assert.is_not_nil(result.properties, "missing properties")
         local expected_props = {
             authSchemes = {
             {
             name = "sigv4",
-            signingRegion = "us-gov-west-1",
+            signingRegion = "cn-northwest-1",
         },
         },
         }
@@ -573,11 +699,347 @@ describe("endpoint rules", function()
         assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
     end)
 
-    it("For region us-gov-west-1 with FIPS enabled and DualStack disabled", function()
+    it("NetworkScope operation in us-east-1 (plain)", function()
         local params = {
-            Region = "us-gov-west-1",
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            NetworkAgentRegional = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-east-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkScope operation in us-east-1 (dualstack)", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+            NetworkAgentRegional = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-east-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkScope operation in us-east-1 (fips)", function()
+        local params = {
+            Region = "us-east-1",
             UseFIPS = true,
             UseDualStack = false,
+            NetworkAgentRegional = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager-fips.us-east-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkScope operation in us-east-1 (fips+dualstack)", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            NetworkAgentRegional = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager-fips.us-east-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("tag operation on a network-scope ARN in us-east-1 (plain)", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "TAGGING",
+            ResourceARN = "arn:aws:networkmanager:us-east-1:123456789012:network-scope/network-scope-0123456789abcdef0",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-east-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("tag operation on a network-scope ARN in us-east-1 (dualstack)", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+            OperationType = "TAGGING",
+            ResourceARN = "arn:aws:networkmanager:us-east-1:123456789012:network-scope/network-scope-0123456789abcdef0",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-east-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("tag operation on a network-scope ARN in us-east-1 (fips)", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "TAGGING",
+            ResourceARN = "arn:aws:networkmanager:us-east-1:123456789012:network-scope/network-scope-0123456789abcdef0",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager-fips.us-east-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("tag operation on a network-scope ARN in us-east-1 (fips+dualstack)", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            OperationType = "TAGGING",
+            ResourceARN = "arn:aws:networkmanager:us-east-1:123456789012:network-scope/network-scope-0123456789abcdef0",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager-fips.us-east-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkScope operation in a Region with no front end yet still resolves regionally", function()
+        local params = {
+            Region = "ca-central-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            NetworkAgentRegional = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.ca-central-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "ca-central-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("tag operation on a network-scope ARN in a Region with no front end yet still resolves regionally", function()
+        local params = {
+            Region = "ca-central-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "TAGGING",
+            ResourceARN = "arn:aws:networkmanager:ca-central-1:123456789012:network-scope/network-scope-0123456789abcdef0",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.ca-central-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "ca-central-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkScope operation in the China partition uses its own suffix", function()
+        local params = {
+            Region = "cn-north-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            NetworkAgentRegional = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.cn-north-1.amazonaws.com.cn", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "cn-north-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkScope operation in GovCloud resolves regionally", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            NetworkAgentRegional = true,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
@@ -587,6 +1049,7 @@ describe("endpoint rules", function()
             authSchemes = {
             {
             name = "sigv4",
+            signingName = "networkmanager",
             signingRegion = "us-gov-west-1",
         },
         },
@@ -601,49 +1064,22 @@ describe("endpoint rules", function()
         assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
     end)
 
-    it("For region us-gov-west-1 with FIPS disabled and DualStack enabled", function()
+    it("An unflagged operation keeps the partition endpoint", function()
         local params = {
-            Region = "us-gov-west-1",
-            UseFIPS = false,
-            UseDualStack = true,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.us-gov-west-1.api.aws", result.url)
-        assert.is_not_nil(result.properties, "missing properties")
-        local expected_props = {
-            authSchemes = {
-            {
-            name = "sigv4",
-            signingRegion = "us-gov-west-1",
-        },
-        },
-        }
-        local function deep_eq(a, b)
-            if type(a) ~= type(b) then return false end
-            if type(a) ~= "table" then return a == b end
-            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
-            for k, _ in pairs(b) do if a[k] == nil then return false end end
-            return true
-        end
-        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
-    end)
-
-    it("For region us-gov-west-1 with FIPS disabled and DualStack disabled", function()
-        local params = {
-            Region = "us-gov-west-1",
+            Region = "us-east-1",
             UseFIPS = false,
             UseDualStack = false,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://networkmanager.us-gov-west-1.amazonaws.com", result.url)
+        assert.are.equal("https://networkmanager.us-west-2.amazonaws.com", result.url)
         assert.is_not_nil(result.properties, "missing properties")
         local expected_props = {
             authSchemes = {
             {
             name = "sigv4",
-            signingRegion = "us-gov-west-1",
+            signingName = "networkmanager",
+            signingRegion = "us-west-2",
         },
         },
         }
@@ -657,12 +1093,93 @@ describe("endpoint rules", function()
         assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
     end)
 
-    it("Missing region", function()
-        local params = {}
+    it("A tag operation on a global-network ARN is not ours", function()
+        local params = {
+            Region = "eu-west-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "TAGGING",
+            ResourceARN = "arn:aws:networkmanager::123456789012:global-network/global-network-0123456789abcdef0",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-west-2.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-west-2",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("A tag operation on a core-network ARN is not ours", function()
+        local params = {
+            Region = "eu-west-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "TAGGING",
+            ResourceARN = "arn:aws:networkmanager::123456789012:core-network/core-network-0123456789abcdef0",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://networkmanager.us-west-2.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "networkmanager",
+            signingRegion = "us-west-2",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("NetworkScope operation with a Region that is not a valid host label", function()
+        local params = {
+            Region = "not a valid DNS name",
+            UseFIPS = false,
+            UseDualStack = false,
+            NetworkAgentRegional = true,
+        }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_nil(result, "expected error but got result")
         assert.is_not_nil(err, "expected error but got nil")
-        assert.are.equal("Invalid Configuration: Missing Region", err)
+        assert.are.equal("Invalid Configuration: Region not a valid DNS name is not a valid host label", err)
+    end)
+
+    it("Tag operation on a network-scope ARN with a Region that is not a valid host label", function()
+        local params = {
+            Region = "not a valid DNS name",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "TAGGING",
+            ResourceARN = "arn:aws:networkmanager:us-east-1:123456789012:network-scope/network-scope-0123456789abcdef0",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid Configuration: Region not a valid DNS name is not a valid host label", err)
     end)
 
 end)

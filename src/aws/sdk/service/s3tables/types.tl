@@ -12,6 +12,25 @@ local record M
         message: string
     end
 
+    enum ChannelErrorCode
+        "kms_key_disabled"
+        "kms_access_denied"
+        "kms_key_not_found"
+    end
+
+    enum ChannelState
+        "active"
+        "failing"
+    end
+
+    enum ChecksumAlgorithm
+        "CRC32"
+        "CRC32C"
+        "CRC64NVME"
+        "SHA1"
+        "SHA256"
+    end
+
     record CompleteTableMigrationInput
         -- The Amazon Resource Name (ARN) of the migrated table to complete the migration of.
         tableARN: string
@@ -20,7 +39,7 @@ local record M
     record CompleteTableMigrationOutput
     end
 
-    -- The request failed because there is a conflict with a previous write. You can retry the request.
+    -- The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     record ConflictException
         message: string
     end
@@ -119,7 +138,7 @@ local record M
         fields: {SchemaField}
     end
 
-    -- Contains details about a schema field in the V2 format. This field format supports nested and complex data types such as struct, list, and map, in addition to primitive types.
+    -- Contains details about a schema field. This field format supports nested and complex data types such as struct, list, and map, in addition to primitive types.
     record SchemaV2Field
         -- The unique identifier for the schema field. Field IDs are used by Apache Iceberg to track schema evolution and maintain compatibility across schema changes.
         id: number
@@ -135,13 +154,13 @@ local record M
         "struct"
     end
 
-    -- Contains details about the schema for an Iceberg table using the V2 format. This schema format supports nested and complex data types such as struct, list, and map, in addition to primitive types.
+    -- Contains details about the schema for an Iceberg table. This schema format supports nested and complex data types such as struct, list, and map, in addition to primitive types.
     record IcebergSchemaV2
         -- The schema fields for the table. Each field defines a column in the table, including its name, type, and whether it is required.
         fields: {SchemaV2Field}
-        -- An optional unique identifier for the schema. Schema IDs are used by Apache Iceberg to track schema evolution.
+        -- An optional ID for the schema. Apache Iceberg uses schema IDs to track schema evolution.
         schemaId: number
-        -- A list of field IDs that are used as the identifier fields for the table. Identifier fields uniquely identify a row in the table.
+        -- The IDs of the fields that uniquely identify each row in the table.
         identifierFieldIds: {number}
     end
 
@@ -169,9 +188,9 @@ local record M
 
     -- Defines the sort order for data within an Iceberg table. Sorting data can improve query performance by enabling more efficient data skipping.
     record IcebergSortOrder
-        -- The unique identifier for this sort order. If not specified, defaults to 1. The order ID is used by Apache Iceberg to track sort order evolution.
+        -- The ID of the sort order. Use 1 for a new sort order. Apache Iceberg uses the ID to track changes to a table's sort order.
         orderId: number
-        -- The list of sort fields that define how data is sorted within files. Each field specifies a source field, sort direction, and null ordering. This field is required if writeOrder is provided.
+        -- The sort fields that define how data is sorted within files. Each field specifies a source field, sort direction, and null ordering. A sort order for a migration can have at most five fields.
         fields: {IcebergSortField}
     end
 
@@ -179,7 +198,7 @@ local record M
     record IcebergMetadata
         -- The schema for an Iceberg table. Use this property to define table schemas with primitive types only. For schemas that include nested or complex types such as struct, list, or map, use schemaV2 instead.
         schema: IcebergSchema
-        -- The schema for an Iceberg table using the V2 format. Use this property to define table schemas that include nested or complex data types such as struct, list, or map, in addition to primitive types. For schemas with only primitive types, you can use either schema or schemaV2.
+        -- The schema for an Iceberg table. Use this property to define table schemas that include nested or complex data types such as struct, list, or map, in addition to primitive types. For schemas with only primitive types, you can use either schema or schemaV2.
         schemaV2: IcebergSchemaV2
         -- The partition specification for the Iceberg table. Partitioning organizes data into separate files based on the values of one or more fields, which can improve query performance by reducing the amount of data scanned. Each partition field applies a transform (such as identity, year, month, or bucket) to a single field.
         partitionSpec: IcebergPartitionSpec
@@ -263,7 +282,7 @@ local record M
     record MigrationCompactionSettings
         -- The target size, from 64 to 512 MB, of the data files that the migration writes, and of the files that compaction writes after you complete the migration. The default is 512.
         targetFileSizeMB: number
-        -- The compaction strategy. The only valid value is binpack, which is the default.
+        -- The compaction strategy. The only valid value is binpack, which is the default. The request fails if you specify auto, sort, or z-order.
         strategy: string
     end
 
@@ -295,15 +314,15 @@ local record M
 
     -- The policies for source data that doesn't fit the destination schema.
     record MigrationPolicies
-        -- The migration policy for a source field that has no matching column in the destination schema. Valid values: fail - Fails the migration. This is the default. drop - Leaves source columns that the destination schema doesn't have out of the destination table, and doesn't migrate source objects outside the Amazon Web Services Glue table's partition locations. A destination schema that leaves out a partition column or a field of a struct column fails the migration under either value.
+        -- The migration policy for a source field that has no matching column in the destination schema. Valid values: fail - Fails the migration. Source objects under the table location that no Amazon Web Services Glue partition references, including objects in a subdirectory of an unpartitioned table, also fail the migration. This is the default. drop - Leaves source columns that the destination schema doesn't have out of the destination table, and doesn't migrate source objects outside the Amazon Web Services Glue table's partition locations. A destination schema that leaves out a partition column or a field of a struct column fails the migration under either value.
         unmatchedSourceFieldsPolicy: string
-        -- The migration policy for a source value that the destination column's type can't hold. Valid values: fail - Fails the migration. This is the default. setNull - Writes null for a value that the destination column's type can't hold. If a column's type in a source object is incompatible with the destination column's type, the column is null for that whole object. A required column, or a type that migration doesn't support, fails the migration under either value.
+        -- The migration policy for a source value that the destination column's type can't hold. Valid values: fail - Fails the migration. This is the default. setNull - Writes null for a value that the destination column's type can't hold. If a column's or nested field's type in a source object is incompatible with the destination type, that column or field is null for that whole object. A value that would be written as null in a required column, or a type that migration doesn't support, fails the migration under either value.
         incompatibleValuesPolicy: string
     end
 
     -- The maintenance settings and migration policies for the destination table.
     record DataMigrationOverview
-        -- The maintenance settings for the destination table. The migration applies them when it creates the table: snapshot management starts then, and compaction starts after you complete the migration. If you don't specify a setting, the migration uses its default: a target file size of 512 MB, the binpack compaction strategy, at least 3 snapshots, and a maximum snapshot age of 120 hours. Unreferenced file removal follows the table bucket's configuration after you complete the migration.
+        -- The maintenance settings for the destination table. For when these settings take effect and their default values, see MaintenanceSettings.
         maintenanceSettings: MaintenanceSettings
         -- The policies for source data that doesn't fit the destination schema.
         migrationPolicies: MigrationPolicies
@@ -311,7 +330,7 @@ local record M
 
     -- The maintenance settings and migration policies for the destination table.
     record DataMigrationSettings
-        -- The maintenance settings for the destination table. The migration applies them when it creates the table: snapshot management starts then, and compaction starts after you complete the migration. If you don't specify a setting, the migration uses its default: a target file size of 512 MB, the binpack compaction strategy, at least 3 snapshots, and a maximum snapshot age of 120 hours. Unreferenced file removal follows the table bucket's configuration after you complete the migration.
+        -- The maintenance settings for the destination table. For when these settings take effect and their default values, see MaintenanceSettings.
         maintenanceSettings: MaintenanceSettings
         -- The policies for source data that doesn't fit the destination schema.
         migrationPolicies: MigrationPolicies
@@ -325,6 +344,14 @@ local record M
     end
 
     record DeleteNamespaceOutput
+    end
+
+    record DeleteStorageLensConfigurationInput
+        -- The ID of the S3 Storage Lens configuration.
+        storageLensId: string
+    end
+
+    record DeleteStorageLensConfigurationOutput
     end
 
     record DeleteTableInput
@@ -439,11 +466,37 @@ local record M
         icebergSortOrder: IcebergSortOrder
     end
 
+    record DisassociateTableReplicationInput
+        -- The Amazon Resource Name (ARN) of the replica table to disassociate from replication.
+        tableArn: string
+    end
+
+    record DisassociateTableReplicationOutput
+    end
+
     enum FindingCategory
         "access"
         "metadata"
         "data"
         "internal"
+    end
+
+    record GetChannelInput
+        -- The Amazon Resource Name (ARN) of the table that the channel belongs to.
+        tableARN: string
+        -- The identifier of the channel whose state you want to get. If you don't specify a channel, the operation uses default. Only default is supported.
+        channelId: string
+    end
+
+    record GetChannelOutput
+        -- The current state of the channel. The state is one of the following values: active – The channel is operating normally. failing – The channel can't commit rows to the table because of an error that requires your action. For details, see errorCode and errorMessage.
+        state: string
+        -- The approximate number of rows that the channel has buffered and not yet committed to the table.
+        approximateNumberOfBufferedRows: number
+        -- The code of the error that's blocking the channel from committing buffered rows to the table. For how to fix each error, see ChannelErrorCode. GetChannel returns this value only when state is failing.
+        errorCode: string
+        -- A message that describes the error in errorCode. GetChannel returns this value only together with errorCode.
+        errorMessage: string
     end
 
     record GetNamespaceInput
@@ -466,6 +519,105 @@ local record M
         namespaceId: string
         -- The unique identifier of the table bucket containing this namespace.
         tableBucketId: string
+    end
+
+    record GetStorageLensConfigurationInput
+        -- The ID of the S3 Storage Lens configuration.
+        storageLensId: string
+    end
+
+    enum StorageLensMetricsCategoryType
+        "ActivityMetrics"
+        "MaintenanceMetrics"
+        "StorageMetrics"
+    end
+
+    -- The Amazon Web Services organization for an organization-level S3 Storage Lens configuration.
+    record StorageLensAwsOrg
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services organization that your account belongs to, such as arn:aws:organizations::111122223333:organization/o-exampleorgid.
+        arn: string
+    end
+
+    -- Specifies whether an S3 Storage Lens feature, such as publishing metrics to Amazon CloudWatch, is enabled.
+    record StorageLensConfigurationItem
+        -- Specifies whether the feature is enabled.
+        isEnabled: boolean
+    end
+
+    enum StorageLensOutputFormat
+        "CSV"
+        "Parquet"
+    end
+
+    enum StorageLensOutputSchemaVersion
+        "V_1"
+    end
+
+    -- A general purpose bucket that S3 Storage Lens exports daily metrics files to. The bucket policy must allow S3 Storage Lens for Tables to write the export files to the bucket.
+    record S3BucketDestination
+        -- The format of the export files.
+        format: string
+        -- The schema version of the export files.
+        outputSchemaVersion: string
+        -- The ID of the account that owns the bucket.
+        accountId: string
+        -- The Amazon Resource Name (ARN) of the bucket, such as arn:aws:s3:::amzn-s3-demo-bucket.
+        arn: string
+        -- The prefix in the bucket where S3 Storage Lens delivers the export files.
+        prefix: string
+        -- The server-side encryption for the export files. To use SSE-KMS, set sseAlgorithm to aws:kms and specify kmsKeyArn. The KMS key must be in the same Region as the configuration.
+        encryption: EncryptionConfiguration
+    end
+
+    -- Configures S3 Storage Lens to export metrics to read-only Apache Iceberg tables in the Amazon Web Services managed table bucket aws-s3 in your account. This stores your metrics in a structured, queryable table format.
+    record StorageLensTableDestination
+        -- Specifies whether the export to tables is enabled. When set to true, S3 Storage Lens exports metrics to tables in addition to any other destinations that you configure.
+        isEnabled: boolean
+        -- The server-side encryption for the tables that S3 Storage Lens exports metrics to. To use SSE-KMS, set sseAlgorithm to aws:kms and specify kmsKeyArn. The KMS key must be in the same Region as the configuration. After S3 Storage Lens creates the tables, you can't change their encryption.
+        encryption: EncryptionConfiguration
+    end
+
+    -- The properties of your S3 Storage Lens metrics export, including the destinations, schema, and format. You must specify at least one destination.
+    record StorageLensDataExport
+        -- Specifies whether S3 Storage Lens publishes metrics to Amazon CloudWatch.
+        cloudWatchMetrics: StorageLensConfigurationItem
+        -- The general purpose bucket that S3 Storage Lens exports metrics files to.
+        s3BucketDestination: S3BucketDestination
+        -- Specifies whether S3 Storage Lens exports metrics to read-only tables in the Amazon Web Services managed table bucket aws-s3.
+        storageLensTableDestination: StorageLensTableDestination
+    end
+
+    -- The table buckets and Regions that an S3 Storage Lens configuration includes or excludes.
+    record StorageLensScope
+        -- The Amazon Resource Names (ARNs) of the table buckets, up to 50.
+        tableBuckets: {string}
+        -- The Regions, such as us-east-1, up to 50. A configuration can report on table buckets in Regions other than its home Region.
+        regions: {string}
+    end
+
+    -- An Amazon S3 Storage Lens for Tables configuration.
+    record StorageLensConfiguration
+        -- The ID of the S3 Storage Lens configuration. In a PutStorageLensConfiguration request, it must match storageLensId.
+        id: string
+        -- The metrics categories that S3 Storage Lens collects advanced metrics for. Every configuration includes the basic storage metrics. Advanced metrics are optional and incur charges. To collect only the basic storage metrics, specify an empty list. Each category can appear in the list only once. Valid values: StorageMetrics - How much data your tables store, such as meterable bytes and file counts by Apache Iceberg file type (data files, delete files, metadata files, and manifest files), and each table's maintenance settings. Specify this category to collect the advanced storage metrics in addition to the basic storage metrics. ActivityMetrics - How your tables are accessed, such as request counts by request type, bytes uploaded and downloaded, error counts by status code, and request latency. MaintenanceMetrics - What managed table maintenance did, such as the outcomes of compaction, unreferenced file removal, and snapshot expiration, including the files that each operation removed and any errors that occurred.
+        advancedMetricsCategories: {string}
+        -- The table buckets and Regions to include in the configuration. You can specify include or exclude, but not both. If you specify include, it must contain at least one table bucket or Region.
+        include: StorageLensScope
+        -- The table buckets and Regions to exclude from the configuration. You can specify include or exclude, but not both. If you specify exclude, it must contain at least one table bucket or Region.
+        exclude: StorageLensScope
+        -- The properties of your S3 Storage Lens metrics export, including the destinations, schema, and format. If you specify dataExport, you must specify at least one destination.
+        dataExport: StorageLensDataExport
+        -- Specifies whether the S3 Storage Lens configuration is enabled.
+        isEnabled: boolean
+        -- The Amazon Web Services organization for an organization-level configuration. To create an organization-level configuration, you must send the request from the organization's management account or from a delegated administrator account for S3 Storage Lens, and trusted access for S3 Storage Lens must be enabled in Amazon Web Services Organizations. An organization-level configuration can't include or exclude specific table buckets.
+        awsOrg: StorageLensAwsOrg
+        -- The Amazon Resource Name (ARN) of the S3 Storage Lens configuration, such as arn:aws:s3tables:us-east-1:111122223333:storage-lens/example-configuration. This property is read-only. S3 Storage Lens ignores it in a PutStorageLensConfiguration request.
+        storageLensArn: string
+    end
+
+    record GetStorageLensConfigurationOutput
+        -- The S3 Storage Lens configuration.
+        storageLensConfiguration: StorageLensConfiguration
     end
 
     record GetTableInput
@@ -860,7 +1012,7 @@ local record M
 
     -- The reason that a migration failed: a code and, when there is one, the resource or reason it applies to. This value is returned only when the migration is in the failed state.
     record MigrationFailureReason
-        -- The failure code. It names the cause or the report that lists the findings. Valid values: rolePermissions - S3 Tables couldn't assume the migration role, or the role doesn't have a permission that the migration needs. detail is the role ARN. sourcePermissions - The migration role couldn't read the Amazon Web Services Glue table or the source objects. detail names the table (database.table) or the source bucket. destinationPermissions - The migration role couldn't write to the table bucket or the report bucket. detail names the bucket. resourceNotFound - A resource that you specified doesn't exist, such as the Amazon Web Services Glue table or the source bucket. detail names it. sourceNotSupported - The source table can't be migrated, for example because it is empty, has too many objects, or has columns or partitions that can't be migrated. The table compatibility report lists the findings. tableCompatibilityReport - The migration couldn't create the destination table, for example because a table with that name already exists or the KMS key can't be used. For a sync, the destination table changed after the previous migration. The table compatibility report lists the finding. objectCompatibilityReport - Some source objects can't be migrated, for example because they are archived, or because they were overwritten after an earlier migration migrated them. The object compatibility report lists them. objectMigrationReport - Some source objects failed to migrate. The object migration report lists them and the cause for each. reportBucketNotSupported - The report bucket can't receive the migration's reports, for example because it is in a different Region than the table bucket. internalError - S3 Tables encountered an internal error. Retry the migration, and contact Amazon Web Services Support if the error persists.
+        -- The failure code. It names the cause or the report that lists the findings. Valid values: rolePermissions - S3 Tables couldn't assume the migration role, or the role doesn't have a permission that the migration needs. detail is the role ARN. sourcePermissions - The migration role couldn't read the Amazon Web Services Glue table or the source objects. detail names the table (database.table) or the source bucket. destinationPermissions - The migration role couldn't write to the table bucket, the destination table or the report bucket. detail names the destination table or the bucket. resourceNotFound - A resource that you specified doesn't exist, such as the Amazon Web Services Glue table, the source bucket, or the report bucket. detail names it. sourceNotSupported - The source table can't be migrated, for example because it is empty, has too many objects, or has columns or partitions that can't be migrated. The table compatibility report lists the findings. tableCompatibilityReport - The migration couldn't create the destination table, for example because a table with that name was created while the migration ran, or the KMS key can't be used. For a sync, the destination table changed after the previous migration. The table compatibility report lists the finding. objectCompatibilityReport - Some source objects can't be migrated, for example because they are archived, or because they were overwritten after an earlier migration migrated them. The object compatibility report lists them. objectMigrationReport - Some source objects failed to migrate. The object migration report lists them and the cause for each. reportBucketNotSupported - The report bucket can't receive the migration's reports, for example because it is in a different Region than the table bucket. internalError - S3 Tables encountered an internal error. Retry the migration, and contact Amazon Web Services Support if the error persists. A migration that waits in the pendingReview state for more than 30 days also fails with this code.
         code: string
         -- The resource that the failure applies to, such as the role ARN, the Amazon Web Services Glue table (database.table) or a bucket. For sourceNotSupported, the reason that the source isn't supported, such as EMPTY_TABLE. This value isn't returned for the report codes or for internalError.
         detail: string
@@ -880,7 +1032,7 @@ local record M
 
     -- Where a migration writes its reports, and the location of each report once it is written.
     record MigrationOutputOverview
-        -- The general purpose bucket that the migration writes every report to.
+        -- The Amazon Resource Name (ARN) of the general purpose bucket that the migration writes every report to.
         bucket: string
         -- The table compatibility report: the sample object that the schema is inferred from, the table-level findings, and one row for each destination column with its type change and how the migration policies apply to it. The migration writes it when planning finishes, before any data migrates. If planning fails, the report might not be written.
         tableCompatibilityReport: ReportOverview
@@ -890,7 +1042,7 @@ local record M
         objectMigrationReport: ReportOverview
     end
 
-    -- The number of source objects that migrated, failed or are pending. For a sync, the counts cover every object of the table after the sync, including objects that earlier migrations migrated. The counts are set when planning finishes and updated when the migration ends.
+    -- The number of source objects that migrated, failed or are pending. For a sync, the counts can include objects that earlier migrations migrated. The counts are set when planning finishes and updated when the migration ends.
     record MigrationStats
         -- The number of source objects whose data the migration wrote to the destination table. Migrated data can be queried after the migration commits it. If the migration fails or is cancelled, some migrated objects might not be committed.
         objectsMigrated: number
@@ -904,7 +1056,7 @@ local record M
     record PlanningStats
         -- The number of source objects that the migration found under the source table's location, whether or not it migrates them. The object compatibility report has one row for each.
         objectsScanned: number
-        -- The number of source objects in the migration. For a start, these are the data files in the Amazon Web Services Glue table's partitions, or under the table's location if the table isn't partitioned. For a sync, these are all the data files of the table after the sync, including files that earlier migrations migrated.
+        -- The number of source objects in the migration. For a start, these are the source objects in the Amazon Web Services Glue table's partitions, or under the table's location if the table isn't partitioned. For a sync, these are all the source objects of the table after the sync, including objects that earlier migrations migrated.
         objectsPlanned: number
         -- The number of partitions in the destination table after this migration, or 0 if the source table isn't partitioned. This value is returned when planning produces a valid plan.
         partitionCount: number
@@ -1181,6 +1333,30 @@ local record M
         continuationToken: string
     end
 
+    record ListStorageLensConfigurationsInput
+        -- The nextToken from a previous response, to get the next page of results.
+        nextToken: string
+    end
+
+    -- Contains details about an S3 Storage Lens configuration.
+    record StorageLensConfigurationSummary
+        -- The home Region of the S3 Storage Lens configuration. S3 Storage Lens stores the configuration's metrics in this Region.
+        homeRegion: string
+        -- The ID of the S3 Storage Lens configuration.
+        id: string
+        -- The Amazon Resource Name (ARN) of the S3 Storage Lens configuration.
+        storageLensArn: string
+        -- Specifies whether the S3 Storage Lens configuration is enabled.
+        isEnabled: boolean
+    end
+
+    record ListStorageLensConfigurationsOutput
+        -- A token to pass as nextToken to get the next page of results. If there are no more results, this value isn't returned.
+        nextToken: string
+        -- The S3 Storage Lens configurations.
+        storageLensConfigurations: {StorageLensConfigurationSummary}
+    end
+
     record ListTableBucketsInput
         -- The prefix of the table buckets.
         prefix: string
@@ -1222,7 +1398,7 @@ local record M
         tableARN: string
         -- The state to filter the list by. For the valid values, see the state member of GetTableMigration.
         state: string
-        -- The hasValidPlan value to filter the list by. Migrations that are still planning aren't listed, whichever value you specify.
+        -- The hasValidPlan value to filter the list by. Whichever value you specify, ListTableMigrations lists a migration only after planning records a result.
         hasValidPlan: boolean
         -- The maximum number of migrations to return, from 1 to 1,000. If you don't specify a value, the default is 100.
         maxResults: number
@@ -1300,7 +1476,7 @@ local record M
     end
 
     record ListTagsForResourceInput
-        -- The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you want to list tags for. The tagged resource can be a table bucket or a table. For a list of all S3 resources that support tagging, see Managing tags for Amazon S3 resources.
+        -- The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you want to list tags for. The tagged resource can be a table bucket, a table, or an S3 Storage Lens for Tables configuration. For a list of all S3 resources that support tagging, see Managing tags for Amazon S3 resources.
         resourceArn: string
     end
 
@@ -1321,7 +1497,7 @@ local record M
 
     -- The bucket and prefixes that a migration writes its reports to. Every report goes to one bucket, each under its own prefix.
     record MigrationOutputConfiguration
-        -- The general purpose bucket that the migration writes every report to.
+        -- The Amazon Resource Name (ARN) of the general purpose bucket that the migration writes every report to, for example arn:aws:s3:::amzn-s3-demo-bucket. Specify the ARN, not the bucket name.
         bucket: string
         -- The key prefix for each report.
         prefixes: MigrationReportPrefixes
@@ -1330,6 +1506,48 @@ local record M
     enum MigrationRequestedState
         "queued"
         "cancelled"
+    end
+
+    enum PayloadFormat
+        "JSON"
+        "AVRO"
+    end
+
+    record PutRowsInput
+        -- The Amazon Resource Name (ARN) of the table to write rows to.
+        tableARN: string
+        -- The identifier of the channel to write rows to. If you don't specify a channel, the operation uses default. Only default is supported.
+        channelId: string
+        -- The rows to write, encoded in the format that you specify in payloadFormat. The maximum payload size is 50 MiB (52,428,800 bytes), and the maximum number of rows is 500,000.
+        payload: string
+        -- Specifies the format of the rows in payload. The following values are valid: JSON – Newline-delimited JSON: each row is one JSON object on its own line. AVRO – Apache Avro data in the Object Container File (OCF) format. Other Avro encodings, such as single-object encoding or Avro data without the container, aren't accepted. Each field of the writer schema must match a column of the table.
+        payloadFormat: string
+        -- (Optional) The algorithm to use to calculate the checksum of the payload. Each PutRows request must include a payload checksum. If you use an AWS SDK, the SDK calculates the checksum for you. If the checksum doesn't match the payload, the request fails with a BadRequestException error.
+        checksumAlgorithm: string
+    end
+
+    record PutRowsOutput
+        -- The number of rows that the channel accepted.
+        acceptedRows: number
+    end
+
+    -- The request failed because the service is temporarily unavailable. Retry your request.
+    record ServiceUnavailableException
+        message: string
+    end
+
+    record PutStorageLensConfigurationInput
+        -- The ID of the S3 Storage Lens configuration. It must match the id in storageLensConfiguration.
+        storageLensId: string
+        -- The S3 Storage Lens configuration.
+        storageLensConfiguration: StorageLensConfiguration
+        -- A map of user-defined tags that you would like to apply to the S3 Storage Lens configuration. A tag is a key-value pair that you apply to your resources. Tags can help you organize, track costs for, and control access to resources. For more information, see Tagging for cost allocation or attribute-based access control (ABAC). If you specify tags for an existing configuration, they replace all of its tags. To remove all of its tags, specify an empty map. If you don't specify tags, the existing tags don't change. A configuration can have up to 50 tags. You must have the s3tables:TagResource permission in addition to the s3tables:PutStorageLensConfiguration permission to apply tags. To remove tags from an existing configuration, you must also have the s3tables:UntagResource permission.
+        tags: {string : string}
+    end
+
+    record PutStorageLensConfigurationOutput
+        -- The Amazon Resource Name (ARN) of the S3 Storage Lens configuration.
+        arn: string
     end
 
     record PutTableBucketEncryptionInput
@@ -1489,7 +1707,7 @@ local record M
         source: SourceConfiguration
         -- The maintenance settings and migration policies for the destination table.
         dataMigration: DataMigrationSettings
-        -- Specifies whether the migration waits in the pendingReview state, so that you can review the compatibility reports before it migrates any data. If true, the migration continues when you call UpdateTableMigration with requestedState set to queued. If you don't continue or cancel the migration within 30 days, the migration fails. The default is false.
+        -- Specifies whether the migration waits in the pendingReview state, so that you can review the compatibility reports before it migrates any data. Valid values: true - The migration waits in pendingReview until you call UpdateTableMigration with requestedState set to queued. If you don't continue or cancel the migration within 30 days, the migration fails with internalError. false - The migration continues without waiting for review. This is the default.
         reviewMigrationPlan: boolean
         -- The bucket and prefixes that the migration writes its reports to. The bucket must be a general purpose bucket in your account and in the same Region as the table bucket, and the migration role must be able to write objects to it. Otherwise, the migration fails when it writes its first report.
         migrationOutput: MigrationOutputConfiguration
@@ -1507,7 +1725,7 @@ local record M
         roleARN: string
         -- The Amazon Resource Name (ARN) of the destination table to sync. The table must have a migration, and you must not have called CompleteTableMigration for it.
         tableARN: string
-        -- Specifies whether the sync waits in the pendingReview state, so that you can review the compatibility reports before it migrates any data. If true, the migration continues when you call UpdateTableMigration with requestedState set to queued. If you don't continue or cancel the migration within 30 days, the migration fails. The default is false.
+        -- Specifies whether the sync waits in the pendingReview state, so that you can review the compatibility reports before it migrates any data. Valid values: true - The sync waits in pendingReview until you call UpdateTableMigration with requestedState set to queued. If you don't continue or cancel the sync within 30 days, the sync fails with internalError. false - The sync continues without waiting for review. This is the default.
         reviewMigrationPlan: boolean
         -- The bucket and prefixes that the sync writes its reports to. The bucket must be a general purpose bucket in your account and in the same Region as the table bucket, and the migration role must be able to write objects to it. Otherwise, the migration fails when it writes its first report.
         migrationOutput: MigrationOutputConfiguration
@@ -1551,7 +1769,7 @@ local record M
         tableARN: string
         -- The ID of the migration to update. Specify either migrationId or tableARN, not both.
         migrationId: string
-        -- The state to move the migration to: queued to continue a migration in the pendingReview state, or cancelled to cancel a migration in the new, planning, pendingReview, queued or migrating state.
+        -- The state to move the migration to: queued to continue a migration in the pendingReview state, or cancelled to cancel a migration in the new, planning, pendingReview, queued, or migrating state.
         requestedState: string
         -- A description of the update, up to 1,024 characters, with no control characters. GetTableMigration doesn't return it.
         updateDescription: string
@@ -1567,7 +1785,7 @@ local record M
     end
 
     record TagResourceInput
-        -- The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you're applying tags to. The tagged resource can be a table bucket or a table. For a list of all S3 resources that support tagging, see Managing tags for Amazon S3 resources.
+        -- The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you're applying tags to. The tagged resource can be a table bucket, a table, or an S3 Storage Lens for Tables configuration. For a list of all S3 resources that support tagging, see Managing tags for Amazon S3 resources.
         resourceArn: string
         -- The user-defined tag that you want to add to the specified S3 Tables resource. For more information, see Tagging for cost allocation or attribute-based access control (ABAC).
         tags: {string : string}
@@ -1577,7 +1795,7 @@ local record M
     end
 
     record UntagResourceInput
-        -- The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you're removing tags from. The tagged resource can be a table bucket or a table. For a list of all S3 resources that support tagging, see Managing tags for Amazon S3 resources.
+        -- The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you're removing tags from. The tagged resource can be a table bucket, a table, or an S3 Storage Lens for Tables configuration. For a list of all S3 resources that support tagging, see Managing tags for Amazon S3 resources.
         resourceArn: string
         -- The array of tag keys that you're removing from the S3 Tables resource. For more information, see Tagging for cost allocation or attribute-based access control (ABAC).
         tagKeys: {string}

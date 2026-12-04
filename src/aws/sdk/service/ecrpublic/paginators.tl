@@ -4,6 +4,78 @@ local paginator = require("smithy.paginator")
 
 local M = {}
 
+--- Returns a page iterator for describeEntitledImageTags.
+function M.pages_describe_entitled_image_tags(client, input)
+    return paginator.pages(client, "describeEntitledImageTags", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "imageTagDetails",
+    })
+end
+
+--- Returns an item iterator for describeEntitledImageTags.
+function M.items_describe_entitled_image_tags(client, input)
+    return paginator.items(client, "describeEntitledImageTags", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "imageTagDetails",
+    })
+end
+
+--- Returns a page iterator for describeEntitledImages.
+function M.pages_describe_entitled_images(client, input)
+    return paginator.pages(client, "describeEntitledImages", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "imageDetails",
+    })
+end
+
+--- Returns an item iterator for describeEntitledImages.
+function M.items_describe_entitled_images(client, input)
+    return paginator.items(client, "describeEntitledImages", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "imageDetails",
+    })
+end
+
+--- Returns a page iterator for describeEntitledRepositories.
+function M.pages_describe_entitled_repositories(client, input)
+    return paginator.pages(client, "describeEntitledRepositories", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "repositories",
+    })
+end
+
+--- Returns an item iterator for describeEntitledRepositories.
+function M.items_describe_entitled_repositories(client, input)
+    return paginator.items(client, "describeEntitledRepositories", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "repositories",
+    })
+end
+
+--- Returns a page iterator for describeImageScanFindings.
+function M.pages_describe_image_scan_findings(client, input)
+    return paginator.pages(client, "describeImageScanFindings", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "imageScanFindings.findings",
+    })
+end
+
+--- Returns an item iterator for describeImageScanFindings.
+function M.items_describe_image_scan_findings(client, input)
+    return paginator.items(client, "describeImageScanFindings", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "imageScanFindings.findings",
+    })
+end
+
 --- Returns a page iterator for describeImageTags.
 function M.pages_describe_image_tags(client, input)
     return paginator.pages(client, "describeImageTags", input, {
@@ -40,6 +112,24 @@ function M.items_describe_images(client, input)
     })
 end
 
+--- Returns a page iterator for describePremiumRepositories.
+function M.pages_describe_premium_repositories(client, input)
+    return paginator.pages(client, "describePremiumRepositories", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "repositories",
+    })
+end
+
+--- Returns an item iterator for describePremiumRepositories.
+function M.items_describe_premium_repositories(client, input)
+    return paginator.items(client, "describePremiumRepositories", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "repositories",
+    })
+end
+
 --- Returns a page iterator for describeRegistries.
 function M.pages_describe_registries(client, input)
     return paginator.pages(client, "describeRegistries", input, {
@@ -73,6 +163,24 @@ function M.items_describe_repositories(client, input)
         input_token = "nextToken",
         output_token = "nextToken",
         items = "repositories",
+    })
+end
+
+--- Returns a page iterator for listPublisherReports.
+function M.pages_list_publisher_reports(client, input)
+    return paginator.pages(client, "listPublisherReports", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "reports",
+    })
+end
+
+--- Returns an item iterator for listPublisherReports.
+function M.items_list_publisher_reports(client, input)
+    return paginator.items(client, "listPublisherReports", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "reports",
     })
 end
 

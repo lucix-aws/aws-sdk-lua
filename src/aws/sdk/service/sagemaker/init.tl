@@ -19,6 +19,8 @@ local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     addAssociation: function(Client, types.AddAssociationInput, ? base_client.InvokeOptions): async.Operation<types.AddAssociationOutput>
+    addCandidate: function(Client, types.AddCandidateInput, ? base_client.InvokeOptions): async.Operation<types.AddCandidateOutput>
+    addInferenceGateway: function(Client, types.AddInferenceGatewayInput, ? base_client.InvokeOptions): async.Operation<types.AddInferenceGatewayOutput>
     addTags: function(Client, types.AddTagsInput, ? base_client.InvokeOptions): async.Operation<types.AddTagsOutput>
     associateTrialComponent: function(Client, types.AssociateTrialComponentInput, ? base_client.InvokeOptions): async.Operation<types.AssociateTrialComponentOutput>
     attachClusterNodeNetworkInterface: function(Client, types.AttachClusterNodeNetworkInterfaceInput, ? base_client.InvokeOptions): async.Operation<types.AttachClusterNodeNetworkInterfaceOutput>
@@ -56,6 +58,7 @@ local record Client
     createExperiment: function(Client, types.CreateExperimentInput, ? base_client.InvokeOptions): async.Operation<types.CreateExperimentOutput>
     createFeatureGroup: function(Client, types.CreateFeatureGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateFeatureGroupOutput>
     createFlowDefinition: function(Client, types.CreateFlowDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.CreateFlowDefinitionOutput>
+    createGlobalInferenceGateway: function(Client, types.CreateGlobalInferenceGatewayInput, ? base_client.InvokeOptions): async.Operation<types.CreateGlobalInferenceGatewayOutput>
     createHub: function(Client, types.CreateHubInput, ? base_client.InvokeOptions): async.Operation<types.CreateHubOutput>
     createHubContentPresignedUrls: function(Client, types.CreateHubContentPresignedUrlsInput, ? base_client.InvokeOptions): async.Operation<types.CreateHubContentPresignedUrlsOutput>
     createHubContentReference: function(Client, types.CreateHubContentReferenceInput, ? base_client.InvokeOptions): async.Operation<types.CreateHubContentReferenceOutput>
@@ -69,6 +72,7 @@ local record Client
     createInferenceRouter: function(Client, types.CreateInferenceRouterInput, ? base_client.InvokeOptions): async.Operation<types.CreateInferenceRouterOutput>
     createJob: function(Client, types.CreateJobInput, ? base_client.InvokeOptions): async.Operation<types.CreateJobOutput>
     createLabelingJob: function(Client, types.CreateLabelingJobInput, ? base_client.InvokeOptions): async.Operation<types.CreateLabelingJobOutput>
+    createLeaderboard: function(Client, types.CreateLeaderboardInput, ? base_client.InvokeOptions): async.Operation<types.CreateLeaderboardOutput>
     createMlflowApp: function(Client, types.CreateMlflowAppInput, ? base_client.InvokeOptions): async.Operation<types.CreateMlflowAppOutput>
     createMlflowTrackingServer: function(Client, types.CreateMlflowTrackingServerInput, ? base_client.InvokeOptions): async.Operation<types.CreateMlflowTrackingServerOutput>
     createModel: function(Client, types.CreateModelInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelOutput>
@@ -76,6 +80,7 @@ local record Client
     createModelCard: function(Client, types.CreateModelCardInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelCardOutput>
     createModelCardExportJob: function(Client, types.CreateModelCardExportJobInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelCardExportJobOutput>
     createModelExplainabilityJobDefinition: function(Client, types.CreateModelExplainabilityJobDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelExplainabilityJobDefinitionOutput>
+    createModelMonitorConfig: function(Client, types.CreateModelMonitorConfigInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelMonitorConfigOutput>
     createModelPackage: function(Client, types.CreateModelPackageInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelPackageOutput>
     createModelPackageGroup: function(Client, types.CreateModelPackageGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelPackageGroupOutput>
     createModelQualityJobDefinition: function(Client, types.CreateModelQualityJobDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelQualityJobDefinitionOutput>
@@ -112,6 +117,7 @@ local record Client
     deleteAppImageConfig: function(Client, types.DeleteAppImageConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAppImageConfigOutput>
     deleteArtifact: function(Client, types.DeleteArtifactInput, ? base_client.InvokeOptions): async.Operation<types.DeleteArtifactOutput>
     deleteAssociation: function(Client, types.DeleteAssociationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAssociationOutput>
+    deleteCandidate: function(Client, types.DeleteCandidateInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCandidateOutput>
     deleteCluster: function(Client, types.DeleteClusterInput, ? base_client.InvokeOptions): async.Operation<types.DeleteClusterOutput>
     deleteClusterExtension: function(Client, types.DeleteClusterExtensionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteClusterExtensionOutput>
     deleteClusterSchedulerConfig: function(Client, types.DeleteClusterSchedulerConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteClusterSchedulerConfigOutput>
@@ -130,6 +136,7 @@ local record Client
     deleteExperiment: function(Client, types.DeleteExperimentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteExperimentOutput>
     deleteFeatureGroup: function(Client, types.DeleteFeatureGroupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFeatureGroupOutput>
     deleteFlowDefinition: function(Client, types.DeleteFlowDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFlowDefinitionOutput>
+    deleteGlobalInferenceGateway: function(Client, types.DeleteGlobalInferenceGatewayInput, ? base_client.InvokeOptions): async.Operation<types.DeleteGlobalInferenceGatewayOutput>
     deleteHub: function(Client, types.DeleteHubInput, ? base_client.InvokeOptions): async.Operation<types.DeleteHubOutput>
     deleteHubContent: function(Client, types.DeleteHubContentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteHubContentOutput>
     deleteHubContentReference: function(Client, types.DeleteHubContentReferenceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteHubContentReferenceOutput>
@@ -141,12 +148,14 @@ local record Client
     deleteInferenceExperiment: function(Client, types.DeleteInferenceExperimentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteInferenceExperimentOutput>
     deleteInferenceRouter: function(Client, types.DeleteInferenceRouterInput, ? base_client.InvokeOptions): async.Operation<types.DeleteInferenceRouterOutput>
     deleteJob: function(Client, types.DeleteJobInput, ? base_client.InvokeOptions): async.Operation<types.DeleteJobOutput>
+    deleteLeaderboard: function(Client, types.DeleteLeaderboardInput, ? base_client.InvokeOptions): async.Operation<types.DeleteLeaderboardOutput>
     deleteMlflowApp: function(Client, types.DeleteMlflowAppInput, ? base_client.InvokeOptions): async.Operation<types.DeleteMlflowAppOutput>
     deleteMlflowTrackingServer: function(Client, types.DeleteMlflowTrackingServerInput, ? base_client.InvokeOptions): async.Operation<types.DeleteMlflowTrackingServerOutput>
     deleteModel: function(Client, types.DeleteModelInput, ? base_client.InvokeOptions): async.Operation<types.DeleteModelOutput>
     deleteModelBiasJobDefinition: function(Client, types.DeleteModelBiasJobDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteModelBiasJobDefinitionOutput>
     deleteModelCard: function(Client, types.DeleteModelCardInput, ? base_client.InvokeOptions): async.Operation<types.DeleteModelCardOutput>
     deleteModelExplainabilityJobDefinition: function(Client, types.DeleteModelExplainabilityJobDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteModelExplainabilityJobDefinitionOutput>
+    deleteModelMonitorConfig: function(Client, types.DeleteModelMonitorConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteModelMonitorConfigOutput>
     deleteModelPackage: function(Client, types.DeleteModelPackageInput, ? base_client.InvokeOptions): async.Operation<types.DeleteModelPackageOutput>
     deleteModelPackageGroup: function(Client, types.DeleteModelPackageGroupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteModelPackageGroupOutput>
     deleteModelPackageGroupPolicy: function(Client, types.DeleteModelPackageGroupPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteModelPackageGroupPolicyOutput>
@@ -180,6 +189,7 @@ local record Client
     describeArtifact: function(Client, types.DescribeArtifactInput, ? base_client.InvokeOptions): async.Operation<types.DescribeArtifactOutput>
     describeAutoMLJob: function(Client, types.DescribeAutoMLJobInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAutoMLJobOutput>
     describeAutoMLJobV2: function(Client, types.DescribeAutoMLJobV2Input, ? base_client.InvokeOptions): async.Operation<types.DescribeAutoMLJobV2Output>
+    describeCapacityReservation: function(Client, types.DescribeCapacityReservationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeCapacityReservationOutput>
     describeCluster: function(Client, types.DescribeClusterInput, ? base_client.InvokeOptions): async.Operation<types.DescribeClusterOutput>
     describeClusterEvent: function(Client, types.DescribeClusterEventInput, ? base_client.InvokeOptions): async.Operation<types.DescribeClusterEventOutput>
     describeClusterExtension: function(Client, types.DescribeClusterExtensionInput, ? base_client.InvokeOptions): async.Operation<types.DescribeClusterExtensionOutput>
@@ -202,6 +212,7 @@ local record Client
     describeFeatureGroup: function(Client, types.DescribeFeatureGroupInput, ? base_client.InvokeOptions): async.Operation<types.DescribeFeatureGroupOutput>
     describeFeatureMetadata: function(Client, types.DescribeFeatureMetadataInput, ? base_client.InvokeOptions): async.Operation<types.DescribeFeatureMetadataOutput>
     describeFlowDefinition: function(Client, types.DescribeFlowDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.DescribeFlowDefinitionOutput>
+    describeGlobalInferenceGateway: function(Client, types.DescribeGlobalInferenceGatewayInput, ? base_client.InvokeOptions): async.Operation<types.DescribeGlobalInferenceGatewayOutput>
     describeHub: function(Client, types.DescribeHubInput, ? base_client.InvokeOptions): async.Operation<types.DescribeHubOutput>
     describeHubContent: function(Client, types.DescribeHubContentInput, ? base_client.InvokeOptions): async.Operation<types.DescribeHubContentOutput>
     describeHumanTaskUi: function(Client, types.DescribeHumanTaskUiInput, ? base_client.InvokeOptions): async.Operation<types.DescribeHumanTaskUiOutput>
@@ -237,6 +248,7 @@ local record Client
     describeProcessingJob: function(Client, types.DescribeProcessingJobInput, ? base_client.InvokeOptions): async.Operation<types.DescribeProcessingJobOutput>
     describeProject: function(Client, types.DescribeProjectInput, ? base_client.InvokeOptions): async.Operation<types.DescribeProjectOutput>
     describeReservedCapacity: function(Client, types.DescribeReservedCapacityInput, ? base_client.InvokeOptions): async.Operation<types.DescribeReservedCapacityOutput>
+    describeResourceAssociations: function(Client, types.DescribeResourceAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeResourceAssociationsOutput>
     describeSpace: function(Client, types.DescribeSpaceInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSpaceOutput>
     describeStudioLifecycleConfig: function(Client, types.DescribeStudioLifecycleConfigInput, ? base_client.InvokeOptions): async.Operation<types.DescribeStudioLifecycleConfigOutput>
     describeSubscribedWorkteam: function(Client, types.DescribeSubscribedWorkteamInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSubscribedWorkteamOutput>
@@ -255,9 +267,14 @@ local record Client
     disassociateTrialComponent: function(Client, types.DisassociateTrialComponentInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateTrialComponentOutput>
     enableSagemakerServicecatalogPortfolio: function(Client, types.EnableSagemakerServicecatalogPortfolioInput, ? base_client.InvokeOptions): async.Operation<types.EnableSagemakerServicecatalogPortfolioOutput>
     extendTrainingPlan: function(Client, types.ExtendTrainingPlanInput, ? base_client.InvokeOptions): async.Operation<types.ExtendTrainingPlanOutput>
+    getCandidate: function(Client, types.GetCandidateInput, ? base_client.InvokeOptions): async.Operation<types.GetCandidateOutput>
+    getCapacityReservationUsage: function(Client, types.GetCapacityReservationUsageInput, ? base_client.InvokeOptions): async.Operation<types.GetCapacityReservationUsageOutput>
     getDeviceFleetReport: function(Client, types.GetDeviceFleetReportInput, ? base_client.InvokeOptions): async.Operation<types.GetDeviceFleetReportOutput>
     getEndpointPolicy: function(Client, types.GetEndpointPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetEndpointPolicyOutput>
+    getLeaderboard: function(Client, types.GetLeaderboardInput, ? base_client.InvokeOptions): async.Operation<types.GetLeaderboardOutput>
     getLineageGroupPolicy: function(Client, types.GetLineageGroupPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetLineageGroupPolicyOutput>
+    getModelMonitorConfig: function(Client, types.GetModelMonitorConfigInput, ? base_client.InvokeOptions): async.Operation<types.GetModelMonitorConfigOutput>
+    getModelMonitorExecution: function(Client, types.GetModelMonitorExecutionInput, ? base_client.InvokeOptions): async.Operation<types.GetModelMonitorExecutionOutput>
     getModelPackageGroupPolicy: function(Client, types.GetModelPackageGroupPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetModelPackageGroupPolicyOutput>
     getSagemakerServicecatalogPortfolioStatus: function(Client, types.GetSagemakerServicecatalogPortfolioStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetSagemakerServicecatalogPortfolioStatusOutput>
     getScalingConfigurationRecommendation: function(Client, types.GetScalingConfigurationRecommendationInput, ? base_client.InvokeOptions): async.Operation<types.GetScalingConfigurationRecommendationOutput>
@@ -274,7 +291,9 @@ local record Client
     listArtifacts: function(Client, types.ListArtifactsInput, ? base_client.InvokeOptions): async.Operation<types.ListArtifactsOutput>
     listAssociations: function(Client, types.ListAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListAssociationsOutput>
     listAutoMLJobs: function(Client, types.ListAutoMLJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListAutoMLJobsOutput>
+    listCandidates: function(Client, types.ListCandidatesInput, ? base_client.InvokeOptions): async.Operation<types.ListCandidatesOutput>
     listCandidatesForAutoMLJob: function(Client, types.ListCandidatesForAutoMLJobInput, ? base_client.InvokeOptions): async.Operation<types.ListCandidatesForAutoMLJobOutput>
+    listCapacityReservations: function(Client, types.ListCapacityReservationsInput, ? base_client.InvokeOptions): async.Operation<types.ListCapacityReservationsOutput>
     listClusterEvents: function(Client, types.ListClusterEventsInput, ? base_client.InvokeOptions): async.Operation<types.ListClusterEventsOutput>
     listClusterExtensions: function(Client, types.ListClusterExtensionsInput, ? base_client.InvokeOptions): async.Operation<types.ListClusterExtensionsOutput>
     listClusterExtensionVersions: function(Client, types.ListClusterExtensionVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListClusterExtensionVersionsOutput>
@@ -297,6 +316,7 @@ local record Client
     listExperiments: function(Client, types.ListExperimentsInput, ? base_client.InvokeOptions): async.Operation<types.ListExperimentsOutput>
     listFeatureGroups: function(Client, types.ListFeatureGroupsInput, ? base_client.InvokeOptions): async.Operation<types.ListFeatureGroupsOutput>
     listFlowDefinitions: function(Client, types.ListFlowDefinitionsInput, ? base_client.InvokeOptions): async.Operation<types.ListFlowDefinitionsOutput>
+    listGlobalInferenceGateways: function(Client, types.ListGlobalInferenceGatewaysInput, ? base_client.InvokeOptions): async.Operation<types.ListGlobalInferenceGatewaysOutput>
     listHubContents: function(Client, types.ListHubContentsInput, ? base_client.InvokeOptions): async.Operation<types.ListHubContentsOutput>
     listHubContentVersions: function(Client, types.ListHubContentVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListHubContentVersionsOutput>
     listHubs: function(Client, types.ListHubsInput, ? base_client.InvokeOptions): async.Operation<types.ListHubsOutput>
@@ -306,6 +326,7 @@ local record Client
     listImageVersions: function(Client, types.ListImageVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListImageVersionsOutput>
     listInferenceComponents: function(Client, types.ListInferenceComponentsInput, ? base_client.InvokeOptions): async.Operation<types.ListInferenceComponentsOutput>
     listInferenceExperiments: function(Client, types.ListInferenceExperimentsInput, ? base_client.InvokeOptions): async.Operation<types.ListInferenceExperimentsOutput>
+    listInferenceGateways: function(Client, types.ListInferenceGatewaysInput, ? base_client.InvokeOptions): async.Operation<types.ListInferenceGatewaysOutput>
     listInferenceRecommendationsJobs: function(Client, types.ListInferenceRecommendationsJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListInferenceRecommendationsJobsOutput>
     listInferenceRecommendationsJobSteps: function(Client, types.ListInferenceRecommendationsJobStepsInput, ? base_client.InvokeOptions): async.Operation<types.ListInferenceRecommendationsJobStepsOutput>
     listInferenceRouters: function(Client, types.ListInferenceRoutersInput, ? base_client.InvokeOptions): async.Operation<types.ListInferenceRoutersOutput>
@@ -313,6 +334,7 @@ local record Client
     listJobSchemaVersions: function(Client, types.ListJobSchemaVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListJobSchemaVersionsOutput>
     listLabelingJobs: function(Client, types.ListLabelingJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListLabelingJobsOutput>
     listLabelingJobsForWorkteam: function(Client, types.ListLabelingJobsForWorkteamInput, ? base_client.InvokeOptions): async.Operation<types.ListLabelingJobsForWorkteamOutput>
+    listLeaderboards: function(Client, types.ListLeaderboardsInput, ? base_client.InvokeOptions): async.Operation<types.ListLeaderboardsOutput>
     listLineageGroups: function(Client, types.ListLineageGroupsInput, ? base_client.InvokeOptions): async.Operation<types.ListLineageGroupsOutput>
     listMlflowApps: function(Client, types.ListMlflowAppsInput, ? base_client.InvokeOptions): async.Operation<types.ListMlflowAppsOutput>
     listMlflowTrackingServers: function(Client, types.ListMlflowTrackingServersInput, ? base_client.InvokeOptions): async.Operation<types.ListMlflowTrackingServersOutput>
@@ -322,6 +344,8 @@ local record Client
     listModelCardVersions: function(Client, types.ListModelCardVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListModelCardVersionsOutput>
     listModelExplainabilityJobDefinitions: function(Client, types.ListModelExplainabilityJobDefinitionsInput, ? base_client.InvokeOptions): async.Operation<types.ListModelExplainabilityJobDefinitionsOutput>
     listModelMetadata: function(Client, types.ListModelMetadataInput, ? base_client.InvokeOptions): async.Operation<types.ListModelMetadataOutput>
+    listModelMonitorConfigs: function(Client, types.ListModelMonitorConfigsInput, ? base_client.InvokeOptions): async.Operation<types.ListModelMonitorConfigsOutput>
+    listModelMonitorExecutions: function(Client, types.ListModelMonitorExecutionsInput, ? base_client.InvokeOptions): async.Operation<types.ListModelMonitorExecutionsOutput>
     listModelPackageGroups: function(Client, types.ListModelPackageGroupsInput, ? base_client.InvokeOptions): async.Operation<types.ListModelPackageGroupsOutput>
     listModelPackages: function(Client, types.ListModelPackagesInput, ? base_client.InvokeOptions): async.Operation<types.ListModelPackagesOutput>
     listModelQualityJobDefinitions: function(Client, types.ListModelQualityJobDefinitionsInput, ? base_client.InvokeOptions): async.Operation<types.ListModelQualityJobDefinitionsOutput>
@@ -358,10 +382,12 @@ local record Client
     listUserProfiles: function(Client, types.ListUserProfilesInput, ? base_client.InvokeOptions): async.Operation<types.ListUserProfilesOutput>
     listWorkforces: function(Client, types.ListWorkforcesInput, ? base_client.InvokeOptions): async.Operation<types.ListWorkforcesOutput>
     listWorkteams: function(Client, types.ListWorkteamsInput, ? base_client.InvokeOptions): async.Operation<types.ListWorkteamsOutput>
+    moveClusterNodes: function(Client, types.MoveClusterNodesInput, ? base_client.InvokeOptions): async.Operation<types.MoveClusterNodesOutput>
     putEndpointPolicy: function(Client, types.PutEndpointPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutEndpointPolicyOutput>
     putModelPackageGroupPolicy: function(Client, types.PutModelPackageGroupPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutModelPackageGroupPolicyOutput>
     queryLineage: function(Client, types.QueryLineageInput, ? base_client.InvokeOptions): async.Operation<types.QueryLineageOutput>
     registerDevices: function(Client, types.RegisterDevicesInput, ? base_client.InvokeOptions): async.Operation<types.RegisterDevicesOutput>
+    removeInferenceGateway: function(Client, types.RemoveInferenceGatewayInput, ? base_client.InvokeOptions): async.Operation<types.RemoveInferenceGatewayOutput>
     renderUiTemplate: function(Client, types.RenderUiTemplateInput, ? base_client.InvokeOptions): async.Operation<types.RenderUiTemplateOutput>
     retryPipelineExecution: function(Client, types.RetryPipelineExecutionInput, ? base_client.InvokeOptions): async.Operation<types.RetryPipelineExecutionOutput>
     search: function(Client, types.SearchInput, ? base_client.InvokeOptions): async.Operation<types.SearchOutput>
@@ -414,6 +440,7 @@ local record Client
     updateExperiment: function(Client, types.UpdateExperimentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateExperimentOutput>
     updateFeatureGroup: function(Client, types.UpdateFeatureGroupInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFeatureGroupOutput>
     updateFeatureMetadata: function(Client, types.UpdateFeatureMetadataInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFeatureMetadataOutput>
+    updateGlobalInferenceGateway: function(Client, types.UpdateGlobalInferenceGatewayInput, ? base_client.InvokeOptions): async.Operation<types.UpdateGlobalInferenceGatewayOutput>
     updateHub: function(Client, types.UpdateHubInput, ? base_client.InvokeOptions): async.Operation<types.UpdateHubOutput>
     updateHubContent: function(Client, types.UpdateHubContentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateHubContentOutput>
     updateHubContentReference: function(Client, types.UpdateHubContentReferenceInput, ? base_client.InvokeOptions): async.Operation<types.UpdateHubContentReferenceOutput>
@@ -426,6 +453,7 @@ local record Client
     updateMlflowApp: function(Client, types.UpdateMlflowAppInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMlflowAppOutput>
     updateMlflowTrackingServer: function(Client, types.UpdateMlflowTrackingServerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMlflowTrackingServerOutput>
     updateModelCard: function(Client, types.UpdateModelCardInput, ? base_client.InvokeOptions): async.Operation<types.UpdateModelCardOutput>
+    updateModelMonitorConfig: function(Client, types.UpdateModelMonitorConfigInput, ? base_client.InvokeOptions): async.Operation<types.UpdateModelMonitorConfigOutput>
     updateModelPackage: function(Client, types.UpdateModelPackageInput, ? base_client.InvokeOptions): async.Operation<types.UpdateModelPackageOutput>
     updateMonitoringAlert: function(Client, types.UpdateMonitoringAlertInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMonitoringAlertOutput>
     updateMonitoringSchedule: function(Client, types.UpdateMonitoringScheduleInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMonitoringScheduleOutput>
@@ -489,6 +517,14 @@ end
 
 function C:addAssociation(input: types.AddAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.AddAssociationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AddAssociation as schema.OperationSchema, input, options) as async.Operation<types.AddAssociationOutput>
+end
+
+function C:addCandidate(input: types.AddCandidateInput, options?: base_client.InvokeOptions): async.Operation<types.AddCandidateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AddCandidate as schema.OperationSchema, input, options) as async.Operation<types.AddCandidateOutput>
+end
+
+function C:addInferenceGateway(input: types.AddInferenceGatewayInput, options?: base_client.InvokeOptions): async.Operation<types.AddInferenceGatewayOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AddInferenceGateway as schema.OperationSchema, input, options) as async.Operation<types.AddInferenceGatewayOutput>
 end
 
 function C:addTags(input: types.AddTagsInput, options?: base_client.InvokeOptions): async.Operation<types.AddTagsOutput>
@@ -639,6 +675,10 @@ function C:createFlowDefinition(input: types.CreateFlowDefinitionInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateFlowDefinition as schema.OperationSchema, input, options) as async.Operation<types.CreateFlowDefinitionOutput>
 end
 
+function C:createGlobalInferenceGateway(input: types.CreateGlobalInferenceGatewayInput, options?: base_client.InvokeOptions): async.Operation<types.CreateGlobalInferenceGatewayOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateGlobalInferenceGateway as schema.OperationSchema, input, options) as async.Operation<types.CreateGlobalInferenceGatewayOutput>
+end
+
 function C:createHub(input: types.CreateHubInput, options?: base_client.InvokeOptions): async.Operation<types.CreateHubOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateHub as schema.OperationSchema, input, options) as async.Operation<types.CreateHubOutput>
 end
@@ -691,6 +731,10 @@ function C:createLabelingJob(input: types.CreateLabelingJobInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateLabelingJob as schema.OperationSchema, input, options) as async.Operation<types.CreateLabelingJobOutput>
 end
 
+function C:createLeaderboard(input: types.CreateLeaderboardInput, options?: base_client.InvokeOptions): async.Operation<types.CreateLeaderboardOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateLeaderboard as schema.OperationSchema, input, options) as async.Operation<types.CreateLeaderboardOutput>
+end
+
 function C:createMlflowApp(input: types.CreateMlflowAppInput, options?: base_client.InvokeOptions): async.Operation<types.CreateMlflowAppOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateMlflowApp as schema.OperationSchema, input, options) as async.Operation<types.CreateMlflowAppOutput>
 end
@@ -717,6 +761,10 @@ end
 
 function C:createModelExplainabilityJobDefinition(input: types.CreateModelExplainabilityJobDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateModelExplainabilityJobDefinitionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateModelExplainabilityJobDefinition as schema.OperationSchema, input, options) as async.Operation<types.CreateModelExplainabilityJobDefinitionOutput>
+end
+
+function C:createModelMonitorConfig(input: types.CreateModelMonitorConfigInput, options?: base_client.InvokeOptions): async.Operation<types.CreateModelMonitorConfigOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateModelMonitorConfig as schema.OperationSchema, input, options) as async.Operation<types.CreateModelMonitorConfigOutput>
 end
 
 function C:createModelPackage(input: types.CreateModelPackageInput, options?: base_client.InvokeOptions): async.Operation<types.CreateModelPackageOutput>
@@ -863,6 +911,10 @@ function C:deleteAssociation(input: types.DeleteAssociationInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAssociation as schema.OperationSchema, input, options) as async.Operation<types.DeleteAssociationOutput>
 end
 
+function C:deleteCandidate(input: types.DeleteCandidateInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCandidateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCandidate as schema.OperationSchema, input, options) as async.Operation<types.DeleteCandidateOutput>
+end
+
 function C:deleteCluster(input: types.DeleteClusterInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteClusterOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCluster as schema.OperationSchema, input, options) as async.Operation<types.DeleteClusterOutput>
 end
@@ -935,6 +987,10 @@ function C:deleteFlowDefinition(input: types.DeleteFlowDefinitionInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteFlowDefinition as schema.OperationSchema, input, options) as async.Operation<types.DeleteFlowDefinitionOutput>
 end
 
+function C:deleteGlobalInferenceGateway(input: types.DeleteGlobalInferenceGatewayInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteGlobalInferenceGatewayOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteGlobalInferenceGateway as schema.OperationSchema, input, options) as async.Operation<types.DeleteGlobalInferenceGatewayOutput>
+end
+
 function C:deleteHub(input: types.DeleteHubInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteHubOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteHub as schema.OperationSchema, input, options) as async.Operation<types.DeleteHubOutput>
 end
@@ -979,6 +1035,10 @@ function C:deleteJob(input: types.DeleteJobInput, options?: base_client.InvokeOp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteJob as schema.OperationSchema, input, options) as async.Operation<types.DeleteJobOutput>
 end
 
+function C:deleteLeaderboard(input: types.DeleteLeaderboardInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteLeaderboardOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteLeaderboard as schema.OperationSchema, input, options) as async.Operation<types.DeleteLeaderboardOutput>
+end
+
 function C:deleteMlflowApp(input: types.DeleteMlflowAppInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteMlflowAppOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteMlflowApp as schema.OperationSchema, input, options) as async.Operation<types.DeleteMlflowAppOutput>
 end
@@ -1001,6 +1061,10 @@ end
 
 function C:deleteModelExplainabilityJobDefinition(input: types.DeleteModelExplainabilityJobDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteModelExplainabilityJobDefinitionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteModelExplainabilityJobDefinition as schema.OperationSchema, input, options) as async.Operation<types.DeleteModelExplainabilityJobDefinitionOutput>
+end
+
+function C:deleteModelMonitorConfig(input: types.DeleteModelMonitorConfigInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteModelMonitorConfigOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteModelMonitorConfig as schema.OperationSchema, input, options) as async.Operation<types.DeleteModelMonitorConfigOutput>
 end
 
 function C:deleteModelPackage(input: types.DeleteModelPackageInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteModelPackageOutput>
@@ -1135,6 +1199,10 @@ function C:describeAutoMLJobV2(input: types.DescribeAutoMLJobV2Input, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeAutoMLJobV2 as schema.OperationSchema, input, options) as async.Operation<types.DescribeAutoMLJobV2Output>
 end
 
+function C:describeCapacityReservation(input: types.DescribeCapacityReservationInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeCapacityReservationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeCapacityReservation as schema.OperationSchema, input, options) as async.Operation<types.DescribeCapacityReservationOutput>
+end
+
 function C:describeCluster(input: types.DescribeClusterInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeClusterOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeCluster as schema.OperationSchema, input, options) as async.Operation<types.DescribeClusterOutput>
 end
@@ -1221,6 +1289,10 @@ end
 
 function C:describeFlowDefinition(input: types.DescribeFlowDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeFlowDefinitionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeFlowDefinition as schema.OperationSchema, input, options) as async.Operation<types.DescribeFlowDefinitionOutput>
+end
+
+function C:describeGlobalInferenceGateway(input: types.DescribeGlobalInferenceGatewayInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeGlobalInferenceGatewayOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeGlobalInferenceGateway as schema.OperationSchema, input, options) as async.Operation<types.DescribeGlobalInferenceGatewayOutput>
 end
 
 function C:describeHub(input: types.DescribeHubInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeHubOutput>
@@ -1363,6 +1435,10 @@ function C:describeReservedCapacity(input: types.DescribeReservedCapacityInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeReservedCapacity as schema.OperationSchema, input, options) as async.Operation<types.DescribeReservedCapacityOutput>
 end
 
+function C:describeResourceAssociations(input: types.DescribeResourceAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeResourceAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeResourceAssociations as schema.OperationSchema, input, options) as async.Operation<types.DescribeResourceAssociationsOutput>
+end
+
 function C:describeSpace(input: types.DescribeSpaceInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeSpaceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSpace as schema.OperationSchema, input, options) as async.Operation<types.DescribeSpaceOutput>
 end
@@ -1435,6 +1511,14 @@ function C:extendTrainingPlan(input: types.ExtendTrainingPlanInput, options?: ba
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ExtendTrainingPlan as schema.OperationSchema, input, options) as async.Operation<types.ExtendTrainingPlanOutput>
 end
 
+function C:getCandidate(input: types.GetCandidateInput, options?: base_client.InvokeOptions): async.Operation<types.GetCandidateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCandidate as schema.OperationSchema, input, options) as async.Operation<types.GetCandidateOutput>
+end
+
+function C:getCapacityReservationUsage(input: types.GetCapacityReservationUsageInput, options?: base_client.InvokeOptions): async.Operation<types.GetCapacityReservationUsageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCapacityReservationUsage as schema.OperationSchema, input, options) as async.Operation<types.GetCapacityReservationUsageOutput>
+end
+
 function C:getDeviceFleetReport(input: types.GetDeviceFleetReportInput, options?: base_client.InvokeOptions): async.Operation<types.GetDeviceFleetReportOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDeviceFleetReport as schema.OperationSchema, input, options) as async.Operation<types.GetDeviceFleetReportOutput>
 end
@@ -1443,8 +1527,20 @@ function C:getEndpointPolicy(input: types.GetEndpointPolicyInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetEndpointPolicy as schema.OperationSchema, input, options) as async.Operation<types.GetEndpointPolicyOutput>
 end
 
+function C:getLeaderboard(input: types.GetLeaderboardInput, options?: base_client.InvokeOptions): async.Operation<types.GetLeaderboardOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetLeaderboard as schema.OperationSchema, input, options) as async.Operation<types.GetLeaderboardOutput>
+end
+
 function C:getLineageGroupPolicy(input: types.GetLineageGroupPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetLineageGroupPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetLineageGroupPolicy as schema.OperationSchema, input, options) as async.Operation<types.GetLineageGroupPolicyOutput>
+end
+
+function C:getModelMonitorConfig(input: types.GetModelMonitorConfigInput, options?: base_client.InvokeOptions): async.Operation<types.GetModelMonitorConfigOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetModelMonitorConfig as schema.OperationSchema, input, options) as async.Operation<types.GetModelMonitorConfigOutput>
+end
+
+function C:getModelMonitorExecution(input: types.GetModelMonitorExecutionInput, options?: base_client.InvokeOptions): async.Operation<types.GetModelMonitorExecutionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetModelMonitorExecution as schema.OperationSchema, input, options) as async.Operation<types.GetModelMonitorExecutionOutput>
 end
 
 function C:getModelPackageGroupPolicy(input: types.GetModelPackageGroupPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetModelPackageGroupPolicyOutput>
@@ -1511,8 +1607,16 @@ function C:listAutoMLJobs(input: types.ListAutoMLJobsInput, options?: base_clien
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAutoMLJobs as schema.OperationSchema, input, options) as async.Operation<types.ListAutoMLJobsOutput>
 end
 
+function C:listCandidates(input: types.ListCandidatesInput, options?: base_client.InvokeOptions): async.Operation<types.ListCandidatesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCandidates as schema.OperationSchema, input, options) as async.Operation<types.ListCandidatesOutput>
+end
+
 function C:listCandidatesForAutoMLJob(input: types.ListCandidatesForAutoMLJobInput, options?: base_client.InvokeOptions): async.Operation<types.ListCandidatesForAutoMLJobOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCandidatesForAutoMLJob as schema.OperationSchema, input, options) as async.Operation<types.ListCandidatesForAutoMLJobOutput>
+end
+
+function C:listCapacityReservations(input: types.ListCapacityReservationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListCapacityReservationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCapacityReservations as schema.OperationSchema, input, options) as async.Operation<types.ListCapacityReservationsOutput>
 end
 
 function C:listClusterEvents(input: types.ListClusterEventsInput, options?: base_client.InvokeOptions): async.Operation<types.ListClusterEventsOutput>
@@ -1603,6 +1707,10 @@ function C:listFlowDefinitions(input: types.ListFlowDefinitionsInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListFlowDefinitions as schema.OperationSchema, input, options) as async.Operation<types.ListFlowDefinitionsOutput>
 end
 
+function C:listGlobalInferenceGateways(input: types.ListGlobalInferenceGatewaysInput, options?: base_client.InvokeOptions): async.Operation<types.ListGlobalInferenceGatewaysOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListGlobalInferenceGateways as schema.OperationSchema, input, options) as async.Operation<types.ListGlobalInferenceGatewaysOutput>
+end
+
 function C:listHubContents(input: types.ListHubContentsInput, options?: base_client.InvokeOptions): async.Operation<types.ListHubContentsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListHubContents as schema.OperationSchema, input, options) as async.Operation<types.ListHubContentsOutput>
 end
@@ -1639,6 +1747,10 @@ function C:listInferenceExperiments(input: types.ListInferenceExperimentsInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListInferenceExperiments as schema.OperationSchema, input, options) as async.Operation<types.ListInferenceExperimentsOutput>
 end
 
+function C:listInferenceGateways(input: types.ListInferenceGatewaysInput, options?: base_client.InvokeOptions): async.Operation<types.ListInferenceGatewaysOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListInferenceGateways as schema.OperationSchema, input, options) as async.Operation<types.ListInferenceGatewaysOutput>
+end
+
 function C:listInferenceRecommendationsJobs(input: types.ListInferenceRecommendationsJobsInput, options?: base_client.InvokeOptions): async.Operation<types.ListInferenceRecommendationsJobsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListInferenceRecommendationsJobs as schema.OperationSchema, input, options) as async.Operation<types.ListInferenceRecommendationsJobsOutput>
 end
@@ -1665,6 +1777,10 @@ end
 
 function C:listLabelingJobsForWorkteam(input: types.ListLabelingJobsForWorkteamInput, options?: base_client.InvokeOptions): async.Operation<types.ListLabelingJobsForWorkteamOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListLabelingJobsForWorkteam as schema.OperationSchema, input, options) as async.Operation<types.ListLabelingJobsForWorkteamOutput>
+end
+
+function C:listLeaderboards(input: types.ListLeaderboardsInput, options?: base_client.InvokeOptions): async.Operation<types.ListLeaderboardsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListLeaderboards as schema.OperationSchema, input, options) as async.Operation<types.ListLeaderboardsOutput>
 end
 
 function C:listLineageGroups(input: types.ListLineageGroupsInput, options?: base_client.InvokeOptions): async.Operation<types.ListLineageGroupsOutput>
@@ -1701,6 +1817,14 @@ end
 
 function C:listModelMetadata(input: types.ListModelMetadataInput, options?: base_client.InvokeOptions): async.Operation<types.ListModelMetadataOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListModelMetadata as schema.OperationSchema, input, options) as async.Operation<types.ListModelMetadataOutput>
+end
+
+function C:listModelMonitorConfigs(input: types.ListModelMonitorConfigsInput, options?: base_client.InvokeOptions): async.Operation<types.ListModelMonitorConfigsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListModelMonitorConfigs as schema.OperationSchema, input, options) as async.Operation<types.ListModelMonitorConfigsOutput>
+end
+
+function C:listModelMonitorExecutions(input: types.ListModelMonitorExecutionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListModelMonitorExecutionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListModelMonitorExecutions as schema.OperationSchema, input, options) as async.Operation<types.ListModelMonitorExecutionsOutput>
 end
 
 function C:listModelPackageGroups(input: types.ListModelPackageGroupsInput, options?: base_client.InvokeOptions): async.Operation<types.ListModelPackageGroupsOutput>
@@ -1847,6 +1971,10 @@ function C:listWorkteams(input: types.ListWorkteamsInput, options?: base_client.
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListWorkteams as schema.OperationSchema, input, options) as async.Operation<types.ListWorkteamsOutput>
 end
 
+function C:moveClusterNodes(input: types.MoveClusterNodesInput, options?: base_client.InvokeOptions): async.Operation<types.MoveClusterNodesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.MoveClusterNodes as schema.OperationSchema, input, options) as async.Operation<types.MoveClusterNodesOutput>
+end
+
 function C:putEndpointPolicy(input: types.PutEndpointPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutEndpointPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutEndpointPolicy as schema.OperationSchema, input, options) as async.Operation<types.PutEndpointPolicyOutput>
 end
@@ -1861,6 +1989,10 @@ end
 
 function C:registerDevices(input: types.RegisterDevicesInput, options?: base_client.InvokeOptions): async.Operation<types.RegisterDevicesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RegisterDevices as schema.OperationSchema, input, options) as async.Operation<types.RegisterDevicesOutput>
+end
+
+function C:removeInferenceGateway(input: types.RemoveInferenceGatewayInput, options?: base_client.InvokeOptions): async.Operation<types.RemoveInferenceGatewayOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RemoveInferenceGateway as schema.OperationSchema, input, options) as async.Operation<types.RemoveInferenceGatewayOutput>
 end
 
 function C:renderUiTemplate(input: types.RenderUiTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.RenderUiTemplateOutput>
@@ -2071,6 +2203,10 @@ function C:updateFeatureMetadata(input: types.UpdateFeatureMetadataInput, option
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateFeatureMetadata as schema.OperationSchema, input, options) as async.Operation<types.UpdateFeatureMetadataOutput>
 end
 
+function C:updateGlobalInferenceGateway(input: types.UpdateGlobalInferenceGatewayInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateGlobalInferenceGatewayOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateGlobalInferenceGateway as schema.OperationSchema, input, options) as async.Operation<types.UpdateGlobalInferenceGatewayOutput>
+end
+
 function C:updateHub(input: types.UpdateHubInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateHubOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateHub as schema.OperationSchema, input, options) as async.Operation<types.UpdateHubOutput>
 end
@@ -2117,6 +2253,10 @@ end
 
 function C:updateModelCard(input: types.UpdateModelCardInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateModelCardOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateModelCard as schema.OperationSchema, input, options) as async.Operation<types.UpdateModelCardOutput>
+end
+
+function C:updateModelMonitorConfig(input: types.UpdateModelMonitorConfigInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateModelMonitorConfigOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateModelMonitorConfig as schema.OperationSchema, input, options) as async.Operation<types.UpdateModelMonitorConfigOutput>
 end
 
 function C:updateModelPackage(input: types.UpdateModelPackageInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateModelPackageOutput>

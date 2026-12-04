@@ -2,6 +2,71 @@
 
 local record M
 
+    enum FindingCategory
+        "INFRASTRUCTURE"
+        "BROKER_CONFIGURATION"
+        "TOPIC_CONFIGURATION"
+        "CAPACITY"
+        "HEALTH"
+    end
+
+    -- Guidance for resolving a finding.
+    record FindingRemediation
+        -- The recommended action to resolve this finding.
+        Action: string
+        -- A link to documentation with more detail about this finding and how to resolve it.
+        DocumentationUrl: string
+    end
+
+    enum FindingSeverity
+        "ERROR"
+        "WARNING"
+        "INFO"
+    end
+
+    -- A single finding from an assessment, describing a specific issue or observation.
+    record AssessmentFinding
+        -- The category of this finding.
+        Category: string
+        -- A deterministic content-based identifier for this finding. Generated from hash(category + resource + check_type). The same resource with the same problem always produces the same findingId across assessment runs.
+        FindingId: string
+        -- Human-readable description of what is wrong, why it matters, and what to do.
+        Message: string
+        -- Guidance for resolving this finding. Absent when no specific remediation applies.
+        Remediation: FindingRemediation
+        -- The specific resource affected (e.g., topic name). Absent for cluster-level findings.
+        Resource: string
+        -- The severity of this finding.
+        Severity: string
+    end
+
+    enum AssessmentType
+        "UPDATE_BROKER_TYPE"
+    end
+
+    enum AssessmentStatus
+        "IN_PROGRESS"
+        "COMPLETE"
+        "FAILED"
+        "DELETING"
+    end
+
+    -- Summary information about an assessment, returned by ListAssessments.
+    record AssessmentInfo
+        -- The Amazon Resource Name (ARN) of the assessment.
+        AssessmentArn: string
+        -- The type of assessment.
+        AssessmentType: string
+        -- The Amazon Resource Name (ARN) of the cluster that was assessed.
+        ClusterArn: string
+        -- The time when the assessment was created.
+        CreationTime: number
+        -- The current status of the assessment.
+        Status: string
+        -- The tags attached to the assessment.
+        Tags: {string : string}
+    end
+
     -- Contains information about provisioned throughput for EBS storage volumes attached to kafka broker nodes.
     record ProvisionedThroughput
         -- Provisioned throughput is enabled or not.
@@ -537,6 +602,19 @@ local record M
         CustomerActionStatus: string
     end
 
+    enum TopicReassignmentMode
+        "AUTO"
+        "MANUAL"
+    end
+
+    -- Information about the topic reassignment of an UpdateBrokerType operation that upgrades a cluster from Standard brokers to Express brokers. Present only on the operation that initiated the upgrade.
+    record BrokerTypeUpgradeInfo
+        -- How topics are reassigned to the Express brokers.
+        TopicReassignmentMode: string
+        -- The Amazon Resource Name (ARN) of the topic reassignment operation that Amazon MSK started for this upgrade. Present once that reassignment has started. Under MANUAL you start reassignments yourself, so Amazon MSK starts none.
+        TopicReassignmentOperationArn: string
+    end
+
     -- Returns information about an error state of the cluster.
     record ErrorInfo
         -- A number describing the error programmatically.
@@ -642,6 +720,8 @@ local record M
 
     -- Returns information about a cluster operation.
     record ClusterOperationInfo
+        -- Topic reassignment details of the UpdateBrokerType operation that started an upgrade from Standard brokers to Express brokers.
+        BrokerTypeUpgradeInfo: BrokerTypeUpgradeInfo
         -- The ID of the API request that triggered this operation.
         ClientRequestId: string
         -- ARN of the cluster.
@@ -924,12 +1004,19 @@ local record M
         Status: string
     end
 
+    enum BrokerNodeType
+        "STANDARD"
+        "EXPRESS"
+    end
+
     -- BrokerNodeInfo
     record BrokerNodeInfo
         -- The attached elastic network interface of the broker.
         AttachedENIId: string
         -- The ID of the broker.
         BrokerId: number
+        -- Whether this broker is a Standard broker or an Express broker. While an UpdateBrokerType operation upgrades a cluster in place from Standard brokers to Express brokers, the cluster contains brokers of both types and this field tells them apart.
+        BrokerNodeType: string
         -- The client subnet to which this broker node belongs.
         ClientSubnet: string
         -- The virtual private cloud (VPC) of the client.
@@ -1160,6 +1247,8 @@ local record M
         PartitionCount: number
         -- Number of out-of-sync replicas for a topic.
         OutOfSyncReplicaCount: number
+        -- The broker IDs hosting replicas of this topic's partitions.
+        ReplicaIds: {number}
     end
 
     -- Contains information about a topic partition.
@@ -1172,6 +1261,31 @@ local record M
         Replicas: {number}
         -- The list of in-sync replica broker IDs for the partition.
         Isr: {number}
+    end
+
+    enum TopicReassignmentStatus
+        "PENDING"
+        "IN_PROGRESS"
+        "STOPPING"
+        "COMPLETE"
+        "FAILED"
+        "STOPPED"
+    end
+
+    -- Summary information about a topic reassignment operation.
+    record TopicReassignmentInfo
+        -- Number of topics fully migrated.
+        CompletedTopics: number
+        -- When the operation was created.
+        CreationTime: number
+        -- The current status of the reassignment operation.
+        Status: string
+        -- The target broker instance type for this reassignment.
+        TargetInstanceType: string
+        -- The Amazon Resource Name (ARN) of the topic reassignment operation.
+        TopicReassignmentOperationArn: string
+        -- Total number of topics matching the selector.
+        TotalTopics: number
     end
 
     -- Error info for scram secret associate/disassociate failure.
@@ -1198,6 +1312,26 @@ local record M
         VpcId: string
         -- State of the Vpc Connection.
         State: string
+    end
+
+    -- Type-specific parameters for the assessment. All fields are optional.
+    record AssessmentParameters
+        -- The target instance type to assess against (for example, express.m7g.large). Optional: when omitted, the assessment reports a recommended instance type as a CAPACITY finding. Supply it to assess readiness for a specific instance type.
+        TargetInstanceType: string
+    end
+
+    -- Summary of assessment findings broken down by category and severity.
+    record AssessmentSummary
+        -- Count of findings grouped by category.
+        ByCategory: {string : number}
+        -- Count of findings grouped by severity.
+        BySeverity: {string : number}
+        -- True when the assessment detected more findings than it stores. Resolve the reported findings and re-run the assessment to surface the remaining ones.
+        FindingsCapped: boolean
+        -- True when the assessment detected at least one ERROR-severity finding. ERROR findings block the migration until resolved.
+        HasBlockingFindings: boolean
+        -- The total number of findings detected by the assessment, including any findings beyond the stored-findings cap.
+        TotalFindings: number
     end
 
     -- Returns information about an error.
@@ -1322,6 +1456,8 @@ local record M
 
     -- Returns information about a provisioned cluster operation.
     record ClusterOperationV2Provisioned
+        -- Topic reassignment details of the UpdateBrokerType operation that started an upgrade from Standard brokers to Express brokers.
+        BrokerTypeUpgradeInfo: BrokerTypeUpgradeInfo
         -- Steps completed during the operation.
         OperationSteps: {ClusterOperationStep}
         -- Information about cluster attributes before a cluster is updated.
@@ -1404,6 +1540,32 @@ local record M
         InvalidParameter: string
         -- The description of the error.
         Message: string
+    end
+
+    -- Creates a new assessment for a cluster. Kicks off an asynchronous scan and returns immediately with an assessment ARN and status.
+    record CreateAssessmentInput
+        -- Optional type-specific parameters for the assessment.
+        AssessmentParameters: AssessmentParameters
+        -- The type of assessment to perform.
+        AssessmentType: string
+        -- The Amazon Resource Name (ARN) of the cluster to assess.
+        ClusterArn: string
+        -- The tags to attach to the assessment.
+        Tags: {string : string}
+    end
+
+    -- Returns information about the created assessment.
+    record CreateAssessmentOutput
+        -- The Amazon Resource Name (ARN) of the assessment.
+        AssessmentArn: string
+        -- The type of assessment.
+        AssessmentType: string
+        -- The Amazon Resource Name (ARN) of the cluster being assessed.
+        ClusterArn: string
+        -- The time when the assessment was created.
+        CreationTime: number
+        -- The current status of the assessment.
+        Status: string
     end
 
     -- The AWS KMS encryption configuration applied to data at rest.
@@ -1835,6 +1997,21 @@ local record M
         Tags: {string : string}
     end
 
+    record DeleteAssessmentInput
+        -- The Amazon Resource Name (ARN) of the assessment to delete.
+        AssessmentArn: string
+        -- The Amazon Resource Name (ARN) of the cluster.
+        ClusterArn: string
+    end
+
+    -- Returns the result of deleting an assessment.
+    record DeleteAssessmentOutput
+        -- The Amazon Resource Name (ARN) of the assessment being deleted.
+        AssessmentArn: string
+        -- The current status of the assessment. Will be DELETING.
+        Status: string
+    end
+
     record DeleteChannelInput
         -- The Amazon Resource Name (ARN) that uniquely identifies the channel.
         ChannelArn: string
@@ -1924,6 +2101,37 @@ local record M
         VpcConnectionArn: string
         -- The state of the VPC connection.
         State: string
+    end
+
+    record DescribeAssessmentInput
+        -- The Amazon Resource Name (ARN) of the assessment.
+        AssessmentArn: string
+        -- The Amazon Resource Name (ARN) of the cluster.
+        ClusterArn: string
+    end
+
+    -- Returns the status and summary of an assessment.
+    record DescribeAssessmentOutput
+        -- The Amazon Resource Name (ARN) of the assessment.
+        AssessmentArn: string
+        -- The parameters that were provided when creating the assessment.
+        AssessmentParameters: AssessmentParameters
+        -- The type of assessment.
+        AssessmentType: string
+        -- The Amazon Resource Name (ARN) of the cluster that was assessed.
+        ClusterArn: string
+        -- The time when the assessment completed. Present only when status is COMPLETE or FAILED.
+        CompletionTime: number
+        -- The time when the assessment was created.
+        CreationTime: number
+        -- The current status of the assessment.
+        Status: string
+        -- Additional information about the current status. Present when status is FAILED.
+        StatusMessage: string
+        -- Summary of findings by category and severity. Present only when status is COMPLETE.
+        Summary: AssessmentSummary
+        -- The tags attached to the assessment.
+        Tags: {string : string}
     end
 
     record DescribeChannelInput
@@ -2110,6 +2318,8 @@ local record M
         Configs: string
         -- The status of the topic.
         Status: string
+        -- The broker IDs hosting replicas of this topic's partitions.
+        ReplicaIds: {number}
     end
 
     record DescribeTopicPartitionsInput
@@ -2130,6 +2340,43 @@ local record M
         -- The paginated results marker. When the result of a DescribeTopicPartitions operation is truncated, the call returns NextToken in the response.
         -- To get another batch of configurations, provide this token in your next request.
         NextToken: string
+    end
+
+    record DescribeTopicReassignmentInput
+        -- The Amazon Resource Name (ARN) of the cluster.
+        ClusterArn: string
+        -- The Amazon Resource Name (ARN) of the topic reassignment operation.
+        TopicReassignmentOperationArn: string
+    end
+
+    -- Returns the status and progress of a topic reassignment operation.
+    record DescribeTopicReassignmentOutput
+        -- The Amazon Resource Name (ARN) of the cluster.
+        ClusterArn: string
+        -- Number of topics fully migrated to the target broker type.
+        CompletedTopics: number
+        -- When the operation was created.
+        CreationTime: number
+        -- Error details. Present only when status is FAILED.
+        ErrorInfo: ErrorInfo
+        -- Last time the status or progress counters were updated.
+        LastUpdateTime: number
+        -- Number of partitions confirmed on the target broker type.
+        MigratedPartitions: number
+        -- The current status of the reassignment operation.
+        Status: string
+        -- The target broker instance type for this reassignment.
+        TargetInstanceType: string
+        -- The Amazon Resource Name (ARN) of the topic reassignment operation.
+        TopicReassignmentOperationArn: string
+        -- The original exclude patterns provided in the request.
+        TopicsToExclude: {string}
+        -- The original include patterns provided in the request.
+        TopicsToInclude: {string}
+        -- Total number of partitions across all matched topics.
+        TotalPartitions: number
+        -- Total number of topics matching the selector at resolution time.
+        TotalTopics: number
     end
 
     record DescribeVpcConnectionInput
@@ -2220,6 +2467,48 @@ local record M
     record IcebergDestinationUpdate
         -- The maximum time, in seconds, that records buffer in MSK before being flushed to the destination. Allowed range: 300 to 900.
         DataFreshnessInSeconds: number
+    end
+
+    record ListAssessmentFindingsInput
+        -- The Amazon Resource Name (ARN) of the assessment.
+        AssessmentArn: string
+        -- Optional filter. Only return findings matching this category.
+        Category: string
+        -- The Amazon Resource Name (ARN) of the cluster.
+        ClusterArn: string
+        -- Maximum number of findings to return. Default 100, maximum 500.
+        MaxResults: number
+        -- If the response is truncated, it returns a nextToken. Send this in the subsequent request to get the remaining results.
+        NextToken: string
+        -- Optional filter. Only return findings matching this severity.
+        Severity: string
+    end
+
+    -- Returns the findings for a completed assessment.
+    record ListAssessmentFindingsOutput
+        -- A list of findings from the assessment.
+        Findings: {AssessmentFinding}
+        -- If the response is truncated, it returns a nextToken. Send this in the subsequent request to get the remaining results.
+        NextToken: string
+    end
+
+    record ListAssessmentsInput
+        -- Optional filter. The type of assessment to filter by.
+        AssessmentType: string
+        -- The Amazon Resource Name (ARN) of the cluster to list assessments for.
+        ClusterArn: string
+        -- Maximum number of assessments to return. Default 25, maximum 100.
+        MaxResults: number
+        -- If the response is truncated, it returns a nextToken. Send this in the subsequent request to get the remaining results.
+        NextToken: string
+    end
+
+    -- Returns a list of assessments.
+    record ListAssessmentsOutput
+        -- A list of assessment summaries.
+        Assessments: {AssessmentInfo}
+        -- If the response is truncated, it returns a nextToken. Send this in the subsequent request to get the remaining results.
+        NextToken: string
     end
 
     record ListChannelsInput
@@ -2435,6 +2724,25 @@ local record M
         Tags: {string : string}
     end
 
+    record ListTopicReassignmentsInput
+        -- The Amazon Resource Name (ARN) of the cluster.
+        ClusterArn: string
+        -- Maximum number of reassignment operations to return. Default 50, maximum 100.
+        MaxResults: number
+        -- If the response is truncated, it returns a nextToken. Send this in the subsequent request to get the remaining results.
+        NextToken: string
+        -- Optional filter. Only return reassignments matching these statuses.
+        StatusFilter: string
+    end
+
+    -- Returns a list of topic reassignment operations for a cluster.
+    record ListTopicReassignmentsOutput
+        -- If the response is truncated, it returns a nextToken. Send this in the subsequent request to get the remaining results.
+        NextToken: string
+        -- A list of topic reassignment operation summaries.
+        Reassignments: {TopicReassignmentInfo}
+    end
+
     record ListTopicsInput
         -- The Amazon Resource Name (ARN) that uniquely identifies the cluster.
         ClusterArn: string
@@ -2510,6 +2818,45 @@ local record M
     record RejectClientVpcConnectionOutput
     end
 
+    -- Initiates topic partition reassignment between broker types in a mixed-mode cluster.
+    record StartTopicReassignmentInput
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request with the same client token within 24 hours, the API returns the original response without creating a duplicate operation.
+        ClientToken: string
+        -- The Amazon Resource Name (ARN) of the cluster.
+        ClusterArn: string
+        -- Instance type of the target brokers. Must exist in the cluster. Use Express instance type (e.g., express.m7g.large) for Standard-to-Express migration. Use Standard instance type (e.g., kafka.m7g.large) to move topics back to Standard.
+        TargetInstanceType: string
+        -- Regex patterns for topics to exclude from reassignment. Evaluated after include patterns.
+        TopicsToExclude: {string}
+        -- Regex patterns for topics to reassign. Use ['.*'] for all topics. Max 10 patterns.
+        TopicsToInclude: {string}
+    end
+
+    -- Returns information about the initiated topic reassignment operation.
+    record StartTopicReassignmentOutput
+        -- The Amazon Resource Name (ARN) of the cluster.
+        ClusterArn: string
+        -- The current status of the reassignment operation.
+        Status: string
+        -- The Amazon Resource Name (ARN) of the topic reassignment operation.
+        TopicReassignmentOperationArn: string
+    end
+
+    record StopTopicReassignmentInput
+        -- The Amazon Resource Name (ARN) of the cluster.
+        ClusterArn: string
+        -- The Amazon Resource Name (ARN) of the topic reassignment operation to stop.
+        TopicReassignmentOperationArn: string
+    end
+
+    -- Returns the result of stopping a topic reassignment operation.
+    record StopTopicReassignmentOutput
+        -- The current status of the operation. Will be STOPPING.
+        Status: string
+        -- The Amazon Resource Name (ARN) of the topic reassignment operation.
+        TopicReassignmentOperationArn: string
+    end
+
     record TagResourceInput
         -- The Amazon Resource Name (ARN) that uniquely identifies the resource that's associated with the tags.
         ResourceArn: string
@@ -2571,13 +2918,20 @@ local record M
         ClusterOperationArn: string
     end
 
+    enum TopicReassignment
+        "AUTO"
+        "MANUAL"
+    end
+
     record UpdateBrokerTypeInput
         -- The Amazon Resource Name (ARN) that uniquely identifies the cluster.
         ClusterArn: string
         -- The cluster version that you want to change. After this operation completes successfully, the cluster will have a new version.
         CurrentVersion: string
-        -- The Amazon MSK broker type that you want all of the brokers in this cluster to be.
+        -- The type of Amazon EC2 instances to use for Kafka brokers. For in-place upgrades to Express, use the composite format to initiate mixed mode, the Express instance type to complete the upgrade, or the Standard instance type to rollback.
         TargetInstanceType: string
+        -- Controls automatic topic reassignment when entering mixed broker mode. When set to AUTO, MSK automatically reassigns all topics to the target broker type after adding new brokers. When set to MANUAL (default), customers manage topic reassignment using the StartTopicReassignment API. Only valid when targetInstanceType is a composite mixed-mode value. Must be set to MANUAL before completing the upgrade or rolling back.
+        TopicReassignment: string
     end
 
     record UpdateBrokerTypeOutput

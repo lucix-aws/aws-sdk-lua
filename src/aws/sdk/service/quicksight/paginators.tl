@@ -40,6 +40,24 @@ function M.items_describe_folder_resolved_permissions(client, input)
     })
 end
 
+--- Returns a page iterator for listAccessControlApplications.
+function M.pages_list_access_control_applications(client, input)
+    return paginator.pages(client, "listAccessControlApplications", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AccessControlApplications",
+    })
+end
+
+--- Returns an item iterator for listAccessControlApplications.
+function M.items_list_access_control_applications(client, input)
+    return paginator.items(client, "listAccessControlApplications", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AccessControlApplications",
+    })
+end
+
 --- Returns a page iterator for listActionConnectors.
 function M.pages_list_action_connectors(client, input)
     return paginator.pages(client, "listActionConnectors", input, {
@@ -418,6 +436,42 @@ function M.items_list_i_a_m_policy_assignments_for_user(client, input)
     })
 end
 
+--- Returns a page iterator for listInboundConnectorApplicationAssociations.
+function M.pages_list_inbound_connector_application_associations(client, input)
+    return paginator.pages(client, "listInboundConnectorApplicationAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ApplicationAssociations",
+    })
+end
+
+--- Returns an item iterator for listInboundConnectorApplicationAssociations.
+function M.items_list_inbound_connector_application_associations(client, input)
+    return paginator.items(client, "listInboundConnectorApplicationAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ApplicationAssociations",
+    })
+end
+
+--- Returns a page iterator for listInboundConnectors.
+function M.pages_list_inbound_connectors(client, input)
+    return paginator.pages(client, "listInboundConnectors", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "InboundConnectorSummaries",
+    })
+end
+
+--- Returns an item iterator for listInboundConnectors.
+function M.items_list_inbound_connectors(client, input)
+    return paginator.items(client, "listInboundConnectors", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "InboundConnectorSummaries",
+    })
+end
+
 --- Returns a page iterator for listIngestions.
 function M.pages_list_ingestions(client, input)
     return paginator.pages(client, "listIngestions", input, {
@@ -433,6 +487,24 @@ function M.items_list_ingestions(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "Ingestions",
+    })
+end
+
+--- Returns a page iterator for listKnowledgeBaseRefreshSchedules.
+function M.pages_list_knowledge_base_refresh_schedules(client, input)
+    return paginator.pages(client, "listKnowledgeBaseRefreshSchedules", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ScheduleSummaries",
+    })
+end
+
+--- Returns an item iterator for listKnowledgeBaseRefreshSchedules.
+function M.items_list_knowledge_base_refresh_schedules(client, input)
+    return paginator.items(client, "listKnowledgeBaseRefreshSchedules", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ScheduleSummaries",
     })
 end
 
@@ -505,6 +577,24 @@ function M.items_list_o_auth_client_applications(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "OAuthClientApplications",
+    })
+end
+
+--- Returns a page iterator for listPrincipalsForPolicy.
+function M.pages_list_principals_for_policy(client, input)
+    return paginator.pages(client, "listPrincipalsForPolicy", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Principals",
+    })
+end
+
+--- Returns an item iterator for listPrincipalsForPolicy.
+function M.items_list_principals_for_policy(client, input)
+    return paginator.items(client, "listPrincipalsForPolicy", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Principals",
     })
 end
 

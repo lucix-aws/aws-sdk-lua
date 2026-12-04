@@ -112,6 +112,24 @@ function M.items_list_code_scans(client, input)
     })
 end
 
+--- Returns a page iterator for listDecisionEvidence.
+function M.pages_list_decision_evidence(client, input)
+    return paginator.pages(client, "listDecisionEvidence", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "evidence",
+    })
+end
+
+--- Returns an item iterator for listDecisionEvidence.
+function M.items_list_decision_evidence(client, input)
+    return paginator.items(client, "listDecisionEvidence", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "evidence",
+    })
+end
+
 --- Returns a page iterator for listEnvironments.
 function M.pages_list_environments(client, input)
     return paginator.pages(client, "listEnvironments", input, {
@@ -145,6 +163,60 @@ function M.items_list_integrations(client, input)
         input_token = "nextToken",
         output_token = "nextToken",
         items = "items",
+    })
+end
+
+--- Returns a page iterator for listPackageDecisions.
+function M.pages_list_package_decisions(client, input)
+    return paginator.pages(client, "listPackageDecisions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "decisions",
+    })
+end
+
+--- Returns an item iterator for listPackageDecisions.
+function M.items_list_package_decisions(client, input)
+    return paginator.items(client, "listPackageDecisions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "decisions",
+    })
+end
+
+--- Returns a page iterator for listSupplyChainPolicies.
+function M.pages_list_supply_chain_policies(client, input)
+    return paginator.pages(client, "listSupplyChainPolicies", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "policies",
+    })
+end
+
+--- Returns an item iterator for listSupplyChainPolicies.
+function M.items_list_supply_chain_policies(client, input)
+    return paginator.items(client, "listSupplyChainPolicies", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "policies",
+    })
+end
+
+--- Returns a page iterator for listSupplyChainPolicyExceptions.
+function M.pages_list_supply_chain_policy_exceptions(client, input)
+    return paginator.pages(client, "listSupplyChainPolicyExceptions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "exceptions",
+    })
+end
+
+--- Returns an item iterator for listSupplyChainPolicyExceptions.
+function M.items_list_supply_chain_policy_exceptions(client, input)
+    return paginator.items(client, "listSupplyChainPolicyExceptions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "exceptions",
     })
 end
 

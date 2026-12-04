@@ -870,6 +870,12 @@ M.CreatePullThroughCacheRuleInput = schema.new({
             name = "customRoleArn",
             target_id = prelude.String.id,
         }),
+        upstreamRoleArn = schema.new({
+            id = id.from(_N, "CreatePullThroughCacheRuleInput", "upstreamRoleArn"),
+            type = "string",
+            name = "upstreamRoleArn",
+            target_id = prelude.String.id,
+        }),
         upstreamRepositoryPrefix = schema.new({
             id = id.from(_N, "CreatePullThroughCacheRuleInput", "upstreamRepositoryPrefix"),
             type = "string",
@@ -923,6 +929,12 @@ M.CreatePullThroughCacheRuleOutput = schema.new({
             id = id.from(_N, "CreatePullThroughCacheRuleOutput", "customRoleArn"),
             type = "string",
             name = "customRoleArn",
+            target_id = prelude.String.id,
+        }),
+        upstreamRoleArn = schema.new({
+            id = id.from(_N, "CreatePullThroughCacheRuleOutput", "upstreamRoleArn"),
+            type = "string",
+            name = "upstreamRoleArn",
             target_id = prelude.String.id,
         }),
         upstreamRepositoryPrefix = schema.new({
@@ -1631,6 +1643,12 @@ M.DeletePullThroughCacheRuleOutput = schema.new({
             id = id.from(_N, "DeletePullThroughCacheRuleOutput", "customRoleArn"),
             type = "string",
             name = "customRoleArn",
+            target_id = prelude.String.id,
+        }),
+        upstreamRoleArn = schema.new({
+            id = id.from(_N, "DeletePullThroughCacheRuleOutput", "upstreamRoleArn"),
+            type = "string",
+            name = "upstreamRoleArn",
             target_id = prelude.String.id,
         }),
         upstreamRepositoryPrefix = schema.new({
@@ -3242,6 +3260,12 @@ M.PullThroughCacheRule = schema.new({
             id = id.from(_N, "PullThroughCacheRule", "customRoleArn"),
             type = "string",
             name = "customRoleArn",
+            target_id = prelude.String.id,
+        }),
+        upstreamRoleArn = schema.new({
+            id = id.from(_N, "PullThroughCacheRule", "upstreamRoleArn"),
+            type = "string",
+            name = "upstreamRoleArn",
             target_id = prelude.String.id,
         }),
         upstreamRepositoryPrefix = schema.new({
@@ -5990,6 +6014,12 @@ M.UpdatePullThroughCacheRuleInput = schema.new({
             name = "customRoleArn",
             target_id = prelude.String.id,
         }),
+        upstreamRoleArn = schema.new({
+            id = id.from(_N, "UpdatePullThroughCacheRuleInput", "upstreamRoleArn"),
+            type = "string",
+            name = "upstreamRoleArn",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -6025,6 +6055,12 @@ M.UpdatePullThroughCacheRuleOutput = schema.new({
             id = id.from(_N, "UpdatePullThroughCacheRuleOutput", "customRoleArn"),
             type = "string",
             name = "customRoleArn",
+            target_id = prelude.String.id,
+        }),
+        upstreamRoleArn = schema.new({
+            id = id.from(_N, "UpdatePullThroughCacheRuleOutput", "upstreamRoleArn"),
+            type = "string",
+            name = "upstreamRoleArn",
             target_id = prelude.String.id,
         }),
         upstreamRepositoryPrefix = schema.new({
@@ -6313,6 +6349,12 @@ M.ValidatePullThroughCacheRuleOutput = schema.new({
             id = id.from(_N, "ValidatePullThroughCacheRuleOutput", "customRoleArn"),
             type = "string",
             name = "customRoleArn",
+            target_id = prelude.String.id,
+        }),
+        upstreamRoleArn = schema.new({
+            id = id.from(_N, "ValidatePullThroughCacheRuleOutput", "upstreamRoleArn"),
+            type = "string",
+            name = "upstreamRoleArn",
             target_id = prelude.String.id,
         }),
         upstreamRepositoryPrefix = schema.new({

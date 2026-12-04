@@ -181,6 +181,7 @@ local record M
 
     enum LifecycleDeleteAfterEvent
         "DELETE_AFTER_COPY"
+        "DELETE_AFTER_NEXT_BACKUP"
     end
 
     -- Specifies the time period, in days, before a recovery point transitions to cold storage
@@ -207,6 +208,7 @@ local record M
         -- The event after which a recovery point is deleted. A recovery point with both
         -- DeleteAfterDays and DeleteAfterEvent will delete after
         -- whichever condition is satisfied first. Not valid as an input.
+        -- Valid values: DELETE_AFTER_COPY | DELETE_AFTER_NEXT_BACKUP.
         DeleteAfterEvent: string
     end
 
@@ -235,7 +237,10 @@ local record M
         -- An Amazon Resource Name (ARN) that uniquely identifies a backup vault; for example,
         -- arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
         BackupVaultArn: string
-        -- The type of backup vault where the recovery point is stored. Valid values are BACKUP_VAULT for standard backup vaults and LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults.
+        -- The type of backup vault where the recovery point is stored. Valid values are
+        -- BACKUP_VAULT for standard backup vaults,
+        -- LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults, and
+        -- LOCAL_BACKUP_VAULT for local backup vaults on a backup appliance.
         VaultType: string
         -- The lock state of the backup vault. For logically air-gapped vaults, this indicates whether the vault is locked in compliance mode. Valid values include LOCKED and UNLOCKED.
         VaultLockState: string
@@ -427,6 +432,34 @@ local record M
         ResourceTypes: {string}
     end
 
+    -- Specifies how Backup handles backups of resources that you register with a
+    -- backup appliance. Backups of these resources are stored in the local backup vault of the
+    -- appliance. By default, Backup then copies each backup to the target backup
+    -- vault of the backup rule.
+    -- Retention that you set here applies only to the backup in the local backup vault. It
+    -- doesn't apply to copies in other vaults. Local backup vaults don't support cold
+    -- storage.
+    record LocalBackupConfiguration
+        -- If the value is true, Backup stores backups only in the local backup vault
+        -- of the appliance and doesn't copy them to the target backup vault of the backup rule.
+        -- The default is false.
+        BackupToLocalVaultOnly: boolean
+        -- The number of days after creation that a backup in the local backup vault is
+        -- deleted. This retention period applies only to the local backup, not to its copies in
+        -- other backup vaults.
+        DeleteAfterDays: number
+        -- If the value is true, Backup deletes a backup in the local backup vault
+        -- only when both of the following are true: a newer backup of the same resource exists
+        -- in the same local backup vault, and the scheduled copy of the backup to the target
+        -- backup vault has completed successfully. If BackupToLocalVaultOnly is
+        -- true, there is no copy, so only the first condition applies. The backup is also
+        -- deleted when the DeleteAfterDays retention period ends, whichever
+        -- happens first.
+        -- This setting applies only to snapshot backups. Log backups follow the
+        -- DeleteAfterDays retention period.
+        DeleteAfterNextBackup: boolean
+    end
+
     enum MalwareScanner
         "GUARDDUTY"
     end
@@ -517,6 +550,11 @@ local record M
         IndexActions: {IndexAction}
         -- Contains your scanning configuration for the backup rule and includes the malware scanner, and scan mode of either full or incremental.
         ScanActions: {ScanAction}
+        -- Contains the backup settings for resources that you register with a backup appliance.
+        -- These settings apply only to registered resources, which always back up to the local
+        -- backup vault of their appliance. For other resources, Backup ignores this
+        -- setting.
+        LocalBackupConfiguration: LocalBackupConfiguration
     end
 
     -- Contains configuration settings for malware scanning, including the scanner type, target resource types, and scanner role.
@@ -614,6 +652,16 @@ local record M
         IndexActions: {IndexAction}
         -- Contains your scanning configuration for the backup rule and includes the malware scanner, and scan mode of either full or incremental.
         ScanActions: {ScanAction}
+        -- Contains the backup settings for resources that you register with a backup appliance.
+        -- These settings apply only to registered resources, which always back up to the local
+        -- backup vault of their appliance. For other resources, Backup ignores this
+        -- setting.
+        -- If you don't specify this setting, local backups are copied to the target backup
+        -- vault of the rule and are retained in the local backup vault for the number of days in
+        -- the rule's Lifecycle. For snapshot backups, Backup also deletes
+        -- a local backup earlier if a newer backup of the same resource exists in the local backup
+        -- vault and the copy to the target backup vault has completed successfully.
+        LocalBackupConfiguration: LocalBackupConfiguration
     end
 
     -- Contains an optional backup plan display name and an array of BackupRule
@@ -819,6 +867,11 @@ local record M
         "EKS_BACKUP_OBJECT_FAILED"
         "EKS_RESTORE_MODIFICATION_SUCCESS"
         "EKS_RESTORE_MODIFICATION_FAILED"
+        "LOG_BACKUP_PENDING"
+        "LOG_BACKUP_CAPTURING"
+        "LOG_BACKUP_NOT_CAPTURING"
+        "LOG_BACKUP_UNKNOWN"
+        "LOG_BACKUP_RANGE_BREAK"
         "ACCESS_POINT_AVAILABLE"
         "ACCESS_POINT_CREATION_FAILED"
         "ACCESS_POINT_DELETED"
@@ -842,6 +895,7 @@ local record M
         "BACKUP_VAULT"
         "LOGICALLY_AIR_GAPPED_BACKUP_VAULT"
         "RESTORE_ACCESS_BACKUP_VAULT"
+        "LOCAL_BACKUP_VAULT"
     end
 
     -- Contains metadata about a backup vault.
@@ -914,6 +968,9 @@ local record M
         LockDate: number
         -- The type of encryption key used for the backup vault. Valid values are CUSTOMER_MANAGED_KMS_KEY for customer-managed keys or Amazon Web Services_OWNED_KMS_KEY for Amazon Web Services-owned keys.
         EncryptionKeyType: string
+        -- The Amazon Resource Name (ARN) of the backup appliance that the local backup vault is
+        -- associated with. This value is returned only for local backup vaults.
+        ApplianceArn: string
     end
 
     -- Contains DeleteAt and MoveToColdStorageAt timestamps, which
@@ -1393,6 +1450,47 @@ local record M
         CreationDate: number
         -- The criteria to assign to a set of resources, such as resource types or backup vaults.
         RecoveryPointSelection: RecoveryPointSelection
+    end
+
+    record CreateLocalBackupVaultInput
+        -- The Amazon Resource Name (ARN) of the backup appliance to associate with the local
+        -- backup vault. The appliance must be activated and exist in the same account and Region.
+        -- You cannot create a local backup vault for an appliance that is pending activation or
+        -- being deleted.
+        ApplianceArn: string
+        -- The name of the local backup vault. The local backup vault represents, in the
+        -- Amazon Web Services Cloud, the backup storage on the backup appliance. Recovery points in
+        -- a local backup vault are stored on the appliance, not in the Amazon Web Services Cloud.
+        -- Backup vault names are unique to the account used to create them and the
+        -- Amazon Web Services Region where they are created. They consist of letters, numbers, and
+        -- hyphens.
+        BackupVaultName: string
+        -- The tags to assign to the local backup vault.
+        BackupVaultTags: {string : string}
+        -- The ARN of the customer managed KMS key that is used to encrypt backups in the local
+        -- backup vault; for example,
+        -- arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab.
+        -- A local backup vault can't use an Amazon Web Services owned key. You can't change the
+        -- key after the vault is created.
+        EncryptionKeyArn: string
+        -- A unique string that identifies the request and allows failed requests to be retried
+        -- without the risk of running the operation twice. This parameter is optional.
+        -- If used, this parameter must contain 1 to 50 alphanumeric or '-_.' characters.
+        CreatorRequestId: string
+    end
+
+    record CreateLocalBackupVaultOutput
+        -- The name of the local backup vault. Backup vault names are unique to the account used
+        -- to create them and the Region where they are created.
+        BackupVaultName: string
+        -- An Amazon Resource Name (ARN) that uniquely identifies the local backup vault; for
+        -- example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
+        BackupVaultArn: string
+        -- The date and time when the local backup vault was created.
+        -- This value is in Unix format, Coordinated Universal Time (UTC), and accurate to
+        -- milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018
+        -- 12:11:30.087 AM.
+        CreationDate: number
     end
 
     record CreateLogicallyAirGappedBackupVaultInput
@@ -2060,7 +2158,10 @@ local record M
         -- An Amazon Resource Name (ARN) that uniquely identifies a backup vault; for example,
         -- arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
         BackupVaultArn: string
-        -- The type of backup vault where the recovery point is stored. Valid values are BACKUP_VAULT for standard backup vaults and LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults.
+        -- The type of backup vault where the recovery point is stored. Valid values are
+        -- BACKUP_VAULT for standard backup vaults,
+        -- LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults, and
+        -- LOCAL_BACKUP_VAULT for local backup vaults on a backup appliance.
         VaultType: string
         -- The lock state of the backup vault. For logically air-gapped vaults, this indicates whether the vault is locked in compliance mode. Valid values include LOCKED and UNLOCKED.
         VaultLockState: string
@@ -2165,6 +2266,10 @@ local record M
         -- AGGREGATE_ALL, and INVALIDPARAMETERS. View Monitoring
         -- for a list of accepted MessageCategory strings.
         MessageCategory: string
+        -- A code that gives more detail about the progress of a running backup job. For
+        -- example, for log backups of resources that you register with a backup appliance, this
+        -- code shows the log capture status of the job.
+        JobStatusCode: string
     end
 
     record DescribeBackupVaultInput
@@ -2270,6 +2375,9 @@ local record M
         LatestMpaApprovalTeamUpdate: LatestMpaApprovalTeamUpdate
         -- The type of encryption key used for the backup vault. Valid values are CUSTOMER_MANAGED_KMS_KEY for customer-managed keys or Amazon Web Services_OWNED_KMS_KEY for Amazon Web Services-owned keys.
         EncryptionKeyType: string
+        -- The Amazon Resource Name (ARN) of the backup appliance that the local backup vault is
+        -- associated with. This value is returned only for local backup vaults.
+        ApplianceArn: string
     end
 
     record DescribeCopyJobInput
@@ -2577,6 +2685,15 @@ local record M
         -- DynamoDB backup by enabling
         -- Backup's advanced DynamoDB backup features.
         ResourceTypeManagementPreference: {string : boolean}
+        -- Specifies whether you have opted in to incremental backups for each resource type in
+        -- the Region. When you opt in, each backup captures only the changes made since your
+        -- previous backup. Incremental backup opt-in is currently available for
+        -- Amazon DynamoDB.
+        -- Consider opting in if your resources are large and change infrequently, because
+        -- incremental backups can reduce your backup storage and backup time. To opt in, use the
+        -- UpdateRegionSettings API. For a list of the Backup features that
+        -- each resource type supports, see Feature availability by resource.
+        ResourceTypeOptInIncremental: {string : boolean}
     end
 
     record DescribeReportJobInput
@@ -3081,6 +3198,31 @@ local record M
         BackupVaultName: string
     end
 
+    -- Contains information about where Backup delivers file-level error reports
+    -- for jobs in a local backup vault, and which resource types the reports cover.
+    record ReportsInS3Configuration
+        -- The name of the Amazon S3 bucket that receives the reports.
+        -- The name must be between 3 and 63 characters and can contain only lowercase letters,
+        -- numbers, periods (.), and hyphens (-).
+        BucketName: string
+        -- The prefix that Backup adds to the object key of each report. If not
+        -- specified, there is no prefix.
+        -- The prefix can be up to 200 characters and can contain letters, numbers, and the
+        -- characters ! - _ . * ' ( ) /.
+        KeyPrefix: string
+        -- The 12-digit account ID of the owner of the Amazon S3 bucket. The account
+        -- must be your own account or an account in the same organization in
+        -- Amazon Web Services Organizations. If the bucket is owned by a different account,
+        -- Backup doesn't deliver the report.
+        ExpectedBucketOwner: string
+        -- The resource types to deliver file-level error reports for. Specify at least one
+        -- resource type, and specify each resource type only once. Each resource type must support
+        -- file-level error reports.
+        -- To get the resource types available in your account, use the
+        -- GetSupportedResourceTypes API.
+        ResourceTypes: {string}
+    end
+
     record GetBackupVaultNotificationsOutput
         -- The name of a logical container where backups are stored. Backup vaults are identified
         -- by names that are unique to the account used to create them and the Region where they are
@@ -3095,6 +3237,10 @@ local record M
         -- An array of events that indicate the status of jobs to back up resources to the backup
         -- vault.
         BackupVaultEvents: {string}
+        -- The configuration that Backup uses to deliver file-level error reports for
+        -- jobs in this local backup vault to an Amazon S3 bucket. This value is returned
+        -- only for local backup vaults that have reports configured.
+        ReportsInS3: ReportsInS3Configuration
     end
 
     record GetLegalHoldInput
@@ -5319,6 +5465,11 @@ local record M
         -- vault. For the list of supported events, common use cases, and code samples, see Notification options
         -- with Backup.
         BackupVaultEvents: {string}
+        -- The configuration for delivering file-level error reports to an Amazon S3
+        -- bucket. A file-level error report lists the individual files that Backup
+        -- could not back up or restore during a job.
+        -- This parameter is supported only for local backup vaults.
+        ReportsInS3: ReportsInS3Configuration
     end
 
     record PutBackupVaultNotificationsOutput
@@ -5805,6 +5956,14 @@ local record M
         -- Backup's advanced DynamoDB backup features, follow the
         -- procedure to enable advanced DynamoDB backup programmatically.
         ResourceTypeManagementPreference: {string : boolean}
+        -- Specifies whether you opt in to incremental backups for each resource type in the
+        -- Region. Opt in when you want to reduce backup storage and backup time for large resources
+        -- that change infrequently. Incremental backup opt-in is currently available for
+        -- Amazon DynamoDB.
+        -- To view your current incremental backup settings, use the
+        -- DescribeRegionSettings API. For the resource types that each
+        -- Backup feature supports, see the Feature availability by resource table.
+        ResourceTypeOptInIncremental: {string : boolean}
     end
 
     record UpdateRegionSettingsOutput

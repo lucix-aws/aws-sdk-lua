@@ -22,6 +22,24 @@ function M.items_list_channels(client, input)
     })
 end
 
+--- Returns a page iterator for listQueues.
+function M.pages_list_queues(client, input)
+    return paginator.pages(client, "listQueues", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "QueueSummaries",
+    })
+end
+
+--- Returns an item iterator for listQueues.
+function M.items_list_queues(client, input)
+    return paginator.items(client, "listQueues", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "QueueSummaries",
+    })
+end
+
 --- Returns a page iterator for listStreamConsumers.
 function M.pages_list_stream_consumers(client, input)
     return paginator.pages(client, "listStreamConsumers", input, {

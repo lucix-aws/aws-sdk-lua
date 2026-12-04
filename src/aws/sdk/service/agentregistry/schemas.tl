@@ -185,6 +185,25 @@ M.BatchGetDiscoverableRegistryRecordError = schema.new({
     },
 })
 
+M.RegistryRecordArtifactDownload = schema.new({
+    id = id.from(_N, "RegistryRecordArtifactDownload"),
+    type = "structure",
+    members = {
+        sha256 = schema.new({
+            id = id.from(_N, "RegistryRecordArtifactDownload", "sha256"),
+            type = "string",
+            name = "sha256",
+            target_id = prelude.String.id,
+        }),
+        downloadUrl = schema.new({
+            id = id.from(_N, "RegistryRecordArtifactDownload", "downloadUrl"),
+            type = "string",
+            name = "downloadUrl",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.AgentSkillsMdDescriptor = schema.new({
     id = id.from(_N, "AgentSkillsMdDescriptor"),
     type = "structure",
@@ -358,6 +377,52 @@ M.McpServerDescriptor = schema.new({
     },
 })
 
+M.SignatureAgentCardAdditionalData = schema.new({
+    id = id.from(_N, "SignatureAgentCardAdditionalData"),
+    type = "structure",
+    members = {
+        category = schema.new({
+            id = id.from(_N, "SignatureAgentCardAdditionalData", "category"),
+            type = "string",
+            name = "category",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SignatureAgentCardDescriptor = schema.new({
+    id = id.from(_N, "SignatureAgentCardDescriptor"),
+    type = "structure",
+    members = {
+        data = schema.new({
+            id = id.from(_N, "SignatureAgentCardDescriptor", "data"),
+            type = "string",
+            name = "data",
+            target_id = prelude.String.id,
+        }),
+        dataSchemaVersion = schema.new({
+            id = id.from(_N, "SignatureAgentCardDescriptor", "dataSchemaVersion"),
+            type = "string",
+            name = "dataSchemaVersion",
+            target_id = prelude.String.id,
+        }),
+        source = schema.new({
+            id = id.from(_N, "SignatureAgentCardDescriptor", "source"),
+            type = "structure",
+            name = "source",
+            target_id = id.from(_N, "DescriptorSource"),
+            target = M.DescriptorSource,
+        }),
+        additionalData = schema.new({
+            id = id.from(_N, "SignatureAgentCardDescriptor", "additionalData"),
+            type = "structure",
+            name = "additionalData",
+            target_id = id.from(_N, "SignatureAgentCardAdditionalData"),
+            target = M.SignatureAgentCardAdditionalData,
+        }),
+    },
+})
+
 M.Descriptors = schema.new({
     id = id.from(_N, "Descriptors"),
     type = "structure",
@@ -403,6 +468,13 @@ M.Descriptors = schema.new({
             name = "agui",
             target_id = id.from(_N, "AgUiDescriptor"),
             target = M.AgUiDescriptor,
+        }),
+        signatureAgentCard = schema.new({
+            id = id.from(_N, "Descriptors", "signatureAgentCard"),
+            type = "structure",
+            name = "signatureAgentCard",
+            target_id = id.from(_N, "SignatureAgentCardDescriptor"),
+            target = M.SignatureAgentCardDescriptor,
         }),
     },
 })
@@ -527,6 +599,13 @@ M.RegistryRecordSummary = schema.new({
             type = "document",
             name = "customMetadata",
             target_id = prelude.Document.id,
+        }),
+        artifact = schema.new({
+            id = id.from(_N, "RegistryRecordSummary", "artifact"),
+            type = "structure",
+            name = "artifact",
+            target_id = id.from(_N, "RegistryRecordArtifactDownload"),
+            target = M.RegistryRecordArtifactDownload,
         }),
     },
 })
@@ -921,6 +1000,18 @@ M.SearchDiscoverableRegistryRecordsInput = schema.new({
             name = "filters",
             target_id = prelude.Document.id,
         }),
+        searchType = schema.new({
+            id = id.from(_N, "SearchDiscoverableRegistryRecordsInput", "searchType"),
+            type = "string",
+            name = "searchType",
+            target_id = prelude.String.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "SearchDiscoverableRegistryRecordsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -937,6 +1028,18 @@ M.SearchDiscoverableRegistryRecordsOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        searchType = schema.new({
+            id = id.from(_N, "SearchDiscoverableRegistryRecordsOutput", "searchType"),
+            type = "string",
+            name = "searchType",
+            target_id = prelude.String.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "SearchDiscoverableRegistryRecordsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -962,6 +1065,7 @@ M.Service = schema.service({
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
         },
     },
 })
@@ -974,6 +1078,7 @@ M.BatchGetDiscoverableRegistryRecord = schema.operation({
         [traits.HTTP] = { method = "POST", path = "/discoverable-records-batch" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
         },
     },
 })
@@ -986,6 +1091,7 @@ M.ListDiscoverableRegistryRecords = schema.operation({
         [traits.HTTP] = { method = "POST", path = "/registries/{registryId}/discoverable-records-list" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
         },
     },
 })
@@ -998,6 +1104,7 @@ M.SearchDiscoverableRegistryRecords = schema.operation({
         [traits.HTTP] = { method = "POST", path = "/discoverable-records-search" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
         },
     },
 })

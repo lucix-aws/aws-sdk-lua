@@ -80,4 +80,34 @@ function M.wait_until_event_bus_deleted(client, input, options)
     }, options)
 end
 
+--- Wait until MskSubscriberActive.
+function M.wait_until_msk_subscriber_active(client, input, options)
+    return waiter.wait(client, "describeSubscriber", input, {
+        min_delay = 2,
+        max_delay = 300,
+        acceptors = {
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "SubscriberDetails.MskDetails.ConnectivityState",
+                        expected = "PROVISION_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "SubscriberDetails.MskDetails.ConnectivityState",
+                        expected = "ACTIVE",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
 return M

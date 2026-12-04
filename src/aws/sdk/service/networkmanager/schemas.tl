@@ -14,6 +14,8 @@ M.ExceptionContextMap = schema.new({ type = "map", map_key = prelude.String, map
 
 M.ValidationExceptionFieldList = schema.new({ type = "list", list_member = M.ValidationExceptionField })
 
+M.NetworkScopeRegionList = schema.new({ type = "list", list_member = prelude.String })
+
 M.NatRuleRequestList = schema.new({ type = "list", list_member = M.NatRuleRequest })
 
 M.TagList = schema.new({ type = "list", list_member = M.Tag })
@@ -23,6 +25,8 @@ M.ConstrainedStringList = schema.new({ type = "list", list_member = prelude.Stri
 M.CoreNetworkPolicyErrorList = schema.new({ type = "list", list_member = M.CoreNetworkPolicyError })
 
 M.ExternalRegionCodeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SseRegionNameList = schema.new({ type = "list", list_member = prelude.String })
 
 M.SubnetArnList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -76,6 +80,12 @@ M.SiteIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.SiteList = schema.new({ type = "list", list_member = M.Site })
 
+M.SseConnectRouteDestinationFilterMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.SseConnectRouteFilterValues })
+
+M.SseConnectRouteCidrMatchList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SseConnectRouteList = schema.new({ type = "list", list_member = M.SseConnectRoute })
+
 M.TransitGatewayConnectPeerArnList = schema.new({ type = "list", list_member = prelude.String })
 
 M.TransitGatewayConnectPeerAssociationList = schema.new({ type = "list", list_member = M.TransitGatewayConnectPeerAssociation })
@@ -100,6 +110,16 @@ M.ContextStoreAssociationList = schema.new({ type = "list", list_member = M.Cont
 
 M.ContextStoreList = schema.new({ type = "list", list_member = M.ContextStore })
 
+M.DryRunRouteFilterList = schema.new({ type = "list", list_member = prelude.String })
+
+M.DryRunRouteStateList = schema.new({ type = "list", list_member = prelude.String })
+
+M.DryRunRouteTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.DryRunFilterMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.DryRunFilterValues })
+
+M.DryRunRouteChangeStateList = schema.new({ type = "list", list_member = prelude.String })
+
 M.CoreNetworkPolicyVersionList = schema.new({ type = "list", list_member = M.CoreNetworkPolicyVersion })
 
 M.PrefixListAssociationList = schema.new({ type = "list", list_member = M.PrefixListAssociation })
@@ -108,7 +128,17 @@ M.CoreNetworkRoutingInformationList = schema.new({ type = "list", list_member = 
 
 M.CoreNetworkSummaryList = schema.new({ type = "list", list_member = M.CoreNetworkSummary })
 
+M.PrincipalList = schema.new({ type = "list", list_member = prelude.String })
+
+M.NetworkScopePrincipalList = schema.new({ type = "list", list_member = M.NetworkScopePrincipal })
+
+M.NetworkScopeSummaryList = schema.new({ type = "list", list_member = M.NetworkScopeSummary })
+
 M.PeeringList = schema.new({ type = "list", list_member = M.Peering })
+
+M.SseConnectList = schema.new({ type = "list", list_member = M.SseConnect })
+
+M.SseConnectTransitGatewayAttachmentList = schema.new({ type = "list", list_member = M.SseConnectTransitGatewayAttachment })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -126,9 +156,17 @@ M.CoreNetworkNetworkFunctionGroupList = schema.new({ type = "list", list_member 
 
 M.CoreNetworkEdgeList = schema.new({ type = "list", list_member = M.CoreNetworkEdge })
 
+M.SseRegionList = schema.new({ type = "list", list_member = M.SseConnectSseRegion })
+
+M.SseConnectAttachmentRegionList = schema.new({ type = "list", list_member = M.SseConnectAttachmentRegion })
+
 M.PeeringErrorList = schema.new({ type = "list", list_member = M.PeeringError })
 
 M.FilterValues = schema.new({ type = "list", list_member = prelude.String })
+
+M.SseConnectRouteFilterValues = schema.new({ type = "list", list_member = prelude.String })
+
+M.DryRunFilterValues = schema.new({ type = "list", list_member = prelude.String })
 
 M.AccountStatusList = schema.new({ type = "list", list_member = M.AccountStatus })
 
@@ -138,21 +176,23 @@ M.NetworkRouteDestinationList = schema.new({ type = "list", list_member = M.Netw
 
 M.PathComponentList = schema.new({ type = "list", list_member = M.PathComponent })
 
+M.SseConnectRouteDestinationList = schema.new({ type = "list", list_member = M.SseConnectRouteDestination })
+
 M.RoutingPolicyAssociationDetailsList = schema.new({ type = "list", list_member = M.RoutingPolicyAssociationDetail })
 
 M.ServiceInsertionActionList = schema.new({ type = "list", list_member = M.ServiceInsertionAction })
 
 M.ReasonContextMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.EdgeSetList = schema.new({ type = "list", list_member = M.EdgeSet })
+
+M.EdgeSet = schema.new({ type = "list", list_member = prelude.String })
+
 M.WhenSentToSegmentsList = schema.new({ type = "list", list_member = prelude.String })
 
 M.NetworkFunctionGroupList = schema.new({ type = "list", list_member = M.NetworkFunctionGroup })
 
 M.WithEdgeOverridesList = schema.new({ type = "list", list_member = M.EdgeOverride })
-
-M.EdgeSetList = schema.new({ type = "list", list_member = M.EdgeSet })
-
-M.EdgeSet = schema.new({ type = "list", list_member = prelude.String })
 
 M.AcceptAttachmentInput = schema.new({
     id = id.from(_N, "AcceptAttachmentRequest"),
@@ -435,6 +475,12 @@ M.AccessDeniedException = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        ReasonCode = schema.new({
+            id = id.from(_N, "AccessDeniedException", "ReasonCode"),
+            type = "string",
+            name = "ReasonCode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -629,6 +675,12 @@ M.ValidationException = schema.new({
             name = "Fields",
             target_id = prelude.Document.id,
             list_member = M.ValidationExceptionField,
+        }),
+        ReasonCode = schema.new({
+            id = id.from(_N, "ValidationException", "ReasonCode"),
+            type = "string",
+            name = "ReasonCode",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1029,6 +1081,102 @@ M.AssociateLinkOutput = schema.new({
             name = "LinkAssociation",
             target_id = id.from(_N, "LinkAssociation"),
             target = M.LinkAssociation,
+        }),
+    },
+})
+
+M.AssociateNetworkScopePrincipalInput = schema.new({
+    id = id.from(_N, "AssociateNetworkScopePrincipalRequest"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "AssociateNetworkScopePrincipalInput", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Principal = schema.new({
+            id = id.from(_N, "AssociateNetworkScopePrincipalInput", "Principal"),
+            type = "string",
+            name = "Principal",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.NetworkScopePrincipalStateReason = schema.new({
+    id = id.from(_N, "NetworkScopePrincipalStateReason"),
+    type = "structure",
+    members = {
+        Code = schema.new({
+            id = id.from(_N, "NetworkScopePrincipalStateReason", "Code"),
+            type = "string",
+            name = "Code",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "NetworkScopePrincipalStateReason", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssociateNetworkScopePrincipalOutput = schema.new({
+    id = id.from(_N, "AssociateNetworkScopePrincipalResponse"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "AssociateNetworkScopePrincipalOutput", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Principal = schema.new({
+            id = id.from(_N, "AssociateNetworkScopePrincipalOutput", "Principal"),
+            type = "string",
+            name = "Principal",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PrincipalRegions = schema.new({
+            id = id.from(_N, "AssociateNetworkScopePrincipalOutput", "PrincipalRegions"),
+            type = "list",
+            name = "PrincipalRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "AssociateNetworkScopePrincipalOutput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "AssociateNetworkScopePrincipalOutput", "StateReason"),
+            type = "structure",
+            name = "StateReason",
+            target_id = id.from(_N, "NetworkScopePrincipalStateReason"),
+            target = M.NetworkScopePrincipalStateReason,
         }),
     },
 })
@@ -1929,6 +2077,26 @@ M.CoreNetwork = schema.new({
     },
 })
 
+M.MultipathResilienceChangeValues = schema.new({
+    id = id.from(_N, "MultipathResilienceChangeValues"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "MultipathResilienceChangeValues", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+        }),
+        EdgeSets = schema.new({
+            id = id.from(_N, "MultipathResilienceChangeValues", "EdgeSets"),
+            type = "list",
+            name = "EdgeSets",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "list", list_member = prelude.String }),
+        }),
+    },
+})
+
 M.RoutingPolicyAssociationDetail = schema.new({
     id = id.from(_N, "RoutingPolicyAssociationDetail"),
     type = "structure",
@@ -2171,6 +2339,13 @@ M.CoreNetworkChangeValues = schema.new({
             name = "RoutingPolicyAssociationDetails",
             target_id = prelude.Document.id,
             list_member = M.RoutingPolicyAssociationDetail,
+        }),
+        MultipathResilience = schema.new({
+            id = id.from(_N, "CoreNetworkChangeValues", "MultipathResilience"),
+            type = "structure",
+            name = "MultipathResilience",
+            target_id = id.from(_N, "MultipathResilienceChangeValues"),
+            target = M.MultipathResilienceChangeValues,
         }),
     },
 })
@@ -2431,6 +2606,24 @@ M.CoreNetworkPolicy = schema.new({
             traits = {
                 [traits.MEDIA_TYPE] = { value = "application/json" },
             },
+        }),
+        DryRunState = schema.new({
+            id = id.from(_N, "CoreNetworkPolicy", "DryRunState"),
+            type = "string",
+            name = "DryRunState",
+            target_id = prelude.String.id,
+        }),
+        DryRunUpdatedAt = schema.new({
+            id = id.from(_N, "CoreNetworkPolicy", "DryRunUpdatedAt"),
+            type = "timestamp",
+            name = "DryRunUpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        DryRunFailureReason = schema.new({
+            id = id.from(_N, "CoreNetworkPolicy", "DryRunFailureReason"),
+            type = "string",
+            name = "DryRunFailureReason",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3674,6 +3867,171 @@ M.CreateLinkOutput = schema.new({
     },
 })
 
+M.CreateNetworkScopeInput = schema.new({
+    id = id.from(_N, "CreateNetworkScopeRequest"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "CreateNetworkScopeInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccessMode = schema.new({
+            id = id.from(_N, "CreateNetworkScopeInput", "AccessMode"),
+            type = "string",
+            name = "AccessMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NetworkScopeRegions = schema.new({
+            id = id.from(_N, "CreateNetworkScopeInput", "NetworkScopeRegions"),
+            type = "list",
+            name = "NetworkScopeRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateNetworkScopeInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateNetworkScopeInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.NetworkScopeStateReason = schema.new({
+    id = id.from(_N, "NetworkScopeStateReason"),
+    type = "structure",
+    members = {
+        Code = schema.new({
+            id = id.from(_N, "NetworkScopeStateReason", "Code"),
+            type = "string",
+            name = "Code",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "NetworkScopeStateReason", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.NetworkScope = schema.new({
+    id = id.from(_N, "NetworkScope"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "NetworkScope", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NetworkScopeArn = schema.new({
+            id = id.from(_N, "NetworkScope", "NetworkScopeArn"),
+            type = "string",
+            name = "NetworkScopeArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "NetworkScope", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccessMode = schema.new({
+            id = id.from(_N, "NetworkScope", "AccessMode"),
+            type = "string",
+            name = "AccessMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NetworkScopeRegions = schema.new({
+            id = id.from(_N, "NetworkScope", "NetworkScopeRegions"),
+            type = "list",
+            name = "NetworkScopeRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "NetworkScope", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "NetworkScope", "StateReason"),
+            type = "structure",
+            name = "StateReason",
+            target_id = id.from(_N, "NetworkScopeStateReason"),
+            target = M.NetworkScopeStateReason,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "NetworkScope", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateNetworkScopeOutput = schema.new({
+    id = id.from(_N, "CreateNetworkScopeResponse"),
+    type = "structure",
+    members = {
+        NetworkScope = schema.new({
+            id = id.from(_N, "CreateNetworkScopeOutput", "NetworkScope"),
+            type = "structure",
+            name = "NetworkScope",
+            target_id = id.from(_N, "NetworkScope"),
+            target = M.NetworkScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CreateSiteInput = schema.new({
     id = id.from(_N, "CreateSiteRequest"),
     type = "structure",
@@ -3878,6 +4236,443 @@ M.CreateSiteToSiteVpnAttachmentOutput = schema.new({
             name = "SiteToSiteVpnAttachment",
             target_id = id.from(_N, "SiteToSiteVpnAttachment"),
             target = M.SiteToSiteVpnAttachment,
+        }),
+    },
+})
+
+M.CreateSseConnectInput = schema.new({
+    id = id.from(_N, "CreateSseConnectRequest"),
+    type = "structure",
+    members = {
+        Description = schema.new({
+            id = id.from(_N, "CreateSseConnectInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        SseRegions = schema.new({
+            id = id.from(_N, "CreateSseConnectInput", "SseRegions"),
+            type = "list",
+            name = "SseRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SseVendor = schema.new({
+            id = id.from(_N, "CreateSseConnectInput", "SseVendor"),
+            type = "string",
+            name = "SseVendor",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SseLicenseModel = schema.new({
+            id = id.from(_N, "CreateSseConnectInput", "SseLicenseModel"),
+            type = "string",
+            name = "SseLicenseModel",
+            target_id = prelude.String.id,
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateSseConnectInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateSseConnectInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateSseConnectInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.SseConnectAttachmentRegion = schema.new({
+    id = id.from(_N, "SseConnectAttachmentRegion"),
+    type = "structure",
+    members = {
+        RegionName = schema.new({
+            id = id.from(_N, "SseConnectAttachmentRegion", "RegionName"),
+            type = "string",
+            name = "RegionName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SseConnectSseRegion = schema.new({
+    id = id.from(_N, "SseConnectSseRegion"),
+    type = "structure",
+    members = {
+        RegionName = schema.new({
+            id = id.from(_N, "SseConnectSseRegion", "RegionName"),
+            type = "string",
+            name = "RegionName",
+            target_id = prelude.String.id,
+        }),
+        PeerHealthStatus = schema.new({
+            id = id.from(_N, "SseConnectSseRegion", "PeerHealthStatus"),
+            type = "string",
+            name = "PeerHealthStatus",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SseConnect = schema.new({
+    id = id.from(_N, "SseConnect"),
+    type = "structure",
+    members = {
+        SseConnectId = schema.new({
+            id = id.from(_N, "SseConnect", "SseConnectId"),
+            type = "string",
+            name = "SseConnectId",
+            target_id = prelude.String.id,
+        }),
+        SseConnectArn = schema.new({
+            id = id.from(_N, "SseConnect", "SseConnectArn"),
+            type = "string",
+            name = "SseConnectArn",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "SseConnect", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        SseRegions = schema.new({
+            id = id.from(_N, "SseConnect", "SseRegions"),
+            type = "list",
+            name = "SseRegions",
+            target_id = prelude.Document.id,
+            list_member = M.SseConnectSseRegion,
+        }),
+        AttachmentRegions = schema.new({
+            id = id.from(_N, "SseConnect", "AttachmentRegions"),
+            type = "list",
+            name = "AttachmentRegions",
+            target_id = prelude.Document.id,
+            list_member = M.SseConnectAttachmentRegion,
+        }),
+        SseVendor = schema.new({
+            id = id.from(_N, "SseConnect", "SseVendor"),
+            type = "string",
+            name = "SseVendor",
+            target_id = prelude.String.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "SseConnect", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        PartnerLinkStatus = schema.new({
+            id = id.from(_N, "SseConnect", "PartnerLinkStatus"),
+            type = "string",
+            name = "PartnerLinkStatus",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "SseConnect", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "SseConnect", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "SseConnect", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateSseConnectOutput = schema.new({
+    id = id.from(_N, "CreateSseConnectResponse"),
+    type = "structure",
+    members = {
+        SseConnect = schema.new({
+            id = id.from(_N, "CreateSseConnectOutput", "SseConnect"),
+            type = "structure",
+            name = "SseConnect",
+            target_id = id.from(_N, "SseConnect"),
+            target = M.SseConnect,
+        }),
+    },
+})
+
+M.DryRunOperation = schema.new({
+    id = id.from(_N, "DryRunOperation"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "DryRunOperation", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateSseConnectAttachmentInput = schema.new({
+    id = id.from(_N, "CreateSseConnectAttachmentRequest"),
+    type = "structure",
+    members = {
+        CoreNetworkId = schema.new({
+            id = id.from(_N, "CreateSseConnectAttachmentInput", "CoreNetworkId"),
+            type = "string",
+            name = "CoreNetworkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SseConnectArn = schema.new({
+            id = id.from(_N, "CreateSseConnectAttachmentInput", "SseConnectArn"),
+            type = "string",
+            name = "SseConnectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateSseConnectAttachmentInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateSseConnectAttachmentInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.SseConnectAttachment = schema.new({
+    id = id.from(_N, "SseConnectAttachment"),
+    type = "structure",
+    members = {
+        Attachment = schema.new({
+            id = id.from(_N, "SseConnectAttachment", "Attachment"),
+            type = "structure",
+            name = "Attachment",
+            target_id = id.from(_N, "Attachment"),
+            target = M.Attachment,
+        }),
+        SseConnectArn = schema.new({
+            id = id.from(_N, "SseConnectAttachment", "SseConnectArn"),
+            type = "string",
+            name = "SseConnectArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateSseConnectAttachmentOutput = schema.new({
+    id = id.from(_N, "CreateSseConnectAttachmentResponse"),
+    type = "structure",
+    members = {
+        SseConnectAttachment = schema.new({
+            id = id.from(_N, "CreateSseConnectAttachmentOutput", "SseConnectAttachment"),
+            type = "structure",
+            name = "SseConnectAttachment",
+            target_id = id.from(_N, "SseConnectAttachment"),
+            target = M.SseConnectAttachment,
+        }),
+    },
+})
+
+M.CreateSseConnectTransitGatewayAttachmentInput = schema.new({
+    id = id.from(_N, "CreateSseConnectTransitGatewayAttachmentRequest"),
+    type = "structure",
+    members = {
+        SseConnectId = schema.new({
+            id = id.from(_N, "CreateSseConnectTransitGatewayAttachmentInput", "SseConnectId"),
+            type = "string",
+            name = "SseConnectId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TransitGatewayArn = schema.new({
+            id = id.from(_N, "CreateSseConnectTransitGatewayAttachmentInput", "TransitGatewayArn"),
+            type = "string",
+            name = "TransitGatewayArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateSseConnectTransitGatewayAttachmentInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateSseConnectTransitGatewayAttachmentInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateSseConnectTransitGatewayAttachmentInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.SseConnectTransitGatewayAttachmentStateReason = schema.new({
+    id = id.from(_N, "SseConnectTransitGatewayAttachmentStateReason"),
+    type = "structure",
+    members = {
+        Code = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachmentStateReason", "Code"),
+            type = "string",
+            name = "Code",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachmentStateReason", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SseConnectTransitGatewayAttachment = schema.new({
+    id = id.from(_N, "SseConnectTransitGatewayAttachment"),
+    type = "structure",
+    members = {
+        SseConnectTransitGatewayAttachmentId = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "SseConnectTransitGatewayAttachmentId"),
+            type = "string",
+            name = "SseConnectTransitGatewayAttachmentId",
+            target_id = prelude.String.id,
+        }),
+        SseConnectTransitGatewayAttachmentArn = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "SseConnectTransitGatewayAttachmentArn"),
+            type = "string",
+            name = "SseConnectTransitGatewayAttachmentArn",
+            target_id = prelude.String.id,
+        }),
+        SseConnectId = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "SseConnectId"),
+            type = "string",
+            name = "SseConnectId",
+            target_id = prelude.String.id,
+        }),
+        OwnerAccountId = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "OwnerAccountId"),
+            type = "string",
+            name = "OwnerAccountId",
+            target_id = prelude.String.id,
+        }),
+        TransitGatewayArn = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "TransitGatewayArn"),
+            type = "string",
+            name = "TransitGatewayArn",
+            target_id = prelude.String.id,
+        }),
+        TransitGatewayAttachmentId = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "TransitGatewayAttachmentId"),
+            type = "string",
+            name = "TransitGatewayAttachmentId",
+            target_id = prelude.String.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "StateReason"),
+            type = "structure",
+            name = "StateReason",
+            target_id = id.from(_N, "SseConnectTransitGatewayAttachmentStateReason"),
+            target = M.SseConnectTransitGatewayAttachmentStateReason,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "SseConnectTransitGatewayAttachment", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateSseConnectTransitGatewayAttachmentOutput = schema.new({
+    id = id.from(_N, "CreateSseConnectTransitGatewayAttachmentResponse"),
+    type = "structure",
+    members = {
+        SseConnectTransitGatewayAttachment = schema.new({
+            id = id.from(_N, "CreateSseConnectTransitGatewayAttachmentOutput", "SseConnectTransitGatewayAttachment"),
+            type = "structure",
+            name = "SseConnectTransitGatewayAttachment",
+            target_id = id.from(_N, "SseConnectTransitGatewayAttachment"),
+            target = M.SseConnectTransitGatewayAttachment,
         }),
     },
 })
@@ -4703,6 +5498,40 @@ M.DeleteLinkOutput = schema.new({
     },
 })
 
+M.DeleteNetworkScopeInput = schema.new({
+    id = id.from(_N, "DeleteNetworkScopeRequest"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "DeleteNetworkScopeInput", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteNetworkScopeOutput = schema.new({
+    id = id.from(_N, "DeleteNetworkScopeResponse"),
+    type = "structure",
+    members = {
+        NetworkScope = schema.new({
+            id = id.from(_N, "DeleteNetworkScopeOutput", "NetworkScope"),
+            type = "structure",
+            name = "NetworkScope",
+            target_id = id.from(_N, "NetworkScope"),
+            target = M.NetworkScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.DeletePeeringInput = schema.new({
     id = id.from(_N, "DeletePeeringRequest"),
     type = "structure",
@@ -4793,6 +5622,88 @@ M.DeleteSiteOutput = schema.new({
             name = "Site",
             target_id = id.from(_N, "Site"),
             target = M.Site,
+        }),
+    },
+})
+
+M.DeleteSseConnectInput = schema.new({
+    id = id.from(_N, "DeleteSseConnectRequest"),
+    type = "structure",
+    members = {
+        SseConnectId = schema.new({
+            id = id.from(_N, "DeleteSseConnectInput", "SseConnectId"),
+            type = "string",
+            name = "SseConnectId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteSseConnectInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+                [traits.HTTP_QUERY] = { name = "dryRun" },
+            },
+        }),
+    },
+})
+
+M.DeleteSseConnectOutput = schema.new({
+    id = id.from(_N, "DeleteSseConnectResponse"),
+    type = "structure",
+    members = {
+        SseConnect = schema.new({
+            id = id.from(_N, "DeleteSseConnectOutput", "SseConnect"),
+            type = "structure",
+            name = "SseConnect",
+            target_id = id.from(_N, "SseConnect"),
+            target = M.SseConnect,
+        }),
+    },
+})
+
+M.DeleteSseConnectTransitGatewayAttachmentInput = schema.new({
+    id = id.from(_N, "DeleteSseConnectTransitGatewayAttachmentRequest"),
+    type = "structure",
+    members = {
+        SseConnectTransitGatewayAttachmentId = schema.new({
+            id = id.from(_N, "DeleteSseConnectTransitGatewayAttachmentInput", "SseConnectTransitGatewayAttachmentId"),
+            type = "string",
+            name = "SseConnectTransitGatewayAttachmentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteSseConnectTransitGatewayAttachmentInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+                [traits.HTTP_QUERY] = { name = "dryRun" },
+            },
+        }),
+    },
+})
+
+M.DeleteSseConnectTransitGatewayAttachmentOutput = schema.new({
+    id = id.from(_N, "DeleteSseConnectTransitGatewayAttachmentResponse"),
+    type = "structure",
+    members = {
+        SseConnectTransitGatewayAttachment = schema.new({
+            id = id.from(_N, "DeleteSseConnectTransitGatewayAttachmentOutput", "SseConnectTransitGatewayAttachment"),
+            type = "structure",
+            name = "SseConnectTransitGatewayAttachment",
+            target_id = id.from(_N, "SseConnectTransitGatewayAttachment"),
+            target = M.SseConnectTransitGatewayAttachment,
         }),
     },
 })
@@ -5108,6 +6019,74 @@ M.DisassociateLinkOutput = schema.new({
             name = "LinkAssociation",
             target_id = id.from(_N, "LinkAssociation"),
             target = M.LinkAssociation,
+        }),
+    },
+})
+
+M.DisassociateNetworkScopePrincipalInput = schema.new({
+    id = id.from(_N, "DisassociateNetworkScopePrincipalRequest"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "DisassociateNetworkScopePrincipalInput", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Principal = schema.new({
+            id = id.from(_N, "DisassociateNetworkScopePrincipalInput", "Principal"),
+            type = "string",
+            name = "Principal",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociateNetworkScopePrincipalOutput = schema.new({
+    id = id.from(_N, "DisassociateNetworkScopePrincipalResponse"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "DisassociateNetworkScopePrincipalOutput", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Principal = schema.new({
+            id = id.from(_N, "DisassociateNetworkScopePrincipalOutput", "Principal"),
+            type = "string",
+            name = "Principal",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "DisassociateNetworkScopePrincipalOutput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "DisassociateNetworkScopePrincipalOutput", "StateReason"),
+            type = "structure",
+            name = "StateReason",
+            target_id = id.from(_N, "NetworkScopePrincipalStateReason"),
+            target = M.NetworkScopePrincipalStateReason,
         }),
     },
 })
@@ -6636,6 +7615,21 @@ M.NetworkRoute = schema.new({
             name = "Type",
             target_id = prelude.String.id,
         }),
+        IsOverlappingRoute = schema.new({
+            id = id.from(_N, "NetworkRoute", "IsOverlappingRoute"),
+            type = "boolean",
+            name = "IsOverlappingRoute",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        DryRunChangeState = schema.new({
+            id = id.from(_N, "NetworkRoute", "DryRunChangeState"),
+            type = "string",
+            name = "DryRunChangeState",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -6687,6 +7681,40 @@ M.GetNetworkRoutesOutput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetNetworkScopeInput = schema.new({
+    id = id.from(_N, "GetNetworkScopeRequest"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "GetNetworkScopeInput", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetNetworkScopeOutput = schema.new({
+    id = id.from(_N, "GetNetworkScopeResponse"),
+    type = "structure",
+    members = {
+        NetworkScope = schema.new({
+            id = id.from(_N, "GetNetworkScopeOutput", "NetworkScope"),
+            type = "structure",
+            name = "NetworkScope",
+            target_id = id.from(_N, "NetworkScope"),
+            target = M.NetworkScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -7256,6 +8284,280 @@ M.GetSiteToSiteVpnAttachmentOutput = schema.new({
             name = "SiteToSiteVpnAttachment",
             target_id = id.from(_N, "SiteToSiteVpnAttachment"),
             target = M.SiteToSiteVpnAttachment,
+        }),
+    },
+})
+
+M.GetSseConnectInput = schema.new({
+    id = id.from(_N, "GetSseConnectRequest"),
+    type = "structure",
+    members = {
+        SseConnectId = schema.new({
+            id = id.from(_N, "GetSseConnectInput", "SseConnectId"),
+            type = "string",
+            name = "SseConnectId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetSseConnectOutput = schema.new({
+    id = id.from(_N, "GetSseConnectResponse"),
+    type = "structure",
+    members = {
+        SseConnect = schema.new({
+            id = id.from(_N, "GetSseConnectOutput", "SseConnect"),
+            type = "structure",
+            name = "SseConnect",
+            target_id = id.from(_N, "SseConnect"),
+            target = M.SseConnect,
+        }),
+    },
+})
+
+M.GetSseConnectAttachmentInput = schema.new({
+    id = id.from(_N, "GetSseConnectAttachmentRequest"),
+    type = "structure",
+    members = {
+        AttachmentId = schema.new({
+            id = id.from(_N, "GetSseConnectAttachmentInput", "AttachmentId"),
+            type = "string",
+            name = "AttachmentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetSseConnectAttachmentOutput = schema.new({
+    id = id.from(_N, "GetSseConnectAttachmentResponse"),
+    type = "structure",
+    members = {
+        SseConnectAttachment = schema.new({
+            id = id.from(_N, "GetSseConnectAttachmentOutput", "SseConnectAttachment"),
+            type = "structure",
+            name = "SseConnectAttachment",
+            target_id = id.from(_N, "SseConnectAttachment"),
+            target = M.SseConnectAttachment,
+        }),
+    },
+})
+
+M.GetSseConnectRoutesInput = schema.new({
+    id = id.from(_N, "GetSseConnectRoutesRequest"),
+    type = "structure",
+    members = {
+        SseConnectId = schema.new({
+            id = id.from(_N, "GetSseConnectRoutesInput", "SseConnectId"),
+            type = "string",
+            name = "SseConnectId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        RegionName = schema.new({
+            id = id.from(_N, "GetSseConnectRoutesInput", "RegionName"),
+            type = "string",
+            name = "RegionName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "GetSseConnectRoutesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "GetSseConnectRoutesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        DestinationFilters = schema.new({
+            id = id.from(_N, "GetSseConnectRoutesInput", "DestinationFilters"),
+            type = "map",
+            name = "DestinationFilters",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = schema.new({ type = "list", list_member = prelude.String }),
+        }),
+        ExactCidrMatches = schema.new({
+            id = id.from(_N, "GetSseConnectRoutesInput", "ExactCidrMatches"),
+            type = "list",
+            name = "ExactCidrMatches",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.SseRouteCoreNetworkDestination = schema.new({
+    id = id.from(_N, "SseRouteCoreNetworkDestination"),
+    type = "structure",
+    members = {
+        SseConnectCoreNetworkAttachmentId = schema.new({
+            id = id.from(_N, "SseRouteCoreNetworkDestination", "SseConnectCoreNetworkAttachmentId"),
+            type = "string",
+            name = "SseConnectCoreNetworkAttachmentId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SseRouteSseDestination = schema.new({
+    id = id.from(_N, "SseRouteSseDestination"),
+    type = "structure",
+    members = {
+        SseRegion = schema.new({
+            id = id.from(_N, "SseRouteSseDestination", "SseRegion"),
+            type = "string",
+            name = "SseRegion",
+            target_id = prelude.String.id,
+        }),
+        SseVendor = schema.new({
+            id = id.from(_N, "SseRouteSseDestination", "SseVendor"),
+            type = "string",
+            name = "SseVendor",
+            target_id = prelude.String.id,
+        }),
+        SseRouteType = schema.new({
+            id = id.from(_N, "SseRouteSseDestination", "SseRouteType"),
+            type = "string",
+            name = "SseRouteType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SseRouteTransitGatewayDestination = schema.new({
+    id = id.from(_N, "SseRouteTransitGatewayDestination"),
+    type = "structure",
+    members = {
+        SseConnectTransitGatewayAttachmentId = schema.new({
+            id = id.from(_N, "SseRouteTransitGatewayDestination", "SseConnectTransitGatewayAttachmentId"),
+            type = "string",
+            name = "SseConnectTransitGatewayAttachmentId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SseConnectRouteDestination = schema.new({
+    id = id.from(_N, "SseConnectRouteDestination"),
+    type = "structure",
+    members = {
+        SseDestination = schema.new({
+            id = id.from(_N, "SseConnectRouteDestination", "SseDestination"),
+            type = "structure",
+            name = "SseDestination",
+            target_id = id.from(_N, "SseRouteSseDestination"),
+            target = M.SseRouteSseDestination,
+        }),
+        TransitGatewayDestination = schema.new({
+            id = id.from(_N, "SseConnectRouteDestination", "TransitGatewayDestination"),
+            type = "structure",
+            name = "TransitGatewayDestination",
+            target_id = id.from(_N, "SseRouteTransitGatewayDestination"),
+            target = M.SseRouteTransitGatewayDestination,
+        }),
+        CoreNetworkDestination = schema.new({
+            id = id.from(_N, "SseConnectRouteDestination", "CoreNetworkDestination"),
+            type = "structure",
+            name = "CoreNetworkDestination",
+            target_id = id.from(_N, "SseRouteCoreNetworkDestination"),
+            target = M.SseRouteCoreNetworkDestination,
+        }),
+    },
+})
+
+M.SseConnectRoute = schema.new({
+    id = id.from(_N, "SseConnectRoute"),
+    type = "structure",
+    members = {
+        DestinationCidrBlock = schema.new({
+            id = id.from(_N, "SseConnectRoute", "DestinationCidrBlock"),
+            type = "string",
+            name = "DestinationCidrBlock",
+            target_id = prelude.String.id,
+        }),
+        Destinations = schema.new({
+            id = id.from(_N, "SseConnectRoute", "Destinations"),
+            type = "list",
+            name = "Destinations",
+            target_id = prelude.Document.id,
+            list_member = M.SseConnectRouteDestination,
+        }),
+        Source = schema.new({
+            id = id.from(_N, "SseConnectRoute", "Source"),
+            type = "string",
+            name = "Source",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetSseConnectRoutesOutput = schema.new({
+    id = id.from(_N, "GetSseConnectRoutesResponse"),
+    type = "structure",
+    members = {
+        Routes = schema.new({
+            id = id.from(_N, "GetSseConnectRoutesOutput", "Routes"),
+            type = "list",
+            name = "Routes",
+            target_id = prelude.Document.id,
+            list_member = M.SseConnectRoute,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "GetSseConnectRoutesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetSseConnectTransitGatewayAttachmentInput = schema.new({
+    id = id.from(_N, "GetSseConnectTransitGatewayAttachmentRequest"),
+    type = "structure",
+    members = {
+        SseConnectTransitGatewayAttachmentId = schema.new({
+            id = id.from(_N, "GetSseConnectTransitGatewayAttachmentInput", "SseConnectTransitGatewayAttachmentId"),
+            type = "string",
+            name = "SseConnectTransitGatewayAttachmentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetSseConnectTransitGatewayAttachmentOutput = schema.new({
+    id = id.from(_N, "GetSseConnectTransitGatewayAttachmentResponse"),
+    type = "structure",
+    members = {
+        SseConnectTransitGatewayAttachment = schema.new({
+            id = id.from(_N, "GetSseConnectTransitGatewayAttachmentOutput", "SseConnectTransitGatewayAttachment"),
+            type = "structure",
+            name = "SseConnectTransitGatewayAttachment",
+            target_id = id.from(_N, "SseConnectTransitGatewayAttachment"),
+            target = M.SseConnectTransitGatewayAttachment,
         }),
     },
 })
@@ -8000,6 +9302,164 @@ M.ListContextStoresOutput = schema.new({
     },
 })
 
+M.ListCoreNetworkDryRunRoutesInput = schema.new({
+    id = id.from(_N, "ListCoreNetworkDryRunRoutesRequest"),
+    type = "structure",
+    members = {
+        CoreNetworkId = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "CoreNetworkId"),
+            type = "string",
+            name = "CoreNetworkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        EdgeLocation = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "EdgeLocation"),
+            type = "string",
+            name = "EdgeLocation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SegmentName = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "SegmentName"),
+            type = "string",
+            name = "SegmentName",
+            target_id = prelude.String.id,
+        }),
+        NetworkFunctionGroupName = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "NetworkFunctionGroupName"),
+            type = "string",
+            name = "NetworkFunctionGroupName",
+            target_id = prelude.String.id,
+        }),
+        PolicyVersionId = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "PolicyVersionId"),
+            type = "integer",
+            name = "PolicyVersionId",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ExactCidrMatches = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "ExactCidrMatches"),
+            type = "list",
+            name = "ExactCidrMatches",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        LongestPrefixMatches = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "LongestPrefixMatches"),
+            type = "list",
+            name = "LongestPrefixMatches",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        SubnetOfMatches = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "SubnetOfMatches"),
+            type = "list",
+            name = "SubnetOfMatches",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        SupernetOfMatches = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "SupernetOfMatches"),
+            type = "list",
+            name = "SupernetOfMatches",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        PrefixListIds = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "PrefixListIds"),
+            type = "list",
+            name = "PrefixListIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        States = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "States"),
+            type = "list",
+            name = "States",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Types = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "Types"),
+            type = "list",
+            name = "Types",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        DestinationFilters = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "DestinationFilters"),
+            type = "map",
+            name = "DestinationFilters",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = schema.new({ type = "list", list_member = prelude.String }),
+        }),
+        DryRunChangeStates = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "DryRunChangeStates"),
+            type = "list",
+            name = "DryRunChangeStates",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        IsOverlappingRoute = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "IsOverlappingRoute"),
+            type = "boolean",
+            name = "IsOverlappingRoute",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListCoreNetworkDryRunRoutesOutput = schema.new({
+    id = id.from(_N, "ListCoreNetworkDryRunRoutesResponse"),
+    type = "structure",
+    members = {
+        NetworkRoutes = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesOutput", "NetworkRoutes"),
+            type = "list",
+            name = "NetworkRoutes",
+            target_id = prelude.Document.id,
+            list_member = M.NetworkRoute,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListCoreNetworkDryRunRoutesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListCoreNetworkPolicyVersionsInput = schema.new({
     id = id.from(_N, "ListCoreNetworkPolicyVersionsRequest"),
     type = "structure",
@@ -8326,6 +9786,241 @@ M.ListCoreNetworksOutput = schema.new({
     },
 })
 
+M.ListNetworkScopePrincipalsInput = schema.new({
+    id = id.from(_N, "ListNetworkScopePrincipalsRequest"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "ListNetworkScopePrincipalsInput", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Principals = schema.new({
+            id = id.from(_N, "ListNetworkScopePrincipalsInput", "Principals"),
+            type = "list",
+            name = "Principals",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "principals" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListNetworkScopePrincipalsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListNetworkScopePrincipalsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.NetworkScopePrincipal = schema.new({
+    id = id.from(_N, "NetworkScopePrincipal"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "NetworkScopePrincipal", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Principal = schema.new({
+            id = id.from(_N, "NetworkScopePrincipal", "Principal"),
+            type = "string",
+            name = "Principal",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PrincipalRegions = schema.new({
+            id = id.from(_N, "NetworkScopePrincipal", "PrincipalRegions"),
+            type = "list",
+            name = "PrincipalRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "NetworkScopePrincipal", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "NetworkScopePrincipal", "StateReason"),
+            type = "structure",
+            name = "StateReason",
+            target_id = id.from(_N, "NetworkScopePrincipalStateReason"),
+            target = M.NetworkScopePrincipalStateReason,
+        }),
+    },
+})
+
+M.ListNetworkScopePrincipalsOutput = schema.new({
+    id = id.from(_N, "ListNetworkScopePrincipalsResponse"),
+    type = "structure",
+    members = {
+        NetworkScopePrincipals = schema.new({
+            id = id.from(_N, "ListNetworkScopePrincipalsOutput", "NetworkScopePrincipals"),
+            type = "list",
+            name = "NetworkScopePrincipals",
+            target_id = prelude.Document.id,
+            list_member = M.NetworkScopePrincipal,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListNetworkScopePrincipalsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListNetworkScopesInput = schema.new({
+    id = id.from(_N, "ListNetworkScopesRequest"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListNetworkScopesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListNetworkScopesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.NetworkScopeSummary = schema.new({
+    id = id.from(_N, "NetworkScopeSummary"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "NetworkScopeSummary", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NetworkScopeArn = schema.new({
+            id = id.from(_N, "NetworkScopeSummary", "NetworkScopeArn"),
+            type = "string",
+            name = "NetworkScopeArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "NetworkScopeSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccessMode = schema.new({
+            id = id.from(_N, "NetworkScopeSummary", "AccessMode"),
+            type = "string",
+            name = "AccessMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "NetworkScopeSummary", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "NetworkScopeSummary", "StateReason"),
+            type = "structure",
+            name = "StateReason",
+            target_id = id.from(_N, "NetworkScopeStateReason"),
+            target = M.NetworkScopeStateReason,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "NetworkScopeSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListNetworkScopesOutput = schema.new({
+    id = id.from(_N, "ListNetworkScopesResponse"),
+    type = "structure",
+    members = {
+        NetworkScopes = schema.new({
+            id = id.from(_N, "ListNetworkScopesOutput", "NetworkScopes"),
+            type = "list",
+            name = "NetworkScopes",
+            target_id = prelude.Document.id,
+            list_member = M.NetworkScopeSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListNetworkScopesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListOrganizationServiceAccessStatusInput = schema.new({
     id = id.from(_N, "ListOrganizationServiceAccessStatusRequest"),
     type = "structure",
@@ -8480,6 +10175,169 @@ M.ListPeeringsOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListPeeringsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListSseConnectsInput = schema.new({
+    id = id.from(_N, "ListSseConnectsRequest"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListSseConnectsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListSseConnectsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListSseConnectsOutput = schema.new({
+    id = id.from(_N, "ListSseConnectsResponse"),
+    type = "structure",
+    members = {
+        SseConnects = schema.new({
+            id = id.from(_N, "ListSseConnectsOutput", "SseConnects"),
+            type = "list",
+            name = "SseConnects",
+            target_id = prelude.Document.id,
+            list_member = M.SseConnect,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListSseConnectsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListSseConnectTransitGatewayAttachmentsInput = schema.new({
+    id = id.from(_N, "ListSseConnectTransitGatewayAttachmentsRequest"),
+    type = "structure",
+    members = {
+        SseConnectId = schema.new({
+            id = id.from(_N, "ListSseConnectTransitGatewayAttachmentsInput", "SseConnectId"),
+            type = "string",
+            name = "SseConnectId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "sseConnectId" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListSseConnectTransitGatewayAttachmentsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListSseConnectTransitGatewayAttachmentsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListSseConnectTransitGatewayAttachmentsOutput = schema.new({
+    id = id.from(_N, "ListSseConnectTransitGatewayAttachmentsResponse"),
+    type = "structure",
+    members = {
+        SseConnectTransitGatewayAttachments = schema.new({
+            id = id.from(_N, "ListSseConnectTransitGatewayAttachmentsOutput", "SseConnectTransitGatewayAttachments"),
+            type = "list",
+            name = "SseConnectTransitGatewayAttachments",
+            target_id = prelude.Document.id,
+            list_member = M.SseConnectTransitGatewayAttachment,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListSseConnectTransitGatewayAttachmentsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListSSERegionsInput = schema.new({
+    id = id.from(_N, "ListSSERegionsRequest"),
+    type = "structure",
+    members = {
+        SseVendor = schema.new({
+            id = id.from(_N, "ListSSERegionsInput", "SseVendor"),
+            type = "string",
+            name = "SseVendor",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "sseVendor" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListSSERegionsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListSSERegionsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListSSERegionsOutput = schema.new({
+    id = id.from(_N, "ListSSERegionsResponse"),
+    type = "structure",
+    members = {
+        Regions = schema.new({
+            id = id.from(_N, "ListSSERegionsOutput", "Regions"),
+            type = "list",
+            name = "Regions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListSSERegionsOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -8846,6 +10704,67 @@ M.RestoreCoreNetworkPolicyVersionOutput = schema.new({
             name = "CoreNetworkPolicy",
             target_id = id.from(_N, "CoreNetworkPolicy"),
             target = M.CoreNetworkPolicy,
+        }),
+    },
+})
+
+M.StartCoreNetworkPolicyDryRunInput = schema.new({
+    id = id.from(_N, "StartCoreNetworkPolicyDryRunRequest"),
+    type = "structure",
+    members = {
+        CoreNetworkId = schema.new({
+            id = id.from(_N, "StartCoreNetworkPolicyDryRunInput", "CoreNetworkId"),
+            type = "string",
+            name = "CoreNetworkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        PolicyVersionId = schema.new({
+            id = id.from(_N, "StartCoreNetworkPolicyDryRunInput", "PolicyVersionId"),
+            type = "integer",
+            name = "PolicyVersionId",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "StartCoreNetworkPolicyDryRunInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.StartCoreNetworkPolicyDryRunOutput = schema.new({
+    id = id.from(_N, "StartCoreNetworkPolicyDryRunResponse"),
+    type = "structure",
+    members = {
+        CoreNetworkId = schema.new({
+            id = id.from(_N, "StartCoreNetworkPolicyDryRunOutput", "CoreNetworkId"),
+            type = "string",
+            name = "CoreNetworkId",
+            target_id = prelude.String.id,
+        }),
+        PolicyVersionId = schema.new({
+            id = id.from(_N, "StartCoreNetworkPolicyDryRunOutput", "PolicyVersionId"),
+            type = "integer",
+            name = "PolicyVersionId",
+            target_id = prelude.Integer.id,
+        }),
+        DryRunState = schema.new({
+            id = id.from(_N, "StartCoreNetworkPolicyDryRunOutput", "DryRunState"),
+            type = "string",
+            name = "DryRunState",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -9534,6 +11453,53 @@ M.UpdateNetworkResourceMetadataOutput = schema.new({
     },
 })
 
+M.UpdateNetworkScopeInput = schema.new({
+    id = id.from(_N, "UpdateNetworkScopeRequest"),
+    type = "structure",
+    members = {
+        NetworkScopeId = schema.new({
+            id = id.from(_N, "UpdateNetworkScopeInput", "NetworkScopeId"),
+            type = "string",
+            name = "NetworkScopeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "UpdateNetworkScopeInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        NetworkScopeRegions = schema.new({
+            id = id.from(_N, "UpdateNetworkScopeInput", "NetworkScopeRegions"),
+            type = "list",
+            name = "NetworkScopeRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.UpdateNetworkScopeOutput = schema.new({
+    id = id.from(_N, "UpdateNetworkScopeResponse"),
+    type = "structure",
+    members = {
+        NetworkScope = schema.new({
+            id = id.from(_N, "UpdateNetworkScopeOutput", "NetworkScope"),
+            type = "structure",
+            name = "NetworkScope",
+            target_id = id.from(_N, "NetworkScope"),
+            target = M.NetworkScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.UpdateSiteInput = schema.new({
     id = id.from(_N, "UpdateSiteRequest"),
     type = "structure",
@@ -9584,6 +11550,59 @@ M.UpdateSiteOutput = schema.new({
             name = "Site",
             target_id = id.from(_N, "Site"),
             target = M.Site,
+        }),
+    },
+})
+
+M.UpdateSseConnectInput = schema.new({
+    id = id.from(_N, "UpdateSseConnectRequest"),
+    type = "structure",
+    members = {
+        SseConnectId = schema.new({
+            id = id.from(_N, "UpdateSseConnectInput", "SseConnectId"),
+            type = "string",
+            name = "SseConnectId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        SseRegions = schema.new({
+            id = id.from(_N, "UpdateSseConnectInput", "SseRegions"),
+            type = "list",
+            name = "SseRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "UpdateSseConnectInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "UpdateSseConnectInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+            },
+        }),
+    },
+})
+
+M.UpdateSseConnectOutput = schema.new({
+    id = id.from(_N, "UpdateSseConnectResponse"),
+    type = "structure",
+    members = {
+        SseConnect = schema.new({
+            id = id.from(_N, "UpdateSseConnectOutput", "SseConnect"),
+            type = "structure",
+            name = "SseConnect",
+            target_id = id.from(_N, "SseConnect"),
+            target = M.SseConnect,
         }),
     },
 })
@@ -9725,6 +11744,21 @@ M.AssociateLink = schema.operation({
     },
 })
 
+M.AssociateNetworkScopePrincipal = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "AssociateNetworkScopePrincipal"),
+    input = M.AssociateNetworkScopePrincipalInput,
+    output = M.AssociateNetworkScopePrincipalOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/network-scopes/{NetworkScopeId}/principals" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            NetworkAgentRegional = { value = true },
+        },
+    },
+})
+
 M.AssociateTransitGatewayConnectPeer = schema.operation({
     id = id.from("com.amazonaws.networkmanager", "AssociateTransitGatewayConnectPeer"),
     input = M.AssociateTransitGatewayConnectPeerInput,
@@ -9857,6 +11891,21 @@ M.CreateLink = schema.operation({
     },
 })
 
+M.CreateNetworkScope = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "CreateNetworkScope"),
+    input = M.CreateNetworkScopeInput,
+    output = M.CreateNetworkScopeOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/network-scopes" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            NetworkAgentRegional = { value = true },
+        },
+    },
+})
+
 M.CreateSite = schema.operation({
     id = id.from("com.amazonaws.networkmanager", "CreateSite"),
     input = M.CreateSiteInput,
@@ -9875,6 +11924,42 @@ M.CreateSiteToSiteVpnAttachment = schema.operation({
     output = M.CreateSiteToSiteVpnAttachmentOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/site-to-site-vpn-attachments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateSseConnect = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "CreateSseConnect"),
+    input = M.CreateSseConnectInput,
+    output = M.CreateSseConnectOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/sse-connects" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateSseConnectAttachment = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "CreateSseConnectAttachment"),
+    input = M.CreateSseConnectAttachmentInput,
+    output = M.CreateSseConnectAttachmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/sse-connect-attachments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateSseConnectTransitGatewayAttachment = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "CreateSseConnectTransitGatewayAttachment"),
+    input = M.CreateSseConnectTransitGatewayAttachmentInput,
+    output = M.CreateSseConnectTransitGatewayAttachmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/sse-connect-tgw-attachments" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -10037,6 +12122,21 @@ M.DeleteLink = schema.operation({
     },
 })
 
+M.DeleteNetworkScope = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "DeleteNetworkScope"),
+    input = M.DeleteNetworkScopeInput,
+    output = M.DeleteNetworkScopeOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/network-scopes/{NetworkScopeId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            NetworkAgentRegional = { value = true },
+        },
+    },
+})
+
 M.DeletePeering = schema.operation({
     id = id.from("com.amazonaws.networkmanager", "DeletePeering"),
     input = M.DeletePeeringInput,
@@ -10067,6 +12167,30 @@ M.DeleteSite = schema.operation({
     output = M.DeleteSiteOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/global-networks/{GlobalNetworkId}/sites/{SiteId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteSseConnect = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "DeleteSseConnect"),
+    input = M.DeleteSseConnectInput,
+    output = M.DeleteSseConnectOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/sse-connects/{SseConnectId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteSseConnectTransitGatewayAttachment = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "DeleteSseConnectTransitGatewayAttachment"),
+    input = M.DeleteSseConnectTransitGatewayAttachmentInput,
+    output = M.DeleteSseConnectTransitGatewayAttachmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/sse-connect-tgw-attachments/{SseConnectTransitGatewayAttachmentId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -10141,6 +12265,21 @@ M.DisassociateLink = schema.operation({
         [traits.HTTP] = { method = "DELETE", path = "/global-networks/{GlobalNetworkId}/link-associations" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DisassociateNetworkScopePrincipal = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "DisassociateNetworkScopePrincipal"),
+    input = M.DisassociateNetworkScopePrincipalInput,
+    output = M.DisassociateNetworkScopePrincipalOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/network-scopes/{NetworkScopeId}/principals/{Principal}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            NetworkAgentRegional = { value = true },
         },
     },
 })
@@ -10409,6 +12548,21 @@ M.GetNetworkRoutes = schema.operation({
     },
 })
 
+M.GetNetworkScope = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "GetNetworkScope"),
+    input = M.GetNetworkScopeInput,
+    output = M.GetNetworkScopeOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/network-scopes/{NetworkScopeId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            NetworkAgentRegional = { value = true },
+        },
+    },
+})
+
 M.GetNetworkTelemetry = schema.operation({
     id = id.from("com.amazonaws.networkmanager", "GetNetworkTelemetry"),
     input = M.GetNetworkTelemetryInput,
@@ -10463,6 +12617,54 @@ M.GetSiteToSiteVpnAttachment = schema.operation({
     output = M.GetSiteToSiteVpnAttachmentOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/site-to-site-vpn-attachments/{AttachmentId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetSseConnect = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "GetSseConnect"),
+    input = M.GetSseConnectInput,
+    output = M.GetSseConnectOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/sse-connects/{SseConnectId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetSseConnectAttachment = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "GetSseConnectAttachment"),
+    input = M.GetSseConnectAttachmentInput,
+    output = M.GetSseConnectAttachmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/sse-connect-attachments/{AttachmentId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetSseConnectRoutes = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "GetSseConnectRoutes"),
+    input = M.GetSseConnectRoutesInput,
+    output = M.GetSseConnectRoutesOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/sse-connects/{SseConnectId}/routes" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetSseConnectTransitGatewayAttachment = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "GetSseConnectTransitGatewayAttachment"),
+    input = M.GetSseConnectTransitGatewayAttachmentInput,
+    output = M.GetSseConnectTransitGatewayAttachmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/sse-connect-tgw-attachments/{SseConnectTransitGatewayAttachmentId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -10625,6 +12827,18 @@ M.ListContextStores = schema.operation({
     },
 })
 
+M.ListCoreNetworkDryRunRoutes = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "ListCoreNetworkDryRunRoutes"),
+    input = M.ListCoreNetworkDryRunRoutesInput,
+    output = M.ListCoreNetworkDryRunRoutesOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/core-networks/{CoreNetworkId}/core-network-dry-run-routes" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListCoreNetworkPolicyVersions = schema.operation({
     id = id.from("com.amazonaws.networkmanager", "ListCoreNetworkPolicyVersions"),
     input = M.ListCoreNetworkPolicyVersionsInput,
@@ -10673,6 +12887,36 @@ M.ListCoreNetworks = schema.operation({
     },
 })
 
+M.ListNetworkScopePrincipals = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "ListNetworkScopePrincipals"),
+    input = M.ListNetworkScopePrincipalsInput,
+    output = M.ListNetworkScopePrincipalsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/network-scopes/{NetworkScopeId}/principals" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            NetworkAgentRegional = { value = true },
+        },
+    },
+})
+
+M.ListNetworkScopes = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "ListNetworkScopes"),
+    input = M.ListNetworkScopesInput,
+    output = M.ListNetworkScopesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/network-scopes" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            NetworkAgentRegional = { value = true },
+        },
+    },
+})
+
 M.ListOrganizationServiceAccessStatus = schema.operation({
     id = id.from("com.amazonaws.networkmanager", "ListOrganizationServiceAccessStatus"),
     input = M.ListOrganizationServiceAccessStatusInput,
@@ -10697,6 +12941,42 @@ M.ListPeerings = schema.operation({
     },
 })
 
+M.ListSseConnects = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "ListSseConnects"),
+    input = M.ListSseConnectsInput,
+    output = M.ListSseConnectsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/sse-connects" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListSseConnectTransitGatewayAttachments = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "ListSseConnectTransitGatewayAttachments"),
+    input = M.ListSseConnectTransitGatewayAttachmentsInput,
+    output = M.ListSseConnectTransitGatewayAttachmentsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/sse-connect-tgw-attachments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListSSERegions = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "ListSSERegions"),
+    input = M.ListSSERegionsInput,
+    output = M.ListSSERegionsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/sse-regions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListTagsForResource = schema.operation({
     id = id.from("com.amazonaws.networkmanager", "ListTagsForResource"),
     input = M.ListTagsForResourceInput,
@@ -10705,6 +12985,12 @@ M.ListTagsForResource = schema.operation({
         [traits.HTTP] = { method = "GET", path = "/tags/{ResourceArn}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            ResourceARN = "ResourceArn",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            OperationType = { value = "TAGGING" },
         },
     },
 })
@@ -10793,6 +13079,18 @@ M.RestoreCoreNetworkPolicyVersion = schema.operation({
     },
 })
 
+M.StartCoreNetworkPolicyDryRun = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "StartCoreNetworkPolicyDryRun"),
+    input = M.StartCoreNetworkPolicyDryRunInput,
+    output = M.StartCoreNetworkPolicyDryRunOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/core-networks/{CoreNetworkId}/core-network-policy-versions/{PolicyVersionId}/dry-run" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.StartOrganizationServiceAccessUpdate = schema.operation({
     id = id.from("com.amazonaws.networkmanager", "StartOrganizationServiceAccessUpdate"),
     input = M.StartOrganizationServiceAccessUpdateInput,
@@ -10826,6 +13124,12 @@ M.TagResource = schema.operation({
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
+        [traits.CONTEXT_PARAMS] = {
+            ResourceARN = "ResourceArn",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            OperationType = { value = "TAGGING" },
+        },
     },
 })
 
@@ -10837,6 +13141,12 @@ M.UntagResource = schema.operation({
         [traits.HTTP] = { method = "DELETE", path = "/tags/{ResourceArn}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            ResourceARN = "ResourceArn",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            OperationType = { value = "TAGGING" },
         },
     },
 })
@@ -10949,12 +13259,39 @@ M.UpdateNetworkResourceMetadata = schema.operation({
     },
 })
 
+M.UpdateNetworkScope = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "UpdateNetworkScope"),
+    input = M.UpdateNetworkScopeInput,
+    output = M.UpdateNetworkScopeOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/network-scopes/{NetworkScopeId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            NetworkAgentRegional = { value = true },
+        },
+    },
+})
+
 M.UpdateSite = schema.operation({
     id = id.from("com.amazonaws.networkmanager", "UpdateSite"),
     input = M.UpdateSiteInput,
     output = M.UpdateSiteOutput,
     traits = {
         [traits.HTTP] = { method = "PATCH", path = "/global-networks/{GlobalNetworkId}/sites/{SiteId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateSseConnect = schema.operation({
+    id = id.from("com.amazonaws.networkmanager", "UpdateSseConnect"),
+    input = M.UpdateSseConnectInput,
+    output = M.UpdateSseConnectOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/sse-connects/{SseConnectId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -2047,12 +2047,29 @@ local record M
     end
 
     -- Input parameters in the form of key-value pairs for the conformance pack, both of which you define.
-    -- Keys can have a maximum character length of 255 characters, and values can have a maximum length of 4096 characters.
+    -- For managed conformance packs, keys can have a maximum character length of 255 characters, and values can have a maximum length of 1024 characters.
+    -- For custom conformance packs, keys can have a maximum character length of 255 characters, and values can have a maximum length of 4096 characters.
     record ConformancePackInputParameter
         -- One part of a key-value pair.
         ParameterName: string
         -- Another part of the key-value pair.
         ParameterValue: string
+    end
+
+    -- Defines which resources trigger an evaluation for the Config rules in a conformance pack. The scope is a tag key, or a combination of a tag key and value, that is applied to every rule in the conformance pack.
+    -- Specify a scope to constrain which resources trigger an evaluation for the rules. Otherwise, evaluations of rules in the conformance pack are triggered when any resource in your recording group changes in configuration.
+    record ConformancePackScope
+        -- The tag key that applies to only those Amazon Web Services resources that you want to trigger an evaluation for the rules in the conformance pack. Defines the Scope$TagKey of all Config rules in the conformance pack.
+        TagKey: string
+        -- The tag value that applies to only those Amazon Web Services resources that you want to trigger an evaluation for the rules in the conformance pack. If you do not specify a value for TagValue,
+        -- resources that have the tag key TagKey trigger an evaluation, regardless of the tag value. Defines the Scope$TagValue of all Config rules in the conformance pack.
+        TagValue: string
+    end
+
+    -- Provides the identifier of the managed conformance pack that Config deploys in your account.
+    record ConformancePackSource
+        -- A predefined identifier for a managed conformance pack. The identifier specifies which managed conformance pack Config deploys in your account.
+        SourceIdentifier: string
     end
 
     -- This API allows you to create a conformance pack template with an Amazon Web Services Systems Manager document (SSM document).
@@ -2065,6 +2082,11 @@ local record M
         -- The version of the SSM document to use to create a conformance pack. By default, Config uses the latest version.
         -- This field is optional.
         DocumentVersion: string
+    end
+
+    enum ConformancePackType
+        "CUSTOM"
+        "MANAGED"
     end
 
     -- Returns details of a conformance pack. A conformance pack is a collection of Config rules and remediation actions that can be easily deployed in an account and a region.
@@ -2089,6 +2111,16 @@ local record M
         CreatedBy: string
         -- An object that contains the name or Amazon Resource Name (ARN) of the Amazon Web Services Systems Manager document (SSM document) and the version of the SSM document that is used to create a conformance pack.
         TemplateSSMDocumentDetails: TemplateSSMDocumentDetails
+        -- The type of the conformance pack. Valid values:
+        -- CUSTOM – A custom conformance pack.
+        -- MANAGED – A managed conformance pack.
+        Type: string
+        -- Contains the identifier of the managed conformance pack that Config deploys in your account.
+        -- This field applies only to managed conformance packs. Custom conformance packs leave it empty.
+        Source: ConformancePackSource
+        -- An object of type ConformancePackScope, which contains the tag key and optional tag value that defines which resources trigger an evaluation for the Config rules in the managed conformance pack.
+        -- Managed conformance packs with a scope populate this field. Custom conformance packs leave it empty.
+        Scope: ConformancePackScope
     end
 
     -- Filters a conformance pack by Config rule names, compliance types, Amazon Web Services resource types, and resource IDs.
@@ -2133,6 +2165,9 @@ local record M
         "CREATE_IN_PROGRESS"
         "CREATE_COMPLETE"
         "CREATE_FAILED"
+        "UPDATE_IN_PROGRESS"
+        "UPDATE_COMPLETE"
+        "UPDATE_FAILED"
         "DELETE_IN_PROGRESS"
         "DELETE_FAILED"
     end
@@ -2150,10 +2185,14 @@ local record M
         -- CREATE_IN_PROGRESS when a conformance pack creation is in progress for an account.
         -- CREATE_COMPLETE when a conformance pack has been successfully created in your account.
         -- CREATE_FAILED when a conformance pack creation failed in your account.
+        -- UPDATE_IN_PROGRESS when a conformance pack update is in progress for an account.
+        -- UPDATE_COMPLETE when a conformance pack has been successfully updated in your account.
+        -- UPDATE_FAILED when a conformance pack update failed in your account.
         -- DELETE_IN_PROGRESS when a conformance pack deletion is in progress.
         -- DELETE_FAILED when a conformance pack deletion failed in your account.
         ConformancePackState: string
         -- Amazon Resource Name (ARN) of CloudFormation stack.
+        -- Custom conformance packs populate this field. Managed conformance packs leave it empty.
         StackArn: string
         -- The reason of conformance pack creation failure.
         ConformancePackStatusReason: string
@@ -2161,6 +2200,10 @@ local record M
         LastUpdateRequestedTime: number
         -- Last time when conformation pack creation and update was successful.
         LastUpdateCompletedTime: number
+        -- The type of the conformance pack. Valid values:
+        -- CUSTOM – A custom conformance pack.
+        -- MANAGED – A managed conformance pack.
+        Type: string
     end
 
     -- You have specified a template that is not valid or supported.
@@ -2922,9 +2965,20 @@ local record M
         message: string
     end
 
+    -- Filters for filtering results from DescribeConformancePacks and DescribeConformancePackStatus by conformance pack type.
+    record DescribeConformancePacksFilters
+        -- Filters results by conformance pack type. Valid values:
+        -- CUSTOM – A custom conformance pack.
+        -- MANAGED – A managed conformance pack.
+        -- If you specify both values, Config returns conformance packs of either type.
+        Types: {string}
+    end
+
     record DescribeConformancePacksInput
         -- Comma-separated list of conformance pack names for which you want details. If you do not specify any names, Config returns details for all your conformance packs.
         ConformancePackNames: {string}
+        -- Returns a filtered list of custom or managed conformance packs. By default, if the filter is not defined, Config returns details for all your conformance packs.
+        Filters: DescribeConformancePacksFilters
         -- The maximum number of conformance packs returned on each page.
         Limit: number
         -- The nextToken string returned in a previous request that you use to request the next page of results in a paginated response.
@@ -2941,6 +2995,8 @@ local record M
     record DescribeConformancePackStatusInput
         -- Comma-separated list of conformance pack names.
         ConformancePackNames: {string}
+        -- Returns a filtered list of custom or managed conformance pack statuses. By default, if the filter is not defined, Config returns details for all your conformance packs.
+        Filters: DescribeConformancePacksFilters
         -- The maximum number of conformance packs status returned on each page.
         Limit: number
         -- The nextToken string returned in a previous request that you use to request the next page of results in a paginated response.
@@ -4850,12 +4906,22 @@ local record M
         -- The prefix for the Amazon S3 bucket.
         -- This field is optional.
         DeliveryS3KeyPrefix: string
-        -- A list of ConformancePackInputParameter objects.
+        -- A list of ConformancePackInputParameter objects. Custom conformance packs can have at most 60 input parameters.
+        -- Managed conformance packs can have at most 330 input parameters.
         ConformancePackInputParameters: {ConformancePackInputParameter}
         -- An object of type TemplateSSMDocumentDetails, which contains the name or the Amazon Resource Name (ARN) of the Amazon Web Services Systems Manager document (SSM document) and the version of the SSM document that is used to create a conformance pack.
         TemplateSSMDocumentDetails: TemplateSSMDocumentDetails
         -- The tags for the conformance pack. Each tag consists of a key and an optional value, both of which you define.
         Tags: {Tag}
+        -- An object of type ConformancePackSource, which contains the identifier of the managed conformance pack that you want to deploy. If you specify a source, Config creates a managed conformance pack.
+        -- Managed conformance packs are predefined collections of Config rules that are created and maintained by Amazon Web Services.
+        -- If you specify a source, you cannot specify TemplateS3Uri, TemplateBody, TemplateSSMDocumentDetails, DeliveryS3Bucket, or DeliveryS3KeyPrefix.
+        -- You cannot convert an existing conformance pack between a managed conformance pack and a custom conformance pack. You also cannot change the source of an existing managed conformance pack.
+        Source: ConformancePackSource
+        -- An object of type ConformancePackScope that defines which resources can trigger an evaluation for Config rules in the conformance pack. The scope can include a tag key and optional tag value.
+        -- Specify a scope to constrain the resources that can trigger an evaluation for rules in the conformance pack. If you do not specify a scope, all rules in the conformance pack are unscoped.
+        -- This field is optional and is supported only for managed conformance packs. If you specify a scope, you must also specify Source.
+        Scope: ConformancePackScope
     end
 
     record PutConformancePackOutput

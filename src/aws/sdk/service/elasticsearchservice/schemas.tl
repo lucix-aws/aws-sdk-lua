@@ -1189,6 +1189,76 @@ M.AutoTuneOptionsInput = schema.new({
     },
 })
 
+M.S3TablesEncryptionConfiguration = schema.new({
+    id = id.from(_N, "S3TablesEncryptionConfiguration"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "S3TablesEncryptionConfiguration", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+        }),
+        KmsKeyArn = schema.new({
+            id = id.from(_N, "S3TablesEncryptionConfiguration", "KmsKeyArn"),
+            type = "string",
+            name = "KmsKeyArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ServiceManagedS3TablesCatalog = schema.new({
+    id = id.from(_N, "ServiceManagedS3TablesCatalog"),
+    type = "structure",
+    members = {
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "ServiceManagedS3TablesCatalog", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "S3TablesEncryptionConfiguration"),
+            target = M.S3TablesEncryptionConfiguration,
+        }),
+    },
+})
+
+M.CatalogConfiguration = schema.new({
+    id = id.from(_N, "CatalogConfiguration"),
+    type = "union",
+    members = {
+        ServiceManagedS3Tables = schema.new({
+            id = id.from(_N, "CatalogConfiguration", "ServiceManagedS3Tables"),
+            type = "structure",
+            name = "ServiceManagedS3Tables",
+            target_id = id.from(_N, "ServiceManagedS3TablesCatalog"),
+            target = M.ServiceManagedS3TablesCatalog,
+        }),
+    },
+})
+
+M.CatalogOptions = schema.new({
+    id = id.from(_N, "CatalogOptions"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "CatalogOptions", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "CatalogOptions", "Catalog"),
+            type = "union",
+            name = "Catalog",
+            target_id = id.from(_N, "CatalogConfiguration"),
+            target = M.CatalogConfiguration,
+        }),
+    },
+})
+
 M.CognitoOptions = schema.new({
     id = id.from(_N, "CognitoOptions"),
     type = "structure",
@@ -1589,6 +1659,13 @@ M.CreateElasticsearchDomainInput = schema.new({
             map_key = prelude.String,
             map_value = M.LogPublishingOption,
         }),
+        CatalogOptions = schema.new({
+            id = id.from(_N, "CreateElasticsearchDomainInput", "CatalogOptions"),
+            type = "structure",
+            name = "CatalogOptions",
+            target_id = id.from(_N, "CatalogOptions"),
+            target = M.CatalogOptions,
+        }),
         DomainEndpointOptions = schema.new({
             id = id.from(_N, "CreateElasticsearchDomainInput", "DomainEndpointOptions"),
             type = "structure",
@@ -1955,6 +2032,13 @@ M.ElasticsearchDomainStatus = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = M.LogPublishingOption,
+        }),
+        CatalogOptions = schema.new({
+            id = id.from(_N, "ElasticsearchDomainStatus", "CatalogOptions"),
+            type = "structure",
+            name = "CatalogOptions",
+            target_id = id.from(_N, "CatalogOptions"),
+            target = M.CatalogOptions,
         }),
         ServiceSoftwareOptions = schema.new({
             id = id.from(_N, "ElasticsearchDomainStatus", "ServiceSoftwareOptions"),
@@ -3161,6 +3245,27 @@ M.AutoTuneOptionsStatus = schema.new({
     },
 })
 
+M.CatalogOptionsStatus = schema.new({
+    id = id.from(_N, "CatalogOptionsStatus"),
+    type = "structure",
+    members = {
+        Options = schema.new({
+            id = id.from(_N, "CatalogOptionsStatus", "Options"),
+            type = "structure",
+            name = "Options",
+            target_id = id.from(_N, "CatalogOptions"),
+            target = M.CatalogOptions,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CatalogOptionsStatus", "Status"),
+            type = "structure",
+            name = "Status",
+            target_id = id.from(_N, "OptionStatus"),
+            target = M.OptionStatus,
+        }),
+    },
+})
+
 M.CognitoOptionsStatus = schema.new({
     id = id.from(_N, "CognitoOptionsStatus"),
     type = "structure",
@@ -3584,6 +3689,13 @@ M.ElasticsearchDomainConfig = schema.new({
             name = "LogPublishingOptions",
             target_id = id.from(_N, "LogPublishingOptionsStatus"),
             target = M.LogPublishingOptionsStatus,
+        }),
+        CatalogOptions = schema.new({
+            id = id.from(_N, "ElasticsearchDomainConfig", "CatalogOptions"),
+            type = "structure",
+            name = "CatalogOptions",
+            target_id = id.from(_N, "CatalogOptionsStatus"),
+            target = M.CatalogOptionsStatus,
         }),
         DomainEndpointOptions = schema.new({
             id = id.from(_N, "ElasticsearchDomainConfig", "DomainEndpointOptions"),
@@ -5653,6 +5765,13 @@ M.UpdateElasticsearchDomainConfigInput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = M.LogPublishingOption,
+        }),
+        CatalogOptions = schema.new({
+            id = id.from(_N, "UpdateElasticsearchDomainConfigInput", "CatalogOptions"),
+            type = "structure",
+            name = "CatalogOptions",
+            target_id = id.from(_N, "CatalogOptions"),
+            target = M.CatalogOptions,
         }),
         DomainEndpointOptions = schema.new({
             id = id.from(_N, "UpdateElasticsearchDomainConfigInput", "DomainEndpointOptions"),

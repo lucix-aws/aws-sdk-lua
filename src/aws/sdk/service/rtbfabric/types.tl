@@ -78,6 +78,25 @@ local record M
         "REQUEST"
     end
 
+    enum ErrorCode
+        "VPC_NOT_FOUND"
+        "EC2_SUBNET_NOT_FOUND"
+        "EC2_SECURITY_GROUP_NOT_FOUND"
+        "EC2_SUBNET_IP_EXHAUSTION"
+        "IAM_ASSUME_ROLE_ACCESS_DENIED"
+        "INTERNAL_ERROR"
+    end
+
+    -- Describes one cause of a failure of a resource or an update, with an error code, a description, and the IDs of the resources involved.
+    record ErrorDetail
+        -- The error code for what failed.
+        code: string
+        -- A description of the failure.
+        message: string
+        -- The IDs of the resources involved, such as a subnet or security group.
+        resourceIds: {string}
+    end
+
     -- Describes the parameters of a no bid module.
     record NoBidModuleParameters
         -- The reason description.
@@ -183,6 +202,8 @@ local record M
         "PENDING_ISOLATION"
         "ISOLATED"
         "PENDING_RESTORATION"
+        "CREATE_FAILED"
+        "DELETE_FAILED"
     end
 
     record AcceptLinkOutput
@@ -207,6 +228,8 @@ local record M
         logSettings: LinkLogSettings
         -- The connectivity type of the link.
         connectivityType: string
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
         -- The unique identifier of the link.
         linkId: string
     end
@@ -307,6 +330,52 @@ local record M
         healthCheckConfig: HealthCheckConfig
     end
 
+    enum SubscriptionStatus
+        "ACTIVE"
+        "EXPIRED"
+    end
+
+    enum SubscriptionType
+        "MARKETPLACE"
+        "PRIVATE"
+        "AWS_BUILT_IN"
+    end
+
+    -- A module that you can attach, as ListAvailableModules returns it. ListAvailableModules and GetAvailableModule never return how a module is implemented.
+    record AvailableModuleSummary
+        -- The module's ID.
+        moduleId: string
+        -- The module's ARN.
+        moduleArn: string
+        -- A label, not unique: modules can share a name.
+        moduleName: string
+        -- The type of access that you have to the module.
+        subscriptionType: string
+        -- Specifies whether your access to the module is current.
+        subscriptionStatus: string
+        -- The Marketplace product the module is sold under. Present only when subscriptionType is MARKETPLACE.
+        marketplaceProductId: string
+    end
+
+    enum ModuleVersionStatus
+        "CREATING"
+        "CREATE_FAILED"
+        "ACTIVE"
+        "DEPRECATED"
+    end
+
+    -- A version of a module that you can attach, as ListAvailableModuleVersions returns it. ListAvailableModuleVersions and GetAvailableModuleVersion never return how a version is implemented.
+    record AvailableModuleVersionSummary
+        -- The version.
+        version: string
+        -- The version's ARN.
+        moduleVersionArn: string
+        -- ACTIVE or DEPRECATED.
+        status: string
+        -- The time when the version was created.
+        createdAt: number
+    end
+
     -- Describes a summary of a certificate association.
     record CertificateAssociationSummary
         -- The Amazon Resource Name (ARN) of the ACM certificate.
@@ -322,6 +391,13 @@ local record M
     enum ClientRoutingPolicy
         "AVAILABILITY_ZONE_AFFINITY"
         "ANY_AVAILABILITY_ZONE"
+    end
+
+    enum ConfigurableAction
+        "FILTER"
+        "ENRICH_REQUEST_EXT"
+        "ENRICH_REQUEST_HEADERS"
+        "OBSERVE"
     end
 
     record CreateInboundExternalLinkInput
@@ -387,6 +463,8 @@ local record M
         logSettings: LinkLogSettings
         -- The connectivity type of the link.
         connectivityType: string
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
         -- The unique identifier of the link.
         linkId: string
         -- The customer-provided unique identifier of the link.
@@ -439,6 +517,8 @@ local record M
         "DELETION_IN_PROGRESS"
         "DELETED"
         "FAILED"
+        "CREATE_FAILED"
+        "DELETE_FAILED"
     end
 
     record CreateLinkRoutingRuleOutput
@@ -499,6 +579,8 @@ local record M
         "ISOLATED"
         "PENDING_ISOLATION"
         "PENDING_RESTORATION"
+        "CREATE_FAILED"
+        "DELETE_FAILED"
     end
 
     record CreateRequesterGatewayOutput
@@ -591,6 +673,8 @@ local record M
         "ISOLATED"
         "PENDING_ISOLATION"
         "PENDING_RESTORATION"
+        "CREATE_FAILED"
+        "DELETE_FAILED"
     end
 
     record CreateResponderGatewayOutput
@@ -704,6 +788,61 @@ local record M
         status: string
     end
 
+    enum FailureMode
+        "OPEN"
+        "CLOSED"
+    end
+
+    -- A version attached to a flow, with its settings.
+    record FlowModule
+        -- The module's name, unique within the flow.
+        name: string
+        -- The version to attach. It must be ACTIVE and available to you (see ListAvailableModuleVersions). You can keep a version that's already in the link's flows after it's deprecated, but you can't give it a higher share of traffic.
+        moduleVersionArn: string
+        -- The capabilities to turn on, chosen from the version's configurableActions. If the version exposes one, it's the default. If the version exposes more than one, this field is required. If it exposes none, omit this field.
+        selectedActions: {string}
+        -- Specifies what happens when the module fails – when its call fails or times out, or when an express module's dataset is stale. The default is OPEN.
+        failureMode: string
+        -- The percentage of the flow's requests that the module runs on. The flow skips the module on the rest of the requests. The default is 100.
+        activationPercentage: number
+        -- RTB Fabric validates the value against the version's configurationSchema and rejects a value that fails with ValidationException. Omit it when the schema is empty or fully defaulted.
+        configurationValues: string
+    end
+
+    -- One phase of a phased pipeline. Its modules run concurrently on the previous phase's output.
+    record FlowPhase
+        -- At most one MUTATE_REQUEST_BODY module.
+        modules: {FlowModule}
+    end
+
+    -- Phases that run in order; each starts after the previous one completes.
+    record PhasedPipeline
+        -- At most 8 modules in total across the phases; more fails with ValidationException.
+        phases: {FlowPhase}
+    end
+
+    -- Modules that run one after another, each on the previous module's output.
+    record SequentialPipeline
+        -- In execution order.
+        modules: {FlowModule}
+    end
+
+    -- How a flow's modules run. In sequential, each module sees the previous module's output; in phased, a phase's modules see the prior phase's output, not each other's. Set exactly one. New members can be added, so handle an unknown one.
+    record FlowPipeline
+        -- Modules run in list order. Use it when each module needs the previous module's output.
+        sequential: SequentialPipeline
+        -- Phases run in order; a phase's modules run concurrently on the same input. Use it when a phase's modules don't depend on each other.
+        phased: PhasedPipeline
+    end
+
+    -- One flow on a link: a set of modules that runs on the link's bid requests.
+    record Flow
+        -- The flow's name, unique within the link.
+        name: string
+        -- The pipeline that the flow's modules run in. In a sequential pipeline, each module sees the previous module's output. In a phased pipeline, a phase's modules see the prior phase's output, not each other's.
+        pipeline: FlowPipeline
+    end
+
     record GetLinkInput
         -- The unique identifier of the gateway.
         gatewayId: string
@@ -734,6 +873,8 @@ local record M
         logSettings: LinkLogSettings
         -- The connectivity type of the link.
         connectivityType: string
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
         -- The unique identifier of the link.
         linkId: string
         -- A map of the key-value pairs for the tag or tags assigned to the specified resource.
@@ -742,6 +883,10 @@ local record M
         httpResponderAllowed: boolean
         -- The timeout value in milliseconds.
         timeoutInMillis: number
+        -- The link's concurrency token. Pass it to PutLinkFlows unchanged; it changes whenever the link does.
+        lockToken: string
+        -- The link's active flows, in the form PutLinkFlows takes. Empty when the link has no modules, and absent when its modules were set with UpdateLinkModuleFlow.
+        flows: {Flow}
     end
 
     record GetLinkRoutingRuleInput
@@ -772,6 +917,8 @@ local record M
         updatedAt: number
         -- A map of the key-value pairs for the tag or tags assigned to the specified resource.
         tags: {string : string}
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
     end
 
     record ListLinkRoutingRulesInput
@@ -799,6 +946,8 @@ local record M
         createdAt: number
         -- The timestamp of when the routing rule was last updated.
         updatedAt: number
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
     end
 
     record ListLinkRoutingRulesOutput
@@ -819,6 +968,8 @@ local record M
         priority: number
         -- The updated conditions for the routing rule. All specified fields must match for the rule to apply. At least one condition field must be set.
         conditions: RuleCondition
+        -- A unique, case-sensitive identifier for the request. The SDK generates one when you don't.
+        clientToken: string
     end
 
     record UpdateLinkRoutingRuleOutput
@@ -828,6 +979,8 @@ local record M
         status: string
         -- The timestamp of when the routing rule was last updated.
         updatedAt: number
+        -- The ID of the update this call started.
+        updateId: string
     end
 
     record ListLinksInput
@@ -862,6 +1015,8 @@ local record M
         logSettings: LinkLogSettings
         -- The connectivity type of the link.
         connectivityType: string
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
         -- The unique identifier of the link.
         linkId: string
         -- A map of the key-value pairs of the tag or tags to assign to the resource.
@@ -875,6 +1030,30 @@ local record M
         links: {ListLinksResponseStructure}
         -- If nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page. Make the call again using the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. Using an expired pagination token will return an HTTP 400 InvalidToken error.
         nextToken: string
+    end
+
+    record PutLinkFlowsInput
+        -- The unique identifier of the gateway.
+        gatewayId: string
+        -- The unique identifier of the link.
+        linkId: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry with the same token and parameters, you get the original response without an error. If you retry with the same token but different parameters, the call fails with ValidationException. If you don't provide a token, the SDK generates one, and RTB Fabric remembers it for 8 hours. A retry returns the original updateId before lockToken is checked.
+        clientToken: string
+        -- The concurrency token that you read from GetLink. If the link changed since that read, by any operation, the call fails with ConflictException.
+        lockToken: string
+        -- The link's flows, replacing the current ones. An empty list removes every flow.
+        flows: {Flow}
+    end
+
+    record PutLinkFlowsOutput
+        -- The unique identifier of the gateway.
+        gatewayId: string
+        -- The unique identifier of the link.
+        linkId: string
+        -- The link's status. A successful call returns PENDING_UPDATE, and the link serves its prior flows until the change completes.
+        status: string
+        -- The ID of the update this call started.
+        updateId: string
     end
 
     record RejectLinkInput
@@ -906,6 +1085,8 @@ local record M
         logSettings: LinkLogSettings
         -- The connectivity type of the link.
         connectivityType: string
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
         -- The unique identifier of the link.
         linkId: string
     end
@@ -919,6 +1100,8 @@ local record M
         logSettings: LinkLogSettings
         -- The timeout value in milliseconds.
         timeoutInMillis: number
+        -- A unique, case-sensitive identifier for the request. The SDK generates one when you don't.
+        clientToken: string
     end
 
     record UpdateLinkOutput
@@ -926,6 +1109,8 @@ local record M
         linkId: string
         -- The status of the request.
         status: string
+        -- The ID of the update this call started.
+        updateId: string
     end
 
     record UpdateLinkModuleFlowInput
@@ -946,6 +1131,219 @@ local record M
         linkId: string
         -- The status of the request.
         status: string
+        -- The ID of the update this call started.
+        updateId: string
+    end
+
+    record GetUpdateInput
+        -- The unique identifier of the gateway.
+        gatewayId: string
+        -- The unique identifier of the update.
+        updateId: string
+    end
+
+    -- A requested link configuration.
+    record LinkConfigParameters
+        logSettings: LinkLogSettings
+        -- The timeout value in milliseconds.
+        timeoutInMillis: number
+    end
+
+    -- A requested link flow.
+    record LinkFlowParameters
+        -- The requested modules.
+        modules: {ModuleConfiguration}
+        flows: {Flow}
+    end
+
+    -- A requested responder gateway configuration.
+    record ResponderGatewayConfigParameters
+        -- The gateway's description.
+        description: string
+        -- The gateway's client routing policy.
+        clientRoutingPolicy: string
+        -- The gateway's domain name.
+        domainName: string
+        -- The networking port.
+        port: number
+        -- The networking protocol.
+        protocol: string
+        listenerConfig: ListenerConfig
+        trustStoreConfiguration: TrustStoreConfiguration
+        managedEndpointConfiguration: ManagedEndpointConfiguration
+    end
+
+    -- A requested routing rule.
+    record RoutingRuleParameters
+        priority: number
+        conditions: RuleCondition
+    end
+
+    -- What an update requested.
+    record UpdateParameters
+        -- The requested responder gateway configuration.
+        responderGatewayConfig: ResponderGatewayConfigParameters
+        -- The requested link configuration.
+        linkConfig: LinkConfigParameters
+        -- The requested link flow.
+        linkFlow: LinkFlowParameters
+        -- The requested routing rule.
+        routingRule: RoutingRuleParameters
+    end
+
+    enum UpdateStatus
+        "IN_PROGRESS"
+        "SUCCESSFUL"
+        "FAILED"
+    end
+
+    record Unit
+    end
+
+    -- The link an update targeted.
+    record LinkTarget
+        -- The unique identifier of the link.
+        linkId: string
+    end
+
+    -- The routing rule an update targeted.
+    record RoutingRuleTarget
+        -- The unique identifier of the rule's link.
+        linkId: string
+        ruleId: string
+    end
+
+    -- What an update targeted.
+    record UpdateTarget
+        -- The gateway itself.
+        gateway: Unit
+        -- A link on the gateway.
+        link: LinkTarget
+        -- A routing rule on one of the gateway's links.
+        routingRule: RoutingRuleTarget
+    end
+
+    enum UpdateType
+        "GATEWAY_CONFIG_UPDATE"
+        "LINK_CONFIG_UPDATE"
+        "LINK_FLOW_UPDATE"
+        "ROUTING_RULE_UPDATE"
+    end
+
+    -- An accepted configuration change and its status.
+    record Update
+        -- The unique identifier of the update.
+        updateId: string
+        -- The status of the update.
+        status: string
+        -- The resource that the update targeted.
+        target: UpdateTarget
+        -- The timestamp of when the update was created.
+        createdAt: number
+        -- The changes that the update requested.
+        parameters: UpdateParameters
+        -- The causes of the failure. Present only when the update has failed.
+        errorDetails: {ErrorDetail}
+    end
+
+    record GetUpdateOutput
+        -- The update.
+        update: Update
+    end
+
+    record ListUpdatesInput
+        -- The unique identifier of the gateway.
+        gatewayId: string
+        -- The ID of a link on this gateway, to list only that link's updates. Omit both linkId and ruleId to list the gateway's own updates.
+        linkId: string
+        -- The ID of a routing rule, to list only that rule's updates. Requires linkId, because you address a rule through its link. A ruleId without linkId fails with ValidationException.
+        ruleId: string
+        -- Lists only updates in this status.
+        status: string
+        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page. Keep all other arguments unchanged.
+        nextToken: string
+        -- The maximum number of results to return for each call.
+        maxResults: number
+    end
+
+    -- A summary of an update.
+    record UpdateSummary
+        -- The unique identifier of the update.
+        updateId: string
+        -- The status of the update.
+        status: string
+        -- The timestamp of when the update was created.
+        createdAt: number
+    end
+
+    record ListUpdatesOutput
+        -- The updates on this page.
+        updates: {UpdateSummary}
+        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        nextToken: string
+    end
+
+    record GetAvailableModuleInput
+        -- The module's ID.
+        moduleId: string
+    end
+
+    record GetAvailableModuleOutput
+        -- The module's ID.
+        moduleId: string
+        -- The module's ARN.
+        moduleArn: string
+        -- A label, not unique: modules can share a name.
+        moduleName: string
+        -- The module's description.
+        description: string
+        -- The type of access that you have to the module.
+        subscriptionType: string
+        -- Specifies whether your access to the module is current.
+        subscriptionStatus: string
+        -- The Marketplace product the module is sold under. Present only when subscriptionType is MARKETPLACE.
+        marketplaceProductId: string
+        -- The time when the module was created.
+        createdAt: number
+    end
+
+    record GetAvailableModuleVersionInput
+        -- The module's ID.
+        moduleId: string
+        -- The version.
+        version: string
+    end
+
+    enum ModulePermission
+        "READ_REQUEST_BODY"
+        "READ_REQUEST_HEADERS"
+        "MUTATE_REQUEST_BODY"
+        "ENRICH_REQUEST_HEADERS"
+        "ENRICH_REQUEST_EXT"
+        "FILTER"
+    end
+
+    record GetAvailableModuleVersionOutput
+        -- The module's ID.
+        moduleId: string
+        -- The version.
+        version: string
+        -- The version's ARN.
+        moduleVersionArn: string
+        -- ACTIVE or DEPRECATED.
+        status: string
+        -- The data-access grants the version holds.
+        permissions: {string}
+        -- The capabilities that you can turn on when you attach the version.
+        configurableActions: {string}
+        -- The JSON Schema for the parameters that you can set in configurationValues when you attach the version.
+        configurationSchema: string
+        -- The vendor's release notes.
+        releaseNotes: string
+        -- The time when the version was created.
+        createdAt: number
+        -- The time when the version last changed.
+        updatedAt: number
     end
 
     record GetCertificateAssociationInput
@@ -966,6 +1364,8 @@ local record M
         associatedAt: number
         -- The timestamp of when the certificate association was last updated.
         updatedAt: number
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
     end
 
     record GetInboundExternalLinkInput
@@ -1000,6 +1400,12 @@ local record M
         logSettings: LinkLogSettings
         -- The connectivity type of the link.
         connectivityType: string
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
+        -- The link's concurrency token. Pass it to PutLinkFlows unchanged; it changes whenever the link does.
+        lockToken: string
+        -- The link's active flows, in the form PutLinkFlows takes. Empty when the link has no modules, and absent when its modules were set with UpdateLinkModuleFlow.
+        flows: {Flow}
     end
 
     record GetOutboundExternalLinkInput
@@ -1033,6 +1439,12 @@ local record M
         logSettings: LinkLogSettings
         -- The connectivity type of the link.
         connectivityType: string
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
+        -- The link's concurrency token. Pass it to PutLinkFlows unchanged; it changes whenever the link does.
+        lockToken: string
+        -- The link's active flows, in the form PutLinkFlows takes. Empty when the link has no modules, and absent when its modules were set with UpdateLinkModuleFlow.
+        flows: {Flow}
     end
 
     record GetRequesterGatewayInput
@@ -1051,6 +1463,8 @@ local record M
         createdAt: number
         -- The timestamp of when the requester gateway was updated.
         updatedAt: number
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
         -- The unique identifier of the Virtual Private Cloud (VPC).
         vpcId: string
         -- The unique identifiers of the subnets.
@@ -1087,6 +1501,8 @@ local record M
         createdAt: number
         -- The timestamp of when the responder gateway was updated.
         updatedAt: number
+        -- The causes of the failure, such as a deleted subnet. Present only when the resource has failed.
+        errorDetails: {ErrorDetail}
         -- The domain name of the responder gateway.
         domainName: string
         -- The networking port.
@@ -1115,6 +1531,42 @@ local record M
         externalInboundEndpoint: string
         -- The client routing policy of the gateway. This policy controls which Availability Zones RTB Fabric uses to reach the gateway for the requester gateways that send traffic to it. RTB Fabric omits this member if the gateway has never had a client routing policy. An omitted value means that the gateway uses AVAILABILITY_ZONE_AFFINITY. For more information, see Configuring Availability Zone affinity in the Amazon Web Services RTB Fabric User Guide.
         clientRoutingPolicy: string
+    end
+
+    record ListAvailableModulesInput
+        -- Lists only modules that you have access to this way.
+        subscriptionType: string
+        -- The maximum number of results for each page, from 1 to 10. The default is 10.
+        maxResults: number
+        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours; using an expired token fails with ValidationException.
+        nextToken: string
+    end
+
+    record ListAvailableModulesOutput
+        -- The modules on this page, newest first.
+        modules: {AvailableModuleSummary}
+        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours; using an expired token fails with ValidationException.
+        nextToken: string
+    end
+
+    record ListAvailableModuleVersionsInput
+        -- The module's ID.
+        moduleId: string
+        -- Lists only versions in this status. Only ACTIVE and DEPRECATED versions are listed, so another value returns an empty list.
+        status: string
+        -- The maximum number of results for each page, from 1 to 10. The default is 10.
+        maxResults: number
+        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours; using an expired token fails with ValidationException.
+        nextToken: string
+    end
+
+    record ListAvailableModuleVersionsOutput
+        -- The module's ID.
+        moduleId: string
+        -- The versions on this page, highest version first.
+        versions: {AvailableModuleVersionSummary}
+        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours; using an expired token fails with ValidationException.
+        nextToken: string
     end
 
     record ListCertificateAssociationsInput
@@ -1217,6 +1669,8 @@ local record M
         status: string
         -- The client routing policy of the gateway. If the operation changed this policy, the gateway uses the new policy after its status returns to ACTIVE. For more information, see Configuring Availability Zone affinity in the Amazon Web Services RTB Fabric User Guide.
         clientRoutingPolicy: string
+        -- The ID of the update this call started.
+        updateId: string
     end
 
     record TagResourceInput

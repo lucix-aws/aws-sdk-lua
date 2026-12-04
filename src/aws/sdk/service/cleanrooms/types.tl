@@ -3208,6 +3208,12 @@ local record M
         idNamespaceAssociation: IdNamespaceAssociation
     end
 
+    -- Contains the PySpark job parameters used to populate an intermediate table, including the ARN of the analysis template that defines the job. Use these parameters instead of SQL parameters when the analysis you use to populate the intermediate table is a PySpark analysis template.
+    record PopulationAnalysisJobParameters
+        -- Specifies the ARN of the PySpark analysis template that populates the intermediate table. Provide this ARN in jobParameters when you populate the intermediate table with results from a PySpark job.
+        analysisTemplateArn: string
+    end
+
     -- Contains the SQL parameters used to populate an intermediate table.
     record PopulationAnalysisSqlParameters
         -- The SQL query string used to populate the intermediate table.
@@ -3220,6 +3226,8 @@ local record M
     record PopulationAnalysisConfiguration
         -- The SQL parameters for the population analysis, including the query string or analysis template ARN.
         sqlParameters: PopulationAnalysisSqlParameters
+        -- Specifies the PySpark job parameters for the population analysis. Use jobParameters instead of sqlParameters when you populate the intermediate table with results from a PySpark job.
+        jobParameters: PopulationAnalysisJobParameters
     end
 
     record CreateIntermediateTableInput
@@ -3245,6 +3253,7 @@ local record M
 
     enum PopulateIntermediateTableAnalysisType
         "QUERY"
+        "JOB"
     end
 
     enum BaseTableDependencyType
@@ -3659,6 +3668,25 @@ local record M
         spark: {string : string}
     end
 
+    enum ProtectedJobWorkerComputeType
+        "CR.1X"
+        "CR.4X"
+    end
+
+    -- The configuration of the compute resources for a PySpark job.
+    record ProtectedJobWorkerComputeConfiguration
+        -- The number of workers for a PySpark job.
+        number: number
+        -- The configuration properties for the worker compute environment. These properties allow you to customize the compute settings for your Clean Rooms workloads.
+        properties: WorkerComputeConfigurationProperties
+    end
+
+    -- The configuration of the compute resources for a PySpark job.
+    record ProtectedJobComputeConfiguration
+        -- The worker configuration for the compute environment.
+        worker: ProtectedJobWorkerComputeConfiguration
+    end
+
     enum WorkerComputeType
         "CR.1X"
         "CR.4X"
@@ -3676,6 +3704,8 @@ local record M
     -- Contains the compute configuration for an intermediate table population operation.
     record IntermediateTableComputeConfiguration
         queryComputeConfiguration: WorkerComputeConfiguration
+        -- Specifies the compute configuration for the PySpark job that populates the intermediate table.
+        jobComputeConfiguration: ProtectedJobComputeConfiguration
     end
 
     record PopulateIntermediateTableInput
@@ -3983,25 +4013,6 @@ local record M
         protectedJobIdentifier: string
     end
 
-    enum ProtectedJobWorkerComputeType
-        "CR.1X"
-        "CR.4X"
-    end
-
-    -- The configuration of the compute resources for a PySpark job.
-    record ProtectedJobWorkerComputeConfiguration
-        -- The number of workers for a PySpark job.
-        number: number
-        -- The configuration properties for the worker compute environment. These properties allow you to customize the compute settings for your Clean Rooms workloads.
-        properties: WorkerComputeConfigurationProperties
-    end
-
-    -- The configuration of the compute resources for a PySpark job.
-    record ProtectedJobComputeConfiguration
-        -- The worker configuration for the compute environment.
-        worker: ProtectedJobWorkerComputeConfiguration
-    end
-
     -- Contains information about whether running a failed protected query or protected job again might succeed.
     record RetryInfo
         -- Specifies whether running the same request again might succeed. true means that the failure was transient. false means that running the same request again is not expected to succeed.
@@ -4052,6 +4063,16 @@ local record M
         output: ProtectedJobOutput
     end
 
+    -- Contains the output configuration of an intermediate table when a protected query populates it.
+    record IntermediateTableOutputConfiguration
+        -- The unique identifier of the intermediate table.
+        id: string
+        -- The Amazon Resource Name (ARN) of the intermediate table.
+        arn: string
+        -- The name of the intermediate table.
+        name: string
+    end
+
     -- The protected job member output configuration output.
     record ProtectedJobMemberOutputConfigurationOutput
         -- The account ID.
@@ -4072,6 +4093,8 @@ local record M
         s3: ProtectedJobS3OutputConfigurationOutput
         -- The member output configuration for a protected job.
         member: ProtectedJobMemberOutputConfigurationOutput
+        -- Specifies the intermediate table that the protected job populated, identified by its ID, Amazon Resource Name (ARN), and name. This field is present when the protected job was triggered by a PopulateIntermediateTable operation.
+        intermediateTable: IntermediateTableOutputConfiguration
     end
 
     -- The output configuration for a protected job result.
@@ -4230,16 +4253,6 @@ local record M
     record ProtectedQueryDistributeOutputConfiguration
         -- A list of locations where you want to distribute the protected query results. Each location must specify either an S3 destination or a collaboration member destination. You can't specify more than one S3 location. You can't specify the query runner's account as a member location. You must include either an S3 or member output configuration for each location, but not both.
         locations: {ProtectedQueryDistributeOutputConfigurationLocation}
-    end
-
-    -- Contains the output configuration of an intermediate table when a protected query populates it.
-    record IntermediateTableOutputConfiguration
-        -- The unique identifier of the intermediate table.
-        id: string
-        -- The Amazon Resource Name (ARN) of the intermediate table.
-        arn: string
-        -- The name of the intermediate table.
-        name: string
     end
 
     -- Contains configuration details for protected query output.
@@ -4490,6 +4503,8 @@ local record M
         receiverConfigurations: {ProtectedJobReceiverConfiguration}
         -- The account ID of the member that pays for the job compute costs.
         jobComputePayerAccountId: string
+        -- The intermediate table that the protected job populated. This field is present when the protected job was triggered by a PopulateIntermediateTable operation.
+        intermediateTableConfiguration: IntermediateTableOutputConfiguration
     end
 
     record ListProtectedJobsOutput

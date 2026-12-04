@@ -23,6 +23,7 @@ local record Client
     associateContextStore: function(Client, types.AssociateContextStoreInput, ? base_client.InvokeOptions): async.Operation<types.AssociateContextStoreOutput>
     associateCustomerGateway: function(Client, types.AssociateCustomerGatewayInput, ? base_client.InvokeOptions): async.Operation<types.AssociateCustomerGatewayOutput>
     associateLink: function(Client, types.AssociateLinkInput, ? base_client.InvokeOptions): async.Operation<types.AssociateLinkOutput>
+    associateNetworkScopePrincipal: function(Client, types.AssociateNetworkScopePrincipalInput, ? base_client.InvokeOptions): async.Operation<types.AssociateNetworkScopePrincipalOutput>
     associateTransitGatewayConnectPeer: function(Client, types.AssociateTransitGatewayConnectPeerInput, ? base_client.InvokeOptions): async.Operation<types.AssociateTransitGatewayConnectPeerOutput>
     createConnectAttachment: function(Client, types.CreateConnectAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateConnectAttachmentOutput>
     createConnection: function(Client, types.CreateConnectionInput, ? base_client.InvokeOptions): async.Operation<types.CreateConnectionOutput>
@@ -34,8 +35,12 @@ local record Client
     createDirectConnectGatewayAttachment: function(Client, types.CreateDirectConnectGatewayAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateDirectConnectGatewayAttachmentOutput>
     createGlobalNetwork: function(Client, types.CreateGlobalNetworkInput, ? base_client.InvokeOptions): async.Operation<types.CreateGlobalNetworkOutput>
     createLink: function(Client, types.CreateLinkInput, ? base_client.InvokeOptions): async.Operation<types.CreateLinkOutput>
+    createNetworkScope: function(Client, types.CreateNetworkScopeInput, ? base_client.InvokeOptions): async.Operation<types.CreateNetworkScopeOutput>
     createSite: function(Client, types.CreateSiteInput, ? base_client.InvokeOptions): async.Operation<types.CreateSiteOutput>
     createSiteToSiteVpnAttachment: function(Client, types.CreateSiteToSiteVpnAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateSiteToSiteVpnAttachmentOutput>
+    createSseConnect: function(Client, types.CreateSseConnectInput, ? base_client.InvokeOptions): async.Operation<types.CreateSseConnectOutput>
+    createSseConnectAttachment: function(Client, types.CreateSseConnectAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateSseConnectAttachmentOutput>
+    createSseConnectTransitGatewayAttachment: function(Client, types.CreateSseConnectTransitGatewayAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateSseConnectTransitGatewayAttachmentOutput>
     createTransitGatewayPeering: function(Client, types.CreateTransitGatewayPeeringInput, ? base_client.InvokeOptions): async.Operation<types.CreateTransitGatewayPeeringOutput>
     createTransitGatewayRouteTableAttachment: function(Client, types.CreateTransitGatewayRouteTableAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateTransitGatewayRouteTableAttachmentOutput>
     createVpcAttachment: function(Client, types.CreateVpcAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateVpcAttachmentOutput>
@@ -49,15 +54,19 @@ local record Client
     deleteDevice: function(Client, types.DeleteDeviceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDeviceOutput>
     deleteGlobalNetwork: function(Client, types.DeleteGlobalNetworkInput, ? base_client.InvokeOptions): async.Operation<types.DeleteGlobalNetworkOutput>
     deleteLink: function(Client, types.DeleteLinkInput, ? base_client.InvokeOptions): async.Operation<types.DeleteLinkOutput>
+    deleteNetworkScope: function(Client, types.DeleteNetworkScopeInput, ? base_client.InvokeOptions): async.Operation<types.DeleteNetworkScopeOutput>
     deletePeering: function(Client, types.DeletePeeringInput, ? base_client.InvokeOptions): async.Operation<types.DeletePeeringOutput>
     deleteResourcePolicy: function(Client, types.DeleteResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteResourcePolicyOutput>
     deleteSite: function(Client, types.DeleteSiteInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSiteOutput>
+    deleteSseConnect: function(Client, types.DeleteSseConnectInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSseConnectOutput>
+    deleteSseConnectTransitGatewayAttachment: function(Client, types.DeleteSseConnectTransitGatewayAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSseConnectTransitGatewayAttachmentOutput>
     deregisterTransitGateway: function(Client, types.DeregisterTransitGatewayInput, ? base_client.InvokeOptions): async.Operation<types.DeregisterTransitGatewayOutput>
     describeGlobalNetworks: function(Client, types.DescribeGlobalNetworksInput, ? base_client.InvokeOptions): async.Operation<types.DescribeGlobalNetworksOutput>
     disassociateConnectPeer: function(Client, types.DisassociateConnectPeerInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateConnectPeerOutput>
     disassociateContextStore: function(Client, types.DisassociateContextStoreInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateContextStoreOutput>
     disassociateCustomerGateway: function(Client, types.DisassociateCustomerGatewayInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateCustomerGatewayOutput>
     disassociateLink: function(Client, types.DisassociateLinkInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateLinkOutput>
+    disassociateNetworkScopePrincipal: function(Client, types.DisassociateNetworkScopePrincipalInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateNetworkScopePrincipalOutput>
     disassociateTransitGatewayConnectPeer: function(Client, types.DisassociateTransitGatewayConnectPeerInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateTransitGatewayConnectPeerOutput>
     executeCoreNetworkChangeSet: function(Client, types.ExecuteCoreNetworkChangeSetInput, ? base_client.InvokeOptions): async.Operation<types.ExecuteCoreNetworkChangeSetOutput>
     getConnectAttachment: function(Client, types.GetConnectAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.GetConnectAttachmentOutput>
@@ -80,11 +89,16 @@ local record Client
     getNetworkResourceRelationships: function(Client, types.GetNetworkResourceRelationshipsInput, ? base_client.InvokeOptions): async.Operation<types.GetNetworkResourceRelationshipsOutput>
     getNetworkResources: function(Client, types.GetNetworkResourcesInput, ? base_client.InvokeOptions): async.Operation<types.GetNetworkResourcesOutput>
     getNetworkRoutes: function(Client, types.GetNetworkRoutesInput, ? base_client.InvokeOptions): async.Operation<types.GetNetworkRoutesOutput>
+    getNetworkScope: function(Client, types.GetNetworkScopeInput, ? base_client.InvokeOptions): async.Operation<types.GetNetworkScopeOutput>
     getNetworkTelemetry: function(Client, types.GetNetworkTelemetryInput, ? base_client.InvokeOptions): async.Operation<types.GetNetworkTelemetryOutput>
     getResourcePolicy: function(Client, types.GetResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetResourcePolicyOutput>
     getRouteAnalysis: function(Client, types.GetRouteAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.GetRouteAnalysisOutput>
     getSites: function(Client, types.GetSitesInput, ? base_client.InvokeOptions): async.Operation<types.GetSitesOutput>
     getSiteToSiteVpnAttachment: function(Client, types.GetSiteToSiteVpnAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.GetSiteToSiteVpnAttachmentOutput>
+    getSseConnect: function(Client, types.GetSseConnectInput, ? base_client.InvokeOptions): async.Operation<types.GetSseConnectOutput>
+    getSseConnectAttachment: function(Client, types.GetSseConnectAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.GetSseConnectAttachmentOutput>
+    getSseConnectRoutes: function(Client, types.GetSseConnectRoutesInput, ? base_client.InvokeOptions): async.Operation<types.GetSseConnectRoutesOutput>
+    getSseConnectTransitGatewayAttachment: function(Client, types.GetSseConnectTransitGatewayAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.GetSseConnectTransitGatewayAttachmentOutput>
     getTransitGatewayConnectPeerAssociations: function(Client, types.GetTransitGatewayConnectPeerAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.GetTransitGatewayConnectPeerAssociationsOutput>
     getTransitGatewayPeering: function(Client, types.GetTransitGatewayPeeringInput, ? base_client.InvokeOptions): async.Operation<types.GetTransitGatewayPeeringOutput>
     getTransitGatewayRegistrations: function(Client, types.GetTransitGatewayRegistrationsInput, ? base_client.InvokeOptions): async.Operation<types.GetTransitGatewayRegistrationsOutput>
@@ -98,12 +112,18 @@ local record Client
     listContexts: function(Client, types.ListContextsInput, ? base_client.InvokeOptions): async.Operation<types.ListContextsOutput>
     listContextStoreAssociations: function(Client, types.ListContextStoreAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListContextStoreAssociationsOutput>
     listContextStores: function(Client, types.ListContextStoresInput, ? base_client.InvokeOptions): async.Operation<types.ListContextStoresOutput>
+    listCoreNetworkDryRunRoutes: function(Client, types.ListCoreNetworkDryRunRoutesInput, ? base_client.InvokeOptions): async.Operation<types.ListCoreNetworkDryRunRoutesOutput>
     listCoreNetworkPolicyVersions: function(Client, types.ListCoreNetworkPolicyVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListCoreNetworkPolicyVersionsOutput>
     listCoreNetworkPrefixListAssociations: function(Client, types.ListCoreNetworkPrefixListAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListCoreNetworkPrefixListAssociationsOutput>
     listCoreNetworkRoutingInformation: function(Client, types.ListCoreNetworkRoutingInformationInput, ? base_client.InvokeOptions): async.Operation<types.ListCoreNetworkRoutingInformationOutput>
     listCoreNetworks: function(Client, types.ListCoreNetworksInput, ? base_client.InvokeOptions): async.Operation<types.ListCoreNetworksOutput>
+    listNetworkScopePrincipals: function(Client, types.ListNetworkScopePrincipalsInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkScopePrincipalsOutput>
+    listNetworkScopes: function(Client, types.ListNetworkScopesInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkScopesOutput>
     listOrganizationServiceAccessStatus: function(Client, types.ListOrganizationServiceAccessStatusInput, ? base_client.InvokeOptions): async.Operation<types.ListOrganizationServiceAccessStatusOutput>
     listPeerings: function(Client, types.ListPeeringsInput, ? base_client.InvokeOptions): async.Operation<types.ListPeeringsOutput>
+    listSseConnects: function(Client, types.ListSseConnectsInput, ? base_client.InvokeOptions): async.Operation<types.ListSseConnectsOutput>
+    listSseConnectTransitGatewayAttachments: function(Client, types.ListSseConnectTransitGatewayAttachmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListSseConnectTransitGatewayAttachmentsOutput>
+    listSSERegions: function(Client, types.ListSSERegionsInput, ? base_client.InvokeOptions): async.Operation<types.ListSSERegionsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     putAttachmentRoutingPolicyLabel: function(Client, types.PutAttachmentRoutingPolicyLabelInput, ? base_client.InvokeOptions): async.Operation<types.PutAttachmentRoutingPolicyLabelOutput>
     putCoreNetworkPolicy: function(Client, types.PutCoreNetworkPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutCoreNetworkPolicyOutput>
@@ -112,6 +132,7 @@ local record Client
     rejectAttachment: function(Client, types.RejectAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.RejectAttachmentOutput>
     removeAttachmentRoutingPolicyLabel: function(Client, types.RemoveAttachmentRoutingPolicyLabelInput, ? base_client.InvokeOptions): async.Operation<types.RemoveAttachmentRoutingPolicyLabelOutput>
     restoreCoreNetworkPolicyVersion: function(Client, types.RestoreCoreNetworkPolicyVersionInput, ? base_client.InvokeOptions): async.Operation<types.RestoreCoreNetworkPolicyVersionOutput>
+    startCoreNetworkPolicyDryRun: function(Client, types.StartCoreNetworkPolicyDryRunInput, ? base_client.InvokeOptions): async.Operation<types.StartCoreNetworkPolicyDryRunOutput>
     startOrganizationServiceAccessUpdate: function(Client, types.StartOrganizationServiceAccessUpdateInput, ? base_client.InvokeOptions): async.Operation<types.StartOrganizationServiceAccessUpdateOutput>
     startRouteAnalysis: function(Client, types.StartRouteAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.StartRouteAnalysisOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
@@ -125,7 +146,9 @@ local record Client
     updateGlobalNetwork: function(Client, types.UpdateGlobalNetworkInput, ? base_client.InvokeOptions): async.Operation<types.UpdateGlobalNetworkOutput>
     updateLink: function(Client, types.UpdateLinkInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLinkOutput>
     updateNetworkResourceMetadata: function(Client, types.UpdateNetworkResourceMetadataInput, ? base_client.InvokeOptions): async.Operation<types.UpdateNetworkResourceMetadataOutput>
+    updateNetworkScope: function(Client, types.UpdateNetworkScopeInput, ? base_client.InvokeOptions): async.Operation<types.UpdateNetworkScopeOutput>
     updateSite: function(Client, types.UpdateSiteInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSiteOutput>
+    updateSseConnect: function(Client, types.UpdateSseConnectInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSseConnectOutput>
     updateVpcAttachment: function(Client, types.UpdateVpcAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateVpcAttachmentOutput>
 end
 
@@ -191,6 +214,10 @@ function C:associateLink(input: types.AssociateLinkInput, options?: base_client.
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateLink as schema.OperationSchema, input, options) as async.Operation<types.AssociateLinkOutput>
 end
 
+function C:associateNetworkScopePrincipal(input: types.AssociateNetworkScopePrincipalInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateNetworkScopePrincipalOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateNetworkScopePrincipal as schema.OperationSchema, input, options) as async.Operation<types.AssociateNetworkScopePrincipalOutput>
+end
+
 function C:associateTransitGatewayConnectPeer(input: types.AssociateTransitGatewayConnectPeerInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateTransitGatewayConnectPeerOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateTransitGatewayConnectPeer as schema.OperationSchema, input, options) as async.Operation<types.AssociateTransitGatewayConnectPeerOutput>
 end
@@ -235,12 +262,28 @@ function C:createLink(input: types.CreateLinkInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateLink as schema.OperationSchema, input, options) as async.Operation<types.CreateLinkOutput>
 end
 
+function C:createNetworkScope(input: types.CreateNetworkScopeInput, options?: base_client.InvokeOptions): async.Operation<types.CreateNetworkScopeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateNetworkScope as schema.OperationSchema, input, options) as async.Operation<types.CreateNetworkScopeOutput>
+end
+
 function C:createSite(input: types.CreateSiteInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSiteOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSite as schema.OperationSchema, input, options) as async.Operation<types.CreateSiteOutput>
 end
 
 function C:createSiteToSiteVpnAttachment(input: types.CreateSiteToSiteVpnAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSiteToSiteVpnAttachmentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSiteToSiteVpnAttachment as schema.OperationSchema, input, options) as async.Operation<types.CreateSiteToSiteVpnAttachmentOutput>
+end
+
+function C:createSseConnect(input: types.CreateSseConnectInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSseConnectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSseConnect as schema.OperationSchema, input, options) as async.Operation<types.CreateSseConnectOutput>
+end
+
+function C:createSseConnectAttachment(input: types.CreateSseConnectAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSseConnectAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSseConnectAttachment as schema.OperationSchema, input, options) as async.Operation<types.CreateSseConnectAttachmentOutput>
+end
+
+function C:createSseConnectTransitGatewayAttachment(input: types.CreateSseConnectTransitGatewayAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSseConnectTransitGatewayAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSseConnectTransitGatewayAttachment as schema.OperationSchema, input, options) as async.Operation<types.CreateSseConnectTransitGatewayAttachmentOutput>
 end
 
 function C:createTransitGatewayPeering(input: types.CreateTransitGatewayPeeringInput, options?: base_client.InvokeOptions): async.Operation<types.CreateTransitGatewayPeeringOutput>
@@ -295,6 +338,10 @@ function C:deleteLink(input: types.DeleteLinkInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteLink as schema.OperationSchema, input, options) as async.Operation<types.DeleteLinkOutput>
 end
 
+function C:deleteNetworkScope(input: types.DeleteNetworkScopeInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteNetworkScopeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteNetworkScope as schema.OperationSchema, input, options) as async.Operation<types.DeleteNetworkScopeOutput>
+end
+
 function C:deletePeering(input: types.DeletePeeringInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePeeringOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeletePeering as schema.OperationSchema, input, options) as async.Operation<types.DeletePeeringOutput>
 end
@@ -305,6 +352,14 @@ end
 
 function C:deleteSite(input: types.DeleteSiteInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSiteOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSite as schema.OperationSchema, input, options) as async.Operation<types.DeleteSiteOutput>
+end
+
+function C:deleteSseConnect(input: types.DeleteSseConnectInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSseConnectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSseConnect as schema.OperationSchema, input, options) as async.Operation<types.DeleteSseConnectOutput>
+end
+
+function C:deleteSseConnectTransitGatewayAttachment(input: types.DeleteSseConnectTransitGatewayAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSseConnectTransitGatewayAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSseConnectTransitGatewayAttachment as schema.OperationSchema, input, options) as async.Operation<types.DeleteSseConnectTransitGatewayAttachmentOutput>
 end
 
 function C:deregisterTransitGateway(input: types.DeregisterTransitGatewayInput, options?: base_client.InvokeOptions): async.Operation<types.DeregisterTransitGatewayOutput>
@@ -329,6 +384,10 @@ end
 
 function C:disassociateLink(input: types.DisassociateLinkInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateLinkOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateLink as schema.OperationSchema, input, options) as async.Operation<types.DisassociateLinkOutput>
+end
+
+function C:disassociateNetworkScopePrincipal(input: types.DisassociateNetworkScopePrincipalInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateNetworkScopePrincipalOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateNetworkScopePrincipal as schema.OperationSchema, input, options) as async.Operation<types.DisassociateNetworkScopePrincipalOutput>
 end
 
 function C:disassociateTransitGatewayConnectPeer(input: types.DisassociateTransitGatewayConnectPeerInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateTransitGatewayConnectPeerOutput>
@@ -419,6 +478,10 @@ function C:getNetworkRoutes(input: types.GetNetworkRoutesInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetNetworkRoutes as schema.OperationSchema, input, options) as async.Operation<types.GetNetworkRoutesOutput>
 end
 
+function C:getNetworkScope(input: types.GetNetworkScopeInput, options?: base_client.InvokeOptions): async.Operation<types.GetNetworkScopeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetNetworkScope as schema.OperationSchema, input, options) as async.Operation<types.GetNetworkScopeOutput>
+end
+
 function C:getNetworkTelemetry(input: types.GetNetworkTelemetryInput, options?: base_client.InvokeOptions): async.Operation<types.GetNetworkTelemetryOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetNetworkTelemetry as schema.OperationSchema, input, options) as async.Operation<types.GetNetworkTelemetryOutput>
 end
@@ -437,6 +500,22 @@ end
 
 function C:getSiteToSiteVpnAttachment(input: types.GetSiteToSiteVpnAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.GetSiteToSiteVpnAttachmentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSiteToSiteVpnAttachment as schema.OperationSchema, input, options) as async.Operation<types.GetSiteToSiteVpnAttachmentOutput>
+end
+
+function C:getSseConnect(input: types.GetSseConnectInput, options?: base_client.InvokeOptions): async.Operation<types.GetSseConnectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSseConnect as schema.OperationSchema, input, options) as async.Operation<types.GetSseConnectOutput>
+end
+
+function C:getSseConnectAttachment(input: types.GetSseConnectAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.GetSseConnectAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSseConnectAttachment as schema.OperationSchema, input, options) as async.Operation<types.GetSseConnectAttachmentOutput>
+end
+
+function C:getSseConnectRoutes(input: types.GetSseConnectRoutesInput, options?: base_client.InvokeOptions): async.Operation<types.GetSseConnectRoutesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSseConnectRoutes as schema.OperationSchema, input, options) as async.Operation<types.GetSseConnectRoutesOutput>
+end
+
+function C:getSseConnectTransitGatewayAttachment(input: types.GetSseConnectTransitGatewayAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.GetSseConnectTransitGatewayAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSseConnectTransitGatewayAttachment as schema.OperationSchema, input, options) as async.Operation<types.GetSseConnectTransitGatewayAttachmentOutput>
 end
 
 function C:getTransitGatewayConnectPeerAssociations(input: types.GetTransitGatewayConnectPeerAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.GetTransitGatewayConnectPeerAssociationsOutput>
@@ -491,6 +570,10 @@ function C:listContextStores(input: types.ListContextStoresInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListContextStores as schema.OperationSchema, input, options) as async.Operation<types.ListContextStoresOutput>
 end
 
+function C:listCoreNetworkDryRunRoutes(input: types.ListCoreNetworkDryRunRoutesInput, options?: base_client.InvokeOptions): async.Operation<types.ListCoreNetworkDryRunRoutesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCoreNetworkDryRunRoutes as schema.OperationSchema, input, options) as async.Operation<types.ListCoreNetworkDryRunRoutesOutput>
+end
+
 function C:listCoreNetworkPolicyVersions(input: types.ListCoreNetworkPolicyVersionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListCoreNetworkPolicyVersionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCoreNetworkPolicyVersions as schema.OperationSchema, input, options) as async.Operation<types.ListCoreNetworkPolicyVersionsOutput>
 end
@@ -507,12 +590,32 @@ function C:listCoreNetworks(input: types.ListCoreNetworksInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCoreNetworks as schema.OperationSchema, input, options) as async.Operation<types.ListCoreNetworksOutput>
 end
 
+function C:listNetworkScopePrincipals(input: types.ListNetworkScopePrincipalsInput, options?: base_client.InvokeOptions): async.Operation<types.ListNetworkScopePrincipalsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListNetworkScopePrincipals as schema.OperationSchema, input, options) as async.Operation<types.ListNetworkScopePrincipalsOutput>
+end
+
+function C:listNetworkScopes(input: types.ListNetworkScopesInput, options?: base_client.InvokeOptions): async.Operation<types.ListNetworkScopesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListNetworkScopes as schema.OperationSchema, input, options) as async.Operation<types.ListNetworkScopesOutput>
+end
+
 function C:listOrganizationServiceAccessStatus(input: types.ListOrganizationServiceAccessStatusInput, options?: base_client.InvokeOptions): async.Operation<types.ListOrganizationServiceAccessStatusOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOrganizationServiceAccessStatus as schema.OperationSchema, input, options) as async.Operation<types.ListOrganizationServiceAccessStatusOutput>
 end
 
 function C:listPeerings(input: types.ListPeeringsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPeeringsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPeerings as schema.OperationSchema, input, options) as async.Operation<types.ListPeeringsOutput>
+end
+
+function C:listSseConnects(input: types.ListSseConnectsInput, options?: base_client.InvokeOptions): async.Operation<types.ListSseConnectsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSseConnects as schema.OperationSchema, input, options) as async.Operation<types.ListSseConnectsOutput>
+end
+
+function C:listSseConnectTransitGatewayAttachments(input: types.ListSseConnectTransitGatewayAttachmentsInput, options?: base_client.InvokeOptions): async.Operation<types.ListSseConnectTransitGatewayAttachmentsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSseConnectTransitGatewayAttachments as schema.OperationSchema, input, options) as async.Operation<types.ListSseConnectTransitGatewayAttachmentsOutput>
+end
+
+function C:listSSERegions(input: types.ListSSERegionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListSSERegionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSSERegions as schema.OperationSchema, input, options) as async.Operation<types.ListSSERegionsOutput>
 end
 
 function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
@@ -545,6 +648,10 @@ end
 
 function C:restoreCoreNetworkPolicyVersion(input: types.RestoreCoreNetworkPolicyVersionInput, options?: base_client.InvokeOptions): async.Operation<types.RestoreCoreNetworkPolicyVersionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RestoreCoreNetworkPolicyVersion as schema.OperationSchema, input, options) as async.Operation<types.RestoreCoreNetworkPolicyVersionOutput>
+end
+
+function C:startCoreNetworkPolicyDryRun(input: types.StartCoreNetworkPolicyDryRunInput, options?: base_client.InvokeOptions): async.Operation<types.StartCoreNetworkPolicyDryRunOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartCoreNetworkPolicyDryRun as schema.OperationSchema, input, options) as async.Operation<types.StartCoreNetworkPolicyDryRunOutput>
 end
 
 function C:startOrganizationServiceAccessUpdate(input: types.StartOrganizationServiceAccessUpdateInput, options?: base_client.InvokeOptions): async.Operation<types.StartOrganizationServiceAccessUpdateOutput>
@@ -599,8 +706,16 @@ function C:updateNetworkResourceMetadata(input: types.UpdateNetworkResourceMetad
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateNetworkResourceMetadata as schema.OperationSchema, input, options) as async.Operation<types.UpdateNetworkResourceMetadataOutput>
 end
 
+function C:updateNetworkScope(input: types.UpdateNetworkScopeInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateNetworkScopeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateNetworkScope as schema.OperationSchema, input, options) as async.Operation<types.UpdateNetworkScopeOutput>
+end
+
 function C:updateSite(input: types.UpdateSiteInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSiteOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSite as schema.OperationSchema, input, options) as async.Operation<types.UpdateSiteOutput>
+end
+
+function C:updateSseConnect(input: types.UpdateSseConnectInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSseConnectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSseConnect as schema.OperationSchema, input, options) as async.Operation<types.UpdateSseConnectOutput>
 end
 
 function C:updateVpcAttachment(input: types.UpdateVpcAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateVpcAttachmentOutput>

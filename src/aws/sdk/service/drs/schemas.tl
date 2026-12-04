@@ -1571,6 +1571,12 @@ M.SourceServer = schema.new({
             name = "agentVersion",
             target_id = prelude.String.id,
         }),
+        multiAzEnabledType = schema.new({
+            id = id.from(_N, "SourceServer", "multiAzEnabledType"),
+            type = "string",
+            name = "multiAzEnabledType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -4172,6 +4178,12 @@ M.DisconnectSourceServerOutput = schema.new({
             name = "agentVersion",
             target_id = prelude.String.id,
         }),
+        multiAzEnabledType = schema.new({
+            id = id.from(_N, "DisconnectSourceServerOutput", "multiAzEnabledType"),
+            type = "string",
+            name = "multiAzEnabledType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -6543,6 +6555,12 @@ M.RetryDataReplicationOutput = schema.new({
             id = id.from(_N, "RetryDataReplicationOutput", "agentVersion"),
             type = "string",
             name = "agentVersion",
+            target_id = prelude.String.id,
+        }),
+        multiAzEnabledType = schema.new({
+            id = id.from(_N, "RetryDataReplicationOutput", "multiAzEnabledType"),
+            type = "string",
+            name = "multiAzEnabledType",
             target_id = prelude.String.id,
         }),
     },

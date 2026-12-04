@@ -23,6 +23,7 @@ local record M
         "DOMAIN_PASSWORD_SIGNIN"
         "DOMAIN_SMART_CARD_SIGNIN"
         "AUTO_TIME_ZONE_REDIRECTION"
+        "SMART_CARD_REDIRECTION"
     end
 
     -- The collection of license usage records.
@@ -1093,6 +1094,12 @@ local record M
         -- stream.graphics.g6f.2xlarge
         -- stream.graphics.g6f.4xlarge
         -- stream.graphics.gr6f.4xlarge
+        -- stream.graphics.g7.2xlarge
+        -- stream.graphics.g7.4xlarge
+        -- stream.graphics.g7.8xlarge
+        -- stream.graphics.g7.12xlarge
+        -- stream.graphics.g7.24xlarge
+        -- stream.graphics.g7.48xlarge
         -- The following instance types are available for Elastic fleets:
         -- stream.standard.small
         -- stream.standard.medium
@@ -1247,6 +1254,12 @@ local record M
         -- stream.graphics.g6f.2xlarge
         -- stream.graphics.g6f.4xlarge
         -- stream.graphics.gr6f.4xlarge
+        -- stream.graphics.g7.2xlarge
+        -- stream.graphics.g7.4xlarge
+        -- stream.graphics.g7.8xlarge
+        -- stream.graphics.g7.12xlarge
+        -- stream.graphics.g7.24xlarge
+        -- stream.graphics.g7.48xlarge
         InstanceType: string
         -- The fleet type.
         -- ALWAYS_ON
@@ -1393,6 +1406,12 @@ local record M
         -- stream.graphics.g6f.2xlarge
         -- stream.graphics.g6f.4xlarge
         -- stream.graphics.gr6f.4xlarge
+        -- stream.graphics.g7.2xlarge
+        -- stream.graphics.g7.4xlarge
+        -- stream.graphics.g7.8xlarge
+        -- stream.graphics.g7.12xlarge
+        -- stream.graphics.g7.24xlarge
+        -- stream.graphics.g7.48xlarge
         InstanceType: string
         -- The description to display.
         Description: string
@@ -1586,6 +1605,12 @@ local record M
         -- stream.graphics.g6f.2xlarge
         -- stream.graphics.g6f.4xlarge
         -- stream.graphics.gr6f.4xlarge
+        -- stream.graphics.g7.2xlarge
+        -- stream.graphics.g7.4xlarge
+        -- stream.graphics.g7.8xlarge
+        -- stream.graphics.g7.12xlarge
+        -- stream.graphics.g7.24xlarge
+        -- stream.graphics.g7.48xlarge
         InstanceType: string
         -- The operating system platform of the image builder.
         Platform: string
@@ -1838,15 +1863,42 @@ local record M
 
     -- Describes an action and whether the action is enabled or disabled for users during their streaming sessions.
     record UserSetting
-        -- The action that is enabled or disabled.
+        -- The action you want to enable or disable. Choose from the following:
+        -- AUTO_TIME_ZONE_REDIRECTION
+        -- Controls whether the streaming session's time zone matches the time zone of your local device.
+        -- CLIPBOARD_COPY_FROM_LOCAL_DEVICE
+        -- Controls whether you can copy data from your local device and paste it into the streaming session.
+        -- CLIPBOARD_COPY_TO_LOCAL_DEVICE
+        -- Controls whether you can copy data from the streaming session and paste it to your local device.
+        -- DOMAIN_PASSWORD_SIGNIN
+        -- Controls whether you can sign in to a domain-joined streaming session by using your password.
+        -- DOMAIN_SMART_CARD_SIGNIN
+        -- Controls whether you can sign in to a domain-joined streaming session by using a smart card.
+        -- FILE_DOWNLOAD
+        -- Controls whether you can download files from the streaming session to your local device.
+        -- FILE_UPLOAD
+        -- Controls whether you can upload files from your local device to the streaming session.
+        -- PRINTING_TO_LOCAL_DEVICE
+        -- Controls whether you can print from the streaming session to a printer on your local device.
+        -- SMART_CARD_REDIRECTION
+        -- Controls whether smart cards connected to your local device are redirected into the streaming session. Applications in the session can access the local smart card for use cases such as authentication, digital signing, and email encryption.
+        -- Smart card redirection was on by default for existing streaming sessions that use a Windows single-session fleet. To preserve that behavior, SMART_CARD_REDIRECTION is ENABLED by default on existing stacks associated with Windows single-session fleets. To turn it off, call UpdateStack with SMART_CARD_REDIRECTION set to DISABLED, and use an image that includes the latest WorkSpaces Applications agent version.
         Action: string
-        -- Indicates whether the action is enabled or disabled.
+        -- Specifies whether to turn the action on or off.
         Permission: string
         -- Specifies the number of characters that can be copied by end users from the local device to the remote session, and to the local device from the remote session.
         -- This can be specified only for the CLIPBOARD_COPY_FROM_LOCAL_DEVICE and CLIPBOARD_COPY_TO_LOCAL_DEVICE actions.
         -- This defaults to 20,971,520 (20 MB) when unspecified and the permission is ENABLED. This can't be specified when the permission is DISABLED.
         -- The value can be between 1 and 20,971,520 (20 MB).
         MaximumLength: number
+    end
+
+    -- Describes the WebAuthn redirection configuration for a stack. With WebAuthn redirection, your users can complete passkey and security-key authentication from a streaming session by using an authenticator attached to their local device.
+    record WebAuthnRedirection
+        -- Specifies whether WebAuthn redirection is enabled for the stack.
+        Enabled: boolean
+        -- The list of process executable names for which you enable WebAuthn redirection. For example, chrome.exe.
+        ProcessCompatibilityList: {string}
     end
 
     record CreateStackInput
@@ -1879,6 +1931,8 @@ local record M
         -- The streaming protocol you want your stack to prefer. This can be UDP or TCP. Currently, UDP is only supported in the Windows native client.
         StreamingExperienceSettings: StreamingExperienceSettings
         ContentRedirection: ContentRedirection
+        -- Configuration for WebAuthn redirection between the streaming session and the user's local device. Use ProcessCompatibilityList to specify which processes can use WebAuthn redirection on Windows fleets.
+        WebAuthnRedirection: WebAuthnRedirection
         -- The configuration for agent access on the stack. If specified, agent access is enabled for the stack.
         AgentAccessConfig: AgentAccessConfig
         -- Specifies whether users' cloud storage authentication persists across streaming sessions. When you specify FORCE_REAUTHENTICATION, WorkSpaces Applications removes the stored authentication for the stack's OneDrive and Google Drive connectors when a user's session ends. The user links their cloud storage again on their next session. The default is REUSE_CREDENTIALS.
@@ -1930,6 +1984,8 @@ local record M
         StreamingExperienceSettings: StreamingExperienceSettings
         -- Configuration for bidirectional URL redirection between the streaming session and the local client. Use HostToClient to redirect URLs from the remote desktop to the local browser.
         ContentRedirection: ContentRedirection
+        -- Configuration for WebAuthn redirection between the streaming session and the user's local device. Use ProcessCompatibilityList to specify which processes can use WebAuthn redirection on Windows fleets.
+        WebAuthnRedirection: WebAuthnRedirection
         -- The agent access configuration of the stack, if agent access is enabled.
         AgentAccessConfig: AgentAccessConfig
         -- Indicates whether users' cloud storage authentication persists across streaming sessions. When this attribute is FORCE_REAUTHENTICATION, WorkSpaces Applications removes the stored authentication for the stack's OneDrive and Google Drive connectors when a user's session ends. The user links their cloud storage again on their next session. The default is REUSE_CREDENTIALS.
@@ -3207,6 +3263,12 @@ local record M
         -- stream.graphics.g6f.2xlarge
         -- stream.graphics.g6f.4xlarge
         -- stream.graphics.gr6f.4xlarge
+        -- stream.graphics.g7.2xlarge
+        -- stream.graphics.g7.4xlarge
+        -- stream.graphics.g7.8xlarge
+        -- stream.graphics.g7.12xlarge
+        -- stream.graphics.g7.24xlarge
+        -- stream.graphics.g7.48xlarge
         -- The following instance types are available for Elastic fleets:
         -- stream.standard.small
         -- stream.standard.medium
@@ -3321,6 +3383,7 @@ local record M
         "ACCESS_ENDPOINTS"
         "STREAMING_EXPERIENCE_SETTINGS"
         "CONTENT_REDIRECTION"
+        "WEB_AUTHN_REDIRECTION"
         "AGENT_ACCESS_CONFIG"
         "STORAGE_CONNECTOR_AUTHENTICATION"
         "AGENT_ACCESS_CONFIG_KMS_KEY_ARN"
@@ -3354,6 +3417,8 @@ local record M
         -- The streaming protocol you want your stack to prefer. This can be UDP or TCP. Currently, UDP is only supported in the Windows native client.
         StreamingExperienceSettings: StreamingExperienceSettings
         ContentRedirection: ContentRedirection
+        -- Configuration for WebAuthn redirection between the streaming session and the user's local device. Use ProcessCompatibilityList to specify which processes can use WebAuthn redirection on Windows fleets. To remove WebAuthn redirection, use AttributesToDelete with the WEB_AUTHN_REDIRECTION value.
+        WebAuthnRedirection: WebAuthnRedirection
         -- The configuration for agent access on the stack. Specify this to update agent access settings. To remove agent access, use AttributesToDelete with the AGENT_ACCESS_CONFIG value.
         AgentAccessConfig: AgentAccessConfigForUpdate
         -- Specifies whether users' cloud storage authentication persists across streaming sessions. When you specify FORCE_REAUTHENTICATION, WorkSpaces Applications removes the stored authentication for the stack's OneDrive and Google Drive connectors when a user's session ends. The user links their cloud storage again on their next session. To clear this attribute, add STORAGE_CONNECTOR_AUTHENTICATION to AttributesToDelete.

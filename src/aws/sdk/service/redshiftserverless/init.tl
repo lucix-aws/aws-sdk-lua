@@ -23,6 +23,7 @@ local record Client
     createEndpointAccess: function(Client, types.CreateEndpointAccessInput, ? base_client.InvokeOptions): async.Operation<types.CreateEndpointAccessOutput>
     createNamespace: function(Client, types.CreateNamespaceInput, ? base_client.InvokeOptions): async.Operation<types.CreateNamespaceOutput>
     createReservation: function(Client, types.CreateReservationInput, ? base_client.InvokeOptions): async.Operation<types.CreateReservationOutput>
+    createRoleAssociation: function(Client, types.CreateRoleAssociationInput, ? base_client.InvokeOptions): async.Operation<types.CreateRoleAssociationOutput>
     createScheduledAction: function(Client, types.CreateScheduledActionInput, ? base_client.InvokeOptions): async.Operation<types.CreateScheduledActionOutput>
     createSnapshot: function(Client, types.CreateSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.CreateSnapshotOutput>
     createSnapshotCopyConfiguration: function(Client, types.CreateSnapshotCopyConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.CreateSnapshotCopyConfigurationOutput>
@@ -32,6 +33,7 @@ local record Client
     deleteEndpointAccess: function(Client, types.DeleteEndpointAccessInput, ? base_client.InvokeOptions): async.Operation<types.DeleteEndpointAccessOutput>
     deleteNamespace: function(Client, types.DeleteNamespaceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteNamespaceOutput>
     deleteResourcePolicy: function(Client, types.DeleteResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteResourcePolicyOutput>
+    deleteRoleAssociation: function(Client, types.DeleteRoleAssociationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRoleAssociationOutput>
     deleteScheduledAction: function(Client, types.DeleteScheduledActionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteScheduledActionOutput>
     deleteSnapshot: function(Client, types.DeleteSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSnapshotOutput>
     deleteSnapshotCopyConfiguration: function(Client, types.DeleteSnapshotCopyConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSnapshotCopyConfigurationOutput>
@@ -40,6 +42,7 @@ local record Client
     getCredentials: function(Client, types.GetCredentialsInput, ? base_client.InvokeOptions): async.Operation<types.GetCredentialsOutput>
     getCustomDomainAssociation: function(Client, types.GetCustomDomainAssociationInput, ? base_client.InvokeOptions): async.Operation<types.GetCustomDomainAssociationOutput>
     getEndpointAccess: function(Client, types.GetEndpointAccessInput, ? base_client.InvokeOptions): async.Operation<types.GetEndpointAccessOutput>
+    getExpressConfiguration: function(Client, types.GetExpressConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetExpressConfigurationOutput>
     getIdentityCenterAuthToken: function(Client, types.GetIdentityCenterAuthTokenInput, ? base_client.InvokeOptions): async.Operation<types.GetIdentityCenterAuthTokenOutput>
     getNamespace: function(Client, types.GetNamespaceInput, ? base_client.InvokeOptions): async.Operation<types.GetNamespaceOutput>
     getRecoveryPoint: function(Client, types.GetRecoveryPointInput, ? base_client.InvokeOptions): async.Operation<types.GetRecoveryPointOutput>
@@ -59,6 +62,7 @@ local record Client
     listRecoveryPoints: function(Client, types.ListRecoveryPointsInput, ? base_client.InvokeOptions): async.Operation<types.ListRecoveryPointsOutput>
     listReservationOfferings: function(Client, types.ListReservationOfferingsInput, ? base_client.InvokeOptions): async.Operation<types.ListReservationOfferingsOutput>
     listReservations: function(Client, types.ListReservationsInput, ? base_client.InvokeOptions): async.Operation<types.ListReservationsOutput>
+    listRoleAssociations: function(Client, types.ListRoleAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListRoleAssociationsOutput>
     listScheduledActions: function(Client, types.ListScheduledActionsInput, ? base_client.InvokeOptions): async.Operation<types.ListScheduledActionsOutput>
     listSnapshotCopyConfigurations: function(Client, types.ListSnapshotCopyConfigurationsInput, ? base_client.InvokeOptions): async.Operation<types.ListSnapshotCopyConfigurationsOutput>
     listSnapshots: function(Client, types.ListSnapshotsInput, ? base_client.InvokeOptions): async.Operation<types.ListSnapshotsOutput>
@@ -76,6 +80,7 @@ local record Client
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateCustomDomainAssociation: function(Client, types.UpdateCustomDomainAssociationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCustomDomainAssociationOutput>
     updateEndpointAccess: function(Client, types.UpdateEndpointAccessInput, ? base_client.InvokeOptions): async.Operation<types.UpdateEndpointAccessOutput>
+    updateExpressConfiguration: function(Client, types.UpdateExpressConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateExpressConfigurationOutput>
     updateLakehouseConfiguration: function(Client, types.UpdateLakehouseConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLakehouseConfigurationOutput>
     updateNamespace: function(Client, types.UpdateNamespaceInput, ? base_client.InvokeOptions): async.Operation<types.UpdateNamespaceOutput>
     updateScheduledAction: function(Client, types.UpdateScheduledActionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateScheduledActionOutput>
@@ -147,6 +152,10 @@ function C:createReservation(input: types.CreateReservationInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateReservation as schema.OperationSchema, input, options) as async.Operation<types.CreateReservationOutput>
 end
 
+function C:createRoleAssociation(input: types.CreateRoleAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateRoleAssociationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateRoleAssociation as schema.OperationSchema, input, options) as async.Operation<types.CreateRoleAssociationOutput>
+end
+
 function C:createScheduledAction(input: types.CreateScheduledActionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateScheduledActionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateScheduledAction as schema.OperationSchema, input, options) as async.Operation<types.CreateScheduledActionOutput>
 end
@@ -183,6 +192,10 @@ function C:deleteResourcePolicy(input: types.DeleteResourcePolicyInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteResourcePolicyOutput>
 end
 
+function C:deleteRoleAssociation(input: types.DeleteRoleAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteRoleAssociationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteRoleAssociation as schema.OperationSchema, input, options) as async.Operation<types.DeleteRoleAssociationOutput>
+end
+
 function C:deleteScheduledAction(input: types.DeleteScheduledActionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteScheduledActionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteScheduledAction as schema.OperationSchema, input, options) as async.Operation<types.DeleteScheduledActionOutput>
 end
@@ -213,6 +226,10 @@ end
 
 function C:getEndpointAccess(input: types.GetEndpointAccessInput, options?: base_client.InvokeOptions): async.Operation<types.GetEndpointAccessOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetEndpointAccess as schema.OperationSchema, input, options) as async.Operation<types.GetEndpointAccessOutput>
+end
+
+function C:getExpressConfiguration(input: types.GetExpressConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetExpressConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetExpressConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetExpressConfigurationOutput>
 end
 
 function C:getIdentityCenterAuthToken(input: types.GetIdentityCenterAuthTokenInput, options?: base_client.InvokeOptions): async.Operation<types.GetIdentityCenterAuthTokenOutput>
@@ -291,6 +308,10 @@ function C:listReservations(input: types.ListReservationsInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListReservations as schema.OperationSchema, input, options) as async.Operation<types.ListReservationsOutput>
 end
 
+function C:listRoleAssociations(input: types.ListRoleAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListRoleAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListRoleAssociations as schema.OperationSchema, input, options) as async.Operation<types.ListRoleAssociationsOutput>
+end
+
 function C:listScheduledActions(input: types.ListScheduledActionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListScheduledActionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListScheduledActions as schema.OperationSchema, input, options) as async.Operation<types.ListScheduledActionsOutput>
 end
@@ -357,6 +378,10 @@ end
 
 function C:updateEndpointAccess(input: types.UpdateEndpointAccessInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateEndpointAccessOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateEndpointAccess as schema.OperationSchema, input, options) as async.Operation<types.UpdateEndpointAccessOutput>
+end
+
+function C:updateExpressConfiguration(input: types.UpdateExpressConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateExpressConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateExpressConfiguration as schema.OperationSchema, input, options) as async.Operation<types.UpdateExpressConfigurationOutput>
 end
 
 function C:updateLakehouseConfiguration(input: types.UpdateLakehouseConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateLakehouseConfigurationOutput>

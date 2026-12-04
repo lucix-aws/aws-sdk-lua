@@ -22,6 +22,42 @@ function M.items_describe_topic_partitions(client, input)
     })
 end
 
+--- Returns a page iterator for listAssessmentFindings.
+function M.pages_list_assessment_findings(client, input)
+    return paginator.pages(client, "listAssessmentFindings", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Findings",
+    })
+end
+
+--- Returns an item iterator for listAssessmentFindings.
+function M.items_list_assessment_findings(client, input)
+    return paginator.items(client, "listAssessmentFindings", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Findings",
+    })
+end
+
+--- Returns a page iterator for listAssessments.
+function M.pages_list_assessments(client, input)
+    return paginator.pages(client, "listAssessments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Assessments",
+    })
+end
+
+--- Returns an item iterator for listAssessments.
+function M.items_list_assessments(client, input)
+    return paginator.items(client, "listAssessments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Assessments",
+    })
+end
+
 --- Returns a page iterator for listClientVpcConnections.
 function M.pages_list_client_vpc_connections(client, input)
     return paginator.pages(client, "listClientVpcConnections", input, {
@@ -217,6 +253,24 @@ function M.items_list_scram_secrets(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "SecretArnList",
+    })
+end
+
+--- Returns a page iterator for listTopicReassignments.
+function M.pages_list_topic_reassignments(client, input)
+    return paginator.pages(client, "listTopicReassignments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Reassignments",
+    })
+end
+
+--- Returns an item iterator for listTopicReassignments.
+function M.items_list_topic_reassignments(client, input)
+    return paginator.items(client, "listTopicReassignments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Reassignments",
     })
 end
 

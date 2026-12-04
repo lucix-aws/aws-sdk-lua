@@ -47,6 +47,7 @@ local record Client
     getSession: function(Client, types.GetSessionInput, ? base_client.InvokeOptions): async.Operation<types.GetSessionOutput>
     getSessionEndpoint: function(Client, types.GetSessionEndpointInput, ? base_client.InvokeOptions): async.Operation<types.GetSessionEndpointOutput>
     getStudioSessionMapping: function(Client, types.GetStudioSessionMappingInput, ? base_client.InvokeOptions): async.Operation<types.GetStudioSessionMappingOutput>
+    getSystemTablesConfiguration: function(Client, types.GetSystemTablesConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetSystemTablesConfigurationOutput>
     listBootstrapActions: function(Client, types.ListBootstrapActionsInput, ? base_client.InvokeOptions): async.Operation<types.ListBootstrapActionsOutput>
     listClusters: function(Client, types.ListClustersInput, ? base_client.InvokeOptions): async.Operation<types.ListClustersOutput>
     listInstanceFleets: function(Client, types.ListInstanceFleetsInput, ? base_client.InvokeOptions): async.Operation<types.ListInstanceFleetsOutput>
@@ -67,6 +68,7 @@ local record Client
     putAutoTerminationPolicy: function(Client, types.PutAutoTerminationPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutAutoTerminationPolicyOutput>
     putBlockPublicAccessConfiguration: function(Client, types.PutBlockPublicAccessConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutBlockPublicAccessConfigurationOutput>
     putManagedScalingPolicy: function(Client, types.PutManagedScalingPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutManagedScalingPolicyOutput>
+    putSystemTablesConfiguration: function(Client, types.PutSystemTablesConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutSystemTablesConfigurationOutput>
     removeAutoScalingPolicy: function(Client, types.RemoveAutoScalingPolicyInput, ? base_client.InvokeOptions): async.Operation<types.RemoveAutoScalingPolicyOutput>
     removeAutoTerminationPolicy: function(Client, types.RemoveAutoTerminationPolicyInput, ? base_client.InvokeOptions): async.Operation<types.RemoveAutoTerminationPolicyOutput>
     removeManagedScalingPolicy: function(Client, types.RemoveManagedScalingPolicyInput, ? base_client.InvokeOptions): async.Operation<types.RemoveManagedScalingPolicyOutput>
@@ -243,6 +245,10 @@ function C:getStudioSessionMapping(input: types.GetStudioSessionMappingInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetStudioSessionMapping as schema.OperationSchema, input, options) as async.Operation<types.GetStudioSessionMappingOutput>
 end
 
+function C:getSystemTablesConfiguration(input: types.GetSystemTablesConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetSystemTablesConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSystemTablesConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetSystemTablesConfigurationOutput>
+end
+
 function C:listBootstrapActions(input: types.ListBootstrapActionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListBootstrapActionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBootstrapActions as schema.OperationSchema, input, options) as async.Operation<types.ListBootstrapActionsOutput>
 end
@@ -321,6 +327,10 @@ end
 
 function C:putManagedScalingPolicy(input: types.PutManagedScalingPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutManagedScalingPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutManagedScalingPolicy as schema.OperationSchema, input, options) as async.Operation<types.PutManagedScalingPolicyOutput>
+end
+
+function C:putSystemTablesConfiguration(input: types.PutSystemTablesConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutSystemTablesConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutSystemTablesConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutSystemTablesConfigurationOutput>
 end
 
 function C:removeAutoScalingPolicy(input: types.RemoveAutoScalingPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.RemoveAutoScalingPolicyOutput>

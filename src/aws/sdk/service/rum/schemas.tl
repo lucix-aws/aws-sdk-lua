@@ -1892,6 +1892,15 @@ M.PutRumEventsInput = schema.new({
             name = "Alias",
             target_id = prelude.String.id,
         }),
+        SessionMetadata = schema.new({
+            id = id.from(_N, "PutRumEventsInput", "SessionMetadata"),
+            type = "string",
+            name = "SessionMetadata",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.MEDIA_TYPE] = { value = "application/json" },
+            },
+        }),
     },
 })
 

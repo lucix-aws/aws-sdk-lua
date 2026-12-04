@@ -213,6 +213,8 @@ local record M
         hooks: Hooks
         -- Environment variables set in the MicroVM runtime environment.
         environmentVariables: {string : string}
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts the contents and metadata of your MicroVM image version. You must have permission to use the key. Specify the key in one of the following formats: Key ARN Alias ARN If you don't specify a key, your MicroVM image version uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- The name of the MicroVM image. Must be unique within the AWS account.
         name: string
         -- A set of key-value pairs that you can attach to the resource. Use tags to categorize resources for cost allocation, access control (ABAC), and organization.
@@ -269,6 +271,8 @@ local record M
         hooks: Hooks
         -- Environment variables set in the MicroVM runtime environment.
         environmentVariables: {string : string}
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts the contents and metadata of your MicroVM image version. If you don't specify a key, your MicroVM image version uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- A set of key-value pairs that you can attach to the resource. Use tags to categorize resources for cost allocation, access control (ABAC), and organization.
         tags: {string : string}
         -- The timestamp when the MicroVM image was last updated.
@@ -387,6 +391,8 @@ local record M
         terminatedAt: number
         -- The reason for why the MicroVM is in the current state.
         stateReason: string
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts your MicroVM configuration at rest. If you don't specify a key, your MicroVM uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- The list of ingress network connectors configured for the MicroVM.
         ingressNetworkConnectors: {string}
         -- The list of egress network connectors available to the MicroVM at runtime.
@@ -495,6 +501,8 @@ local record M
         hooks: Hooks
         -- Environment variables set in the MicroVM runtime environment.
         environmentVariables: {string : string}
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts the contents and metadata of your MicroVM image version. If you don't specify a key, your MicroVM image version uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- The ARN of the MicroVM image.
         imageArn: string
         -- The version of the MicroVM image.
@@ -628,6 +636,8 @@ local record M
         idlePolicy: IdlePolicy
         -- The logging configuration for this MicroVM instance. Specify {"cloudWatch": {"logGroup": "..."}} to stream application logs to a custom CloudWatch log group, or {"disabled": {}} to turn off logging.
         logging: Logging
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts your MicroVM configuration at rest. To use this operation, you must have permission to use the key. Specify the key ARN or the alias ARN. If you don't specify a key, your MicroVM uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- Per-MicroVM initialization data delivered as the request body of the /run lifecycle hook. Use to pass tenant-specific configuration such as session IDs or secret references. Maximum: 16,384 bytes.
         runHookPayload: string
         -- The maximum duration in seconds that the MicroVM can exist before being terminated by the platform. Valid range: 1–28,800 (8 hours).
@@ -659,6 +669,8 @@ local record M
         terminatedAt: number
         -- The reason for why the MicroVM is in the current state.
         stateReason: string
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts your MicroVM configuration at rest. If you don't specify a key, your MicroVM uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- The list of ingress network connectors configured for the MicroVM.
         ingressNetworkConnectors: {string}
         -- The list of egress network connectors available to the MicroVM at runtime.
@@ -831,6 +843,8 @@ local record M
         hooks: Hooks
         -- Environment variables set in the MicroVM runtime environment.
         environmentVariables: {string : string}
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts the contents and metadata of your MicroVM image version. If you don't specify a key, your MicroVM image version uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- The ARN of the MicroVM image.
         imageArn: string
         -- The version of the MicroVM image.
@@ -880,6 +894,8 @@ local record M
         hooks: Hooks
         -- Environment variables set in the MicroVM runtime environment.
         environmentVariables: {string : string}
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts the contents and metadata of your MicroVM image version. You must have permission to use the key. Specify the key in one of the following formats: Key ARN Alias ARN If you don't specify a key, your MicroVM image version uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- The unique identifier (ARN or ID) of the MicroVM image to update.
         imageIdentifier: string
         -- A unique, case-sensitive identifier you provide to ensure the idempotency of the request.
@@ -922,6 +938,8 @@ local record M
         hooks: Hooks
         -- Environment variables set in the MicroVM runtime environment.
         environmentVariables: {string : string}
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts the contents and metadata of your MicroVM image version. If you don't specify a key, your MicroVM image version uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- The timestamp when the MicroVM image was last updated.
         updatedAt: number
         -- The version of the MicroVM image.
@@ -961,6 +979,8 @@ local record M
         hooks: Hooks
         -- Environment variables set in the MicroVM runtime environment.
         environmentVariables: {string : string}
+        -- The customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that encrypts the contents and metadata of your MicroVM image version. If you don't specify a key, your MicroVM image version uses an Amazon Web Services owned key.
+        kmsKeyIdentifier: string
         -- The ARN of the MicroVM image.
         imageArn: string
         -- The version of the MicroVM image.

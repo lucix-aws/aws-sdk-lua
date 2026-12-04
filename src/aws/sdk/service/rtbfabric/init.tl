@@ -33,6 +33,8 @@ local record Client
     deleteRequesterGateway: function(Client, types.DeleteRequesterGatewayInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRequesterGatewayOutput>
     deleteResponderGateway: function(Client, types.DeleteResponderGatewayInput, ? base_client.InvokeOptions): async.Operation<types.DeleteResponderGatewayOutput>
     disassociateCertificate: function(Client, types.DisassociateCertificateInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateCertificateOutput>
+    getAvailableModule: function(Client, types.GetAvailableModuleInput, ? base_client.InvokeOptions): async.Operation<types.GetAvailableModuleOutput>
+    getAvailableModuleVersion: function(Client, types.GetAvailableModuleVersionInput, ? base_client.InvokeOptions): async.Operation<types.GetAvailableModuleVersionOutput>
     getCertificateAssociation: function(Client, types.GetCertificateAssociationInput, ? base_client.InvokeOptions): async.Operation<types.GetCertificateAssociationOutput>
     getInboundExternalLink: function(Client, types.GetInboundExternalLinkInput, ? base_client.InvokeOptions): async.Operation<types.GetInboundExternalLinkOutput>
     getLink: function(Client, types.GetLinkInput, ? base_client.InvokeOptions): async.Operation<types.GetLinkOutput>
@@ -40,12 +42,17 @@ local record Client
     getOutboundExternalLink: function(Client, types.GetOutboundExternalLinkInput, ? base_client.InvokeOptions): async.Operation<types.GetOutboundExternalLinkOutput>
     getRequesterGateway: function(Client, types.GetRequesterGatewayInput, ? base_client.InvokeOptions): async.Operation<types.GetRequesterGatewayOutput>
     getResponderGateway: function(Client, types.GetResponderGatewayInput, ? base_client.InvokeOptions): async.Operation<types.GetResponderGatewayOutput>
+    getUpdate: function(Client, types.GetUpdateInput, ? base_client.InvokeOptions): async.Operation<types.GetUpdateOutput>
+    listAvailableModules: function(Client, types.ListAvailableModulesInput, ? base_client.InvokeOptions): async.Operation<types.ListAvailableModulesOutput>
+    listAvailableModuleVersions: function(Client, types.ListAvailableModuleVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListAvailableModuleVersionsOutput>
     listCertificateAssociations: function(Client, types.ListCertificateAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListCertificateAssociationsOutput>
     listLinkRoutingRules: function(Client, types.ListLinkRoutingRulesInput, ? base_client.InvokeOptions): async.Operation<types.ListLinkRoutingRulesOutput>
     listLinks: function(Client, types.ListLinksInput, ? base_client.InvokeOptions): async.Operation<types.ListLinksOutput>
     listRequesterGateways: function(Client, types.ListRequesterGatewaysInput, ? base_client.InvokeOptions): async.Operation<types.ListRequesterGatewaysOutput>
     listResponderGateways: function(Client, types.ListResponderGatewaysInput, ? base_client.InvokeOptions): async.Operation<types.ListResponderGatewaysOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    listUpdates: function(Client, types.ListUpdatesInput, ? base_client.InvokeOptions): async.Operation<types.ListUpdatesOutput>
+    putLinkFlows: function(Client, types.PutLinkFlowsInput, ? base_client.InvokeOptions): async.Operation<types.PutLinkFlowsOutput>
     rejectLink: function(Client, types.RejectLinkInput, ? base_client.InvokeOptions): async.Operation<types.RejectLinkOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
@@ -158,6 +165,14 @@ function C:disassociateCertificate(input: types.DisassociateCertificateInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateCertificate as schema.OperationSchema, input, options) as async.Operation<types.DisassociateCertificateOutput>
 end
 
+function C:getAvailableModule(input: types.GetAvailableModuleInput, options?: base_client.InvokeOptions): async.Operation<types.GetAvailableModuleOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAvailableModule as schema.OperationSchema, input, options) as async.Operation<types.GetAvailableModuleOutput>
+end
+
+function C:getAvailableModuleVersion(input: types.GetAvailableModuleVersionInput, options?: base_client.InvokeOptions): async.Operation<types.GetAvailableModuleVersionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAvailableModuleVersion as schema.OperationSchema, input, options) as async.Operation<types.GetAvailableModuleVersionOutput>
+end
+
 function C:getCertificateAssociation(input: types.GetCertificateAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.GetCertificateAssociationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCertificateAssociation as schema.OperationSchema, input, options) as async.Operation<types.GetCertificateAssociationOutput>
 end
@@ -186,6 +201,18 @@ function C:getResponderGateway(input: types.GetResponderGatewayInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetResponderGateway as schema.OperationSchema, input, options) as async.Operation<types.GetResponderGatewayOutput>
 end
 
+function C:getUpdate(input: types.GetUpdateInput, options?: base_client.InvokeOptions): async.Operation<types.GetUpdateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetUpdate as schema.OperationSchema, input, options) as async.Operation<types.GetUpdateOutput>
+end
+
+function C:listAvailableModules(input: types.ListAvailableModulesInput, options?: base_client.InvokeOptions): async.Operation<types.ListAvailableModulesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAvailableModules as schema.OperationSchema, input, options) as async.Operation<types.ListAvailableModulesOutput>
+end
+
+function C:listAvailableModuleVersions(input: types.ListAvailableModuleVersionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAvailableModuleVersionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAvailableModuleVersions as schema.OperationSchema, input, options) as async.Operation<types.ListAvailableModuleVersionsOutput>
+end
+
 function C:listCertificateAssociations(input: types.ListCertificateAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListCertificateAssociationsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCertificateAssociations as schema.OperationSchema, input, options) as async.Operation<types.ListCertificateAssociationsOutput>
 end
@@ -208,6 +235,14 @@ end
 
 function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
+end
+
+function C:listUpdates(input: types.ListUpdatesInput, options?: base_client.InvokeOptions): async.Operation<types.ListUpdatesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListUpdates as schema.OperationSchema, input, options) as async.Operation<types.ListUpdatesOutput>
+end
+
+function C:putLinkFlows(input: types.PutLinkFlowsInput, options?: base_client.InvokeOptions): async.Operation<types.PutLinkFlowsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutLinkFlows as schema.OperationSchema, input, options) as async.Operation<types.PutLinkFlowsOutput>
 end
 
 function C:rejectLink(input: types.RejectLinkInput, options?: base_client.InvokeOptions): async.Operation<types.RejectLinkOutput>

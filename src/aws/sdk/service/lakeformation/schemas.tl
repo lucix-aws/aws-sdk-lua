@@ -14,6 +14,10 @@ M.LFTagsList = schema.new({ type = "list", list_member = M.LFTagPair })
 
 M.LFTagErrors = schema.new({ type = "list", list_member = M.LFTagError })
 
+M.AnalyzeAccessGroupList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ContextAttributesList = schema.new({ type = "list", list_member = M.ContextAttribute })
+
 M.BatchPermissionsRequestEntryList = schema.new({ type = "list", list_member = M.BatchPermissionsRequestEntry })
 
 M.BatchPermissionsFailureList = schema.new({ type = "list", list_member = M.BatchPermissionsFailureEntry })
@@ -72,6 +76,10 @@ M.WriteOperationList = schema.new({ type = "list", list_member = M.WriteOperatio
 
 M.StorageOptimizerConfigMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.StorageOptimizerConfig })
 
+M.AccessContributionList = schema.new({ type = "list", list_member = M.AccessContribution })
+
+M.RLSContributionList = schema.new({ type = "list", list_member = M.RLSContribution })
+
 M.ColumnNames = schema.new({ type = "list", list_member = prelude.String })
 
 M.ScopeTargets = schema.new({ type = "list", list_member = prelude.String })
@@ -92,7 +100,11 @@ M.QueryParameterMap = schema.new({ type = "map", map_key = prelude.String, map_v
 
 M.StorageOptimizerConfig = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.CellFilters = schema.new({ type = "list", list_member = M.CellFilter })
+
 M.RedshiftServiceIntegrations = schema.new({ type = "list", list_member = M.RedshiftScopeUnion })
+
+M.IdpScopeList = schema.new({ type = "list", list_member = M.DataLakePrincipal })
 
 M.PartitionValuesList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -102,50 +114,28 @@ M.StringValueList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ResourceShareList = schema.new({ type = "list", list_member = prelude.String })
 
-M.AccessDeniedException = schema.new({
-    id = id.from(_N, "AccessDeniedException"),
+M.Condition = schema.new({
+    id = id.from(_N, "Condition"),
     type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
     members = {
-        Message = schema.new({
-            id = id.from(_N, "AccessDeniedException", "Message"),
+        Expression = schema.new({
+            id = id.from(_N, "Condition", "Expression"),
             type = "string",
-            name = "Message",
+            name = "Expression",
             target_id = prelude.String.id,
         }),
     },
 })
 
-M.LFTagPair = schema.new({
-    id = id.from(_N, "LFTagPair"),
+M.DataLakePrincipal = schema.new({
+    id = id.from(_N, "DataLakePrincipal"),
     type = "structure",
     members = {
-        CatalogId = schema.new({
-            id = id.from(_N, "LFTagPair", "CatalogId"),
+        DataLakePrincipalIdentifier = schema.new({
+            id = id.from(_N, "DataLakePrincipal", "DataLakePrincipalIdentifier"),
             type = "string",
-            name = "CatalogId",
+            name = "DataLakePrincipalIdentifier",
             target_id = prelude.String.id,
-        }),
-        TagKey = schema.new({
-            id = id.from(_N, "LFTagPair", "TagKey"),
-            type = "string",
-            name = "TagKey",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        TagValues = schema.new({
-            id = id.from(_N, "LFTagPair", "TagValues"),
-            type = "list",
-            name = "TagValues",
-            target_id = prelude.Document.id,
-            list_member = prelude.String,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
     },
 })
@@ -630,6 +620,249 @@ M.Resource = schema.new({
     },
 })
 
+M.AccessContribution = schema.new({
+    id = id.from(_N, "AccessContribution"),
+    type = "structure",
+    members = {
+        Principal = schema.new({
+            id = id.from(_N, "AccessContribution", "Principal"),
+            type = "structure",
+            name = "Principal",
+            target_id = id.from(_N, "DataLakePrincipal"),
+            target = M.DataLakePrincipal,
+        }),
+        Resource = schema.new({
+            id = id.from(_N, "AccessContribution", "Resource"),
+            type = "structure",
+            name = "Resource",
+            target_id = id.from(_N, "Resource"),
+            target = M.Resource,
+        }),
+        Actions = schema.new({
+            id = id.from(_N, "AccessContribution", "Actions"),
+            type = "list",
+            name = "Actions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        IssuingSource = schema.new({
+            id = id.from(_N, "AccessContribution", "IssuingSource"),
+            type = "string",
+            name = "IssuingSource",
+            target_id = prelude.String.id,
+        }),
+        Condition = schema.new({
+            id = id.from(_N, "AccessContribution", "Condition"),
+            type = "structure",
+            name = "Condition",
+            target_id = id.from(_N, "Condition"),
+            target = M.Condition,
+        }),
+    },
+})
+
+M.RLSContribution = schema.new({
+    id = id.from(_N, "RLSContribution"),
+    type = "structure",
+    members = {
+        Principal = schema.new({
+            id = id.from(_N, "RLSContribution", "Principal"),
+            type = "structure",
+            name = "Principal",
+            target_id = id.from(_N, "DataLakePrincipal"),
+            target = M.DataLakePrincipal,
+        }),
+        Resource = schema.new({
+            id = id.from(_N, "RLSContribution", "Resource"),
+            type = "structure",
+            name = "Resource",
+            target_id = id.from(_N, "Resource"),
+            target = M.Resource,
+        }),
+        PolicyName = schema.new({
+            id = id.from(_N, "RLSContribution", "PolicyName"),
+            type = "string",
+            name = "PolicyName",
+            target_id = prelude.String.id,
+        }),
+        IssuingSource = schema.new({
+            id = id.from(_N, "RLSContribution", "IssuingSource"),
+            type = "string",
+            name = "IssuingSource",
+            target_id = prelude.String.id,
+        }),
+        Condition = schema.new({
+            id = id.from(_N, "RLSContribution", "Condition"),
+            type = "structure",
+            name = "Condition",
+            target_id = id.from(_N, "Condition"),
+            target = M.Condition,
+        }),
+    },
+})
+
+M.CellFilter = schema.new({
+    id = id.from(_N, "CellFilter"),
+    type = "structure",
+    members = {
+        ColumnName = schema.new({
+            id = id.from(_N, "CellFilter", "ColumnName"),
+            type = "string",
+            name = "ColumnName",
+            target_id = prelude.String.id,
+        }),
+        RowFilterExpression = schema.new({
+            id = id.from(_N, "CellFilter", "RowFilterExpression"),
+            type = "string",
+            name = "RowFilterExpression",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AllRowsWildcard = schema.new({
+    id = id.from(_N, "AllRowsWildcard"),
+    type = "structure",
+})
+
+M.RowFilter = schema.new({
+    id = id.from(_N, "RowFilter"),
+    type = "structure",
+    members = {
+        FilterExpression = schema.new({
+            id = id.from(_N, "RowFilter", "FilterExpression"),
+            type = "string",
+            name = "FilterExpression",
+            target_id = prelude.String.id,
+        }),
+        AllRowsWildcard = schema.new({
+            id = id.from(_N, "RowFilter", "AllRowsWildcard"),
+            type = "structure",
+            name = "AllRowsWildcard",
+            target_id = id.from(_N, "AllRowsWildcard"),
+            target = M.AllRowsWildcard,
+        }),
+    },
+})
+
+M.SelectActionDetails = schema.new({
+    id = id.from(_N, "SelectActionDetails"),
+    type = "structure",
+    members = {
+        AuthorizedColumns = schema.new({
+            id = id.from(_N, "SelectActionDetails", "AuthorizedColumns"),
+            type = "list",
+            name = "AuthorizedColumns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        RowFilter = schema.new({
+            id = id.from(_N, "SelectActionDetails", "RowFilter"),
+            type = "structure",
+            name = "RowFilter",
+            target_id = id.from(_N, "RowFilter"),
+            target = M.RowFilter,
+        }),
+        CellFilters = schema.new({
+            id = id.from(_N, "SelectActionDetails", "CellFilters"),
+            type = "list",
+            name = "CellFilters",
+            target_id = prelude.Document.id,
+            list_member = M.CellFilter,
+        }),
+    },
+})
+
+M.AccessDecision = schema.new({
+    id = id.from(_N, "AccessDecision"),
+    type = "structure",
+    members = {
+        Principal = schema.new({
+            id = id.from(_N, "AccessDecision", "Principal"),
+            type = "structure",
+            name = "Principal",
+            target_id = id.from(_N, "DataLakePrincipal"),
+            target = M.DataLakePrincipal,
+        }),
+        AuthorizedActions = schema.new({
+            id = id.from(_N, "AccessDecision", "AuthorizedActions"),
+            type = "list",
+            name = "AuthorizedActions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        SelectActionDetails = schema.new({
+            id = id.from(_N, "AccessDecision", "SelectActionDetails"),
+            type = "structure",
+            name = "SelectActionDetails",
+            target_id = id.from(_N, "SelectActionDetails"),
+            target = M.SelectActionDetails,
+        }),
+        ContributingGrants = schema.new({
+            id = id.from(_N, "AccessDecision", "ContributingGrants"),
+            type = "list",
+            name = "ContributingGrants",
+            target_id = prelude.Document.id,
+            list_member = M.AccessContribution,
+        }),
+        ContributingRLSPolicies = schema.new({
+            id = id.from(_N, "AccessDecision", "ContributingRLSPolicies"),
+            type = "list",
+            name = "ContributingRLSPolicies",
+            target_id = prelude.Document.id,
+            list_member = M.RLSContribution,
+        }),
+    },
+})
+
+M.AccessDeniedException = schema.new({
+    id = id.from(_N, "AccessDeniedException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "AccessDeniedException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.LFTagPair = schema.new({
+    id = id.from(_N, "LFTagPair"),
+    type = "structure",
+    members = {
+        CatalogId = schema.new({
+            id = id.from(_N, "LFTagPair", "CatalogId"),
+            type = "string",
+            name = "CatalogId",
+            target_id = prelude.String.id,
+        }),
+        TagKey = schema.new({
+            id = id.from(_N, "LFTagPair", "TagKey"),
+            type = "string",
+            name = "TagKey",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagValues = schema.new({
+            id = id.from(_N, "LFTagPair", "TagValues"),
+            type = "list",
+            name = "TagValues",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.AddLFTagsToResourceInput = schema.new({
     id = id.from(_N, "AddLFTagsToResourceRequest"),
     type = "structure",
@@ -839,11 +1072,6 @@ M.AddObjectInput = schema.new({
     },
 })
 
-M.AllRowsWildcard = schema.new({
-    id = id.from(_N, "AllRowsWildcard"),
-    type = "structure",
-})
-
 M.AlreadyExistsException = schema.new({
     id = id.from(_N, "AlreadyExistsException"),
     type = "structure",
@@ -853,6 +1081,140 @@ M.AlreadyExistsException = schema.new({
     members = {
         Message = schema.new({
             id = id.from(_N, "AlreadyExistsException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ContextAttribute = schema.new({
+    id = id.from(_N, "ContextAttribute"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "ContextAttribute", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+        }),
+        Value = schema.new({
+            id = id.from(_N, "ContextAttribute", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+        }),
+        ProviderType = schema.new({
+            id = id.from(_N, "ContextAttribute", "ProviderType"),
+            type = "string",
+            name = "ProviderType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyzeAccessInput = schema.new({
+    id = id.from(_N, "AnalyzeAccessRequest"),
+    type = "structure",
+    members = {
+        Principal = schema.new({
+            id = id.from(_N, "AnalyzeAccessInput", "Principal"),
+            type = "structure",
+            name = "Principal",
+            target_id = id.from(_N, "DataLakePrincipal"),
+            target = M.DataLakePrincipal,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Groups = schema.new({
+            id = id.from(_N, "AnalyzeAccessInput", "Groups"),
+            type = "list",
+            name = "Groups",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        ContextAttributes = schema.new({
+            id = id.from(_N, "AnalyzeAccessInput", "ContextAttributes"),
+            type = "list",
+            name = "ContextAttributes",
+            target_id = prelude.Document.id,
+            list_member = M.ContextAttribute,
+        }),
+        Resource = schema.new({
+            id = id.from(_N, "AnalyzeAccessInput", "Resource"),
+            type = "structure",
+            name = "Resource",
+            target_id = id.from(_N, "Resource"),
+            target = M.Resource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AnalyzeAccessOutput = schema.new({
+    id = id.from(_N, "AnalyzeAccessResponse"),
+    type = "structure",
+    members = {
+        AccessDecision = schema.new({
+            id = id.from(_N, "AnalyzeAccessOutput", "AccessDecision"),
+            type = "structure",
+            name = "AccessDecision",
+            target_id = id.from(_N, "AccessDecision"),
+            target = M.AccessDecision,
+        }),
+    },
+})
+
+M.FederationSourceException = schema.new({
+    id = id.from(_N, "FederationSourceException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        FederationSourceErrorCode = schema.new({
+            id = id.from(_N, "FederationSourceException", "FederationSourceErrorCode"),
+            type = "string",
+            name = "FederationSourceErrorCode",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "FederationSourceException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.FederationSourceRetryableException = schema.new({
+    id = id.from(_N, "FederationSourceRetryableException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "FederationSourceRetryableException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GlueEncryptionException = schema.new({
+    id = id.from(_N, "GlueEncryptionException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "GlueEncryptionException", "Message"),
             type = "string",
             name = "Message",
             target_id = prelude.String.id,
@@ -927,32 +1289,6 @@ M.AssumeDecoratedRoleWithSAMLOutput = schema.new({
             type = "timestamp",
             name = "Expiration",
             target_id = prelude.Timestamp.id,
-        }),
-    },
-})
-
-M.Condition = schema.new({
-    id = id.from(_N, "Condition"),
-    type = "structure",
-    members = {
-        Expression = schema.new({
-            id = id.from(_N, "Condition", "Expression"),
-            type = "string",
-            name = "Expression",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.DataLakePrincipal = schema.new({
-    id = id.from(_N, "DataLakePrincipal"),
-    type = "structure",
-    members = {
-        DataLakePrincipalIdentifier = schema.new({
-            id = id.from(_N, "DataLakePrincipal", "DataLakePrincipalIdentifier"),
-            type = "string",
-            name = "DataLakePrincipalIdentifier",
-            target_id = prelude.String.id,
         }),
     },
 })
@@ -1277,26 +1613,6 @@ M.TransactionCanceledException = schema.new({
             type = "string",
             name = "Message",
             target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.RowFilter = schema.new({
-    id = id.from(_N, "RowFilter"),
-    type = "structure",
-    members = {
-        FilterExpression = schema.new({
-            id = id.from(_N, "RowFilter", "FilterExpression"),
-            type = "string",
-            name = "FilterExpression",
-            target_id = prelude.String.id,
-        }),
-        AllRowsWildcard = schema.new({
-            id = id.from(_N, "RowFilter", "AllRowsWildcard"),
-            type = "structure",
-            name = "AllRowsWildcard",
-            target_id = id.from(_N, "AllRowsWildcard"),
-            target = M.AllRowsWildcard,
         }),
     },
 })
@@ -2368,6 +2684,26 @@ M.PrincipalPermissions = schema.new({
     },
 })
 
+M.IdpSettings = schema.new({
+    id = id.from(_N, "IdpSettings"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "IdpSettings", "Scope"),
+            type = "list",
+            name = "Scope",
+            target_id = prelude.Document.id,
+            list_member = M.DataLakePrincipal,
+        }),
+        UseIAMRoleGrants = schema.new({
+            id = id.from(_N, "IdpSettings", "UseIAMRoleGrants"),
+            type = "boolean",
+            name = "UseIAMRoleGrants",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
 M.DataLakeSettings = schema.new({
     id = id.from(_N, "DataLakeSettings"),
     type = "structure",
@@ -2440,6 +2776,13 @@ M.DataLakeSettings = schema.new({
             name = "AuthorizedSessionTagValueList",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+        IdpSettings = schema.new({
+            id = id.from(_N, "DataLakeSettings", "IdpSettings"),
+            type = "structure",
+            name = "IdpSettings",
+            target_id = id.from(_N, "IdpSettings"),
+            target = M.IdpSettings,
         }),
     },
 })
@@ -3017,22 +3360,6 @@ M.GetResourceLFTagsOutput = schema.new({
     },
 })
 
-M.GlueEncryptionException = schema.new({
-    id = id.from(_N, "GlueEncryptionException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        Message = schema.new({
-            id = id.from(_N, "GlueEncryptionException", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.GetRLSPolicyInput = schema.new({
     id = id.from(_N, "GetRLSPolicyRequest"),
     type = "structure",
@@ -3076,6 +3403,18 @@ M.RLSPolicy = schema.new({
             id = id.from(_N, "RLSPolicy", "FilterExpression"),
             type = "string",
             name = "FilterExpression",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "RLSPolicy", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        StatusReason = schema.new({
+            id = id.from(_N, "RLSPolicy", "StatusReason"),
+            type = "string",
+            name = "StatusReason",
             target_id = prelude.String.id,
         }),
     },
@@ -5467,6 +5806,18 @@ M.AddLFTagsToResource = schema.operation({
     output = M.AddLFTagsToResourceOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/AddLFTagsToResource" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.AnalyzeAccess = schema.operation({
+    id = id.from("com.amazonaws.lakeformation", "AnalyzeAccess"),
+    input = M.AnalyzeAccessInput,
+    output = M.AnalyzeAccessOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/AnalyzeAccess" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -30,6 +30,7 @@ local record Client
     listEntities: function(Client, types.ListEntitiesInput, ? base_client.InvokeOptions): async.Operation<types.ListEntitiesOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     putResourcePolicy: function(Client, types.PutResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
+    startAssessment: function(Client, types.StartAssessmentInput, ? base_client.InvokeOptions): async.Operation<types.StartAssessmentOutput>
     startChangeSet: function(Client, types.StartChangeSetInput, ? base_client.InvokeOptions): async.Operation<types.StartChangeSetOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
@@ -123,6 +124,10 @@ end
 
 function C:putResourcePolicy(input: types.PutResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.PutResourcePolicyOutput>
+end
+
+function C:startAssessment(input: types.StartAssessmentInput, options?: base_client.InvokeOptions): async.Operation<types.StartAssessmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartAssessment as schema.OperationSchema, input, options) as async.Operation<types.StartAssessmentOutput>
 end
 
 function C:startChangeSet(input: types.StartChangeSetInput, options?: base_client.InvokeOptions): async.Operation<types.StartChangeSetOutput>

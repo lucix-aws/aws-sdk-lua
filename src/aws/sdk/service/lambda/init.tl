@@ -30,6 +30,7 @@ local record Client
     deleteAlias: function(Client, types.DeleteAliasInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAliasOutput>
     deleteCapacityProvider: function(Client, types.DeleteCapacityProviderInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCapacityProviderOutput>
     deleteCodeSigningConfig: function(Client, types.DeleteCodeSigningConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCodeSigningConfigOutput>
+    deleteDurableExecution: function(Client, types.DeleteDurableExecutionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDurableExecutionOutput>
     deleteEventSourceMapping: function(Client, types.DeleteEventSourceMappingInput, ? base_client.InvokeOptions): async.Operation<types.DeleteEventSourceMappingOutput>
     deleteFunction: function(Client, types.DeleteFunctionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFunctionOutput>
     deleteFunctionCodeSigningConfig: function(Client, types.DeleteFunctionCodeSigningConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFunctionCodeSigningConfigOutput>
@@ -80,6 +81,7 @@ local record Client
     listProvisionedConcurrencyConfigs: function(Client, types.ListProvisionedConcurrencyConfigsInput, ? base_client.InvokeOptions): async.Operation<types.ListProvisionedConcurrencyConfigsOutput>
     listTags: function(Client, types.ListTagsInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsOutput>
     listVersionsByFunction: function(Client, types.ListVersionsByFunctionInput, ? base_client.InvokeOptions): async.Operation<types.ListVersionsByFunctionOutput>
+    pauseDurableExecution: function(Client, types.PauseDurableExecutionInput, ? base_client.InvokeOptions): async.Operation<types.PauseDurableExecutionOutput>
     publishLayerVersion: function(Client, types.PublishLayerVersionInput, ? base_client.InvokeOptions): async.Operation<types.PublishLayerVersionOutput>
     publishVersion: function(Client, types.PublishVersionInput, ? base_client.InvokeOptions): async.Operation<types.PublishVersionOutput>
     putFunctionCodeSigningConfig: function(Client, types.PutFunctionCodeSigningConfigInput, ? base_client.InvokeOptions): async.Operation<types.PutFunctionCodeSigningConfigOutput>
@@ -92,6 +94,7 @@ local record Client
     putRuntimeManagementConfig: function(Client, types.PutRuntimeManagementConfigInput, ? base_client.InvokeOptions): async.Operation<types.PutRuntimeManagementConfigOutput>
     removeLayerVersionPermission: function(Client, types.RemoveLayerVersionPermissionInput, ? base_client.InvokeOptions): async.Operation<types.RemoveLayerVersionPermissionOutput>
     removePermission: function(Client, types.RemovePermissionInput, ? base_client.InvokeOptions): async.Operation<types.RemovePermissionOutput>
+    resumeDurableExecution: function(Client, types.ResumeDurableExecutionInput, ? base_client.InvokeOptions): async.Operation<types.ResumeDurableExecutionOutput>
     sendDurableExecutionCallbackFailure: function(Client, types.SendDurableExecutionCallbackFailureInput, ? base_client.InvokeOptions): async.Operation<types.SendDurableExecutionCallbackFailureOutput>
     sendDurableExecutionCallbackHeartbeat: function(Client, types.SendDurableExecutionCallbackHeartbeatInput, ? base_client.InvokeOptions): async.Operation<types.SendDurableExecutionCallbackHeartbeatOutput>
     sendDurableExecutionCallbackSuccess: function(Client, types.SendDurableExecutionCallbackSuccessInput, ? base_client.InvokeOptions): async.Operation<types.SendDurableExecutionCallbackSuccessOutput>
@@ -196,6 +199,10 @@ end
 
 function C:deleteCodeSigningConfig(input: types.DeleteCodeSigningConfigInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCodeSigningConfigOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCodeSigningConfig as schema.OperationSchema, input, options) as async.Operation<types.DeleteCodeSigningConfigOutput>
+end
+
+function C:deleteDurableExecution(input: types.DeleteDurableExecutionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDurableExecutionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDurableExecution as schema.OperationSchema, input, options) as async.Operation<types.DeleteDurableExecutionOutput>
 end
 
 function C:deleteEventSourceMapping(input: types.DeleteEventSourceMappingInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteEventSourceMappingOutput>
@@ -398,6 +405,10 @@ function C:listVersionsByFunction(input: types.ListVersionsByFunctionInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListVersionsByFunction as schema.OperationSchema, input, options) as async.Operation<types.ListVersionsByFunctionOutput>
 end
 
+function C:pauseDurableExecution(input: types.PauseDurableExecutionInput, options?: base_client.InvokeOptions): async.Operation<types.PauseDurableExecutionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PauseDurableExecution as schema.OperationSchema, input, options) as async.Operation<types.PauseDurableExecutionOutput>
+end
+
 function C:publishLayerVersion(input: types.PublishLayerVersionInput, options?: base_client.InvokeOptions): async.Operation<types.PublishLayerVersionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PublishLayerVersion as schema.OperationSchema, input, options) as async.Operation<types.PublishLayerVersionOutput>
 end
@@ -444,6 +455,10 @@ end
 
 function C:removePermission(input: types.RemovePermissionInput, options?: base_client.InvokeOptions): async.Operation<types.RemovePermissionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RemovePermission as schema.OperationSchema, input, options) as async.Operation<types.RemovePermissionOutput>
+end
+
+function C:resumeDurableExecution(input: types.ResumeDurableExecutionInput, options?: base_client.InvokeOptions): async.Operation<types.ResumeDurableExecutionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ResumeDurableExecution as schema.OperationSchema, input, options) as async.Operation<types.ResumeDurableExecutionOutput>
 end
 
 function C:sendDurableExecutionCallbackFailure(input: types.SendDurableExecutionCallbackFailureInput, options?: base_client.InvokeOptions): async.Operation<types.SendDurableExecutionCallbackFailureOutput>

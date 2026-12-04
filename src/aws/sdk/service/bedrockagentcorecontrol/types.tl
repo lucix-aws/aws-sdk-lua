@@ -339,6 +339,12 @@ local record M
         endpointName: string
     end
 
+    enum AgentRuntimeQuarantineStatus
+        "QUARANTINING"
+        "QUARANTINED"
+        "UNQUARANTINING"
+    end
+
     record GetAgentRuntimeEndpointOutput
         -- The currently deployed version of the AgentCore Runtime on the endpoint.
         liveVersion: string
@@ -362,6 +368,8 @@ local record M
         name: string
         -- The unique identifier of the AgentCore Runtime endpoint.
         id: string
+        -- The quarantine status of the AgentCore Runtime endpoint. This field is present only when the endpoint is quarantined or its quarantine is being applied. Use GetAgentRuntime for the runtime's quarantine status.
+        quarantineStatus: string
     end
 
     record ListAgentRuntimeEndpointsInput
@@ -432,6 +440,113 @@ local record M
         createdAt: number
         -- The timestamp when the AgentCore Runtime endpoint was last updated.
         lastUpdatedAt: number
+    end
+
+    record GetAgentInsightStoreInput
+        -- Specifies the unique identifier of the Agent Insight Store to retrieve.
+        agentInsightStoreId: string
+    end
+
+    enum AgentInsightStoreEnablementStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    enum AgentInsightStoreEncryptionMode
+        "AWS_OWNED_KMS_KEY"
+        "CUSTOMER_MANAGED_KMS"
+    end
+
+    -- Contains the encryption mode and key configuration used to encrypt new Agent Insights in an Agent Insight Store.
+    record AgentInsightStoreEncryptionConfiguration
+        -- Specifies the encryption mode used to protect new Agent Insights.
+        mode: string
+        -- Specifies the Amazon Resource Name (ARN) of the customer managed Amazon Web Services KMS key that you use to encrypt new Agent Insights. This field is required when mode is CUSTOMER_MANAGED_KMS and cannot be specified when mode is AWS_OWNED_KMS_KEY.
+        kmsKeyArn: string
+    end
+
+    enum AgentInsightStoreStatus
+        "ACTIVE"
+        "UPDATING"
+        "INACTIVE"
+        "ERROR"
+    end
+
+    record GetAgentInsightStoreOutput
+        -- The Amazon Resource Name (ARN) of the Agent Insight Store.
+        agentInsightStoreArn: string
+        -- The unique identifier of the Agent Insight Store.
+        agentInsightStoreId: string
+        -- The current lifecycle status of the Agent Insight Store. Valid values: ACTIVE The store is available. UPDATING The service is applying a requested change. INACTIVE The store does not accept new Agent Insights. ERROR The store requires intervention.
+        status: string
+        -- Specifies whether the Agent Insight Store accepts new Agent Insights. The default value is enabled.
+        enablementStatus: string
+        -- Specifies the encryption mode and key configuration that encrypts new Agent Insights and protects the data at rest.
+        encryptionConfiguration: AgentInsightStoreEncryptionConfiguration
+        -- The date and time when the Agent Insight Store was created.
+        createdAt: number
+        -- The date and time when the Agent Insight Store was last updated.
+        updatedAt: number
+        -- Describes the failure that prevented the Agent Insight Store from reaching its requested lifecycle status.
+        failureReason: string
+    end
+
+    record ListAgentInsightStoresInput
+        -- If the total number of results is greater than the maxResults value provided in the request, enter the token returned in the nextToken field in the response in this field to return the next batch of results.
+        nextToken: string
+        -- The maximum number of results to return in the response. If the total number of results is greater than this value, use the token returned in the response in the nextToken field when making another request to return the next batch of results.
+        maxResults: number
+    end
+
+    -- Contains summary information about an Agent Insight Store.
+    record AgentInsightStoreSummary
+        -- The Amazon Resource Name (ARN) of the Agent Insight Store.
+        agentInsightStoreArn: string
+        -- The unique identifier of the Agent Insight Store.
+        agentInsightStoreId: string
+        -- The current lifecycle status of the Agent Insight Store. Valid values: ACTIVE The store is available. UPDATING The service is applying a requested change. INACTIVE The store does not accept new Agent Insights. ERROR The store requires intervention.
+        status: string
+        -- Specifies whether the Agent Insight Store accepts new Agent Insights. The default value is enabled.
+        enablementStatus: string
+        -- Specifies the encryption mode and key configuration that encrypts new Agent Insights and protects the data at rest.
+        encryptionConfiguration: AgentInsightStoreEncryptionConfiguration
+        -- The date and time when the Agent Insight Store was created.
+        createdAt: number
+        -- The date and time when the Agent Insight Store was last updated.
+        updatedAt: number
+    end
+
+    record ListAgentInsightStoresOutput
+        -- The Agent Insight Store summaries.
+        agentInsightStores: {AgentInsightStoreSummary}
+        -- If the total number of results is greater than the maxResults value provided in the request, use this token when making another request in the nextToken field to return the next batch of results.
+        nextToken: string
+    end
+
+    record UpdateAgentInsightStoreInput
+        -- A unique, case-sensitive identifier to ensure that the API request completes no more than one time. If you don't specify this field, a value is randomly generated for you. If this token matches a previous request, the service ignores the request, but doesn't return an error. For more information, see Ensuring idempotency.
+        clientToken: string
+        -- Specifies the unique identifier of the Agent Insight Store to update.
+        agentInsightStoreId: string
+        -- Specifies whether the Agent Insight Store accepts new Agent Insights. If you don't specify this parameter, the store's current enablement setting remains unchanged.
+        enablementStatus: string
+        -- Specifies the encryption mode and key configuration to use for new Agent Insights. If you don't specify this parameter, the store's current encryption configuration remains unchanged.
+        encryptionConfiguration: AgentInsightStoreEncryptionConfiguration
+    end
+
+    record UpdateAgentInsightStoreOutput
+        -- The Amazon Resource Name (ARN) of the updated Agent Insight Store.
+        agentInsightStoreArn: string
+        -- The unique identifier of the updated Agent Insight Store.
+        agentInsightStoreId: string
+        -- The lifecycle status of the Agent Insight Store after the update request. Valid values: ACTIVE The store is available. UPDATING The service is applying a requested change. INACTIVE The store does not accept new Agent Insights. ERROR The store requires intervention.
+        status: string
+        -- Specifies whether the Agent Insight Store accepts new Agent Insights after the update request.
+        enablementStatus: string
+        -- The date and time when the Agent Insight Store was last updated.
+        updatedAt: number
+        -- Describes the failure that prevented the Agent Insight Store from reaching its requested lifecycle status.
+        failureReason: string
     end
 
     enum AgentManagedRuntimeType
@@ -644,10 +759,40 @@ local record M
         customJWTAuthorizer: CustomJWTAuthorizerConfiguration
     end
 
+    enum PrivilegeMode
+        "STANDARD"
+        "PRIVILEGED"
+    end
+
+    -- Contains the operating system configuration of agents that run on Linux instances, such as the privilege mode.
+    record LinuxOperatingSystemConfiguration
+        -- The privilege mode of the agents. If you omit this field, the agents run in STANDARD privilege mode. The following values are possible: STANDARD – The agent runs without elevated privileges. This is the default. PRIVILEGED – The agent runs with elevated privileges on its instance. Use this mode for agents that build container images, run containers, or install system packages. A session that runs a PRIVILEGED agent runs only that agent.
+        privilegeMode: string
+    end
+
+    -- Contains the operating system configuration of the agents that AgentCore Runtime runs on a capacity provider. Specify the member for the operating system of the capacity provider.
+    record OperatingSystemConfiguration
+        -- The operating system configuration of agents that run on Linux instances.
+        linux: LinuxOperatingSystemConfiguration
+    end
+
     -- Configuration for customer-managed compute capacity for the AgentCore Runtime. A capacity provider runs the AgentCore Runtime on the Instances compute type, using Amazon Web Services managed compute in your account.
     record CapacityProviderConfiguration
         -- The Amazon Resource Name (ARN) of the capacity provider to use for the AgentCore Runtime.
         capacityProviderArn: string
+        -- The operating system configuration of the agents that Amazon Bedrock AgentCore Runtime runs on the capacity provider.
+        operatingSystemConfiguration: OperatingSystemConfiguration
+    end
+
+    enum AgentRuntimeArchitecture
+        "ARM64"
+        "X86_64"
+    end
+
+    -- The CPU configuration for an AgentCore Runtime.
+    record CpuConfiguration
+        -- The CPU architecture for the AgentCore Runtime.
+        architecture: string
     end
 
     -- Configuration for a capacity provider volume mounted into the AgentCore Runtime. This references a persistent volume by its logical name, as defined in the capacity provider's list of volumes.
@@ -664,6 +809,20 @@ local record M
         accessPointArn: string
         -- The mount path for the EFS access point inside the AgentCore Runtime. The path must be under /mnt with exactly one subdirectory level (for example, /mnt/data).
         mountPath: string
+    end
+
+    -- Mounts an Amazon S3 bucket in the AgentCore Runtime with Mountpoint for Amazon S3. Files under the mount path map to objects in the bucket.
+    record S3BucketMountConfiguration
+        -- The name of the S3 bucket to mount. You can specify a general purpose bucket or a directory bucket.
+        bucket: string
+        -- The mount path for the S3 bucket inside the AgentCore Runtime. The path must be under /mnt with exactly one subdirectory level (for example, /mnt/data).
+        mountPath: string
+        -- The key prefix to mount. Only objects under this prefix are visible at the mount path. To give each session its own prefix, include {runtimeSessionId} (for example, data/{runtimeSessionId}/). If you omit the prefix, the whole bucket is mounted.
+        prefix: string
+        -- The Amazon Web Services account ID that must own the bucket. If you omit it, the bucket must be owned by the account that owns the AgentCore Runtime.
+        s3BucketOwner: string
+        -- The Amazon Web Services Region of the S3 bucket. If you omit it, the bucket must be in the same Region as the AgentCore Runtime.
+        s3BucketRegion: string
     end
 
     -- Configuration for an Amazon S3 Files access point filesystem mounted into the AgentCore Runtime. S3 Files access points provide shared file storage accessible from your AgentCore Runtime sessions.
@@ -690,6 +849,8 @@ local record M
         efsAccessPoint: EfsAccessPointConfiguration
         -- Configuration for a capacity provider volume to mount into the AgentCore Runtime. This mounts a persistent volume that is defined on the capacity provider, referenced by its logical name.
         capacityProviderVolume: CapacityProviderVolumeConfiguration
+        -- Mounts an Amazon S3 bucket as a file system in the AgentCore Runtime.
+        s3BucketMount: S3BucketMountConfiguration
     end
 
     -- A lifecycle hook action that sends an HTTP POST request to the agent's container. The path and port can't conflict with a path that your agent already serves for AgentCore Runtime, such as the protocol's invocation path or the health check path.
@@ -813,6 +974,8 @@ local record M
         filesystemConfigurations: {FilesystemConfiguration}
         -- The capacity provider configuration for the AgentCore Runtime. Use a capacity provider to run the AgentCore Runtime on the Instances compute type, which provisions Amazon Web Services managed compute in your account.
         capacityProviderConfiguration: CapacityProviderConfiguration
+        -- The CPU configurations for the AgentCore Runtime. Defaults to a single ARM64 configuration when omitted. At most one entry is permitted. Immutable after creation. Supported only with Runtime platform version V2.
+        cpuConfigurations: {CpuConfiguration}
         -- A map of tag keys and values to assign to the agent runtime. Tags enable you to categorize your resources in different ways, for example, by purpose, owner, or environment.
         tags: {string : string}
         -- The version of the runtime platform to use for the AgentCore Runtime.
@@ -821,6 +984,8 @@ local record M
         allowedPorts: {AllowedPort}
         -- The resource configurations for the AgentCore Runtime, such as the minimum amount of memory to allocate to the runtime. You can specify at most one resource configuration.
         resourceConfigurations: {ResourceConfiguration}
+        -- The Amazon Resource Name (ARN) of a workload identity template that gives the AgentCore Runtime an identity, so that the agent's AWS calls carry that identity. The template must be in your own account or owned by your organization, and you need the iam:PassWorkloadIdentityTemplate permission to pass it. Supported only on a runtime that uses platform version V2 or the Instances compute type. Agent and workload identity is in preview.
+        workloadIdentityTemplateArn: string
     end
 
     enum AgentRuntimeStatus
@@ -844,6 +1009,8 @@ local record M
         agentRuntimeArn: string
         -- The workload identity details for the AgentCore Runtime.
         workloadIdentityDetails: WorkloadIdentityDetails
+        -- The Amazon Resource Name (ARN) of the workload identity template that the AgentCore Runtime uses.
+        workloadIdentityTemplateArn: string
         -- The unique identifier of the AgentCore Runtime.
         agentRuntimeId: string
         -- The version of the AgentCore Runtime.
@@ -914,6 +1081,8 @@ local record M
         description: string
         -- The workload identity details for the AgentCore Runtime.
         workloadIdentityDetails: WorkloadIdentityDetails
+        -- The Amazon Resource Name (ARN) of the workload identity template that the AgentCore Runtime uses, if any. A runtime that uses a template doesn't have an AgentCore Identity workload identity, so workloadIdentityDetails isn't returned for it.
+        workloadIdentityTemplateArn: string
         -- The artifact of the AgentCore Runtime.
         agentRuntimeArtifact: AgentRuntimeArtifact
         -- The protocol configuration for the AgentCore Runtime, including the protocol, port, and path on which the agent server is available.
@@ -936,6 +1105,10 @@ local record M
         allowedPorts: {AllowedPort}
         -- The resource configurations for the AgentCore Runtime.
         resourceConfigurations: {ResourceConfiguration}
+        -- The CPU configurations for the AgentCore Runtime.
+        cpuConfigurations: {CpuConfiguration}
+        -- The quarantine status of the AgentCore Runtime. This field is present only when the runtime is quarantined or its quarantine is being applied or lifted. A quarantined AgentCore Runtime can't be invoked.
+        quarantineStatus: string
     end
 
     record ListAgentRuntimesInput
@@ -1023,6 +1196,10 @@ local record M
         resourceConfigurations: {ResourceConfiguration}
         -- A unique, case-sensitive identifier to ensure idempotency of the request.
         clientToken: string
+        -- The CPU configurations for the AgentCore Runtime. Immutable after creation. Supported only with Runtime platform version V2.
+        cpuConfigurations: {CpuConfiguration}
+        -- The Amazon Resource Name (ARN) of a workload identity template to replace the runtime's current template. You can change the template only on a runtime that was created with one; a runtime created without a template can't have one added. Omit this field to keep the runtime's current template. The new template must be in your own account or owned by your organization, and you need the iam:PassWorkloadIdentityTemplate permission to pass it.
+        workloadIdentityTemplateArn: string
     end
 
     record UpdateAgentRuntimeOutput
@@ -1032,6 +1209,8 @@ local record M
         agentRuntimeId: string
         -- The workload identity details for the updated AgentCore Runtime.
         workloadIdentityDetails: WorkloadIdentityDetails
+        -- The Amazon Resource Name (ARN) of the workload identity template that the updated AgentCore Runtime uses.
+        workloadIdentityTemplateArn: string
         -- The version of the updated AgentCore Runtime.
         agentRuntimeVersion: string
         -- The timestamp when the AgentCore Runtime was created.
@@ -1591,6 +1770,17 @@ local record M
         capacityReservationTarget: CapacityReservationTarget
     end
 
+    enum NestedVirtualization
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- The CPU configuration for capacity provider instances, including nested virtualization.
+    record CpuOptions
+        -- Specifies whether your agents can use hardware virtualization on their instances. The following values are possible: ENABLED – Your agents can use hardware virtualization on their instances. To use this value, choose the LINUX_X86_64 operating system and instance types that support nested virtualization. DISABLED – Your agents can't use hardware virtualization on their instances. This is the default.
+        nestedVirtualization: string
+    end
+
     enum EbsVolumeType
         "standard"
         "io1"
@@ -1674,6 +1864,8 @@ local record M
         instanceProfileArn: string
         -- The tags to propagate to all Amazon EC2 resources (instances, volumes, and network interfaces) that the capacity provider creates.
         propagatedTags: {string : string}
+        -- The central processing unit (CPU) options for the instances that the capacity provider launches.
+        cpuOptions: CpuOptions
     end
 
     -- The source of the launch template configuration for a capacity provider. The launchParameters member specifies the operating system, instance requirements, and other settings used to launch instances.
@@ -2603,6 +2795,16 @@ local record M
         "UNMODIFIED"
     end
 
+    -- The number of examples that have each field. An example can have more than one of these fields, so the counts can add up to more than exampleCount.
+    record ExampleCountByField
+        -- The number of examples that have turns.
+        turns: number
+        -- The number of examples that have input.
+        input: number
+        -- The number of examples that have actor_profile.
+        actorProfile: number
+    end
+
     record GetDatasetOutput
         -- The Amazon Resource Name (ARN) of the dataset.
         datasetArn: string
@@ -2626,6 +2828,8 @@ local record M
         kmsKeyArn: string
         -- The number of examples in the DRAFT.
         exampleCount: number
+        -- The number of examples that have each field, for the resolved version. Absent when the counts are unknown.
+        exampleCountByField: ExampleCountByField
         -- Presigned Amazon S3 URL to download the consolidated dataset file for the resolved version. Expires after 5 minutes. Omitted if the file does not yet exist.
         downloadUrl: string
         -- Expiry timestamp for the download URL.
@@ -2638,11 +2842,33 @@ local record M
         tags: {string : string}
     end
 
+    enum ExampleField
+        "TURNS"
+        "INPUT"
+        "ACTOR_PROFILE"
+    end
+
+    -- A condition on the fields of an example.
+    record ExampleFieldCondition
+        -- Matches examples that have at least one of these fields. Required.
+        anyOf: {string}
+    end
+
+    -- A filter for ListDatasetExamples.
+    record ListDatasetExamplesFilter
+        -- Returns only examples created by this dataset generation. Specify one ID.
+        generationIds: {string}
+        -- Returns only examples that meet at least one of these conditions. Examples last written before example field filtering was available never match.
+        exampleFields: {ExampleFieldCondition}
+    end
+
     record ListDatasetExamplesInput
         -- The unique identifier of the dataset.
         datasetId: string
-        -- Version to paginate: "DRAFT" or a version number. Defaults to DRAFT if absent. Only used on the first request; for subsequent pages, the version is extracted from the pagination token.
+        -- Version to paginate: "DRAFT" or a version number. Defaults to DRAFT if absent on the first request. With a pagination token, the version comes from the token: you can omit this member, and a value that differs from the token's version is rejected with a ValidationException.
         datasetVersion: string
+        -- A filter to apply to the examples.
+        filter: ListDatasetExamplesFilter
         -- Maximum number of examples to return per page.
         maxResults: number
         -- The token for the next page of results.
@@ -2662,7 +2888,25 @@ local record M
         nextToken: string
     end
 
+    -- A condition on the number of examples that have the given fields. The count includes each example that has at least one of the fields in anyOf.
+    record ExampleCountByFieldCondition
+        -- The fields to count. An example counts if it has at least one of these fields. Required.
+        anyOf: {string}
+        -- The minimum count, inclusive.
+        min: number
+        -- The maximum count, inclusive.
+        max: number
+    end
+
+    -- A filter for ListDatasets.
+    record ListDatasetsFilter
+        -- Returns only datasets whose DRAFT example counts meet at least one of these conditions.
+        exampleCountByField: {ExampleCountByFieldCondition}
+    end
+
     record ListDatasetsInput
+        -- A filter to apply to the datasets.
+        filter: ListDatasetsFilter
         -- The token for the next page of results.
         nextToken: string
         -- The maximum number of datasets to return per page.
@@ -2687,6 +2931,8 @@ local record M
         schemaType: string
         -- The number of examples in the dataset.
         exampleCount: number
+        -- The number of examples that have each field, for the DRAFT. Absent when the counts are unknown.
+        exampleCountByField: ExampleCountByField
         -- The timestamp when the dataset was created.
         createdAt: number
         -- The timestamp when the dataset was last updated.
@@ -2700,9 +2946,17 @@ local record M
         nextToken: string
     end
 
+    -- A filter for ListDatasetVersions.
+    record ListDatasetVersionsFilter
+        -- Returns only versions whose example counts meet at least one of these conditions.
+        exampleCountByField: {ExampleCountByFieldCondition}
+    end
+
     record ListDatasetVersionsInput
         -- The unique identifier of the dataset.
         datasetId: string
+        -- A filter to apply to the dataset versions.
+        filter: ListDatasetVersionsFilter
         -- The token for the next page of results.
         nextToken: string
         -- The maximum number of versions to return per page.
@@ -2715,6 +2969,8 @@ local record M
         datasetVersion: string
         -- The number of examples in this version.
         exampleCount: number
+        -- The number of examples that have each field, for this version. Absent when the counts are unknown.
+        exampleCountByField: ExampleCountByField
         -- The timestamp when this version was published.
         createdAt: number
     end
@@ -3354,6 +3610,17 @@ local record M
         lambda: LambdaInterceptorConfiguration
     end
 
+    enum ResponseInterceptionMode
+        "BUFFERED"
+        "STREAM"
+    end
+
+    -- Specifies the settings that the gateway uses to send a streamed target response to the interceptor in batches.
+    record ResponseStreamingConfiguration
+        -- Specifies the maximum number of response events that the gateway sends to the interceptor in one invocation. The interceptor's output for the first batch determines the status code and headers of the response. The gateway ignores the status code and headers that the interceptor returns for later batches.
+        maxEventsPerInvocation: number
+    end
+
     -- The configuration for an interceptor on a gateway. This structure defines settings for an interceptor that will be invoked during the invocation of the gateway.
     record GatewayInterceptorConfiguration
         -- The infrastructure settings of an interceptor configuration. This structure defines how the interceptor can be invoked.
@@ -3362,6 +3629,10 @@ local record M
         interceptionPoints: {string}
         -- The configuration for the input of the interceptor. This field specifies how the input to the interceptor is constructed
         inputConfiguration: InterceptorInputConfiguration
+        -- Specifies how the interceptor processes streamed target responses. You can set this field only on an interceptor that includes the RESPONSE interception point. Valid values include: BUFFERED - The gateway collects the complete target response and then invokes the interceptor once. This is the default. STREAM - The gateway sends a streamed target response to the interceptor in batches of events and returns each processed batch to the client as soon as it's ready. Non-streamed responses still use BUFFERED processing. If you specify STREAM, you must also specify responseStreamingConfiguration, and the input configuration can't exclude the response body.
+        responseInterceptionMode: string
+        -- Specifies the batching settings for a streamed response. Specify this field only when responseInterceptionMode is STREAM. You must specify it for STREAM.
+        responseStreamingConfiguration: ResponseStreamingConfiguration
     end
 
     enum GatewayPolicyEngineMode
@@ -3448,6 +3719,8 @@ local record M
         tags: {string : string}
         -- The public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header. Specify this when clients reach the gateway through your own proxy or custom domain.
         domainOverride: DomainOverride
+        -- The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+        workloadIdentityTemplateArn: string
     end
 
     -- The Lambda configuration for custom transformations. This structure defines the Lambda function that the gateway invokes to transform data.
@@ -3529,6 +3802,8 @@ local record M
         wafConfiguration: WafConfiguration
         -- The public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header.
         domainOverride: DomainOverride
+        -- The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+        workloadIdentityTemplateArn: string
     end
 
     record DeleteGatewayInput
@@ -3596,6 +3871,8 @@ local record M
         wafConfiguration: WafConfiguration
         -- The public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header.
         domainOverride: DomainOverride
+        -- The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+        workloadIdentityTemplateArn: string
     end
 
     record ListGatewaysInput
@@ -3623,6 +3900,8 @@ local record M
         authorizerType: string
         -- The protocol type used by the gateway.
         protocolType: string
+        -- The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+        workloadIdentityTemplateArn: string
     end
 
     record ListGatewaysOutput
@@ -3662,6 +3941,8 @@ local record M
         wafConfiguration: WafConfiguration
         -- The updated public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header. Specify this when clients reach the gateway through your own proxy or custom domain.
         domainOverride: DomainOverride
+        -- The updated Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+        workloadIdentityTemplateArn: string
     end
 
     record UpdateGatewayOutput
@@ -3710,6 +3991,8 @@ local record M
         wafConfiguration: WafConfiguration
         -- The public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header.
         domainOverride: DomainOverride
+        -- The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+        workloadIdentityTemplateArn: string
     end
 
     enum MatchOperator
@@ -3992,6 +4275,19 @@ local record M
         defaultReturnUrl: string
     end
 
+    enum SvidSigningAlgorithm
+        "RS256"
+        "ES384"
+    end
+
+    -- A JSON Web Token SVID (JWT-SVID) credential provider for gateway authentication. This structure contains the configuration for authenticating with the target endpoint using a JWT-SVID that represents the gateway's workload identity, scoped to the audience that you specify.
+    record SvidCredentialProvider
+        -- The intended recipient of the web identity token. This value populates the aud claim in the JWT and should identify the service or application that will validate and use the token. The external service should verify this claim to ensure the token was intended for their use. Currently, you can specify only one audience.
+        audiences: {string}
+        -- The cryptographic algorithm to use for signing the JSON Web Token (JWT). Valid values: RS256 - RSA with SHA-256 ES384 - ECDSA using the P-384 curve with SHA-384
+        signingAlgorithm: string
+    end
+
     -- A credential provider for gateway authentication. This structure contains the configuration for authenticating with the target endpoint.
     record CredentialProvider
         -- The OAuth credential provider. This provider uses OAuth authentication to access the target endpoint.
@@ -4000,6 +4296,8 @@ local record M
         apiKeyCredentialProvider: GatewayApiKeyCredentialProvider
         -- The IAM credential provider. This provider uses IAM authentication with SigV4 signing to access the target endpoint.
         iamCredentialProvider: IamCredentialProvider
+        -- The JSON Web Token SVID (JWT-SVID) credential provider. This provider uses a JWT-SVID to authenticate with the target endpoint.
+        svidCredentialProvider: SvidCredentialProvider
     end
 
     enum CredentialProviderType
@@ -4008,6 +4306,7 @@ local record M
         "API_KEY"
         "CALLER_IAM_CREDENTIALS"
         "JWT_PASSTHROUGH"
+        "JWT_SVID"
     end
 
     -- The configuration for a credential provider. This structure defines how the gateway authenticates with the target endpoint.
@@ -7053,6 +7352,46 @@ local record M
     enum PaymentCredentialProviderVendorType
         "CoinbaseCDP"
         "StripePrivy"
+        "Stripe"
+        "PayPal"
+        "AmazonPay"
+    end
+
+    enum AmazonPayRegionType
+        "NA"
+        "EU"
+    end
+
+    enum AmazonPayEnvironmentType
+        "LIVE"
+        "SANDBOX"
+    end
+
+    -- Amazon Pay configuration - AgentCore is a hosted Solution Provider (SP). The merchant grants SP
+    -- access in Seller Central out of band, then shares merchantId, storeId, and authorizationToken:
+    -- either the MWSAuthToken (amzn.mws.) from the grant, or the delegated token from the V2
+    -- authorization-token exchange. The vend exchanges an MWSAuthToken with the AgentCore Payments
+    -- live SP key, signs each call (AMZN-PAY-RSASSA-PSS-V2) with the SP KMS key named on the vend
+    -- request, and sends the delegated token in the X-Amz-Pay-AuthToken header.
+    -- https://developer.amazon.com/docs/amazon-pay-registration/token-exchange.html
+    record AmazonPayConfigurationInput
+        -- Amazon Pay merchant ID (Seller ID) of the merchant account.
+        merchantId: string
+        -- Amazon Pay client store ID of the merchant's store.
+        storeId: string
+        -- Inline MWSAuthToken or delegated authorization token (MANAGED). Mutually exclusive with
+        -- authorizationTokenConfig. AgentCore stores it as given and exchanges an MWSAuthToken at vend.
+        authorizationToken: string
+        -- Where the authorization token is stored: MANAGED by AgentCore or EXTERNAL in your Secrets Manager secret.
+        authorizationTokenSource: string
+        -- Reference to your Secrets Manager secret that holds the authorization token (EXTERNAL). Mutually
+        -- exclusive with authorizationToken.
+        authorizationTokenConfig: SecretReference
+        -- Amazon Pay environment: LIVE or SANDBOX.
+        environment: string
+        -- The Amazon Pay region the merchant's authorization token belongs to (NA or EU). AgentCore
+        -- uses it to pick the Amazon Pay API host and the x-amz-pay-region value.
+        amazonPayRegion: string
     end
 
     -- Coinbase CDP configuration — credentials provided by Coinbase Developer Platform.
@@ -7071,6 +7410,53 @@ local record M
         walletSecretSource: string
         -- A reference to the Amazon Web Services Secrets Manager secret that stores the wallet secret. This includes the secret ID and the JSON key used to extract the wallet secret value from the secret. Required when walletSecretSource is set to EXTERNAL.
         walletSecretConfig: SecretReference
+    end
+
+    enum PayPalEnvironmentType
+        "LIVE"
+        "SANDBOX"
+    end
+
+    -- PayPal configuration - the merchant's own PayPal REST app (clientId/clientSecret created in the
+    -- PayPal Developer Dashboard). AgentCore mints a short-lived OAuth2 access token from these
+    -- credentials when you request a token. https://developer.paypal.com/api/rest/
+    record PayPalConfigurationInput
+        -- PayPal REST app client ID.
+        clientId: string
+        -- Inline client secret. AgentCore stores it for you (clientSecretSource MANAGED). Mutually
+        -- exclusive with clientSecretConfig.
+        clientSecret: string
+        -- Where the client secret is stored: MANAGED (inline) or EXTERNAL (Secrets Manager reference).
+        clientSecretSource: string
+        -- Reference to your Secrets Manager secret that holds the client secret (EXTERNAL). Mutually
+        -- exclusive with clientSecret.
+        clientSecretConfig: SecretReference
+        -- PayPal environment: LIVE or SANDBOX.
+        environment: string
+    end
+
+    -- Stripe configuration - a restricted key the merchant creates in the Stripe Dashboard.
+    -- Stripe documents these as restricted API keys: https://docs.stripe.com/keys/restricted-api-keys
+    -- The key is supplied only as a Secrets Manager reference. AgentCore accepts a restricted key
+    -- (`rk_live_*` or `rk_test_*`) and rejects a secret key (`sk_*`) or a publishable key (`pk_*`).
+    -- Rotate by pointing restrictedKeyConfig at a new secret version.
+    record StripeConfigurationInput
+        -- The restricted key value, supplied inline. Use this when AgentCore should own the secret
+        -- (MANAGED): the service stores the value in a service-linked Secrets Manager secret.
+        -- Mutually exclusive with restrictedKeyConfig.
+        restrictedKey: string
+        -- Who owns the Secrets Manager secret: MANAGED for AgentCore, EXTERNAL for the merchant.
+        -- Optional — supply restrictedKey inline and MANAGED is implied, matching CoinbaseCDP
+        -- and StripePrivy.
+        restrictedKeySource: string
+        -- Secrets Manager reference to a restricted key the merchant owns (EXTERNAL). Preferred over
+        -- restrictedKey: the value never travels through this API, so it stays out of the CloudTrail
+        -- request body and out of shell history. Mutually exclusive with restrictedKey.
+        restrictedKeyConfig: SecretReference
+        -- Stripe publishable key (pk_live_* or pk_test_*). Optional. Public by Stripe's design, so it
+        -- is stored as a plain attribute on the provider record, never in Secrets Manager. Its mode
+        -- must match the restricted key's (pk_test_ with rk_test_, pk_live_ with rk_live_).
+        publishableKey: string
     end
 
     -- Stripe Privy configuration — credentials provided by Stripe and Privy.
@@ -7099,6 +7485,12 @@ local record M
         coinbaseCdpConfiguration: CoinbaseCdpConfigurationInput
         -- The Stripe Privy configuration.
         stripePrivyConfiguration: StripePrivyConfigurationInput
+        -- Configuration for a Stripe payment credential provider.
+        stripeConfiguration: StripeConfigurationInput
+        -- Configuration for a PayPal payment credential provider.
+        payPalConfiguration: PayPalConfigurationInput
+        -- Configuration for an Amazon Pay payment credential provider.
+        amazonPayConfiguration: AmazonPayConfigurationInput
     end
 
     record CreatePaymentCredentialProviderInput
@@ -7110,6 +7502,25 @@ local record M
         providerConfigurationInput: PaymentProviderConfigurationInput
         -- Optional tags for resource organization.
         tags: {string : string}
+    end
+
+    -- Amazon Pay configuration output with secret ARNs. No SP key pair (service-owned) and no raw
+    -- token value.
+    record AmazonPayConfigurationOutput
+        -- Amazon Pay merchant ID (Seller ID) of the merchant account.
+        merchantId: string
+        -- Amazon Pay client store ID of the merchant's store.
+        storeId: string
+        -- ARN of the secret that holds the authorization token.
+        authorizationTokenArn: Secret
+        -- JSON key of the authorization token inside the secret value, for an EXTERNAL secret.
+        authorizationTokenJsonKey: string
+        -- Where the authorization token is stored: MANAGED by AgentCore or EXTERNAL in your Secrets Manager secret.
+        authorizationTokenSource: string
+        -- Amazon Pay environment: LIVE or SANDBOX.
+        environment: string
+        -- The Amazon Pay region the merchant's authorization token belongs to (NA or EU).
+        amazonPayRegion: string
     end
 
     -- Coinbase CDP configuration output with secret ARNs.
@@ -7126,6 +7537,47 @@ local record M
         walletSecretJsonKey: string
         -- The source type of the wallet secret. Either MANAGED if the secret is managed by the service, or EXTERNAL if managed by the user in Amazon Web Services Secrets Manager.
         walletSecretSource: string
+    end
+
+    -- PayPal configuration output with secret ARNs
+    record PayPalConfigurationOutput
+        -- PayPal REST app client ID.
+        clientId: string
+        -- ARN of the secret that holds the client secret.
+        clientSecretArn: Secret
+        -- The key within the Secrets Manager secret's JSON payload that holds the client secret.
+        -- Present only when the secret stores the value under a named key rather than as the whole payload.
+        clientSecretJsonKey: string
+        -- Where the client secret is stored: MANAGED (inline) or EXTERNAL (Secrets Manager reference).
+        clientSecretSource: string
+        -- PayPal environment: LIVE or SANDBOX.
+        environment: string
+    end
+
+    -- Stripe configuration output with secret ARNs
+    -- Stripe configuration output for a MANUAL provider.
+    -- Scoped to MANUAL on purpose. A QUICK_CREATE provider holds an OAuth access and refresh token and
+    -- no restricted key, so it needs its own output shape rather than reusing this one — sharing it
+    -- would leave a caller unable to tell which credential members to expect, since neither shape
+    -- carries a mode discriminator.
+    record StripeConfigurationOutput
+        -- Secrets Manager ARN of the restricted key. Always present: a MANUAL provider either points at
+        -- the merchant's own secret (EXTERNAL) or at the service-linked secret AgentCore wrote (MANAGED).
+        restrictedKeyArn: Secret
+        -- The key within the Secrets Manager secret's JSON payload that holds the restricted key.
+        -- Present only when the secret stores the value under a named key rather than as the whole payload.
+        restrictedKeyJsonKey: string
+        -- Where the restricted key is stored: MANAGED (inline) or EXTERNAL (Secrets Manager reference).
+        restrictedKeySource: string
+        -- The Stripe account the restricted key belongs to.
+        -- Reserved, and not populated yet: resolving it needs a Stripe GET /v1/account call the service
+        -- does not make. Treat it as server-written and immutable — no request member sets it, and an
+        -- update carries the stored value forward untouched. The check that a rotated key still belongs
+        -- to the same Stripe account is NOT implemented, so do not rely on this field as a control.
+        connectedAccountId: string
+        -- Stripe publishable key stored on the provider record. Present only when the merchant supplied
+        -- one at create/update. Public by design, so it is echoed in plaintext, not as a secret ARN.
+        publishableKey: string
     end
 
     -- Stripe Privy configuration output with secret ARNs.
@@ -7152,6 +7604,12 @@ local record M
         coinbaseCdpConfiguration: CoinbaseCdpConfigurationOutput
         -- The Stripe Privy configuration.
         stripePrivyConfiguration: StripePrivyConfigurationOutput
+        -- Configuration of a Stripe payment credential provider.
+        stripeConfiguration: StripeConfigurationOutput
+        -- Configuration of a PayPal payment credential provider.
+        payPalConfiguration: PayPalConfigurationOutput
+        -- Configuration of an Amazon Pay payment credential provider.
+        amazonPayConfiguration: AmazonPayConfigurationOutput
     end
 
     record CreatePaymentCredentialProviderOutput
@@ -7394,12 +7852,23 @@ local record M
         credentialProviderArn: string
     end
 
-    -- The credential provider configuration for a payment connector. Specifies the payment provider type and its associated credential provider.
+    -- The configuration for an Amazon Web Services Billing payment connector. Payments made through an Amazon Web Services Billing payment connector are charged to the Amazon Web Services account that owns the payment manager, and appear on that account's Amazon Web Services bill as Amazon Web Services Marketplace charges.
+    record AwsBillingConnectorConfiguration
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Marketplace service-linked role in the account that owns the payment manager. The service sets this value when it creates the connector.
+        iamRoleArn: string
+    end
+
+    -- The configuration for a payment connector. Specifies the payment provider type and either its associated credential provider or, for an Amazon Web Services Billing payment connector, its billing configuration.
     record CredentialsProviderConfiguration
         -- The credential provider configuration for a Coinbase CDP payment connector.
         coinbaseCDP: PaymentCredentialProviderConfiguration
         -- The credential provider configuration for a Stripe Privy payment connector.
         stripePrivy: PaymentCredentialProviderConfiguration
+        stripe: PaymentCredentialProviderConfiguration
+        payPal: PaymentCredentialProviderConfiguration
+        amazonPay: PaymentCredentialProviderConfiguration
+        -- The configuration for an Amazon Web Services Billing payment connector. The service sets this configuration when it creates the connector and returns it in responses. Don't specify it when you create an Amazon Web Services Billing payment connector.
+        awsBilling: AwsBillingConnectorConfiguration
     end
 
     enum PaymentConnectorProvisionMode
@@ -7410,6 +7879,10 @@ local record M
     enum PaymentConnectorType
         "CoinbaseCDP"
         "StripePrivy"
+        "Stripe"
+        "PayPal"
+        "AmazonPay"
+        "AwsBilling"
     end
 
     record CreatePaymentConnectorInput
@@ -7419,7 +7892,7 @@ local record M
         name: string
         -- A description of the payment connector.
         description: string
-        -- The credential provider configurations for the payment connector. These configurations specify how the connector authenticates with the payment provider.
+        -- The credential provider configurations for the payment connector. These configurations specify how the connector authenticates with the payment provider. For an AwsBilling payment connector, omit this parameter or specify an empty list. The service uses the Amazon Web Services Marketplace service-linked role in your account, which must exist before you create the connector, and you must have permission to call iam:GetRole on it.
         credentialProviderConfigurations: {CredentialsProviderConfiguration}
         -- The provision mode for creating the payment connector. If you don't specify a value, the default is MANUAL. MANUAL - You provide the credential provider configurations directly. QUICK_CREATE - The service orchestrates OAuth consent and provisions the credential provider for you.
         provisionMode: string
@@ -7650,6 +8123,32 @@ local record M
         kmsKeyArn: string
     end
 
+    -- Identifies the API key credential provider in AgentCore Identity that stores the API key for a third-party guardrail provider.
+    record PolicyInformationProviderApiKeyCredentialProvider
+        -- The Amazon Resource Name (ARN) of the API key credential provider in AgentCore Identity that stores your provider API key.
+        arn: string
+    end
+
+    -- Represents the IAM credential type, which only the built-in BedrockGuardrails provider uses. The structure has no fields because the policy engine calls the provider with Amazon Web Services credentials instead of a credential provider.
+    record PolicyInformationProviderIamCredentials
+    end
+
+    -- Specifies the credential provider that a policy engine uses to call a guardrail provider.
+    record PolicyInformationProviderCredentialProvider
+        -- An API key credential provider in AgentCore Identity that stores your provider API key. Use it for every third-party provider.
+        apiKey: PolicyInformationProviderApiKeyCredentialProvider
+        -- The policy engine calls the provider with Amazon Web Services credentials instead of a credential provider. Only the built-in BedrockGuardrails provider reports this value, and you can't specify it in a request.
+        iam: PolicyInformationProviderIamCredentials
+    end
+
+    -- Specifies a third-party guardrail provider to register when you create a policy engine. It includes the API key credential provider that stores your provider API key and, optionally, the URL of your provider endpoint.
+    record CreatePolicyInformationProviderConfiguration
+        -- The credential provider that the policy engine uses to call the provider. Specify the API key credential provider in AgentCore Identity that stores your provider API key.
+        credentialProvider: PolicyInformationProviderCredentialProvider
+        -- The URL of your provider endpoint. If you omit it, CheckPoint, PromptSecurity, and Zscaler use their default URL. Netskope and Rubrik have no default URL, so you must specify it. The URL must use HTTPS and must not include a port. Its host name must match the provider: CheckPoint https://api.lakera.ai, which is also the default. Netskope The API URL of your Netskope tenant, https://tenant.goskope.com/api/v2. Required. PromptSecurity The regional host name of your Prompt Security tenant, https://region.prompt.security. The default is https://useast.prompt.security. Rubrik The moderation webhook URL of your Rubrik Agent Cloud tenant, on a host name such as webhooks.air-prod.predibase.com. Required. Zscaler https://api.zseclipse.net, which is the default, or a regional host name such as https://api.us1.zseclipse.net.
+        url: string
+    end
+
     record CreatePolicyEngineInput
         -- The customer-assigned immutable name for the policy engine. This name identifies the policy engine and cannot be changed after creation.
         name: string
@@ -7661,6 +8160,18 @@ local record M
         encryptionKeyArn: string
         -- A map of tag keys and values to assign to an AgentCore Policy. Tags enable you to categorize your resources in different ways, for example, by purpose, owner, or environment.
         tags: {string : string}
+        -- The third-party guardrail providers to register on the policy engine, keyed by provider ID. After you register a provider, the policies in the policy engine can call its checks in a guardrails condition block (when guardrails or unless guardrails). Valid provider IDs: CheckPoint Check Point AI Guardrails Netskope Netskope AI Guardrails PromptSecurity Prompt Security Rubrik Rubrik Agent Cloud Zscaler Zscaler AI Guard For more information about each provider, see Supported providers. Amazon Bedrock Guardrails (BedrockGuardrails) is a built-in provider on every policy engine. You can't include it in this map.
+        policyInformationProviderConfiguration: {string : CreatePolicyInformationProviderConfiguration}
+    end
+
+    enum PolicyInformationProviderParameterTypeName
+        "string"
+        "integer"
+        "long"
+        "bool"
+        "decimal"
+        "set"
+        "record"
     end
 
     enum PolicyEngineStatus
@@ -7673,77 +8184,14 @@ local record M
         "DELETE_FAILED"
     end
 
-    record CreatePolicyEngineOutput
-        -- The unique identifier for the created policy engine. This system-generated identifier consists of the user name plus a 10-character generated suffix and is used for all subsequent policy engine operations.
-        policyEngineId: string
-        -- The customer-assigned name of the created policy engine. This matches the name provided in the request and serves as the human-readable identifier.
-        name: string
-        -- The timestamp when the policy engine was created. This is automatically set by the service and used for auditing and lifecycle management.
-        createdAt: number
-        -- The timestamp when the policy engine was last updated. For newly created policy engines, this matches the createdAt timestamp.
-        updatedAt: number
-        -- The Amazon Resource Name (ARN) of the created policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
-        policyEngineArn: string
-        -- The current status of the policy engine. A status of ACTIVE indicates the policy engine is ready for use.
-        status: string
-        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-        encryptionKeyArn: string
-        -- A human-readable description of the policy engine's purpose.
-        description: string
-        -- Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine creation process.
-        statusReasons: {string}
-    end
-
     record DeletePolicyEngineInput
         -- The unique identifier of the policy engine to be deleted. This must be a valid policy engine ID that exists within the account.
         policyEngineId: string
     end
 
-    record DeletePolicyEngineOutput
-        -- The unique identifier of the policy engine being deleted. This confirms which policy engine the deletion operation targets.
-        policyEngineId: string
-        -- The customer-assigned name of the deleted policy engine.
-        name: string
-        -- The timestamp when the deleted policy engine was originally created.
-        createdAt: number
-        -- The timestamp when the deleted policy engine was last modified before deletion. This tracks the final state of the policy engine before it was removed from the system.
-        updatedAt: number
-        -- The Amazon Resource Name (ARN) of the deleted policy engine. This globally unique identifier confirms which policy engine resource was successfully removed.
-        policyEngineArn: string
-        -- The status of the policy engine deletion operation. This provides status about any issues that occurred during the deletion process.
-        status: string
-        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-        encryptionKeyArn: string
-        -- The human-readable description of the deleted policy engine.
-        description: string
-        -- Additional information about the deletion status. This provides details about the deletion process or any issues that may have occurred.
-        statusReasons: {string}
-    end
-
     record GetPolicyEngineInput
         -- The unique identifier of the policy engine to be retrieved. This must be a valid policy engine ID that exists within the account.
         policyEngineId: string
-    end
-
-    record GetPolicyEngineOutput
-        -- The unique identifier of the retrieved policy engine. This matches the policy engine ID provided in the request and serves as the system identifier.
-        policyEngineId: string
-        -- The customer-assigned name of the policy engine. This is the human-readable identifier that was specified when the policy engine was created.
-        name: string
-        -- The timestamp when the policy engine was originally created.
-        createdAt: number
-        -- The timestamp when the policy engine was last modified. This tracks the most recent changes to the policy engine configuration.
-        updatedAt: number
-        -- The Amazon Resource Name (ARN) of the policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
-        policyEngineArn: string
-        -- The current status of the policy engine.
-        status: string
-        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-        encryptionKeyArn: string
-        -- The human-readable description of the policy engine's purpose and scope. This helps administrators understand the policy engine's role in governance.
-        description: string
-        -- Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine.
-        statusReasons: {string}
     end
 
     record GetPolicyEngineSummaryInput
@@ -7773,35 +8221,6 @@ local record M
         nextToken: string
         -- The maximum number of policy engines to return in a single response. If not specified, the default is 10 policy engines per page, with a maximum of 100 per page.
         maxResults: number
-    end
-
-    -- Represents a policy engine resource within the AgentCore Policy system. Policy engines serve as containers for grouping related policies and provide the execution context for policy evaluation and management. Each policy engine can be associated with one Gateway (one engine per Gateway), where it intercepts all agent tool calls and evaluates them against the contained policies before allowing tools to execute. The policy engine maintains the Cedar schema generated from the Gateway's tool manifest, ensuring that policies are validated against the actual tools and parameters available. Policy engines support two enforcement modes that can be configured when associating with a Gateway: log-only mode for testing (evaluates decisions without blocking) and enforce mode for production (actively allows or denies based on policy evaluation).
-    record PolicyEngine
-        -- The unique identifier for the policy engine. This system-generated identifier consists of the user name plus a 10-character generated suffix and serves as the primary key for policy engine operations.
-        policyEngineId: string
-        -- The customer-assigned immutable name for the policy engine. This human-readable identifier must be unique within the account and cannot exceed 48 characters.
-        name: string
-        -- The timestamp when the policy engine was originally created. This is automatically set by the service and used for auditing and lifecycle management.
-        createdAt: number
-        -- The timestamp when the policy engine was last modified. This tracks the most recent changes to the policy engine configuration or metadata.
-        updatedAt: number
-        -- The Amazon Resource Name (ARN) of the policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
-        policyEngineArn: string
-        -- The current status of the policy engine.
-        status: string
-        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-        encryptionKeyArn: string
-        -- A human-readable description of the policy engine's purpose and scope. Limited to 4,096 characters, this helps administrators understand the policy engine's role in the overall governance strategy.
-        description: string
-        -- Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine lifecycle.
-        statusReasons: {string}
-    end
-
-    record ListPolicyEnginesOutput
-        -- An array of policy engine objects that exist in the account. Each policy engine object contains the engine metadata, status, and key identifiers for further operations.
-        policyEngines: {PolicyEngine}
-        -- A pagination token that can be used in subsequent ListPolicyEngines calls to retrieve additional results. This token is only present when there are more results available.
-        nextToken: string
     end
 
     record ListPolicyEngineSummariesInput
@@ -7836,32 +8255,33 @@ local record M
         nextToken: string
     end
 
+    -- A new URL for a third-party guardrail provider. For a provider with a default URL (CheckPoint, PromptSecurity, or Zscaler), send an empty object to return to the default URL.
+    record UpdatedPolicyInformationProviderUrl
+        -- The URL of your provider endpoint. For a provider with a default URL (CheckPoint, PromptSecurity, or Zscaler), omit this field to return to the default URL. The URL must use HTTPS and must not include a port, and its host name must match the provider: CheckPoint api.lakera.ai Netskope A subdomain of goskope.com PromptSecurity A subdomain of prompt.security Rubrik A Rubrik Agent Cloud webhook host name, such as webhooks.air-prod.predibase.com Zscaler api.zseclipse.net or a regional host name such as api.us1.zseclipse.net
+        optionalValue: string
+    end
+
+    -- Specifies the configuration fields to change for a third-party guardrail provider. Fields that you omit keep their current values. To register a provider that isn't on the policy engine yet, specify credentialProvider in this object.
+    record UpdatePolicyInformationProviderConfiguration
+        -- The credential provider that the policy engine uses to call the provider. Specify the API key credential provider in AgentCore Identity that stores your provider API key.
+        credentialProvider: PolicyInformationProviderCredentialProvider
+        -- The provider URL to set. For a provider with a default URL (CheckPoint, PromptSecurity, or Zscaler), send an empty object to return to the default URL.
+        url: UpdatedPolicyInformationProviderUrl
+    end
+
+    -- An update to one third-party guardrail provider on a policy engine. To register the provider or change its configuration, set the providerConfiguration field of this object. To remove the provider from the policy engine, send an empty object.
+    record UpdatedPolicyInformationProviderConfiguration
+        -- The configuration fields to set for the provider. Omit this field to remove the provider from the policy engine.
+        providerConfiguration: UpdatePolicyInformationProviderConfiguration
+    end
+
     record UpdatePolicyEngineInput
         -- The unique identifier of the policy engine to be updated.
         policyEngineId: string
         -- The new description for the policy engine.
         description: UpdatedDescription
-    end
-
-    record UpdatePolicyEngineOutput
-        -- The unique identifier of the updated policy engine.
-        policyEngineId: string
-        -- The name of the updated policy engine.
-        name: string
-        -- The original creation timestamp of the policy engine.
-        createdAt: number
-        -- The timestamp when the policy engine was last updated.
-        updatedAt: number
-        -- The ARN of the updated policy engine.
-        policyEngineArn: string
-        -- The current status of the updated policy engine.
-        status: string
-        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-        encryptionKeyArn: string
-        -- The updated description of the policy engine.
-        description: string
-        -- Additional information about the update status.
-        statusReasons: {string}
+        -- Specifies the changes to make to the third-party guardrail providers registered on the policy engine, keyed by provider ID. Only the providers and fields that you include change. For each provider ID, do one of the following: To register the provider or change its configuration, set the providerConfiguration field of the entry. To remove the provider from the policy engine, send an empty object as the entry. You can't remove a provider while a policy in the policy engine depends on it. Valid provider IDs are CheckPoint, Netskope, PromptSecurity, Rubrik, and Zscaler. You can't include the built-in BedrockGuardrails provider in this map.
+        policyInformationProviderConfiguration: {string : UpdatedPolicyInformationProviderConfiguration}
     end
 
     record GetPolicyGenerationInput
@@ -9163,6 +9583,18 @@ local record M
         lastUpdatedTime: number
     end
 
+    -- Describes the type of an argument or result of a guardrail check or method.
+    record PolicyInformationProviderParameterType
+        -- The kind of value. Valid values: string A string. integer An integer. long A long integer. bool A Boolean value. decimal A decimal number. set A set of values of the type in items. record A record with the fields in fields.
+        parameterType: string
+        -- The type of the elements, when parameterType is set.
+        items: PolicyInformationProviderParameterType
+        -- The fields and their types, keyed by field name, when parameterType is record.
+        fields: {string : PolicyInformationProviderParameterType}
+        -- The names of the fields that are always present, when parameterType is record.
+        required: {string}
+    end
+
     -- A schema definition for a gateway target. This structure defines the structure of the API that the target exposes.
     record SchemaDefinition
         -- The properties of the schema definition. These properties define the fields in the schema.
@@ -9185,6 +9617,16 @@ local record M
         inputSchema: SchemaDefinition
         -- The output schema for the tool. This schema defines the structure of the output that the tool produces.
         outputSchema: SchemaDefinition
+    end
+
+    -- Describes a method that you can call on the result of a guardrail check. Methods include allowed, which reports whether a profile check allows the content, and the aggregations maxConfidenceScore, minConfidenceScore, count, and categories. For more information, see Aggregations.
+    record PolicyInformationProviderMethod
+        -- The type of the value that the method is called on.
+        inputType: PolicyInformationProviderParameterType
+        -- The types of the arguments that the method takes, in order. The list is empty when the method takes no arguments.
+        argumentTypes: {PolicyInformationProviderParameterType}
+        -- The type of the value that the method returns.
+        outputType: PolicyInformationProviderParameterType
     end
 
     -- A tool schema for a gateway target. This structure defines the schema for a tool that the target exposes through the Model Context Protocol.
@@ -9415,9 +9857,154 @@ local record M
         certificateConfigurations: {CertificateConfiguration}
     end
 
+    -- Describes a check that a guardrail provider offers: the arguments that it takes, the type of its result, and the methods that you can call on the result.
+    record PolicyInformationProviderCapability
+        -- The types of the arguments that the check takes, in order. For example, CheckPoint::Custom takes a profile name as a string, followed by the content to assess as a set.
+        argumentTypes: {PolicyInformationProviderParameterType}
+        -- The type of the result that the check returns.
+        outputType: PolicyInformationProviderParameterType
+        -- The methods that you can call on the result of the check, keyed by method name. For example, CheckPoint::Custom offers allowed, and checks with categories offer aggregations such as maxConfidenceScore and count.
+        availableMethods: {string : PolicyInformationProviderMethod}
+    end
+
     record SynchronizeGatewayTargetsOutput
         -- The gateway targets for synchronization.
         targets: {GatewayTarget}
+    end
+
+    -- Describes a guardrail provider registered on a policy engine. It includes the credential provider, the URL through which the policy engine calls the provider, the provider settings, and the checks that the provider offers.
+    record PolicyInformationProviderConfiguration
+        -- The credential provider that the policy engine uses to call the provider. It is one of the following: For a third-party provider, the API key credential provider that stores your provider API key. For the built-in BedrockGuardrails provider, IAM. The policy engine calls Amazon Bedrock Guardrails with Amazon Web Services credentials instead of a credential provider.
+        credentialProvider: PolicyInformationProviderCredentialProvider
+        -- The URL through which the policy engine calls the provider. If you didn't specify a URL, the policy engine uses the provider's default URL.
+        url: string
+        -- The provider settings, keyed by setting name, including windowSize. You can't change these settings.
+        settings: {string : any}
+        -- The checks that the provider offers, keyed by check name, such as CheckPoint::PromptAttack. Policies call these checks in a guardrails condition block.
+        providerCapabilities: {string : PolicyInformationProviderCapability}
+    end
+
+    record CreatePolicyEngineOutput
+        -- The unique identifier for the created policy engine. This system-generated identifier consists of the user name plus a 10-character generated suffix and is used for all subsequent policy engine operations.
+        policyEngineId: string
+        -- The customer-assigned name of the created policy engine. This matches the name provided in the request and serves as the human-readable identifier.
+        name: string
+        -- The timestamp when the policy engine was created. This is automatically set by the service and used for auditing and lifecycle management.
+        createdAt: number
+        -- The timestamp when the policy engine was last updated. For newly created policy engines, this matches the createdAt timestamp.
+        updatedAt: number
+        -- The Amazon Resource Name (ARN) of the created policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
+        policyEngineArn: string
+        -- The current status of the policy engine. A status of ACTIVE indicates the policy engine is ready for use.
+        status: string
+        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+        encryptionKeyArn: string
+        -- A human-readable description of the policy engine's purpose.
+        description: string
+        -- Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine creation process.
+        statusReasons: {string}
+        -- The guardrail providers registered on the new policy engine, keyed by provider ID. They include the third-party providers from the request and the built-in BedrockGuardrails provider.
+        policyInformationProviderConfiguration: {string : PolicyInformationProviderConfiguration}
+    end
+
+    record DeletePolicyEngineOutput
+        -- The unique identifier of the policy engine being deleted. This confirms which policy engine the deletion operation targets.
+        policyEngineId: string
+        -- The customer-assigned name of the deleted policy engine.
+        name: string
+        -- The timestamp when the deleted policy engine was originally created.
+        createdAt: number
+        -- The timestamp when the deleted policy engine was last modified before deletion. This tracks the final state of the policy engine before it was removed from the system.
+        updatedAt: number
+        -- The Amazon Resource Name (ARN) of the deleted policy engine. This globally unique identifier confirms which policy engine resource was successfully removed.
+        policyEngineArn: string
+        -- The status of the policy engine deletion operation. This provides status about any issues that occurred during the deletion process.
+        status: string
+        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+        encryptionKeyArn: string
+        -- The human-readable description of the deleted policy engine.
+        description: string
+        -- Additional information about the deletion status. This provides details about the deletion process or any issues that may have occurred.
+        statusReasons: {string}
+        -- The guardrail providers that were registered on the deleted policy engine, keyed by provider ID.
+        policyInformationProviderConfiguration: {string : PolicyInformationProviderConfiguration}
+    end
+
+    record GetPolicyEngineOutput
+        -- The unique identifier of the retrieved policy engine. This matches the policy engine ID provided in the request and serves as the system identifier.
+        policyEngineId: string
+        -- The customer-assigned name of the policy engine. This is the human-readable identifier that was specified when the policy engine was created.
+        name: string
+        -- The timestamp when the policy engine was originally created.
+        createdAt: number
+        -- The timestamp when the policy engine was last modified. This tracks the most recent changes to the policy engine configuration.
+        updatedAt: number
+        -- The Amazon Resource Name (ARN) of the policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
+        policyEngineArn: string
+        -- The current status of the policy engine.
+        status: string
+        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+        encryptionKeyArn: string
+        -- The human-readable description of the policy engine's purpose and scope. This helps administrators understand the policy engine's role in governance.
+        description: string
+        -- Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine.
+        statusReasons: {string}
+        -- The guardrail providers registered on the policy engine, keyed by provider ID, including the built-in BedrockGuardrails provider. For each provider, the entry shows the credential provider, the URL through which the policy engine calls the provider, the provider settings, and the checks that the provider offers.
+        policyInformationProviderConfiguration: {string : PolicyInformationProviderConfiguration}
+    end
+
+    -- Represents a policy engine resource within the AgentCore Policy system. Policy engines serve as containers for grouping related policies and provide the execution context for policy evaluation and management. Each policy engine can be associated with one Gateway (one engine per Gateway), where it intercepts all agent tool calls and evaluates them against the contained policies before allowing tools to execute. The policy engine maintains the Cedar schema generated from the Gateway's tool manifest, ensuring that policies are validated against the actual tools and parameters available. Policy engines support two enforcement modes that can be configured when associating with a Gateway: log-only mode for testing (evaluates decisions without blocking) and enforce mode for production (actively allows or denies based on policy evaluation).
+    record PolicyEngine
+        -- The unique identifier for the policy engine. This system-generated identifier consists of the user name plus a 10-character generated suffix and serves as the primary key for policy engine operations.
+        policyEngineId: string
+        -- The customer-assigned immutable name for the policy engine. This human-readable identifier must be unique within the account and cannot exceed 48 characters.
+        name: string
+        -- The timestamp when the policy engine was originally created. This is automatically set by the service and used for auditing and lifecycle management.
+        createdAt: number
+        -- The timestamp when the policy engine was last modified. This tracks the most recent changes to the policy engine configuration or metadata.
+        updatedAt: number
+        -- The Amazon Resource Name (ARN) of the policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
+        policyEngineArn: string
+        -- The current status of the policy engine.
+        status: string
+        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+        encryptionKeyArn: string
+        -- A human-readable description of the policy engine's purpose and scope. Limited to 4,096 characters, this helps administrators understand the policy engine's role in the overall governance strategy.
+        description: string
+        -- Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine lifecycle.
+        statusReasons: {string}
+        -- The guardrail providers registered on this policy engine, keyed by provider ID, including the built-in BedrockGuardrails provider.
+        policyInformationProviderConfiguration: {string : PolicyInformationProviderConfiguration}
+    end
+
+    record UpdatePolicyEngineOutput
+        -- The unique identifier of the updated policy engine.
+        policyEngineId: string
+        -- The name of the updated policy engine.
+        name: string
+        -- The original creation timestamp of the policy engine.
+        createdAt: number
+        -- The timestamp when the policy engine was last updated.
+        updatedAt: number
+        -- The ARN of the updated policy engine.
+        policyEngineArn: string
+        -- The current status of the updated policy engine.
+        status: string
+        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+        encryptionKeyArn: string
+        -- The updated description of the policy engine.
+        description: string
+        -- Additional information about the update status.
+        statusReasons: {string}
+        -- The guardrail providers registered on the policy engine after the update, keyed by provider ID, including the built-in BedrockGuardrails provider.
+        policyInformationProviderConfiguration: {string : PolicyInformationProviderConfiguration}
+    end
+
+    record ListPolicyEnginesOutput
+        -- An array of policy engine objects that exist in the account. Each policy engine object contains the engine metadata, status, and key identifiers for further operations.
+        policyEngines: {PolicyEngine}
+        -- A pagination token that can be used in subsequent ListPolicyEngines calls to retrieve additional results. This token is only present when there are more results available.
+        nextToken: string
     end
 
 end

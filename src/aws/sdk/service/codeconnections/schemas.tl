@@ -109,6 +109,12 @@ M.CreateConnectionInput = schema.new({
             name = "HostArn",
             target_id = prelude.String.id,
         }),
+        ProviderEndpoint = schema.new({
+            id = id.from(_N, "CreateConnectionInput", "ProviderEndpoint"),
+            type = "string",
+            name = "ProviderEndpoint",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -131,6 +137,22 @@ M.CreateConnectionOutput = schema.new({
             name = "Tags",
             target_id = prelude.Document.id,
             list_member = M.Tag,
+        }),
+    },
+})
+
+M.InvalidInputException = schema.new({
+    id = id.from(_N, "InvalidInputException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "InvalidInputException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -176,6 +198,22 @@ M.ResourceUnavailableException = schema.new({
     members = {
         Message = schema.new({
             id = id.from(_N, "ResourceUnavailableException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UnsupportedProviderTypeException = schema.new({
+    id = id.from(_N, "UnsupportedProviderTypeException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "UnsupportedProviderTypeException", "Message"),
             type = "string",
             name = "Message",
             target_id = prelude.String.id,
@@ -449,22 +487,6 @@ M.InternalServerException = schema.new({
     members = {
         Message = schema.new({
             id = id.from(_N, "InternalServerException", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.InvalidInputException = schema.new({
-    id = id.from(_N, "InvalidInputException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        Message = schema.new({
-            id = id.from(_N, "InvalidInputException", "Message"),
             type = "string",
             name = "Message",
             target_id = prelude.String.id,
@@ -782,22 +804,6 @@ M.SyncConfigurationStillExistsException = schema.new({
     },
 })
 
-M.UnsupportedProviderTypeException = schema.new({
-    id = id.from(_N, "UnsupportedProviderTypeException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        Message = schema.new({
-            id = id.from(_N, "UnsupportedProviderTypeException", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.DeleteSyncConfigurationInput = schema.new({
     id = id.from(_N, "DeleteSyncConfigurationInput"),
     type = "structure",
@@ -882,6 +888,12 @@ M.Connection = schema.new({
             id = id.from(_N, "Connection", "HostArn"),
             type = "string",
             name = "HostArn",
+            target_id = prelude.String.id,
+        }),
+        ProviderEndpoint = schema.new({
+            id = id.from(_N, "Connection", "ProviderEndpoint"),
+            type = "string",
+            name = "ProviderEndpoint",
             target_id = prelude.String.id,
         }),
     },
@@ -1548,16 +1560,16 @@ M.ListConnectionsInput = schema.new({
     id = id.from(_N, "ListConnectionsInput"),
     type = "structure",
     members = {
-        ProviderTypeFilter = schema.new({
-            id = id.from(_N, "ListConnectionsInput", "ProviderTypeFilter"),
-            type = "string",
-            name = "ProviderTypeFilter",
-            target_id = prelude.String.id,
-        }),
         HostArnFilter = schema.new({
             id = id.from(_N, "ListConnectionsInput", "HostArnFilter"),
             type = "string",
             name = "HostArnFilter",
+            target_id = prelude.String.id,
+        }),
+        ProviderTypeFilter = schema.new({
+            id = id.from(_N, "ListConnectionsInput", "ProviderTypeFilter"),
+            type = "string",
+            name = "ProviderTypeFilter",
             target_id = prelude.String.id,
         }),
         MaxResults = schema.new({

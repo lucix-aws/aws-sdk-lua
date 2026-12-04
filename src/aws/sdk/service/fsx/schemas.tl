@@ -20,6 +20,10 @@ M.UpdateOpenZFSVolumeOptions = schema.new({ type = "list", list_member = prelude
 
 M.AdministrativeActions = schema.new({ type = "list", list_member = M.AdministrativeAction })
 
+M.PeerAddresses = schema.new({ type = "list", list_member = prelude.String })
+
+M.AllowedSvmIds = schema.new({ type = "list", list_member = prelude.String })
+
 M.DataRepositoryTaskPaths = schema.new({ type = "list", list_member = prelude.String })
 
 M.SubnetIds = schema.new({ type = "list", list_member = prelude.String })
@@ -28,11 +32,23 @@ M.SecurityGroupIds = schema.new({ type = "list", list_member = prelude.String })
 
 M.CreateFileCacheDataRepositoryAssociations = schema.new({ type = "list", list_member = M.FileCacheDataRepositoryAssociation })
 
+M.SnapmirrorPolicyRetentionRules = schema.new({ type = "list", list_member = M.SnapmirrorPolicyRetentionRule })
+
+M.SnapshotPolicyScheduleList = schema.new({ type = "list", list_member = M.SnapshotPolicySchedule })
+
+M.StorageVirtualMachinePeerApplications = schema.new({ type = "list", list_member = prelude.String })
+
 M.BackupIds = schema.new({ type = "list", list_member = prelude.String })
 
 M.Filters = schema.new({ type = "list", list_member = M.Filter })
 
 M.Backups = schema.new({ type = "list", list_member = M.Backup })
+
+M.ClusterPeerIds = schema.new({ type = "list", list_member = prelude.String })
+
+M.ClusterPeerFilters = schema.new({ type = "list", list_member = M.ClusterPeerFilter })
+
+M.ClusterPeers = schema.new({ type = "list", list_member = M.ClusterPeer })
 
 M.DataRepositoryAssociationIds = schema.new({ type = "list", list_member = prelude.String })
 
@@ -58,11 +74,35 @@ M.S3AccessPointAttachmentsFilters = schema.new({ type = "list", list_member = M.
 
 M.S3AccessPointAttachments = schema.new({ type = "list", list_member = M.S3AccessPointAttachment })
 
+M.SnapmirrorPolicyIds = schema.new({ type = "list", list_member = prelude.String })
+
+M.SnapmirrorPolicyFilters = schema.new({ type = "list", list_member = M.SnapmirrorPolicyFilter })
+
+M.SnapmirrorPolicies = schema.new({ type = "list", list_member = M.SnapmirrorPolicy })
+
+M.SnapmirrorRelationshipIds = schema.new({ type = "list", list_member = prelude.String })
+
+M.SnapmirrorRelationshipFilters = schema.new({ type = "list", list_member = M.SnapmirrorRelationshipFilter })
+
+M.SnapmirrorRelationships = schema.new({ type = "list", list_member = M.SnapmirrorRelationship })
+
+M.SnapshotPolicyIds = schema.new({ type = "list", list_member = prelude.String })
+
+M.SnapshotPolicyFilters = schema.new({ type = "list", list_member = M.SnapshotPolicyFilter })
+
+M.SnapshotPolicies = schema.new({ type = "list", list_member = M.SnapshotPolicy })
+
 M.SnapshotIds = schema.new({ type = "list", list_member = prelude.String })
 
 M.SnapshotFilters = schema.new({ type = "list", list_member = M.SnapshotFilter })
 
 M.Snapshots = schema.new({ type = "list", list_member = M.Snapshot })
+
+M.StorageVirtualMachinePeerIds = schema.new({ type = "list", list_member = prelude.String })
+
+M.StorageVirtualMachinePeerFilters = schema.new({ type = "list", list_member = M.StorageVirtualMachinePeerFilter })
+
+M.StorageVirtualMachinePeers = schema.new({ type = "list", list_member = M.StorageVirtualMachinePeer })
 
 M.StorageVirtualMachineIds = schema.new({ type = "list", list_member = prelude.String })
 
@@ -108,11 +148,21 @@ M.Aggregates = schema.new({ type = "list", list_member = prelude.String })
 
 M.FilterValues = schema.new({ type = "list", list_member = prelude.String })
 
+M.ClusterPeerFilterValues = schema.new({ type = "list", list_member = prelude.String })
+
 M.DataRepositoryTaskFilterValues = schema.new({ type = "list", list_member = prelude.String })
 
 M.S3AccessPointAttachmentsFilterValues = schema.new({ type = "list", list_member = prelude.String })
 
+M.SnapmirrorPolicyFilterValues = schema.new({ type = "list", list_member = prelude.String })
+
+M.SnapmirrorRelationshipFilterValues = schema.new({ type = "list", list_member = prelude.String })
+
+M.SnapshotPolicyFilterValues = schema.new({ type = "list", list_member = prelude.String })
+
 M.SnapshotFilterValues = schema.new({ type = "list", list_member = prelude.String })
+
+M.StorageVirtualMachinePeerFilterValues = schema.new({ type = "list", list_member = prelude.String })
 
 M.StorageVirtualMachineFilterValues = schema.new({ type = "list", list_member = prelude.String })
 
@@ -1021,6 +1071,25 @@ M.WindowsFileSystemConfiguration = schema.new({
     },
 })
 
+M.OntapError = schema.new({
+    id = id.from(_N, "OntapError"),
+    type = "structure",
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "OntapError", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+        Code = schema.new({
+            id = id.from(_N, "OntapError", "Code"),
+            type = "string",
+            name = "Code",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.LifecycleTransitionReason = schema.new({
     id = id.from(_N, "LifecycleTransitionReason"),
     type = "structure",
@@ -1029,6 +1098,50 @@ M.LifecycleTransitionReason = schema.new({
             id = id.from(_N, "LifecycleTransitionReason", "Message"),
             type = "string",
             name = "Message",
+            target_id = prelude.String.id,
+        }),
+        OntapError = schema.new({
+            id = id.from(_N, "LifecycleTransitionReason", "OntapError"),
+            type = "structure",
+            name = "OntapError",
+            target_id = id.from(_N, "OntapError"),
+            target = M.OntapError,
+        }),
+    },
+})
+
+M.OntapSnapshotConfiguration = schema.new({
+    id = id.from(_N, "OntapSnapshotConfiguration"),
+    type = "structure",
+    members = {
+        SizeInMegabytes = schema.new({
+            id = id.from(_N, "OntapSnapshotConfiguration", "SizeInMegabytes"),
+            type = "long",
+            name = "SizeInMegabytes",
+            target_id = prelude.Long.id,
+        }),
+        SnapmirrorLabel = schema.new({
+            id = id.from(_N, "OntapSnapshotConfiguration", "SnapmirrorLabel"),
+            type = "string",
+            name = "SnapmirrorLabel",
+            target_id = prelude.String.id,
+        }),
+        ExpiryTime = schema.new({
+            id = id.from(_N, "OntapSnapshotConfiguration", "ExpiryTime"),
+            type = "timestamp",
+            name = "ExpiryTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        SnaplockExpiryTime = schema.new({
+            id = id.from(_N, "OntapSnapshotConfiguration", "SnaplockExpiryTime"),
+            type = "timestamp",
+            name = "SnaplockExpiryTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        UUID = schema.new({
+            id = id.from(_N, "OntapSnapshotConfiguration", "UUID"),
+            type = "string",
+            name = "UUID",
             target_id = prelude.String.id,
         }),
     },
@@ -1050,6 +1163,25 @@ M.AggregateConfiguration = schema.new({
             type = "integer",
             name = "TotalConstituents",
             target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.CloneConfiguration = schema.new({
+    id = id.from(_N, "CloneConfiguration"),
+    type = "structure",
+    members = {
+        ParentVolumeId = schema.new({
+            id = id.from(_N, "CloneConfiguration", "ParentVolumeId"),
+            type = "string",
+            name = "ParentVolumeId",
+            target_id = prelude.String.id,
+        }),
+        SnapshotId = schema.new({
+            id = id.from(_N, "CloneConfiguration", "SnapshotId"),
+            type = "string",
+            name = "SnapshotId",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1301,6 +1433,13 @@ M.OntapVolumeConfiguration = schema.new({
             type = "long",
             name = "SizeInBytes",
             target_id = prelude.Long.id,
+        }),
+        CloneConfiguration = schema.new({
+            id = id.from(_N, "OntapVolumeConfiguration", "CloneConfiguration"),
+            type = "structure",
+            name = "CloneConfiguration",
+            target_id = id.from(_N, "CloneConfiguration"),
+            target = M.CloneConfiguration,
         }),
     },
 })
@@ -2517,6 +2656,208 @@ M.CreateBackupInput = schema.new({
             type = "string",
             name = "VolumeId",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateClusterPeerInput = schema.new({
+    id = id.from(_N, "CreateClusterPeerRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "CreateClusterPeerInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        FileSystemId = schema.new({
+            id = id.from(_N, "CreateClusterPeerInput", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PeerAddresses = schema.new({
+            id = id.from(_N, "CreateClusterPeerInput", "PeerAddresses"),
+            type = "list",
+            name = "PeerAddresses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PassphraseSecretArn = schema.new({
+            id = id.from(_N, "CreateClusterPeerInput", "PassphraseSecretArn"),
+            type = "string",
+            name = "PassphraseSecretArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PeerClusterName = schema.new({
+            id = id.from(_N, "CreateClusterPeerInput", "PeerClusterName"),
+            type = "string",
+            name = "PeerClusterName",
+            target_id = prelude.String.id,
+        }),
+        AllowedSvmMode = schema.new({
+            id = id.from(_N, "CreateClusterPeerInput", "AllowedSvmMode"),
+            type = "string",
+            name = "AllowedSvmMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AllowedSvmIds = schema.new({
+            id = id.from(_N, "CreateClusterPeerInput", "AllowedSvmIds"),
+            type = "list",
+            name = "AllowedSvmIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateClusterPeerInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.ClusterPeerAuthenticationStatus = schema.new({
+    id = id.from(_N, "ClusterPeerAuthenticationStatus"),
+    type = "structure",
+    members = {
+        State = schema.new({
+            id = id.from(_N, "ClusterPeerAuthenticationStatus", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        InUse = schema.new({
+            id = id.from(_N, "ClusterPeerAuthenticationStatus", "InUse"),
+            type = "string",
+            name = "InUse",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ClusterPeer = schema.new({
+    id = id.from(_N, "ClusterPeer"),
+    type = "structure",
+    members = {
+        ResourceARN = schema.new({
+            id = id.from(_N, "ClusterPeer", "ResourceARN"),
+            type = "string",
+            name = "ResourceARN",
+            target_id = prelude.String.id,
+        }),
+        ClusterPeerId = schema.new({
+            id = id.from(_N, "ClusterPeer", "ClusterPeerId"),
+            type = "string",
+            name = "ClusterPeerId",
+            target_id = prelude.String.id,
+        }),
+        FileSystemId = schema.new({
+            id = id.from(_N, "ClusterPeer", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "ClusterPeer", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+        LifecycleTransitionReason = schema.new({
+            id = id.from(_N, "ClusterPeer", "LifecycleTransitionReason"),
+            type = "structure",
+            name = "LifecycleTransitionReason",
+            target_id = id.from(_N, "LifecycleTransitionReason"),
+            target = M.LifecycleTransitionReason,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "ClusterPeer", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        PeerAddresses = schema.new({
+            id = id.from(_N, "ClusterPeer", "PeerAddresses"),
+            type = "list",
+            name = "PeerAddresses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        PeerClusterName = schema.new({
+            id = id.from(_N, "ClusterPeer", "PeerClusterName"),
+            type = "string",
+            name = "PeerClusterName",
+            target_id = prelude.String.id,
+        }),
+        PassphraseSecretArn = schema.new({
+            id = id.from(_N, "ClusterPeer", "PassphraseSecretArn"),
+            type = "string",
+            name = "PassphraseSecretArn",
+            target_id = prelude.String.id,
+        }),
+        AllowedSvmMode = schema.new({
+            id = id.from(_N, "ClusterPeer", "AllowedSvmMode"),
+            type = "string",
+            name = "AllowedSvmMode",
+            target_id = prelude.String.id,
+        }),
+        AllowedSvmIds = schema.new({
+            id = id.from(_N, "ClusterPeer", "AllowedSvmIds"),
+            type = "list",
+            name = "AllowedSvmIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ClusterPeer", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        UUID = schema.new({
+            id = id.from(_N, "ClusterPeer", "UUID"),
+            type = "string",
+            name = "UUID",
+            target_id = prelude.String.id,
+        }),
+        AuthenticationStatus = schema.new({
+            id = id.from(_N, "ClusterPeer", "AuthenticationStatus"),
+            type = "structure",
+            name = "AuthenticationStatus",
+            target_id = id.from(_N, "ClusterPeerAuthenticationStatus"),
+            target = M.ClusterPeerAuthenticationStatus,
+        }),
+    },
+})
+
+M.CreateClusterPeerOutput = schema.new({
+    id = id.from(_N, "CreateClusterPeerResponse"),
+    type = "structure",
+    members = {
+        ClusterPeer = schema.new({
+            id = id.from(_N, "CreateClusterPeerOutput", "ClusterPeer"),
+            type = "structure",
+            name = "ClusterPeer",
+            target_id = id.from(_N, "ClusterPeer"),
+            target = M.ClusterPeer,
         }),
     },
 })
@@ -4404,6 +4745,603 @@ M.CreateFileSystemFromBackupInput = schema.new({
     },
 })
 
+M.SnapmirrorPolicyRetentionRule = schema.new({
+    id = id.from(_N, "SnapmirrorPolicyRetentionRule"),
+    type = "structure",
+    members = {
+        Label = schema.new({
+            id = id.from(_N, "SnapmirrorPolicyRetentionRule", "Label"),
+            type = "string",
+            name = "Label",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Count = schema.new({
+            id = id.from(_N, "SnapmirrorPolicyRetentionRule", "Count"),
+            type = "integer",
+            name = "Count",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreationSchedule = schema.new({
+            id = id.from(_N, "SnapmirrorPolicyRetentionRule", "CreationSchedule"),
+            type = "string",
+            name = "CreationSchedule",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateSnapmirrorPolicyInput = schema.new({
+    id = id.from(_N, "CreateSnapmirrorPolicyRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        FileSystemId = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+        }),
+        StorageVirtualMachineId = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "StorageVirtualMachineId"),
+            type = "string",
+            name = "StorageVirtualMachineId",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SnapshotCopyMode = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "SnapshotCopyMode"),
+            type = "string",
+            name = "SnapshotCopyMode",
+            target_id = prelude.String.id,
+        }),
+        RetentionRules = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "RetentionRules"),
+            type = "list",
+            name = "RetentionRules",
+            target_id = prelude.Document.id,
+            list_member = M.SnapmirrorPolicyRetentionRule,
+        }),
+        TransferSchedule = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "TransferSchedule"),
+            type = "string",
+            name = "TransferSchedule",
+            target_id = prelude.String.id,
+        }),
+        NetworkCompressionEnabled = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "NetworkCompressionEnabled"),
+            type = "boolean",
+            name = "NetworkCompressionEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        ThrottleInKbps = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "ThrottleInKbps"),
+            type = "long",
+            name = "ThrottleInKbps",
+            target_id = prelude.Long.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.SnapmirrorPolicy = schema.new({
+    id = id.from(_N, "SnapmirrorPolicy"),
+    type = "structure",
+    members = {
+        ResourceARN = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "ResourceARN"),
+            type = "string",
+            name = "ResourceARN",
+            target_id = prelude.String.id,
+        }),
+        SnapmirrorPolicyId = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "SnapmirrorPolicyId"),
+            type = "string",
+            name = "SnapmirrorPolicyId",
+            target_id = prelude.String.id,
+        }),
+        FileSystemId = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+        }),
+        StorageVirtualMachineId = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "StorageVirtualMachineId"),
+            type = "string",
+            name = "StorageVirtualMachineId",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        SnapshotCopyMode = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "SnapshotCopyMode"),
+            type = "string",
+            name = "SnapshotCopyMode",
+            target_id = prelude.String.id,
+        }),
+        RetentionRules = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "RetentionRules"),
+            type = "list",
+            name = "RetentionRules",
+            target_id = prelude.Document.id,
+            list_member = M.SnapmirrorPolicyRetentionRule,
+        }),
+        TransferSchedule = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "TransferSchedule"),
+            type = "string",
+            name = "TransferSchedule",
+            target_id = prelude.String.id,
+        }),
+        NetworkCompressionEnabled = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "NetworkCompressionEnabled"),
+            type = "boolean",
+            name = "NetworkCompressionEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        ThrottleInKbps = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "ThrottleInKbps"),
+            type = "long",
+            name = "ThrottleInKbps",
+            target_id = prelude.Long.id,
+        }),
+        Scope = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+        UUID = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "UUID"),
+            type = "string",
+            name = "UUID",
+            target_id = prelude.String.id,
+        }),
+        LifecycleTransitionReason = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "LifecycleTransitionReason"),
+            type = "structure",
+            name = "LifecycleTransitionReason",
+            target_id = id.from(_N, "LifecycleTransitionReason"),
+            target = M.LifecycleTransitionReason,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "SnapmirrorPolicy", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateSnapmirrorPolicyOutput = schema.new({
+    id = id.from(_N, "CreateSnapmirrorPolicyResponse"),
+    type = "structure",
+    members = {
+        SnapmirrorPolicy = schema.new({
+            id = id.from(_N, "CreateSnapmirrorPolicyOutput", "SnapmirrorPolicy"),
+            type = "structure",
+            name = "SnapmirrorPolicy",
+            target_id = id.from(_N, "SnapmirrorPolicy"),
+            target = M.SnapmirrorPolicy,
+        }),
+    },
+})
+
+M.StorageVirtualMachineNotFound = schema.new({
+    id = id.from(_N, "StorageVirtualMachineNotFound"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "StorageVirtualMachineNotFound", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateSnapmirrorDestination = schema.new({
+    id = id.from(_N, "CreateSnapmirrorDestination"),
+    type = "structure",
+    members = {
+        VolumeId = schema.new({
+            id = id.from(_N, "CreateSnapmirrorDestination", "VolumeId"),
+            type = "string",
+            name = "VolumeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateSnapmirrorSource = schema.new({
+    id = id.from(_N, "CreateSnapmirrorSource"),
+    type = "structure",
+    members = {
+        Path = schema.new({
+            id = id.from(_N, "CreateSnapmirrorSource", "Path"),
+            type = "string",
+            name = "Path",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateSnapmirrorRelationshipInput = schema.new({
+    id = id.from(_N, "CreateSnapmirrorRelationshipRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "CreateSnapmirrorRelationshipInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Source = schema.new({
+            id = id.from(_N, "CreateSnapmirrorRelationshipInput", "Source"),
+            type = "structure",
+            name = "Source",
+            target_id = id.from(_N, "CreateSnapmirrorSource"),
+            target = M.CreateSnapmirrorSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Destination = schema.new({
+            id = id.from(_N, "CreateSnapmirrorRelationshipInput", "Destination"),
+            type = "structure",
+            name = "Destination",
+            target_id = id.from(_N, "CreateSnapmirrorDestination"),
+            target = M.CreateSnapmirrorDestination,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyId = schema.new({
+            id = id.from(_N, "CreateSnapmirrorRelationshipInput", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+        }),
+        TransferSchedule = schema.new({
+            id = id.from(_N, "CreateSnapmirrorRelationshipInput", "TransferSchedule"),
+            type = "string",
+            name = "TransferSchedule",
+            target_id = prelude.String.id,
+        }),
+        ThrottleInKbps = schema.new({
+            id = id.from(_N, "CreateSnapmirrorRelationshipInput", "ThrottleInKbps"),
+            type = "long",
+            name = "ThrottleInKbps",
+            target_id = prelude.Long.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateSnapmirrorRelationshipInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.SnapmirrorDestination = schema.new({
+    id = id.from(_N, "SnapmirrorDestination"),
+    type = "structure",
+    members = {
+        Path = schema.new({
+            id = id.from(_N, "SnapmirrorDestination", "Path"),
+            type = "string",
+            name = "Path",
+            target_id = prelude.String.id,
+        }),
+        VolumeId = schema.new({
+            id = id.from(_N, "SnapmirrorDestination", "VolumeId"),
+            type = "string",
+            name = "VolumeId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SnapmirrorExportedSnapshot = schema.new({
+    id = id.from(_N, "SnapmirrorExportedSnapshot"),
+    type = "structure",
+    members = {
+        SnapshotId = schema.new({
+            id = id.from(_N, "SnapmirrorExportedSnapshot", "SnapshotId"),
+            type = "string",
+            name = "SnapshotId",
+            target_id = prelude.String.id,
+        }),
+        SnapshotName = schema.new({
+            id = id.from(_N, "SnapmirrorExportedSnapshot", "SnapshotName"),
+            type = "string",
+            name = "SnapshotName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SnapmirrorRelationshipPolicy = schema.new({
+    id = id.from(_N, "SnapmirrorRelationshipPolicy"),
+    type = "structure",
+    members = {
+        PolicyId = schema.new({
+            id = id.from(_N, "SnapmirrorRelationshipPolicy", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+        }),
+        PolicyName = schema.new({
+            id = id.from(_N, "SnapmirrorRelationshipPolicy", "PolicyName"),
+            type = "string",
+            name = "PolicyName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SnapmirrorSource = schema.new({
+    id = id.from(_N, "SnapmirrorSource"),
+    type = "structure",
+    members = {
+        Path = schema.new({
+            id = id.from(_N, "SnapmirrorSource", "Path"),
+            type = "string",
+            name = "Path",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SnapmirrorTransferState = schema.new({
+    id = id.from(_N, "SnapmirrorTransferState"),
+    type = "structure",
+    members = {
+        State = schema.new({
+            id = id.from(_N, "SnapmirrorTransferState", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "SnapmirrorTransferState", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        BytesTransferred = schema.new({
+            id = id.from(_N, "SnapmirrorTransferState", "BytesTransferred"),
+            type = "long",
+            name = "BytesTransferred",
+            target_id = prelude.Long.id,
+        }),
+        Duration = schema.new({
+            id = id.from(_N, "SnapmirrorTransferState", "Duration"),
+            type = "string",
+            name = "Duration",
+            target_id = prelude.String.id,
+        }),
+        EndTime = schema.new({
+            id = id.from(_N, "SnapmirrorTransferState", "EndTime"),
+            type = "timestamp",
+            name = "EndTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.SnapmirrorRelationship = schema.new({
+    id = id.from(_N, "SnapmirrorRelationship"),
+    type = "structure",
+    members = {
+        ResourceARN = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "ResourceARN"),
+            type = "string",
+            name = "ResourceARN",
+            target_id = prelude.String.id,
+        }),
+        SnapmirrorRelationshipId = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "SnapmirrorRelationshipId"),
+            type = "string",
+            name = "SnapmirrorRelationshipId",
+            target_id = prelude.String.id,
+        }),
+        FileSystemId = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+        LifecycleTransitionReason = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "LifecycleTransitionReason"),
+            type = "structure",
+            name = "LifecycleTransitionReason",
+            target_id = id.from(_N, "LifecycleTransitionReason"),
+            target = M.LifecycleTransitionReason,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        Source = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "Source"),
+            type = "structure",
+            name = "Source",
+            target_id = id.from(_N, "SnapmirrorSource"),
+            target = M.SnapmirrorSource,
+        }),
+        Destination = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "Destination"),
+            type = "structure",
+            name = "Destination",
+            target_id = id.from(_N, "SnapmirrorDestination"),
+            target = M.SnapmirrorDestination,
+        }),
+        SnapmirrorPolicy = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "SnapmirrorPolicy"),
+            type = "structure",
+            name = "SnapmirrorPolicy",
+            target_id = id.from(_N, "SnapmirrorRelationshipPolicy"),
+            target = M.SnapmirrorRelationshipPolicy,
+        }),
+        TransferSchedule = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "TransferSchedule"),
+            type = "string",
+            name = "TransferSchedule",
+            target_id = prelude.String.id,
+        }),
+        ThrottleInKbps = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "ThrottleInKbps"),
+            type = "long",
+            name = "ThrottleInKbps",
+            target_id = prelude.Long.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        Healthy = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "Healthy"),
+            type = "boolean",
+            name = "Healthy",
+            target_id = prelude.Boolean.id,
+        }),
+        UnhealthyReason = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "UnhealthyReason"),
+            type = "string",
+            name = "UnhealthyReason",
+            target_id = prelude.String.id,
+        }),
+        LagTimeInMinutes = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "LagTimeInMinutes"),
+            type = "long",
+            name = "LagTimeInMinutes",
+            target_id = prelude.Long.id,
+        }),
+        ExportedSnapshot = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "ExportedSnapshot"),
+            type = "structure",
+            name = "ExportedSnapshot",
+            target_id = id.from(_N, "SnapmirrorExportedSnapshot"),
+            target = M.SnapmirrorExportedSnapshot,
+        }),
+        TransferState = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "TransferState"),
+            type = "structure",
+            name = "TransferState",
+            target_id = id.from(_N, "SnapmirrorTransferState"),
+            target = M.SnapmirrorTransferState,
+        }),
+        UUID = schema.new({
+            id = id.from(_N, "SnapmirrorRelationship", "UUID"),
+            type = "string",
+            name = "UUID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateSnapmirrorRelationshipOutput = schema.new({
+    id = id.from(_N, "CreateSnapmirrorRelationshipResponse"),
+    type = "structure",
+    members = {
+        SnapmirrorRelationship = schema.new({
+            id = id.from(_N, "CreateSnapmirrorRelationshipOutput", "SnapmirrorRelationship"),
+            type = "structure",
+            name = "SnapmirrorRelationship",
+            target_id = id.from(_N, "SnapmirrorRelationship"),
+            target = M.SnapmirrorRelationship,
+        }),
+    },
+})
+
+M.CreateOntapSnapshotConfiguration = schema.new({
+    id = id.from(_N, "CreateOntapSnapshotConfiguration"),
+    type = "structure",
+    members = {
+        SnapmirrorLabel = schema.new({
+            id = id.from(_N, "CreateOntapSnapshotConfiguration", "SnapmirrorLabel"),
+            type = "string",
+            name = "SnapmirrorLabel",
+            target_id = prelude.String.id,
+        }),
+        ExpiryTime = schema.new({
+            id = id.from(_N, "CreateOntapSnapshotConfiguration", "ExpiryTime"),
+            type = "timestamp",
+            name = "ExpiryTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        SnaplockExpiryTime = schema.new({
+            id = id.from(_N, "CreateOntapSnapshotConfiguration", "SnaplockExpiryTime"),
+            type = "timestamp",
+            name = "SnaplockExpiryTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
 M.CreateSnapshotInput = schema.new({
     id = id.from(_N, "CreateSnapshotRequest"),
     type = "structure",
@@ -4441,6 +5379,235 @@ M.CreateSnapshotInput = schema.new({
             name = "Tags",
             target_id = prelude.Document.id,
             list_member = M.Tag,
+        }),
+        OntapConfiguration = schema.new({
+            id = id.from(_N, "CreateSnapshotInput", "OntapConfiguration"),
+            type = "structure",
+            name = "OntapConfiguration",
+            target_id = id.from(_N, "CreateOntapSnapshotConfiguration"),
+            target = M.CreateOntapSnapshotConfiguration,
+        }),
+    },
+})
+
+M.SnapshotPolicyRetentionPeriod = schema.new({
+    id = id.from(_N, "SnapshotPolicyRetentionPeriod"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "SnapshotPolicyRetentionPeriod", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "SnapshotPolicyRetentionPeriod", "Value"),
+            type = "integer",
+            name = "Value",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.SnapshotPolicySchedule = schema.new({
+    id = id.from(_N, "SnapshotPolicySchedule"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "SnapshotPolicySchedule", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Count = schema.new({
+            id = id.from(_N, "SnapshotPolicySchedule", "Count"),
+            type = "integer",
+            name = "Count",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Prefix = schema.new({
+            id = id.from(_N, "SnapshotPolicySchedule", "Prefix"),
+            type = "string",
+            name = "Prefix",
+            target_id = prelude.String.id,
+        }),
+        SnapmirrorLabel = schema.new({
+            id = id.from(_N, "SnapshotPolicySchedule", "SnapmirrorLabel"),
+            type = "string",
+            name = "SnapmirrorLabel",
+            target_id = prelude.String.id,
+        }),
+        RetentionPeriod = schema.new({
+            id = id.from(_N, "SnapshotPolicySchedule", "RetentionPeriod"),
+            type = "structure",
+            name = "RetentionPeriod",
+            target_id = id.from(_N, "SnapshotPolicyRetentionPeriod"),
+            target = M.SnapshotPolicyRetentionPeriod,
+        }),
+    },
+})
+
+M.CreateSnapshotPolicyInput = schema.new({
+    id = id.from(_N, "CreateSnapshotPolicyRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "CreateSnapshotPolicyInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        FileSystemId = schema.new({
+            id = id.from(_N, "CreateSnapshotPolicyInput", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+        }),
+        StorageVirtualMachineId = schema.new({
+            id = id.from(_N, "CreateSnapshotPolicyInput", "StorageVirtualMachineId"),
+            type = "string",
+            name = "StorageVirtualMachineId",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateSnapshotPolicyInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Enabled = schema.new({
+            id = id.from(_N, "CreateSnapshotPolicyInput", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+        }),
+        Schedules = schema.new({
+            id = id.from(_N, "CreateSnapshotPolicyInput", "Schedules"),
+            type = "list",
+            name = "Schedules",
+            target_id = prelude.Document.id,
+            list_member = M.SnapshotPolicySchedule,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateSnapshotPolicyInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.SnapshotPolicy = schema.new({
+    id = id.from(_N, "SnapshotPolicy"),
+    type = "structure",
+    members = {
+        ResourceARN = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "ResourceARN"),
+            type = "string",
+            name = "ResourceARN",
+            target_id = prelude.String.id,
+        }),
+        SnapshotPolicyId = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "SnapshotPolicyId"),
+            type = "string",
+            name = "SnapshotPolicyId",
+            target_id = prelude.String.id,
+        }),
+        FileSystemId = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+        }),
+        StorageVirtualMachineId = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "StorageVirtualMachineId"),
+            type = "string",
+            name = "StorageVirtualMachineId",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Enabled = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+        }),
+        Schedules = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "Schedules"),
+            type = "list",
+            name = "Schedules",
+            target_id = prelude.Document.id,
+            list_member = M.SnapshotPolicySchedule,
+        }),
+        Scope = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+        UUID = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "UUID"),
+            type = "string",
+            name = "UUID",
+            target_id = prelude.String.id,
+        }),
+        LifecycleTransitionReason = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "LifecycleTransitionReason"),
+            type = "structure",
+            name = "LifecycleTransitionReason",
+            target_id = id.from(_N, "LifecycleTransitionReason"),
+            target = M.LifecycleTransitionReason,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "SnapshotPolicy", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateSnapshotPolicyOutput = schema.new({
+    id = id.from(_N, "CreateSnapshotPolicyResponse"),
+    type = "structure",
+    members = {
+        SnapshotPolicy = schema.new({
+            id = id.from(_N, "CreateSnapshotPolicyOutput", "SnapshotPolicy"),
+            type = "structure",
+            name = "SnapshotPolicy",
+            target_id = id.from(_N, "SnapshotPolicy"),
+            target = M.SnapshotPolicy,
         }),
     },
 })
@@ -4713,6 +5880,171 @@ M.CreateStorageVirtualMachineOutput = schema.new({
     },
 })
 
+M.CreateStorageVirtualMachinePeerInput = schema.new({
+    id = id.from(_N, "CreateStorageVirtualMachinePeerRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "CreateStorageVirtualMachinePeerInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        StorageVirtualMachineId = schema.new({
+            id = id.from(_N, "CreateStorageVirtualMachinePeerInput", "StorageVirtualMachineId"),
+            type = "string",
+            name = "StorageVirtualMachineId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PeerSvmName = schema.new({
+            id = id.from(_N, "CreateStorageVirtualMachinePeerInput", "PeerSvmName"),
+            type = "string",
+            name = "PeerSvmName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PeerClusterName = schema.new({
+            id = id.from(_N, "CreateStorageVirtualMachinePeerInput", "PeerClusterName"),
+            type = "string",
+            name = "PeerClusterName",
+            target_id = prelude.String.id,
+        }),
+        Applications = schema.new({
+            id = id.from(_N, "CreateStorageVirtualMachinePeerInput", "Applications"),
+            type = "list",
+            name = "Applications",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PeerSvmAlias = schema.new({
+            id = id.from(_N, "CreateStorageVirtualMachinePeerInput", "PeerSvmAlias"),
+            type = "string",
+            name = "PeerSvmAlias",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateStorageVirtualMachinePeerInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.StorageVirtualMachinePeer = schema.new({
+    id = id.from(_N, "StorageVirtualMachinePeer"),
+    type = "structure",
+    members = {
+        ResourceARN = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "ResourceARN"),
+            type = "string",
+            name = "ResourceARN",
+            target_id = prelude.String.id,
+        }),
+        StorageVirtualMachinePeerId = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "StorageVirtualMachinePeerId"),
+            type = "string",
+            name = "StorageVirtualMachinePeerId",
+            target_id = prelude.String.id,
+        }),
+        StorageVirtualMachineId = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "StorageVirtualMachineId"),
+            type = "string",
+            name = "StorageVirtualMachineId",
+            target_id = prelude.String.id,
+        }),
+        FileSystemId = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+        LifecycleTransitionReason = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "LifecycleTransitionReason"),
+            type = "structure",
+            name = "LifecycleTransitionReason",
+            target_id = id.from(_N, "LifecycleTransitionReason"),
+            target = M.LifecycleTransitionReason,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        PeerSvmName = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "PeerSvmName"),
+            type = "string",
+            name = "PeerSvmName",
+            target_id = prelude.String.id,
+        }),
+        PeerSvmAlias = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "PeerSvmAlias"),
+            type = "string",
+            name = "PeerSvmAlias",
+            target_id = prelude.String.id,
+        }),
+        PeerClusterName = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "PeerClusterName"),
+            type = "string",
+            name = "PeerClusterName",
+            target_id = prelude.String.id,
+        }),
+        Applications = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "Applications"),
+            type = "list",
+            name = "Applications",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        State = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        UUID = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeer", "UUID"),
+            type = "string",
+            name = "UUID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateStorageVirtualMachinePeerOutput = schema.new({
+    id = id.from(_N, "CreateStorageVirtualMachinePeerResponse"),
+    type = "structure",
+    members = {
+        StorageVirtualMachinePeer = schema.new({
+            id = id.from(_N, "CreateStorageVirtualMachinePeerOutput", "StorageVirtualMachinePeer"),
+            type = "structure",
+            name = "StorageVirtualMachinePeer",
+            target_id = id.from(_N, "StorageVirtualMachinePeer"),
+            target = M.StorageVirtualMachinePeer,
+        }),
+    },
+})
+
 M.CreateAggregateConfiguration = schema.new({
     id = id.from(_N, "CreateAggregateConfiguration"),
     type = "structure",
@@ -4729,6 +6061,28 @@ M.CreateAggregateConfiguration = schema.new({
             type = "integer",
             name = "ConstituentsPerAggregate",
             target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.CreateCloneConfiguration = schema.new({
+    id = id.from(_N, "CreateCloneConfiguration"),
+    type = "structure",
+    members = {
+        ParentVolumeId = schema.new({
+            id = id.from(_N, "CreateCloneConfiguration", "ParentVolumeId"),
+            type = "string",
+            name = "ParentVolumeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SnapshotId = schema.new({
+            id = id.from(_N, "CreateCloneConfiguration", "SnapshotId"),
+            type = "string",
+            name = "SnapshotId",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -4868,6 +6222,13 @@ M.CreateOntapVolumeConfiguration = schema.new({
             type = "long",
             name = "SizeInBytes",
             target_id = prelude.Long.id,
+        }),
+        CloneConfiguration = schema.new({
+            id = id.from(_N, "CreateOntapVolumeConfiguration", "CloneConfiguration"),
+            type = "structure",
+            name = "CloneConfiguration",
+            target_id = id.from(_N, "CreateCloneConfiguration"),
+            target = M.CreateCloneConfiguration,
         }),
     },
 })
@@ -5041,22 +6402,6 @@ M.MissingVolumeConfiguration = schema.new({
     },
 })
 
-M.StorageVirtualMachineNotFound = schema.new({
-    id = id.from(_N, "StorageVirtualMachineNotFound"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        Message = schema.new({
-            id = id.from(_N, "StorageVirtualMachineNotFound", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.CreateVolumeFromBackupInput = schema.new({
     id = id.from(_N, "CreateVolumeFromBackupRequest"),
     type = "structure",
@@ -5186,6 +6531,66 @@ M.DeleteBackupOutput = schema.new({
         }),
         Lifecycle = schema.new({
             id = id.from(_N, "DeleteBackupOutput", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ClusterPeerNotFound = schema.new({
+    id = id.from(_N, "ClusterPeerNotFound"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "ClusterPeerNotFound", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteClusterPeerInput = schema.new({
+    id = id.from(_N, "DeleteClusterPeerRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "DeleteClusterPeerInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        ClusterPeerId = schema.new({
+            id = id.from(_N, "DeleteClusterPeerInput", "ClusterPeerId"),
+            type = "string",
+            name = "ClusterPeerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteClusterPeerOutput = schema.new({
+    id = id.from(_N, "DeleteClusterPeerResponse"),
+    type = "structure",
+    members = {
+        ClusterPeerId = schema.new({
+            id = id.from(_N, "DeleteClusterPeerOutput", "ClusterPeerId"),
+            type = "string",
+            name = "ClusterPeerId",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "DeleteClusterPeerOutput", "Lifecycle"),
             type = "string",
             name = "Lifecycle",
             target_id = prelude.String.id,
@@ -5538,6 +6943,126 @@ M.DeleteFileSystemOutput = schema.new({
     },
 })
 
+M.DeleteSnapmirrorPolicyInput = schema.new({
+    id = id.from(_N, "DeleteSnapmirrorPolicyRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "DeleteSnapmirrorPolicyInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        SnapmirrorPolicyId = schema.new({
+            id = id.from(_N, "DeleteSnapmirrorPolicyInput", "SnapmirrorPolicyId"),
+            type = "string",
+            name = "SnapmirrorPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteSnapmirrorPolicyOutput = schema.new({
+    id = id.from(_N, "DeleteSnapmirrorPolicyResponse"),
+    type = "structure",
+    members = {
+        SnapmirrorPolicyId = schema.new({
+            id = id.from(_N, "DeleteSnapmirrorPolicyOutput", "SnapmirrorPolicyId"),
+            type = "string",
+            name = "SnapmirrorPolicyId",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "DeleteSnapmirrorPolicyOutput", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SnapmirrorPolicyNotFound = schema.new({
+    id = id.from(_N, "SnapmirrorPolicyNotFound"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "SnapmirrorPolicyNotFound", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteSnapmirrorRelationshipInput = schema.new({
+    id = id.from(_N, "DeleteSnapmirrorRelationshipRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "DeleteSnapmirrorRelationshipInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        SnapmirrorRelationshipId = schema.new({
+            id = id.from(_N, "DeleteSnapmirrorRelationshipInput", "SnapmirrorRelationshipId"),
+            type = "string",
+            name = "SnapmirrorRelationshipId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteSnapmirrorRelationshipOutput = schema.new({
+    id = id.from(_N, "DeleteSnapmirrorRelationshipResponse"),
+    type = "structure",
+    members = {
+        SnapmirrorRelationshipId = schema.new({
+            id = id.from(_N, "DeleteSnapmirrorRelationshipOutput", "SnapmirrorRelationshipId"),
+            type = "string",
+            name = "SnapmirrorRelationshipId",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "DeleteSnapmirrorRelationshipOutput", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SnapmirrorRelationshipNotFound = schema.new({
+    id = id.from(_N, "SnapmirrorRelationshipNotFound"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "SnapmirrorRelationshipNotFound", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DeleteSnapshotInput = schema.new({
     id = id.from(_N, "DeleteSnapshotRequest"),
     type = "structure",
@@ -5598,6 +7123,66 @@ M.SnapshotNotFound = schema.new({
     },
 })
 
+M.DeleteSnapshotPolicyInput = schema.new({
+    id = id.from(_N, "DeleteSnapshotPolicyRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "DeleteSnapshotPolicyInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        SnapshotPolicyId = schema.new({
+            id = id.from(_N, "DeleteSnapshotPolicyInput", "SnapshotPolicyId"),
+            type = "string",
+            name = "SnapshotPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteSnapshotPolicyOutput = schema.new({
+    id = id.from(_N, "DeleteSnapshotPolicyResponse"),
+    type = "structure",
+    members = {
+        SnapshotPolicyId = schema.new({
+            id = id.from(_N, "DeleteSnapshotPolicyOutput", "SnapshotPolicyId"),
+            type = "string",
+            name = "SnapshotPolicyId",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "DeleteSnapshotPolicyOutput", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SnapshotPolicyNotFound = schema.new({
+    id = id.from(_N, "SnapshotPolicyNotFound"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "SnapshotPolicyNotFound", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DeleteStorageVirtualMachineInput = schema.new({
     id = id.from(_N, "DeleteStorageVirtualMachineRequest"),
     type = "structure",
@@ -5637,6 +7222,66 @@ M.DeleteStorageVirtualMachineOutput = schema.new({
             id = id.from(_N, "DeleteStorageVirtualMachineOutput", "Lifecycle"),
             type = "string",
             name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteStorageVirtualMachinePeerInput = schema.new({
+    id = id.from(_N, "DeleteStorageVirtualMachinePeerRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "DeleteStorageVirtualMachinePeerInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        StorageVirtualMachinePeerId = schema.new({
+            id = id.from(_N, "DeleteStorageVirtualMachinePeerInput", "StorageVirtualMachinePeerId"),
+            type = "string",
+            name = "StorageVirtualMachinePeerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteStorageVirtualMachinePeerOutput = schema.new({
+    id = id.from(_N, "DeleteStorageVirtualMachinePeerResponse"),
+    type = "structure",
+    members = {
+        StorageVirtualMachinePeerId = schema.new({
+            id = id.from(_N, "DeleteStorageVirtualMachinePeerOutput", "StorageVirtualMachinePeerId"),
+            type = "string",
+            name = "StorageVirtualMachinePeerId",
+            target_id = prelude.String.id,
+        }),
+        Lifecycle = schema.new({
+            id = id.from(_N, "DeleteStorageVirtualMachinePeerOutput", "Lifecycle"),
+            type = "string",
+            name = "Lifecycle",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StorageVirtualMachinePeerNotFound = schema.new({
+    id = id.from(_N, "StorageVirtualMachinePeerNotFound"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeerNotFound", "Message"),
+            type = "string",
+            name = "Message",
             target_id = prelude.String.id,
         }),
     },
@@ -5813,6 +7458,79 @@ M.DescribeBackupsInput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "DescribeBackupsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ClusterPeerFilter = schema.new({
+    id = id.from(_N, "ClusterPeerFilter"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "ClusterPeerFilter", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Values = schema.new({
+            id = id.from(_N, "ClusterPeerFilter", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.DescribeClusterPeersInput = schema.new({
+    id = id.from(_N, "DescribeClusterPeersRequest"),
+    type = "structure",
+    members = {
+        ClusterPeerIds = schema.new({
+            id = id.from(_N, "DescribeClusterPeersInput", "ClusterPeerIds"),
+            type = "list",
+            name = "ClusterPeerIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeClusterPeersInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = M.ClusterPeerFilter,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeClusterPeersInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeClusterPeersInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeClusterPeersOutput = schema.new({
+    id = id.from(_N, "DescribeClusterPeersResponse"),
+    type = "structure",
+    members = {
+        ClusterPeers = schema.new({
+            id = id.from(_N, "DescribeClusterPeersOutput", "ClusterPeers"),
+            type = "list",
+            name = "ClusterPeers",
+            target_id = prelude.Document.id,
+            list_member = M.ClusterPeer,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeClusterPeersOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -6306,6 +8024,225 @@ M.DescribeSharedVpcConfigurationOutput = schema.new({
     },
 })
 
+M.SnapmirrorPolicyFilter = schema.new({
+    id = id.from(_N, "SnapmirrorPolicyFilter"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "SnapmirrorPolicyFilter", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Values = schema.new({
+            id = id.from(_N, "SnapmirrorPolicyFilter", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.DescribeSnapmirrorPoliciesInput = schema.new({
+    id = id.from(_N, "DescribeSnapmirrorPoliciesRequest"),
+    type = "structure",
+    members = {
+        SnapmirrorPolicyIds = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorPoliciesInput", "SnapmirrorPolicyIds"),
+            type = "list",
+            name = "SnapmirrorPolicyIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorPoliciesInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = M.SnapmirrorPolicyFilter,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorPoliciesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorPoliciesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeSnapmirrorPoliciesOutput = schema.new({
+    id = id.from(_N, "DescribeSnapmirrorPoliciesResponse"),
+    type = "structure",
+    members = {
+        SnapmirrorPolicies = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorPoliciesOutput", "SnapmirrorPolicies"),
+            type = "list",
+            name = "SnapmirrorPolicies",
+            target_id = prelude.Document.id,
+            list_member = M.SnapmirrorPolicy,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorPoliciesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SnapmirrorRelationshipFilter = schema.new({
+    id = id.from(_N, "SnapmirrorRelationshipFilter"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "SnapmirrorRelationshipFilter", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Values = schema.new({
+            id = id.from(_N, "SnapmirrorRelationshipFilter", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.DescribeSnapmirrorRelationshipsInput = schema.new({
+    id = id.from(_N, "DescribeSnapmirrorRelationshipsRequest"),
+    type = "structure",
+    members = {
+        SnapmirrorRelationshipIds = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorRelationshipsInput", "SnapmirrorRelationshipIds"),
+            type = "list",
+            name = "SnapmirrorRelationshipIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorRelationshipsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = M.SnapmirrorRelationshipFilter,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorRelationshipsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorRelationshipsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeSnapmirrorRelationshipsOutput = schema.new({
+    id = id.from(_N, "DescribeSnapmirrorRelationshipsResponse"),
+    type = "structure",
+    members = {
+        SnapmirrorRelationships = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorRelationshipsOutput", "SnapmirrorRelationships"),
+            type = "list",
+            name = "SnapmirrorRelationships",
+            target_id = prelude.Document.id,
+            list_member = M.SnapmirrorRelationship,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSnapmirrorRelationshipsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SnapshotPolicyFilter = schema.new({
+    id = id.from(_N, "SnapshotPolicyFilter"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "SnapshotPolicyFilter", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Values = schema.new({
+            id = id.from(_N, "SnapshotPolicyFilter", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.DescribeSnapshotPoliciesInput = schema.new({
+    id = id.from(_N, "DescribeSnapshotPoliciesRequest"),
+    type = "structure",
+    members = {
+        SnapshotPolicyIds = schema.new({
+            id = id.from(_N, "DescribeSnapshotPoliciesInput", "SnapshotPolicyIds"),
+            type = "list",
+            name = "SnapshotPolicyIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeSnapshotPoliciesInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = M.SnapshotPolicyFilter,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeSnapshotPoliciesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSnapshotPoliciesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeSnapshotPoliciesOutput = schema.new({
+    id = id.from(_N, "DescribeSnapshotPoliciesResponse"),
+    type = "structure",
+    members = {
+        SnapshotPolicies = schema.new({
+            id = id.from(_N, "DescribeSnapshotPoliciesOutput", "SnapshotPolicies"),
+            type = "list",
+            name = "SnapshotPolicies",
+            target_id = prelude.Document.id,
+            list_member = M.SnapshotPolicy,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSnapshotPoliciesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.SnapshotFilter = schema.new({
     id = id.from(_N, "SnapshotFilter"),
     type = "structure",
@@ -6361,6 +8298,79 @@ M.DescribeSnapshotsInput = schema.new({
             type = "boolean",
             name = "IncludeShared",
             target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.StorageVirtualMachinePeerFilter = schema.new({
+    id = id.from(_N, "StorageVirtualMachinePeerFilter"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeerFilter", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Values = schema.new({
+            id = id.from(_N, "StorageVirtualMachinePeerFilter", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.DescribeStorageVirtualMachinePeersInput = schema.new({
+    id = id.from(_N, "DescribeStorageVirtualMachinePeersRequest"),
+    type = "structure",
+    members = {
+        StorageVirtualMachinePeerIds = schema.new({
+            id = id.from(_N, "DescribeStorageVirtualMachinePeersInput", "StorageVirtualMachinePeerIds"),
+            type = "list",
+            name = "StorageVirtualMachinePeerIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeStorageVirtualMachinePeersInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = M.StorageVirtualMachinePeerFilter,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeStorageVirtualMachinePeersInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeStorageVirtualMachinePeersInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeStorageVirtualMachinePeersOutput = schema.new({
+    id = id.from(_N, "DescribeStorageVirtualMachinePeersResponse"),
+    type = "structure",
+    members = {
+        StorageVirtualMachinePeers = schema.new({
+            id = id.from(_N, "DescribeStorageVirtualMachinePeersOutput", "StorageVirtualMachinePeers"),
+            type = "list",
+            name = "StorageVirtualMachinePeers",
+            target_id = prelude.Document.id,
+            list_member = M.StorageVirtualMachinePeer,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeStorageVirtualMachinePeersOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -6858,6 +8868,58 @@ M.UntagResourceInput = schema.new({
 M.UntagResourceOutput = schema.new({
     id = id.from(_N, "UntagResourceResponse"),
     type = "structure",
+})
+
+M.UpdateClusterPeerInput = schema.new({
+    id = id.from(_N, "UpdateClusterPeerRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "UpdateClusterPeerInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        ClusterPeerId = schema.new({
+            id = id.from(_N, "UpdateClusterPeerInput", "ClusterPeerId"),
+            type = "string",
+            name = "ClusterPeerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PeerClusterName = schema.new({
+            id = id.from(_N, "UpdateClusterPeerInput", "PeerClusterName"),
+            type = "string",
+            name = "PeerClusterName",
+            target_id = prelude.String.id,
+        }),
+        PeerAddresses = schema.new({
+            id = id.from(_N, "UpdateClusterPeerInput", "PeerAddresses"),
+            type = "list",
+            name = "PeerAddresses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.UpdateClusterPeerOutput = schema.new({
+    id = id.from(_N, "UpdateClusterPeerResponse"),
+    type = "structure",
+    members = {
+        ClusterPeer = schema.new({
+            id = id.from(_N, "UpdateClusterPeerOutput", "ClusterPeer"),
+            type = "structure",
+            name = "ClusterPeer",
+            target_id = id.from(_N, "ClusterPeer"),
+            target = M.ClusterPeer,
+        }),
+    },
 })
 
 M.UpdateDataRepositoryAssociationInput = schema.new({
@@ -7441,6 +9503,158 @@ M.UpdateSharedVpcConfigurationOutput = schema.new({
     },
 })
 
+M.UpdateSnapmirrorPolicyInput = schema.new({
+    id = id.from(_N, "UpdateSnapmirrorPolicyRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorPolicyInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        SnapmirrorPolicyId = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorPolicyInput", "SnapmirrorPolicyId"),
+            type = "string",
+            name = "SnapmirrorPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RetentionRules = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorPolicyInput", "RetentionRules"),
+            type = "list",
+            name = "RetentionRules",
+            target_id = prelude.Document.id,
+            list_member = M.SnapmirrorPolicyRetentionRule,
+        }),
+        TransferSchedule = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorPolicyInput", "TransferSchedule"),
+            type = "string",
+            name = "TransferSchedule",
+            target_id = prelude.String.id,
+        }),
+        NetworkCompressionEnabled = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorPolicyInput", "NetworkCompressionEnabled"),
+            type = "boolean",
+            name = "NetworkCompressionEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        ThrottleInKbps = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorPolicyInput", "ThrottleInKbps"),
+            type = "long",
+            name = "ThrottleInKbps",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.UpdateSnapmirrorPolicyOutput = schema.new({
+    id = id.from(_N, "UpdateSnapmirrorPolicyResponse"),
+    type = "structure",
+    members = {
+        SnapmirrorPolicy = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorPolicyOutput", "SnapmirrorPolicy"),
+            type = "structure",
+            name = "SnapmirrorPolicy",
+            target_id = id.from(_N, "SnapmirrorPolicy"),
+            target = M.SnapmirrorPolicy,
+        }),
+    },
+})
+
+M.UpdateSnapmirrorRelationshipInput = schema.new({
+    id = id.from(_N, "UpdateSnapmirrorRelationshipRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorRelationshipInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        SnapmirrorRelationshipId = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorRelationshipInput", "SnapmirrorRelationshipId"),
+            type = "string",
+            name = "SnapmirrorRelationshipId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyId = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorRelationshipInput", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+        }),
+        TransferSchedule = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorRelationshipInput", "TransferSchedule"),
+            type = "string",
+            name = "TransferSchedule",
+            target_id = prelude.String.id,
+        }),
+        ThrottleInKbps = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorRelationshipInput", "ThrottleInKbps"),
+            type = "long",
+            name = "ThrottleInKbps",
+            target_id = prelude.Long.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorRelationshipInput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateSnapmirrorRelationshipOutput = schema.new({
+    id = id.from(_N, "UpdateSnapmirrorRelationshipResponse"),
+    type = "structure",
+    members = {
+        SnapmirrorRelationship = schema.new({
+            id = id.from(_N, "UpdateSnapmirrorRelationshipOutput", "SnapmirrorRelationship"),
+            type = "structure",
+            name = "SnapmirrorRelationship",
+            target_id = id.from(_N, "SnapmirrorRelationship"),
+            target = M.SnapmirrorRelationship,
+        }),
+    },
+})
+
+M.UpdateOntapSnapshotConfiguration = schema.new({
+    id = id.from(_N, "UpdateOntapSnapshotConfiguration"),
+    type = "structure",
+    members = {
+        SnapmirrorLabel = schema.new({
+            id = id.from(_N, "UpdateOntapSnapshotConfiguration", "SnapmirrorLabel"),
+            type = "string",
+            name = "SnapmirrorLabel",
+            target_id = prelude.String.id,
+        }),
+        ExpiryTime = schema.new({
+            id = id.from(_N, "UpdateOntapSnapshotConfiguration", "ExpiryTime"),
+            type = "timestamp",
+            name = "ExpiryTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        SnaplockExpiryTime = schema.new({
+            id = id.from(_N, "UpdateOntapSnapshotConfiguration", "SnaplockExpiryTime"),
+            type = "timestamp",
+            name = "SnaplockExpiryTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
 M.UpdateSnapshotInput = schema.new({
     id = id.from(_N, "UpdateSnapshotRequest"),
     type = "structure",
@@ -7459,9 +9673,6 @@ M.UpdateSnapshotInput = schema.new({
             type = "string",
             name = "Name",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         SnapshotId = schema.new({
             id = id.from(_N, "UpdateSnapshotInput", "SnapshotId"),
@@ -7471,6 +9682,58 @@ M.UpdateSnapshotInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        OntapConfiguration = schema.new({
+            id = id.from(_N, "UpdateSnapshotInput", "OntapConfiguration"),
+            type = "structure",
+            name = "OntapConfiguration",
+            target_id = id.from(_N, "UpdateOntapSnapshotConfiguration"),
+            target = M.UpdateOntapSnapshotConfiguration,
+        }),
+    },
+})
+
+M.UpdateSnapshotPolicyInput = schema.new({
+    id = id.from(_N, "UpdateSnapshotPolicyRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "UpdateSnapshotPolicyInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        SnapshotPolicyId = schema.new({
+            id = id.from(_N, "UpdateSnapshotPolicyInput", "SnapshotPolicyId"),
+            type = "string",
+            name = "SnapshotPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Enabled = schema.new({
+            id = id.from(_N, "UpdateSnapshotPolicyInput", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.UpdateSnapshotPolicyOutput = schema.new({
+    id = id.from(_N, "UpdateSnapshotPolicyResponse"),
+    type = "structure",
+    members = {
+        SnapshotPolicy = schema.new({
+            id = id.from(_N, "UpdateSnapshotPolicyOutput", "SnapshotPolicy"),
+            type = "structure",
+            name = "SnapshotPolicy",
+            target_id = id.from(_N, "SnapshotPolicy"),
+            target = M.SnapshotPolicy,
         }),
     },
 })
@@ -7543,6 +9806,77 @@ M.UpdateStorageVirtualMachineOutput = schema.new({
             name = "StorageVirtualMachine",
             target_id = id.from(_N, "StorageVirtualMachine"),
             target = M.StorageVirtualMachine,
+        }),
+    },
+})
+
+M.UpdateStorageVirtualMachinePeerInput = schema.new({
+    id = id.from(_N, "UpdateStorageVirtualMachinePeerRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "UpdateStorageVirtualMachinePeerInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        StorageVirtualMachinePeerId = schema.new({
+            id = id.from(_N, "UpdateStorageVirtualMachinePeerInput", "StorageVirtualMachinePeerId"),
+            type = "string",
+            name = "StorageVirtualMachinePeerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Applications = schema.new({
+            id = id.from(_N, "UpdateStorageVirtualMachinePeerInput", "Applications"),
+            type = "list",
+            name = "Applications",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        PeerSvmAlias = schema.new({
+            id = id.from(_N, "UpdateStorageVirtualMachinePeerInput", "PeerSvmAlias"),
+            type = "string",
+            name = "PeerSvmAlias",
+            target_id = prelude.String.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "UpdateStorageVirtualMachinePeerInput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateStorageVirtualMachinePeerOutput = schema.new({
+    id = id.from(_N, "UpdateStorageVirtualMachinePeerResponse"),
+    type = "structure",
+    members = {
+        StorageVirtualMachinePeer = schema.new({
+            id = id.from(_N, "UpdateStorageVirtualMachinePeerOutput", "StorageVirtualMachinePeer"),
+            type = "structure",
+            name = "StorageVirtualMachinePeer",
+            target_id = id.from(_N, "StorageVirtualMachinePeer"),
+            target = M.StorageVirtualMachinePeer,
+        }),
+    },
+})
+
+M.UpdateCloneConfiguration = schema.new({
+    id = id.from(_N, "UpdateCloneConfiguration"),
+    type = "structure",
+    members = {
+        SplitAction = schema.new({
+            id = id.from(_N, "UpdateCloneConfiguration", "SplitAction"),
+            type = "string",
+            name = "SplitAction",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -7645,6 +9979,13 @@ M.UpdateOntapVolumeConfiguration = schema.new({
             type = "long",
             name = "SizeInBytes",
             target_id = prelude.Long.id,
+        }),
+        CloneConfiguration = schema.new({
+            id = id.from(_N, "UpdateOntapVolumeConfiguration", "CloneConfiguration"),
+            type = "structure",
+            name = "CloneConfiguration",
+            target_id = id.from(_N, "UpdateCloneConfiguration"),
+            target = M.UpdateCloneConfiguration,
         }),
     },
 })
@@ -8010,6 +10351,12 @@ M.Snapshot = schema.new({
             name = "Lifecycle",
             target_id = prelude.String.id,
         }),
+        SnapshotType = schema.new({
+            id = id.from(_N, "Snapshot", "SnapshotType"),
+            type = "string",
+            name = "SnapshotType",
+            target_id = prelude.String.id,
+        }),
         LifecycleTransitionReason = schema.new({
             id = id.from(_N, "Snapshot", "LifecycleTransitionReason"),
             type = "structure",
@@ -8030,6 +10377,13 @@ M.Snapshot = schema.new({
             name = "AdministrativeActions",
             target_id = prelude.Document.id,
             list_member = M.AdministrativeAction,
+        }),
+        OntapConfiguration = schema.new({
+            id = id.from(_N, "Snapshot", "OntapConfiguration"),
+            type = "structure",
+            name = "OntapConfiguration",
+            target_id = id.from(_N, "OntapSnapshotConfiguration"),
+            target = M.OntapSnapshotConfiguration,
         }),
     },
 })
@@ -8638,6 +10992,17 @@ M.CreateBackup = schema.operation({
     },
 })
 
+M.CreateClusterPeer = schema.operation({
+    id = id.from("com.amazonaws.fsx", "CreateClusterPeer"),
+    input = M.CreateClusterPeerInput,
+    output = M.CreateClusterPeerOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateDataRepositoryAssociation = schema.operation({
     id = id.from("com.amazonaws.fsx", "CreateDataRepositoryAssociation"),
     input = M.CreateDataRepositoryAssociationInput,
@@ -8693,6 +11058,28 @@ M.CreateFileSystemFromBackup = schema.operation({
     },
 })
 
+M.CreateSnapmirrorPolicy = schema.operation({
+    id = id.from("com.amazonaws.fsx", "CreateSnapmirrorPolicy"),
+    input = M.CreateSnapmirrorPolicyInput,
+    output = M.CreateSnapmirrorPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateSnapmirrorRelationship = schema.operation({
+    id = id.from("com.amazonaws.fsx", "CreateSnapmirrorRelationship"),
+    input = M.CreateSnapmirrorRelationshipInput,
+    output = M.CreateSnapmirrorRelationshipOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateSnapshot = schema.operation({
     id = id.from("com.amazonaws.fsx", "CreateSnapshot"),
     input = M.CreateSnapshotInput,
@@ -8704,10 +11091,32 @@ M.CreateSnapshot = schema.operation({
     },
 })
 
+M.CreateSnapshotPolicy = schema.operation({
+    id = id.from("com.amazonaws.fsx", "CreateSnapshotPolicy"),
+    input = M.CreateSnapshotPolicyInput,
+    output = M.CreateSnapshotPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateStorageVirtualMachine = schema.operation({
     id = id.from("com.amazonaws.fsx", "CreateStorageVirtualMachine"),
     input = M.CreateStorageVirtualMachineInput,
     output = M.CreateStorageVirtualMachineOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateStorageVirtualMachinePeer = schema.operation({
+    id = id.from("com.amazonaws.fsx", "CreateStorageVirtualMachinePeer"),
+    input = M.CreateStorageVirtualMachinePeerInput,
+    output = M.CreateStorageVirtualMachinePeerOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -8748,6 +11157,17 @@ M.DeleteBackup = schema.operation({
     },
 })
 
+M.DeleteClusterPeer = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DeleteClusterPeer"),
+    input = M.DeleteClusterPeerInput,
+    output = M.DeleteClusterPeerOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteDataRepositoryAssociation = schema.operation({
     id = id.from("com.amazonaws.fsx", "DeleteDataRepositoryAssociation"),
     input = M.DeleteDataRepositoryAssociationInput,
@@ -8781,6 +11201,28 @@ M.DeleteFileSystem = schema.operation({
     },
 })
 
+M.DeleteSnapmirrorPolicy = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DeleteSnapmirrorPolicy"),
+    input = M.DeleteSnapmirrorPolicyInput,
+    output = M.DeleteSnapmirrorPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteSnapmirrorRelationship = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DeleteSnapmirrorRelationship"),
+    input = M.DeleteSnapmirrorRelationshipInput,
+    output = M.DeleteSnapmirrorRelationshipOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteSnapshot = schema.operation({
     id = id.from("com.amazonaws.fsx", "DeleteSnapshot"),
     input = M.DeleteSnapshotInput,
@@ -8792,10 +11234,32 @@ M.DeleteSnapshot = schema.operation({
     },
 })
 
+M.DeleteSnapshotPolicy = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DeleteSnapshotPolicy"),
+    input = M.DeleteSnapshotPolicyInput,
+    output = M.DeleteSnapshotPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteStorageVirtualMachine = schema.operation({
     id = id.from("com.amazonaws.fsx", "DeleteStorageVirtualMachine"),
     input = M.DeleteStorageVirtualMachineInput,
     output = M.DeleteStorageVirtualMachineOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteStorageVirtualMachinePeer = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DeleteStorageVirtualMachinePeer"),
+    input = M.DeleteStorageVirtualMachinePeerInput,
+    output = M.DeleteStorageVirtualMachinePeerOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -8818,6 +11282,17 @@ M.DescribeBackups = schema.operation({
     id = id.from("com.amazonaws.fsx", "DescribeBackups"),
     input = M.DescribeBackupsInput,
     output = M.DescribeBackupsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeClusterPeers = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DescribeClusterPeers"),
+    input = M.DescribeClusterPeersInput,
+    output = M.DescribeClusterPeersOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -8902,10 +11377,54 @@ M.DescribeSharedVpcConfiguration = schema.operation({
     },
 })
 
+M.DescribeSnapmirrorPolicies = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DescribeSnapmirrorPolicies"),
+    input = M.DescribeSnapmirrorPoliciesInput,
+    output = M.DescribeSnapmirrorPoliciesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeSnapmirrorRelationships = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DescribeSnapmirrorRelationships"),
+    input = M.DescribeSnapmirrorRelationshipsInput,
+    output = M.DescribeSnapmirrorRelationshipsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeSnapshotPolicies = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DescribeSnapshotPolicies"),
+    input = M.DescribeSnapshotPoliciesInput,
+    output = M.DescribeSnapshotPoliciesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DescribeSnapshots = schema.operation({
     id = id.from("com.amazonaws.fsx", "DescribeSnapshots"),
     input = M.DescribeSnapshotsInput,
     output = M.DescribeSnapshotsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeStorageVirtualMachinePeers = schema.operation({
+    id = id.from("com.amazonaws.fsx", "DescribeStorageVirtualMachinePeers"),
+    input = M.DescribeStorageVirtualMachinePeersInput,
+    output = M.DescribeStorageVirtualMachinePeersOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -9023,6 +11542,17 @@ M.UntagResource = schema.operation({
     },
 })
 
+M.UpdateClusterPeer = schema.operation({
+    id = id.from("com.amazonaws.fsx", "UpdateClusterPeer"),
+    input = M.UpdateClusterPeerInput,
+    output = M.UpdateClusterPeerOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.UpdateDataRepositoryAssociation = schema.operation({
     id = id.from("com.amazonaws.fsx", "UpdateDataRepositoryAssociation"),
     input = M.UpdateDataRepositoryAssociationInput,
@@ -9067,6 +11597,28 @@ M.UpdateSharedVpcConfiguration = schema.operation({
     },
 })
 
+M.UpdateSnapmirrorPolicy = schema.operation({
+    id = id.from("com.amazonaws.fsx", "UpdateSnapmirrorPolicy"),
+    input = M.UpdateSnapmirrorPolicyInput,
+    output = M.UpdateSnapmirrorPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateSnapmirrorRelationship = schema.operation({
+    id = id.from("com.amazonaws.fsx", "UpdateSnapmirrorRelationship"),
+    input = M.UpdateSnapmirrorRelationshipInput,
+    output = M.UpdateSnapmirrorRelationshipOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.UpdateSnapshot = schema.operation({
     id = id.from("com.amazonaws.fsx", "UpdateSnapshot"),
     input = M.UpdateSnapshotInput,
@@ -9078,10 +11630,32 @@ M.UpdateSnapshot = schema.operation({
     },
 })
 
+M.UpdateSnapshotPolicy = schema.operation({
+    id = id.from("com.amazonaws.fsx", "UpdateSnapshotPolicy"),
+    input = M.UpdateSnapshotPolicyInput,
+    output = M.UpdateSnapshotPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.UpdateStorageVirtualMachine = schema.operation({
     id = id.from("com.amazonaws.fsx", "UpdateStorageVirtualMachine"),
     input = M.UpdateStorageVirtualMachineInput,
     output = M.UpdateStorageVirtualMachineOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateStorageVirtualMachinePeer = schema.operation({
+    id = id.from("com.amazonaws.fsx", "UpdateStorageVirtualMachinePeer"),
+    input = M.UpdateStorageVirtualMachinePeerInput,
+    output = M.UpdateStorageVirtualMachinePeerOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

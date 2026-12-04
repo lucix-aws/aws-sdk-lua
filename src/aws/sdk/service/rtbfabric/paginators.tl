@@ -4,6 +4,42 @@ local paginator = require("smithy.paginator")
 
 local M = {}
 
+--- Returns a page iterator for listAvailableModuleVersions.
+function M.pages_list_available_module_versions(client, input)
+    return paginator.pages(client, "listAvailableModuleVersions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "versions",
+    })
+end
+
+--- Returns an item iterator for listAvailableModuleVersions.
+function M.items_list_available_module_versions(client, input)
+    return paginator.items(client, "listAvailableModuleVersions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "versions",
+    })
+end
+
+--- Returns a page iterator for listAvailableModules.
+function M.pages_list_available_modules(client, input)
+    return paginator.pages(client, "listAvailableModules", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "modules",
+    })
+end
+
+--- Returns an item iterator for listAvailableModules.
+function M.items_list_available_modules(client, input)
+    return paginator.items(client, "listAvailableModules", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "modules",
+    })
+end
+
 --- Returns a page iterator for listCertificateAssociations.
 function M.pages_list_certificate_associations(client, input)
     return paginator.pages(client, "listCertificateAssociations", input, {
@@ -91,6 +127,24 @@ function M.items_list_responder_gateways(client, input)
         input_token = "nextToken",
         output_token = "nextToken",
         items = "gatewayIds",
+    })
+end
+
+--- Returns a page iterator for listUpdates.
+function M.pages_list_updates(client, input)
+    return paginator.pages(client, "listUpdates", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "updates",
+    })
+end
+
+--- Returns an item iterator for listUpdates.
+function M.items_list_updates(client, input)
+    return paginator.items(client, "listUpdates", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "updates",
     })
 end
 

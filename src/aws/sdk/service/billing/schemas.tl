@@ -62,6 +62,10 @@ M.InvestmentSummaries = schema.new({ type = "list", list_member = M.InvestmentSu
 
 M.LinkedAccountChargeList = schema.new({ type = "list", list_member = M.LinkedAccountCharge })
 
+M.SplitPortions = schema.new({ type = "list", list_member = M.SplitPortion })
+
+M.ChildCredits = schema.new({ type = "list", list_member = M.ChildCredit })
+
 M.ResourceTagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
 M.BillingPreferencesPerKey = schema.new({ type = "list", list_member = M.BillingPreferenceForKey })
@@ -4012,6 +4016,126 @@ M.RedeemCreditsOutput = schema.new({
     type = "structure",
 })
 
+M.SplitPortion = schema.new({
+    id = id.from(_N, "SplitPortion"),
+    type = "structure",
+    members = {
+        amount = schema.new({
+            id = id.from(_N, "SplitPortion", "amount"),
+            type = "string",
+            name = "amount",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "SplitPortion", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SplitCreditInput = schema.new({
+    id = id.from(_N, "SplitCreditRequest"),
+    type = "structure",
+    members = {
+        creditId = schema.new({
+            id = id.from(_N, "SplitCreditInput", "creditId"),
+            type = "string",
+            name = "creditId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        portions = schema.new({
+            id = id.from(_N, "SplitCreditInput", "portions"),
+            type = "list",
+            name = "portions",
+            target_id = prelude.Document.id,
+            list_member = M.SplitPortion,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "SplitCreditInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        dryRun = schema.new({
+            id = id.from(_N, "SplitCreditInput", "dryRun"),
+            type = "boolean",
+            name = "dryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ChildCredit = schema.new({
+    id = id.from(_N, "ChildCredit"),
+    type = "structure",
+    members = {
+        creditId = schema.new({
+            id = id.from(_N, "ChildCredit", "creditId"),
+            type = "string",
+            name = "creditId",
+            target_id = prelude.String.id,
+        }),
+        amount = schema.new({
+            id = id.from(_N, "ChildCredit", "amount"),
+            type = "string",
+            name = "amount",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SplitCreditOutput = schema.new({
+    id = id.from(_N, "SplitCreditResponse"),
+    type = "structure",
+    members = {
+        parentCreditId = schema.new({
+            id = id.from(_N, "SplitCreditOutput", "parentCreditId"),
+            type = "string",
+            name = "parentCreditId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        childCredits = schema.new({
+            id = id.from(_N, "SplitCreditOutput", "childCredits"),
+            type = "list",
+            name = "childCredits",
+            target_id = prelude.Document.id,
+            list_member = M.ChildCredit,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        dryRun = schema.new({
+            id = id.from(_N, "SplitCreditOutput", "dryRun"),
+            type = "boolean",
+            name = "dryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.TagResourceInput = schema.new({
     id = id.from(_N, "TagResourceRequest"),
     type = "structure",
@@ -4041,6 +4165,95 @@ M.TagResourceInput = schema.new({
 M.TagResourceOutput = schema.new({
     id = id.from(_N, "TagResourceResponse"),
     type = "structure",
+})
+
+M.TransferCreditInput = schema.new({
+    id = id.from(_N, "TransferCreditRequest"),
+    type = "structure",
+    members = {
+        creditId = schema.new({
+            id = id.from(_N, "TransferCreditInput", "creditId"),
+            type = "string",
+            name = "creditId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        destinationAccountId = schema.new({
+            id = id.from(_N, "TransferCreditInput", "destinationAccountId"),
+            type = "string",
+            name = "destinationAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "TransferCreditInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        dryRun = schema.new({
+            id = id.from(_N, "TransferCreditInput", "dryRun"),
+            type = "boolean",
+            name = "dryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.TransferCreditOutput = schema.new({
+    id = id.from(_N, "TransferCreditResponse"),
+    type = "structure",
+    members = {
+        sourceCreditId = schema.new({
+            id = id.from(_N, "TransferCreditOutput", "sourceCreditId"),
+            type = "string",
+            name = "sourceCreditId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        newCreditId = schema.new({
+            id = id.from(_N, "TransferCreditOutput", "newCreditId"),
+            type = "string",
+            name = "newCreditId",
+            target_id = prelude.String.id,
+        }),
+        destinationAccountId = schema.new({
+            id = id.from(_N, "TransferCreditOutput", "destinationAccountId"),
+            type = "string",
+            name = "destinationAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        amount = schema.new({
+            id = id.from(_N, "TransferCreditOutput", "amount"),
+            type = "string",
+            name = "amount",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        dryRun = schema.new({
+            id = id.from(_N, "TransferCreditOutput", "dryRun"),
+            type = "boolean",
+            name = "dryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
 })
 
 M.UntagResourceInput = schema.new({
@@ -4521,10 +4734,32 @@ M.RedeemCredits = schema.operation({
     },
 })
 
+M.SplitCredit = schema.operation({
+    id = id.from("com.amazonaws.billing", "SplitCredit"),
+    input = M.SplitCreditInput,
+    output = M.SplitCreditOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.TagResource = schema.operation({
     id = id.from("com.amazonaws.billing", "TagResource"),
     input = M.TagResourceInput,
     output = M.TagResourceOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.TransferCredit = schema.operation({
+    id = id.from("com.amazonaws.billing", "TransferCredit"),
+    input = M.TransferCreditInput,
+    output = M.TransferCreditOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

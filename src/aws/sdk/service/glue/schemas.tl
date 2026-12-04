@@ -12,6 +12,8 @@ local M: {string:any} = {}
 
 M.GlossaryTermIdList = schema.new({ type = "list", list_member = prelude.String })
 
+M.GlossaryTermIdOutputList = schema.new({ type = "list", list_member = prelude.String })
+
 M.PartitionInputList = schema.new({ type = "list", list_member = M.PartitionInput })
 
 M.PartitionErrors = schema.new({ type = "list", list_member = M.PartitionError })
@@ -168,9 +170,11 @@ M.AssetFormMap = schema.new({ type = "map", map_key = prelude.String, map_value 
 
 M.IterableFormMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.IterableFormEntry })
 
-M.AssetTypeFormsMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.AssetTypeFormReference })
+M.AssetTypeFormOutputMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.AssetTypeFormOutput })
 
 M.BlueprintRuns = schema.new({ type = "list", list_member = M.BlueprintRun })
+
+M.CatalogDiscoveryErrors = schema.new({ type = "list", list_member = M.CatalogDiscoveryError })
 
 M.CatalogList = schema.new({ type = "list", list_member = M.Catalog })
 
@@ -220,6 +224,10 @@ M.OrchestrationStringList = schema.new({ type = "list", list_member = prelude.St
 
 M.JobRunList = schema.new({ type = "list", list_member = M.JobRun })
 
+M.LineageNodeReferenceList = schema.new({ type = "list", list_member = M.LineageNodeReference })
+
+M.LineageFormList = schema.new({ type = "list", list_member = M.LineageForm })
+
 M.CatalogEntries = schema.new({ type = "list", list_member = M.CatalogEntry })
 
 M.MappingList = schema.new({ type = "list", list_member = M.MappingEntry })
@@ -237,6 +245,8 @@ M.AdditionalPlanOptionsMap = schema.new({ type = "map", map_key = prelude.String
 M.GetResourcePoliciesResponseList = schema.new({ type = "list", list_member = M.GluePolicy })
 
 M.SecurityConfigurationList = schema.new({ type = "list", list_member = M.SecurityConfiguration })
+
+M.SystemTablesConfigurationMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.TableAttributesList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -322,6 +332,8 @@ M.TableOptimizerRuns = schema.new({ type = "list", list_member = M.TableOptimize
 
 M.UsageProfileDefinitionList = schema.new({ type = "list", list_member = M.UsageProfileDefinition })
 
+M.AssetFormInputMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.AssetFormInput })
+
 M.MetadataList = schema.new({ type = "list", list_member = M.MetadataKeyValuePair })
 
 M.MetadataInfoMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.MetadataInfo })
@@ -377,6 +389,8 @@ M.DeltaTargetList = schema.new({ type = "list", list_member = M.DeltaTarget })
 M.IcebergTargetList = schema.new({ type = "list", list_member = M.IcebergTarget })
 
 M.HudiTargetList = schema.new({ type = "list", list_member = M.HudiTarget })
+
+M.LineageTargetList = schema.new({ type = "list", list_member = M.LineageTarget })
 
 M.IntegrationSourcePropertiesMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
@@ -493,6 +507,8 @@ M.IntegrationTablePropertiesFilterValues = schema.new({ type = "list", list_memb
 M.OtherMetadataValueList = schema.new({ type = "list", list_member = M.OtherMetadataValueListItem })
 
 M.TokenUrlParametersMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.Scopes = schema.new({ type = "list", list_member = prelude.String })
 
 M.PathList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -1136,18 +1152,157 @@ M.AssetFormEntry = schema.new({
     },
 })
 
-M.AssetTypeFormReference = schema.new({
-    id = id.from(_N, "AssetTypeFormReference"),
+M.AssetFormInput = schema.new({
+    id = id.from(_N, "AssetFormInput"),
     type = "structure",
     members = {
         FormTypeIdentifier = schema.new({
-            id = id.from(_N, "AssetTypeFormReference", "FormTypeIdentifier"),
+            id = id.from(_N, "AssetFormInput", "FormTypeIdentifier"),
             type = "string",
             name = "FormTypeIdentifier",
+            target_id = prelude.String.id,
+        }),
+        Content = schema.new({
+            id = id.from(_N, "AssetFormInput", "Content"),
+            type = "string",
+            name = "Content",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssetsExport = schema.new({
+    id = id.from(_N, "AssetsExport"),
+    type = "structure",
+    members = {
+        S3TablesExport = schema.new({
+            id = id.from(_N, "AssetsExport", "S3TablesExport"),
+            type = "string",
+            name = "S3TablesExport",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.S3TablesExportState = schema.new({
+    id = id.from(_N, "S3TablesExportState"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "S3TablesExportState", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssetsExportResult = schema.new({
+    id = id.from(_N, "AssetsExportResult"),
+    type = "structure",
+    members = {
+        S3TablesExport = schema.new({
+            id = id.from(_N, "AssetsExportResult", "S3TablesExport"),
+            type = "string",
+            name = "S3TablesExport",
+            target_id = prelude.String.id,
+        }),
+        S3TablesExportState = schema.new({
+            id = id.from(_N, "AssetsExportResult", "S3TablesExportState"),
+            type = "structure",
+            name = "S3TablesExportState",
+            target_id = id.from(_N, "S3TablesExportState"),
+            target = M.S3TablesExportState,
+        }),
+    },
+})
+
+M.ErrorDetail = schema.new({
+    id = id.from(_N, "ErrorDetail"),
+    type = "structure",
+    members = {
+        ErrorCode = schema.new({
+            id = id.from(_N, "ErrorDetail", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "ErrorDetail", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ManagedCrawlerDetails = schema.new({
+    id = id.from(_N, "ManagedCrawlerDetails"),
+    type = "structure",
+    members = {
+        CrawlerArn = schema.new({
+            id = id.from(_N, "ManagedCrawlerDetails", "CrawlerArn"),
+            type = "string",
+            name = "CrawlerArn",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ManagedCrawlerDetails", "Status"),
+            type = "string",
+            name = "Status",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        Error = schema.new({
+            id = id.from(_N, "ManagedCrawlerDetails", "Error"),
+            type = "structure",
+            name = "Error",
+            target_id = id.from(_N, "ErrorDetail"),
+            target = M.ErrorDetail,
+        }),
+    },
+})
+
+M.AssetsSyncConfiguration = schema.new({
+    id = id.from(_N, "AssetsSyncConfiguration"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "AssetsSyncConfiguration", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RefreshIntervalMinutes = schema.new({
+            id = id.from(_N, "AssetsSyncConfiguration", "RefreshIntervalMinutes"),
+            type = "integer",
+            name = "RefreshIntervalMinutes",
+            target_id = prelude.Integer.id,
+        }),
+        ManagedCrawlerDetails = schema.new({
+            id = id.from(_N, "AssetsSyncConfiguration", "ManagedCrawlerDetails"),
+            type = "structure",
+            name = "ManagedCrawlerDetails",
+            target_id = id.from(_N, "ManagedCrawlerDetails"),
+            target = M.ManagedCrawlerDetails,
+        }),
+    },
+})
+
+M.AssetTypeFormOutput = schema.new({
+    id = id.from(_N, "AssetTypeFormOutput"),
+    type = "structure",
+    members = {
+        FormTypeId = schema.new({
+            id = id.from(_N, "AssetTypeFormOutput", "FormTypeId"),
+            type = "string",
+            name = "FormTypeId",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1223,10 +1378,10 @@ M.AssociateGlossaryTermsOutput = schema.new({
     id = id.from(_N, "AssociateGlossaryTermsResponse"),
     type = "structure",
     members = {
-        AssetIdentifier = schema.new({
-            id = id.from(_N, "AssociateGlossaryTermsOutput", "AssetIdentifier"),
+        AssetId = schema.new({
+            id = id.from(_N, "AssociateGlossaryTermsOutput", "AssetId"),
             type = "string",
-            name = "AssetIdentifier",
+            name = "AssetId",
             target_id = prelude.String.id,
         }),
         IterableFormName = schema.new({
@@ -1235,10 +1390,10 @@ M.AssociateGlossaryTermsOutput = schema.new({
             name = "IterableFormName",
             target_id = prelude.String.id,
         }),
-        ItemIdentifier = schema.new({
-            id = id.from(_N, "AssociateGlossaryTermsOutput", "ItemIdentifier"),
+        ItemId = schema.new({
+            id = id.from(_N, "AssociateGlossaryTermsOutput", "ItemId"),
             type = "string",
-            name = "ItemIdentifier",
+            name = "ItemId",
             target_id = prelude.String.id,
         }),
         GlossaryTerms = schema.new({
@@ -1601,6 +1756,32 @@ M.AuthConfiguration = schema.new({
     },
 })
 
+M.CredentialBrokerProperties = schema.new({
+    id = id.from(_N, "CredentialBrokerProperties"),
+    type = "structure",
+    members = {
+        CredentialProviderArn = schema.new({
+            id = id.from(_N, "CredentialBrokerProperties", "CredentialProviderArn"),
+            type = "string",
+            name = "CredentialProviderArn",
+            target_id = prelude.String.id,
+        }),
+        OAuth2GrantType = schema.new({
+            id = id.from(_N, "CredentialBrokerProperties", "OAuth2GrantType"),
+            type = "string",
+            name = "OAuth2GrantType",
+            target_id = prelude.String.id,
+        }),
+        Scopes = schema.new({
+            id = id.from(_N, "CredentialBrokerProperties", "Scopes"),
+            type = "list",
+            name = "Scopes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.OAuth2ClientApplication = schema.new({
     id = id.from(_N, "OAuth2ClientApplication"),
     type = "structure",
@@ -1675,6 +1856,13 @@ M.AuthenticationConfiguration = schema.new({
             type = "string",
             name = "KmsKeyArn",
             target_id = prelude.String.id,
+        }),
+        CredentialBrokerProperties = schema.new({
+            id = id.from(_N, "AuthenticationConfiguration", "CredentialBrokerProperties"),
+            type = "structure",
+            name = "CredentialBrokerProperties",
+            target_id = id.from(_N, "CredentialBrokerProperties"),
+            target = M.CredentialBrokerProperties,
         }),
         OAuth2Properties = schema.new({
             id = id.from(_N, "AuthenticationConfiguration", "OAuth2Properties"),
@@ -1831,6 +2019,13 @@ M.AuthenticationConfigurationInput = schema.new({
             type = "string",
             name = "KmsKeyArn",
             target_id = prelude.String.id,
+        }),
+        CredentialBrokerProperties = schema.new({
+            id = id.from(_N, "AuthenticationConfigurationInput", "CredentialBrokerProperties"),
+            type = "structure",
+            name = "CredentialBrokerProperties",
+            target_id = id.from(_N, "CredentialBrokerProperties"),
+            target = M.CredentialBrokerProperties,
         }),
         BasicAuthenticationCredentials = schema.new({
             id = id.from(_N, "AuthenticationConfigurationInput", "BasicAuthenticationCredentials"),
@@ -2259,25 +2454,6 @@ M.BatchCreatePartitionInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
-        }),
-    },
-})
-
-M.ErrorDetail = schema.new({
-    id = id.from(_N, "ErrorDetail"),
-    type = "structure",
-    members = {
-        ErrorCode = schema.new({
-            id = id.from(_N, "ErrorDetail", "ErrorCode"),
-            type = "string",
-            name = "ErrorCode",
-            target_id = prelude.String.id,
-        }),
-        ErrorMessage = schema.new({
-            id = id.from(_N, "ErrorDetail", "ErrorMessage"),
-            type = "string",
-            name = "ErrorMessage",
-            target_id = prelude.String.id,
         }),
     },
 })
@@ -3149,6 +3325,22 @@ M.JdbcTarget = schema.new({
     },
 })
 
+M.LineageTarget = schema.new({
+    id = id.from(_N, "LineageTarget"),
+    type = "structure",
+    members = {
+        ConnectionName = schema.new({
+            id = id.from(_N, "LineageTarget", "ConnectionName"),
+            type = "string",
+            name = "ConnectionName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.MongoDBTarget = schema.new({
     id = id.from(_N, "MongoDBTarget"),
     type = "structure",
@@ -3277,6 +3469,13 @@ M.CrawlerTargets = schema.new({
             name = "HudiTargets",
             target_id = prelude.Document.id,
             list_member = M.HudiTarget,
+        }),
+        LineageTargets = schema.new({
+            id = id.from(_N, "CrawlerTargets", "LineageTargets"),
+            type = "list",
+            name = "LineageTargets",
+            target_id = prelude.Document.id,
+            list_member = M.LineageTarget,
         }),
     },
 })
@@ -12632,6 +12831,65 @@ M.PrincipalPermissions = schema.new({
     },
 })
 
+M.LineageSyncConfiguration = schema.new({
+    id = id.from(_N, "LineageSyncConfiguration"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "LineageSyncConfiguration", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RefreshIntervalMinutes = schema.new({
+            id = id.from(_N, "LineageSyncConfiguration", "RefreshIntervalMinutes"),
+            type = "integer",
+            name = "RefreshIntervalMinutes",
+            target_id = prelude.Integer.id,
+        }),
+        ManagedCrawlerDetails = schema.new({
+            id = id.from(_N, "LineageSyncConfiguration", "ManagedCrawlerDetails"),
+            type = "structure",
+            name = "ManagedCrawlerDetails",
+            target_id = id.from(_N, "ManagedCrawlerDetails"),
+            target = M.ManagedCrawlerDetails,
+        }),
+    },
+})
+
+M.SyncConfiguration = schema.new({
+    id = id.from(_N, "SyncConfiguration"),
+    type = "structure",
+    members = {
+        RoleArn = schema.new({
+            id = id.from(_N, "SyncConfiguration", "RoleArn"),
+            type = "string",
+            name = "RoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AssetsSyncConfiguration = schema.new({
+            id = id.from(_N, "SyncConfiguration", "AssetsSyncConfiguration"),
+            type = "structure",
+            name = "AssetsSyncConfiguration",
+            target_id = id.from(_N, "AssetsSyncConfiguration"),
+            target = M.AssetsSyncConfiguration,
+        }),
+        LineageSyncConfiguration = schema.new({
+            id = id.from(_N, "SyncConfiguration", "LineageSyncConfiguration"),
+            type = "structure",
+            name = "LineageSyncConfiguration",
+            target_id = id.from(_N, "LineageSyncConfiguration"),
+            target = M.LineageSyncConfiguration,
+        }),
+    },
+})
+
 M.FederatedCatalog = schema.new({
     id = id.from(_N, "FederatedCatalog"),
     type = "structure",
@@ -12653,6 +12911,13 @@ M.FederatedCatalog = schema.new({
             type = "string",
             name = "ConnectionType",
             target_id = prelude.String.id,
+        }),
+        SyncConfiguration = schema.new({
+            id = id.from(_N, "FederatedCatalog", "SyncConfiguration"),
+            type = "structure",
+            name = "SyncConfiguration",
+            target_id = id.from(_N, "SyncConfiguration"),
+            target = M.SyncConfiguration,
         }),
     },
 })
@@ -17416,28 +17681,6 @@ M.DeleteAssetOutput = schema.new({
     type = "structure",
 })
 
-M.DeleteAssetTypeInput = schema.new({
-    id = id.from(_N, "DeleteAssetTypeRequest"),
-    type = "structure",
-    members = {
-        Identifier = schema.new({
-            id = id.from(_N, "DeleteAssetTypeInput", "Identifier"),
-            type = "string",
-            name = "Identifier",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-    },
-})
-
-M.DeleteAssetTypeOutput = schema.new({
-    id = id.from(_N, "DeleteAssetTypeResponse"),
-    type = "structure",
-})
-
 M.DeleteAttachmentInput = schema.new({
     id = id.from(_N, "DeleteAttachmentRequest"),
     type = "structure",
@@ -17487,10 +17730,10 @@ M.DeleteAttachmentOutput = schema.new({
     id = id.from(_N, "DeleteAttachmentResponse"),
     type = "structure",
     members = {
-        AssetIdentifier = schema.new({
-            id = id.from(_N, "DeleteAttachmentOutput", "AssetIdentifier"),
+        AssetId = schema.new({
+            id = id.from(_N, "DeleteAttachmentOutput", "AssetId"),
             type = "string",
-            name = "AssetIdentifier",
+            name = "AssetId",
             target_id = prelude.String.id,
         }),
         IterableFormName = schema.new({
@@ -17499,10 +17742,16 @@ M.DeleteAttachmentOutput = schema.new({
             name = "IterableFormName",
             target_id = prelude.String.id,
         }),
-        ItemIdentifier = schema.new({
-            id = id.from(_N, "DeleteAttachmentOutput", "ItemIdentifier"),
+        ItemId = schema.new({
+            id = id.from(_N, "DeleteAttachmentOutput", "ItemId"),
             type = "string",
-            name = "ItemIdentifier",
+            name = "ItemId",
+            target_id = prelude.String.id,
+        }),
+        AttachmentName = schema.new({
+            id = id.from(_N, "DeleteAttachmentOutput", "AttachmentName"),
+            type = "string",
+            name = "AttachmentName",
             target_id = prelude.String.id,
         }),
     },
@@ -20166,10 +20415,10 @@ M.DisassociateGlossaryTermsOutput = schema.new({
     id = id.from(_N, "DisassociateGlossaryTermsResponse"),
     type = "structure",
     members = {
-        AssetIdentifier = schema.new({
-            id = id.from(_N, "DisassociateGlossaryTermsOutput", "AssetIdentifier"),
+        AssetId = schema.new({
+            id = id.from(_N, "DisassociateGlossaryTermsOutput", "AssetId"),
             type = "string",
-            name = "AssetIdentifier",
+            name = "AssetId",
             target_id = prelude.String.id,
         }),
         IterableFormName = schema.new({
@@ -20178,10 +20427,10 @@ M.DisassociateGlossaryTermsOutput = schema.new({
             name = "IterableFormName",
             target_id = prelude.String.id,
         }),
-        ItemIdentifier = schema.new({
-            id = id.from(_N, "DisassociateGlossaryTermsOutput", "ItemIdentifier"),
+        ItemId = schema.new({
+            id = id.from(_N, "DisassociateGlossaryTermsOutput", "ItemId"),
             type = "string",
-            name = "ItemIdentifier",
+            name = "ItemId",
             target_id = prelude.String.id,
         }),
         GlossaryTerms = schema.new({
@@ -20343,7 +20592,7 @@ M.GetAssetTypeOutput = schema.new({
             name = "Forms",
             target_id = prelude.Document.id,
             map_key = prelude.String,
-            map_value = M.AssetTypeFormReference,
+            map_value = M.AssetTypeFormOutput,
         }),
     },
 })
@@ -20795,6 +21044,50 @@ M.GetCatalogOutput = schema.new({
             name = "Catalog",
             target_id = id.from(_N, "Catalog"),
             target = M.Catalog,
+        }),
+    },
+})
+
+M.GetCatalogDiscoveryInput = schema.new({
+    id = id.from(_N, "GetCatalogDiscoveryInput"),
+    type = "structure",
+})
+
+M.CatalogDiscoveryError = schema.new({
+    id = id.from(_N, "CatalogDiscoveryError"),
+    type = "structure",
+    members = {
+        ErrorCode = schema.new({
+            id = id.from(_N, "CatalogDiscoveryError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "CatalogDiscoveryError", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetCatalogDiscoveryOutput = schema.new({
+    id = id.from(_N, "GetCatalogDiscoveryOutput"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "GetCatalogDiscoveryOutput", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "GetCatalogDiscoveryOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.CatalogDiscoveryError,
         }),
     },
 })
@@ -22632,6 +22925,33 @@ M.CrawlerMetrics = schema.new({
                 [traits.DEFAULT] = { value = 0 },
             },
         }),
+        AssetsCreated = schema.new({
+            id = id.from(_N, "CrawlerMetrics", "AssetsCreated"),
+            type = "integer",
+            name = "AssetsCreated",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        AssetsUpdated = schema.new({
+            id = id.from(_N, "CrawlerMetrics", "AssetsUpdated"),
+            type = "integer",
+            name = "AssetsUpdated",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        AssetsDeleted = schema.new({
+            id = id.from(_N, "CrawlerMetrics", "AssetsDeleted"),
+            type = "integer",
+            name = "AssetsDeleted",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
     },
 })
 
@@ -23053,6 +23373,46 @@ M.GetDataCatalogExportConfigurationInput = schema.new({
     type = "structure",
 })
 
+M.DataQualityExportResult = schema.new({
+    id = id.from(_N, "DataQualityExportResult"),
+    type = "structure",
+    members = {
+        S3TablesExport = schema.new({
+            id = id.from(_N, "DataQualityExportResult", "S3TablesExport"),
+            type = "string",
+            name = "S3TablesExport",
+            target_id = prelude.String.id,
+        }),
+        S3TablesExportState = schema.new({
+            id = id.from(_N, "DataQualityExportResult", "S3TablesExportState"),
+            type = "structure",
+            name = "S3TablesExportState",
+            target_id = id.from(_N, "S3TablesExportState"),
+            target = M.S3TablesExportState,
+        }),
+    },
+})
+
+M.LineageExportResult = schema.new({
+    id = id.from(_N, "LineageExportResult"),
+    type = "structure",
+    members = {
+        S3TablesExport = schema.new({
+            id = id.from(_N, "LineageExportResult", "S3TablesExport"),
+            type = "string",
+            name = "S3TablesExport",
+            target_id = prelude.String.id,
+        }),
+        S3TablesExportState = schema.new({
+            id = id.from(_N, "LineageExportResult", "S3TablesExportState"),
+            type = "structure",
+            name = "S3TablesExportState",
+            target_id = id.from(_N, "S3TablesExportState"),
+            target = M.S3TablesExportState,
+        }),
+    },
+})
+
 M.ExportEncryptionConfiguration = schema.new({
     id = id.from(_N, "ExportEncryptionConfiguration"),
     type = "structure",
@@ -23072,35 +23432,30 @@ M.ExportEncryptionConfiguration = schema.new({
     },
 })
 
-M.GetDataCatalogExportConfigurationOutput = schema.new({
-    id = id.from(_N, "GetDataCatalogExportConfigurationOutput"),
+M.S3TablesConfigurationResult = schema.new({
+    id = id.from(_N, "S3TablesConfigurationResult"),
     type = "structure",
     members = {
-        ExportSetting = schema.new({
-            id = id.from(_N, "GetDataCatalogExportConfigurationOutput", "ExportSetting"),
+        TableBucketArn = schema.new({
+            id = id.from(_N, "S3TablesConfigurationResult", "TableBucketArn"),
             type = "string",
-            name = "ExportSetting",
-            target_id = prelude.String.id,
-        }),
-        Status = schema.new({
-            id = id.from(_N, "GetDataCatalogExportConfigurationOutput", "Status"),
-            type = "string",
-            name = "Status",
+            name = "TableBucketArn",
             target_id = prelude.String.id,
         }),
         EncryptionConfiguration = schema.new({
-            id = id.from(_N, "GetDataCatalogExportConfigurationOutput", "EncryptionConfiguration"),
+            id = id.from(_N, "S3TablesConfigurationResult", "EncryptionConfiguration"),
             type = "structure",
             name = "EncryptionConfiguration",
             target_id = id.from(_N, "ExportEncryptionConfiguration"),
             target = M.ExportEncryptionConfiguration,
         }),
-        S3TableBucketArn = schema.new({
-            id = id.from(_N, "GetDataCatalogExportConfigurationOutput", "S3TableBucketArn"),
-            type = "string",
-            name = "S3TableBucketArn",
-            target_id = prelude.String.id,
-        }),
+    },
+})
+
+M.GetDataCatalogExportConfigurationOutput = schema.new({
+    id = id.from(_N, "GetDataCatalogExportConfigurationOutput"),
+    type = "structure",
+    members = {
         CreatedAt = schema.new({
             id = id.from(_N, "GetDataCatalogExportConfigurationOutput", "CreatedAt"),
             type = "timestamp",
@@ -23112,6 +23467,34 @@ M.GetDataCatalogExportConfigurationOutput = schema.new({
             type = "timestamp",
             name = "UpdatedAt",
             target_id = prelude.Timestamp.id,
+        }),
+        S3TablesConfiguration = schema.new({
+            id = id.from(_N, "GetDataCatalogExportConfigurationOutput", "S3TablesConfiguration"),
+            type = "structure",
+            name = "S3TablesConfiguration",
+            target_id = id.from(_N, "S3TablesConfigurationResult"),
+            target = M.S3TablesConfigurationResult,
+        }),
+        Assets = schema.new({
+            id = id.from(_N, "GetDataCatalogExportConfigurationOutput", "Assets"),
+            type = "structure",
+            name = "Assets",
+            target_id = id.from(_N, "AssetsExportResult"),
+            target = M.AssetsExportResult,
+        }),
+        Lineage = schema.new({
+            id = id.from(_N, "GetDataCatalogExportConfigurationOutput", "Lineage"),
+            type = "structure",
+            name = "Lineage",
+            target_id = id.from(_N, "LineageExportResult"),
+            target = M.LineageExportResult,
+        }),
+        DataQuality = schema.new({
+            id = id.from(_N, "GetDataCatalogExportConfigurationOutput", "DataQuality"),
+            type = "structure",
+            name = "DataQuality",
+            target_id = id.from(_N, "DataQualityExportResult"),
+            target = M.DataQualityExportResult,
         }),
     },
 })
@@ -24234,6 +24617,12 @@ M.GetFormTypeOutput = schema.new({
             name = "Schema",
             target_id = prelude.String.id,
         }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetFormTypeOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
     },
 })
 
@@ -24275,6 +24664,18 @@ M.GetGlossaryOutput = schema.new({
             type = "string",
             name = "Description",
             target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GetGlossaryOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetGlossaryOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
         }),
     },
 })
@@ -24329,6 +24730,18 @@ M.GetGlossaryTermOutput = schema.new({
             type = "string",
             name = "LongDescription",
             target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GetGlossaryTermOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetGlossaryTermOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
         }),
     },
 })
@@ -24796,6 +25209,125 @@ M.GetJobUpgradeAnalysisOutput = schema.new({
             type = "string",
             name = "autoUpgradeEligibilitySummary",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetLineageNodeInput = schema.new({
+    id = id.from(_N, "GetLineageNodeRequest"),
+    type = "structure",
+    members = {
+        Identifier = schema.new({
+            id = id.from(_N, "GetLineageNodeInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.LineageNodeReference = schema.new({
+    id = id.from(_N, "LineageNodeReference"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "LineageNodeReference", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.LineageForm = schema.new({
+    id = id.from(_N, "LineageForm"),
+    type = "structure",
+    members = {
+        TypeName = schema.new({
+            id = id.from(_N, "LineageForm", "TypeName"),
+            type = "string",
+            name = "TypeName",
+            target_id = prelude.String.id,
+        }),
+        Content = schema.new({
+            id = id.from(_N, "LineageForm", "Content"),
+            type = "string",
+            name = "Content",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetLineageNodeOutput = schema.new({
+    id = id.from(_N, "GetLineageNodeResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "GetLineageNodeOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TypeName = schema.new({
+            id = id.from(_N, "GetLineageNodeOutput", "TypeName"),
+            type = "string",
+            name = "TypeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SourceIdentifier = schema.new({
+            id = id.from(_N, "GetLineageNodeOutput", "SourceIdentifier"),
+            type = "string",
+            name = "SourceIdentifier",
+            target_id = prelude.String.id,
+        }),
+        EventTimestamp = schema.new({
+            id = id.from(_N, "GetLineageNodeOutput", "EventTimestamp"),
+            type = "timestamp",
+            name = "EventTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "GetLineageNodeOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "GetLineageNodeOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        UpstreamNodes = schema.new({
+            id = id.from(_N, "GetLineageNodeOutput", "UpstreamNodes"),
+            type = "list",
+            name = "UpstreamNodes",
+            target_id = prelude.Document.id,
+            list_member = M.LineageNodeReference,
+        }),
+        DownstreamNodes = schema.new({
+            id = id.from(_N, "GetLineageNodeOutput", "DownstreamNodes"),
+            type = "list",
+            name = "DownstreamNodes",
+            target_id = prelude.Document.id,
+            list_member = M.LineageNodeReference,
+        }),
+        FormsOutput = schema.new({
+            id = id.from(_N, "GetLineageNodeOutput", "FormsOutput"),
+            type = "list",
+            name = "FormsOutput",
+            target_id = prelude.Document.id,
+            list_member = M.LineageForm,
         }),
     },
 })
@@ -27370,6 +27902,90 @@ M.GetSystemLogsForSessionOutput = schema.new({
             type = "string",
             name = "SystemLogsUrl",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetSystemTableInput = schema.new({
+    id = id.from(_N, "GetSystemTableRequest"),
+    type = "structure",
+    members = {
+        SystemTableType = schema.new({
+            id = id.from(_N, "GetSystemTableInput", "SystemTableType"),
+            type = "string",
+            name = "SystemTableType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SystemTableEncryptionConfiguration = schema.new({
+    id = id.from(_N, "SystemTableEncryptionConfiguration"),
+    type = "structure",
+    members = {
+        EncryptionType = schema.new({
+            id = id.from(_N, "SystemTableEncryptionConfiguration", "EncryptionType"),
+            type = "string",
+            name = "EncryptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsKeyArn = schema.new({
+            id = id.from(_N, "SystemTableEncryptionConfiguration", "KmsKeyArn"),
+            type = "string",
+            name = "KmsKeyArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetSystemTableOutput = schema.new({
+    id = id.from(_N, "GetSystemTableResponse"),
+    type = "structure",
+    members = {
+        SystemTableType = schema.new({
+            id = id.from(_N, "GetSystemTableOutput", "SystemTableType"),
+            type = "string",
+            name = "SystemTableType",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetSystemTableOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        TableArn = schema.new({
+            id = id.from(_N, "GetSystemTableOutput", "TableArn"),
+            type = "string",
+            name = "TableArn",
+            target_id = prelude.String.id,
+        }),
+        StatusDetails = schema.new({
+            id = id.from(_N, "GetSystemTableOutput", "StatusDetails"),
+            type = "string",
+            name = "StatusDetails",
+            target_id = prelude.String.id,
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "GetSystemTableOutput", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "SystemTableEncryptionConfiguration"),
+            target = M.SystemTableEncryptionConfiguration,
+        }),
+        AdditionalConfiguration = schema.new({
+            id = id.from(_N, "GetSystemTableOutput", "AdditionalConfiguration"),
+            type = "map",
+            name = "AdditionalConfiguration",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
         }),
     },
 })
@@ -30685,6 +31301,12 @@ M.FormTypeItem = schema.new({
             name = "Name",
             target_id = prelude.String.id,
         }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "FormTypeItem", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
     },
 })
 
@@ -30757,6 +31379,18 @@ M.GlossaryItem = schema.new({
             type = "string",
             name = "Description",
             target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GlossaryItem", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GlossaryItem", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
         }),
     },
 })
@@ -30837,6 +31471,18 @@ M.GlossaryTermItem = schema.new({
             type = "string",
             name = "ShortDescription",
             target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GlossaryTermItem", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GlossaryTermItem", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
         }),
     },
 })
@@ -32114,6 +32760,27 @@ M.ModifyIntegrationOutput = schema.new({
     },
 })
 
+M.PostLineageEventInput = schema.new({
+    id = id.from(_N, "PostLineageEventRequest"),
+    type = "structure",
+    members = {
+        Event = schema.new({
+            id = id.from(_N, "PostLineageEventInput", "Event"),
+            type = "string",
+            name = "Event",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PostLineageEventOutput = schema.new({
+    id = id.from(_N, "PostLineageEventResponse"),
+    type = "structure",
+})
+
 M.DataQualityConfigurationV2 = schema.new({
     id = id.from(_N, "DataQualityConfigurationV2"),
     type = "structure",
@@ -32335,14 +33002,11 @@ M.PutAssetInput = schema.new({
     id = id.from(_N, "PutAssetRequest"),
     type = "structure",
     members = {
-        AssetTypeId = schema.new({
-            id = id.from(_N, "PutAssetInput", "AssetTypeId"),
+        AssetTypeIdentifier = schema.new({
+            id = id.from(_N, "PutAssetInput", "AssetTypeIdentifier"),
             type = "string",
-            name = "AssetTypeId",
+            name = "AssetTypeIdentifier",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         Identifier = schema.new({
             id = id.from(_N, "PutAssetInput", "Identifier"),
@@ -32374,7 +33038,7 @@ M.PutAssetInput = schema.new({
             name = "Forms",
             target_id = prelude.Document.id,
             map_key = prelude.String,
-            map_value = M.AssetFormEntry,
+            map_value = M.AssetFormInput,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -32419,6 +33083,15 @@ M.PutAssetOutput = schema.new({
             name = "Description",
             target_id = prelude.String.id,
         }),
+        AssetTypeId = schema.new({
+            id = id.from(_N, "PutAssetOutput", "AssetTypeId"),
+            type = "string",
+            name = "AssetTypeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
         CreatedAt = schema.new({
             id = id.from(_N, "PutAssetOutput", "CreatedAt"),
             type = "timestamp",
@@ -32432,69 +33105,6 @@ M.PutAssetOutput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = M.AssetFormEntry,
-        }),
-    },
-})
-
-M.PutAssetTypeInput = schema.new({
-    id = id.from(_N, "PutAssetTypeRequest"),
-    type = "structure",
-    members = {
-        Name = schema.new({
-            id = id.from(_N, "PutAssetTypeInput", "Name"),
-            type = "string",
-            name = "Name",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        Forms = schema.new({
-            id = id.from(_N, "PutAssetTypeInput", "Forms"),
-            type = "map",
-            name = "Forms",
-            target_id = prelude.Document.id,
-            map_key = prelude.String,
-            map_value = M.AssetTypeFormReference,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        ClientToken = schema.new({
-            id = id.from(_N, "PutAssetTypeInput", "ClientToken"),
-            type = "string",
-            name = "ClientToken",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.IDEMPOTENCY_TOKEN] = {},
-            },
-        }),
-    },
-})
-
-M.PutAssetTypeOutput = schema.new({
-    id = id.from(_N, "PutAssetTypeResponse"),
-    type = "structure",
-    members = {
-        Id = schema.new({
-            id = id.from(_N, "PutAssetTypeOutput", "Id"),
-            type = "string",
-            name = "Id",
-            target_id = prelude.String.id,
-        }),
-        Name = schema.new({
-            id = id.from(_N, "PutAssetTypeOutput", "Name"),
-            type = "string",
-            name = "Name",
-            target_id = prelude.String.id,
-        }),
-        Forms = schema.new({
-            id = id.from(_N, "PutAssetTypeOutput", "Forms"),
-            type = "map",
-            name = "Forms",
-            target_id = prelude.Document.id,
-            map_key = prelude.String,
-            map_value = M.AssetTypeFormReference,
         }),
     },
 })
@@ -32543,14 +33153,11 @@ M.PutAttachmentInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        FormTypeId = schema.new({
-            id = id.from(_N, "PutAttachmentInput", "FormTypeId"),
+        FormTypeIdentifier = schema.new({
+            id = id.from(_N, "PutAttachmentInput", "FormTypeIdentifier"),
             type = "string",
-            name = "FormTypeId",
+            name = "FormTypeIdentifier",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         ClientToken = schema.new({
             id = id.from(_N, "PutAttachmentInput", "ClientToken"),
@@ -32568,10 +33175,10 @@ M.PutAttachmentOutput = schema.new({
     id = id.from(_N, "PutAttachmentResponse"),
     type = "structure",
     members = {
-        AssetIdentifier = schema.new({
-            id = id.from(_N, "PutAttachmentOutput", "AssetIdentifier"),
+        AssetId = schema.new({
+            id = id.from(_N, "PutAttachmentOutput", "AssetId"),
             type = "string",
-            name = "AssetIdentifier",
+            name = "AssetId",
             target_id = prelude.String.id,
         }),
         IterableFormName = schema.new({
@@ -32580,10 +33187,10 @@ M.PutAttachmentOutput = schema.new({
             name = "IterableFormName",
             target_id = prelude.String.id,
         }),
-        ItemIdentifier = schema.new({
-            id = id.from(_N, "PutAttachmentOutput", "ItemIdentifier"),
+        ItemId = schema.new({
+            id = id.from(_N, "PutAttachmentOutput", "ItemId"),
             type = "string",
-            name = "ItemIdentifier",
+            name = "ItemId",
             target_id = prelude.String.id,
         }),
         AttachmentName = schema.new({
@@ -32592,11 +33199,50 @@ M.PutAttachmentOutput = schema.new({
             name = "AttachmentName",
             target_id = prelude.String.id,
         }),
+        Content = schema.new({
+            id = id.from(_N, "PutAttachmentOutput", "Content"),
+            type = "string",
+            name = "Content",
+            target_id = prelude.String.id,
+        }),
         FormTypeId = schema.new({
             id = id.from(_N, "PutAttachmentOutput", "FormTypeId"),
             type = "string",
             name = "FormTypeId",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutCatalogDiscoveryInput = schema.new({
+    id = id.from(_N, "PutCatalogDiscoveryInput"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "PutCatalogDiscoveryInput", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutCatalogDiscoveryOutput = schema.new({
+    id = id.from(_N, "PutCatalogDiscoveryOutput"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "PutCatalogDiscoveryOutput", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "PutCatalogDiscoveryOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.CatalogDiscoveryError,
         }),
     },
 })
@@ -32629,26 +33275,50 @@ M.PutDataCatalogEncryptionSettingsOutput = schema.new({
     type = "structure",
 })
 
-M.PutDataCatalogExportConfigurationInput = schema.new({
-    id = id.from(_N, "PutDataCatalogExportConfigurationInput"),
+M.DataQualityExport = schema.new({
+    id = id.from(_N, "DataQualityExport"),
     type = "structure",
     members = {
-        ExportSetting = schema.new({
-            id = id.from(_N, "PutDataCatalogExportConfigurationInput", "ExportSetting"),
+        S3TablesExport = schema.new({
+            id = id.from(_N, "DataQualityExport", "S3TablesExport"),
             type = "string",
-            name = "ExportSetting",
+            name = "S3TablesExport",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
+    },
+})
+
+M.LineageExport = schema.new({
+    id = id.from(_N, "LineageExport"),
+    type = "structure",
+    members = {
+        S3TablesExport = schema.new({
+            id = id.from(_N, "LineageExport", "S3TablesExport"),
+            type = "string",
+            name = "S3TablesExport",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.S3TablesConfiguration = schema.new({
+    id = id.from(_N, "S3TablesConfiguration"),
+    type = "structure",
+    members = {
         EncryptionConfiguration = schema.new({
-            id = id.from(_N, "PutDataCatalogExportConfigurationInput", "EncryptionConfiguration"),
+            id = id.from(_N, "S3TablesConfiguration", "EncryptionConfiguration"),
             type = "structure",
             name = "EncryptionConfiguration",
             target_id = id.from(_N, "ExportEncryptionConfiguration"),
             target = M.ExportEncryptionConfiguration,
         }),
+    },
+})
+
+M.PutDataCatalogExportConfigurationInput = schema.new({
+    id = id.from(_N, "PutDataCatalogExportConfigurationInput"),
+    type = "structure",
+    members = {
         ClientToken = schema.new({
             id = id.from(_N, "PutDataCatalogExportConfigurationInput", "ClientToken"),
             type = "string",
@@ -32658,6 +33328,34 @@ M.PutDataCatalogExportConfigurationInput = schema.new({
                 [traits.IDEMPOTENCY_TOKEN] = {},
             },
         }),
+        S3TablesConfiguration = schema.new({
+            id = id.from(_N, "PutDataCatalogExportConfigurationInput", "S3TablesConfiguration"),
+            type = "structure",
+            name = "S3TablesConfiguration",
+            target_id = id.from(_N, "S3TablesConfiguration"),
+            target = M.S3TablesConfiguration,
+        }),
+        Assets = schema.new({
+            id = id.from(_N, "PutDataCatalogExportConfigurationInput", "Assets"),
+            type = "structure",
+            name = "Assets",
+            target_id = id.from(_N, "AssetsExport"),
+            target = M.AssetsExport,
+        }),
+        Lineage = schema.new({
+            id = id.from(_N, "PutDataCatalogExportConfigurationInput", "Lineage"),
+            type = "structure",
+            name = "Lineage",
+            target_id = id.from(_N, "LineageExport"),
+            target = M.LineageExport,
+        }),
+        DataQuality = schema.new({
+            id = id.from(_N, "PutDataCatalogExportConfigurationInput", "DataQuality"),
+            type = "structure",
+            name = "DataQuality",
+            target_id = id.from(_N, "DataQualityExport"),
+            target = M.DataQualityExport,
+        }),
     },
 })
 
@@ -32665,18 +33363,33 @@ M.PutDataCatalogExportConfigurationOutput = schema.new({
     id = id.from(_N, "PutDataCatalogExportConfigurationOutput"),
     type = "structure",
     members = {
-        ExportSetting = schema.new({
-            id = id.from(_N, "PutDataCatalogExportConfigurationOutput", "ExportSetting"),
-            type = "string",
-            name = "ExportSetting",
-            target_id = prelude.String.id,
-        }),
-        EncryptionConfiguration = schema.new({
-            id = id.from(_N, "PutDataCatalogExportConfigurationOutput", "EncryptionConfiguration"),
+        S3TablesConfiguration = schema.new({
+            id = id.from(_N, "PutDataCatalogExportConfigurationOutput", "S3TablesConfiguration"),
             type = "structure",
-            name = "EncryptionConfiguration",
-            target_id = id.from(_N, "ExportEncryptionConfiguration"),
-            target = M.ExportEncryptionConfiguration,
+            name = "S3TablesConfiguration",
+            target_id = id.from(_N, "S3TablesConfiguration"),
+            target = M.S3TablesConfiguration,
+        }),
+        Assets = schema.new({
+            id = id.from(_N, "PutDataCatalogExportConfigurationOutput", "Assets"),
+            type = "structure",
+            name = "Assets",
+            target_id = id.from(_N, "AssetsExport"),
+            target = M.AssetsExport,
+        }),
+        Lineage = schema.new({
+            id = id.from(_N, "PutDataCatalogExportConfigurationOutput", "Lineage"),
+            type = "structure",
+            name = "Lineage",
+            target_id = id.from(_N, "LineageExport"),
+            target = M.LineageExport,
+        }),
+        DataQuality = schema.new({
+            id = id.from(_N, "PutDataCatalogExportConfigurationOutput", "DataQuality"),
+            type = "structure",
+            name = "DataQuality",
+            target_id = id.from(_N, "DataQualityExport"),
+            target = M.DataQualityExport,
         }),
     },
 })
@@ -33852,14 +34565,11 @@ M.SearchAttributeFilter = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        Operator = schema.new({
-            id = id.from(_N, "SearchAttributeFilter", "Operator"),
+        Comparator = schema.new({
+            id = id.from(_N, "SearchAttributeFilter", "Comparator"),
             type = "string",
-            name = "Operator",
+            name = "Comparator",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         Value = schema.new({
             id = id.from(_N, "SearchAttributeFilter", "Value"),
@@ -33951,17 +34661,23 @@ M.SearchResultItem = schema.new({
             name = "Id",
             target_id = prelude.String.id,
         }),
-        AssetName = schema.new({
-            id = id.from(_N, "SearchResultItem", "AssetName"),
+        Name = schema.new({
+            id = id.from(_N, "SearchResultItem", "Name"),
             type = "string",
-            name = "AssetName",
+            name = "Name",
             target_id = prelude.String.id,
         }),
-        AssetDescription = schema.new({
-            id = id.from(_N, "SearchResultItem", "AssetDescription"),
+        Description = schema.new({
+            id = id.from(_N, "SearchResultItem", "Description"),
             type = "string",
-            name = "AssetDescription",
+            name = "Description",
             target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "SearchResultItem", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
         }),
         UpdatedAt = schema.new({
             id = id.from(_N, "SearchResultItem", "UpdatedAt"),
@@ -37316,6 +38032,51 @@ M.UpdateSourceControlFromJobOutput = schema.new({
     },
 })
 
+M.UpdateSystemTableInput = schema.new({
+    id = id.from(_N, "UpdateSystemTableRequest"),
+    type = "structure",
+    members = {
+        SystemTableType = schema.new({
+            id = id.from(_N, "UpdateSystemTableInput", "SystemTableType"),
+            type = "string",
+            name = "SystemTableType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Action = schema.new({
+            id = id.from(_N, "UpdateSystemTableInput", "Action"),
+            type = "string",
+            name = "Action",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "UpdateSystemTableInput", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "SystemTableEncryptionConfiguration"),
+            target = M.SystemTableEncryptionConfiguration,
+        }),
+        AdditionalConfiguration = schema.new({
+            id = id.from(_N, "UpdateSystemTableInput", "AdditionalConfiguration"),
+            type = "map",
+            name = "AdditionalConfiguration",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.UpdateSystemTableOutput = schema.new({
+    id = id.from(_N, "UpdateSystemTableResponse"),
+    type = "structure",
+})
+
 M.IcebergEncryptedKey = schema.new({
     id = id.from(_N, "IcebergEncryptedKey"),
     type = "structure",
@@ -40323,18 +41084,6 @@ M.DeleteAsset = schema.operation({
     },
 })
 
-M.DeleteAssetType = schema.operation({
-    id = id.from("com.amazonaws.glue", "DeleteAssetType"),
-    input = M.DeleteAssetTypeInput,
-    output = M.DeleteAssetTypeOutput,
-    traits = {
-        [traits.HTTP] = { method = "DELETE", path = "/asset-types/{Identifier}" },
-        [traits.AUTH] = {
-            { scheme_id = "aws.auth#sigv4" },
-        },
-    },
-})
-
 M.DeleteAttachment = schema.operation({
     id = id.from("com.amazonaws.glue", "DeleteAttachment"),
     input = M.DeleteAttachmentInput,
@@ -40892,6 +41641,18 @@ M.GetCatalog = schema.operation({
     },
 })
 
+M.GetCatalogDiscovery = schema.operation({
+    id = id.from("com.amazonaws.glue", "GetCatalogDiscovery"),
+    input = M.GetCatalogDiscoveryInput,
+    output = M.GetCatalogDiscoveryOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/catalog-discovery" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetCatalogImportStatus = schema.operation({
     id = id.from("com.amazonaws.glue", "GetCatalogImportStatus"),
     input = M.GetCatalogImportStatusInput,
@@ -41380,6 +42141,18 @@ M.GetJobUpgradeAnalysis = schema.operation({
     },
 })
 
+M.GetLineageNode = schema.operation({
+    id = id.from("com.amazonaws.glue", "GetLineageNode"),
+    input = M.GetLineageNodeInput,
+    output = M.GetLineageNodeOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/lineage/nodes/{Identifier}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetMapping = schema.operation({
     id = id.from("com.amazonaws.glue", "GetMapping"),
     input = M.GetMappingInput,
@@ -41637,6 +42410,17 @@ M.GetSystemLogsForSession = schema.operation({
     id = id.from("com.amazonaws.glue", "GetSystemLogsForSession"),
     input = M.GetSystemLogsForSessionInput,
     output = M.GetSystemLogsForSessionOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetSystemTable = schema.operation({
+    id = id.from("com.amazonaws.glue", "GetSystemTable"),
+    input = M.GetSystemTableInput,
+    output = M.GetSystemTableOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -42254,6 +43038,18 @@ M.ModifyIntegration = schema.operation({
     },
 })
 
+M.PostLineageEvent = schema.operation({
+    id = id.from("com.amazonaws.glue", "PostLineageEvent"),
+    input = M.PostLineageEventInput,
+    output = M.PostLineageEventOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/lineage/events" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.PublishDataQualityResultV2 = schema.operation({
     id = id.from("com.amazonaws.glue", "PublishDataQualityResultV2"),
     input = M.PublishDataQualityResultV2Input,
@@ -42277,24 +43073,24 @@ M.PutAsset = schema.operation({
     },
 })
 
-M.PutAssetType = schema.operation({
-    id = id.from("com.amazonaws.glue", "PutAssetType"),
-    input = M.PutAssetTypeInput,
-    output = M.PutAssetTypeOutput,
-    traits = {
-        [traits.HTTP] = { method = "PUT", path = "/asset-types" },
-        [traits.AUTH] = {
-            { scheme_id = "aws.auth#sigv4" },
-        },
-    },
-})
-
 M.PutAttachment = schema.operation({
     id = id.from("com.amazonaws.glue", "PutAttachment"),
     input = M.PutAttachmentInput,
     output = M.PutAttachmentOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/assets/{AssetIdentifier}/attachment" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutCatalogDiscovery = schema.operation({
+    id = id.from("com.amazonaws.glue", "PutCatalogDiscovery"),
+    input = M.PutCatalogDiscoveryInput,
+    output = M.PutCatalogDiscoveryOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/catalog-discovery" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -43070,6 +43866,17 @@ M.UpdateSourceControlFromJob = schema.operation({
     id = id.from("com.amazonaws.glue", "UpdateSourceControlFromJob"),
     input = M.UpdateSourceControlFromJobInput,
     output = M.UpdateSourceControlFromJobOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateSystemTable = schema.operation({
+    id = id.from("com.amazonaws.glue", "UpdateSystemTable"),
+    input = M.UpdateSystemTableInput,
+    output = M.UpdateSystemTableOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

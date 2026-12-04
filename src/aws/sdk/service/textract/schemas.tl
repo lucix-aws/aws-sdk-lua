@@ -24,6 +24,8 @@ M.TagMap = schema.new({ type = "map", map_key = prelude.String, map_value = prel
 
 M.AdapterVersionEvaluationMetrics = schema.new({ type = "list", list_member = M.AdapterVersionEvaluationMetric })
 
+M.KmsEncryptionContext = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.Warnings = schema.new({ type = "list", list_member = M.Warning })
 
 M.LendingResultList = schema.new({ type = "list", list_member = M.LendingResult })
@@ -32,6 +34,12 @@ M.AdapterList = schema.new({ type = "list", list_member = M.AdapterOverview })
 
 M.AdapterVersionList = schema.new({ type = "list", list_member = M.AdapterVersionOverview })
 
+M.BlueprintSummaryList = schema.new({ type = "list", list_member = M.BlueprintSummary })
+
+M.ProjectSummaryList = schema.new({ type = "list", list_member = M.ProjectSummary })
+
+M.BlueprintItems = schema.new({ type = "list", list_member = M.BlueprintItem })
+
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
 M.Queries = schema.new({ type = "list", list_member = M.Query })
@@ -39,6 +47,8 @@ M.Queries = schema.new({ type = "list", list_member = M.Query })
 M.Adapters = schema.new({ type = "list", list_member = M.Adapter })
 
 M.HumanLoopActivationReasons = schema.new({ type = "list", list_member = prelude.String })
+
+M.FallbackBlueprintItems = schema.new({ type = "list", list_member = M.BlueprintItem })
 
 M.DocumentGroupList = schema.new({ type = "list", list_member = M.DocumentGroup })
 
@@ -56,6 +66,10 @@ M.LineItemGroupList = schema.new({ type = "list", list_member = M.LineItemGroup 
 
 M.IdentityDocumentFieldList = schema.new({ type = "list", list_member = M.IdentityDocumentField })
 
+M.ExtractionGranularityTypes = schema.new({ type = "list", list_member = prelude.String })
+
+M.PIIEntityTypes = schema.new({ type = "list", list_member = prelude.String })
+
 M.Pages = schema.new({ type = "list", list_member = prelude.Integer })
 
 M.ExtractionList = schema.new({ type = "list", list_member = M.Extraction })
@@ -65,6 +79,8 @@ M.QueryPages = schema.new({ type = "list", list_member = prelude.String })
 M.AdapterPages = schema.new({ type = "list", list_member = prelude.String })
 
 M.Polygon = schema.new({ type = "list", list_member = M.Point })
+
+M.OutputTextFormatTypes = schema.new({ type = "list", list_member = prelude.String })
 
 M.PredictionList = schema.new({ type = "list", list_member = M.Prediction })
 
@@ -1383,6 +1399,115 @@ M.AnalyzeIDOutput = schema.new({
     },
 })
 
+M.BlueprintFilter = schema.new({
+    id = id.from(_N, "BlueprintFilter"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "BlueprintFilter", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BlueprintVersion = schema.new({
+            id = id.from(_N, "BlueprintFilter", "BlueprintVersion"),
+            type = "string",
+            name = "BlueprintVersion",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BlueprintItem = schema.new({
+    id = id.from(_N, "BlueprintItem"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "BlueprintItem", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BlueprintVersion = schema.new({
+            id = id.from(_N, "BlueprintItem", "BlueprintVersion"),
+            type = "string",
+            name = "BlueprintVersion",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BlueprintSummary = schema.new({
+    id = id.from(_N, "BlueprintSummary"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "BlueprintSummary", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BlueprintName = schema.new({
+            id = id.from(_N, "BlueprintSummary", "BlueprintName"),
+            type = "string",
+            name = "BlueprintName",
+            target_id = prelude.String.id,
+        }),
+        BlueprintVersion = schema.new({
+            id = id.from(_N, "BlueprintSummary", "BlueprintVersion"),
+            type = "string",
+            name = "BlueprintVersion",
+            target_id = prelude.String.id,
+        }),
+        ResourceOwner = schema.new({
+            id = id.from(_N, "BlueprintSummary", "ResourceOwner"),
+            type = "string",
+            name = "ResourceOwner",
+            target_id = prelude.String.id,
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "BlueprintSummary", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedTime = schema.new({
+            id = id.from(_N, "BlueprintSummary", "LastModifiedTime"),
+            type = "timestamp",
+            name = "LastModifiedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.BoundingBoxConfiguration = schema.new({
+    id = id.from(_N, "BoundingBoxConfiguration"),
+    type = "structure",
+    members = {
+        State = schema.new({
+            id = id.from(_N, "BoundingBoxConfiguration", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ConflictException = schema.new({
     id = id.from(_N, "ConflictException"),
     type = "structure",
@@ -1705,6 +1830,501 @@ M.ResourceNotFoundException = schema.new({
     },
 })
 
+M.EncryptionConfiguration = schema.new({
+    id = id.from(_N, "EncryptionConfiguration"),
+    type = "structure",
+    members = {
+        KmsKeyId = schema.new({
+            id = id.from(_N, "EncryptionConfiguration", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsEncryptionContext = schema.new({
+            id = id.from(_N, "EncryptionConfiguration", "KmsEncryptionContext"),
+            type = "map",
+            name = "KmsEncryptionContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CreateBlueprintInput = schema.new({
+    id = id.from(_N, "CreateBlueprintRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "CreateBlueprintInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        BlueprintName = schema.new({
+            id = id.from(_N, "CreateBlueprintInput", "BlueprintName"),
+            type = "string",
+            name = "BlueprintName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Schema = schema.new({
+            id = id.from(_N, "CreateBlueprintInput", "Schema"),
+            type = "string",
+            name = "Schema",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "CreateBlueprintInput", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "EncryptionConfiguration"),
+            target = M.EncryptionConfiguration,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateBlueprintInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CreateBlueprintOutput = schema.new({
+    id = id.from(_N, "CreateBlueprintResponse"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "CreateBlueprintOutput", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateBlueprintVersionInput = schema.new({
+    id = id.from(_N, "CreateBlueprintVersionRequest"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "CreateBlueprintVersionInput", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "CreateBlueprintVersionInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CreateBlueprintVersionOutput = schema.new({
+    id = id.from(_N, "CreateBlueprintVersionResponse"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "CreateBlueprintVersionOutput", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BlueprintVersion = schema.new({
+            id = id.from(_N, "CreateBlueprintVersionOutput", "BlueprintVersion"),
+            type = "string",
+            name = "BlueprintVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CustomConfiguration = schema.new({
+    id = id.from(_N, "CustomConfiguration"),
+    type = "structure",
+    members = {
+        Blueprints = schema.new({
+            id = id.from(_N, "CustomConfiguration", "Blueprints"),
+            type = "list",
+            name = "Blueprints",
+            target_id = prelude.Document.id,
+            list_member = M.BlueprintItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FallbackBlueprints = schema.new({
+            id = id.from(_N, "CustomConfiguration", "FallbackBlueprints"),
+            type = "list",
+            name = "FallbackBlueprints",
+            target_id = prelude.Document.id,
+            list_member = M.BlueprintItem,
+        }),
+    },
+})
+
+M.ExtractionGranularity = schema.new({
+    id = id.from(_N, "ExtractionGranularity"),
+    type = "structure",
+    members = {
+        Types = schema.new({
+            id = id.from(_N, "ExtractionGranularity", "Types"),
+            type = "list",
+            name = "Types",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.OutputAdditionalFileFormat = schema.new({
+    id = id.from(_N, "OutputAdditionalFileFormat"),
+    type = "structure",
+    members = {
+        State = schema.new({
+            id = id.from(_N, "OutputAdditionalFileFormat", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.OutputTextFormat = schema.new({
+    id = id.from(_N, "OutputTextFormat"),
+    type = "structure",
+    members = {
+        Types = schema.new({
+            id = id.from(_N, "OutputTextFormat", "Types"),
+            type = "list",
+            name = "Types",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.OutputFormat = schema.new({
+    id = id.from(_N, "OutputFormat"),
+    type = "structure",
+    members = {
+        AdditionalFileFormat = schema.new({
+            id = id.from(_N, "OutputFormat", "AdditionalFileFormat"),
+            type = "structure",
+            name = "AdditionalFileFormat",
+            target_id = id.from(_N, "OutputAdditionalFileFormat"),
+            target = M.OutputAdditionalFileFormat,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TextFormat = schema.new({
+            id = id.from(_N, "OutputFormat", "TextFormat"),
+            type = "structure",
+            name = "TextFormat",
+            target_id = id.from(_N, "OutputTextFormat"),
+            target = M.OutputTextFormat,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ExtractionConfiguration = schema.new({
+    id = id.from(_N, "ExtractionConfiguration"),
+    type = "structure",
+    members = {
+        BoundingBox = schema.new({
+            id = id.from(_N, "ExtractionConfiguration", "BoundingBox"),
+            type = "structure",
+            name = "BoundingBox",
+            target_id = id.from(_N, "BoundingBoxConfiguration"),
+            target = M.BoundingBoxConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Granularity = schema.new({
+            id = id.from(_N, "ExtractionConfiguration", "Granularity"),
+            type = "structure",
+            name = "Granularity",
+            target_id = id.from(_N, "ExtractionGranularity"),
+            target = M.ExtractionGranularity,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OutputFormat = schema.new({
+            id = id.from(_N, "ExtractionConfiguration", "OutputFormat"),
+            type = "structure",
+            name = "OutputFormat",
+            target_id = id.from(_N, "OutputFormat"),
+            target = M.OutputFormat,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.FigureCaptionConfiguration = schema.new({
+    id = id.from(_N, "FigureCaptionConfiguration"),
+    type = "structure",
+    members = {
+        State = schema.new({
+            id = id.from(_N, "FigureCaptionConfiguration", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SummarizationConfiguration = schema.new({
+    id = id.from(_N, "SummarizationConfiguration"),
+    type = "structure",
+    members = {
+        State = schema.new({
+            id = id.from(_N, "SummarizationConfiguration", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GenerativeConfiguration = schema.new({
+    id = id.from(_N, "GenerativeConfiguration"),
+    type = "structure",
+    members = {
+        Summarization = schema.new({
+            id = id.from(_N, "GenerativeConfiguration", "Summarization"),
+            type = "structure",
+            name = "Summarization",
+            target_id = id.from(_N, "SummarizationConfiguration"),
+            target = M.SummarizationConfiguration,
+        }),
+        FigureCaption = schema.new({
+            id = id.from(_N, "GenerativeConfiguration", "FigureCaption"),
+            type = "structure",
+            name = "FigureCaption",
+            target_id = id.from(_N, "FigureCaptionConfiguration"),
+            target = M.FigureCaptionConfiguration,
+        }),
+    },
+})
+
+M.PIIEntitiesConfiguration = schema.new({
+    id = id.from(_N, "PIIEntitiesConfiguration"),
+    type = "structure",
+    members = {
+        PiiEntityTypes = schema.new({
+            id = id.from(_N, "PIIEntitiesConfiguration", "PiiEntityTypes"),
+            type = "list",
+            name = "PiiEntityTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RedactionMaskMode = schema.new({
+            id = id.from(_N, "PIIEntitiesConfiguration", "RedactionMaskMode"),
+            type = "string",
+            name = "RedactionMaskMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SensitiveDataConfiguration = schema.new({
+    id = id.from(_N, "SensitiveDataConfiguration"),
+    type = "structure",
+    members = {
+        DetectionMode = schema.new({
+            id = id.from(_N, "SensitiveDataConfiguration", "DetectionMode"),
+            type = "string",
+            name = "DetectionMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PiiEntitiesConfiguration = schema.new({
+            id = id.from(_N, "SensitiveDataConfiguration", "PiiEntitiesConfiguration"),
+            type = "structure",
+            name = "PiiEntitiesConfiguration",
+            target_id = id.from(_N, "PIIEntitiesConfiguration"),
+            target = M.PIIEntitiesConfiguration,
+        }),
+    },
+})
+
+M.SplitterConfiguration = schema.new({
+    id = id.from(_N, "SplitterConfiguration"),
+    type = "structure",
+    members = {
+        State = schema.new({
+            id = id.from(_N, "SplitterConfiguration", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateProjectInput = schema.new({
+    id = id.from(_N, "CreateProjectRequest"),
+    type = "structure",
+    members = {
+        ClientRequestToken = schema.new({
+            id = id.from(_N, "CreateProjectInput", "ClientRequestToken"),
+            type = "string",
+            name = "ClientRequestToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        ProjectName = schema.new({
+            id = id.from(_N, "CreateProjectInput", "ProjectName"),
+            type = "string",
+            name = "ProjectName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProjectDescription = schema.new({
+            id = id.from(_N, "CreateProjectInput", "ProjectDescription"),
+            type = "string",
+            name = "ProjectDescription",
+            target_id = prelude.String.id,
+        }),
+        ExtractionConfiguration = schema.new({
+            id = id.from(_N, "CreateProjectInput", "ExtractionConfiguration"),
+            type = "structure",
+            name = "ExtractionConfiguration",
+            target_id = id.from(_N, "ExtractionConfiguration"),
+            target = M.ExtractionConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        GenerativeConfiguration = schema.new({
+            id = id.from(_N, "CreateProjectInput", "GenerativeConfiguration"),
+            type = "structure",
+            name = "GenerativeConfiguration",
+            target_id = id.from(_N, "GenerativeConfiguration"),
+            target = M.GenerativeConfiguration,
+        }),
+        CustomConfiguration = schema.new({
+            id = id.from(_N, "CreateProjectInput", "CustomConfiguration"),
+            type = "structure",
+            name = "CustomConfiguration",
+            target_id = id.from(_N, "CustomConfiguration"),
+            target = M.CustomConfiguration,
+        }),
+        SplitterConfiguration = schema.new({
+            id = id.from(_N, "CreateProjectInput", "SplitterConfiguration"),
+            type = "structure",
+            name = "SplitterConfiguration",
+            target_id = id.from(_N, "SplitterConfiguration"),
+            target = M.SplitterConfiguration,
+        }),
+        SensitiveDataConfiguration = schema.new({
+            id = id.from(_N, "CreateProjectInput", "SensitiveDataConfiguration"),
+            type = "structure",
+            name = "SensitiveDataConfiguration",
+            target_id = id.from(_N, "SensitiveDataConfiguration"),
+            target = M.SensitiveDataConfiguration,
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "CreateProjectInput", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "EncryptionConfiguration"),
+            target = M.EncryptionConfiguration,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateProjectInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CreateProjectOutput = schema.new({
+    id = id.from(_N, "CreateProjectResponse"),
+    type = "structure",
+    members = {
+        ProjectArn = schema.new({
+            id = id.from(_N, "CreateProjectOutput", "ProjectArn"),
+            type = "string",
+            name = "ProjectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CreateProjectOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DeleteAdapterInput = schema.new({
     id = id.from(_N, "DeleteAdapterRequest"),
     type = "structure",
@@ -1753,6 +2373,54 @@ M.DeleteAdapterVersionInput = schema.new({
 
 M.DeleteAdapterVersionOutput = schema.new({
     id = id.from(_N, "DeleteAdapterVersionResponse"),
+    type = "structure",
+})
+
+M.DeleteBlueprintInput = schema.new({
+    id = id.from(_N, "DeleteBlueprintRequest"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "DeleteBlueprintInput", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BlueprintVersion = schema.new({
+            id = id.from(_N, "DeleteBlueprintInput", "BlueprintVersion"),
+            type = "string",
+            name = "BlueprintVersion",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteBlueprintOutput = schema.new({
+    id = id.from(_N, "DeleteBlueprintResponse"),
+    type = "structure",
+})
+
+M.DeleteProjectInput = schema.new({
+    id = id.from(_N, "DeleteProjectRequest"),
+    type = "structure",
+    members = {
+        ProjectArn = schema.new({
+            id = id.from(_N, "DeleteProjectInput", "ProjectArn"),
+            type = "string",
+            name = "ProjectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteProjectOutput = schema.new({
+    id = id.from(_N, "DeleteProjectResponse"),
     type = "structure",
 })
 
@@ -1890,6 +2558,22 @@ M.DocumentLocation = schema.new({
             name = "S3Object",
             target_id = id.from(_N, "S3Object"),
             target = M.S3Object,
+        }),
+    },
+})
+
+M.EventBridgeConfiguration = schema.new({
+    id = id.from(_N, "EventBridgeConfiguration"),
+    type = "structure",
+    members = {
+        State = schema.new({
+            id = id.from(_N, "EventBridgeConfiguration", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -2194,6 +2878,100 @@ M.GetAdapterVersionOutput = schema.new({
     },
 })
 
+M.GetBlueprintInput = schema.new({
+    id = id.from(_N, "GetBlueprintRequest"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "GetBlueprintInput", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BlueprintVersion = schema.new({
+            id = id.from(_N, "GetBlueprintInput", "BlueprintVersion"),
+            type = "string",
+            name = "BlueprintVersion",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetBlueprintOutput = schema.new({
+    id = id.from(_N, "GetBlueprintResponse"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "GetBlueprintOutput", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BlueprintName = schema.new({
+            id = id.from(_N, "GetBlueprintOutput", "BlueprintName"),
+            type = "string",
+            name = "BlueprintName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BlueprintVersion = schema.new({
+            id = id.from(_N, "GetBlueprintOutput", "BlueprintVersion"),
+            type = "string",
+            name = "BlueprintVersion",
+            target_id = prelude.String.id,
+        }),
+        Schema = schema.new({
+            id = id.from(_N, "GetBlueprintOutput", "Schema"),
+            type = "string",
+            name = "Schema",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "GetBlueprintOutput", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+        KmsEncryptionContext = schema.new({
+            id = id.from(_N, "GetBlueprintOutput", "KmsEncryptionContext"),
+            type = "map",
+            name = "KmsEncryptionContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "GetBlueprintOutput", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedTime = schema.new({
+            id = id.from(_N, "GetBlueprintOutput", "LastModifiedTime"),
+            type = "timestamp",
+            name = "LastModifiedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetDocumentAnalysisInput = schema.new({
     id = id.from(_N, "GetDocumentAnalysisRequest"),
     type = "structure",
@@ -2311,6 +3089,73 @@ M.InvalidJobIdException = schema.new({
             id = id.from(_N, "InvalidJobIdException", "Code"),
             type = "string",
             name = "Code",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetDocumentInsightsInput = schema.new({
+    id = id.from(_N, "GetDocumentInsightsRequest"),
+    type = "structure",
+    members = {
+        JobArn = schema.new({
+            id = id.from(_N, "GetDocumentInsightsInput", "JobArn"),
+            type = "string",
+            name = "JobArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.OutputConfiguration = schema.new({
+    id = id.from(_N, "OutputConfiguration"),
+    type = "structure",
+    members = {
+        S3Uri = schema.new({
+            id = id.from(_N, "OutputConfiguration", "S3Uri"),
+            type = "string",
+            name = "S3Uri",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetDocumentInsightsOutput = schema.new({
+    id = id.from(_N, "GetDocumentInsightsResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "GetDocumentInsightsOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OutputConfiguration = schema.new({
+            id = id.from(_N, "GetDocumentInsightsOutput", "OutputConfiguration"),
+            type = "structure",
+            name = "OutputConfiguration",
+            target_id = id.from(_N, "OutputConfiguration"),
+            target = M.OutputConfiguration,
+        }),
+        ErrorType = schema.new({
+            id = id.from(_N, "GetDocumentInsightsOutput", "ErrorType"),
+            type = "string",
+            name = "ErrorType",
+            target_id = prelude.String.id,
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "GetDocumentInsightsOutput", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
             target_id = prelude.String.id,
         }),
     },
@@ -2712,6 +3557,138 @@ M.GetLendingAnalysisSummaryOutput = schema.new({
     },
 })
 
+M.GetProjectInput = schema.new({
+    id = id.from(_N, "GetProjectRequest"),
+    type = "structure",
+    members = {
+        ProjectArn = schema.new({
+            id = id.from(_N, "GetProjectInput", "ProjectArn"),
+            type = "string",
+            name = "ProjectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetProjectOutput = schema.new({
+    id = id.from(_N, "GetProjectResponse"),
+    type = "structure",
+    members = {
+        ProjectArn = schema.new({
+            id = id.from(_N, "GetProjectOutput", "ProjectArn"),
+            type = "string",
+            name = "ProjectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProjectName = schema.new({
+            id = id.from(_N, "GetProjectOutput", "ProjectName"),
+            type = "string",
+            name = "ProjectName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProjectDescription = schema.new({
+            id = id.from(_N, "GetProjectOutput", "ProjectDescription"),
+            type = "string",
+            name = "ProjectDescription",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetProjectOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ExtractionConfiguration = schema.new({
+            id = id.from(_N, "GetProjectOutput", "ExtractionConfiguration"),
+            type = "structure",
+            name = "ExtractionConfiguration",
+            target_id = id.from(_N, "ExtractionConfiguration"),
+            target = M.ExtractionConfiguration,
+        }),
+        GenerativeConfiguration = schema.new({
+            id = id.from(_N, "GetProjectOutput", "GenerativeConfiguration"),
+            type = "structure",
+            name = "GenerativeConfiguration",
+            target_id = id.from(_N, "GenerativeConfiguration"),
+            target = M.GenerativeConfiguration,
+        }),
+        CustomConfiguration = schema.new({
+            id = id.from(_N, "GetProjectOutput", "CustomConfiguration"),
+            type = "structure",
+            name = "CustomConfiguration",
+            target_id = id.from(_N, "CustomConfiguration"),
+            target = M.CustomConfiguration,
+        }),
+        SplitterConfiguration = schema.new({
+            id = id.from(_N, "GetProjectOutput", "SplitterConfiguration"),
+            type = "structure",
+            name = "SplitterConfiguration",
+            target_id = id.from(_N, "SplitterConfiguration"),
+            target = M.SplitterConfiguration,
+        }),
+        SensitiveDataConfiguration = schema.new({
+            id = id.from(_N, "GetProjectOutput", "SensitiveDataConfiguration"),
+            type = "structure",
+            name = "SensitiveDataConfiguration",
+            target_id = id.from(_N, "SensitiveDataConfiguration"),
+            target = M.SensitiveDataConfiguration,
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "GetProjectOutput", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "EncryptionConfiguration"),
+            target = M.EncryptionConfiguration,
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "GetProjectOutput", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedTime = schema.new({
+            id = id.from(_N, "GetProjectOutput", "LastModifiedTime"),
+            type = "timestamp",
+            name = "LastModifiedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InputConfiguration = schema.new({
+    id = id.from(_N, "InputConfiguration"),
+    type = "structure",
+    members = {
+        S3Uri = schema.new({
+            id = id.from(_N, "InputConfiguration", "S3Uri"),
+            type = "string",
+            name = "S3Uri",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ListAdaptersInput = schema.new({
     id = id.from(_N, "ListAdaptersRequest"),
     type = "structure",
@@ -2820,6 +3797,169 @@ M.ListAdapterVersionsOutput = schema.new({
     },
 })
 
+M.ProjectFilter = schema.new({
+    id = id.from(_N, "ProjectFilter"),
+    type = "structure",
+    members = {
+        ProjectArn = schema.new({
+            id = id.from(_N, "ProjectFilter", "ProjectArn"),
+            type = "string",
+            name = "ProjectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListBlueprintsInput = schema.new({
+    id = id.from(_N, "ListBlueprintsRequest"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListBlueprintsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBlueprintsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        BlueprintArn = schema.new({
+            id = id.from(_N, "ListBlueprintsInput", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+        }),
+        ProjectFilter = schema.new({
+            id = id.from(_N, "ListBlueprintsInput", "ProjectFilter"),
+            type = "structure",
+            name = "ProjectFilter",
+            target_id = id.from(_N, "ProjectFilter"),
+            target = M.ProjectFilter,
+        }),
+        ResourceOwner = schema.new({
+            id = id.from(_N, "ListBlueprintsInput", "ResourceOwner"),
+            type = "string",
+            name = "ResourceOwner",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListBlueprintsOutput = schema.new({
+    id = id.from(_N, "ListBlueprintsResponse"),
+    type = "structure",
+    members = {
+        Blueprints = schema.new({
+            id = id.from(_N, "ListBlueprintsOutput", "Blueprints"),
+            type = "list",
+            name = "Blueprints",
+            target_id = prelude.Document.id,
+            list_member = M.BlueprintSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBlueprintsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListProjectsInput = schema.new({
+    id = id.from(_N, "ListProjectsRequest"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListProjectsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListProjectsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        BlueprintFilter = schema.new({
+            id = id.from(_N, "ListProjectsInput", "BlueprintFilter"),
+            type = "structure",
+            name = "BlueprintFilter",
+            target_id = id.from(_N, "BlueprintFilter"),
+            target = M.BlueprintFilter,
+        }),
+    },
+})
+
+M.ProjectSummary = schema.new({
+    id = id.from(_N, "ProjectSummary"),
+    type = "structure",
+    members = {
+        ProjectArn = schema.new({
+            id = id.from(_N, "ProjectSummary", "ProjectArn"),
+            type = "string",
+            name = "ProjectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProjectName = schema.new({
+            id = id.from(_N, "ProjectSummary", "ProjectName"),
+            type = "string",
+            name = "ProjectName",
+            target_id = prelude.String.id,
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "ProjectSummary", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedTime = schema.new({
+            id = id.from(_N, "ProjectSummary", "LastModifiedTime"),
+            type = "timestamp",
+            name = "LastModifiedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListProjectsOutput = schema.new({
+    id = id.from(_N, "ListProjectsResponse"),
+    type = "structure",
+    members = {
+        Projects = schema.new({
+            id = id.from(_N, "ListProjectsOutput", "Projects"),
+            type = "list",
+            name = "Projects",
+            target_id = prelude.Document.id,
+            list_member = M.ProjectSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListProjectsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListTagsForResourceInput = schema.new({
     id = id.from(_N, "ListTagsForResourceRequest"),
     type = "structure",
@@ -2869,6 +4009,23 @@ M.NotificationChannel = schema.new({
             type = "string",
             name = "RoleArn",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.NotificationConfiguration = schema.new({
+    id = id.from(_N, "NotificationConfiguration"),
+    type = "structure",
+    members = {
+        EventBridgeConfiguration = schema.new({
+            id = id.from(_N, "NotificationConfiguration", "EventBridgeConfiguration"),
+            type = "structure",
+            name = "EventBridgeConfiguration",
+            target_id = id.from(_N, "EventBridgeConfiguration"),
+            target = M.EventBridgeConfiguration,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -2958,6 +4115,84 @@ M.StartDocumentAnalysisOutput = schema.new({
             type = "string",
             name = "JobId",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StartDocumentInsightsInput = schema.new({
+    id = id.from(_N, "StartDocumentInsightsRequest"),
+    type = "structure",
+    members = {
+        InputConfiguration = schema.new({
+            id = id.from(_N, "StartDocumentInsightsInput", "InputConfiguration"),
+            type = "structure",
+            name = "InputConfiguration",
+            target_id = id.from(_N, "InputConfiguration"),
+            target = M.InputConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OutputConfiguration = schema.new({
+            id = id.from(_N, "StartDocumentInsightsInput", "OutputConfiguration"),
+            type = "structure",
+            name = "OutputConfiguration",
+            target_id = id.from(_N, "OutputConfiguration"),
+            target = M.OutputConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProjectArn = schema.new({
+            id = id.from(_N, "StartDocumentInsightsInput", "ProjectArn"),
+            type = "string",
+            name = "ProjectArn",
+            target_id = prelude.String.id,
+        }),
+        Blueprints = schema.new({
+            id = id.from(_N, "StartDocumentInsightsInput", "Blueprints"),
+            type = "list",
+            name = "Blueprints",
+            target_id = prelude.Document.id,
+            list_member = M.BlueprintItem,
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "StartDocumentInsightsInput", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "EncryptionConfiguration"),
+            target = M.EncryptionConfiguration,
+        }),
+        NotificationConfiguration = schema.new({
+            id = id.from(_N, "StartDocumentInsightsInput", "NotificationConfiguration"),
+            type = "structure",
+            name = "NotificationConfiguration",
+            target_id = id.from(_N, "NotificationConfiguration"),
+            target = M.NotificationConfiguration,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "StartDocumentInsightsInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.StartDocumentInsightsOutput = schema.new({
+    id = id.from(_N, "StartDocumentInsightsResponse"),
+    type = "structure",
+    members = {
+        JobArn = schema.new({
+            id = id.from(_N, "StartDocumentInsightsOutput", "JobArn"),
+            type = "string",
+            name = "JobArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -3289,6 +4524,137 @@ M.UpdateAdapterOutput = schema.new({
     },
 })
 
+M.UpdateBlueprintInput = schema.new({
+    id = id.from(_N, "UpdateBlueprintRequest"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "UpdateBlueprintInput", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Schema = schema.new({
+            id = id.from(_N, "UpdateBlueprintInput", "Schema"),
+            type = "string",
+            name = "Schema",
+            target_id = prelude.String.id,
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "UpdateBlueprintInput", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "EncryptionConfiguration"),
+            target = M.EncryptionConfiguration,
+        }),
+    },
+})
+
+M.UpdateBlueprintOutput = schema.new({
+    id = id.from(_N, "UpdateBlueprintResponse"),
+    type = "structure",
+    members = {
+        BlueprintArn = schema.new({
+            id = id.from(_N, "UpdateBlueprintOutput", "BlueprintArn"),
+            type = "string",
+            name = "BlueprintArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateProjectInput = schema.new({
+    id = id.from(_N, "UpdateProjectRequest"),
+    type = "structure",
+    members = {
+        ProjectArn = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "ProjectArn"),
+            type = "string",
+            name = "ProjectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProjectDescription = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "ProjectDescription"),
+            type = "string",
+            name = "ProjectDescription",
+            target_id = prelude.String.id,
+        }),
+        ExtractionConfiguration = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "ExtractionConfiguration"),
+            type = "structure",
+            name = "ExtractionConfiguration",
+            target_id = id.from(_N, "ExtractionConfiguration"),
+            target = M.ExtractionConfiguration,
+        }),
+        GenerativeConfiguration = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "GenerativeConfiguration"),
+            type = "structure",
+            name = "GenerativeConfiguration",
+            target_id = id.from(_N, "GenerativeConfiguration"),
+            target = M.GenerativeConfiguration,
+        }),
+        CustomConfiguration = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "CustomConfiguration"),
+            type = "structure",
+            name = "CustomConfiguration",
+            target_id = id.from(_N, "CustomConfiguration"),
+            target = M.CustomConfiguration,
+        }),
+        SplitterConfiguration = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "SplitterConfiguration"),
+            type = "structure",
+            name = "SplitterConfiguration",
+            target_id = id.from(_N, "SplitterConfiguration"),
+            target = M.SplitterConfiguration,
+        }),
+        SensitiveDataConfiguration = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "SensitiveDataConfiguration"),
+            type = "structure",
+            name = "SensitiveDataConfiguration",
+            target_id = id.from(_N, "SensitiveDataConfiguration"),
+            target = M.SensitiveDataConfiguration,
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "EncryptionConfiguration"),
+            target = M.EncryptionConfiguration,
+        }),
+    },
+})
+
+M.UpdateProjectOutput = schema.new({
+    id = id.from(_N, "UpdateProjectResponse"),
+    type = "structure",
+    members = {
+        ProjectArn = schema.new({
+            id = id.from(_N, "UpdateProjectOutput", "ProjectArn"),
+            type = "string",
+            name = "ProjectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateProjectOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 -- Fix forward references for recursive schemas
 for _, _s in pairs(M) do
     local s = _s as {string:any}
@@ -3369,6 +4735,39 @@ M.CreateAdapterVersion = schema.operation({
     },
 })
 
+M.CreateBlueprint = schema.operation({
+    id = id.from("com.amazonaws.textract", "CreateBlueprint"),
+    input = M.CreateBlueprintInput,
+    output = M.CreateBlueprintOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateBlueprintVersion = schema.operation({
+    id = id.from("com.amazonaws.textract", "CreateBlueprintVersion"),
+    input = M.CreateBlueprintVersionInput,
+    output = M.CreateBlueprintVersionOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateProject = schema.operation({
+    id = id.from("com.amazonaws.textract", "CreateProject"),
+    input = M.CreateProjectInput,
+    output = M.CreateProjectOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteAdapter = schema.operation({
     id = id.from("com.amazonaws.textract", "DeleteAdapter"),
     input = M.DeleteAdapterInput,
@@ -3384,6 +4783,28 @@ M.DeleteAdapterVersion = schema.operation({
     id = id.from("com.amazonaws.textract", "DeleteAdapterVersion"),
     input = M.DeleteAdapterVersionInput,
     output = M.DeleteAdapterVersionOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteBlueprint = schema.operation({
+    id = id.from("com.amazonaws.textract", "DeleteBlueprint"),
+    input = M.DeleteBlueprintInput,
+    output = M.DeleteBlueprintOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteProject = schema.operation({
+    id = id.from("com.amazonaws.textract", "DeleteProject"),
+    input = M.DeleteProjectInput,
+    output = M.DeleteProjectOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -3424,10 +4845,32 @@ M.GetAdapterVersion = schema.operation({
     },
 })
 
+M.GetBlueprint = schema.operation({
+    id = id.from("com.amazonaws.textract", "GetBlueprint"),
+    input = M.GetBlueprintInput,
+    output = M.GetBlueprintOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetDocumentAnalysis = schema.operation({
     id = id.from("com.amazonaws.textract", "GetDocumentAnalysis"),
     input = M.GetDocumentAnalysisInput,
     output = M.GetDocumentAnalysisOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetDocumentInsights = schema.operation({
+    id = id.from("com.amazonaws.textract", "GetDocumentInsights"),
+    input = M.GetDocumentInsightsInput,
+    output = M.GetDocumentInsightsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -3479,6 +4922,17 @@ M.GetLendingAnalysisSummary = schema.operation({
     },
 })
 
+M.GetProject = schema.operation({
+    id = id.from("com.amazonaws.textract", "GetProject"),
+    input = M.GetProjectInput,
+    output = M.GetProjectOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListAdapters = schema.operation({
     id = id.from("com.amazonaws.textract", "ListAdapters"),
     input = M.ListAdaptersInput,
@@ -3501,6 +4955,28 @@ M.ListAdapterVersions = schema.operation({
     },
 })
 
+M.ListBlueprints = schema.operation({
+    id = id.from("com.amazonaws.textract", "ListBlueprints"),
+    input = M.ListBlueprintsInput,
+    output = M.ListBlueprintsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListProjects = schema.operation({
+    id = id.from("com.amazonaws.textract", "ListProjects"),
+    input = M.ListProjectsInput,
+    output = M.ListProjectsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListTagsForResource = schema.operation({
     id = id.from("com.amazonaws.textract", "ListTagsForResource"),
     input = M.ListTagsForResourceInput,
@@ -3516,6 +4992,17 @@ M.StartDocumentAnalysis = schema.operation({
     id = id.from("com.amazonaws.textract", "StartDocumentAnalysis"),
     input = M.StartDocumentAnalysisInput,
     output = M.StartDocumentAnalysisOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartDocumentInsights = schema.operation({
+    id = id.from("com.amazonaws.textract", "StartDocumentInsights"),
+    input = M.StartDocumentInsightsInput,
+    output = M.StartDocumentInsightsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -3582,6 +5069,28 @@ M.UpdateAdapter = schema.operation({
     id = id.from("com.amazonaws.textract", "UpdateAdapter"),
     input = M.UpdateAdapterInput,
     output = M.UpdateAdapterOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateBlueprint = schema.operation({
+    id = id.from("com.amazonaws.textract", "UpdateBlueprint"),
+    input = M.UpdateBlueprintInput,
+    output = M.UpdateBlueprintOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateProject = schema.operation({
+    id = id.from("com.amazonaws.textract", "UpdateProject"),
+    input = M.UpdateProjectInput,
+    output = M.UpdateProjectOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

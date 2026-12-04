@@ -16,19 +16,29 @@ M.ValidationExceptionFieldList = schema.new({ type = "list", list_member = M.Val
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.MarketplaceRevenueShareIdentifierList = schema.new({ type = "list", list_member = prelude.String })
+
 M.MarketplaceProductIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ProductCodeList = schema.new({ type = "list", list_member = prelude.String })
 
 M.MarketplaceRevenueShareSummaryList = schema.new({ type = "list", list_member = M.MarketplaceRevenueShareSummary })
 
-M.MarketplaceRevenueShareTagList = schema.new({ type = "list", list_member = M.Tag })
+M.MarketplaceRevenueShareProductEntryList = schema.new({ type = "list", list_member = M.MarketplaceRevenueShareProductEntry })
+
+M.MarketplaceRevenueShareProductSummaryList = schema.new({ type = "list", list_member = M.MarketplaceRevenueShareProductSummary })
+
+M.MarketplaceRevenueShareProductDetailList = schema.new({ type = "list", list_member = M.MarketplaceRevenueShareProductDetail })
 
 M.MarketplaceRevenueShareAllocationSummaryList = schema.new({ type = "list", list_member = M.MarketplaceRevenueShareAllocationSummary })
 
 M.RevenueAttributionIdentifierList = schema.new({ type = "list", list_member = prelude.String })
 
+M.ContextFilterList = schema.new({ type = "list", list_member = M.ContextFilter })
+
 M.RevenueAttributionSummaries = schema.new({ type = "list", list_member = M.AttributionSummary })
+
+M.RevenueAttributionContext = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.RevenueAttributionAllocationErrorDetailList = schema.new({ type = "list", list_member = M.RevenueAttributionAllocationErrorDetail })
 
@@ -41,6 +51,16 @@ M.CustomerAwsAccountIdFilterList = schema.new({ type = "list", list_member = pre
 M.RevenueAttributionAllocationSummaryList = schema.new({ type = "list", list_member = M.RevenueAttributionAllocationSummary })
 
 M.RevenueShareAllocationChangeList = schema.new({ type = "list", list_member = M.RevenueShareAllocation })
+
+M.RevenueShareProductAccountEntryList = schema.new({ type = "list", list_member = M.RevenueShareProductAccountEntry })
+
+M.RevenueShareProductAccountSummaryList = schema.new({ type = "list", list_member = M.RevenueShareProductAccountSummary })
+
+M.RevenueShareProductAccountDetailList = schema.new({ type = "list", list_member = M.RevenueShareProductAccountDetail })
+
+M.ContextFilterValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.RevenueShareProductAccountIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
@@ -181,6 +201,14 @@ M.AttributionSummary = schema.new({
             name = "TotalRevenueAttributionAllocationCount",
             target_id = prelude.Integer.id,
         }),
+        Context = schema.new({
+            id = id.from(_N, "AttributionSummary", "Context"),
+            type = "map",
+            name = "Context",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
     },
 })
 
@@ -208,6 +236,55 @@ M.ConflictException = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.RevenueShareProductAccountEntry = schema.new({
+    id = id.from(_N, "RevenueShareProductAccountEntry"),
+    type = "structure",
+    members = {
+        AccountType = schema.new({
+            id = id.from(_N, "RevenueShareProductAccountEntry", "AccountType"),
+            type = "string",
+            name = "AccountType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccountIds = schema.new({
+            id = id.from(_N, "RevenueShareProductAccountEntry", "AccountIds"),
+            type = "list",
+            name = "AccountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.MarketplaceRevenueShareProductEntry = schema.new({
+    id = id.from(_N, "MarketplaceRevenueShareProductEntry"),
+    type = "structure",
+    members = {
+        ProductId = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductEntry", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Accounts = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductEntry", "Accounts"),
+            type = "list",
+            name = "Accounts",
+            target_id = prelude.Document.id,
+            list_member = M.RevenueShareProductAccountEntry,
         }),
     },
 })
@@ -259,11 +336,12 @@ M.CreateMarketplaceRevenueShareInput = schema.new({
                 [traits.IDEMPOTENCY_TOKEN] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "CreateMarketplaceRevenueShareInput", "ProductId"),
-            type = "string",
-            name = "ProductId",
-            target_id = prelude.String.id,
+        Products = schema.new({
+            id = id.from(_N, "CreateMarketplaceRevenueShareInput", "Products"),
+            type = "list",
+            name = "Products",
+            target_id = prelude.Document.id,
+            list_member = M.MarketplaceRevenueShareProductEntry,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -278,14 +356,74 @@ M.CreateMarketplaceRevenueShareInput = schema.new({
     },
 })
 
+M.RevenueShareProductAccountSummary = schema.new({
+    id = id.from(_N, "RevenueShareProductAccountSummary"),
+    type = "structure",
+    members = {
+        AccountType = schema.new({
+            id = id.from(_N, "RevenueShareProductAccountSummary", "AccountType"),
+            type = "string",
+            name = "AccountType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Count = schema.new({
+            id = id.from(_N, "RevenueShareProductAccountSummary", "Count"),
+            type = "integer",
+            name = "Count",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.MarketplaceRevenueShareProductSummary = schema.new({
+    id = id.from(_N, "MarketplaceRevenueShareProductSummary"),
+    type = "structure",
+    members = {
+        ProductId = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductSummary", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductCode = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductSummary", "ProductCode"),
+            type = "string",
+            name = "ProductCode",
+            target_id = prelude.String.id,
+        }),
+        ProductName = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductSummary", "ProductName"),
+            type = "string",
+            name = "ProductName",
+            target_id = prelude.String.id,
+        }),
+        Accounts = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductSummary", "Accounts"),
+            type = "list",
+            name = "Accounts",
+            target_id = prelude.Document.id,
+            list_member = M.RevenueShareProductAccountSummary,
+        }),
+    },
+})
+
 M.CreateMarketplaceRevenueShareOutput = schema.new({
     id = id.from(_N, "CreateMarketplaceRevenueShareOutput"),
     type = "structure",
     members = {
-        ProductId = schema.new({
-            id = id.from(_N, "CreateMarketplaceRevenueShareOutput", "ProductId"),
+        Id = schema.new({
+            id = id.from(_N, "CreateMarketplaceRevenueShareOutput", "Id"),
             type = "string",
-            name = "ProductId",
+            name = "Id",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -305,36 +443,46 @@ M.CreateMarketplaceRevenueShareOutput = schema.new({
             type = "string",
             name = "Catalog",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
-        ProductCode = schema.new({
-            id = id.from(_N, "CreateMarketplaceRevenueShareOutput", "ProductCode"),
-            type = "string",
-            name = "ProductCode",
-            target_id = prelude.String.id,
-        }),
-        ProductName = schema.new({
-            id = id.from(_N, "CreateMarketplaceRevenueShareOutput", "ProductName"),
-            type = "string",
-            name = "ProductName",
-            target_id = prelude.String.id,
+        Products = schema.new({
+            id = id.from(_N, "CreateMarketplaceRevenueShareOutput", "Products"),
+            type = "list",
+            name = "Products",
+            target_id = prelude.Document.id,
+            list_member = M.MarketplaceRevenueShareProductSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         CreatedDate = schema.new({
             id = id.from(_N, "CreateMarketplaceRevenueShareOutput", "CreatedDate"),
             type = "timestamp",
             name = "CreatedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         LastModifiedDate = schema.new({
             id = id.from(_N, "CreateMarketplaceRevenueShareOutput", "LastModifiedDate"),
             type = "timestamp",
             name = "LastModifiedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         Revision = schema.new({
             id = id.from(_N, "CreateMarketplaceRevenueShareOutput", "Revision"),
-            type = "integer",
+            type = "string",
             name = "Revision",
-            target_id = prelude.Integer.id,
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -527,10 +675,10 @@ M.CreateMarketplaceRevenueShareAllocationInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationInput", "ProductId"),
+        MarketplaceRevenueShareIdentifier = schema.new({
+            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationInput", "MarketplaceRevenueShareIdentifier"),
             type = "string",
-            name = "ProductId",
+            name = "MarketplaceRevenueShareIdentifier",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -543,6 +691,15 @@ M.CreateMarketplaceRevenueShareAllocationInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        MarketplaceRevenueShareRevision = schema.new({
+            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationInput", "MarketplaceRevenueShareRevision"),
+            type = "string",
+            name = "MarketplaceRevenueShareRevision",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
             },
         }),
         EffectiveFrom = schema.new({
@@ -559,6 +716,9 @@ M.CreateMarketplaceRevenueShareAllocationInput = schema.new({
             type = "string",
             name = "EffectiveUntil",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         RevenueSharePercent = schema.new({
             id = id.from(_N, "CreateMarketplaceRevenueShareAllocationInput", "RevenueSharePercent"),
@@ -585,25 +745,10 @@ M.CreateMarketplaceRevenueShareAllocationOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationOutput", "ProductId"),
+        MarketplaceRevenueShareIdentifier = schema.new({
+            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationOutput", "MarketplaceRevenueShareIdentifier"),
             type = "string",
-            name = "ProductId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        ProductName = schema.new({
-            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationOutput", "ProductName"),
-            type = "string",
-            name = "ProductName",
-            target_id = prelude.String.id,
-        }),
-        Arn = schema.new({
-            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationOutput", "Arn"),
-            type = "string",
-            name = "Arn",
+            name = "MarketplaceRevenueShareIdentifier",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -623,6 +768,9 @@ M.CreateMarketplaceRevenueShareAllocationOutput = schema.new({
             type = "string",
             name = "EffectiveUntil",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         RevenueSharePercent = schema.new({
             id = id.from(_N, "CreateMarketplaceRevenueShareAllocationOutput", "RevenueSharePercent"),
@@ -647,18 +795,36 @@ M.CreateMarketplaceRevenueShareAllocationOutput = schema.new({
             type = "timestamp",
             name = "CreatedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         LastModifiedDate = schema.new({
             id = id.from(_N, "CreateMarketplaceRevenueShareAllocationOutput", "LastModifiedDate"),
             type = "timestamp",
             name = "LastModifiedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
-        LatestMarketplaceRevenueShareRevision = schema.new({
-            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationOutput", "LatestMarketplaceRevenueShareRevision"),
+        MarketplaceRevenueShareRevision = schema.new({
+            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationOutput", "MarketplaceRevenueShareRevision"),
             type = "string",
-            name = "LatestMarketplaceRevenueShareRevision",
+            name = "MarketplaceRevenueShareRevision",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MarketplaceRevenueShareLatestRevision = schema.new({
+            id = id.from(_N, "CreateMarketplaceRevenueShareAllocationOutput", "MarketplaceRevenueShareLatestRevision"),
+            type = "string",
+            name = "MarketplaceRevenueShareLatestRevision",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -676,10 +842,10 @@ M.GetMarketplaceRevenueShareInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "GetMarketplaceRevenueShareInput", "ProductId"),
+        Identifier = schema.new({
+            id = id.from(_N, "GetMarketplaceRevenueShareInput", "Identifier"),
             type = "string",
-            name = "ProductId",
+            name = "Identifier",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -687,9 +853,79 @@ M.GetMarketplaceRevenueShareInput = schema.new({
         }),
         Revision = schema.new({
             id = id.from(_N, "GetMarketplaceRevenueShareInput", "Revision"),
-            type = "integer",
+            type = "string",
             name = "Revision",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RevenueShareProductAccountDetail = schema.new({
+    id = id.from(_N, "RevenueShareProductAccountDetail"),
+    type = "structure",
+    members = {
+        AccountType = schema.new({
+            id = id.from(_N, "RevenueShareProductAccountDetail", "AccountType"),
+            type = "string",
+            name = "AccountType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Count = schema.new({
+            id = id.from(_N, "RevenueShareProductAccountDetail", "Count"),
+            type = "integer",
+            name = "Count",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccountIds = schema.new({
+            id = id.from(_N, "RevenueShareProductAccountDetail", "AccountIds"),
+            type = "list",
+            name = "AccountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.MarketplaceRevenueShareProductDetail = schema.new({
+    id = id.from(_N, "MarketplaceRevenueShareProductDetail"),
+    type = "structure",
+    members = {
+        ProductId = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductDetail", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductCode = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductDetail", "ProductCode"),
+            type = "string",
+            name = "ProductCode",
+            target_id = prelude.String.id,
+        }),
+        ProductName = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductDetail", "ProductName"),
+            type = "string",
+            name = "ProductName",
+            target_id = prelude.String.id,
+        }),
+        Accounts = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareProductDetail", "Accounts"),
+            type = "list",
+            name = "Accounts",
+            target_id = prelude.Document.id,
+            list_member = M.RevenueShareProductAccountDetail,
         }),
     },
 })
@@ -698,10 +934,10 @@ M.GetMarketplaceRevenueShareOutput = schema.new({
     id = id.from(_N, "GetMarketplaceRevenueShareOutput"),
     type = "structure",
     members = {
-        ProductId = schema.new({
-            id = id.from(_N, "GetMarketplaceRevenueShareOutput", "ProductId"),
+        Id = schema.new({
+            id = id.from(_N, "GetMarketplaceRevenueShareOutput", "Id"),
             type = "string",
-            name = "ProductId",
+            name = "Id",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -725,53 +961,81 @@ M.GetMarketplaceRevenueShareOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductCode = schema.new({
-            id = id.from(_N, "GetMarketplaceRevenueShareOutput", "ProductCode"),
-            type = "string",
-            name = "ProductCode",
-            target_id = prelude.String.id,
-        }),
-        ProductName = schema.new({
-            id = id.from(_N, "GetMarketplaceRevenueShareOutput", "ProductName"),
-            type = "string",
-            name = "ProductName",
-            target_id = prelude.String.id,
+        Products = schema.new({
+            id = id.from(_N, "GetMarketplaceRevenueShareOutput", "Products"),
+            type = "list",
+            name = "Products",
+            target_id = prelude.Document.id,
+            list_member = M.MarketplaceRevenueShareProductDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         CreatedDate = schema.new({
             id = id.from(_N, "GetMarketplaceRevenueShareOutput", "CreatedDate"),
             type = "timestamp",
             name = "CreatedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         LastModifiedDate = schema.new({
             id = id.from(_N, "GetMarketplaceRevenueShareOutput", "LastModifiedDate"),
             type = "timestamp",
             name = "LastModifiedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         Revision = schema.new({
             id = id.from(_N, "GetMarketplaceRevenueShareOutput", "Revision"),
-            type = "integer",
+            type = "string",
             name = "Revision",
-            target_id = prelude.Integer.id,
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         LatestRevision = schema.new({
             id = id.from(_N, "GetMarketplaceRevenueShareOutput", "LatestRevision"),
-            type = "integer",
+            type = "string",
             name = "LatestRevision",
-            target_id = prelude.Integer.id,
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EffectiveFrom = schema.new({
+            id = id.from(_N, "GetMarketplaceRevenueShareOutput", "EffectiveFrom"),
+            type = "string",
+            name = "EffectiveFrom",
+            target_id = prelude.String.id,
+        }),
+        EffectiveUntil = schema.new({
+            id = id.from(_N, "GetMarketplaceRevenueShareOutput", "EffectiveUntil"),
+            type = "string",
+            name = "EffectiveUntil",
+            target_id = prelude.String.id,
         }),
         TotalActiveMarketplaceRevenueShareAllocationCount = schema.new({
             id = id.from(_N, "GetMarketplaceRevenueShareOutput", "TotalActiveMarketplaceRevenueShareAllocationCount"),
             type = "integer",
             name = "TotalActiveMarketplaceRevenueShareAllocationCount",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         TotalMarketplaceRevenueShareAllocationCount = schema.new({
             id = id.from(_N, "GetMarketplaceRevenueShareOutput", "TotalMarketplaceRevenueShareAllocationCount"),
             type = "integer",
             name = "TotalMarketplaceRevenueShareAllocationCount",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -789,10 +1053,10 @@ M.GetMarketplaceRevenueShareAllocationInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "GetMarketplaceRevenueShareAllocationInput", "ProductId"),
+        MarketplaceRevenueShareIdentifier = schema.new({
+            id = id.from(_N, "GetMarketplaceRevenueShareAllocationInput", "MarketplaceRevenueShareIdentifier"),
             type = "string",
-            name = "ProductId",
+            name = "MarketplaceRevenueShareIdentifier",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -829,25 +1093,10 @@ M.GetMarketplaceRevenueShareAllocationOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "GetMarketplaceRevenueShareAllocationOutput", "ProductId"),
+        MarketplaceRevenueShareIdentifier = schema.new({
+            id = id.from(_N, "GetMarketplaceRevenueShareAllocationOutput", "MarketplaceRevenueShareIdentifier"),
             type = "string",
-            name = "ProductId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        ProductName = schema.new({
-            id = id.from(_N, "GetMarketplaceRevenueShareAllocationOutput", "ProductName"),
-            type = "string",
-            name = "ProductName",
-            target_id = prelude.String.id,
-        }),
-        Arn = schema.new({
-            id = id.from(_N, "GetMarketplaceRevenueShareAllocationOutput", "Arn"),
-            type = "string",
-            name = "Arn",
+            name = "MarketplaceRevenueShareIdentifier",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -867,6 +1116,9 @@ M.GetMarketplaceRevenueShareAllocationOutput = schema.new({
             type = "string",
             name = "EffectiveUntil",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         RevenueSharePercent = schema.new({
             id = id.from(_N, "GetMarketplaceRevenueShareAllocationOutput", "RevenueSharePercent"),
@@ -891,18 +1143,36 @@ M.GetMarketplaceRevenueShareAllocationOutput = schema.new({
             type = "timestamp",
             name = "CreatedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         LastModifiedDate = schema.new({
             id = id.from(_N, "GetMarketplaceRevenueShareAllocationOutput", "LastModifiedDate"),
             type = "timestamp",
             name = "LastModifiedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
-        LatestMarketplaceRevenueShareRevision = schema.new({
-            id = id.from(_N, "GetMarketplaceRevenueShareAllocationOutput", "LatestMarketplaceRevenueShareRevision"),
+        MarketplaceRevenueShareRevision = schema.new({
+            id = id.from(_N, "GetMarketplaceRevenueShareAllocationOutput", "MarketplaceRevenueShareRevision"),
             type = "string",
-            name = "LatestMarketplaceRevenueShareRevision",
+            name = "MarketplaceRevenueShareRevision",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MarketplaceRevenueShareLatestRevision = schema.new({
+            id = id.from(_N, "GetMarketplaceRevenueShareAllocationOutput", "MarketplaceRevenueShareLatestRevision"),
+            type = "string",
+            name = "MarketplaceRevenueShareLatestRevision",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -920,19 +1190,19 @@ M.ListMarketplaceRevenueShareAllocationsInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "ListMarketplaceRevenueShareAllocationsInput", "ProductId"),
+        MarketplaceRevenueShareIdentifier = schema.new({
+            id = id.from(_N, "ListMarketplaceRevenueShareAllocationsInput", "MarketplaceRevenueShareIdentifier"),
             type = "string",
-            name = "ProductId",
+            name = "MarketplaceRevenueShareIdentifier",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
         }),
-        Status = schema.new({
-            id = id.from(_N, "ListMarketplaceRevenueShareAllocationsInput", "Status"),
+        StatusFilter = schema.new({
+            id = id.from(_N, "ListMarketplaceRevenueShareAllocationsInput", "StatusFilter"),
             type = "string",
-            name = "Status",
+            name = "StatusFilter",
             target_id = prelude.String.id,
         }),
         AfterEffectiveFrom = schema.new({
@@ -945,6 +1215,18 @@ M.ListMarketplaceRevenueShareAllocationsInput = schema.new({
             id = id.from(_N, "ListMarketplaceRevenueShareAllocationsInput", "BeforeEffectiveFrom"),
             type = "string",
             name = "BeforeEffectiveFrom",
+            target_id = prelude.String.id,
+        }),
+        AfterEffectiveUntil = schema.new({
+            id = id.from(_N, "ListMarketplaceRevenueShareAllocationsInput", "AfterEffectiveUntil"),
+            type = "string",
+            name = "AfterEffectiveUntil",
+            target_id = prelude.String.id,
+        }),
+        BeforeEffectiveUntil = schema.new({
+            id = id.from(_N, "ListMarketplaceRevenueShareAllocationsInput", "BeforeEffectiveUntil"),
+            type = "string",
+            name = "BeforeEffectiveUntil",
             target_id = prelude.String.id,
         }),
         SortBy = schema.new({
@@ -993,25 +1275,10 @@ M.MarketplaceRevenueShareAllocationSummary = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "MarketplaceRevenueShareAllocationSummary", "ProductId"),
+        MarketplaceRevenueShareIdentifier = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareAllocationSummary", "MarketplaceRevenueShareIdentifier"),
             type = "string",
-            name = "ProductId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        ProductName = schema.new({
-            id = id.from(_N, "MarketplaceRevenueShareAllocationSummary", "ProductName"),
-            type = "string",
-            name = "ProductName",
-            target_id = prelude.String.id,
-        }),
-        Arn = schema.new({
-            id = id.from(_N, "MarketplaceRevenueShareAllocationSummary", "Arn"),
-            type = "string",
-            name = "Arn",
+            name = "MarketplaceRevenueShareIdentifier",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -1031,6 +1298,9 @@ M.MarketplaceRevenueShareAllocationSummary = schema.new({
             type = "string",
             name = "EffectiveUntil",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         RevenueSharePercent = schema.new({
             id = id.from(_N, "MarketplaceRevenueShareAllocationSummary", "RevenueSharePercent"),
@@ -1055,12 +1325,18 @@ M.MarketplaceRevenueShareAllocationSummary = schema.new({
             type = "timestamp",
             name = "CreatedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         LastModifiedDate = schema.new({
             id = id.from(_N, "MarketplaceRevenueShareAllocationSummary", "LastModifiedDate"),
             type = "timestamp",
             name = "LastModifiedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1100,6 +1376,13 @@ M.ListMarketplaceRevenueSharesInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        Identifiers = schema.new({
+            id = id.from(_N, "ListMarketplaceRevenueSharesInput", "Identifiers"),
+            type = "list",
+            name = "Identifiers",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
         ProductIds = schema.new({
             id = id.from(_N, "ListMarketplaceRevenueSharesInput", "ProductIds"),
@@ -1158,10 +1441,10 @@ M.MarketplaceRevenueShareSummary = schema.new({
     id = id.from(_N, "MarketplaceRevenueShareSummary"),
     type = "structure",
     members = {
-        ProductId = schema.new({
-            id = id.from(_N, "MarketplaceRevenueShareSummary", "ProductId"),
+        Id = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareSummary", "Id"),
             type = "string",
-            name = "ProductId",
+            name = "Id",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -1181,48 +1464,76 @@ M.MarketplaceRevenueShareSummary = schema.new({
             type = "string",
             name = "Catalog",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
-        ProductCode = schema.new({
-            id = id.from(_N, "MarketplaceRevenueShareSummary", "ProductCode"),
-            type = "string",
-            name = "ProductCode",
-            target_id = prelude.String.id,
-        }),
-        ProductName = schema.new({
-            id = id.from(_N, "MarketplaceRevenueShareSummary", "ProductName"),
-            type = "string",
-            name = "ProductName",
-            target_id = prelude.String.id,
+        Products = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareSummary", "Products"),
+            type = "list",
+            name = "Products",
+            target_id = prelude.Document.id,
+            list_member = M.MarketplaceRevenueShareProductSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         CreatedDate = schema.new({
             id = id.from(_N, "MarketplaceRevenueShareSummary", "CreatedDate"),
             type = "timestamp",
             name = "CreatedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         LastModifiedDate = schema.new({
             id = id.from(_N, "MarketplaceRevenueShareSummary", "LastModifiedDate"),
             type = "timestamp",
             name = "LastModifiedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         LatestRevision = schema.new({
             id = id.from(_N, "MarketplaceRevenueShareSummary", "LatestRevision"),
-            type = "integer",
+            type = "string",
             name = "LatestRevision",
-            target_id = prelude.Integer.id,
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EffectiveFrom = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareSummary", "EffectiveFrom"),
+            type = "string",
+            name = "EffectiveFrom",
+            target_id = prelude.String.id,
+        }),
+        EffectiveUntil = schema.new({
+            id = id.from(_N, "MarketplaceRevenueShareSummary", "EffectiveUntil"),
+            type = "string",
+            name = "EffectiveUntil",
+            target_id = prelude.String.id,
         }),
         TotalActiveMarketplaceRevenueShareAllocationCount = schema.new({
             id = id.from(_N, "MarketplaceRevenueShareSummary", "TotalActiveMarketplaceRevenueShareAllocationCount"),
             type = "integer",
             name = "TotalActiveMarketplaceRevenueShareAllocationCount",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         TotalMarketplaceRevenueShareAllocationCount = schema.new({
             id = id.from(_N, "MarketplaceRevenueShareSummary", "TotalMarketplaceRevenueShareAllocationCount"),
             type = "integer",
             name = "TotalMarketplaceRevenueShareAllocationCount",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1250,6 +1561,112 @@ M.ListMarketplaceRevenueSharesOutput = schema.new({
     },
 })
 
+M.UpdateMarketplaceRevenueShareInput = schema.new({
+    id = id.from(_N, "UpdateMarketplaceRevenueShareInput"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Revision = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareInput", "Revision"),
+            type = "string",
+            name = "Revision",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Products = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareInput", "Products"),
+            type = "list",
+            name = "Products",
+            target_id = prelude.Document.id,
+            list_member = M.MarketplaceRevenueShareProductEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateMarketplaceRevenueShareOutput = schema.new({
+    id = id.from(_N, "UpdateMarketplaceRevenueShareOutput"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Products = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareOutput", "Products"),
+            type = "list",
+            name = "Products",
+            target_id = prelude.Document.id,
+            list_member = M.MarketplaceRevenueShareProductSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareOutput", "LastModifiedDate"),
+            type = "timestamp",
+            name = "LastModifiedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LatestRevision = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareOutput", "LatestRevision"),
+            type = "string",
+            name = "LatestRevision",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.UpdateMarketplaceRevenueShareAllocationInput = schema.new({
     id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationInput"),
     type = "structure",
@@ -1263,10 +1680,10 @@ M.UpdateMarketplaceRevenueShareAllocationInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationInput", "ProductId"),
+        MarketplaceRevenueShareIdentifier = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationInput", "MarketplaceRevenueShareIdentifier"),
             type = "string",
-            name = "ProductId",
+            name = "MarketplaceRevenueShareIdentifier",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -1299,18 +1716,6 @@ M.UpdateMarketplaceRevenueShareAllocationInput = schema.new({
                 [traits.IDEMPOTENCY_TOKEN] = {},
             },
         }),
-        EffectiveFrom = schema.new({
-            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationInput", "EffectiveFrom"),
-            type = "string",
-            name = "EffectiveFrom",
-            target_id = prelude.String.id,
-        }),
-        EffectiveUntil = schema.new({
-            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationInput", "EffectiveUntil"),
-            type = "string",
-            name = "EffectiveUntil",
-            target_id = prelude.String.id,
-        }),
         RevenueSharePercent = schema.new({
             id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationInput", "RevenueSharePercent"),
             type = "string",
@@ -1339,25 +1744,10 @@ M.UpdateMarketplaceRevenueShareAllocationOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ProductId = schema.new({
-            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationOutput", "ProductId"),
+        MarketplaceRevenueShareIdentifier = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationOutput", "MarketplaceRevenueShareIdentifier"),
             type = "string",
-            name = "ProductId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        ProductName = schema.new({
-            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationOutput", "ProductName"),
-            type = "string",
-            name = "ProductName",
-            target_id = prelude.String.id,
-        }),
-        Arn = schema.new({
-            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationOutput", "Arn"),
-            type = "string",
-            name = "Arn",
+            name = "MarketplaceRevenueShareIdentifier",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -1377,6 +1767,9 @@ M.UpdateMarketplaceRevenueShareAllocationOutput = schema.new({
             type = "string",
             name = "EffectiveUntil",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         RevenueSharePercent = schema.new({
             id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationOutput", "RevenueSharePercent"),
@@ -1401,18 +1794,36 @@ M.UpdateMarketplaceRevenueShareAllocationOutput = schema.new({
             type = "timestamp",
             name = "CreatedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         LastModifiedDate = schema.new({
             id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationOutput", "LastModifiedDate"),
             type = "timestamp",
             name = "LastModifiedDate",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
-        LatestMarketplaceRevenueShareRevision = schema.new({
-            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationOutput", "LatestMarketplaceRevenueShareRevision"),
+        MarketplaceRevenueShareRevision = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationOutput", "MarketplaceRevenueShareRevision"),
             type = "string",
-            name = "LatestMarketplaceRevenueShareRevision",
+            name = "MarketplaceRevenueShareRevision",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MarketplaceRevenueShareLatestRevision = schema.new({
+            id = id.from(_N, "UpdateMarketplaceRevenueShareAllocationOutput", "MarketplaceRevenueShareLatestRevision"),
+            type = "string",
+            name = "MarketplaceRevenueShareLatestRevision",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1476,6 +1887,14 @@ M.CreateRevenueAttributionInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.Tag,
         }),
+        Context = schema.new({
+            id = id.from(_N, "CreateRevenueAttributionInput", "Context"),
+            type = "map",
+            name = "Context",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
     },
 })
 
@@ -1534,6 +1953,14 @@ M.CreateRevenueAttributionOutput = schema.new({
             type = "string",
             name = "Revision",
             target_id = prelude.String.id,
+        }),
+        Context = schema.new({
+            id = id.from(_N, "CreateRevenueAttributionOutput", "Context"),
+            type = "map",
+            name = "Context",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
         }),
     },
 })
@@ -1675,6 +2102,14 @@ M.GetRevenueAttributionOutput = schema.new({
             type = "integer",
             name = "TotalRevenueAttributionAllocationCount",
             target_id = prelude.Integer.id,
+        }),
+        Context = schema.new({
+            id = id.from(_N, "GetRevenueAttributionOutput", "Context"),
+            type = "map",
+            name = "Context",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
         }),
     },
 })
@@ -2268,6 +2703,29 @@ M.ListRevenueAttributionAllocationsOutput = schema.new({
     },
 })
 
+M.ContextFilter = schema.new({
+    id = id.from(_N, "ContextFilter"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "ContextFilter", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "ContextFilter", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.ListRevenueAttributionsInput = schema.new({
     id = id.from(_N, "ListRevenueAttributionsInput"),
     type = "structure",
@@ -2323,6 +2781,13 @@ M.ListRevenueAttributionsInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+        }),
+        ContextFilters = schema.new({
+            id = id.from(_N, "ListRevenueAttributionsInput", "ContextFilters"),
+            type = "list",
+            name = "ContextFilters",
+            target_id = prelude.Document.id,
+            list_member = M.ContextFilter,
         }),
     },
 })
@@ -2595,6 +3060,14 @@ M.UpdateRevenueAttributionInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        Context = schema.new({
+            id = id.from(_N, "UpdateRevenueAttributionInput", "Context"),
+            type = "map",
+            name = "Context",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
     },
 })
 
@@ -2640,6 +3113,14 @@ M.UpdateRevenueAttributionOutput = schema.new({
             type = "string",
             name = "LatestRevision",
             target_id = prelude.String.id,
+        }),
+        Context = schema.new({
+            id = id.from(_N, "UpdateRevenueAttributionOutput", "Context"),
+            type = "map",
+            name = "Context",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
         }),
     },
 })
@@ -2957,6 +3438,19 @@ M.UntagResource = schema.operation({
     output = M.UntagResourceOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/UntagResource" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4a" },
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateMarketplaceRevenueShare = schema.operation({
+    id = id.from("com.amazonaws.partnercentralrevenuemeasurement", "UpdateMarketplaceRevenueShare"),
+    input = M.UpdateMarketplaceRevenueShareInput,
+    output = M.UpdateMarketplaceRevenueShareOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/UpdateMarketplaceRevenueShare" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4a" },
             { scheme_id = "aws.auth#sigv4" },

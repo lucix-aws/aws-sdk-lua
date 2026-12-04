@@ -400,6 +400,24 @@ function M.items_list_network_migration_executions(client, input)
     })
 end
 
+--- Returns a page iterator for listNetworkMigrationInsights.
+function M.pages_list_network_migration_insights(client, input)
+    return paginator.pages(client, "listNetworkMigrationInsights", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listNetworkMigrationInsights.
+function M.items_list_network_migration_insights(client, input)
+    return paginator.items(client, "listNetworkMigrationInsights", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
 --- Returns a page iterator for listNetworkMigrationMapperSegmentConstructs.
 function M.pages_list_network_migration_mapper_segment_constructs(client, input)
     return paginator.pages(client, "listNetworkMigrationMapperSegmentConstructs", input, {
@@ -466,6 +484,78 @@ end
 --- Returns an item iterator for listNetworkMigrationMappings.
 function M.items_list_network_migration_mappings(client, input)
     return paginator.items(client, "listNetworkMigrationMappings", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for listRemoteSourceActionInvocationResults.
+function M.pages_list_remote_source_action_invocation_results(client, input)
+    return paginator.pages(client, "listRemoteSourceActionInvocationResults", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listRemoteSourceActionInvocationResults.
+function M.items_list_remote_source_action_invocation_results(client, input)
+    return paginator.items(client, "listRemoteSourceActionInvocationResults", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for listRemoteSourceActionInvocations.
+function M.pages_list_remote_source_action_invocations(client, input)
+    return paginator.pages(client, "listRemoteSourceActionInvocations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listRemoteSourceActionInvocations.
+function M.items_list_remote_source_action_invocations(client, input)
+    return paginator.items(client, "listRemoteSourceActionInvocations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for listRemoteSourceActionJobs.
+function M.pages_list_remote_source_action_jobs(client, input)
+    return paginator.pages(client, "listRemoteSourceActionJobs", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listRemoteSourceActionJobs.
+function M.items_list_remote_source_action_jobs(client, input)
+    return paginator.items(client, "listRemoteSourceActionJobs", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for listRemoteSourceActions.
+function M.pages_list_remote_source_actions(client, input)
+    return paginator.pages(client, "listRemoteSourceActions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listRemoteSourceActions.
+function M.items_list_remote_source_actions(client, input)
+    return paginator.items(client, "listRemoteSourceActions", input, {
         input_token = "nextToken",
         output_token = "nextToken",
         items = "items",

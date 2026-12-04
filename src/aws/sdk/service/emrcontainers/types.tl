@@ -525,6 +525,9 @@ local record M
         "TERMINATING"
         "TERMINATED"
         "ARRESTED"
+        "SUBMITTED"
+        "BOOTSTRAPPING"
+        "TERMINATED_WITH_ERRORS"
     end
 
     -- This entity describes a virtual cluster. A virtual cluster is a Kubernetes namespace
@@ -540,7 +543,23 @@ local record M
         name: string
         -- The ARN of the virtual cluster.
         arn: string
-        -- The state of the virtual cluster.
+        -- The state of the virtual cluster. Virtual clusters that are created asynchronously start in
+        -- SUBMITTED and move through BOOTSTRAPPING to RUNNING.
+        -- Valid values:
+        -- SUBMITTED - The service accepted the request to create the virtual
+        -- cluster, and creation hasn't started yet.
+        -- BOOTSTRAPPING - The service is provisioning the virtual
+        -- cluster.
+        -- RUNNING - The virtual cluster is ready.
+        -- TERMINATING - The virtual cluster is being deleted, or is being cleaned
+        -- up after its creation failed.
+        -- TERMINATED - The virtual cluster is deleted. This is a terminal
+        -- state.
+        -- TERMINATED_WITH_ERRORS - The virtual cluster terminated with errors. This
+        -- is a terminal state. For the cause, see stateDetails and
+        -- failureReason.
+        -- ARRESTED - The virtual cluster can't be used, and action is required
+        -- before it can return to service.
         state: string
         -- The container provider of the virtual cluster.
         containerProvider: ContainerProvider
@@ -557,6 +576,10 @@ local record M
         schedulerConfiguration: SchedulerConfiguration
         -- The current in-queue and concurrent job-run counts for the virtual cluster.
         schedulerStatus: SchedulerStatus
+        -- The details about the current state of the virtual cluster.
+        stateDetails: string
+        -- The reason for the virtual cluster to be in its current state.
+        failureReason: string
     end
 
     record DescribeVirtualClusterOutput

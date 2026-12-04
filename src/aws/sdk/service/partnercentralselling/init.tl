@@ -21,29 +21,41 @@ local record Client
     acceptEngagementInvitation: function(Client, types.AcceptEngagementInvitationInput, ? base_client.InvokeOptions): async.Operation<types.AcceptEngagementInvitationOutput>
     assignOpportunity: function(Client, types.AssignOpportunityInput, ? base_client.InvokeOptions): async.Operation<types.AssignOpportunityOutput>
     associateOpportunity: function(Client, types.AssociateOpportunityInput, ? base_client.InvokeOptions): async.Operation<types.AssociateOpportunityOutput>
+    createCustomerAccount: function(Client, types.CreateCustomerAccountInput, ? base_client.InvokeOptions): async.Operation<types.CreateCustomerAccountOutput>
     createEngagement: function(Client, types.CreateEngagementInput, ? base_client.InvokeOptions): async.Operation<types.CreateEngagementOutput>
     createEngagementContext: function(Client, types.CreateEngagementContextInput, ? base_client.InvokeOptions): async.Operation<types.CreateEngagementContextOutput>
     createEngagementInvitation: function(Client, types.CreateEngagementInvitationInput, ? base_client.InvokeOptions): async.Operation<types.CreateEngagementInvitationOutput>
     createOpportunity: function(Client, types.CreateOpportunityInput, ? base_client.InvokeOptions): async.Operation<types.CreateOpportunityOutput>
     createResourceSnapshot: function(Client, types.CreateResourceSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.CreateResourceSnapshotOutput>
     createResourceSnapshotJob: function(Client, types.CreateResourceSnapshotJobInput, ? base_client.InvokeOptions): async.Operation<types.CreateResourceSnapshotJobOutput>
+    deleteCustomerAccount: function(Client, types.DeleteCustomerAccountInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCustomerAccountOutput>
     deleteResourceSnapshotJob: function(Client, types.DeleteResourceSnapshotJobInput, ? base_client.InvokeOptions): async.Operation<types.DeleteResourceSnapshotJobOutput>
     disassociateOpportunity: function(Client, types.DisassociateOpportunityInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateOpportunityOutput>
     getAwsOpportunitySummary: function(Client, types.GetAwsOpportunitySummaryInput, ? base_client.InvokeOptions): async.Operation<types.GetAwsOpportunitySummaryOutput>
+    getCustomerAccount: function(Client, types.GetCustomerAccountInput, ? base_client.InvokeOptions): async.Operation<types.GetCustomerAccountOutput>
+    getCustomerAccountBulkJob: function(Client, types.GetCustomerAccountBulkJobInput, ? base_client.InvokeOptions): async.Operation<types.GetCustomerAccountBulkJobOutput>
+    getCustomerAccountBulkJobReportUrl: function(Client, types.GetCustomerAccountBulkJobReportUrlInput, ? base_client.InvokeOptions): async.Operation<types.GetCustomerAccountBulkJobReportUrlOutput>
+    getCustomerAccountStatistics: function(Client, types.GetCustomerAccountStatisticsInput, ? base_client.InvokeOptions): async.Operation<types.GetCustomerAccountStatisticsOutput>
     getEngagement: function(Client, types.GetEngagementInput, ? base_client.InvokeOptions): async.Operation<types.GetEngagementOutput>
     getEngagementInvitation: function(Client, types.GetEngagementInvitationInput, ? base_client.InvokeOptions): async.Operation<types.GetEngagementInvitationOutput>
     getOpportunity: function(Client, types.GetOpportunityInput, ? base_client.InvokeOptions): async.Operation<types.GetOpportunityOutput>
+    getOpportunityBulkJobReportUrl: function(Client, types.GetOpportunityBulkJobReportUrlInput, ? base_client.InvokeOptions): async.Operation<types.GetOpportunityBulkJobReportUrlOutput>
     getProspectingFromEngagementTask: function(Client, types.GetProspectingFromEngagementTaskInput, ? base_client.InvokeOptions): async.Operation<types.GetProspectingFromEngagementTaskOutput>
     getResourceSnapshot: function(Client, types.GetResourceSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.GetResourceSnapshotOutput>
     getResourceSnapshotJob: function(Client, types.GetResourceSnapshotJobInput, ? base_client.InvokeOptions): async.Operation<types.GetResourceSnapshotJobOutput>
     getSellingSystemSettings: function(Client, types.GetSellingSystemSettingsInput, ? base_client.InvokeOptions): async.Operation<types.GetSellingSystemSettingsOutput>
+    listCustomerAccountBulkJobResults: function(Client, types.ListCustomerAccountBulkJobResultsInput, ? base_client.InvokeOptions): async.Operation<types.ListCustomerAccountBulkJobResultsOutput>
+    listCustomerAccountBulkJobs: function(Client, types.ListCustomerAccountBulkJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListCustomerAccountBulkJobsOutput>
     listEngagementByAcceptingInvitationTasks: function(Client, types.ListEngagementByAcceptingInvitationTasksInput, ? base_client.InvokeOptions): async.Operation<types.ListEngagementByAcceptingInvitationTasksOutput>
     listEngagementFromOpportunityTasks: function(Client, types.ListEngagementFromOpportunityTasksInput, ? base_client.InvokeOptions): async.Operation<types.ListEngagementFromOpportunityTasksOutput>
+    listEngagementGroups: function(Client, types.ListEngagementGroupsInput, ? base_client.InvokeOptions): async.Operation<types.ListEngagementGroupsOutput>
     listEngagementInvitations: function(Client, types.ListEngagementInvitationsInput, ? base_client.InvokeOptions): async.Operation<types.ListEngagementInvitationsOutput>
     listEngagementMembers: function(Client, types.ListEngagementMembersInput, ? base_client.InvokeOptions): async.Operation<types.ListEngagementMembersOutput>
     listEngagementResourceAssociations: function(Client, types.ListEngagementResourceAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListEngagementResourceAssociationsOutput>
     listEngagements: function(Client, types.ListEngagementsInput, ? base_client.InvokeOptions): async.Operation<types.ListEngagementsOutput>
     listOpportunities: function(Client, types.ListOpportunitiesInput, ? base_client.InvokeOptions): async.Operation<types.ListOpportunitiesOutput>
+    listOpportunityBulkJobResults: function(Client, types.ListOpportunityBulkJobResultsInput, ? base_client.InvokeOptions): async.Operation<types.ListOpportunityBulkJobResultsOutput>
+    listOpportunityBulkJobs: function(Client, types.ListOpportunityBulkJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListOpportunityBulkJobsOutput>
     listOpportunityFromEngagementTasks: function(Client, types.ListOpportunityFromEngagementTasksInput, ? base_client.InvokeOptions): async.Operation<types.ListOpportunityFromEngagementTasksOutput>
     listProspectingFromEngagementTasks: function(Client, types.ListProspectingFromEngagementTasksInput, ? base_client.InvokeOptions): async.Operation<types.ListProspectingFromEngagementTasksOutput>
     listResourceSnapshotJobs: function(Client, types.ListResourceSnapshotJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceSnapshotJobsOutput>
@@ -52,8 +64,13 @@ local record Client
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     putSellingSystemSettings: function(Client, types.PutSellingSystemSettingsInput, ? base_client.InvokeOptions): async.Operation<types.PutSellingSystemSettingsOutput>
     rejectEngagementInvitation: function(Client, types.RejectEngagementInvitationInput, ? base_client.InvokeOptions): async.Operation<types.RejectEngagementInvitationOutput>
+    searchCustomerAccounts: function(Client, types.SearchCustomerAccountsInput, ? base_client.InvokeOptions): async.Operation<types.SearchCustomerAccountsOutput>
+    searchEngagements: function(Client, types.SearchEngagementsInput, ? base_client.InvokeOptions): async.Operation<types.SearchEngagementsOutput>
+    searchOpportunities: function(Client, types.SearchOpportunitiesInput, ? base_client.InvokeOptions): async.Operation<types.SearchOpportunitiesOutput>
+    startCustomerAccountBulkJob: function(Client, types.StartCustomerAccountBulkJobInput, ? base_client.InvokeOptions): async.Operation<types.StartCustomerAccountBulkJobOutput>
     startEngagementByAcceptingInvitationTask: function(Client, types.StartEngagementByAcceptingInvitationTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartEngagementByAcceptingInvitationTaskOutput>
     startEngagementFromOpportunityTask: function(Client, types.StartEngagementFromOpportunityTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartEngagementFromOpportunityTaskOutput>
+    startOpportunityBulkJob: function(Client, types.StartOpportunityBulkJobInput, ? base_client.InvokeOptions): async.Operation<types.StartOpportunityBulkJobOutput>
     startOpportunityFromEngagementTask: function(Client, types.StartOpportunityFromEngagementTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartOpportunityFromEngagementTaskOutput>
     startProspectingFromEngagementTask: function(Client, types.StartProspectingFromEngagementTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartProspectingFromEngagementTaskOutput>
     startResourceSnapshotJob: function(Client, types.StartResourceSnapshotJobInput, ? base_client.InvokeOptions): async.Operation<types.StartResourceSnapshotJobOutput>
@@ -61,6 +78,7 @@ local record Client
     submitOpportunity: function(Client, types.SubmitOpportunityInput, ? base_client.InvokeOptions): async.Operation<types.SubmitOpportunityOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    updateCustomerAccount: function(Client, types.UpdateCustomerAccountInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCustomerAccountOutput>
     updateEngagementContext: function(Client, types.UpdateEngagementContextInput, ? base_client.InvokeOptions): async.Operation<types.UpdateEngagementContextOutput>
     updateOpportunity: function(Client, types.UpdateOpportunityInput, ? base_client.InvokeOptions): async.Operation<types.UpdateOpportunityOutput>
 end
@@ -119,6 +137,10 @@ function C:associateOpportunity(input: types.AssociateOpportunityInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateOpportunity as schema.OperationSchema, input, options) as async.Operation<types.AssociateOpportunityOutput>
 end
 
+function C:createCustomerAccount(input: types.CreateCustomerAccountInput, options?: base_client.InvokeOptions): async.Operation<types.CreateCustomerAccountOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCustomerAccount as schema.OperationSchema, input, options) as async.Operation<types.CreateCustomerAccountOutput>
+end
+
 function C:createEngagement(input: types.CreateEngagementInput, options?: base_client.InvokeOptions): async.Operation<types.CreateEngagementOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateEngagement as schema.OperationSchema, input, options) as async.Operation<types.CreateEngagementOutput>
 end
@@ -143,6 +165,10 @@ function C:createResourceSnapshotJob(input: types.CreateResourceSnapshotJobInput
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateResourceSnapshotJob as schema.OperationSchema, input, options) as async.Operation<types.CreateResourceSnapshotJobOutput>
 end
 
+function C:deleteCustomerAccount(input: types.DeleteCustomerAccountInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCustomerAccountOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCustomerAccount as schema.OperationSchema, input, options) as async.Operation<types.DeleteCustomerAccountOutput>
+end
+
 function C:deleteResourceSnapshotJob(input: types.DeleteResourceSnapshotJobInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteResourceSnapshotJobOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteResourceSnapshotJob as schema.OperationSchema, input, options) as async.Operation<types.DeleteResourceSnapshotJobOutput>
 end
@@ -155,6 +181,22 @@ function C:getAwsOpportunitySummary(input: types.GetAwsOpportunitySummaryInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAwsOpportunitySummary as schema.OperationSchema, input, options) as async.Operation<types.GetAwsOpportunitySummaryOutput>
 end
 
+function C:getCustomerAccount(input: types.GetCustomerAccountInput, options?: base_client.InvokeOptions): async.Operation<types.GetCustomerAccountOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCustomerAccount as schema.OperationSchema, input, options) as async.Operation<types.GetCustomerAccountOutput>
+end
+
+function C:getCustomerAccountBulkJob(input: types.GetCustomerAccountBulkJobInput, options?: base_client.InvokeOptions): async.Operation<types.GetCustomerAccountBulkJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCustomerAccountBulkJob as schema.OperationSchema, input, options) as async.Operation<types.GetCustomerAccountBulkJobOutput>
+end
+
+function C:getCustomerAccountBulkJobReportUrl(input: types.GetCustomerAccountBulkJobReportUrlInput, options?: base_client.InvokeOptions): async.Operation<types.GetCustomerAccountBulkJobReportUrlOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCustomerAccountBulkJobReportUrl as schema.OperationSchema, input, options) as async.Operation<types.GetCustomerAccountBulkJobReportUrlOutput>
+end
+
+function C:getCustomerAccountStatistics(input: types.GetCustomerAccountStatisticsInput, options?: base_client.InvokeOptions): async.Operation<types.GetCustomerAccountStatisticsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCustomerAccountStatistics as schema.OperationSchema, input, options) as async.Operation<types.GetCustomerAccountStatisticsOutput>
+end
+
 function C:getEngagement(input: types.GetEngagementInput, options?: base_client.InvokeOptions): async.Operation<types.GetEngagementOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetEngagement as schema.OperationSchema, input, options) as async.Operation<types.GetEngagementOutput>
 end
@@ -165,6 +207,10 @@ end
 
 function C:getOpportunity(input: types.GetOpportunityInput, options?: base_client.InvokeOptions): async.Operation<types.GetOpportunityOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetOpportunity as schema.OperationSchema, input, options) as async.Operation<types.GetOpportunityOutput>
+end
+
+function C:getOpportunityBulkJobReportUrl(input: types.GetOpportunityBulkJobReportUrlInput, options?: base_client.InvokeOptions): async.Operation<types.GetOpportunityBulkJobReportUrlOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetOpportunityBulkJobReportUrl as schema.OperationSchema, input, options) as async.Operation<types.GetOpportunityBulkJobReportUrlOutput>
 end
 
 function C:getProspectingFromEngagementTask(input: types.GetProspectingFromEngagementTaskInput, options?: base_client.InvokeOptions): async.Operation<types.GetProspectingFromEngagementTaskOutput>
@@ -183,12 +229,24 @@ function C:getSellingSystemSettings(input: types.GetSellingSystemSettingsInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSellingSystemSettings as schema.OperationSchema, input, options) as async.Operation<types.GetSellingSystemSettingsOutput>
 end
 
+function C:listCustomerAccountBulkJobResults(input: types.ListCustomerAccountBulkJobResultsInput, options?: base_client.InvokeOptions): async.Operation<types.ListCustomerAccountBulkJobResultsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCustomerAccountBulkJobResults as schema.OperationSchema, input, options) as async.Operation<types.ListCustomerAccountBulkJobResultsOutput>
+end
+
+function C:listCustomerAccountBulkJobs(input: types.ListCustomerAccountBulkJobsInput, options?: base_client.InvokeOptions): async.Operation<types.ListCustomerAccountBulkJobsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCustomerAccountBulkJobs as schema.OperationSchema, input, options) as async.Operation<types.ListCustomerAccountBulkJobsOutput>
+end
+
 function C:listEngagementByAcceptingInvitationTasks(input: types.ListEngagementByAcceptingInvitationTasksInput, options?: base_client.InvokeOptions): async.Operation<types.ListEngagementByAcceptingInvitationTasksOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListEngagementByAcceptingInvitationTasks as schema.OperationSchema, input, options) as async.Operation<types.ListEngagementByAcceptingInvitationTasksOutput>
 end
 
 function C:listEngagementFromOpportunityTasks(input: types.ListEngagementFromOpportunityTasksInput, options?: base_client.InvokeOptions): async.Operation<types.ListEngagementFromOpportunityTasksOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListEngagementFromOpportunityTasks as schema.OperationSchema, input, options) as async.Operation<types.ListEngagementFromOpportunityTasksOutput>
+end
+
+function C:listEngagementGroups(input: types.ListEngagementGroupsInput, options?: base_client.InvokeOptions): async.Operation<types.ListEngagementGroupsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListEngagementGroups as schema.OperationSchema, input, options) as async.Operation<types.ListEngagementGroupsOutput>
 end
 
 function C:listEngagementInvitations(input: types.ListEngagementInvitationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListEngagementInvitationsOutput>
@@ -209,6 +267,14 @@ end
 
 function C:listOpportunities(input: types.ListOpportunitiesInput, options?: base_client.InvokeOptions): async.Operation<types.ListOpportunitiesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOpportunities as schema.OperationSchema, input, options) as async.Operation<types.ListOpportunitiesOutput>
+end
+
+function C:listOpportunityBulkJobResults(input: types.ListOpportunityBulkJobResultsInput, options?: base_client.InvokeOptions): async.Operation<types.ListOpportunityBulkJobResultsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOpportunityBulkJobResults as schema.OperationSchema, input, options) as async.Operation<types.ListOpportunityBulkJobResultsOutput>
+end
+
+function C:listOpportunityBulkJobs(input: types.ListOpportunityBulkJobsInput, options?: base_client.InvokeOptions): async.Operation<types.ListOpportunityBulkJobsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOpportunityBulkJobs as schema.OperationSchema, input, options) as async.Operation<types.ListOpportunityBulkJobsOutput>
 end
 
 function C:listOpportunityFromEngagementTasks(input: types.ListOpportunityFromEngagementTasksInput, options?: base_client.InvokeOptions): async.Operation<types.ListOpportunityFromEngagementTasksOutput>
@@ -243,12 +309,32 @@ function C:rejectEngagementInvitation(input: types.RejectEngagementInvitationInp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RejectEngagementInvitation as schema.OperationSchema, input, options) as async.Operation<types.RejectEngagementInvitationOutput>
 end
 
+function C:searchCustomerAccounts(input: types.SearchCustomerAccountsInput, options?: base_client.InvokeOptions): async.Operation<types.SearchCustomerAccountsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchCustomerAccounts as schema.OperationSchema, input, options) as async.Operation<types.SearchCustomerAccountsOutput>
+end
+
+function C:searchEngagements(input: types.SearchEngagementsInput, options?: base_client.InvokeOptions): async.Operation<types.SearchEngagementsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchEngagements as schema.OperationSchema, input, options) as async.Operation<types.SearchEngagementsOutput>
+end
+
+function C:searchOpportunities(input: types.SearchOpportunitiesInput, options?: base_client.InvokeOptions): async.Operation<types.SearchOpportunitiesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchOpportunities as schema.OperationSchema, input, options) as async.Operation<types.SearchOpportunitiesOutput>
+end
+
+function C:startCustomerAccountBulkJob(input: types.StartCustomerAccountBulkJobInput, options?: base_client.InvokeOptions): async.Operation<types.StartCustomerAccountBulkJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartCustomerAccountBulkJob as schema.OperationSchema, input, options) as async.Operation<types.StartCustomerAccountBulkJobOutput>
+end
+
 function C:startEngagementByAcceptingInvitationTask(input: types.StartEngagementByAcceptingInvitationTaskInput, options?: base_client.InvokeOptions): async.Operation<types.StartEngagementByAcceptingInvitationTaskOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartEngagementByAcceptingInvitationTask as schema.OperationSchema, input, options) as async.Operation<types.StartEngagementByAcceptingInvitationTaskOutput>
 end
 
 function C:startEngagementFromOpportunityTask(input: types.StartEngagementFromOpportunityTaskInput, options?: base_client.InvokeOptions): async.Operation<types.StartEngagementFromOpportunityTaskOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartEngagementFromOpportunityTask as schema.OperationSchema, input, options) as async.Operation<types.StartEngagementFromOpportunityTaskOutput>
+end
+
+function C:startOpportunityBulkJob(input: types.StartOpportunityBulkJobInput, options?: base_client.InvokeOptions): async.Operation<types.StartOpportunityBulkJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartOpportunityBulkJob as schema.OperationSchema, input, options) as async.Operation<types.StartOpportunityBulkJobOutput>
 end
 
 function C:startOpportunityFromEngagementTask(input: types.StartOpportunityFromEngagementTaskInput, options?: base_client.InvokeOptions): async.Operation<types.StartOpportunityFromEngagementTaskOutput>
@@ -277,6 +363,10 @@ end
 
 function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
+end
+
+function C:updateCustomerAccount(input: types.UpdateCustomerAccountInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateCustomerAccountOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateCustomerAccount as schema.OperationSchema, input, options) as async.Operation<types.UpdateCustomerAccountOutput>
 end
 
 function C:updateEngagementContext(input: types.UpdateEngagementContextInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateEngagementContextOutput>

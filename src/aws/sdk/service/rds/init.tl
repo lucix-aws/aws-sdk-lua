@@ -18,6 +18,7 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    addDBClusterToDBClusterGroup: function(Client, types.AddDBClusterToDBClusterGroupInput, ? base_client.InvokeOptions): async.Operation<types.AddDBClusterToDBClusterGroupOutput>
     addRoleToDBCluster: function(Client, types.AddRoleToDBClusterInput, ? base_client.InvokeOptions): async.Operation<types.AddRoleToDBClusterOutput>
     addRoleToDBInstance: function(Client, types.AddRoleToDBInstanceInput, ? base_client.InvokeOptions): async.Operation<types.AddRoleToDBInstanceOutput>
     addSourceIdentifierToSubscription: function(Client, types.AddSourceIdentifierToSubscriptionInput, ? base_client.InvokeOptions): async.Operation<types.AddSourceIdentifierToSubscriptionOutput>
@@ -33,10 +34,14 @@ local record Client
     copyDBSnapshot: function(Client, types.CopyDBSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.CopyDBSnapshotOutput>
     copyOptionGroup: function(Client, types.CopyOptionGroupInput, ? base_client.InvokeOptions): async.Operation<types.CopyOptionGroupOutput>
     createBlueGreenDeployment: function(Client, types.CreateBlueGreenDeploymentInput, ? base_client.InvokeOptions): async.Operation<types.CreateBlueGreenDeploymentOutput>
+    createBranch: function(Client, types.CreateBranchInput, ? base_client.InvokeOptions): async.Operation<types.CreateBranchOutput>
     createCustomDBEngineVersion: function(Client, types.CreateCustomDBEngineVersionInput, ? base_client.InvokeOptions): async.Operation<types.CreateCustomDBEngineVersionOutput>
+    createDataGroup: function(Client, types.CreateDataGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateDataGroupOutput>
     createDBCapacityReservation: function(Client, types.CreateDBCapacityReservationInput, ? base_client.InvokeOptions): async.Operation<types.CreateDBCapacityReservationOutput>
     createDBCluster: function(Client, types.CreateDBClusterInput, ? base_client.InvokeOptions): async.Operation<types.CreateDBClusterOutput>
     createDBClusterEndpoint: function(Client, types.CreateDBClusterEndpointInput, ? base_client.InvokeOptions): async.Operation<types.CreateDBClusterEndpointOutput>
+    createDBClusterGroup: function(Client, types.CreateDBClusterGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateDBClusterGroupOutput>
+    createDBClusterGroupSnapshot: function(Client, types.CreateDBClusterGroupSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.CreateDBClusterGroupSnapshotOutput>
     createDBClusterParameterGroup: function(Client, types.CreateDBClusterParameterGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateDBClusterParameterGroupOutput>
     createDBClusterSnapshot: function(Client, types.CreateDBClusterSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.CreateDBClusterSnapshotOutput>
     createDBInstance: function(Client, types.CreateDBInstanceInput, ? base_client.InvokeOptions): async.Operation<types.CreateDBInstanceOutput>
@@ -54,10 +59,15 @@ local record Client
     createOptionGroup: function(Client, types.CreateOptionGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateOptionGroupOutput>
     createTenantDatabase: function(Client, types.CreateTenantDatabaseInput, ? base_client.InvokeOptions): async.Operation<types.CreateTenantDatabaseOutput>
     deleteBlueGreenDeployment: function(Client, types.DeleteBlueGreenDeploymentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBlueGreenDeploymentOutput>
+    deleteBranch: function(Client, types.DeleteBranchInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBranchOutput>
     deleteCustomDBEngineVersion: function(Client, types.DeleteCustomDBEngineVersionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCustomDBEngineVersionOutput>
+    deleteDataGroup: function(Client, types.DeleteDataGroupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDataGroupOutput>
     deleteDBCluster: function(Client, types.DeleteDBClusterInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDBClusterOutput>
     deleteDBClusterAutomatedBackup: function(Client, types.DeleteDBClusterAutomatedBackupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDBClusterAutomatedBackupOutput>
     deleteDBClusterEndpoint: function(Client, types.DeleteDBClusterEndpointInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDBClusterEndpointOutput>
+    deleteDBClusterGroup: function(Client, types.DeleteDBClusterGroupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDBClusterGroupOutput>
+    deleteDBClusterGroupAutomatedBackup: function(Client, types.DeleteDBClusterGroupAutomatedBackupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDBClusterGroupAutomatedBackupOutput>
+    deleteDBClusterGroupSnapshot: function(Client, types.DeleteDBClusterGroupSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDBClusterGroupSnapshotOutput>
     deleteDBClusterParameterGroup: function(Client, types.DeleteDBClusterParameterGroupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDBClusterParameterGroupOutput>
     deleteDBClusterSnapshot: function(Client, types.DeleteDBClusterSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDBClusterSnapshotOutput>
     deleteDBInstance: function(Client, types.DeleteDBInstanceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDBInstanceOutput>
@@ -77,15 +87,23 @@ local record Client
     deregisterDBProxyTargets: function(Client, types.DeregisterDBProxyTargetsInput, ? base_client.InvokeOptions): async.Operation<types.DeregisterDBProxyTargetsOutput>
     describeAccountAttributes: function(Client, types.DescribeAccountAttributesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAccountAttributesOutput>
     describeBlueGreenDeployments: function(Client, types.DescribeBlueGreenDeploymentsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeBlueGreenDeploymentsOutput>
+    describeBranches: function(Client, types.DescribeBranchesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeBranchesOutput>
     describeCertificates: function(Client, types.DescribeCertificatesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeCertificatesOutput>
+    describeDataGroupRestoreWindows: function(Client, types.DescribeDataGroupRestoreWindowsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDataGroupRestoreWindowsOutput>
+    describeDataGroups: function(Client, types.DescribeDataGroupsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDataGroupsOutput>
     describeDBCapacityReservations: function(Client, types.DescribeDBCapacityReservationsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBCapacityReservationsOutput>
     describeDBClusterAutomatedBackups: function(Client, types.DescribeDBClusterAutomatedBackupsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterAutomatedBackupsOutput>
     describeDBClusterBacktracks: function(Client, types.DescribeDBClusterBacktracksInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterBacktracksOutput>
     describeDBClusterEndpoints: function(Client, types.DescribeDBClusterEndpointsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterEndpointsOutput>
+    describeDBClusterGroupAutomatedBackupMembers: function(Client, types.DescribeDBClusterGroupAutomatedBackupMembersInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterGroupAutomatedBackupMembersOutput>
+    describeDBClusterGroupAutomatedBackups: function(Client, types.DescribeDBClusterGroupAutomatedBackupsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterGroupAutomatedBackupsOutput>
+    describeDBClusterGroups: function(Client, types.DescribeDBClusterGroupsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterGroupsOutput>
+    describeDBClusterGroupSnapshots: function(Client, types.DescribeDBClusterGroupSnapshotsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterGroupSnapshotsOutput>
     describeDBClusterParameterGroups: function(Client, types.DescribeDBClusterParameterGroupsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterParameterGroupsOutput>
     describeDBClusterParameters: function(Client, types.DescribeDBClusterParametersInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterParametersOutput>
     describeDBClusters: function(Client, types.DescribeDBClustersInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClustersOutput>
     describeDBClusterSnapshotAttributes: function(Client, types.DescribeDBClusterSnapshotAttributesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterSnapshotAttributesOutput>
+    describeDBClusterSnapshotDataGroups: function(Client, types.DescribeDBClusterSnapshotDataGroupsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterSnapshotDataGroupsOutput>
     describeDBClusterSnapshots: function(Client, types.DescribeDBClusterSnapshotsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBClusterSnapshotsOutput>
     describeDBEngineVersions: function(Client, types.DescribeDBEngineVersionsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBEngineVersionsOutput>
     describeDBInstanceAutomatedBackups: function(Client, types.DescribeDBInstanceAutomatedBackupsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDBInstanceAutomatedBackupsOutput>
@@ -133,9 +151,11 @@ local record Client
     modifyCertificates: function(Client, types.ModifyCertificatesInput, ? base_client.InvokeOptions): async.Operation<types.ModifyCertificatesOutput>
     modifyCurrentDBClusterCapacity: function(Client, types.ModifyCurrentDBClusterCapacityInput, ? base_client.InvokeOptions): async.Operation<types.ModifyCurrentDBClusterCapacityOutput>
     modifyCustomDBEngineVersion: function(Client, types.ModifyCustomDBEngineVersionInput, ? base_client.InvokeOptions): async.Operation<types.ModifyCustomDBEngineVersionOutput>
+    modifyDataGroup: function(Client, types.ModifyDataGroupInput, ? base_client.InvokeOptions): async.Operation<types.ModifyDataGroupOutput>
     modifyDBCapacityReservation: function(Client, types.ModifyDBCapacityReservationInput, ? base_client.InvokeOptions): async.Operation<types.ModifyDBCapacityReservationOutput>
     modifyDBCluster: function(Client, types.ModifyDBClusterInput, ? base_client.InvokeOptions): async.Operation<types.ModifyDBClusterOutput>
     modifyDBClusterEndpoint: function(Client, types.ModifyDBClusterEndpointInput, ? base_client.InvokeOptions): async.Operation<types.ModifyDBClusterEndpointOutput>
+    modifyDBClusterGroup: function(Client, types.ModifyDBClusterGroupInput, ? base_client.InvokeOptions): async.Operation<types.ModifyDBClusterGroupOutput>
     modifyDBClusterParameterGroup: function(Client, types.ModifyDBClusterParameterGroupInput, ? base_client.InvokeOptions): async.Operation<types.ModifyDBClusterParameterGroupOutput>
     modifyDBClusterSnapshotAttribute: function(Client, types.ModifyDBClusterSnapshotAttributeInput, ? base_client.InvokeOptions): async.Operation<types.ModifyDBClusterSnapshotAttributeOutput>
     modifyDBInstance: function(Client, types.ModifyDBInstanceInput, ? base_client.InvokeOptions): async.Operation<types.ModifyDBInstanceOutput>
@@ -153,6 +173,7 @@ local record Client
     modifyIntegration: function(Client, types.ModifyIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.ModifyIntegrationOutput>
     modifyOptionGroup: function(Client, types.ModifyOptionGroupInput, ? base_client.InvokeOptions): async.Operation<types.ModifyOptionGroupOutput>
     modifyTenantDatabase: function(Client, types.ModifyTenantDatabaseInput, ? base_client.InvokeOptions): async.Operation<types.ModifyTenantDatabaseOutput>
+    moveDataGroup: function(Client, types.MoveDataGroupInput, ? base_client.InvokeOptions): async.Operation<types.MoveDataGroupOutput>
     promoteReadReplica: function(Client, types.PromoteReadReplicaInput, ? base_client.InvokeOptions): async.Operation<types.PromoteReadReplicaOutput>
     promoteReadReplicaDBCluster: function(Client, types.PromoteReadReplicaDBClusterInput, ? base_client.InvokeOptions): async.Operation<types.PromoteReadReplicaDBClusterOutput>
     purchaseReservedDBInstancesOffering: function(Client, types.PurchaseReservedDBInstancesOfferingInput, ? base_client.InvokeOptions): async.Operation<types.PurchaseReservedDBInstancesOfferingOutput>
@@ -160,6 +181,7 @@ local record Client
     rebootDBInstance: function(Client, types.RebootDBInstanceInput, ? base_client.InvokeOptions): async.Operation<types.RebootDBInstanceOutput>
     rebootDBShardGroup: function(Client, types.RebootDBShardGroupInput, ? base_client.InvokeOptions): async.Operation<types.RebootDBShardGroupOutput>
     registerDBProxyTargets: function(Client, types.RegisterDBProxyTargetsInput, ? base_client.InvokeOptions): async.Operation<types.RegisterDBProxyTargetsOutput>
+    removeDBClusterFromDBClusterGroup: function(Client, types.RemoveDBClusterFromDBClusterGroupInput, ? base_client.InvokeOptions): async.Operation<types.RemoveDBClusterFromDBClusterGroupOutput>
     removeFromGlobalCluster: function(Client, types.RemoveFromGlobalClusterInput, ? base_client.InvokeOptions): async.Operation<types.RemoveFromGlobalClusterOutput>
     removeRoleFromDBCluster: function(Client, types.RemoveRoleFromDBClusterInput, ? base_client.InvokeOptions): async.Operation<types.RemoveRoleFromDBClusterOutput>
     removeRoleFromDBInstance: function(Client, types.RemoveRoleFromDBInstanceInput, ? base_client.InvokeOptions): async.Operation<types.RemoveRoleFromDBInstanceOutput>
@@ -169,10 +191,13 @@ local record Client
     resetDBParameterGroup: function(Client, types.ResetDBParameterGroupInput, ? base_client.InvokeOptions): async.Operation<types.ResetDBParameterGroupOutput>
     restoreDBClusterFromS3: function(Client, types.RestoreDBClusterFromS3Input, ? base_client.InvokeOptions): async.Operation<types.RestoreDBClusterFromS3Output>
     restoreDBClusterFromSnapshot: function(Client, types.RestoreDBClusterFromSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.RestoreDBClusterFromSnapshotOutput>
+    restoreDBClusterGroupFromSnapshot: function(Client, types.RestoreDBClusterGroupFromSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.RestoreDBClusterGroupFromSnapshotOutput>
+    restoreDBClusterGroupToPointInTime: function(Client, types.RestoreDBClusterGroupToPointInTimeInput, ? base_client.InvokeOptions): async.Operation<types.RestoreDBClusterGroupToPointInTimeOutput>
     restoreDBClusterToPointInTime: function(Client, types.RestoreDBClusterToPointInTimeInput, ? base_client.InvokeOptions): async.Operation<types.RestoreDBClusterToPointInTimeOutput>
     restoreDBInstanceFromDBSnapshot: function(Client, types.RestoreDBInstanceFromDBSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.RestoreDBInstanceFromDBSnapshotOutput>
     restoreDBInstanceFromS3: function(Client, types.RestoreDBInstanceFromS3Input, ? base_client.InvokeOptions): async.Operation<types.RestoreDBInstanceFromS3Output>
     restoreDBInstanceToPointInTime: function(Client, types.RestoreDBInstanceToPointInTimeInput, ? base_client.InvokeOptions): async.Operation<types.RestoreDBInstanceToPointInTimeOutput>
+    resyncIntegration: function(Client, types.ResyncIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.ResyncIntegrationOutput>
     revokeDBSecurityGroupIngress: function(Client, types.RevokeDBSecurityGroupIngressInput, ? base_client.InvokeOptions): async.Operation<types.RevokeDBSecurityGroupIngressOutput>
     startActivityStream: function(Client, types.StartActivityStreamInput, ? base_client.InvokeOptions): async.Operation<types.StartActivityStreamOutput>
     startDBCluster: function(Client, types.StartDBClusterInput, ? base_client.InvokeOptions): async.Operation<types.StartDBClusterOutput>
@@ -228,6 +253,10 @@ function M.new(cfg?: base_client.ClientConfig): Client
     sdk_defaults.resolve_identity_resolver(c)
     local self = setmetatable(base_client.new(c) as Client, Client_mt)
     return self
+end
+
+function C:addDBClusterToDBClusterGroup(input: types.AddDBClusterToDBClusterGroupInput, options?: base_client.InvokeOptions): async.Operation<types.AddDBClusterToDBClusterGroupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AddDBClusterToDBClusterGroup as schema.OperationSchema, input, options) as async.Operation<types.AddDBClusterToDBClusterGroupOutput>
 end
 
 function C:addRoleToDBCluster(input: types.AddRoleToDBClusterInput, options?: base_client.InvokeOptions): async.Operation<types.AddRoleToDBClusterOutput>
@@ -290,8 +319,16 @@ function C:createBlueGreenDeployment(input: types.CreateBlueGreenDeploymentInput
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBlueGreenDeployment as schema.OperationSchema, input, options) as async.Operation<types.CreateBlueGreenDeploymentOutput>
 end
 
+function C:createBranch(input: types.CreateBranchInput, options?: base_client.InvokeOptions): async.Operation<types.CreateBranchOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBranch as schema.OperationSchema, input, options) as async.Operation<types.CreateBranchOutput>
+end
+
 function C:createCustomDBEngineVersion(input: types.CreateCustomDBEngineVersionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateCustomDBEngineVersionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCustomDBEngineVersion as schema.OperationSchema, input, options) as async.Operation<types.CreateCustomDBEngineVersionOutput>
+end
+
+function C:createDataGroup(input: types.CreateDataGroupInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDataGroupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDataGroup as schema.OperationSchema, input, options) as async.Operation<types.CreateDataGroupOutput>
 end
 
 function C:createDBCapacityReservation(input: types.CreateDBCapacityReservationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDBCapacityReservationOutput>
@@ -304,6 +341,14 @@ end
 
 function C:createDBClusterEndpoint(input: types.CreateDBClusterEndpointInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDBClusterEndpointOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDBClusterEndpoint as schema.OperationSchema, input, options) as async.Operation<types.CreateDBClusterEndpointOutput>
+end
+
+function C:createDBClusterGroup(input: types.CreateDBClusterGroupInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDBClusterGroupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDBClusterGroup as schema.OperationSchema, input, options) as async.Operation<types.CreateDBClusterGroupOutput>
+end
+
+function C:createDBClusterGroupSnapshot(input: types.CreateDBClusterGroupSnapshotInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDBClusterGroupSnapshotOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDBClusterGroupSnapshot as schema.OperationSchema, input, options) as async.Operation<types.CreateDBClusterGroupSnapshotOutput>
 end
 
 function C:createDBClusterParameterGroup(input: types.CreateDBClusterParameterGroupInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDBClusterParameterGroupOutput>
@@ -374,8 +419,16 @@ function C:deleteBlueGreenDeployment(input: types.DeleteBlueGreenDeploymentInput
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteBlueGreenDeployment as schema.OperationSchema, input, options) as async.Operation<types.DeleteBlueGreenDeploymentOutput>
 end
 
+function C:deleteBranch(input: types.DeleteBranchInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteBranchOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteBranch as schema.OperationSchema, input, options) as async.Operation<types.DeleteBranchOutput>
+end
+
 function C:deleteCustomDBEngineVersion(input: types.DeleteCustomDBEngineVersionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCustomDBEngineVersionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCustomDBEngineVersion as schema.OperationSchema, input, options) as async.Operation<types.DeleteCustomDBEngineVersionOutput>
+end
+
+function C:deleteDataGroup(input: types.DeleteDataGroupInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDataGroupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDataGroup as schema.OperationSchema, input, options) as async.Operation<types.DeleteDataGroupOutput>
 end
 
 function C:deleteDBCluster(input: types.DeleteDBClusterInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDBClusterOutput>
@@ -388,6 +441,18 @@ end
 
 function C:deleteDBClusterEndpoint(input: types.DeleteDBClusterEndpointInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDBClusterEndpointOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDBClusterEndpoint as schema.OperationSchema, input, options) as async.Operation<types.DeleteDBClusterEndpointOutput>
+end
+
+function C:deleteDBClusterGroup(input: types.DeleteDBClusterGroupInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDBClusterGroupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDBClusterGroup as schema.OperationSchema, input, options) as async.Operation<types.DeleteDBClusterGroupOutput>
+end
+
+function C:deleteDBClusterGroupAutomatedBackup(input: types.DeleteDBClusterGroupAutomatedBackupInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDBClusterGroupAutomatedBackupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDBClusterGroupAutomatedBackup as schema.OperationSchema, input, options) as async.Operation<types.DeleteDBClusterGroupAutomatedBackupOutput>
+end
+
+function C:deleteDBClusterGroupSnapshot(input: types.DeleteDBClusterGroupSnapshotInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDBClusterGroupSnapshotOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDBClusterGroupSnapshot as schema.OperationSchema, input, options) as async.Operation<types.DeleteDBClusterGroupSnapshotOutput>
 end
 
 function C:deleteDBClusterParameterGroup(input: types.DeleteDBClusterParameterGroupInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDBClusterParameterGroupOutput>
@@ -466,8 +531,20 @@ function C:describeBlueGreenDeployments(input: types.DescribeBlueGreenDeployment
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeBlueGreenDeployments as schema.OperationSchema, input, options) as async.Operation<types.DescribeBlueGreenDeploymentsOutput>
 end
 
+function C:describeBranches(input: types.DescribeBranchesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeBranchesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeBranches as schema.OperationSchema, input, options) as async.Operation<types.DescribeBranchesOutput>
+end
+
 function C:describeCertificates(input: types.DescribeCertificatesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeCertificatesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeCertificates as schema.OperationSchema, input, options) as async.Operation<types.DescribeCertificatesOutput>
+end
+
+function C:describeDataGroupRestoreWindows(input: types.DescribeDataGroupRestoreWindowsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDataGroupRestoreWindowsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDataGroupRestoreWindows as schema.OperationSchema, input, options) as async.Operation<types.DescribeDataGroupRestoreWindowsOutput>
+end
+
+function C:describeDataGroups(input: types.DescribeDataGroupsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDataGroupsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDataGroups as schema.OperationSchema, input, options) as async.Operation<types.DescribeDataGroupsOutput>
 end
 
 function C:describeDBCapacityReservations(input: types.DescribeDBCapacityReservationsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDBCapacityReservationsOutput>
@@ -486,6 +563,22 @@ function C:describeDBClusterEndpoints(input: types.DescribeDBClusterEndpointsInp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDBClusterEndpoints as schema.OperationSchema, input, options) as async.Operation<types.DescribeDBClusterEndpointsOutput>
 end
 
+function C:describeDBClusterGroupAutomatedBackupMembers(input: types.DescribeDBClusterGroupAutomatedBackupMembersInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDBClusterGroupAutomatedBackupMembersOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDBClusterGroupAutomatedBackupMembers as schema.OperationSchema, input, options) as async.Operation<types.DescribeDBClusterGroupAutomatedBackupMembersOutput>
+end
+
+function C:describeDBClusterGroupAutomatedBackups(input: types.DescribeDBClusterGroupAutomatedBackupsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDBClusterGroupAutomatedBackupsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDBClusterGroupAutomatedBackups as schema.OperationSchema, input, options) as async.Operation<types.DescribeDBClusterGroupAutomatedBackupsOutput>
+end
+
+function C:describeDBClusterGroups(input: types.DescribeDBClusterGroupsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDBClusterGroupsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDBClusterGroups as schema.OperationSchema, input, options) as async.Operation<types.DescribeDBClusterGroupsOutput>
+end
+
+function C:describeDBClusterGroupSnapshots(input: types.DescribeDBClusterGroupSnapshotsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDBClusterGroupSnapshotsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDBClusterGroupSnapshots as schema.OperationSchema, input, options) as async.Operation<types.DescribeDBClusterGroupSnapshotsOutput>
+end
+
 function C:describeDBClusterParameterGroups(input: types.DescribeDBClusterParameterGroupsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDBClusterParameterGroupsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDBClusterParameterGroups as schema.OperationSchema, input, options) as async.Operation<types.DescribeDBClusterParameterGroupsOutput>
 end
@@ -500,6 +593,10 @@ end
 
 function C:describeDBClusterSnapshotAttributes(input: types.DescribeDBClusterSnapshotAttributesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDBClusterSnapshotAttributesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDBClusterSnapshotAttributes as schema.OperationSchema, input, options) as async.Operation<types.DescribeDBClusterSnapshotAttributesOutput>
+end
+
+function C:describeDBClusterSnapshotDataGroups(input: types.DescribeDBClusterSnapshotDataGroupsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDBClusterSnapshotDataGroupsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeDBClusterSnapshotDataGroups as schema.OperationSchema, input, options) as async.Operation<types.DescribeDBClusterSnapshotDataGroupsOutput>
 end
 
 function C:describeDBClusterSnapshots(input: types.DescribeDBClusterSnapshotsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDBClusterSnapshotsOutput>
@@ -690,6 +787,10 @@ function C:modifyCustomDBEngineVersion(input: types.ModifyCustomDBEngineVersionI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyCustomDBEngineVersion as schema.OperationSchema, input, options) as async.Operation<types.ModifyCustomDBEngineVersionOutput>
 end
 
+function C:modifyDataGroup(input: types.ModifyDataGroupInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyDataGroupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyDataGroup as schema.OperationSchema, input, options) as async.Operation<types.ModifyDataGroupOutput>
+end
+
 function C:modifyDBCapacityReservation(input: types.ModifyDBCapacityReservationInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyDBCapacityReservationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyDBCapacityReservation as schema.OperationSchema, input, options) as async.Operation<types.ModifyDBCapacityReservationOutput>
 end
@@ -700,6 +801,10 @@ end
 
 function C:modifyDBClusterEndpoint(input: types.ModifyDBClusterEndpointInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyDBClusterEndpointOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyDBClusterEndpoint as schema.OperationSchema, input, options) as async.Operation<types.ModifyDBClusterEndpointOutput>
+end
+
+function C:modifyDBClusterGroup(input: types.ModifyDBClusterGroupInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyDBClusterGroupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyDBClusterGroup as schema.OperationSchema, input, options) as async.Operation<types.ModifyDBClusterGroupOutput>
 end
 
 function C:modifyDBClusterParameterGroup(input: types.ModifyDBClusterParameterGroupInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyDBClusterParameterGroupOutput>
@@ -770,6 +875,10 @@ function C:modifyTenantDatabase(input: types.ModifyTenantDatabaseInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyTenantDatabase as schema.OperationSchema, input, options) as async.Operation<types.ModifyTenantDatabaseOutput>
 end
 
+function C:moveDataGroup(input: types.MoveDataGroupInput, options?: base_client.InvokeOptions): async.Operation<types.MoveDataGroupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.MoveDataGroup as schema.OperationSchema, input, options) as async.Operation<types.MoveDataGroupOutput>
+end
+
 function C:promoteReadReplica(input: types.PromoteReadReplicaInput, options?: base_client.InvokeOptions): async.Operation<types.PromoteReadReplicaOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PromoteReadReplica as schema.OperationSchema, input, options) as async.Operation<types.PromoteReadReplicaOutput>
 end
@@ -796,6 +905,10 @@ end
 
 function C:registerDBProxyTargets(input: types.RegisterDBProxyTargetsInput, options?: base_client.InvokeOptions): async.Operation<types.RegisterDBProxyTargetsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RegisterDBProxyTargets as schema.OperationSchema, input, options) as async.Operation<types.RegisterDBProxyTargetsOutput>
+end
+
+function C:removeDBClusterFromDBClusterGroup(input: types.RemoveDBClusterFromDBClusterGroupInput, options?: base_client.InvokeOptions): async.Operation<types.RemoveDBClusterFromDBClusterGroupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RemoveDBClusterFromDBClusterGroup as schema.OperationSchema, input, options) as async.Operation<types.RemoveDBClusterFromDBClusterGroupOutput>
 end
 
 function C:removeFromGlobalCluster(input: types.RemoveFromGlobalClusterInput, options?: base_client.InvokeOptions): async.Operation<types.RemoveFromGlobalClusterOutput>
@@ -834,6 +947,14 @@ function C:restoreDBClusterFromSnapshot(input: types.RestoreDBClusterFromSnapsho
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RestoreDBClusterFromSnapshot as schema.OperationSchema, input, options) as async.Operation<types.RestoreDBClusterFromSnapshotOutput>
 end
 
+function C:restoreDBClusterGroupFromSnapshot(input: types.RestoreDBClusterGroupFromSnapshotInput, options?: base_client.InvokeOptions): async.Operation<types.RestoreDBClusterGroupFromSnapshotOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RestoreDBClusterGroupFromSnapshot as schema.OperationSchema, input, options) as async.Operation<types.RestoreDBClusterGroupFromSnapshotOutput>
+end
+
+function C:restoreDBClusterGroupToPointInTime(input: types.RestoreDBClusterGroupToPointInTimeInput, options?: base_client.InvokeOptions): async.Operation<types.RestoreDBClusterGroupToPointInTimeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RestoreDBClusterGroupToPointInTime as schema.OperationSchema, input, options) as async.Operation<types.RestoreDBClusterGroupToPointInTimeOutput>
+end
+
 function C:restoreDBClusterToPointInTime(input: types.RestoreDBClusterToPointInTimeInput, options?: base_client.InvokeOptions): async.Operation<types.RestoreDBClusterToPointInTimeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RestoreDBClusterToPointInTime as schema.OperationSchema, input, options) as async.Operation<types.RestoreDBClusterToPointInTimeOutput>
 end
@@ -848,6 +969,10 @@ end
 
 function C:restoreDBInstanceToPointInTime(input: types.RestoreDBInstanceToPointInTimeInput, options?: base_client.InvokeOptions): async.Operation<types.RestoreDBInstanceToPointInTimeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RestoreDBInstanceToPointInTime as schema.OperationSchema, input, options) as async.Operation<types.RestoreDBInstanceToPointInTimeOutput>
+end
+
+function C:resyncIntegration(input: types.ResyncIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.ResyncIntegrationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ResyncIntegration as schema.OperationSchema, input, options) as async.Operation<types.ResyncIntegrationOutput>
 end
 
 function C:revokeDBSecurityGroupIngress(input: types.RevokeDBSecurityGroupIngressInput, options?: base_client.InvokeOptions): async.Operation<types.RevokeDBSecurityGroupIngressOutput>

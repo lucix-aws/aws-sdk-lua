@@ -40,6 +40,8 @@ M.FirewallDomainListMetadataList = schema.new({ type = "list", list_member = M.F
 
 M.FirewallDomains = schema.new({ type = "list", list_member = prelude.String })
 
+M.FirewallRuleDomains = schema.new({ type = "list", list_member = M.FirewallRuleDomain })
+
 M.FirewallRuleGroupAssociations = schema.new({ type = "list", list_member = M.FirewallRuleGroupAssociation })
 
 M.FirewallRuleGroupMetadataList = schema.new({ type = "list", list_member = M.FirewallRuleGroupMetadata })
@@ -847,6 +849,34 @@ M.ResourceUnavailableException = schema.new({
     },
 })
 
+M.AutoAllowlistConfig = schema.new({
+    id = id.from(_N, "AutoAllowlistConfig"),
+    type = "structure",
+    members = {
+        InitialDataTimeframeHours = schema.new({
+            id = id.from(_N, "AutoAllowlistConfig", "InitialDataTimeframeHours"),
+            type = "integer",
+            name = "InitialDataTimeframeHours",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ImportFromFirewallDomainListId = schema.new({
+            id = id.from(_N, "AutoAllowlistConfig", "ImportFromFirewallDomainListId"),
+            type = "string",
+            name = "ImportFromFirewallDomainListId",
+            target_id = prelude.String.id,
+        }),
+        AutoAllowlistFirewallDomainListId = schema.new({
+            id = id.from(_N, "AutoAllowlistConfig", "AutoAllowlistFirewallDomainListId"),
+            type = "string",
+            name = "AutoAllowlistFirewallDomainListId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DnsThreatProtectionRuleTypeConfig = schema.new({
     id = id.from(_N, "DnsThreatProtectionRuleTypeConfig"),
     type = "structure",
@@ -951,6 +981,13 @@ M.FirewallRuleType = schema.new({
             name = "DnsThreatProtection",
             target_id = id.from(_N, "DnsThreatProtectionRuleTypeConfig"),
             target = M.DnsThreatProtectionRuleTypeConfig,
+        }),
+        AutoAllowlist = schema.new({
+            id = id.from(_N, "FirewallRuleType", "AutoAllowlist"),
+            type = "structure",
+            name = "AutoAllowlist",
+            target_id = id.from(_N, "AutoAllowlistConfig"),
+            target = M.AutoAllowlistConfig,
         }),
     },
 })
@@ -3038,6 +3075,67 @@ M.FirewallDomainListMetadata = schema.new({
             name = "Category",
             target_id = prelude.String.id,
         }),
+        FirewallRuleGroupId = schema.new({
+            id = id.from(_N, "FirewallDomainListMetadata", "FirewallRuleGroupId"),
+            type = "string",
+            name = "FirewallRuleGroupId",
+            target_id = prelude.String.id,
+        }),
+        FirewallThreatProtectionId = schema.new({
+            id = id.from(_N, "FirewallDomainListMetadata", "FirewallThreatProtectionId"),
+            type = "string",
+            name = "FirewallThreatProtectionId",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "FirewallDomainListMetadata", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.FirewallRuleDomain = schema.new({
+    id = id.from(_N, "FirewallRuleDomain"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "FirewallRuleDomain", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+        }),
+        DomainStatus = schema.new({
+            id = id.from(_N, "FirewallRuleDomain", "DomainStatus"),
+            type = "string",
+            name = "DomainStatus",
+            target_id = prelude.String.id,
+        }),
+        Last24HourRequests = schema.new({
+            id = id.from(_N, "FirewallRuleDomain", "Last24HourRequests"),
+            type = "long",
+            name = "Last24HourRequests",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+            },
+        }),
+        TotalRequests = schema.new({
+            id = id.from(_N, "FirewallRuleDomain", "TotalRequests"),
+            type = "long",
+            name = "TotalRequests",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+            },
+        }),
+        AddedTime = schema.new({
+            id = id.from(_N, "FirewallRuleDomain", "AddedTime"),
+            type = "string",
+            name = "AddedTime",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -3197,6 +3295,18 @@ M.GetFirewallDomainListOutput = schema.new({
             name = "FirewallDomainList",
             target_id = id.from(_N, "FirewallDomainList"),
             target = M.FirewallDomainList,
+        }),
+        FirewallRuleGroupId = schema.new({
+            id = id.from(_N, "GetFirewallDomainListOutput", "FirewallRuleGroupId"),
+            type = "string",
+            name = "FirewallRuleGroupId",
+            target_id = prelude.String.id,
+        }),
+        FirewallThreatProtectionId = schema.new({
+            id = id.from(_N, "GetFirewallDomainListOutput", "FirewallThreatProtectionId"),
+            type = "string",
+            name = "FirewallThreatProtectionId",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3956,6 +4066,104 @@ M.ListFirewallDomainsOutput = schema.new({
             name = "Domains",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+    },
+})
+
+M.ListFirewallRuleDomainsQueryOptions = schema.new({
+    id = id.from(_N, "ListFirewallRuleDomainsQueryOptions"),
+    type = "structure",
+    members = {
+        DomainStatus = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsQueryOptions", "DomainStatus"),
+            type = "string",
+            name = "DomainStatus",
+            target_id = prelude.String.id,
+        }),
+        SortBy = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsQueryOptions", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsQueryOptions", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+        }),
+        DomainNameFilter = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsQueryOptions", "DomainNameFilter"),
+            type = "string",
+            name = "DomainNameFilter",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListFirewallRuleDomainsInput = schema.new({
+    id = id.from(_N, "ListFirewallRuleDomainsRequest"),
+    type = "structure",
+    members = {
+        FirewallRuleGroupId = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsInput", "FirewallRuleGroupId"),
+            type = "string",
+            name = "FirewallRuleGroupId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FirewallThreatProtectionId = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsInput", "FirewallThreatProtectionId"),
+            type = "string",
+            name = "FirewallThreatProtectionId",
+            target_id = prelude.String.id,
+        }),
+        FirewallDomainListId = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsInput", "FirewallDomainListId"),
+            type = "string",
+            name = "FirewallDomainListId",
+            target_id = prelude.String.id,
+        }),
+        QueryOptions = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsInput", "QueryOptions"),
+            type = "structure",
+            name = "QueryOptions",
+            target_id = id.from(_N, "ListFirewallRuleDomainsQueryOptions"),
+            target = M.ListFirewallRuleDomainsQueryOptions,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListFirewallRuleDomainsOutput = schema.new({
+    id = id.from(_N, "ListFirewallRuleDomainsResponse"),
+    type = "structure",
+    members = {
+        Domains = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsOutput", "Domains"),
+            type = "list",
+            name = "Domains",
+            target_id = prelude.Document.id,
+            list_member = M.FirewallRuleDomain,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListFirewallRuleDomainsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -5959,6 +6167,17 @@ M.ListFirewallDomains = schema.operation({
     id = id.from("com.amazonaws.route53resolver", "ListFirewallDomains"),
     input = M.ListFirewallDomainsInput,
     output = M.ListFirewallDomainsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListFirewallRuleDomains = schema.operation({
+    id = id.from("com.amazonaws.route53resolver", "ListFirewallRuleDomains"),
+    input = M.ListFirewallRuleDomainsInput,
+    output = M.ListFirewallRuleDomainsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

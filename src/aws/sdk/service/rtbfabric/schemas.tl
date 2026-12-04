@@ -10,6 +10,14 @@ local _N = "com.amazonaws.rtbfabric"
 
 local M: {string:any} = {}
 
+M.ModulePermissionList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ConfigurableActionList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AvailableModuleSummaryList = schema.new({ type = "list", list_member = M.AvailableModuleSummary })
+
+M.AvailableModuleVersionSummaryList = schema.new({ type = "list", list_member = M.AvailableModuleVersionSummary })
+
 M.GatewayIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.TagsMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
@@ -20,11 +28,17 @@ M.SubnetIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.SecurityGroupIdList = schema.new({ type = "list", list_member = prelude.String })
 
+M.ErrorDetails = schema.new({ type = "list", list_member = M.ErrorDetail })
+
 M.CertificateAssociationSummaryList = schema.new({ type = "list", list_member = M.CertificateAssociationSummary })
 
 M.LinkList = schema.new({ type = "list", list_member = M.ListLinksResponseStructure })
 
 M.ModuleConfigurationList = schema.new({ type = "list", list_member = M.ModuleConfiguration })
+
+M.FlowList = schema.new({ type = "list", list_member = M.Flow })
+
+M.UpdateSummaryList = schema.new({ type = "list", list_member = M.UpdateSummary })
 
 M.LinkRoutingRuleList = schema.new({ type = "list", list_member = M.LinkRoutingRuleSummary })
 
@@ -34,6 +48,8 @@ M.CertificateAuthorityCertificates = schema.new({ type = "list", list_member = p
 
 M.ResponderErrorMasking = schema.new({ type = "list", list_member = M.ResponderErrorMaskingForHttpCode })
 
+M.AwsResourceIdList = schema.new({ type = "list", list_member = prelude.String })
+
 M.AutoScalingGroupNameList = schema.new({ type = "list", list_member = prelude.String })
 
 M.FlowModuleNameList = schema.new({ type = "list", list_member = prelude.String })
@@ -42,7 +58,13 @@ M.ResponderErrorMaskingLoggingTypes = schema.new({ type = "list", list_member = 
 
 M.FilterConfiguration = schema.new({ type = "list", list_member = M.Filter })
 
+M.FlowModuleList = schema.new({ type = "list", list_member = M.FlowModule })
+
+M.FlowPhaseList = schema.new({ type = "list", list_member = M.FlowPhase })
+
 M.FilterCriteria = schema.new({ type = "list", list_member = M.FilterCriterion })
+
+M.SelectedActionList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ValueList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -212,6 +234,38 @@ M.AcceptLinkInput = schema.new({
             type = "long",
             name = "timeoutInMillis",
             target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.ErrorDetail = schema.new({
+    id = id.from(_N, "ErrorDetail"),
+    type = "structure",
+    members = {
+        code = schema.new({
+            id = id.from(_N, "ErrorDetail", "code"),
+            type = "string",
+            name = "code",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "ErrorDetail", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceIds = schema.new({
+            id = id.from(_N, "ErrorDetail", "resourceIds"),
+            type = "list",
+            name = "resourceIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
     },
 })
@@ -554,6 +608,13 @@ M.AcceptLinkOutput = schema.new({
             name = "connectivityType",
             target_id = prelude.String.id,
         }),
+        errorDetails = schema.new({
+            id = id.from(_N, "AcceptLinkOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
         linkId = schema.new({
             id = id.from(_N, "AcceptLinkOutput", "linkId"),
             type = "string",
@@ -863,6 +924,107 @@ M.AutoScalingGroupsConfiguration = schema.new({
     },
 })
 
+M.AvailableModuleSummary = schema.new({
+    id = id.from(_N, "AvailableModuleSummary"),
+    type = "structure",
+    members = {
+        moduleId = schema.new({
+            id = id.from(_N, "AvailableModuleSummary", "moduleId"),
+            type = "string",
+            name = "moduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        moduleArn = schema.new({
+            id = id.from(_N, "AvailableModuleSummary", "moduleArn"),
+            type = "string",
+            name = "moduleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        moduleName = schema.new({
+            id = id.from(_N, "AvailableModuleSummary", "moduleName"),
+            type = "string",
+            name = "moduleName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        subscriptionType = schema.new({
+            id = id.from(_N, "AvailableModuleSummary", "subscriptionType"),
+            type = "string",
+            name = "subscriptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        subscriptionStatus = schema.new({
+            id = id.from(_N, "AvailableModuleSummary", "subscriptionStatus"),
+            type = "string",
+            name = "subscriptionStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        marketplaceProductId = schema.new({
+            id = id.from(_N, "AvailableModuleSummary", "marketplaceProductId"),
+            type = "string",
+            name = "marketplaceProductId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AvailableModuleVersionSummary = schema.new({
+    id = id.from(_N, "AvailableModuleVersionSummary"),
+    type = "structure",
+    members = {
+        version = schema.new({
+            id = id.from(_N, "AvailableModuleVersionSummary", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        moduleVersionArn = schema.new({
+            id = id.from(_N, "AvailableModuleVersionSummary", "moduleVersionArn"),
+            type = "string",
+            name = "moduleVersionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "AvailableModuleVersionSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "AvailableModuleVersionSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CertificateAssociationSummary = schema.new({
     id = id.from(_N, "CertificateAssociationSummary"),
     type = "structure",
@@ -1146,6 +1308,13 @@ M.CreateLinkOutput = schema.new({
             type = "string",
             name = "connectivityType",
             target_id = prelude.String.id,
+        }),
+        errorDetails = schema.new({
+            id = id.from(_N, "CreateLinkOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
         }),
         linkId = schema.new({
             id = id.from(_N, "CreateLinkOutput", "linkId"),
@@ -2161,6 +2330,154 @@ M.DisassociateCertificateOutput = schema.new({
     },
 })
 
+M.FlowModule = schema.new({
+    id = id.from(_N, "FlowModule"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "FlowModule", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        moduleVersionArn = schema.new({
+            id = id.from(_N, "FlowModule", "moduleVersionArn"),
+            type = "string",
+            name = "moduleVersionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        selectedActions = schema.new({
+            id = id.from(_N, "FlowModule", "selectedActions"),
+            type = "list",
+            name = "selectedActions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        failureMode = schema.new({
+            id = id.from(_N, "FlowModule", "failureMode"),
+            type = "string",
+            name = "failureMode",
+            target_id = prelude.String.id,
+        }),
+        activationPercentage = schema.new({
+            id = id.from(_N, "FlowModule", "activationPercentage"),
+            type = "float",
+            name = "activationPercentage",
+            target_id = prelude.Float.id,
+        }),
+        configurationValues = schema.new({
+            id = id.from(_N, "FlowModule", "configurationValues"),
+            type = "string",
+            name = "configurationValues",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.FlowPhase = schema.new({
+    id = id.from(_N, "FlowPhase"),
+    type = "structure",
+    members = {
+        modules = schema.new({
+            id = id.from(_N, "FlowPhase", "modules"),
+            type = "list",
+            name = "modules",
+            target_id = prelude.Document.id,
+            list_member = M.FlowModule,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PhasedPipeline = schema.new({
+    id = id.from(_N, "PhasedPipeline"),
+    type = "structure",
+    members = {
+        phases = schema.new({
+            id = id.from(_N, "PhasedPipeline", "phases"),
+            type = "list",
+            name = "phases",
+            target_id = prelude.Document.id,
+            list_member = M.FlowPhase,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SequentialPipeline = schema.new({
+    id = id.from(_N, "SequentialPipeline"),
+    type = "structure",
+    members = {
+        modules = schema.new({
+            id = id.from(_N, "SequentialPipeline", "modules"),
+            type = "list",
+            name = "modules",
+            target_id = prelude.Document.id,
+            list_member = M.FlowModule,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.FlowPipeline = schema.new({
+    id = id.from(_N, "FlowPipeline"),
+    type = "union",
+    members = {
+        sequential = schema.new({
+            id = id.from(_N, "FlowPipeline", "sequential"),
+            type = "structure",
+            name = "sequential",
+            target_id = id.from(_N, "SequentialPipeline"),
+            target = M.SequentialPipeline,
+        }),
+        phased = schema.new({
+            id = id.from(_N, "FlowPipeline", "phased"),
+            type = "structure",
+            name = "phased",
+            target_id = id.from(_N, "PhasedPipeline"),
+            target = M.PhasedPipeline,
+        }),
+    },
+})
+
+M.Flow = schema.new({
+    id = id.from(_N, "Flow"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "Flow", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        pipeline = schema.new({
+            id = id.from(_N, "Flow", "pipeline"),
+            type = "union",
+            name = "pipeline",
+            target_id = id.from(_N, "FlowPipeline"),
+            target = M.FlowPipeline,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetLinkInput = schema.new({
     id = id.from(_N, "GetLinkRequest"),
     type = "structure",
@@ -2277,6 +2594,13 @@ M.GetLinkOutput = schema.new({
             name = "connectivityType",
             target_id = prelude.String.id,
         }),
+        errorDetails = schema.new({
+            id = id.from(_N, "GetLinkOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
         linkId = schema.new({
             id = id.from(_N, "GetLinkOutput", "linkId"),
             type = "string",
@@ -2305,6 +2629,19 @@ M.GetLinkOutput = schema.new({
             type = "long",
             name = "timeoutInMillis",
             target_id = prelude.Long.id,
+        }),
+        lockToken = schema.new({
+            id = id.from(_N, "GetLinkOutput", "lockToken"),
+            type = "string",
+            name = "lockToken",
+            target_id = prelude.String.id,
+        }),
+        flows = schema.new({
+            id = id.from(_N, "GetLinkOutput", "flows"),
+            type = "list",
+            name = "flows",
+            target_id = prelude.Document.id,
+            list_member = M.Flow,
         }),
     },
 })
@@ -2431,6 +2768,13 @@ M.GetLinkRoutingRuleOutput = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        errorDetails = schema.new({
+            id = id.from(_N, "GetLinkRoutingRuleOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
     },
 })
 
@@ -2539,6 +2883,13 @@ M.LinkRoutingRuleSummary = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        errorDetails = schema.new({
+            id = id.from(_N, "LinkRoutingRuleSummary", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
     },
 })
 
@@ -2615,6 +2966,15 @@ M.UpdateLinkRoutingRuleInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        clientToken = schema.new({
+            id = id.from(_N, "UpdateLinkRoutingRuleInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
     },
 })
 
@@ -2645,6 +3005,15 @@ M.UpdateLinkRoutingRuleOutput = schema.new({
             type = "timestamp",
             name = "updatedAt",
             target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updateId = schema.new({
+            id = id.from(_N, "UpdateLinkRoutingRuleOutput", "updateId"),
+            type = "string",
+            name = "updateId",
+            target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -2776,6 +3145,13 @@ M.ListLinksResponseStructure = schema.new({
             name = "connectivityType",
             target_id = prelude.String.id,
         }),
+        errorDetails = schema.new({
+            id = id.from(_N, "ListLinksResponseStructure", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
         linkId = schema.new({
             id = id.from(_N, "ListLinksResponseStructure", "linkId"),
             type = "string",
@@ -2818,6 +3194,104 @@ M.ListLinksOutput = schema.new({
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutLinkFlowsInput = schema.new({
+    id = id.from(_N, "PutLinkFlowsRequest"),
+    type = "structure",
+    members = {
+        gatewayId = schema.new({
+            id = id.from(_N, "PutLinkFlowsInput", "gatewayId"),
+            type = "string",
+            name = "gatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        linkId = schema.new({
+            id = id.from(_N, "PutLinkFlowsInput", "linkId"),
+            type = "string",
+            name = "linkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "PutLinkFlowsInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        lockToken = schema.new({
+            id = id.from(_N, "PutLinkFlowsInput", "lockToken"),
+            type = "string",
+            name = "lockToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        flows = schema.new({
+            id = id.from(_N, "PutLinkFlowsInput", "flows"),
+            type = "list",
+            name = "flows",
+            target_id = prelude.Document.id,
+            list_member = M.Flow,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutLinkFlowsOutput = schema.new({
+    id = id.from(_N, "PutLinkFlowsResponse"),
+    type = "structure",
+    members = {
+        gatewayId = schema.new({
+            id = id.from(_N, "PutLinkFlowsOutput", "gatewayId"),
+            type = "string",
+            name = "gatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        linkId = schema.new({
+            id = id.from(_N, "PutLinkFlowsOutput", "linkId"),
+            type = "string",
+            name = "linkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "PutLinkFlowsOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updateId = schema.new({
+            id = id.from(_N, "PutLinkFlowsOutput", "updateId"),
+            type = "string",
+            name = "updateId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -2938,6 +3412,13 @@ M.RejectLinkOutput = schema.new({
             name = "connectivityType",
             target_id = prelude.String.id,
         }),
+        errorDetails = schema.new({
+            id = id.from(_N, "RejectLinkOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
         linkId = schema.new({
             id = id.from(_N, "RejectLinkOutput", "linkId"),
             type = "string",
@@ -2987,6 +3468,15 @@ M.UpdateLinkInput = schema.new({
             name = "timeoutInMillis",
             target_id = prelude.Long.id,
         }),
+        clientToken = schema.new({
+            id = id.from(_N, "UpdateLinkInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
     },
 })
 
@@ -3007,6 +3497,15 @@ M.UpdateLinkOutput = schema.new({
             id = id.from(_N, "UpdateLinkOutput", "status"),
             type = "string",
             name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updateId = schema.new({
+            id = id.from(_N, "UpdateLinkOutput", "updateId"),
+            type = "string",
+            name = "updateId",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -3093,6 +3592,710 @@ M.UpdateLinkModuleFlowOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        updateId = schema.new({
+            id = id.from(_N, "UpdateLinkModuleFlowOutput", "updateId"),
+            type = "string",
+            name = "updateId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetUpdateInput = schema.new({
+    id = id.from(_N, "GetUpdateRequest"),
+    type = "structure",
+    members = {
+        gatewayId = schema.new({
+            id = id.from(_N, "GetUpdateInput", "gatewayId"),
+            type = "string",
+            name = "gatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        updateId = schema.new({
+            id = id.from(_N, "GetUpdateInput", "updateId"),
+            type = "string",
+            name = "updateId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.LinkConfigParameters = schema.new({
+    id = id.from(_N, "LinkConfigParameters"),
+    type = "structure",
+    members = {
+        logSettings = schema.new({
+            id = id.from(_N, "LinkConfigParameters", "logSettings"),
+            type = "structure",
+            name = "logSettings",
+            target_id = id.from(_N, "LinkLogSettings"),
+            target = M.LinkLogSettings,
+        }),
+        timeoutInMillis = schema.new({
+            id = id.from(_N, "LinkConfigParameters", "timeoutInMillis"),
+            type = "long",
+            name = "timeoutInMillis",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.LinkFlowParameters = schema.new({
+    id = id.from(_N, "LinkFlowParameters"),
+    type = "union",
+    members = {
+        modules = schema.new({
+            id = id.from(_N, "LinkFlowParameters", "modules"),
+            type = "list",
+            name = "modules",
+            target_id = prelude.Document.id,
+            list_member = M.ModuleConfiguration,
+        }),
+        flows = schema.new({
+            id = id.from(_N, "LinkFlowParameters", "flows"),
+            type = "list",
+            name = "flows",
+            target_id = prelude.Document.id,
+            list_member = M.Flow,
+        }),
+    },
+})
+
+M.ResponderGatewayConfigParameters = schema.new({
+    id = id.from(_N, "ResponderGatewayConfigParameters"),
+    type = "structure",
+    members = {
+        description = schema.new({
+            id = id.from(_N, "ResponderGatewayConfigParameters", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        clientRoutingPolicy = schema.new({
+            id = id.from(_N, "ResponderGatewayConfigParameters", "clientRoutingPolicy"),
+            type = "string",
+            name = "clientRoutingPolicy",
+            target_id = prelude.String.id,
+        }),
+        domainName = schema.new({
+            id = id.from(_N, "ResponderGatewayConfigParameters", "domainName"),
+            type = "string",
+            name = "domainName",
+            target_id = prelude.String.id,
+        }),
+        port = schema.new({
+            id = id.from(_N, "ResponderGatewayConfigParameters", "port"),
+            type = "integer",
+            name = "port",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        protocol = schema.new({
+            id = id.from(_N, "ResponderGatewayConfigParameters", "protocol"),
+            type = "string",
+            name = "protocol",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        listenerConfig = schema.new({
+            id = id.from(_N, "ResponderGatewayConfigParameters", "listenerConfig"),
+            type = "structure",
+            name = "listenerConfig",
+            target_id = id.from(_N, "ListenerConfig"),
+            target = M.ListenerConfig,
+        }),
+        trustStoreConfiguration = schema.new({
+            id = id.from(_N, "ResponderGatewayConfigParameters", "trustStoreConfiguration"),
+            type = "structure",
+            name = "trustStoreConfiguration",
+            target_id = id.from(_N, "TrustStoreConfiguration"),
+            target = M.TrustStoreConfiguration,
+        }),
+        managedEndpointConfiguration = schema.new({
+            id = id.from(_N, "ResponderGatewayConfigParameters", "managedEndpointConfiguration"),
+            type = "union",
+            name = "managedEndpointConfiguration",
+            target_id = id.from(_N, "ManagedEndpointConfiguration"),
+            target = M.ManagedEndpointConfiguration,
+        }),
+    },
+})
+
+M.RoutingRuleParameters = schema.new({
+    id = id.from(_N, "RoutingRuleParameters"),
+    type = "structure",
+    members = {
+        priority = schema.new({
+            id = id.from(_N, "RoutingRuleParameters", "priority"),
+            type = "integer",
+            name = "priority",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        conditions = schema.new({
+            id = id.from(_N, "RoutingRuleParameters", "conditions"),
+            type = "structure",
+            name = "conditions",
+            target_id = id.from(_N, "RuleCondition"),
+            target = M.RuleCondition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateParameters = schema.new({
+    id = id.from(_N, "UpdateParameters"),
+    type = "union",
+    members = {
+        responderGatewayConfig = schema.new({
+            id = id.from(_N, "UpdateParameters", "responderGatewayConfig"),
+            type = "structure",
+            name = "responderGatewayConfig",
+            target_id = id.from(_N, "ResponderGatewayConfigParameters"),
+            target = M.ResponderGatewayConfigParameters,
+        }),
+        linkConfig = schema.new({
+            id = id.from(_N, "UpdateParameters", "linkConfig"),
+            type = "structure",
+            name = "linkConfig",
+            target_id = id.from(_N, "LinkConfigParameters"),
+            target = M.LinkConfigParameters,
+        }),
+        linkFlow = schema.new({
+            id = id.from(_N, "UpdateParameters", "linkFlow"),
+            type = "union",
+            name = "linkFlow",
+            target_id = id.from(_N, "LinkFlowParameters"),
+            target = M.LinkFlowParameters,
+        }),
+        routingRule = schema.new({
+            id = id.from(_N, "UpdateParameters", "routingRule"),
+            type = "structure",
+            name = "routingRule",
+            target_id = id.from(_N, "RoutingRuleParameters"),
+            target = M.RoutingRuleParameters,
+        }),
+    },
+})
+
+M.Unit = prelude.Unit
+
+M.LinkTarget = schema.new({
+    id = id.from(_N, "LinkTarget"),
+    type = "structure",
+    members = {
+        linkId = schema.new({
+            id = id.from(_N, "LinkTarget", "linkId"),
+            type = "string",
+            name = "linkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RoutingRuleTarget = schema.new({
+    id = id.from(_N, "RoutingRuleTarget"),
+    type = "structure",
+    members = {
+        linkId = schema.new({
+            id = id.from(_N, "RoutingRuleTarget", "linkId"),
+            type = "string",
+            name = "linkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ruleId = schema.new({
+            id = id.from(_N, "RoutingRuleTarget", "ruleId"),
+            type = "string",
+            name = "ruleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateTarget = schema.new({
+    id = id.from(_N, "UpdateTarget"),
+    type = "union",
+    members = {
+        gateway = schema.new({
+            id = id.from(_N, "UpdateTarget", "gateway"),
+            type = "structure",
+            name = "gateway",
+            target_id = id.from(_N, "Unit"),
+            target = M.Unit,
+        }),
+        link = schema.new({
+            id = id.from(_N, "UpdateTarget", "link"),
+            type = "structure",
+            name = "link",
+            target_id = id.from(_N, "LinkTarget"),
+            target = M.LinkTarget,
+        }),
+        routingRule = schema.new({
+            id = id.from(_N, "UpdateTarget", "routingRule"),
+            type = "structure",
+            name = "routingRule",
+            target_id = id.from(_N, "RoutingRuleTarget"),
+            target = M.RoutingRuleTarget,
+        }),
+    },
+})
+
+M.Update = schema.new({
+    id = id.from(_N, "Update"),
+    type = "structure",
+    members = {
+        updateId = schema.new({
+            id = id.from(_N, "Update", "updateId"),
+            type = "string",
+            name = "updateId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        type = schema.new({
+            id = id.from(_N, "Update", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "Update", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        target = schema.new({
+            id = id.from(_N, "Update", "target"),
+            type = "union",
+            name = "target",
+            target_id = id.from(_N, "UpdateTarget"),
+            target = M.UpdateTarget,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "Update", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        parameters = schema.new({
+            id = id.from(_N, "Update", "parameters"),
+            type = "union",
+            name = "parameters",
+            target_id = id.from(_N, "UpdateParameters"),
+            target = M.UpdateParameters,
+        }),
+        errorDetails = schema.new({
+            id = id.from(_N, "Update", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
+    },
+})
+
+M.GetUpdateOutput = schema.new({
+    id = id.from(_N, "GetUpdateResponse"),
+    type = "structure",
+    members = {
+        update = schema.new({
+            id = id.from(_N, "GetUpdateOutput", "update"),
+            type = "structure",
+            name = "update",
+            target_id = id.from(_N, "Update"),
+            target = M.Update,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListUpdatesInput = schema.new({
+    id = id.from(_N, "ListUpdatesRequest"),
+    type = "structure",
+    members = {
+        gatewayId = schema.new({
+            id = id.from(_N, "ListUpdatesInput", "gatewayId"),
+            type = "string",
+            name = "gatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        linkId = schema.new({
+            id = id.from(_N, "ListUpdatesInput", "linkId"),
+            type = "string",
+            name = "linkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "linkId" },
+            },
+        }),
+        ruleId = schema.new({
+            id = id.from(_N, "ListUpdatesInput", "ruleId"),
+            type = "string",
+            name = "ruleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "ruleId" },
+            },
+        }),
+        type = schema.new({
+            id = id.from(_N, "ListUpdatesInput", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "type" },
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "ListUpdatesInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "status" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListUpdatesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListUpdatesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+    },
+})
+
+M.UpdateSummary = schema.new({
+    id = id.from(_N, "UpdateSummary"),
+    type = "structure",
+    members = {
+        updateId = schema.new({
+            id = id.from(_N, "UpdateSummary", "updateId"),
+            type = "string",
+            name = "updateId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        type = schema.new({
+            id = id.from(_N, "UpdateSummary", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "UpdateSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "UpdateSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListUpdatesOutput = schema.new({
+    id = id.from(_N, "ListUpdatesResponse"),
+    type = "structure",
+    members = {
+        updates = schema.new({
+            id = id.from(_N, "ListUpdatesOutput", "updates"),
+            type = "list",
+            name = "updates",
+            target_id = prelude.Document.id,
+            list_member = M.UpdateSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListUpdatesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetAvailableModuleInput = schema.new({
+    id = id.from(_N, "GetAvailableModuleRequest"),
+    type = "structure",
+    members = {
+        moduleId = schema.new({
+            id = id.from(_N, "GetAvailableModuleInput", "moduleId"),
+            type = "string",
+            name = "moduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetAvailableModuleOutput = schema.new({
+    id = id.from(_N, "GetAvailableModuleResponse"),
+    type = "structure",
+    members = {
+        moduleId = schema.new({
+            id = id.from(_N, "GetAvailableModuleOutput", "moduleId"),
+            type = "string",
+            name = "moduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        moduleArn = schema.new({
+            id = id.from(_N, "GetAvailableModuleOutput", "moduleArn"),
+            type = "string",
+            name = "moduleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        moduleName = schema.new({
+            id = id.from(_N, "GetAvailableModuleOutput", "moduleName"),
+            type = "string",
+            name = "moduleName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "GetAvailableModuleOutput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        subscriptionType = schema.new({
+            id = id.from(_N, "GetAvailableModuleOutput", "subscriptionType"),
+            type = "string",
+            name = "subscriptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        subscriptionStatus = schema.new({
+            id = id.from(_N, "GetAvailableModuleOutput", "subscriptionStatus"),
+            type = "string",
+            name = "subscriptionStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        marketplaceProductId = schema.new({
+            id = id.from(_N, "GetAvailableModuleOutput", "marketplaceProductId"),
+            type = "string",
+            name = "marketplaceProductId",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetAvailableModuleOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetAvailableModuleVersionInput = schema.new({
+    id = id.from(_N, "GetAvailableModuleVersionRequest"),
+    type = "structure",
+    members = {
+        moduleId = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionInput", "moduleId"),
+            type = "string",
+            name = "moduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        version = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionInput", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetAvailableModuleVersionOutput = schema.new({
+    id = id.from(_N, "GetAvailableModuleVersionResponse"),
+    type = "structure",
+    members = {
+        moduleId = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "moduleId"),
+            type = "string",
+            name = "moduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        version = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        moduleVersionArn = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "moduleVersionArn"),
+            type = "string",
+            name = "moduleVersionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        permissions = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "permissions"),
+            type = "list",
+            name = "permissions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        configurableActions = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "configurableActions"),
+            type = "list",
+            name = "configurableActions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        configurationSchema = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "configurationSchema"),
+            type = "string",
+            name = "configurationSchema",
+            target_id = prelude.String.id,
+        }),
+        releaseNotes = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "releaseNotes"),
+            type = "string",
+            name = "releaseNotes",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetAvailableModuleVersionOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
     },
 })
 
@@ -3165,6 +4368,13 @@ M.GetCertificateAssociationOutput = schema.new({
             type = "timestamp",
             name = "updatedAt",
             target_id = prelude.Timestamp.id,
+        }),
+        errorDetails = schema.new({
+            id = id.from(_N, "GetCertificateAssociationOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
         }),
     },
 })
@@ -3290,6 +4500,26 @@ M.GetInboundExternalLinkOutput = schema.new({
             name = "connectivityType",
             target_id = prelude.String.id,
         }),
+        errorDetails = schema.new({
+            id = id.from(_N, "GetInboundExternalLinkOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
+        lockToken = schema.new({
+            id = id.from(_N, "GetInboundExternalLinkOutput", "lockToken"),
+            type = "string",
+            name = "lockToken",
+            target_id = prelude.String.id,
+        }),
+        flows = schema.new({
+            id = id.from(_N, "GetInboundExternalLinkOutput", "flows"),
+            type = "list",
+            name = "flows",
+            target_id = prelude.Document.id,
+            list_member = M.Flow,
+        }),
     },
 })
 
@@ -3414,6 +4644,26 @@ M.GetOutboundExternalLinkOutput = schema.new({
             name = "connectivityType",
             target_id = prelude.String.id,
         }),
+        errorDetails = schema.new({
+            id = id.from(_N, "GetOutboundExternalLinkOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
+        lockToken = schema.new({
+            id = id.from(_N, "GetOutboundExternalLinkOutput", "lockToken"),
+            type = "string",
+            name = "lockToken",
+            target_id = prelude.String.id,
+        }),
+        flows = schema.new({
+            id = id.from(_N, "GetOutboundExternalLinkOutput", "flows"),
+            type = "list",
+            name = "flows",
+            target_id = prelude.Document.id,
+            list_member = M.Flow,
+        }),
     },
 })
 
@@ -3473,6 +4723,13 @@ M.GetRequesterGatewayOutput = schema.new({
             type = "timestamp",
             name = "updatedAt",
             target_id = prelude.Timestamp.id,
+        }),
+        errorDetails = schema.new({
+            id = id.from(_N, "GetRequesterGatewayOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
         }),
         vpcId = schema.new({
             id = id.from(_N, "GetRequesterGatewayOutput", "vpcId"),
@@ -3612,6 +4869,13 @@ M.GetResponderGatewayOutput = schema.new({
             name = "updatedAt",
             target_id = prelude.Timestamp.id,
         }),
+        errorDetails = schema.new({
+            id = id.from(_N, "GetResponderGatewayOutput", "errorDetails"),
+            type = "list",
+            name = "errorDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ErrorDetail,
+        }),
         domainName = schema.new({
             id = id.from(_N, "GetResponderGatewayOutput", "domainName"),
             type = "string",
@@ -3708,6 +4972,139 @@ M.GetResponderGatewayOutput = schema.new({
             id = id.from(_N, "GetResponderGatewayOutput", "clientRoutingPolicy"),
             type = "string",
             name = "clientRoutingPolicy",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAvailableModulesInput = schema.new({
+    id = id.from(_N, "ListAvailableModulesRequest"),
+    type = "structure",
+    members = {
+        subscriptionType = schema.new({
+            id = id.from(_N, "ListAvailableModulesInput", "subscriptionType"),
+            type = "string",
+            name = "subscriptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "subscriptionType" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListAvailableModulesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAvailableModulesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListAvailableModulesOutput = schema.new({
+    id = id.from(_N, "ListAvailableModulesResponse"),
+    type = "structure",
+    members = {
+        modules = schema.new({
+            id = id.from(_N, "ListAvailableModulesOutput", "modules"),
+            type = "list",
+            name = "modules",
+            target_id = prelude.Document.id,
+            list_member = M.AvailableModuleSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAvailableModulesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAvailableModuleVersionsInput = schema.new({
+    id = id.from(_N, "ListAvailableModuleVersionsRequest"),
+    type = "structure",
+    members = {
+        moduleId = schema.new({
+            id = id.from(_N, "ListAvailableModuleVersionsInput", "moduleId"),
+            type = "string",
+            name = "moduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "ListAvailableModuleVersionsInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "status" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListAvailableModuleVersionsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAvailableModuleVersionsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListAvailableModuleVersionsOutput = schema.new({
+    id = id.from(_N, "ListAvailableModuleVersionsResponse"),
+    type = "structure",
+    members = {
+        moduleId = schema.new({
+            id = id.from(_N, "ListAvailableModuleVersionsOutput", "moduleId"),
+            type = "string",
+            name = "moduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        versions = schema.new({
+            id = id.from(_N, "ListAvailableModuleVersionsOutput", "versions"),
+            type = "list",
+            name = "versions",
+            target_id = prelude.Document.id,
+            list_member = M.AvailableModuleVersionSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAvailableModuleVersionsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
             target_id = prelude.String.id,
         }),
     },
@@ -4066,6 +5463,15 @@ M.UpdateResponderGatewayOutput = schema.new({
             name = "clientRoutingPolicy",
             target_id = prelude.String.id,
         }),
+        updateId = schema.new({
+            id = id.from(_N, "UpdateResponderGatewayOutput", "updateId"),
+            type = "string",
+            name = "updateId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
     },
 })
 
@@ -4340,6 +5746,30 @@ M.DisassociateCertificate = schema.operation({
     },
 })
 
+M.GetAvailableModule = schema.operation({
+    id = id.from("com.amazonaws.rtbfabric", "GetAvailableModule"),
+    input = M.GetAvailableModuleInput,
+    output = M.GetAvailableModuleOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/available-modules/{moduleId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAvailableModuleVersion = schema.operation({
+    id = id.from("com.amazonaws.rtbfabric", "GetAvailableModuleVersion"),
+    input = M.GetAvailableModuleVersionInput,
+    output = M.GetAvailableModuleVersionOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/available-modules/{moduleId}/versions/{version}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetCertificateAssociation = schema.operation({
     id = id.from("com.amazonaws.rtbfabric", "GetCertificateAssociation"),
     input = M.GetCertificateAssociationInput,
@@ -4424,6 +5854,42 @@ M.GetResponderGateway = schema.operation({
     },
 })
 
+M.GetUpdate = schema.operation({
+    id = id.from("com.amazonaws.rtbfabric", "GetUpdate"),
+    input = M.GetUpdateInput,
+    output = M.GetUpdateOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/gateway/{gatewayId}/updates/{updateId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAvailableModules = schema.operation({
+    id = id.from("com.amazonaws.rtbfabric", "ListAvailableModules"),
+    input = M.ListAvailableModulesInput,
+    output = M.ListAvailableModulesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/available-modules" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAvailableModuleVersions = schema.operation({
+    id = id.from("com.amazonaws.rtbfabric", "ListAvailableModuleVersions"),
+    input = M.ListAvailableModuleVersionsInput,
+    output = M.ListAvailableModuleVersionsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/available-modules/{moduleId}/versions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListCertificateAssociations = schema.operation({
     id = id.from("com.amazonaws.rtbfabric", "ListCertificateAssociations"),
     input = M.ListCertificateAssociationsInput,
@@ -4490,6 +5956,30 @@ M.ListTagsForResource = schema.operation({
     output = M.ListTagsForResourceOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/tags/{resourceArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListUpdates = schema.operation({
+    id = id.from("com.amazonaws.rtbfabric", "ListUpdates"),
+    input = M.ListUpdatesInput,
+    output = M.ListUpdatesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/gateway/{gatewayId}/updates" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutLinkFlows = schema.operation({
+    id = id.from("com.amazonaws.rtbfabric", "PutLinkFlows"),
+    input = M.PutLinkFlowsInput,
+    output = M.PutLinkFlowsOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/gateway/{gatewayId}/link/{linkId}/flows" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

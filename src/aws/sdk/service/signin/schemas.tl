@@ -10,7 +10,15 @@ local _N = "com.amazonaws.signin"
 
 local M: {string:any} = {}
 
+M.SessionArnList = schema.new({ type = "list", list_member = prelude.String })
+
+M.RevokedSessionList = schema.new({ type = "list", list_member = M.RevokedSession })
+
+M.BatchRevokeSessionErrorList = schema.new({ type = "list", list_member = M.BatchRevokeSessionError })
+
 M.PermissionStatementSummaries = schema.new({ type = "list", list_member = M.PermissionStatementSummary })
+
+M.SessionSummaryList = schema.new({ type = "list", list_member = M.Session })
 
 M.PolicyStatements = schema.new({ type = "list", list_member = M.PolicyStatement })
 
@@ -84,6 +92,224 @@ M.AccessToken = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.JSON_NAME] = { name = "sessionToken" },
+            },
+        }),
+    },
+})
+
+M.BatchRevokeSessionError = schema.new({
+    id = id.from(_N, "BatchRevokeSessionError"),
+    type = "structure",
+    members = {
+        sessionArn = schema.new({
+            id = id.from(_N, "BatchRevokeSessionError", "sessionArn"),
+            type = "string",
+            name = "sessionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        code = schema.new({
+            id = id.from(_N, "BatchRevokeSessionError", "code"),
+            type = "string",
+            name = "code",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "BatchRevokeSessionError", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchRevokeSessionsInput = schema.new({
+    id = id.from(_N, "BatchRevokeSessionsInput"),
+    type = "structure",
+    members = {
+        principalArn = schema.new({
+            id = id.from(_N, "BatchRevokeSessionsInput", "principalArn"),
+            type = "string",
+            name = "principalArn",
+            target_id = prelude.String.id,
+        }),
+        sessionArns = schema.new({
+            id = id.from(_N, "BatchRevokeSessionsInput", "sessionArns"),
+            type = "list",
+            name = "sessionArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        reason = schema.new({
+            id = id.from(_N, "BatchRevokeSessionsInput", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RevokedSession = schema.new({
+    id = id.from(_N, "RevokedSession"),
+    type = "structure",
+    members = {
+        sessionArn = schema.new({
+            id = id.from(_N, "RevokedSession", "sessionArn"),
+            type = "string",
+            name = "sessionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchRevokeSessionsOutput = schema.new({
+    id = id.from(_N, "BatchRevokeSessionsOutput"),
+    type = "structure",
+    members = {
+        revokedSessions = schema.new({
+            id = id.from(_N, "BatchRevokeSessionsOutput", "revokedSessions"),
+            type = "list",
+            name = "revokedSessions",
+            target_id = prelude.Document.id,
+            list_member = M.RevokedSession,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        errors = schema.new({
+            id = id.from(_N, "BatchRevokeSessionsOutput", "errors"),
+            type = "list",
+            name = "errors",
+            target_id = prelude.Document.id,
+            list_member = M.BatchRevokeSessionError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InternalServerException = schema.new({
+    id = id.from(_N, "InternalServerException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "server" },
+    },
+    members = {
+        error = schema.new({
+            id = id.from(_N, "InternalServerException", "error"),
+            type = "string",
+            name = "error",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "InternalServerException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        error = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "error"),
+            type = "string",
+            name = "error",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TooManyRequestsError = schema.new({
+    id = id.from(_N, "TooManyRequestsError"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        error = schema.new({
+            id = id.from(_N, "TooManyRequestsError", "error"),
+            type = "string",
+            name = "error",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "TooManyRequestsError", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ValidationException = schema.new({
+    id = id.from(_N, "ValidationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        error = schema.new({
+            id = id.from(_N, "ValidationException", "error"),
+            type = "string",
+            name = "error",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "ValidationException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
             },
         }),
     },
@@ -184,90 +410,6 @@ M.CreateBearerTokenOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.JSON_NAME] = { name = "expires_in" },
-            },
-        }),
-    },
-})
-
-M.InternalServerException = schema.new({
-    id = id.from(_N, "InternalServerException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "server" },
-    },
-    members = {
-        error = schema.new({
-            id = id.from(_N, "InternalServerException", "error"),
-            type = "string",
-            name = "error",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        message = schema.new({
-            id = id.from(_N, "InternalServerException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.TooManyRequestsError = schema.new({
-    id = id.from(_N, "TooManyRequestsError"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        error = schema.new({
-            id = id.from(_N, "TooManyRequestsError", "error"),
-            type = "string",
-            name = "error",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        message = schema.new({
-            id = id.from(_N, "TooManyRequestsError", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.ValidationException = schema.new({
-    id = id.from(_N, "ValidationException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        error = schema.new({
-            id = id.from(_N, "ValidationException", "error"),
-            type = "string",
-            name = "error",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        message = schema.new({
-            id = id.from(_N, "ValidationException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
             },
         }),
     },
@@ -521,6 +663,21 @@ M.CreateOAuth2TokenWithTokenExchangeInput = schema.new({
                 [traits.JSON_NAME] = { name = "subject_token_type" },
             },
         }),
+        assertion = schema.new({
+            id = id.from(_N, "CreateOAuth2TokenWithTokenExchangeInput", "assertion"),
+            type = "string",
+            name = "assertion",
+            target_id = prelude.String.id,
+        }),
+        clientId = schema.new({
+            id = id.from(_N, "CreateOAuth2TokenWithTokenExchangeInput", "clientId"),
+            type = "string",
+            name = "clientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "client_id" },
+            },
+        }),
         resource = schema.new({
             id = id.from(_N, "CreateOAuth2TokenWithTokenExchangeInput", "resource"),
             type = "string",
@@ -578,6 +735,18 @@ M.CreateOAuth2TokenWithTokenExchangeOutput = schema.new({
                 [traits.REQUIRED] = {},
                 [traits.JSON_NAME] = { name = "expires_in" },
             },
+        }),
+        resource = schema.new({
+            id = id.from(_N, "CreateOAuth2TokenWithTokenExchangeOutput", "resource"),
+            type = "string",
+            name = "resource",
+            target_id = prelude.String.id,
+        }),
+        scope = schema.new({
+            id = id.from(_N, "CreateOAuth2TokenWithTokenExchangeOutput", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -706,34 +875,6 @@ M.DeleteConsoleAuthorizationConfigurationOutput = schema.new({
             type = "boolean",
             name = "consoleAuthorizationEnabled",
             target_id = prelude.Boolean.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.ResourceNotFoundException = schema.new({
-    id = id.from(_N, "ResourceNotFoundException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        error = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "error"),
-            type = "string",
-            name = "error",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        message = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -919,6 +1060,125 @@ M.GetResourcePolicyOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.GetSessionInput = schema.new({
+    id = id.from(_N, "GetSessionInput"),
+    type = "structure",
+    members = {
+        sessionArn = schema.new({
+            id = id.from(_N, "GetSessionInput", "sessionArn"),
+            type = "string",
+            name = "sessionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        principalArn = schema.new({
+            id = id.from(_N, "GetSessionInput", "principalArn"),
+            type = "string",
+            name = "principalArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetSessionOutput = schema.new({
+    id = id.from(_N, "GetSessionOutput"),
+    type = "structure",
+    members = {
+        sessionArn = schema.new({
+            id = id.from(_N, "GetSessionOutput", "sessionArn"),
+            type = "string",
+            name = "sessionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        principalArn = schema.new({
+            id = id.from(_N, "GetSessionOutput", "principalArn"),
+            type = "string",
+            name = "principalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        role = schema.new({
+            id = id.from(_N, "GetSessionOutput", "role"),
+            type = "string",
+            name = "role",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetSessionOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        clientId = schema.new({
+            id = id.from(_N, "GetSessionOutput", "clientId"),
+            type = "string",
+            name = "clientId",
+            target_id = prelude.String.id,
+        }),
+        clientType = schema.new({
+            id = id.from(_N, "GetSessionOutput", "clientType"),
+            type = "string",
+            name = "clientType",
+            target_id = prelude.String.id,
+        }),
+        resource = schema.new({
+            id = id.from(_N, "GetSessionOutput", "resource"),
+            type = "string",
+            name = "resource",
+            target_id = prelude.String.id,
+        }),
+        issuedAt = schema.new({
+            id = id.from(_N, "GetSessionOutput", "issuedAt"),
+            type = "long",
+            name = "issuedAt",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        expiresAt = schema.new({
+            id = id.from(_N, "GetSessionOutput", "expiresAt"),
+            type = "long",
+            name = "expiresAt",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        lastUsedAt = schema.new({
+            id = id.from(_N, "GetSessionOutput", "lastUsedAt"),
+            type = "long",
+            name = "lastUsedAt",
+            target_id = prelude.Long.id,
+        }),
+        issuedInRegion = schema.new({
+            id = id.from(_N, "GetSessionOutput", "issuedInRegion"),
+            type = "string",
+            name = "issuedInRegion",
+            target_id = prelude.String.id,
+        }),
+        originSessionArn = schema.new({
+            id = id.from(_N, "GetSessionOutput", "originSessionArn"),
+            type = "string",
+            name = "originSessionArn",
+            target_id = prelude.String.id,
+        }),
+        userAgent = schema.new({
+            id = id.from(_N, "GetSessionOutput", "userAgent"),
+            type = "string",
+            name = "userAgent",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1148,6 +1408,151 @@ M.ListResourcePermissionStatementsOutput = schema.new({
     },
 })
 
+M.ListSessionsInput = schema.new({
+    id = id.from(_N, "ListSessionsInput"),
+    type = "structure",
+    members = {
+        principalArn = schema.new({
+            id = id.from(_N, "ListSessionsInput", "principalArn"),
+            type = "string",
+            name = "principalArn",
+            target_id = prelude.String.id,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListSessionsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListSessionsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "ListSessionsInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        clientId = schema.new({
+            id = id.from(_N, "ListSessionsInput", "clientId"),
+            type = "string",
+            name = "clientId",
+            target_id = prelude.String.id,
+        }),
+        issuedAfter = schema.new({
+            id = id.from(_N, "ListSessionsInput", "issuedAfter"),
+            type = "long",
+            name = "issuedAfter",
+            target_id = prelude.Long.id,
+        }),
+        issuedBefore = schema.new({
+            id = id.from(_N, "ListSessionsInput", "issuedBefore"),
+            type = "long",
+            name = "issuedBefore",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.Session = schema.new({
+    id = id.from(_N, "Session"),
+    type = "structure",
+    members = {
+        sessionArn = schema.new({
+            id = id.from(_N, "Session", "sessionArn"),
+            type = "string",
+            name = "sessionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        principalArn = schema.new({
+            id = id.from(_N, "Session", "principalArn"),
+            type = "string",
+            name = "principalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        role = schema.new({
+            id = id.from(_N, "Session", "role"),
+            type = "string",
+            name = "role",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "Session", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        issuedAt = schema.new({
+            id = id.from(_N, "Session", "issuedAt"),
+            type = "long",
+            name = "issuedAt",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        expiresAt = schema.new({
+            id = id.from(_N, "Session", "expiresAt"),
+            type = "long",
+            name = "expiresAt",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientId = schema.new({
+            id = id.from(_N, "Session", "clientId"),
+            type = "string",
+            name = "clientId",
+            target_id = prelude.String.id,
+        }),
+        clientType = schema.new({
+            id = id.from(_N, "Session", "clientType"),
+            type = "string",
+            name = "clientType",
+            target_id = prelude.String.id,
+        }),
+        resource = schema.new({
+            id = id.from(_N, "Session", "resource"),
+            type = "string",
+            name = "resource",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListSessionsOutput = schema.new({
+    id = id.from(_N, "ListSessionsOutput"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListSessionsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.Session,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListSessionsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.PutConsoleAuthorizationConfigurationInput = schema.new({
     id = id.from(_N, "PutConsoleAuthorizationConfigurationInput"),
     type = "structure",
@@ -1344,6 +1749,21 @@ M.Service = schema.service({
     },
 })
 
+M.BatchRevokeSessions = schema.operation({
+    id = id.from("com.amazonaws.signin", "BatchRevokeSessions"),
+    input = M.BatchRevokeSessionsInput,
+    output = M.BatchRevokeSessionsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/batch-revoke-sessions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            IsControlPlane = { value = true },
+        },
+    },
+})
+
 M.CreateBearerToken = schema.operation({
     id = id.from("com.amazonaws.signin", "CreateBearerToken"),
     input = M.CreateBearerTokenInput,
@@ -1464,6 +1884,21 @@ M.GetResourcePolicy = schema.operation({
     },
 })
 
+M.GetSession = schema.operation({
+    id = id.from("com.amazonaws.signin", "GetSession"),
+    input = M.GetSessionInput,
+    output = M.GetSessionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/get-session" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            IsControlPlane = { value = true },
+        },
+    },
+})
+
 M.IntrospectOAuth2TokenWithIAM = schema.operation({
     id = id.from("com.amazonaws.signin", "IntrospectOAuth2TokenWithIAM"),
     input = M.IntrospectOAuth2TokenWithIAMInput,
@@ -1485,6 +1920,21 @@ M.ListResourcePermissionStatements = schema.operation({
     output = M.ListResourcePermissionStatementsOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/list-resource-permission-statements" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            IsControlPlane = { value = true },
+        },
+    },
+})
+
+M.ListSessions = schema.operation({
+    id = id.from("com.amazonaws.signin", "ListSessions"),
+    input = M.ListSessionsInput,
+    output = M.ListSessionsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/list-sessions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

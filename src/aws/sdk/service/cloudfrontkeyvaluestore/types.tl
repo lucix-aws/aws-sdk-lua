@@ -13,21 +13,21 @@ local record M
     end
 
     record DeleteKeyInput
-        -- The Amazon Resource Name (ARN) of the Key Value Store.
+        -- The Amazon Resource Name (ARN) of the key value store.
         KvsARN: string
         -- The key to delete.
         Key: string
-        -- The current version (ETag) of the Key Value Store that you are deleting keys from, which you can get using DescribeKeyValueStore.
+        -- The current version (ETag) of the key value store that you are deleting keys from, which you can get by using the DescribeKeyValueStore API operation.
         IfMatch: string
     end
 
-    -- Metadata information about a Key Value Store.
+    -- Metadata information about a key value store.
     record DeleteKeyOutput
-        -- Number of key value pairs in the Key Value Store after the successful delete.
+        -- Number of key-value pairs in the key value store after the successful delete.
         ItemCount: number
-        -- Total size of the Key Value Store after the successful delete, in bytes.
+        -- Total size of the key value store after the successful delete, in bytes.
         TotalSizeInBytes: number
-        -- The current version identifier of the Key Value Store after the successful delete.
+        -- The current version identifier of the key value store after the successful delete.
         ETag: string
     end
 
@@ -52,51 +52,51 @@ local record M
     end
 
     record DescribeKeyValueStoreInput
-        -- The Amazon Resource Name (ARN) of the Key Value Store.
+        -- The Amazon Resource Name (ARN) of the key value store.
         KvsARN: string
     end
 
-    -- Metadata information about a Key Value Store.
+    -- Metadata information about a key value store.
     record DescribeKeyValueStoreOutput
-        -- Number of key value pairs in the Key Value Store.
+        -- Number of key-value pairs in the key value store.
         ItemCount: number
-        -- Total size of the Key Value Store in bytes.
+        -- Total size of the key value store in bytes.
         TotalSizeInBytes: number
-        -- The Amazon Resource Name (ARN) of the Key Value Store.
+        -- The Amazon Resource Name (ARN) of the key value store.
         KvsARN: string
-        -- Date and time when the Key Value Store was created.
+        -- Date and time when the key value store was created.
         Created: number
-        -- The version identifier for the current version of the Key Value Store.
+        -- The version identifier for the current version of the key value store.
         ETag: string
-        -- Date and time when the key value pairs in the Key Value Store was last modified.
+        -- Date and time when the key-value pairs in the key value store was last modified.
         LastModified: number
-        -- The current status of the Key Value Store.
+        -- The current status of the key value store.
         Status: string
-        -- The reason for Key Value Store creation failure.
+        -- The reason why the key value store wasn't created.
         FailureReason: string
     end
 
     record GetKeyInput
-        -- The Amazon Resource Name (ARN) of the Key Value Store.
+        -- The Amazon Resource Name (ARN) of the key value store.
         KvsARN: string
         -- The key to get.
         Key: string
     end
 
-    -- A key value pair.
+    -- A key-value pair.
     record GetKeyOutput
-        -- The key of the key value pair.
+        -- The key of the key-value pair.
         Key: string
-        -- The value of the key value pair.
+        -- The value of the key-value pair.
         Value: string
-        -- Number of key value pairs in the Key Value Store.
+        -- Number of key-value pairs in the key value store.
         ItemCount: number
-        -- Total size of the Key Value Store in bytes.
+        -- Total size of the key value store in bytes.
         TotalSizeInBytes: number
     end
 
     record ListKeysInput
-        -- The Amazon Resource Name (ARN) of the Key Value Store.
+        -- The Amazon Resource Name (ARN) of the key value store.
         KvsARN: string
         -- If nextToken is returned in the response, there are more results available. Make the next call using the returned token to retrieve the next page.
         NextToken: string
@@ -104,75 +104,75 @@ local record M
         MaxResults: number
     end
 
-    -- A key value pair.
+    -- A key-value pair.
     record ListKeysResponseListItem
-        -- The key of the key value pair.
+        -- The key of the key-value pair.
         Key: string
-        -- The value of the key value pair.
+        -- The value of the key-value pair.
         Value: string
     end
 
     record ListKeysOutput
         -- If nextToken is returned in the response, there are more results available. Make the next call using the returned token to retrieve the next page.
         NextToken: string
-        -- Key value pairs
+        -- The key-value pairs.
         Items: {ListKeysResponseListItem}
     end
 
-    -- A key value pair.
+    -- A key-value pair.
     record PutKeyInput
         -- The key to put.
         Key: string
         -- The value to put.
         Value: string
-        -- The Amazon Resource Name (ARN) of the Key Value Store.
+        -- The Amazon Resource Name (ARN) of the key value store.
         KvsARN: string
-        -- The current version (ETag) of the Key Value Store that you are putting keys into, which you can get using DescribeKeyValueStore.
+        -- The current version (ETag) of the key value store that you are putting keys into, which you can get by using the DescribeKeyValueStore API operation.
         IfMatch: string
     end
 
-    -- Metadata information about a Key Value Store.
+    -- Metadata information about a key value store.
     record PutKeyOutput
-        -- Number of key value pairs in the Key Value Store after the successful put.
+        -- Number of key-value pairs in the key value store after the successful put.
         ItemCount: number
-        -- Total size of the Key Value Store after the successful put, in bytes.
+        -- Total size of the key value store after the successful put, in bytes.
         TotalSizeInBytes: number
-        -- The current version identifier of the Key Value Store after the successful put.
+        -- The current version identifier of the key value store after the successful put.
         ETag: string
     end
 
     -- List item for keys to delete.
     record DeleteKeyRequestListItem
-        -- The key of the key value pair to be deleted.
+        -- The key of the key-value pair to be deleted.
         Key: string
     end
 
-    -- List item for key value pair to put.
+    -- List item for key-value pair to put.
     record PutKeyRequestListItem
-        -- The key of the key value pair list item to put.
+        -- The key of the key-value pair list item to put.
         Key: string
-        -- The value for the key value pair to put.
+        -- The value for the key-value pair to put.
         Value: string
     end
 
     record UpdateKeysInput
-        -- The Amazon Resource Name (ARN) of the Key Value Store.
+        -- The Amazon Resource Name (ARN) of the key value store.
         KvsARN: string
-        -- The current version (ETag) of the Key Value Store that you are updating keys of, which you can get using DescribeKeyValueStore.
+        -- The current version (ETag) of the key value store that you are updating keys of, which you can get by using the DescribeKeyValueStore API operation.
         IfMatch: string
-        -- List of key value pairs to put.
+        -- List of key-value pairs to put.
         Puts: {PutKeyRequestListItem}
         -- List of keys to delete.
         Deletes: {DeleteKeyRequestListItem}
     end
 
-    -- Metadata information about a Key Value Store.
+    -- Metadata information about a key value store.
     record UpdateKeysOutput
-        -- Number of key value pairs in the Key Value Store after the successful update.
+        -- Number of key-value pairs in the key value store after the successful update.
         ItemCount: number
-        -- Total size of the Key Value Store after the successful update, in bytes.
+        -- Total size of the key value store after the successful update, in bytes.
         TotalSizeInBytes: number
-        -- The current version identifier of the Key Value Store after the successful update.
+        -- The current version identifier of the key value store after the successful update.
         ETag: string
     end
 

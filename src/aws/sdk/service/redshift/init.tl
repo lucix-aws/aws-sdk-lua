@@ -126,6 +126,7 @@ local record Client
     getReservedNodeExchangeOfferings: function(Client, types.GetReservedNodeExchangeOfferingsInput, ? base_client.InvokeOptions): async.Operation<types.GetReservedNodeExchangeOfferingsOutput>
     getResourcePolicy: function(Client, types.GetResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetResourcePolicyOutput>
     listRecommendations: function(Client, types.ListRecommendationsInput, ? base_client.InvokeOptions): async.Operation<types.ListRecommendationsOutput>
+    modifyAccountAttributes: function(Client, types.ModifyAccountAttributesInput, ? base_client.InvokeOptions): async.Operation<types.ModifyAccountAttributesOutput>
     modifyAquaConfiguration: function(Client, types.ModifyAquaConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.ModifyAquaConfigurationOutput>
     modifyAuthenticationProfile: function(Client, types.ModifyAuthenticationProfileInput, ? base_client.InvokeOptions): async.Operation<types.ModifyAuthenticationProfileOutput>
     modifyCluster: function(Client, types.ModifyClusterInput, ? base_client.InvokeOptions): async.Operation<types.ModifyClusterOutput>
@@ -637,6 +638,10 @@ end
 
 function C:listRecommendations(input: types.ListRecommendationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListRecommendationsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListRecommendations as schema.OperationSchema, input, options) as async.Operation<types.ListRecommendationsOutput>
+end
+
+function C:modifyAccountAttributes(input: types.ModifyAccountAttributesInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyAccountAttributesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyAccountAttributes as schema.OperationSchema, input, options) as async.Operation<types.ModifyAccountAttributesOutput>
 end
 
 function C:modifyAquaConfiguration(input: types.ModifyAquaConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyAquaConfigurationOutput>

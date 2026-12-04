@@ -43,6 +43,9 @@ local record Client
     createServiceSpecificCredential: function(Client, types.CreateServiceSpecificCredentialInput, ? base_client.InvokeOptions): async.Operation<types.CreateServiceSpecificCredentialOutput>
     createUser: function(Client, types.CreateUserInput, ? base_client.InvokeOptions): async.Operation<types.CreateUserOutput>
     createVirtualMFADevice: function(Client, types.CreateVirtualMFADeviceInput, ? base_client.InvokeOptions): async.Operation<types.CreateVirtualMFADeviceOutput>
+    createWorkloadIdentityProvider: function(Client, types.CreateWorkloadIdentityProviderInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkloadIdentityProviderOutput>
+    createWorkloadIdentityProviderOutboundSigner: function(Client, types.CreateWorkloadIdentityProviderOutboundSignerInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkloadIdentityProviderOutboundSignerOutput>
+    createWorkloadIdentityTemplate: function(Client, types.CreateWorkloadIdentityTemplateInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkloadIdentityTemplateOutput>
     deactivateMFADevice: function(Client, types.DeactivateMFADeviceInput, ? base_client.InvokeOptions): async.Operation<types.DeactivateMFADeviceOutput>
     deleteAccessKey: function(Client, types.DeleteAccessKeyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccessKeyOutput>
     deleteAccountAlias: function(Client, types.DeleteAccountAliasInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccountAliasOutput>
@@ -67,16 +70,25 @@ local record Client
     deleteUserPermissionsBoundary: function(Client, types.DeleteUserPermissionsBoundaryInput, ? base_client.InvokeOptions): async.Operation<types.DeleteUserPermissionsBoundaryOutput>
     deleteUserPolicy: function(Client, types.DeleteUserPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteUserPolicyOutput>
     deleteVirtualMFADevice: function(Client, types.DeleteVirtualMFADeviceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVirtualMFADeviceOutput>
+    deleteWorkloadIdentityProvider: function(Client, types.DeleteWorkloadIdentityProviderInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityProviderOutput>
+    deleteWorkloadIdentityProviderOutboundSigner: function(Client, types.DeleteWorkloadIdentityProviderOutboundSignerInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityProviderOutboundSignerOutput>
+    deleteWorkloadIdentityProviderResourcePolicy: function(Client, types.DeleteWorkloadIdentityProviderResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityProviderResourcePolicyOutput>
+    deleteWorkloadIdentityTemplate: function(Client, types.DeleteWorkloadIdentityTemplateInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityTemplateOutput>
+    deleteWorkloadIdentityTemplateAttestationPolicy: function(Client, types.DeleteWorkloadIdentityTemplateAttestationPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityTemplateAttestationPolicyOutput>
     detachGroupPolicy: function(Client, types.DetachGroupPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DetachGroupPolicyOutput>
     detachRolePolicy: function(Client, types.DetachRolePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DetachRolePolicyOutput>
     detachUserPolicy: function(Client, types.DetachUserPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DetachUserPolicyOutput>
+    disableOrganizationLevelResources: function(Client, types.DisableOrganizationLevelResourcesInput, ? base_client.InvokeOptions): async.Operation<types.DisableOrganizationLevelResourcesOutput>
     disableOrganizationsRootCredentialsManagement: function(Client, types.DisableOrganizationsRootCredentialsManagementInput, ? base_client.InvokeOptions): async.Operation<types.DisableOrganizationsRootCredentialsManagementOutput>
     disableOrganizationsRootSessions: function(Client, types.DisableOrganizationsRootSessionsInput, ? base_client.InvokeOptions): async.Operation<types.DisableOrganizationsRootSessionsOutput>
     disableOutboundWebIdentityFederation: function(Client, types.DisableOutboundWebIdentityFederationInput, ? base_client.InvokeOptions): async.Operation<types.DisableOutboundWebIdentityFederationOutput>
+    disableWorkloadIdentityProviderOutboundSigner: function(Client, types.DisableWorkloadIdentityProviderOutboundSignerInput, ? base_client.InvokeOptions): async.Operation<types.DisableWorkloadIdentityProviderOutboundSignerOutput>
     enableMFADevice: function(Client, types.EnableMFADeviceInput, ? base_client.InvokeOptions): async.Operation<types.EnableMFADeviceOutput>
+    enableOrganizationLevelResources: function(Client, types.EnableOrganizationLevelResourcesInput, ? base_client.InvokeOptions): async.Operation<types.EnableOrganizationLevelResourcesOutput>
     enableOrganizationsRootCredentialsManagement: function(Client, types.EnableOrganizationsRootCredentialsManagementInput, ? base_client.InvokeOptions): async.Operation<types.EnableOrganizationsRootCredentialsManagementOutput>
     enableOrganizationsRootSessions: function(Client, types.EnableOrganizationsRootSessionsInput, ? base_client.InvokeOptions): async.Operation<types.EnableOrganizationsRootSessionsOutput>
     enableOutboundWebIdentityFederation: function(Client, types.EnableOutboundWebIdentityFederationInput, ? base_client.InvokeOptions): async.Operation<types.EnableOutboundWebIdentityFederationOutput>
+    enableWorkloadIdentityProviderOutboundSigner: function(Client, types.EnableWorkloadIdentityProviderOutboundSignerInput, ? base_client.InvokeOptions): async.Operation<types.EnableWorkloadIdentityProviderOutboundSignerOutput>
     generateCredentialReport: function(Client, types.GenerateCredentialReportInput, ? base_client.InvokeOptions): async.Operation<types.GenerateCredentialReportOutput>
     generateOrganizationsAccessReport: function(Client, types.GenerateOrganizationsAccessReportInput, ? base_client.InvokeOptions): async.Operation<types.GenerateOrganizationsAccessReportOutput>
     generateServiceLastAccessedDetails: function(Client, types.GenerateServiceLastAccessedDetailsInput, ? base_client.InvokeOptions): async.Operation<types.GenerateServiceLastAccessedDetailsOutput>
@@ -111,6 +123,11 @@ local record Client
     getSSHPublicKey: function(Client, types.GetSSHPublicKeyInput, ? base_client.InvokeOptions): async.Operation<types.GetSSHPublicKeyOutput>
     getUser: function(Client, types.GetUserInput, ? base_client.InvokeOptions): async.Operation<types.GetUserOutput>
     getUserPolicy: function(Client, types.GetUserPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetUserPolicyOutput>
+    getWorkloadIdentityProvider: function(Client, types.GetWorkloadIdentityProviderInput, ? base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityProviderOutput>
+    getWorkloadIdentityProviderDeletionStatus: function(Client, types.GetWorkloadIdentityProviderDeletionStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityProviderDeletionStatusOutput>
+    getWorkloadIdentityProviderResourcePolicy: function(Client, types.GetWorkloadIdentityProviderResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityProviderResourcePolicyOutput>
+    getWorkloadIdentityTemplate: function(Client, types.GetWorkloadIdentityTemplateInput, ? base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityTemplateOutput>
+    getWorkloadIdentityTemplateAttestationPolicy: function(Client, types.GetWorkloadIdentityTemplateAttestationPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityTemplateAttestationPolicyOutput>
     listAccessKeys: function(Client, types.ListAccessKeysInput, ? base_client.InvokeOptions): async.Operation<types.ListAccessKeysOutput>
     listAccountAliases: function(Client, types.ListAccountAliasesInput, ? base_client.InvokeOptions): async.Operation<types.ListAccountAliasesOutput>
     listAttachedGroupPolicies: function(Client, types.ListAttachedGroupPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.ListAttachedGroupPoliciesOutput>
@@ -147,12 +164,19 @@ local record Client
     listUsers: function(Client, types.ListUsersInput, ? base_client.InvokeOptions): async.Operation<types.ListUsersOutput>
     listUserTags: function(Client, types.ListUserTagsInput, ? base_client.InvokeOptions): async.Operation<types.ListUserTagsOutput>
     listVirtualMFADevices: function(Client, types.ListVirtualMFADevicesInput, ? base_client.InvokeOptions): async.Operation<types.ListVirtualMFADevicesOutput>
+    listWorkloadIdentityProviderOutboundSigners: function(Client, types.ListWorkloadIdentityProviderOutboundSignersInput, ? base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityProviderOutboundSignersOutput>
+    listWorkloadIdentityProviders: function(Client, types.ListWorkloadIdentityProvidersInput, ? base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityProvidersOutput>
+    listWorkloadIdentityProviderTags: function(Client, types.ListWorkloadIdentityProviderTagsInput, ? base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityProviderTagsOutput>
+    listWorkloadIdentityTemplates: function(Client, types.ListWorkloadIdentityTemplatesInput, ? base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityTemplatesOutput>
+    listWorkloadIdentityTemplateTags: function(Client, types.ListWorkloadIdentityTemplateTagsInput, ? base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityTemplateTagsOutput>
     putAccountProperties: function(Client, types.PutAccountPropertiesInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountPropertiesOutput>
     putGroupPolicy: function(Client, types.PutGroupPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutGroupPolicyOutput>
     putRolePermissionsBoundary: function(Client, types.PutRolePermissionsBoundaryInput, ? base_client.InvokeOptions): async.Operation<types.PutRolePermissionsBoundaryOutput>
     putRolePolicy: function(Client, types.PutRolePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutRolePolicyOutput>
     putUserPermissionsBoundary: function(Client, types.PutUserPermissionsBoundaryInput, ? base_client.InvokeOptions): async.Operation<types.PutUserPermissionsBoundaryOutput>
     putUserPolicy: function(Client, types.PutUserPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutUserPolicyOutput>
+    putWorkloadIdentityProviderResourcePolicy: function(Client, types.PutWorkloadIdentityProviderResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutWorkloadIdentityProviderResourcePolicyOutput>
+    putWorkloadIdentityTemplateAttestationPolicy: function(Client, types.PutWorkloadIdentityTemplateAttestationPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutWorkloadIdentityTemplateAttestationPolicyOutput>
     rejectDelegationRequest: function(Client, types.RejectDelegationRequestInput, ? base_client.InvokeOptions): async.Operation<types.RejectDelegationRequestOutput>
     removeClientIDFromOpenIDConnectProvider: function(Client, types.RemoveClientIDFromOpenIDConnectProviderInput, ? base_client.InvokeOptions): async.Operation<types.RemoveClientIDFromOpenIDConnectProviderOutput>
     removeRoleFromInstanceProfile: function(Client, types.RemoveRoleFromInstanceProfileInput, ? base_client.InvokeOptions): async.Operation<types.RemoveRoleFromInstanceProfileOutput>
@@ -172,6 +196,8 @@ local record Client
     tagSAMLProvider: function(Client, types.TagSAMLProviderInput, ? base_client.InvokeOptions): async.Operation<types.TagSAMLProviderOutput>
     tagServerCertificate: function(Client, types.TagServerCertificateInput, ? base_client.InvokeOptions): async.Operation<types.TagServerCertificateOutput>
     tagUser: function(Client, types.TagUserInput, ? base_client.InvokeOptions): async.Operation<types.TagUserOutput>
+    tagWorkloadIdentityProvider: function(Client, types.TagWorkloadIdentityProviderInput, ? base_client.InvokeOptions): async.Operation<types.TagWorkloadIdentityProviderOutput>
+    tagWorkloadIdentityTemplate: function(Client, types.TagWorkloadIdentityTemplateInput, ? base_client.InvokeOptions): async.Operation<types.TagWorkloadIdentityTemplateOutput>
     untagInstanceProfile: function(Client, types.UntagInstanceProfileInput, ? base_client.InvokeOptions): async.Operation<types.UntagInstanceProfileOutput>
     untagMFADevice: function(Client, types.UntagMFADeviceInput, ? base_client.InvokeOptions): async.Operation<types.UntagMFADeviceOutput>
     untagOpenIDConnectProvider: function(Client, types.UntagOpenIDConnectProviderInput, ? base_client.InvokeOptions): async.Operation<types.UntagOpenIDConnectProviderOutput>
@@ -180,12 +206,15 @@ local record Client
     untagSAMLProvider: function(Client, types.UntagSAMLProviderInput, ? base_client.InvokeOptions): async.Operation<types.UntagSAMLProviderOutput>
     untagServerCertificate: function(Client, types.UntagServerCertificateInput, ? base_client.InvokeOptions): async.Operation<types.UntagServerCertificateOutput>
     untagUser: function(Client, types.UntagUserInput, ? base_client.InvokeOptions): async.Operation<types.UntagUserOutput>
+    untagWorkloadIdentityProvider: function(Client, types.UntagWorkloadIdentityProviderInput, ? base_client.InvokeOptions): async.Operation<types.UntagWorkloadIdentityProviderOutput>
+    untagWorkloadIdentityTemplate: function(Client, types.UntagWorkloadIdentityTemplateInput, ? base_client.InvokeOptions): async.Operation<types.UntagWorkloadIdentityTemplateOutput>
     updateAccessKey: function(Client, types.UpdateAccessKeyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccessKeyOutput>
     updateAccountPasswordPolicy: function(Client, types.UpdateAccountPasswordPolicyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccountPasswordPolicyOutput>
     updateAssumeRolePolicy: function(Client, types.UpdateAssumeRolePolicyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAssumeRolePolicyOutput>
     updateDelegationRequest: function(Client, types.UpdateDelegationRequestInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDelegationRequestOutput>
     updateGroup: function(Client, types.UpdateGroupInput, ? base_client.InvokeOptions): async.Operation<types.UpdateGroupOutput>
     updateLoginProfile: function(Client, types.UpdateLoginProfileInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLoginProfileOutput>
+    updateOpenIDConnectProvider: function(Client, types.UpdateOpenIDConnectProviderInput, ? base_client.InvokeOptions): async.Operation<types.UpdateOpenIDConnectProviderOutput>
     updateOpenIDConnectProviderThumbprint: function(Client, types.UpdateOpenIDConnectProviderThumbprintInput, ? base_client.InvokeOptions): async.Operation<types.UpdateOpenIDConnectProviderThumbprintOutput>
     updateRole: function(Client, types.UpdateRoleInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRoleOutput>
     updateRoleDescription: function(Client, types.UpdateRoleDescriptionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRoleDescriptionOutput>
@@ -195,6 +224,7 @@ local record Client
     updateSigningCertificate: function(Client, types.UpdateSigningCertificateInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSigningCertificateOutput>
     updateSSHPublicKey: function(Client, types.UpdateSSHPublicKeyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSSHPublicKeyOutput>
     updateUser: function(Client, types.UpdateUserInput, ? base_client.InvokeOptions): async.Operation<types.UpdateUserOutput>
+    updateWorkloadIdentityProviderOutboundSigner: function(Client, types.UpdateWorkloadIdentityProviderOutboundSignerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateWorkloadIdentityProviderOutboundSignerOutput>
     uploadServerCertificate: function(Client, types.UploadServerCertificateInput, ? base_client.InvokeOptions): async.Operation<types.UploadServerCertificateOutput>
     uploadSigningCertificate: function(Client, types.UploadSigningCertificateInput, ? base_client.InvokeOptions): async.Operation<types.UploadSigningCertificateOutput>
     uploadSSHPublicKey: function(Client, types.UploadSSHPublicKeyInput, ? base_client.InvokeOptions): async.Operation<types.UploadSSHPublicKeyOutput>
@@ -342,6 +372,18 @@ function C:createVirtualMFADevice(input: types.CreateVirtualMFADeviceInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVirtualMFADevice as schema.OperationSchema, input, options) as async.Operation<types.CreateVirtualMFADeviceOutput>
 end
 
+function C:createWorkloadIdentityProvider(input: types.CreateWorkloadIdentityProviderInput, options?: base_client.InvokeOptions): async.Operation<types.CreateWorkloadIdentityProviderOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateWorkloadIdentityProvider as schema.OperationSchema, input, options) as async.Operation<types.CreateWorkloadIdentityProviderOutput>
+end
+
+function C:createWorkloadIdentityProviderOutboundSigner(input: types.CreateWorkloadIdentityProviderOutboundSignerInput, options?: base_client.InvokeOptions): async.Operation<types.CreateWorkloadIdentityProviderOutboundSignerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateWorkloadIdentityProviderOutboundSigner as schema.OperationSchema, input, options) as async.Operation<types.CreateWorkloadIdentityProviderOutboundSignerOutput>
+end
+
+function C:createWorkloadIdentityTemplate(input: types.CreateWorkloadIdentityTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.CreateWorkloadIdentityTemplateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateWorkloadIdentityTemplate as schema.OperationSchema, input, options) as async.Operation<types.CreateWorkloadIdentityTemplateOutput>
+end
+
 function C:deactivateMFADevice(input: types.DeactivateMFADeviceInput, options?: base_client.InvokeOptions): async.Operation<types.DeactivateMFADeviceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeactivateMFADevice as schema.OperationSchema, input, options) as async.Operation<types.DeactivateMFADeviceOutput>
 end
@@ -438,6 +480,26 @@ function C:deleteVirtualMFADevice(input: types.DeleteVirtualMFADeviceInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVirtualMFADevice as schema.OperationSchema, input, options) as async.Operation<types.DeleteVirtualMFADeviceOutput>
 end
 
+function C:deleteWorkloadIdentityProvider(input: types.DeleteWorkloadIdentityProviderInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityProviderOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWorkloadIdentityProvider as schema.OperationSchema, input, options) as async.Operation<types.DeleteWorkloadIdentityProviderOutput>
+end
+
+function C:deleteWorkloadIdentityProviderOutboundSigner(input: types.DeleteWorkloadIdentityProviderOutboundSignerInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityProviderOutboundSignerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWorkloadIdentityProviderOutboundSigner as schema.OperationSchema, input, options) as async.Operation<types.DeleteWorkloadIdentityProviderOutboundSignerOutput>
+end
+
+function C:deleteWorkloadIdentityProviderResourcePolicy(input: types.DeleteWorkloadIdentityProviderResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityProviderResourcePolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWorkloadIdentityProviderResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteWorkloadIdentityProviderResourcePolicyOutput>
+end
+
+function C:deleteWorkloadIdentityTemplate(input: types.DeleteWorkloadIdentityTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityTemplateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWorkloadIdentityTemplate as schema.OperationSchema, input, options) as async.Operation<types.DeleteWorkloadIdentityTemplateOutput>
+end
+
+function C:deleteWorkloadIdentityTemplateAttestationPolicy(input: types.DeleteWorkloadIdentityTemplateAttestationPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityTemplateAttestationPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWorkloadIdentityTemplateAttestationPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteWorkloadIdentityTemplateAttestationPolicyOutput>
+end
+
 function C:detachGroupPolicy(input: types.DetachGroupPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DetachGroupPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DetachGroupPolicy as schema.OperationSchema, input, options) as async.Operation<types.DetachGroupPolicyOutput>
 end
@@ -448,6 +510,10 @@ end
 
 function C:detachUserPolicy(input: types.DetachUserPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DetachUserPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DetachUserPolicy as schema.OperationSchema, input, options) as async.Operation<types.DetachUserPolicyOutput>
+end
+
+function C:disableOrganizationLevelResources(input: types.DisableOrganizationLevelResourcesInput, options?: base_client.InvokeOptions): async.Operation<types.DisableOrganizationLevelResourcesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisableOrganizationLevelResources as schema.OperationSchema, input, options) as async.Operation<types.DisableOrganizationLevelResourcesOutput>
 end
 
 function C:disableOrganizationsRootCredentialsManagement(input: types.DisableOrganizationsRootCredentialsManagementInput, options?: base_client.InvokeOptions): async.Operation<types.DisableOrganizationsRootCredentialsManagementOutput>
@@ -462,8 +528,16 @@ function C:disableOutboundWebIdentityFederation(input: types.DisableOutboundWebI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisableOutboundWebIdentityFederation as schema.OperationSchema, input, options) as async.Operation<types.DisableOutboundWebIdentityFederationOutput>
 end
 
+function C:disableWorkloadIdentityProviderOutboundSigner(input: types.DisableWorkloadIdentityProviderOutboundSignerInput, options?: base_client.InvokeOptions): async.Operation<types.DisableWorkloadIdentityProviderOutboundSignerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisableWorkloadIdentityProviderOutboundSigner as schema.OperationSchema, input, options) as async.Operation<types.DisableWorkloadIdentityProviderOutboundSignerOutput>
+end
+
 function C:enableMFADevice(input: types.EnableMFADeviceInput, options?: base_client.InvokeOptions): async.Operation<types.EnableMFADeviceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.EnableMFADevice as schema.OperationSchema, input, options) as async.Operation<types.EnableMFADeviceOutput>
+end
+
+function C:enableOrganizationLevelResources(input: types.EnableOrganizationLevelResourcesInput, options?: base_client.InvokeOptions): async.Operation<types.EnableOrganizationLevelResourcesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.EnableOrganizationLevelResources as schema.OperationSchema, input, options) as async.Operation<types.EnableOrganizationLevelResourcesOutput>
 end
 
 function C:enableOrganizationsRootCredentialsManagement(input: types.EnableOrganizationsRootCredentialsManagementInput, options?: base_client.InvokeOptions): async.Operation<types.EnableOrganizationsRootCredentialsManagementOutput>
@@ -476,6 +550,10 @@ end
 
 function C:enableOutboundWebIdentityFederation(input: types.EnableOutboundWebIdentityFederationInput, options?: base_client.InvokeOptions): async.Operation<types.EnableOutboundWebIdentityFederationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.EnableOutboundWebIdentityFederation as schema.OperationSchema, input, options) as async.Operation<types.EnableOutboundWebIdentityFederationOutput>
+end
+
+function C:enableWorkloadIdentityProviderOutboundSigner(input: types.EnableWorkloadIdentityProviderOutboundSignerInput, options?: base_client.InvokeOptions): async.Operation<types.EnableWorkloadIdentityProviderOutboundSignerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.EnableWorkloadIdentityProviderOutboundSigner as schema.OperationSchema, input, options) as async.Operation<types.EnableWorkloadIdentityProviderOutboundSignerOutput>
 end
 
 function C:generateCredentialReport(input: types.GenerateCredentialReportInput, options?: base_client.InvokeOptions): async.Operation<types.GenerateCredentialReportOutput>
@@ -612,6 +690,26 @@ end
 
 function C:getUserPolicy(input: types.GetUserPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetUserPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetUserPolicy as schema.OperationSchema, input, options) as async.Operation<types.GetUserPolicyOutput>
+end
+
+function C:getWorkloadIdentityProvider(input: types.GetWorkloadIdentityProviderInput, options?: base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityProviderOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetWorkloadIdentityProvider as schema.OperationSchema, input, options) as async.Operation<types.GetWorkloadIdentityProviderOutput>
+end
+
+function C:getWorkloadIdentityProviderDeletionStatus(input: types.GetWorkloadIdentityProviderDeletionStatusInput, options?: base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityProviderDeletionStatusOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetWorkloadIdentityProviderDeletionStatus as schema.OperationSchema, input, options) as async.Operation<types.GetWorkloadIdentityProviderDeletionStatusOutput>
+end
+
+function C:getWorkloadIdentityProviderResourcePolicy(input: types.GetWorkloadIdentityProviderResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityProviderResourcePolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetWorkloadIdentityProviderResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.GetWorkloadIdentityProviderResourcePolicyOutput>
+end
+
+function C:getWorkloadIdentityTemplate(input: types.GetWorkloadIdentityTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityTemplateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetWorkloadIdentityTemplate as schema.OperationSchema, input, options) as async.Operation<types.GetWorkloadIdentityTemplateOutput>
+end
+
+function C:getWorkloadIdentityTemplateAttestationPolicy(input: types.GetWorkloadIdentityTemplateAttestationPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityTemplateAttestationPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetWorkloadIdentityTemplateAttestationPolicy as schema.OperationSchema, input, options) as async.Operation<types.GetWorkloadIdentityTemplateAttestationPolicyOutput>
 end
 
 function C:listAccessKeys(input: types.ListAccessKeysInput, options?: base_client.InvokeOptions): async.Operation<types.ListAccessKeysOutput>
@@ -758,6 +856,26 @@ function C:listVirtualMFADevices(input: types.ListVirtualMFADevicesInput, option
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListVirtualMFADevices as schema.OperationSchema, input, options) as async.Operation<types.ListVirtualMFADevicesOutput>
 end
 
+function C:listWorkloadIdentityProviderOutboundSigners(input: types.ListWorkloadIdentityProviderOutboundSignersInput, options?: base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityProviderOutboundSignersOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListWorkloadIdentityProviderOutboundSigners as schema.OperationSchema, input, options) as async.Operation<types.ListWorkloadIdentityProviderOutboundSignersOutput>
+end
+
+function C:listWorkloadIdentityProviders(input: types.ListWorkloadIdentityProvidersInput, options?: base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityProvidersOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListWorkloadIdentityProviders as schema.OperationSchema, input, options) as async.Operation<types.ListWorkloadIdentityProvidersOutput>
+end
+
+function C:listWorkloadIdentityProviderTags(input: types.ListWorkloadIdentityProviderTagsInput, options?: base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityProviderTagsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListWorkloadIdentityProviderTags as schema.OperationSchema, input, options) as async.Operation<types.ListWorkloadIdentityProviderTagsOutput>
+end
+
+function C:listWorkloadIdentityTemplates(input: types.ListWorkloadIdentityTemplatesInput, options?: base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityTemplatesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListWorkloadIdentityTemplates as schema.OperationSchema, input, options) as async.Operation<types.ListWorkloadIdentityTemplatesOutput>
+end
+
+function C:listWorkloadIdentityTemplateTags(input: types.ListWorkloadIdentityTemplateTagsInput, options?: base_client.InvokeOptions): async.Operation<types.ListWorkloadIdentityTemplateTagsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListWorkloadIdentityTemplateTags as schema.OperationSchema, input, options) as async.Operation<types.ListWorkloadIdentityTemplateTagsOutput>
+end
+
 function C:putAccountProperties(input: types.PutAccountPropertiesInput, options?: base_client.InvokeOptions): async.Operation<types.PutAccountPropertiesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAccountProperties as schema.OperationSchema, input, options) as async.Operation<types.PutAccountPropertiesOutput>
 end
@@ -780,6 +898,14 @@ end
 
 function C:putUserPolicy(input: types.PutUserPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutUserPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutUserPolicy as schema.OperationSchema, input, options) as async.Operation<types.PutUserPolicyOutput>
+end
+
+function C:putWorkloadIdentityProviderResourcePolicy(input: types.PutWorkloadIdentityProviderResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutWorkloadIdentityProviderResourcePolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutWorkloadIdentityProviderResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.PutWorkloadIdentityProviderResourcePolicyOutput>
+end
+
+function C:putWorkloadIdentityTemplateAttestationPolicy(input: types.PutWorkloadIdentityTemplateAttestationPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutWorkloadIdentityTemplateAttestationPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutWorkloadIdentityTemplateAttestationPolicy as schema.OperationSchema, input, options) as async.Operation<types.PutWorkloadIdentityTemplateAttestationPolicyOutput>
 end
 
 function C:rejectDelegationRequest(input: types.RejectDelegationRequestInput, options?: base_client.InvokeOptions): async.Operation<types.RejectDelegationRequestOutput>
@@ -858,6 +984,14 @@ function C:tagUser(input: types.TagUserInput, options?: base_client.InvokeOption
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TagUser as schema.OperationSchema, input, options) as async.Operation<types.TagUserOutput>
 end
 
+function C:tagWorkloadIdentityProvider(input: types.TagWorkloadIdentityProviderInput, options?: base_client.InvokeOptions): async.Operation<types.TagWorkloadIdentityProviderOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TagWorkloadIdentityProvider as schema.OperationSchema, input, options) as async.Operation<types.TagWorkloadIdentityProviderOutput>
+end
+
+function C:tagWorkloadIdentityTemplate(input: types.TagWorkloadIdentityTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.TagWorkloadIdentityTemplateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TagWorkloadIdentityTemplate as schema.OperationSchema, input, options) as async.Operation<types.TagWorkloadIdentityTemplateOutput>
+end
+
 function C:untagInstanceProfile(input: types.UntagInstanceProfileInput, options?: base_client.InvokeOptions): async.Operation<types.UntagInstanceProfileOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagInstanceProfile as schema.OperationSchema, input, options) as async.Operation<types.UntagInstanceProfileOutput>
 end
@@ -890,6 +1024,14 @@ function C:untagUser(input: types.UntagUserInput, options?: base_client.InvokeOp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagUser as schema.OperationSchema, input, options) as async.Operation<types.UntagUserOutput>
 end
 
+function C:untagWorkloadIdentityProvider(input: types.UntagWorkloadIdentityProviderInput, options?: base_client.InvokeOptions): async.Operation<types.UntagWorkloadIdentityProviderOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagWorkloadIdentityProvider as schema.OperationSchema, input, options) as async.Operation<types.UntagWorkloadIdentityProviderOutput>
+end
+
+function C:untagWorkloadIdentityTemplate(input: types.UntagWorkloadIdentityTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.UntagWorkloadIdentityTemplateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagWorkloadIdentityTemplate as schema.OperationSchema, input, options) as async.Operation<types.UntagWorkloadIdentityTemplateOutput>
+end
+
 function C:updateAccessKey(input: types.UpdateAccessKeyInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAccessKeyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAccessKey as schema.OperationSchema, input, options) as async.Operation<types.UpdateAccessKeyOutput>
 end
@@ -912,6 +1054,10 @@ end
 
 function C:updateLoginProfile(input: types.UpdateLoginProfileInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateLoginProfileOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateLoginProfile as schema.OperationSchema, input, options) as async.Operation<types.UpdateLoginProfileOutput>
+end
+
+function C:updateOpenIDConnectProvider(input: types.UpdateOpenIDConnectProviderInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateOpenIDConnectProviderOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateOpenIDConnectProvider as schema.OperationSchema, input, options) as async.Operation<types.UpdateOpenIDConnectProviderOutput>
 end
 
 function C:updateOpenIDConnectProviderThumbprint(input: types.UpdateOpenIDConnectProviderThumbprintInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateOpenIDConnectProviderThumbprintOutput>
@@ -948,6 +1094,10 @@ end
 
 function C:updateUser(input: types.UpdateUserInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateUserOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateUser as schema.OperationSchema, input, options) as async.Operation<types.UpdateUserOutput>
+end
+
+function C:updateWorkloadIdentityProviderOutboundSigner(input: types.UpdateWorkloadIdentityProviderOutboundSignerInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateWorkloadIdentityProviderOutboundSignerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateWorkloadIdentityProviderOutboundSigner as schema.OperationSchema, input, options) as async.Operation<types.UpdateWorkloadIdentityProviderOutboundSignerOutput>
 end
 
 function C:uploadServerCertificate(input: types.UploadServerCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.UploadServerCertificateOutput>

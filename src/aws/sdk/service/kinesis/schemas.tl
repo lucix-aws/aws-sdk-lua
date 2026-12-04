@@ -10,9 +10,23 @@ local _N = "com.amazonaws.kinesis"
 
 local M: {string:any} = {}
 
+M.AcknowledgeDeadLetterQueueRecordsRequestEntryList = schema.new({ type = "list", list_member = M.AcknowledgeDeadLetterQueueRecordsRequestEntry })
+
+M.AcknowledgeDeadLetterQueueRecordsResultEntryList = schema.new({ type = "list", list_member = M.AcknowledgeDeadLetterQueueRecordsResultEntry })
+
+M.AcknowledgeDeadLetterQueueRecordsErrorEntryList = schema.new({ type = "list", list_member = M.AcknowledgeDeadLetterQueueRecordsErrorEntry })
+
+M.AcknowledgeQueueRecordsRequestEntryList = schema.new({ type = "list", list_member = M.AcknowledgeQueueRecordsRequestEntry })
+
+M.AcknowledgeQueueRecordsResultEntryList = schema.new({ type = "list", list_member = M.AcknowledgeQueueRecordsResultEntry })
+
+M.AcknowledgeQueueRecordsErrorEntryList = schema.new({ type = "list", list_member = M.AcknowledgeQueueRecordsErrorEntry })
+
 M.TagMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.ChannelStreamConfigurationList = schema.new({ type = "list", list_member = M.ChannelStreamConfiguration })
+
+M.QueueStreamConfigurationList = schema.new({ type = "list", list_member = M.QueueStreamConfiguration })
 
 M.MetricsNameList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -23,6 +37,10 @@ M.ChildShardList = schema.new({ type = "list", list_member = M.ChildShard })
 M.StreamFilterList = schema.new({ type = "list", list_member = M.StreamFilter })
 
 M.ChannelSummaryList = schema.new({ type = "list", list_member = M.ChannelSummary })
+
+M.QueueStreamFilterList = schema.new({ type = "list", list_member = M.QueueStreamFilter })
+
+M.QueueSummaryList = schema.new({ type = "list", list_member = M.QueueSummary })
 
 M.ShardList = schema.new({ type = "list", list_member = M.Shard })
 
@@ -38,7 +56,27 @@ M.PutRecordsRequestEntryList = schema.new({ type = "list", list_member = M.PutRe
 
 M.PutRecordsResultEntryList = schema.new({ type = "list", list_member = M.PutRecordsResultEntry })
 
+M.QueueRecordList = schema.new({ type = "list", list_member = M.QueueRecord })
+
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
+
+M.RestoreDeadLetterQueueRecordsRequestEntryList = schema.new({ type = "list", list_member = M.RestoreDeadLetterQueueRecordsRequestEntry })
+
+M.RestoreDeadLetterQueueRecordsResultEntryList = schema.new({ type = "list", list_member = M.RestoreDeadLetterQueueRecordsResultEntry })
+
+M.RestoreDeadLetterQueueRecordsErrorEntryList = schema.new({ type = "list", list_member = M.RestoreDeadLetterQueueRecordsErrorEntry })
+
+M.UpdateDeadLetterQueueRecordsVisibilityRequestEntryList = schema.new({ type = "list", list_member = M.UpdateDeadLetterQueueRecordsVisibilityRequestEntry })
+
+M.UpdateDeadLetterQueueRecordsVisibilityResultEntryList = schema.new({ type = "list", list_member = M.UpdateDeadLetterQueueRecordsVisibilityResultEntry })
+
+M.UpdateDeadLetterQueueRecordsVisibilityErrorEntryList = schema.new({ type = "list", list_member = M.UpdateDeadLetterQueueRecordsVisibilityErrorEntry })
+
+M.UpdateQueueRecordsVisibilityRequestEntryList = schema.new({ type = "list", list_member = M.UpdateQueueRecordsVisibilityRequestEntry })
+
+M.UpdateQueueRecordsVisibilityResultEntryList = schema.new({ type = "list", list_member = M.UpdateQueueRecordsVisibilityResultEntry })
+
+M.UpdateQueueRecordsVisibilityErrorEntryList = schema.new({ type = "list", list_member = M.UpdateQueueRecordsVisibilityErrorEntry })
 
 M.S3TablesConfigurationList = schema.new({ type = "list", list_member = M.S3TablesConfiguration })
 
@@ -49,6 +87,8 @@ M.EnhancedMonitoringList = schema.new({ type = "list", list_member = M.EnhancedM
 M.ShardIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ChannelStreamIdentifierList = schema.new({ type = "list", list_member = M.ChannelStreamIdentifier })
+
+M.QueueStreamIdentifierList = schema.new({ type = "list", list_member = M.QueueStreamIdentifier })
 
 M.PartitionFieldList = schema.new({ type = "list", list_member = M.PartitionField })
 
@@ -64,6 +104,302 @@ M.AccessDeniedException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AcknowledgeDeadLetterQueueRecordsRequestEntry = schema.new({
+    id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsRequestEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsRequestEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AcknowledgeDeadLetterQueueRecordsInput = schema.new({
+    id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Entries = schema.new({
+            id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsInput", "Entries"),
+            type = "list",
+            name = "Entries",
+            target_id = prelude.Document.id,
+            list_member = M.AcknowledgeDeadLetterQueueRecordsRequestEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AcknowledgeDeadLetterQueueRecordsErrorEntry = schema.new({
+    id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsErrorEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsErrorEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsErrorEntry", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsErrorEntry", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AcknowledgeDeadLetterQueueRecordsResultEntry = schema.new({
+    id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsResultEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsResultEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AcknowledgeDeadLetterQueueRecordsOutput = schema.new({
+    id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsOutput"),
+    type = "structure",
+    members = {
+        Successful = schema.new({
+            id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsOutput", "Successful"),
+            type = "list",
+            name = "Successful",
+            target_id = prelude.Document.id,
+            list_member = M.AcknowledgeDeadLetterQueueRecordsResultEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Failed = schema.new({
+            id = id.from(_N, "AcknowledgeDeadLetterQueueRecordsOutput", "Failed"),
+            type = "list",
+            name = "Failed",
+            target_id = prelude.Document.id,
+            list_member = M.AcknowledgeDeadLetterQueueRecordsErrorEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InternalFailureException = schema.new({
+    id = id.from(_N, "InternalFailureException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "server" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InternalFailureException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidArgumentException = schema.new({
+    id = id.from(_N, "InvalidArgumentException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidArgumentException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ThrottlingException = schema.new({
+    id = id.from(_N, "ThrottlingException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ThrottlingException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AcknowledgeQueueRecordsRequestEntry = schema.new({
+    id = id.from(_N, "AcknowledgeQueueRecordsRequestEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "AcknowledgeQueueRecordsRequestEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AcknowledgeQueueRecordsInput = schema.new({
+    id = id.from(_N, "AcknowledgeQueueRecordsInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "AcknowledgeQueueRecordsInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Entries = schema.new({
+            id = id.from(_N, "AcknowledgeQueueRecordsInput", "Entries"),
+            type = "list",
+            name = "Entries",
+            target_id = prelude.Document.id,
+            list_member = M.AcknowledgeQueueRecordsRequestEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AcknowledgeQueueRecordsErrorEntry = schema.new({
+    id = id.from(_N, "AcknowledgeQueueRecordsErrorEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "AcknowledgeQueueRecordsErrorEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AcknowledgeQueueRecordsErrorEntry", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "AcknowledgeQueueRecordsErrorEntry", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AcknowledgeQueueRecordsResultEntry = schema.new({
+    id = id.from(_N, "AcknowledgeQueueRecordsResultEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "AcknowledgeQueueRecordsResultEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AcknowledgeQueueRecordsOutput = schema.new({
+    id = id.from(_N, "AcknowledgeQueueRecordsOutput"),
+    type = "structure",
+    members = {
+        Successful = schema.new({
+            id = id.from(_N, "AcknowledgeQueueRecordsOutput", "Successful"),
+            type = "list",
+            name = "Successful",
+            target_id = prelude.Document.id,
+            list_member = M.AcknowledgeQueueRecordsResultEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Failed = schema.new({
+            id = id.from(_N, "AcknowledgeQueueRecordsOutput", "Failed"),
+            type = "list",
+            name = "Failed",
+            target_id = prelude.Document.id,
+            list_member = M.AcknowledgeQueueRecordsErrorEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -106,22 +442,6 @@ M.AddTagsToStreamInput = schema.new({
 
 M.AddTagsToStreamOutput = prelude.Unit
 
-M.InvalidArgumentException = schema.new({
-    id = id.from(_N, "InvalidArgumentException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InvalidArgumentException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.LimitExceededException = schema.new({
     id = id.from(_N, "LimitExceededException"),
     type = "structure",
@@ -147,22 +467,6 @@ M.ResourceInUseException = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "ResourceInUseException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.ResourceNotFoundException = schema.new({
-    id = id.from(_N, "ResourceNotFoundException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -1238,6 +1542,211 @@ M.ValidationException = schema.new({
     },
 })
 
+M.DeadLetterConfiguration = schema.new({
+    id = id.from(_N, "DeadLetterConfiguration"),
+    type = "structure",
+    members = {
+        TargetType = schema.new({
+            id = id.from(_N, "DeadLetterConfiguration", "TargetType"),
+            type = "string",
+            name = "TargetType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxReceiveCount = schema.new({
+            id = id.from(_N, "DeadLetterConfiguration", "MaxReceiveCount"),
+            type = "integer",
+            name = "MaxReceiveCount",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.QueueAttributes = schema.new({
+    id = id.from(_N, "QueueAttributes"),
+    type = "structure",
+    members = {
+        VisibilityTimeoutSeconds = schema.new({
+            id = id.from(_N, "QueueAttributes", "VisibilityTimeoutSeconds"),
+            type = "integer",
+            name = "VisibilityTimeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        DeadLetterConfiguration = schema.new({
+            id = id.from(_N, "QueueAttributes", "DeadLetterConfiguration"),
+            type = "structure",
+            name = "DeadLetterConfiguration",
+            target_id = id.from(_N, "DeadLetterConfiguration"),
+            target = M.DeadLetterConfiguration,
+        }),
+    },
+})
+
+M.QueueStartingPosition = schema.new({
+    id = id.from(_N, "QueueStartingPosition"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "QueueStartingPosition", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Timestamp = schema.new({
+            id = id.from(_N, "QueueStartingPosition", "Timestamp"),
+            type = "timestamp",
+            name = "Timestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.QueueStreamConfiguration = schema.new({
+    id = id.from(_N, "QueueStreamConfiguration"),
+    type = "structure",
+    members = {
+        StreamARN = schema.new({
+            id = id.from(_N, "QueueStreamConfiguration", "StreamARN"),
+            type = "string",
+            name = "StreamARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartingPosition = schema.new({
+            id = id.from(_N, "QueueStreamConfiguration", "StartingPosition"),
+            type = "structure",
+            name = "StartingPosition",
+            target_id = id.from(_N, "QueueStartingPosition"),
+            target = M.QueueStartingPosition,
+        }),
+    },
+})
+
+M.CreateQueueInput = schema.new({
+    id = id.from(_N, "CreateQueueInput"),
+    type = "structure",
+    members = {
+        QueueName = schema.new({
+            id = id.from(_N, "CreateQueueInput", "QueueName"),
+            type = "string",
+            name = "QueueName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StreamConfigurationList = schema.new({
+            id = id.from(_N, "CreateQueueInput", "StreamConfigurationList"),
+            type = "list",
+            name = "StreamConfigurationList",
+            target_id = prelude.Document.id,
+            list_member = M.QueueStreamConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueAttributes = schema.new({
+            id = id.from(_N, "CreateQueueInput", "QueueAttributes"),
+            type = "structure",
+            name = "QueueAttributes",
+            target_id = id.from(_N, "QueueAttributes"),
+            target = M.QueueAttributes,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateQueueInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.QueueDescription = schema.new({
+    id = id.from(_N, "QueueDescription"),
+    type = "structure",
+    members = {
+        QueueName = schema.new({
+            id = id.from(_N, "QueueDescription", "QueueName"),
+            type = "string",
+            name = "QueueName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueARN = schema.new({
+            id = id.from(_N, "QueueDescription", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueStatus = schema.new({
+            id = id.from(_N, "QueueDescription", "QueueStatus"),
+            type = "string",
+            name = "QueueStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueCreationTimestamp = schema.new({
+            id = id.from(_N, "QueueDescription", "QueueCreationTimestamp"),
+            type = "timestamp",
+            name = "QueueCreationTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StreamConfigurationList = schema.new({
+            id = id.from(_N, "QueueDescription", "StreamConfigurationList"),
+            type = "list",
+            name = "StreamConfigurationList",
+            target_id = prelude.Document.id,
+            list_member = M.QueueStreamConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueAttributes = schema.new({
+            id = id.from(_N, "QueueDescription", "QueueAttributes"),
+            type = "structure",
+            name = "QueueAttributes",
+            target_id = id.from(_N, "QueueAttributes"),
+            target = M.QueueAttributes,
+        }),
+    },
+})
+
+M.CreateQueueOutput = schema.new({
+    id = id.from(_N, "CreateQueueOutput"),
+    type = "structure",
+    members = {
+        QueueDescription = schema.new({
+            id = id.from(_N, "CreateQueueOutput", "QueueDescription"),
+            type = "structure",
+            name = "QueueDescription",
+            target_id = id.from(_N, "QueueDescription"),
+            target = M.QueueDescription,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.StreamModeDetails = schema.new({
     id = id.from(_N, "StreamModeDetails"),
     type = "structure",
@@ -1364,6 +1873,24 @@ M.DeleteChannelInput = schema.new({
 })
 
 M.DeleteChannelOutput = prelude.Unit
+
+M.DeleteQueueInput = schema.new({
+    id = id.from(_N, "DeleteQueueInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "DeleteQueueInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteQueueOutput = prelude.Unit
 
 M.DeleteResourcePolicyInput = schema.new({
     id = id.from(_N, "DeleteResourcePolicyInput"),
@@ -1597,6 +2124,39 @@ M.DescribeLimitsOutput = schema.new({
             type = "integer",
             name = "ChannelCountLimit",
             target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.DescribeQueueInput = schema.new({
+    id = id.from(_N, "DescribeQueueInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "DescribeQueueInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DescribeQueueOutput = schema.new({
+    id = id.from(_N, "DescribeQueueOutput"),
+    type = "structure",
+    members = {
+        QueueDescription = schema.new({
+            id = id.from(_N, "DescribeQueueOutput", "QueueDescription"),
+            type = "structure",
+            name = "QueueDescription",
+            target_id = id.from(_N, "QueueDescription"),
+            target = M.QueueDescription,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -2055,6 +2615,12 @@ M.StreamDescriptionSummary = schema.new({
             name = "RecordDistributionStrategy",
             target_id = prelude.String.id,
         }),
+        QueueCount = schema.new({
+            id = id.from(_N, "StreamDescriptionSummary", "QueueCount"),
+            type = "integer",
+            name = "QueueCount",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 
@@ -2378,22 +2944,6 @@ M.GetRecordsOutput = schema.new({
     },
 })
 
-M.InternalFailureException = schema.new({
-    id = id.from(_N, "InternalFailureException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "server" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InternalFailureException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.ProvisionedThroughputExceededException = schema.new({
     id = id.from(_N, "ProvisionedThroughputExceededException"),
     type = "structure",
@@ -2622,6 +3172,155 @@ M.ListChannelsOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListChannelsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.QueueStreamFilter = schema.new({
+    id = id.from(_N, "QueueStreamFilter"),
+    type = "structure",
+    members = {
+        StreamARN = schema.new({
+            id = id.from(_N, "QueueStreamFilter", "StreamARN"),
+            type = "string",
+            name = "StreamARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StreamCreationTimestamp = schema.new({
+            id = id.from(_N, "QueueStreamFilter", "StreamCreationTimestamp"),
+            type = "timestamp",
+            name = "StreamCreationTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListQueuesInput = schema.new({
+    id = id.from(_N, "ListQueuesInput"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListQueuesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListQueuesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        StreamFilter = schema.new({
+            id = id.from(_N, "ListQueuesInput", "StreamFilter"),
+            type = "list",
+            name = "StreamFilter",
+            target_id = prelude.Document.id,
+            list_member = M.QueueStreamFilter,
+        }),
+    },
+})
+
+M.QueueStreamIdentifier = schema.new({
+    id = id.from(_N, "QueueStreamIdentifier"),
+    type = "structure",
+    members = {
+        StreamARN = schema.new({
+            id = id.from(_N, "QueueStreamIdentifier", "StreamARN"),
+            type = "string",
+            name = "StreamARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StreamCreationTimestamp = schema.new({
+            id = id.from(_N, "QueueStreamIdentifier", "StreamCreationTimestamp"),
+            type = "timestamp",
+            name = "StreamCreationTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.QueueSummary = schema.new({
+    id = id.from(_N, "QueueSummary"),
+    type = "structure",
+    members = {
+        QueueName = schema.new({
+            id = id.from(_N, "QueueSummary", "QueueName"),
+            type = "string",
+            name = "QueueName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueARN = schema.new({
+            id = id.from(_N, "QueueSummary", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueStatus = schema.new({
+            id = id.from(_N, "QueueSummary", "QueueStatus"),
+            type = "string",
+            name = "QueueStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueCreationTimestamp = schema.new({
+            id = id.from(_N, "QueueSummary", "QueueCreationTimestamp"),
+            type = "timestamp",
+            name = "QueueCreationTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Streams = schema.new({
+            id = id.from(_N, "QueueSummary", "Streams"),
+            type = "list",
+            name = "Streams",
+            target_id = prelude.Document.id,
+            list_member = M.QueueStreamIdentifier,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListQueuesOutput = schema.new({
+    id = id.from(_N, "ListQueuesOutput"),
+    type = "structure",
+    members = {
+        QueueSummaries = schema.new({
+            id = id.from(_N, "ListQueuesOutput", "QueueSummaries"),
+            type = "list",
+            name = "QueueSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.QueueSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListQueuesOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -3321,6 +4020,175 @@ M.PutResourcePolicyInput = schema.new({
 
 M.PutResourcePolicyOutput = prelude.Unit
 
+M.ReceiveDeadLetterQueueRecordsInput = schema.new({
+    id = id.from(_N, "ReceiveDeadLetterQueueRecordsInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "ReceiveDeadLetterQueueRecordsInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Limit = schema.new({
+            id = id.from(_N, "ReceiveDeadLetterQueueRecordsInput", "Limit"),
+            type = "integer",
+            name = "Limit",
+            target_id = prelude.Integer.id,
+        }),
+        WaitTimeSeconds = schema.new({
+            id = id.from(_N, "ReceiveDeadLetterQueueRecordsInput", "WaitTimeSeconds"),
+            type = "integer",
+            name = "WaitTimeSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        VisibilityTimeoutSeconds = schema.new({
+            id = id.from(_N, "ReceiveDeadLetterQueueRecordsInput", "VisibilityTimeoutSeconds"),
+            type = "integer",
+            name = "VisibilityTimeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.QueueRecord = schema.new({
+    id = id.from(_N, "QueueRecord"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "QueueRecord", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RecordId = schema.new({
+            id = id.from(_N, "QueueRecord", "RecordId"),
+            type = "string",
+            name = "RecordId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PartitionKey = schema.new({
+            id = id.from(_N, "QueueRecord", "PartitionKey"),
+            type = "string",
+            name = "PartitionKey",
+            target_id = prelude.String.id,
+        }),
+        Data = schema.new({
+            id = id.from(_N, "QueueRecord", "Data"),
+            type = "blob",
+            name = "Data",
+            target_id = prelude.Blob.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ApproximateArrivalTimestamp = schema.new({
+            id = id.from(_N, "QueueRecord", "ApproximateArrivalTimestamp"),
+            type = "timestamp",
+            name = "ApproximateArrivalTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FirstReceiveTimestamp = schema.new({
+            id = id.from(_N, "QueueRecord", "FirstReceiveTimestamp"),
+            type = "timestamp",
+            name = "FirstReceiveTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReceiveCount = schema.new({
+            id = id.from(_N, "QueueRecord", "ReceiveCount"),
+            type = "integer",
+            name = "ReceiveCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ReceiveDeadLetterQueueRecordsOutput = schema.new({
+    id = id.from(_N, "ReceiveDeadLetterQueueRecordsOutput"),
+    type = "structure",
+    members = {
+        QueueRecords = schema.new({
+            id = id.from(_N, "ReceiveDeadLetterQueueRecordsOutput", "QueueRecords"),
+            type = "list",
+            name = "QueueRecords",
+            target_id = prelude.Document.id,
+            list_member = M.QueueRecord,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ReceiveQueueRecordsInput = schema.new({
+    id = id.from(_N, "ReceiveQueueRecordsInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "ReceiveQueueRecordsInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Limit = schema.new({
+            id = id.from(_N, "ReceiveQueueRecordsInput", "Limit"),
+            type = "integer",
+            name = "Limit",
+            target_id = prelude.Integer.id,
+        }),
+        WaitTimeSeconds = schema.new({
+            id = id.from(_N, "ReceiveQueueRecordsInput", "WaitTimeSeconds"),
+            type = "integer",
+            name = "WaitTimeSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        VisibilityTimeoutSeconds = schema.new({
+            id = id.from(_N, "ReceiveQueueRecordsInput", "VisibilityTimeoutSeconds"),
+            type = "integer",
+            name = "VisibilityTimeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ReceiveQueueRecordsOutput = schema.new({
+    id = id.from(_N, "ReceiveQueueRecordsOutput"),
+    type = "structure",
+    members = {
+        QueueRecords = schema.new({
+            id = id.from(_N, "ReceiveQueueRecordsOutput", "QueueRecords"),
+            type = "list",
+            name = "QueueRecords",
+            target_id = prelude.Document.id,
+            list_member = M.QueueRecord,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.RegisterStreamConsumerInput = schema.new({
     id = id.from(_N, "RegisterStreamConsumerInput"),
     type = "structure",
@@ -3413,6 +4281,122 @@ M.RemoveTagsFromStreamInput = schema.new({
 })
 
 M.RemoveTagsFromStreamOutput = prelude.Unit
+
+M.RestoreDeadLetterQueueRecordsRequestEntry = schema.new({
+    id = id.from(_N, "RestoreDeadLetterQueueRecordsRequestEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "RestoreDeadLetterQueueRecordsRequestEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RestoreDeadLetterQueueRecordsInput = schema.new({
+    id = id.from(_N, "RestoreDeadLetterQueueRecordsInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "RestoreDeadLetterQueueRecordsInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Entries = schema.new({
+            id = id.from(_N, "RestoreDeadLetterQueueRecordsInput", "Entries"),
+            type = "list",
+            name = "Entries",
+            target_id = prelude.Document.id,
+            list_member = M.RestoreDeadLetterQueueRecordsRequestEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RestoreDeadLetterQueueRecordsErrorEntry = schema.new({
+    id = id.from(_N, "RestoreDeadLetterQueueRecordsErrorEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "RestoreDeadLetterQueueRecordsErrorEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "RestoreDeadLetterQueueRecordsErrorEntry", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "RestoreDeadLetterQueueRecordsErrorEntry", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RestoreDeadLetterQueueRecordsResultEntry = schema.new({
+    id = id.from(_N, "RestoreDeadLetterQueueRecordsResultEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "RestoreDeadLetterQueueRecordsResultEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RestoreDeadLetterQueueRecordsOutput = schema.new({
+    id = id.from(_N, "RestoreDeadLetterQueueRecordsOutput"),
+    type = "structure",
+    members = {
+        Successful = schema.new({
+            id = id.from(_N, "RestoreDeadLetterQueueRecordsOutput", "Successful"),
+            type = "list",
+            name = "Successful",
+            target_id = prelude.Document.id,
+            list_member = M.RestoreDeadLetterQueueRecordsResultEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Failed = schema.new({
+            id = id.from(_N, "RestoreDeadLetterQueueRecordsOutput", "Failed"),
+            type = "list",
+            name = "Failed",
+            target_id = prelude.Document.id,
+            list_member = M.RestoreDeadLetterQueueRecordsErrorEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
 
 M.SplitShardInput = schema.new({
     id = id.from(_N, "SplitShardInput"),
@@ -3966,6 +4950,131 @@ M.UpdateChannelOutput = schema.new({
     },
 })
 
+M.UpdateDeadLetterQueueRecordsVisibilityRequestEntry = schema.new({
+    id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityRequestEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityRequestEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        VisibilityTimeoutSeconds = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityRequestEntry", "VisibilityTimeoutSeconds"),
+            type = "integer",
+            name = "VisibilityTimeoutSeconds",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateDeadLetterQueueRecordsVisibilityInput = schema.new({
+    id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Entries = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityInput", "Entries"),
+            type = "list",
+            name = "Entries",
+            target_id = prelude.Document.id,
+            list_member = M.UpdateDeadLetterQueueRecordsVisibilityRequestEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateDeadLetterQueueRecordsVisibilityErrorEntry = schema.new({
+    id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityErrorEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityErrorEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityErrorEntry", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityErrorEntry", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateDeadLetterQueueRecordsVisibilityResultEntry = schema.new({
+    id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityResultEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityResultEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateDeadLetterQueueRecordsVisibilityOutput = schema.new({
+    id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityOutput"),
+    type = "structure",
+    members = {
+        Successful = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityOutput", "Successful"),
+            type = "list",
+            name = "Successful",
+            target_id = prelude.Document.id,
+            list_member = M.UpdateDeadLetterQueueRecordsVisibilityResultEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Failed = schema.new({
+            id = id.from(_N, "UpdateDeadLetterQueueRecordsVisibilityOutput", "Failed"),
+            type = "list",
+            name = "Failed",
+            target_id = prelude.Document.id,
+            list_member = M.UpdateDeadLetterQueueRecordsVisibilityErrorEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.UpdateMaxRecordSizeInput = schema.new({
     id = id.from(_N, "UpdateMaxRecordSizeInput"),
     type = "structure",
@@ -3995,6 +5104,174 @@ M.UpdateMaxRecordSizeInput = schema.new({
 })
 
 M.UpdateMaxRecordSizeOutput = prelude.Unit
+
+M.UpdateQueueInput = schema.new({
+    id = id.from(_N, "UpdateQueueInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "UpdateQueueInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueAttributes = schema.new({
+            id = id.from(_N, "UpdateQueueInput", "QueueAttributes"),
+            type = "structure",
+            name = "QueueAttributes",
+            target_id = id.from(_N, "QueueAttributes"),
+            target = M.QueueAttributes,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateQueueOutput = schema.new({
+    id = id.from(_N, "UpdateQueueOutput"),
+    type = "structure",
+    members = {
+        QueueDescription = schema.new({
+            id = id.from(_N, "UpdateQueueOutput", "QueueDescription"),
+            type = "structure",
+            name = "QueueDescription",
+            target_id = id.from(_N, "QueueDescription"),
+            target = M.QueueDescription,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateQueueRecordsVisibilityRequestEntry = schema.new({
+    id = id.from(_N, "UpdateQueueRecordsVisibilityRequestEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityRequestEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        VisibilityTimeoutSeconds = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityRequestEntry", "VisibilityTimeoutSeconds"),
+            type = "integer",
+            name = "VisibilityTimeoutSeconds",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateQueueRecordsVisibilityInput = schema.new({
+    id = id.from(_N, "UpdateQueueRecordsVisibilityInput"),
+    type = "structure",
+    members = {
+        QueueARN = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityInput", "QueueARN"),
+            type = "string",
+            name = "QueueARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Entries = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityInput", "Entries"),
+            type = "list",
+            name = "Entries",
+            target_id = prelude.Document.id,
+            list_member = M.UpdateQueueRecordsVisibilityRequestEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateQueueRecordsVisibilityErrorEntry = schema.new({
+    id = id.from(_N, "UpdateQueueRecordsVisibilityErrorEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityErrorEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityErrorEntry", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityErrorEntry", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateQueueRecordsVisibilityResultEntry = schema.new({
+    id = id.from(_N, "UpdateQueueRecordsVisibilityResultEntry"),
+    type = "structure",
+    members = {
+        ReceiptHandle = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityResultEntry", "ReceiptHandle"),
+            type = "string",
+            name = "ReceiptHandle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateQueueRecordsVisibilityOutput = schema.new({
+    id = id.from(_N, "UpdateQueueRecordsVisibilityOutput"),
+    type = "structure",
+    members = {
+        Successful = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityOutput", "Successful"),
+            type = "list",
+            name = "Successful",
+            target_id = prelude.Document.id,
+            list_member = M.UpdateQueueRecordsVisibilityResultEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Failed = schema.new({
+            id = id.from(_N, "UpdateQueueRecordsVisibilityOutput", "Failed"),
+            type = "list",
+            name = "Failed",
+            target_id = prelude.Document.id,
+            list_member = M.UpdateQueueRecordsVisibilityErrorEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
 
 M.UpdateShardCountInput = schema.new({
     id = id.from(_N, "UpdateShardCountInput"),
@@ -4228,6 +5505,42 @@ M.Service = schema.service({
     },
 })
 
+M.AcknowledgeDeadLetterQueueRecords = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "AcknowledgeDeadLetterQueueRecords"),
+    input = M.AcknowledgeDeadLetterQueueRecordsInput,
+    output = M.AcknowledgeDeadLetterQueueRecordsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
+            OperationType = { value = "data" },
+        },
+    },
+})
+
+M.AcknowledgeQueueRecords = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "AcknowledgeQueueRecords"),
+    input = M.AcknowledgeQueueRecordsInput,
+    output = M.AcknowledgeQueueRecordsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
+            OperationType = { value = "data" },
+        },
+    },
+})
+
 M.AddTagsToStream = schema.operation({
     id = id.from("com.amazonaws.kinesis", "AddTagsToStream"),
     input = M.AddTagsToStreamInput,
@@ -4255,6 +5568,21 @@ M.CreateChannel = schema.operation({
             { scheme_id = "aws.auth#sigv4" },
         },
         [traits.STATIC_CONTEXT_PARAMS] = {
+            OperationType = { value = "control" },
+        },
+    },
+})
+
+M.CreateQueue = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "CreateQueue"),
+    input = M.CreateQueueInput,
+    output = M.CreateQueueOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
             OperationType = { value = "control" },
         },
     },
@@ -4304,6 +5632,24 @@ M.DeleteChannel = schema.operation({
             ChannelARN = "ChannelARN",
         },
         [traits.STATIC_CONTEXT_PARAMS] = {
+            OperationType = { value = "control" },
+        },
+    },
+})
+
+M.DeleteQueue = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "DeleteQueue"),
+    input = M.DeleteQueueInput,
+    output = M.DeleteQueueOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
             OperationType = { value = "control" },
         },
     },
@@ -4404,6 +5750,24 @@ M.DescribeLimits = schema.operation({
             { scheme_id = "aws.auth#sigv4" },
         },
         [traits.STATIC_CONTEXT_PARAMS] = {
+            OperationType = { value = "control" },
+        },
+    },
+})
+
+M.DescribeQueue = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "DescribeQueue"),
+    input = M.DescribeQueueInput,
+    output = M.DescribeQueueOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
             OperationType = { value = "control" },
         },
     },
@@ -4586,6 +5950,21 @@ M.ListChannels = schema.operation({
     },
 })
 
+M.ListQueues = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "ListQueues"),
+    input = M.ListQueuesInput,
+    output = M.ListQueuesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
+            OperationType = { value = "control" },
+        },
+    },
+})
+
 M.ListShards = schema.operation({
     id = id.from("com.amazonaws.kinesis", "ListShards"),
     input = M.ListShardsInput,
@@ -4744,6 +6123,42 @@ M.PutResourcePolicy = schema.operation({
     },
 })
 
+M.ReceiveDeadLetterQueueRecords = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "ReceiveDeadLetterQueueRecords"),
+    input = M.ReceiveDeadLetterQueueRecordsInput,
+    output = M.ReceiveDeadLetterQueueRecordsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
+            OperationType = { value = "data" },
+        },
+    },
+})
+
+M.ReceiveQueueRecords = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "ReceiveQueueRecords"),
+    input = M.ReceiveQueueRecordsInput,
+    output = M.ReceiveQueueRecordsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
+            OperationType = { value = "data" },
+        },
+    },
+})
+
 M.RegisterStreamConsumer = schema.operation({
     id = id.from("com.amazonaws.kinesis", "RegisterStreamConsumer"),
     input = M.RegisterStreamConsumerInput,
@@ -4776,6 +6191,24 @@ M.RemoveTagsFromStream = schema.operation({
         },
         [traits.STATIC_CONTEXT_PARAMS] = {
             OperationType = { value = "control" },
+        },
+    },
+})
+
+M.RestoreDeadLetterQueueRecords = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "RestoreDeadLetterQueueRecords"),
+    input = M.RestoreDeadLetterQueueRecordsInput,
+    output = M.RestoreDeadLetterQueueRecordsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
+            OperationType = { value = "data" },
         },
     },
 })
@@ -4920,6 +6353,24 @@ M.UpdateChannel = schema.operation({
     },
 })
 
+M.UpdateDeadLetterQueueRecordsVisibility = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "UpdateDeadLetterQueueRecordsVisibility"),
+    input = M.UpdateDeadLetterQueueRecordsVisibilityInput,
+    output = M.UpdateDeadLetterQueueRecordsVisibilityOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
+            OperationType = { value = "data" },
+        },
+    },
+})
+
 M.UpdateMaxRecordSize = schema.operation({
     id = id.from("com.amazonaws.kinesis", "UpdateMaxRecordSize"),
     input = M.UpdateMaxRecordSizeInput,
@@ -4934,6 +6385,42 @@ M.UpdateMaxRecordSize = schema.operation({
         },
         [traits.STATIC_CONTEXT_PARAMS] = {
             OperationType = { value = "control" },
+        },
+    },
+})
+
+M.UpdateQueue = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "UpdateQueue"),
+    input = M.UpdateQueueInput,
+    output = M.UpdateQueueOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
+            OperationType = { value = "control" },
+        },
+    },
+})
+
+M.UpdateQueueRecordsVisibility = schema.operation({
+    id = id.from("com.amazonaws.kinesis", "UpdateQueueRecordsVisibility"),
+    input = M.UpdateQueueRecordsVisibilityInput,
+    output = M.UpdateQueueRecordsVisibilityOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            QueueARN = "QueueARN",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            ResourceType = { value = "queue" },
+            OperationType = { value = "data" },
         },
     },
 })

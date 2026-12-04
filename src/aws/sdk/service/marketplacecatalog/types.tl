@@ -8,6 +8,25 @@ local record M
         Message: string
     end
 
+    -- An additional resource for a listing, with its type, display text, and URL.
+    record AdditionalResource
+        -- The type of the resource. Currently, the only value that the service returns is
+        -- Link.
+        Type: string
+        -- The text to display for the resource.
+        Text: string
+        -- The URL of the resource.
+        Url: string
+    end
+
+    -- A proposed set of additional resources for a listing.
+    record AdditionalResourcesAlternative
+        -- The proposed additional resources.
+        Value: {AdditionalResource}
+        -- Why this alternative is recommended.
+        Rationale: string
+    end
+
     -- Object that allows filtering on entity id of an AMI product.
     record AmiProductEntityIdFilter
         -- A string array of unique entity id values to be filtered on.
@@ -122,6 +141,34 @@ local record M
         DeliveryOptionId: string
     end
 
+    enum ListingQualityTier
+        "NEEDS_IMPROVEMENT"
+        "BASIC"
+        "STRONG"
+        "EXCELLENT"
+    end
+
+    -- The details of the resource assessed under the Listing Quality framework.
+    record ListingQualitySummary
+        -- The quality tier of the listing. Valid values are NEEDS_IMPROVEMENT,
+        -- BASIC, STRONG, and EXCELLENT.
+        Tier: string
+        -- The revision of the entity that the tier was evaluated against. To check whether the
+        -- tier is out of date, compare this value with the current revision of the entity.
+        EntityRevision: string
+    end
+
+    -- The details of the resource assessed under the Listing Recommendations framework.
+    record ListingRecommendationsSummary
+        -- The quality tier of the listing. Valid values are NEEDS_IMPROVEMENT,
+        -- BASIC, STRONG, and EXCELLENT.
+        Tier: string
+        -- The revision of the entity that the recommendations were generated against. To check whether
+        -- the recommendations are out of date, compare this value with the current revision of the
+        -- entity.
+        EntityRevision: string
+    end
+
     -- The framework-specific details of the assessed resource. Exactly one member is set,
     -- corresponding to the framework that was assessed.
     record FrameworkSummary
@@ -129,6 +176,10 @@ local record M
         AMISecuritySummary: AMISecuritySummary
         -- The details of the resource assessed under the Container Security framework.
         ContainerSecuritySummary: ContainerSecuritySummary
+        -- The details of the resource assessed under the Listing Quality framework.
+        ListingQualitySummary: ListingQualitySummary
+        -- The details of the resource assessed under the Listing Recommendations framework.
+        ListingRecommendationsSummary: ListingRecommendationsSummary
     end
 
     -- Summarized information about an assessment.
@@ -164,6 +215,11 @@ local record M
         -- The unique ID of the change set that triggered the assessments you want to
         -- list.
         ChangeSetId: string
+        -- A list of up to 50 entity IDs whose assessments you want to list. The response includes
+        -- only the latest published assessment of each entity. You must also specify
+        -- FrameworkId in the request, and you can't combine EntityIds
+        -- with EntityId or ChangeSetId.
+        EntityIds: {string}
     end
 
     -- An object that contains entity ID and the catalog in which the entity is present.
@@ -323,6 +379,265 @@ local record M
         "EXEMPTION_PASS"
     end
 
+    enum RecommendedFeatureId
+        "REQUEST_PRIVATE_OFFER"
+        "REQUEST_A_DEMO"
+        "PROMOTIONAL_MEDIA"
+        "FREE_TRIAL"
+        "QUICK_LAUNCH"
+    end
+
+    enum RecommendationSeverity
+        "BLOCKING"
+        "ADVISORY"
+    end
+
+    enum RecommendedFeatureStatus
+        "PASS"
+        "FAIL"
+    end
+
+    -- A recommended AWS Marketplace feature for a listing.
+    record FeatureRecommendation
+        -- The feature that is recommended. Valid values are
+        -- REQUEST_PRIVATE_OFFER, REQUEST_A_DEMO,
+        -- PROMOTIONAL_MEDIA, FREE_TRIAL, and
+        -- QUICK_LAUNCH.
+        FeatureId: string
+        -- What you should do. It might contain a link to the console.
+        Action: string
+        -- Why the feature is recommended.
+        Rationale: string
+        -- How much the recommendation blocks the listing. Valid values are
+        -- BLOCKING and ADVISORY.
+        Severity: string
+        -- Whether the listing has the feature. Valid values are:
+        -- PASS - The listing already has the feature.
+        -- FAIL - The feature is one to turn on.
+        Status: string
+    end
+
+    -- The feature recommendations for a listing, for a product or a solution.
+    record FeatureRecommendations
+        -- The recommended features, in ranked order. The list has at most one entry for each
+        -- feature and up to 5 entries.
+        Recommendations: {FeatureRecommendation}
+    end
+
+    -- A recommended case study.
+    record ListingCaseStudy
+        -- The ID of the case study entity. Identify a case study by this ID and not by
+        -- Title, which you can edit.
+        Id: string
+        -- The title of the case study.
+        Title: string
+        -- Why this case study was selected.
+        Rationale: string
+    end
+
+    -- A proposed set of case studies for a solution.
+    record CaseStudiesAlternative
+        -- The proposed case studies.
+        Value: {ListingCaseStudy}
+        -- Why this set of case studies fits the solution.
+        Rationale: string
+    end
+
+    -- A proposed text value for a listing field.
+    record TextAlternative
+        -- The proposed text. The limit of the field itself, such as 255 characters for a
+        -- title, applies.
+        Value: string
+        -- Why this alternative is recommended.
+        Rationale: string
+    end
+
+    -- A proposed list of text values for a listing field.
+    record TextListAlternative
+        -- The proposed list of text values. The list has 1–15 items.
+        Value: {string}
+        -- Why this alternative is recommended.
+        Rationale: string
+    end
+
+    -- A use case from the AWS Marketplace use case taxonomy.
+    record ListingUseCase
+        -- The unique identifier of the use case.
+        Id: string
+        -- The rank of the use case. A rank of 1 is the strongest match. Valid values range
+        -- from 1 to 5.
+        Rank: number
+        -- The name of the use case.
+        Name: string
+        -- The group of the use case in the taxonomy.
+        Group: string
+        -- The subgroup of the use case in the taxonomy.
+        Subgroup: string
+        -- How the solution serves the use case.
+        UseCaseDetails: string
+        -- Why this use case is recommended.
+        Rationale: string
+    end
+
+    -- A proposed set of use cases for a solution.
+    record UseCasesAlternative
+        -- The proposed use cases, in ranked order.
+        Value: {ListingUseCase}
+        -- Why this alternative is recommended.
+        Rationale: string
+    end
+
+    -- The proposed values for a listing field. Exactly one member is set, depending on
+    -- the field. The list in that member is empty if the status of the recommendation is
+    -- INSUFFICIENT_CONTEXT.
+    record ContentAlternatives
+        -- The proposed values for a text field, such as ProductTitle or
+        -- LongDescription. You can have up to 3 alternatives.
+        Text: {TextAlternative}
+        -- The proposed values for Highlights, SearchKeywords, or
+        -- Categories. You can have up to 3 alternatives.
+        TextList: {TextListAlternative}
+        -- The proposed values for AdditionalResources. You can have up to 3
+        -- alternatives.
+        AdditionalResources: {AdditionalResourcesAlternative}
+        -- The proposed values for UseCases. You can have up to 3 alternatives.
+        UseCases: {UseCasesAlternative}
+        -- The proposed values for CaseStudies. You can have up to 3
+        -- alternatives.
+        CaseStudies: {CaseStudiesAlternative}
+    end
+
+    enum ListingFindingStatus
+        "PASS"
+        "FAIL"
+    end
+
+    -- One row of the checklist of criteria for a listing field. A row is either a
+    -- criterion that the field already meets or advice for a criterion that it doesn't.
+    record ListingFinding
+        -- What you should do to meet the criterion.
+        Action: string
+        -- What the criterion asks for. The text is the same for every listing. The reasoning
+        -- for a specific listing is in the rationale of the alternatives.
+        Description: string
+        -- How much the criterion blocks the listing. It is set on every row. For a row with
+        -- a status of PASS, it is the weight of a criterion that is already met.
+        -- Valid values are BLOCKING and ADVISORY.
+        Severity: string
+        -- The result for the criterion. Valid values are:
+        -- PASS - The criterion is met and no action is needed.
+        -- FAIL - The criterion isn't met or wasn't scored.
+        -- This value is different from the status of the content recommendation.
+        Status: string
+    end
+
+    -- A question that you can answer to get a better recommendation, and the
+    -- reason that it's asked.
+    record FollowUpQuestion
+        -- The question to answer.
+        Question: string
+        -- Why the question is asked.
+        Justification: string
+    end
+
+    enum ContentRecommendationStatus
+        "GENERATED"
+        "INSUFFICIENT_CONTEXT"
+    end
+
+    -- A recommendation for a listing field.
+    record ContentRecommendation
+        -- The status of the recommendation. Valid values are:
+        -- GENERATED - The service proposed values for the field.
+        -- INSUFFICIENT_CONTEXT - The service couldn't propose a value. The follow-up questions say what is missing.
+        Status: string
+        -- The proposed values for the field, in ranked order.
+        Alternatives: ContentAlternatives
+        -- Questions that you can answer to get a better recommendation. The list is empty if
+        -- there are none.
+        FollowUpQuestions: {FollowUpQuestion}
+        -- The checklist of criteria for the field, in ranked order. It includes the criteria
+        -- that the field passes and the criteria that it fails. The list is empty if there are
+        -- none.
+        Findings: {ListingFinding}
+    end
+
+    -- A source that the recommendations are based on.
+    record RecommendationCitation
+        -- The HTTPS URL of the source.
+        Url: string
+    end
+
+    -- The content recommendations for a product listing, with one member for each
+    -- listing field. A member is absent if nothing is recommended for that field.
+    record ProductContentRecommendations
+        -- The recommendation for the product title.
+        ProductTitle: ContentRecommendation
+        -- The recommendation for the short description.
+        ShortDescription: ContentRecommendation
+        -- The recommendation for the long description.
+        LongDescription: ContentRecommendation
+        -- The recommendation for the support description.
+        SupportDescription: ContentRecommendation
+        -- The recommendation for the highlights.
+        Highlights: ContentRecommendation
+        -- The recommendation for the search keywords.
+        SearchKeywords: ContentRecommendation
+        -- The recommendation for the categories.
+        Categories: ContentRecommendation
+        -- The recommendation for the additional resources. Each alternative has up to 3
+        -- resources.
+        AdditionalResources: ContentRecommendation
+        -- The sources that the recommendations are based on. You can have up to 5 sources.
+        -- The list is empty if there are none.
+        Citations: {RecommendationCitation}
+    end
+
+    -- The content recommendations for a solution listing, with one member for each
+    -- listing field. A member is absent if nothing is recommended for that field.
+    record SolutionContentRecommendations
+        -- The recommendation for the external title of the solution.
+        Title: ContentRecommendation
+        -- The recommendation for the value proposition of the solution.
+        ShortDescription: ContentRecommendation
+        -- The recommendation for the long description of the solution.
+        LongDescription: ContentRecommendation
+        -- The recommendation for the integration details of the solution.
+        IntegrationDetails: ContentRecommendation
+        -- The recommendation for the additional resources. Each alternative has up to 8
+        -- resources.
+        AdditionalResources: ContentRecommendation
+        -- The recommendation for the use cases of the solution.
+        UseCases: ContentRecommendation
+        -- The recommendation for the case studies of the solution. Each alternative has up
+        -- to 20 case studies.
+        CaseStudies: ContentRecommendation
+        -- The sources that the recommendations are based on. You can have up to 5 sources.
+        -- The list is empty if there are none.
+        Citations: {RecommendationCitation}
+    end
+
+    -- The recommendations that a listing recommendations control produced. Exactly one
+    -- member is set, corresponding to the control: content recommendations for a product,
+    -- content recommendations for a solution, or feature recommendations.
+    record ListingRecommendations
+        -- The content recommendations for a product listing.
+        ProductContentRecommendations: ProductContentRecommendations
+        -- The content recommendations for a solution listing.
+        SolutionContentRecommendations: SolutionContentRecommendations
+        -- The recommendations for AWS Marketplace features to use with the listing, for a
+        -- product or a solution.
+        FeatureRecommendations: FeatureRecommendations
+    end
+
+    -- A summary of what a control produced. Exactly one member is set, corresponding to
+    -- the kind of control.
+    record ControlSummary
+        -- The recommendations that a listing recommendations control produced for the
+        -- listing.
+        ListingRecommendations: ListingRecommendations
+    end
+
     -- A name-value pair that identifies the resource or attribute that a
     -- ControlError applies to.
     record ErrorScope
@@ -344,15 +659,28 @@ local record M
         Scope: {ErrorScope}
     end
 
+    enum VerificationSource
+        "AWS_VERIFIED"
+        "SELF_ATTESTED"
+    end
+
     -- The result of evaluating a single control as part of an assessment.
     record ControlAssessment
         -- The unique ID of the control that was evaluated.
         ControlId: string
         -- The result of the control evaluation.
         ControlAssessmentResult: string
+        -- Where the result of the control came from. This value doesn't say whether the control
+        -- passed. A control that you attested to can still have a result of PASS. Valid values
+        -- are:
+        -- AWS_VERIFIED - AWS evaluated the control.
+        -- SELF_ATTESTED - You attested to the result of the control.
+        VerificationSource: string
         -- An array of ControlError objects associated with the control
         -- evaluation.
         Errors: {ControlError}
+        -- A summary of what the control produced, such as recommendations for the listing.
+        ControlSummary: ControlSummary
     end
 
     record DescribeAssessmentOutput
@@ -547,7 +875,8 @@ local record M
         -- The catalog related to the request. Fixed value: AWSMarketplace
         Catalog: string
         -- The unique identifier of a framework. When specified, only assessments performed
-        -- against this framework are returned. For example, AMISecurity.
+        -- against this framework are returned. For example, AMISecurity. Required
+        -- when you use EntityIds in AssessmentTargetFilter.
         FrameworkId: string
         -- Filters the list of assessments to those performed against a specific entity or
         -- change set.
@@ -967,6 +1296,15 @@ local record M
         ValueList: {string}
     end
 
+    -- A filter that matches offers by the ID of the subsidiary authorization they were
+    -- created from.
+    -- Not all offers have a SubsidiaryAuthorizationId.
+    record OfferSubsidiaryAuthorizationIdFilter
+        -- A list of subsidiary authorization IDs to filter offers by. You can include up to 10
+        -- subsidiary authorization IDs in this list.
+        ValueList: {string}
+    end
+
     -- Allows filtering on the TargetAgreementId of an offer.
     record OfferTargetAgreementIdFilter
         -- Allows filtering on the TargetAgreementId of an offer with list input.
@@ -1008,6 +1346,10 @@ local record M
         -- Not all offers have a ResaleAuthorizationId. The response will only
         -- include offers for which you have permissions.
         ResaleAuthorizationId: OfferResaleAuthorizationIdFilter
+        -- A filter that matches offers by the ID of the subsidiary authorization that they were created
+        -- from.
+        -- Not all offers have a SubsidiaryAuthorizationId.
+        SubsidiaryAuthorizationId: OfferSubsidiaryAuthorizationIdFilter
         -- Allows filtering on the ReleaseDate of an offer.
         ReleaseDate: OfferReleaseDateFilter
         -- Allows filtering on the AvailabilityEndDate of an offer.
@@ -1582,6 +1924,7 @@ local record M
         "Name"
         "ProductId"
         "ResaleAuthorizationId"
+        "SubsidiaryAuthorizationId"
         "ReleaseDate"
         "AvailabilityEndDate"
         "BuyerAccounts"
@@ -1790,6 +2133,9 @@ local record M
         ProductId: string
         -- The ResaleAuthorizationId of the offer.
         ResaleAuthorizationId: string
+        -- The ID of the subsidiary authorization that the offer was created from. The ID begins with
+        -- subauthz- followed by 13 alphanumeric characters.
+        SubsidiaryAuthorizationId: string
         -- The release date of the offer.
         ReleaseDate: string
         -- The availability end date of the offer.
@@ -1964,6 +2310,38 @@ local record M
     -- The maximum number of open requests per account has been exceeded.
     record ServiceQuotaExceededException
         Message: string
+    end
+
+    -- A control to run as part of an assessment, and the input to run it with.
+    record ControlInput
+        -- The unique identifier of the control to run.
+        ControlId: string
+        -- Optional. The input for the control, as a JSON document. The fields that a control accepts
+        -- depend on the control.
+        Input: any
+    end
+
+    record StartAssessmentInput
+        -- The catalog related to the request. Fixed value: AWSMarketplace
+        Catalog: string
+        -- A unique token to identify the request to ensure idempotency.
+        ClientToken: string
+        -- The unique identifier of the framework that defines the controls to run.
+        FrameworkId: string
+        -- The unique ID of the product entity to assess.
+        EntityId: string
+        -- The controls to provide input for. Every control in the framework is included in the
+        -- assessment, and a control that you don't specify gets no input. You can specify
+        -- 1–100 controls.
+        Controls: {ControlInput}
+        -- A map of tags to apply to the assessment when you create it. Each tag is a key-value
+        -- pair. You can specify 1–200 tags.
+        Tags: {string : string}
+    end
+
+    record StartAssessmentOutput
+        -- The unique ID of the assessment that was started.
+        AssessmentId: string
     end
 
     -- An object that contains the ChangeType, Details, and

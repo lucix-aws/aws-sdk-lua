@@ -10,17 +10,17 @@ local _N = "com.amazonaws.polly"
 
 local M: {string:any} = {}
 
-M.VoiceList = schema.new({ type = "list", list_member = M.Voice })
-
-M.LexiconDescriptionList = schema.new({ type = "list", list_member = M.LexiconDescription })
-
-M.SynthesisTasks = schema.new({ type = "list", list_member = M.SynthesisTask })
-
 M.TagMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.ThrottlingReasonList = schema.new({ type = "list", list_member = M.ThrottlingReason })
 
 M.ValidationExceptionFieldList = schema.new({ type = "list", list_member = M.ValidationExceptionField })
+
+M.VoiceList = schema.new({ type = "list", list_member = M.Voice })
+
+M.LexiconDescriptionList = schema.new({ type = "list", list_member = M.LexiconDescription })
+
+M.SynthesisTasks = schema.new({ type = "list", list_member = M.SynthesisTask })
 
 M.LexiconNameList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -28,9 +28,30 @@ M.SpeechMarkTypeList = schema.new({ type = "list", list_member = prelude.String 
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.RecordingList = schema.new({ type = "list", list_member = M.Recording })
+
+M.EncryptionContext = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.LanguageCodeList = schema.new({ type = "list", list_member = prelude.String })
 
 M.EngineList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AccessDeniedException = schema.new({
+    id = id.from(_N, "AccessDeniedException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "AccessDenied", httpResponseCode = 403 },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "AccessDeniedException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
 
 M.AudioEvent = schema.new({
     id = id.from(_N, "AudioEvent"),
@@ -51,6 +72,495 @@ M.AudioEvent = schema.new({
 M.CloseStreamEvent = schema.new({
     id = id.from(_N, "CloseStreamEvent"),
     type = "structure",
+})
+
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConflictException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ConflictException", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "ConflictException", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CustomerManagedEncryption = schema.new({
+    id = id.from(_N, "CustomerManagedEncryption"),
+    type = "structure",
+    members = {
+        KmsKeyArn = schema.new({
+            id = id.from(_N, "CustomerManagedEncryption", "KmsKeyArn"),
+            type = "string",
+            name = "KmsKeyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EncryptionContext = schema.new({
+            id = id.from(_N, "CustomerManagedEncryption", "EncryptionContext"),
+            type = "map",
+            name = "EncryptionContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.RecordingData = schema.new({
+    id = id.from(_N, "RecordingData"),
+    type = "structure",
+    members = {
+        S3Url = schema.new({
+            id = id.from(_N, "RecordingData", "S3Url"),
+            type = "string",
+            name = "S3Url",
+            target_id = prelude.String.id,
+        }),
+        Bytes = schema.new({
+            id = id.from(_N, "RecordingData", "Bytes"),
+            type = "blob",
+            name = "Bytes",
+            target_id = prelude.Blob.id,
+        }),
+    },
+})
+
+M.Recording = schema.new({
+    id = id.from(_N, "Recording"),
+    type = "structure",
+    members = {
+        Format = schema.new({
+            id = id.from(_N, "Recording", "Format"),
+            type = "string",
+            name = "Format",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Data = schema.new({
+            id = id.from(_N, "Recording", "Data"),
+            type = "structure",
+            name = "Data",
+            target_id = id.from(_N, "RecordingData"),
+            target = M.RecordingData,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.VoiceCreationData = schema.new({
+    id = id.from(_N, "VoiceCreationData"),
+    type = "structure",
+    members = {
+        Recordings = schema.new({
+            id = id.from(_N, "VoiceCreationData", "Recordings"),
+            type = "list",
+            name = "Recordings",
+            target_id = prelude.Document.id,
+            list_member = M.Recording,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateVoiceInput = schema.new({
+    id = id.from(_N, "CreateVoiceInput"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "CreateVoiceInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LanguageCode = schema.new({
+            id = id.from(_N, "CreateVoiceInput", "LanguageCode"),
+            type = "string",
+            name = "LanguageCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TermsAccepted = schema.new({
+            id = id.from(_N, "CreateVoiceInput", "TermsAccepted"),
+            type = "boolean",
+            name = "TermsAccepted",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        VoiceCreationData = schema.new({
+            id = id.from(_N, "CreateVoiceInput", "VoiceCreationData"),
+            type = "structure",
+            name = "VoiceCreationData",
+            target_id = id.from(_N, "VoiceCreationData"),
+            target = M.VoiceCreationData,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CustomerManagedEncryption = schema.new({
+            id = id.from(_N, "CreateVoiceInput", "CustomerManagedEncryption"),
+            type = "structure",
+            name = "CustomerManagedEncryption",
+            target_id = id.from(_N, "CustomerManagedEncryption"),
+            target = M.CustomerManagedEncryption,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateVoiceInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateVoiceInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.Voice = schema.new({
+    id = id.from(_N, "Voice"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "Voice", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        Gender = schema.new({
+            id = id.from(_N, "Voice", "Gender"),
+            type = "string",
+            name = "Gender",
+            target_id = prelude.String.id,
+        }),
+        Id = schema.new({
+            id = id.from(_N, "Voice", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+        LanguageCode = schema.new({
+            id = id.from(_N, "Voice", "LanguageCode"),
+            type = "string",
+            name = "LanguageCode",
+            target_id = prelude.String.id,
+        }),
+        LanguageName = schema.new({
+            id = id.from(_N, "Voice", "LanguageName"),
+            type = "string",
+            name = "LanguageName",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "Voice", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Origin = schema.new({
+            id = id.from(_N, "Voice", "Origin"),
+            type = "string",
+            name = "Origin",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "Voice", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        StatusReason = schema.new({
+            id = id.from(_N, "Voice", "StatusReason"),
+            type = "string",
+            name = "StatusReason",
+            target_id = prelude.String.id,
+        }),
+        AdditionalLanguageCodes = schema.new({
+            id = id.from(_N, "Voice", "AdditionalLanguageCodes"),
+            type = "list",
+            name = "AdditionalLanguageCodes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        SupportedEngines = schema.new({
+            id = id.from(_N, "Voice", "SupportedEngines"),
+            type = "list",
+            name = "SupportedEngines",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        VoiceCreationData = schema.new({
+            id = id.from(_N, "Voice", "VoiceCreationData"),
+            type = "structure",
+            name = "VoiceCreationData",
+            target_id = id.from(_N, "VoiceCreationData"),
+            target = M.VoiceCreationData,
+        }),
+        CustomerManagedEncryption = schema.new({
+            id = id.from(_N, "Voice", "CustomerManagedEncryption"),
+            type = "structure",
+            name = "CustomerManagedEncryption",
+            target_id = id.from(_N, "CustomerManagedEncryption"),
+            target = M.CustomerManagedEncryption,
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "Voice", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.CreateVoiceOutput = schema.new({
+    id = id.from(_N, "CreateVoiceOutput"),
+    type = "structure",
+    members = {
+        Voice = schema.new({
+            id = id.from(_N, "CreateVoiceOutput", "Voice"),
+            type = "structure",
+            name = "Voice",
+            target_id = id.from(_N, "Voice"),
+            target = M.Voice,
+        }),
+    },
+})
+
+M.InvalidTagParameterException = schema.new({
+    id = id.from(_N, "InvalidTagParameterException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidTagParameterException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ServiceFailureException = schema.new({
+    id = id.from(_N, "ServiceFailureException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "server" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ServiceFailureException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ServiceQuotaExceededException = schema.new({
+    id = id.from(_N, "ServiceQuotaExceededException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        quotaCode = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "quotaCode"),
+            type = "string",
+            name = "quotaCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        serviceCode = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "serviceCode"),
+            type = "string",
+            name = "serviceCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ThrottlingReason = schema.new({
+    id = id.from(_N, "ThrottlingReason"),
+    type = "structure",
+    members = {
+        reason = schema.new({
+            id = id.from(_N, "ThrottlingReason", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+        }),
+        resource = schema.new({
+            id = id.from(_N, "ThrottlingReason", "resource"),
+            type = "string",
+            name = "resource",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ThrottlingException = schema.new({
+    id = id.from(_N, "ThrottlingException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "Throttling", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ThrottlingException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+        throttlingReasons = schema.new({
+            id = id.from(_N, "ThrottlingException", "throttlingReasons"),
+            type = "list",
+            name = "throttlingReasons",
+            target_id = prelude.Document.id,
+            list_member = M.ThrottlingReason,
+        }),
+    },
+})
+
+M.TooManyTagsException = schema.new({
+    id = id.from(_N, "TooManyTagsException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "TooManyTagsException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ValidationExceptionField = schema.new({
+    id = id.from(_N, "ValidationExceptionField"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "ValidationExceptionField", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "ValidationExceptionField", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ValidationException = schema.new({
+    id = id.from(_N, "ValidationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ValidationException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        reason = schema.new({
+            id = id.from(_N, "ValidationException", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fields = schema.new({
+            id = id.from(_N, "ValidationException", "fields"),
+            type = "list",
+            name = "fields",
+            target_id = prelude.Document.id,
+            list_member = M.ValidationExceptionField,
+        }),
+    },
 })
 
 M.DeleteLexiconInput = schema.new({
@@ -91,18 +601,61 @@ M.LexiconNotFoundException = schema.new({
     },
 })
 
-M.ServiceFailureException = schema.new({
-    id = id.from(_N, "ServiceFailureException"),
+M.DeleteVoiceInput = schema.new({
+    id = id.from(_N, "DeleteVoiceInput"),
+    type = "structure",
+    members = {
+        VoiceId = schema.new({
+            id = id.from(_N, "DeleteVoiceInput", "VoiceId"),
+            type = "string",
+            name = "VoiceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteVoiceOutput = schema.new({
+    id = id.from(_N, "DeleteVoiceOutput"),
+    type = "structure",
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
     type = "structure",
     traits = {
-        [traits.ERROR] = { value = "server" },
+        [traits.ERROR] = { value = "client" },
     },
     members = {
         message = schema.new({
-            id = id.from(_N, "ServiceFailureException", "message"),
+            id = id.from(_N, "ResourceNotFoundException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -147,57 +700,6 @@ M.DescribeVoicesInput = schema.new({
             traits = {
                 [traits.HTTP_QUERY] = { name = "NextToken" },
             },
-        }),
-    },
-})
-
-M.Voice = schema.new({
-    id = id.from(_N, "Voice"),
-    type = "structure",
-    members = {
-        Gender = schema.new({
-            id = id.from(_N, "Voice", "Gender"),
-            type = "string",
-            name = "Gender",
-            target_id = prelude.String.id,
-        }),
-        Id = schema.new({
-            id = id.from(_N, "Voice", "Id"),
-            type = "string",
-            name = "Id",
-            target_id = prelude.String.id,
-        }),
-        LanguageCode = schema.new({
-            id = id.from(_N, "Voice", "LanguageCode"),
-            type = "string",
-            name = "LanguageCode",
-            target_id = prelude.String.id,
-        }),
-        LanguageName = schema.new({
-            id = id.from(_N, "Voice", "LanguageName"),
-            type = "string",
-            name = "LanguageName",
-            target_id = prelude.String.id,
-        }),
-        Name = schema.new({
-            id = id.from(_N, "Voice", "Name"),
-            type = "string",
-            name = "Name",
-            target_id = prelude.String.id,
-        }),
-        AdditionalLanguageCodes = schema.new({
-            id = id.from(_N, "Voice", "AdditionalLanguageCodes"),
-            type = "list",
-            name = "AdditionalLanguageCodes",
-            target_id = prelude.Document.id,
-            list_member = prelude.String,
-        }),
-        SupportedEngines = schema.new({
-            id = id.from(_N, "Voice", "SupportedEngines"),
-            type = "list",
-            name = "SupportedEngines",
-            target_id = prelude.Document.id,
-            list_member = prelude.String,
         }),
     },
 })
@@ -541,6 +1043,37 @@ M.SynthesisTaskNotFoundException = schema.new({
     },
 })
 
+M.GetVoiceInput = schema.new({
+    id = id.from(_N, "GetVoiceInput"),
+    type = "structure",
+    members = {
+        VoiceId = schema.new({
+            id = id.from(_N, "GetVoiceInput", "VoiceId"),
+            type = "string",
+            name = "VoiceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetVoiceOutput = schema.new({
+    id = id.from(_N, "GetVoiceOutput"),
+    type = "structure",
+    members = {
+        Voice = schema.new({
+            id = id.from(_N, "GetVoiceOutput", "Voice"),
+            type = "structure",
+            name = "Voice",
+            target_id = id.from(_N, "Voice"),
+            target = M.Voice,
+        }),
+    },
+})
+
 M.InvalidLexiconException = schema.new({
     id = id.from(_N, "InvalidLexiconException"),
     type = "structure",
@@ -630,22 +1163,6 @@ M.InvalidSsmlException = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "InvalidSsmlException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.InvalidTagParameterException = schema.new({
-    id = id.from(_N, "InvalidTagParameterException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InvalidTagParameterException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -827,146 +1344,6 @@ M.ListTagsForResourceOutput = schema.new({
     },
 })
 
-M.ResourceNotFoundException = schema.new({
-    id = id.from(_N, "ResourceNotFoundException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceId = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "resourceId"),
-            type = "string",
-            name = "resourceId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceType = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "resourceType"),
-            type = "string",
-            name = "resourceType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.ThrottlingReason = schema.new({
-    id = id.from(_N, "ThrottlingReason"),
-    type = "structure",
-    members = {
-        reason = schema.new({
-            id = id.from(_N, "ThrottlingReason", "reason"),
-            type = "string",
-            name = "reason",
-            target_id = prelude.String.id,
-        }),
-        resource = schema.new({
-            id = id.from(_N, "ThrottlingReason", "resource"),
-            type = "string",
-            name = "resource",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.ThrottlingException = schema.new({
-    id = id.from(_N, "ThrottlingException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-        [traits.AWS_QUERY_ERROR] = { code = "Throttling", httpResponseCode = 400 },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ThrottlingException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-        throttlingReasons = schema.new({
-            id = id.from(_N, "ThrottlingException", "throttlingReasons"),
-            type = "list",
-            name = "throttlingReasons",
-            target_id = prelude.Document.id,
-            list_member = M.ThrottlingReason,
-        }),
-    },
-})
-
-M.ValidationExceptionField = schema.new({
-    id = id.from(_N, "ValidationExceptionField"),
-    type = "structure",
-    members = {
-        name = schema.new({
-            id = id.from(_N, "ValidationExceptionField", "name"),
-            type = "string",
-            name = "name",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        message = schema.new({
-            id = id.from(_N, "ValidationExceptionField", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.ValidationException = schema.new({
-    id = id.from(_N, "ValidationException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ValidationException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        reason = schema.new({
-            id = id.from(_N, "ValidationException", "reason"),
-            type = "string",
-            name = "reason",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        fields = schema.new({
-            id = id.from(_N, "ValidationException", "fields"),
-            type = "list",
-            name = "fields",
-            target_id = prelude.Document.id,
-            list_member = M.ValidationExceptionField,
-        }),
-    },
-})
-
 M.MarksNotSupportedForFormatException = schema.new({
     id = id.from(_N, "MarksNotSupportedForFormatException"),
     type = "structure",
@@ -1054,22 +1431,6 @@ M.PutLexiconOutput = schema.new({
     type = "structure",
 })
 
-M.TooManyTagsException = schema.new({
-    id = id.from(_N, "TooManyTagsException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "TooManyTagsException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.UnsupportedPlsAlphabetException = schema.new({
     id = id.from(_N, "UnsupportedPlsAlphabetException"),
     type = "structure",
@@ -1098,43 +1459,6 @@ M.UnsupportedPlsLanguageException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.ServiceQuotaExceededException = schema.new({
-    id = id.from(_N, "ServiceQuotaExceededException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        quotaCode = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "quotaCode"),
-            type = "string",
-            name = "quotaCode",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        serviceCode = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "serviceCode"),
-            type = "string",
-            name = "serviceCode",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
     },
 })
@@ -1694,12 +2018,36 @@ M.Service = schema.service({
     },
 })
 
+M.CreateVoice = schema.operation({
+    id = id.from("com.amazonaws.polly", "CreateVoice"),
+    input = M.CreateVoiceInput,
+    output = M.CreateVoiceOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v1/voices" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteLexicon = schema.operation({
     id = id.from("com.amazonaws.polly", "DeleteLexicon"),
     input = M.DeleteLexiconInput,
     output = M.DeleteLexiconOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/v1/lexicons/{Name}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteVoice = schema.operation({
+    id = id.from("com.amazonaws.polly", "DeleteVoice"),
+    input = M.DeleteVoiceInput,
+    output = M.DeleteVoiceOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/v1/voices/{VoiceId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -1736,6 +2084,18 @@ M.GetSpeechSynthesisTask = schema.operation({
     output = M.GetSpeechSynthesisTaskOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/v1/synthesisTasks/{TaskId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetVoice = schema.operation({
+    id = id.from("com.amazonaws.polly", "GetVoice"),
+    input = M.GetVoiceInput,
+    output = M.GetVoiceOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/voices/{VoiceId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

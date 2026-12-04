@@ -3876,6 +3876,20 @@ local record M
         s3VectorsConfiguration: S3VectorsConfiguration
     end
 
+    -- An identity source that you want a knowledge base to trust for identity-enhanced sessions. Specify exactly one of identityStoreArn or identityProviderArn.
+    record TrustedIdentitySource
+        -- The Amazon Resource Name (ARN) of an AWS IAM Identity Center identity store. The knowledge base trusts sessions whose user comes from this identity store.
+        identityStoreArn: string
+        -- The Amazon Resource Name (ARN) of an AWS Identity and Access Management (IAM) Security Assertion Markup Language (SAML) or OpenID Connect (OIDC) identity provider. The knowledge base trusts sessions that are federated through this identity provider.
+        identityProviderArn: string
+    end
+
+    enum UserContextModeForRetrieval
+        "API_INPUT_ONLY"
+        "IDENTITY_ENHANCED_SESSION_ELSE_API_INPUT"
+        "IDENTITY_ENHANCED_SESSION"
+    end
+
     record CreateKnowledgeBaseInput
         -- A unique, case-sensitive identifier to ensure that the API request completes no more than one time. If this token matches a previous request, Amazon Bedrock ignores the request, but does not return an error. For more information, see Ensuring idempotency.
         clientToken: string
@@ -3889,6 +3903,10 @@ local record M
         knowledgeBaseConfiguration: KnowledgeBaseConfiguration
         -- Contains details about the configuration of the vector database used for the knowledge base.
         storageConfiguration: StorageConfiguration
+        -- Specifies the end-user identity that you want the knowledge base to use to filter retrieval results by document access controls. If you don't specify a value, the knowledge base uses API_INPUT_ONLY.
+        userContextModeForRetrieval: string
+        -- Specifies up to 5 identity sources that you want the knowledge base to trust for identity-enhanced sessions. An identity source is an AWS IAM Identity Center identity store or an AWS Identity and Access Management (IAM) identity provider. By default, the knowledge base trusts sessions from an identity store or identity provider in your account. Use this list to also trust identity sources in other accounts. The list applies only when userContextModeForRetrieval isn't API_INPUT_ONLY.
+        trustedIdentitySources: {TrustedIdentitySource}
         -- Specify the key-value pairs for the tags that you want to attach to your knowledge base in this object.
         tags: {string : string}
     end
@@ -3947,6 +3965,10 @@ local record M
         failureReasons: {string}
         -- The custom metadata field configurations of the knowledge base. Each configuration specifies whether its field is searchable (ENABLED or DISABLED). If the update fails, the knowledge base status becomes UPDATE_UNSUCCESSFUL, the field configurations revert to their previous values, and failureReasons describes the cause. You can retry the update from UPDATE_UNSUCCESSFUL.
         metadataConfigurations: {MetadataConfiguration}
+        -- The end-user identity that your knowledge base uses to filter retrieval results by document access controls.
+        userContextModeForRetrieval: string
+        -- The identity sources that your knowledge base trusts for identity-enhanced sessions, in addition to identity sources in your account.
+        trustedIdentitySources: {TrustedIdentitySource}
     end
 
     record CreateKnowledgeBaseOutput
@@ -4081,6 +4103,10 @@ local record M
         storageConfiguration: StorageConfiguration
         -- Specifies up to 30 custom metadata field configurations for a managed knowledge base. The list that you specify replaces the existing configurations. The update removes any configuration that you leave out, and its field is no longer searchable. An empty list removes all configurations. If you don't specify a list, the existing configurations don't change.
         metadataConfigurations: {MetadataConfiguration}
+        -- Specifies the end-user identity that you want the knowledge base to use to filter retrieval results by document access controls. If you don't specify a value, the knowledge base keeps its current value.
+        userContextModeForRetrieval: string
+        -- Specifies up to 5 identity sources that you want the knowledge base to trust for identity-enhanced sessions. An identity source is an AWS IAM Identity Center identity store or an AWS Identity and Access Management (IAM) identity provider. The list that you specify replaces the existing list. To remove all identity sources, specify an empty list. If you don't specify a list, the knowledge base keeps its current identity sources.
+        trustedIdentitySources: {TrustedIdentitySource}
     end
 
     record UpdateKnowledgeBaseOutput

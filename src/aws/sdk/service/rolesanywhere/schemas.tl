@@ -121,6 +121,34 @@ M.Tag = schema.new({
     },
 })
 
+M.TipConfiguration = schema.new({
+    id = id.from(_N, "TipConfiguration"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "TipConfiguration", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        subjectType = schema.new({
+            id = id.from(_N, "TipConfiguration", "subjectType"),
+            type = "string",
+            name = "subjectType",
+            target_id = prelude.String.id,
+        }),
+        subjectSource = schema.new({
+            id = id.from(_N, "TipConfiguration", "subjectSource"),
+            type = "string",
+            name = "subjectSource",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CreateProfileInput = schema.new({
     id = id.from(_N, "CreateProfileRequest"),
     type = "structure",
@@ -193,6 +221,13 @@ M.CreateProfileInput = schema.new({
             type = "string",
             name = "aliasName",
             target_id = prelude.String.id,
+        }),
+        tipConfiguration = schema.new({
+            id = id.from(_N, "CreateProfileInput", "tipConfiguration"),
+            type = "structure",
+            name = "tipConfiguration",
+            target_id = id.from(_N, "TipConfiguration"),
+            target = M.TipConfiguration,
         }),
     },
 })
@@ -305,6 +340,13 @@ M.ProfileDetail = schema.new({
             type = "string",
             name = "aliasArn",
             target_id = prelude.String.id,
+        }),
+        tipConfiguration = schema.new({
+            id = id.from(_N, "ProfileDetail", "tipConfiguration"),
+            type = "structure",
+            name = "tipConfiguration",
+            target_id = id.from(_N, "TipConfiguration"),
+            target = M.TipConfiguration,
         }),
         previousAliasName = schema.new({
             id = id.from(_N, "ProfileDetail", "previousAliasName"),
@@ -1898,6 +1940,13 @@ M.UpdateProfileInput = schema.new({
             type = "string",
             name = "aliasName",
             target_id = prelude.String.id,
+        }),
+        tipConfiguration = schema.new({
+            id = id.from(_N, "UpdateProfileInput", "tipConfiguration"),
+            type = "structure",
+            name = "tipConfiguration",
+            target_id = id.from(_N, "TipConfiguration"),
+            target = M.TipConfiguration,
         }),
     },
 })

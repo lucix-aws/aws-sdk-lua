@@ -50,6 +50,273 @@ local record M
         FieldSelectors: {AdvancedFieldSelector}
     end
 
+    -- Selects every Azure subscription that Azure role-based access control (Azure RBAC) allows the connector to read. Subscriptions that the connector can read later are included automatically.
+    record AllSubscriptions
+    end
+
+    -- Configuration for Flow Log Storage Accounts that the setup creates, one in each Region that ingests Flow Logs.
+    record AzureAwsManagedFlowLogs
+        -- The number of days that the created Storage Accounts keep Flow Logs.
+        RetentionDays: number
+    end
+
+    -- The configuration of a connector to Microsoft Azure.
+    record AzureConnectorConfiguration
+        -- The ID of the Microsoft Entra ID tenant.
+        TenantIdentifier: string
+        -- The application (client) ID of the Azure app registration. The app registration must have a federated identity credential that trusts the Amazon Web Services OpenID Connect (OIDC) issuer for your account.
+        ClientIdentifier: string
+    end
+
+    -- Limits a query to a management group or to specific subscriptions.
+    record AzureQueryScope
+        -- Limits the query to resources under this management group.
+        ManagementGroupId: string
+        -- Limits the query to these subscriptions. You can specify 1–1000 subscriptions.
+        SubscriptionIds: {string}
+    end
+
+    -- A query that lists Azure Event Hubs.
+    record AzureEventHubsQuery
+        -- Limits the query to a management group or to specific subscriptions.
+        Scope: AzureQueryScope
+        -- Limits the results to Event Hubs in this namespace.
+        NamespaceName: string
+        -- Limits the results to one Azure Region, for example eastus.
+        Region: string
+    end
+
+    -- A query that lists Azure management groups.
+    record AzureManagementGroupsQuery
+        -- Lists the management groups under this management group. If you omit this value, the query starts at the tenant root group.
+        ParentManagementGroupId: string
+    end
+
+    -- A query that lists the Azure Regions that have resources in scope.
+    record AzureRegionsQuery
+        -- Limits the query to a management group or to specific subscriptions.
+        Scope: AzureQueryScope
+    end
+
+    -- A tag filter. A resource matches only if it has the tag. Filters for different tag keys must all match; for one tag key, any of the values can match.
+    record TagFilter
+        -- The tag key. Up to 512 characters. The characters < > % & \ ? / $ { } ' " ` and control characters aren't allowed.
+        Key: string
+        -- The tag values to match. A resource matches if it has any of these values for the tag key.
+        Values: {string}
+    end
+
+    -- A query that lists Azure resources.
+    record AzureResourceIdsQuery
+        -- Limits the query to a management group or to specific subscriptions.
+        Scope: AzureQueryScope
+        -- Limits the results to one Azure resource type, for example Microsoft.Compute/virtualMachines.
+        ResourceType: string
+        -- Limits the results to one Azure Region, for example eastus.
+        Region: string
+        -- Limits the results to resources that have these tags. A resource must match the filters for all tag keys, and any of the values for each key. The service matches tag keys and values case-insensitively, as Azure does.
+        TagFilters: {TagFilter}
+    end
+
+    -- A query that lists the Azure resource types that have resources in scope.
+    record AzureResourceTypesQuery
+        -- Limits the query to a management group or to specific subscriptions.
+        Scope: AzureQueryScope
+    end
+
+    -- A query that lists Azure subscriptions.
+    record AzureSubscriptionsQuery
+        -- Limits the results to subscriptions under this management group.
+        ManagementGroupId: string
+    end
+
+    -- The type of Azure resource to list. Specify one type.
+    record AzureConnectorQuery
+        -- Lists Azure management groups.
+        ManagementGroups: AzureManagementGroupsQuery
+        -- Lists Azure subscriptions.
+        Subscriptions: AzureSubscriptionsQuery
+        -- Lists the Azure resource types that have resources in scope.
+        ResourceTypes: AzureResourceTypesQuery
+        -- Lists the Azure Regions that have resources in scope.
+        Regions: AzureRegionsQuery
+        -- Lists Azure resources.
+        ResourceIds: AzureResourceIdsQuery
+        -- Lists Azure Event Hubs.
+        EventHubs: AzureEventHubsQuery
+    end
+
+    -- Information about an Azure Event Hub.
+    record AzureEventHubSummary
+        -- The Azure Resource Manager ID of the Event Hub.
+        ResourceId: string
+        -- The name of the Event Hub.
+        EventHubName: string
+        -- The name of the Event Hubs namespace that contains the Event Hub.
+        NamespaceName: string
+        -- The fully qualified host name of the Event Hubs namespace, for example <namespace>.servicebus.windows.net. The suffix differs in sovereign clouds.
+        FullyQualifiedNamespace: string
+        -- The Azure Region of the Event Hub, for example eastus.
+        Region: string
+        -- The Azure subscription that contains the Event Hub.
+        SubscriptionId: string
+    end
+
+    -- Information about an Azure management group.
+    record AzureManagementGroupSummary
+        -- The ID of the management group.
+        Id: string
+        -- The name of the management group.
+        Name: string
+        -- The display name of the management group.
+        DisplayName: string
+    end
+
+    -- Information about an Azure resource.
+    record AzureResourceIdentifierSummary
+        -- The Azure Resource Manager ID of the resource.
+        ResourceId: string
+        -- The Azure resource type, for example Microsoft.Compute/virtualMachines.
+        ResourceType: string
+        -- The Azure Region of the resource, for example eastus.
+        Region: string
+        -- The Azure subscription that contains the resource.
+        SubscriptionId: string
+        -- The tags on the resource. Absent if the resource has no tags.
+        Tags: {string : string}
+    end
+
+    -- Information about an Azure subscription.
+    record AzureSubscriptionSummary
+        -- The ID of the subscription.
+        SubscriptionId: string
+        -- The display name of the subscription.
+        DisplayName: string
+        -- The state of the subscription in Azure, for example Enabled.
+        State: string
+        -- The ID of the management group that contains the subscription.
+        ManagementGroupId: string
+    end
+
+    -- The results of an Azure discovery query. The populated member matches the member of the query.
+    record AzureConnectorQueryResults
+        -- The Azure management groups.
+        ManagementGroups: {AzureManagementGroupSummary}
+        -- The Azure subscriptions.
+        Subscriptions: {AzureSubscriptionSummary}
+        -- The Azure resource types.
+        ResourceTypes: {string}
+        -- The Azure Regions.
+        Regions: {string}
+        -- The Azure resources.
+        ResourceIds: {AzureResourceIdentifierSummary}
+        -- The Azure Event Hubs.
+        EventHubs: {AzureEventHubSummary}
+    end
+
+    -- The Azure Storage Accounts in one Azure Region that store Flow Logs.
+    record AzureFlowLogStorageAccountScope
+        -- The Azure Region of the Storage Accounts, for example eastus.
+        Region: string
+        -- The Azure Resource Manager IDs of the Storage Accounts.
+        StorageAccountIds: {string}
+    end
+
+    -- Configuration for existing Azure Storage Accounts that already receive your Flow Logs.
+    record AzureCustomerManagedFlowLogs
+        -- The Storage Accounts that store your Flow Logs, listed by Azure Region. Each Region can appear only once, and each Storage Account can appear only once across all Regions.
+        StorageAccounts: {AzureFlowLogStorageAccountScope}
+    end
+
+    enum AzureEventHubTier
+        "Standard"
+        "Premium"
+    end
+
+    -- Configuration of the Azure Event Hubs that the setup creates to deliver resource logs.
+    record AzureEventHubConfiguration
+        -- The Event Hubs namespace tier.
+        Tier: string
+        -- The number of partitions in each Event Hub. The Standard tier allows 1–32 partitions and the Premium tier allows 1–100. On the Standard tier, you can't change this value after the setup creates the Event Hub.
+        PartitionCount: number
+    end
+
+    -- The location of your Flow Logs: your existing Storage Accounts, or Storage Accounts that the setup creates. Specify one.
+    record AzureFlowLogsInfrastructure
+        -- Use your existing Storage Accounts that already store Flow Logs.
+        CustomerManaged: AzureCustomerManagedFlowLogs
+        -- Create one Storage Account in each Azure Region that ingests Flow Logs, in the subscription specified by SubscriptionId.
+        AwsManaged: AzureAwsManagedFlowLogs
+    end
+
+    -- The choices for the Azure infrastructure that the setup creates.
+    record AzureInfrastructure
+        -- The Azure subscription in which the setup creates the Event Hubs namespaces and, for AwsManaged Flow Logs, the Storage Accounts. You must specify this value if an AzureScopeItem collects ResourceLogs, or if you specify EventHubs or AwsManaged Flow Logs.
+        SubscriptionId: string
+        -- The Event Hubs configuration. Specify exactly one entry, which applies to the Event Hubs in every Azure Region. This value applies only if an AzureScopeItem collects ResourceLogs. If you omit it, the setup uses default settings.
+        EventHubs: {AzureEventHubConfiguration}
+        -- The location of your Flow Logs. You must specify this value if an AzureScopeItem collects FlowLogs, and you can specify it only in that case.
+        FlowLogs: AzureFlowLogsInfrastructure
+    end
+
+    -- Azure resources in one Azure Region.
+    record AzureResourceIdScope
+        -- The Azure Region of the resources, for example eastus. Required because an Azure resource ID doesn't include the Region.
+        Region: string
+        -- The Azure Resource Manager IDs of the resources.
+        ResourceIds: {string}
+    end
+
+    -- The subscriptions to find resources in: all subscriptions that the connector can read, or a list of subscriptions. Specify one.
+    record AzureSubscriptionScope
+        -- All subscriptions that Azure role-based access control (Azure RBAC) allows the connector to read. Subscriptions that the connector can read later are included automatically.
+        All: AllSubscriptions
+        -- A list of 1–1000 subscription IDs.
+        Ids: {string}
+    end
+
+    -- The Azure resources to collect telemetry from. These are the resources found by Subscriptions, Regions, and ResourceTypes, optionally narrowed by TagFilters, plus any resources listed in Resources. You can specify: Subscriptions, Regions, and ResourceTypes together Resources Both
+    record AzureScope
+        -- The subscriptions to find resources in: all subscriptions that the connector can read, or a list of subscriptions. Required when you use Regions and ResourceTypes.
+        Subscriptions: AzureSubscriptionScope
+        -- The Azure Regions to find resources in. Required when you use Subscriptions and ResourceTypes.
+        Regions: {string}
+        -- The Azure resource types to find. Required when you use Subscriptions and Regions.
+        ResourceTypes: {string}
+        -- Limits the resources found by Subscriptions, Regions, and ResourceTypes to those that have these tags. You can specify up to 50 filters.
+        TagFilters: {TagFilter}
+        -- Specific Azure resources, listed by Azure Region.
+        Resources: {AzureResourceIdScope}
+    end
+
+    enum AzureTelemetryType
+        "ResourceLogs"
+        "Metrics"
+        "FlowLogs"
+    end
+
+    -- The telemetry types to collect from a set of Azure resources.
+    record AzureScopeItem
+        -- The telemetry types to collect.
+        TelemetryTypes: {string}
+        -- The Azure resources to collect telemetry from.
+        Scope: AzureScope
+    end
+
+    -- The Microsoft Azure source configuration for a third-party telemetry enrichment.
+    record AzureTelemetrySourceConfigurationInput
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Config connector for the Microsoft Azure tenant to collect resource metadata from.
+        AwsConfigConnectorArn: string
+    end
+
+    -- The Microsoft Azure source configuration of a third-party telemetry enrichment.
+    record AzureTelemetrySourceConfigurationOutput
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Config connector that the enrichment uses.
+        AwsConfigConnectorArn: string
+        -- The Amazon Resource Name (ARN) of the service-linked configuration recorder that CloudWatch created in your account for the enrichment.
+        ServiceLinkedRecorderArn: string
+    end
+
     enum CentralizationFailureReason
         "TRUSTED_ACCESS_NOT_ENABLED"
         "DESTINATION_ACCOUNT_NOT_IN_ORGANIZATION"
@@ -141,6 +408,18 @@ local record M
         BackupConfiguration: MetricsBackupConfiguration
     end
 
+    -- Configuration for backing up centralized profiles data to a secondary Region.
+    record ProfilesBackupConfiguration
+        -- The backup Region for profiles, within the primary destination account, to which the service centralizes profiles data.
+        Region: string
+    end
+
+    -- Configuration for centralization destination profiles, including backup settings.
+    record DestinationProfilesConfiguration
+        -- Configuration that defines the backup Region for the profiles backup destination.
+        BackupConfiguration: ProfilesBackupConfiguration
+    end
+
     -- Configuration specifying the primary destination for centralized telemetry data.
     record CentralizationRuleDestination
         -- The primary destination region to which telemetry data should be centralized.
@@ -151,10 +430,17 @@ local record M
         DestinationLogsConfiguration: DestinationLogsConfiguration
         -- Metric specific configuration for centralization destination metrics.
         DestinationMetricsConfiguration: DestinationMetricsConfiguration
+        -- Profile-specific configuration for centralization destination profiles.
+        DestinationProfilesConfiguration: DestinationProfilesConfiguration
     end
 
     -- Configuration that enables centralization of the context graph for the selected sources. Including this configuration in a rule's source opts the rule into centralizing the context graph for the selected sources.
     record SourceContextGraphConfiguration
+    end
+
+    enum CentralizeWithDataProtection
+        "ENABLED"
+        "DISABLED"
     end
 
     enum EncryptedLogGroupStrategy
@@ -170,12 +456,20 @@ local record M
         DataSourceSelectionCriteria: string
         -- A strategy determining whether to centralize source log groups that are encrypted with customer managed KMS keys (CMK). ALLOW will consider CMK encrypted source log groups for centralization while SKIP will skip CMK encrypted source log groups from centralization.
         EncryptedLogGroupStrategy: string
+        -- Specifies whether this centralization rule centralizes log events with data protection applied. If you don't specify this setting, or you set it to DISABLED, the rule centralizes the original log events, including any sensitive data that a data protection policy on the source log group masks. When you set this to ENABLED, the rule centralizes the same masked data that anyone in the source account without the logs:Unmask permission sees. The rule doesn't copy the original values to the destination, so you can't unmask them in the destination account. The rule centralizes log events from source log groups that don't have a data protection policy without changes. The setting applies only to log events that the rule centralizes after you enable it. It doesn't change log events that the rule already centralized.
+        CentralizeWithDataProtection: string
     end
 
     -- Configuration for selecting source metrics for centralization.
     record SourceMetricsConfiguration
         -- The filter expression that selects which source metrics to centralize. Currently, only * (all metrics) is supported. Other values return a validation error.
         MetricsSelectionCriteria: string
+    end
+
+    -- Configuration for selecting source profiles for centralization.
+    record SourceProfilesConfiguration
+        -- The filter expression that selects which source profiles to centralize.
+        ProfilesSelectionCriteria: string
     end
 
     -- Configuration specifying the source of telemetry data to be centralized.
@@ -188,6 +482,8 @@ local record M
         SourceLogsConfiguration: SourceLogsConfiguration
         -- Metric specific configuration for centralization source metrics.
         SourceMetricsConfiguration: SourceMetricsConfiguration
+        -- Profile-specific configuration for centralization source profiles.
+        SourceProfilesConfiguration: SourceProfilesConfiguration
         -- Configuration that enables centralization of the context graph for the selected sources. Including this configuration in a rule's source opts the rule into centralizing the context graph for the selected sources.
         SourceContextGraphConfiguration: SourceContextGraphConfiguration
     end
@@ -260,7 +556,7 @@ local record M
 
     -- Condition that matches based on WAF rule labels, with label names limited to 1024 characters.
     record LabelNameCondition
-        -- The label name to match, supporting alphanumeric characters, underscores, hyphens, and colons.
+        -- The label name to match, supporting alphanumeric characters, underscores, hyphens, colons, and periods.
         LabelName: string
     end
 
@@ -307,6 +603,56 @@ local record M
         ResourceId: string
         -- The type of the resource which is in conflict with the requested operation.
         ResourceType: string
+    end
+
+    -- The configuration for connecting to a third-party cloud provider. Specify one provider.
+    record ConnectorConfiguration
+        -- The configuration of a connector to Microsoft Azure.
+        Azure: AzureConnectorConfiguration
+    end
+
+    enum ConnectorProvider
+        "AZURE"
+    end
+
+    -- A connector to a third-party cloud provider.
+    record Connector
+        -- The Amazon Resource Name (ARN) of the connector.
+        Arn: string
+        -- The cloud provider that the connector connects to.
+        Provider: string
+        -- The configuration for connecting to the third-party cloud provider.
+        ConnectorConfiguration: ConnectorConfiguration
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Identity and Access Management (IAM) role that CloudWatch assumes to obtain credentials for the third-party cloud provider.
+        RoleArn: string
+        -- The name of the connector.
+        Name: string
+        -- The time when the connector was created, in milliseconds since the Unix epoch.
+        CreatedTimeStamp: number
+    end
+
+    -- What to list in a cloud provider. Specify one provider.
+    record ConnectorQuery
+        -- The type of Azure resource to list.
+        Azure: AzureConnectorQuery
+    end
+
+    -- The results of a query. The populated member matches the member of the query.
+    record ConnectorQueryResults
+        -- The results of an Azure discovery query.
+        Azure: AzureConnectorQueryResults
+    end
+
+    -- Summary information about a connector.
+    record ConnectorSummary
+        -- The Amazon Resource Name (ARN) of the connector.
+        Arn: string
+        -- The cloud provider that the connector connects to.
+        Provider: string
+        -- The name of the connector.
+        Name: string
+        -- The time when the connector was created, in milliseconds since the Unix epoch.
+        CreatedTimeStamp: number
     end
 
     record CreateCentralizationRuleForOrganizationInput
@@ -367,6 +713,24 @@ local record M
         Message: string
         -- The errors in the input which caused the exception.
         Errors: {ValidationError}
+    end
+
+    record CreateConnectorInput
+        -- The configuration for connecting to the third-party cloud provider.
+        ConnectorConfiguration: ConnectorConfiguration
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services Identity and Access Management (IAM) role that CloudWatch assumes to get credentials for the third-party cloud provider. The role must trust the Amazon CloudWatch Observability Admin service principal, observabilityadmin.amazonaws.com. The role must also allow sts:GetWebIdentityToken for the provider's token exchange audience.
+        RoleArn: string
+        -- The name of the connector. The name must be unique in the account and Region (case-sensitive). If another connector already uses the name, the request fails with a ConflictException. The name can contain letters, digits, hyphens (-), underscores (_) and periods (.), and must start with a letter.
+        Name: string
+        -- The tags that you want to apply to the connector.
+        Tags: {string : string}
+        -- A unique, case-sensitive identifier that you provide to ensure the operation completes no more than one time. If you use an Amazon Web Services SDK, the SDK generates this value and reuses it on retries. If this token matches a previous request with the same parameters, the service returns the connector from the first request without an error. If you use the same token with different parameters, including different tags, the service returns a ValidationException. This operation is idempotent when you use the same token and parameters.
+        ClientToken: string
+    end
+
+    record CreateConnectorOutput
+        -- The connector that this request created.
+        Connector: Connector
     end
 
     record CreateDatasetIntegrationInput
@@ -461,9 +825,12 @@ local record M
         "ALB_ACCESS_LOGS"
         "ALB_CONNECTION_LOGS"
         "ALB_HEALTH_CHECK_LOGS"
+        "FLOW_LOGS"
+        "ALERT_LOGS"
+        "TLS_LOGS"
     end
 
-    -- The configuration parameters for log delivery, including logType settings. Applies to resource types that support configurable log delivery, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, and Elastic Load Balancing Application Load Balancers.
+    -- The configuration parameters for log delivery, including logType settings. Applies to resource types that support configurable log delivery, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, and Elastic Load Balancing Application Load Balancers.
     record LogDeliveryParameters
         -- The types of logs to collect from the resource.
         LogTypes: {string}
@@ -568,7 +935,7 @@ local record M
         ELBLoadBalancerLoggingParameters: ELBLoadBalancerLoggingParameters
         -- Configuration parameters specific to WAF logging when WAF is the resource type.
         WAFLoggingParameters: WAFLoggingParameters
-        -- The configuration parameters for log delivery when the resource type supports configurable log types, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, or Elastic Load Balancing Application Load Balancers.
+        -- The configuration parameters for log delivery when the resource type supports configurable log types, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, or Elastic Load Balancing Application Load Balancers.
         LogDeliveryParameters: LogDeliveryParameters
         -- Configuration parameters specific to MSK monitoring when MSK is the resource type.
         MskMonitoringParameters: MskMonitoringParameters
@@ -600,6 +967,8 @@ local record M
         "AWS::S3::Bucket"
         "AWS::Bedrock::KnowledgeBase"
         "AWS::XRay::TransactionSearchConfig"
+        "AWS::CloudWatchOmni"
+        "AWS::NetworkFirewall::Firewall"
     end
 
     enum TelemetrySourceType
@@ -621,9 +990,9 @@ local record M
 
     -- Defines how telemetry should be configured for specific Amazon Web Services resources.
     record TelemetryRule
-        -- The type of Amazon Web Services resource to configure telemetry for (for example, AWS::EC2::VPC, AWS::EKS::Cluster, AWS::ElasticLoadBalancingV2::LoadBalancer, AWS::Bedrock::KnowledgeBase, AWS::BedrockAgentCore::PaymentManager, or AWS::XRay::TransactionSearchConfig).
+        -- The type of Amazon Web Services resource to configure telemetry for (for example, AWS::EC2::VPC, AWS::EKS::Cluster, AWS::ElasticLoadBalancingV2::LoadBalancer, AWS::Bedrock::KnowledgeBase, AWS::BedrockAgentCore::PaymentManager, AWS::XRay::TransactionSearchConfig, AWS::CloudWatchOmni, or AWS::NetworkFirewall::Firewall).
         ResourceType: string
-        -- The type of telemetry to collect (Logs, Metrics, or Traces).
+        -- The type of telemetry to collect (Logs, Metrics, Traces, or Insights).
         TelemetryType: string
         -- The specific telemetry source types to configure for the resource, such as VPC_FLOW_LOGS or EKS_AUDIT_LOGS. TelemetrySourceTypes must be correlated with the specific resource type.
         TelemetrySourceTypes: {string}
@@ -698,6 +1067,19 @@ local record M
         ResourceType: string
     end
 
+    record DeleteConnectorInput
+        -- The connector to delete. Specify one of the following: The Amazon Resource Name (ARN) of the connector The ID of the connector
+        ConnectorIdentifier: string
+    end
+
+    record DeleteConnectorOutput
+    end
+
+    -- The requested operation cannot be completed on the specified resource in the current state.
+    record InvalidStateException
+        Message: string
+    end
+
     record DeleteDatasetIntegrationInput
         -- The Amazon Resource Name (ARN) of the dataset integration to delete.
         Arn: string
@@ -712,11 +1094,6 @@ local record M
     end
 
     record DeleteS3TableIntegrationOutput
-    end
-
-    -- The requested operation cannot be completed on the specified resource in the current state.
-    record InvalidStateException
-        Message: string
     end
 
     record DeleteTelemetryPipelineInput
@@ -773,6 +1150,86 @@ local record M
         ContextGraphStatus: string
         -- The configuration details for the organization centralization rule.
         CentralizationRule: CentralizationRule
+    end
+
+    record GetConnectorInput
+        -- The connector. Specify one of the following: The Amazon Resource Name (ARN) of the connector The ID of the connector
+        ConnectorIdentifier: string
+    end
+
+    record GetConnectorOutput
+        -- The connector.
+        Connector: Connector
+    end
+
+    record GetConnectorTelemetryManifestInput
+        -- The connector. Specify one of the following: The Amazon Resource Name (ARN) of the connector The ID of the connector
+        ConnectorIdentifier: string
+    end
+
+    -- The choices for the infrastructure that the setup creates. Specify one provider, which must match the provider in Source.
+    record TelemetryManifestInfrastructure
+        -- The choices for the Azure infrastructure that the setup creates.
+        Azure: AzureInfrastructure
+    end
+
+    -- The resources to collect telemetry from, for one cloud provider. Specify one provider.
+    record TelemetryManifestSource
+        -- The Azure scope items. Each AzureScopeItem specifies a set of Azure resources and the telemetry types to collect from them. You can specify up to 100 scope items.
+        Azure: {AzureScopeItem}
+    end
+
+    -- Declares which resources in a cloud provider to collect telemetry from and which telemetry types to collect.
+    record TelemetryManifest
+        -- The resources to collect telemetry from and the telemetry types to collect.
+        Source: TelemetryManifestSource
+        -- The choices for the infrastructure that the setup creates in your cloud provider, such as the subscription that contains the Event Hubs and their size. If you omit this value, the setup uses default settings. If an AzureScopeItem collects ResourceLogs, you must specify at least the Azure SubscriptionId.
+        Infrastructure: TelemetryManifestInfrastructure
+    end
+
+    record GetConnectorTelemetryManifestOutput
+        -- The telemetry manifest.
+        Manifest: TelemetryManifest
+        -- The current version of the telemetry manifest. Pass this value as ExpectedVersion when you next call PutConnectorTelemetryManifest.
+        Version: number
+        -- The time when the telemetry manifest was last updated, in milliseconds since the Unix epoch.
+        LastUpdateTimeStamp: number
+    end
+
+    enum SetupFormat
+        "BICEP"
+    end
+
+    record GetConnectorTelemetrySetupInput
+        -- The connector whose telemetry manifest you want to generate the setup from. Specify one of the following: The Amazon Resource Name (ARN) of the connector The ID of the connector
+        ConnectorIdentifier: string
+        -- The format of the setup artifacts. If you omit this value, the service uses the default format for the connector's provider (BICEP for an Azure connector). If the provider doesn't support the format, the service returns a ValidationException.
+        Format: string
+    end
+
+    -- A setup artifact, which is one file in the requested format.
+    record SetupArtifact
+        -- The suggested file name, for example main.bicep.
+        FileName: string
+        -- The content of the artifact.
+        Content: string
+        -- The format of the artifact.
+        Format: string
+        -- The content type of the artifact, for example text/plain.
+        ContentType: string
+    end
+
+    record GetConnectorTelemetrySetupOutput
+        -- The setup artifacts to apply in your cloud provider.
+        Artifacts: {SetupArtifact}
+        -- The permissions or roles in your cloud provider that you need to apply the artifacts, for example Azure Contributor and User Access Administrator.
+        RequiredPermissionsToApply: {string}
+        -- The format of the setup artifacts.
+        Format: string
+        -- The cloud provider that the setup artifacts are for.
+        Provider: string
+        -- The version of the telemetry manifest that the service generated the setup artifacts from.
+        ManifestVersion: number
     end
 
     record GetDatasetIntegrationInput
@@ -887,6 +1344,14 @@ local record M
         PipelineIdentifier: string
     end
 
+    -- A summary of source activation for an external-cloud telemetry pipeline, with the number of active sources and the total number of discovered sources.
+    record SourceProgress
+        -- The number of discovered sources that are active and sending telemetry to the pipeline.
+        Active: number
+        -- The total number of sources discovered for the pipeline.
+        Total: number
+    end
+
     enum TelemetryPipelineStatus
         "CREATING"
         "ACTIVE"
@@ -920,6 +1385,12 @@ local record M
         StatusReason: TelemetryPipelineStatusReason
         -- The key-value pairs associated with the telemetry pipeline resource.
         Tags: {string : string}
+        -- The timestamp when the most recent refresh of the telemetry pipeline started. This field is only present for external-cloud pipelines that you have refreshed.
+        LastRefreshTimeStamp: number
+        -- The progress of source activation for the telemetry pipeline. This field is only present for external-cloud pipelines.
+        SourceProgress: SourceProgress
+        -- A summary of the pipeline configuration components.
+        ConfigurationSummary: ConfigurationSummary
     end
 
     record GetTelemetryPipelineOutput
@@ -975,6 +1446,39 @@ local record M
         RegionStatuses: {RegionStatus}
     end
 
+    record GetThirdPartyTelemetryEnrichmentInput
+        -- The identifier of the enrichment to return. You can specify one of the following: The name of the enrichment. The Amazon Resource Name (ARN) of the enrichment.
+        TelemetryEnrichmentIdentifier: string
+    end
+
+    enum ThirdPartyTelemetryEnrichmentStatus
+        "Initializing"
+        "Running"
+        "Stopped"
+        "Impaired"
+    end
+
+    -- The third-party source configuration of an enrichment.
+    record TelemetrySourceConfigurationOutput
+        -- The configuration of the Microsoft Azure source.
+        Azure: AzureTelemetrySourceConfigurationOutput
+    end
+
+    record GetThirdPartyTelemetryEnrichmentOutput
+        -- The Amazon Resource Name (ARN) of the enrichment.
+        Arn: string
+        -- The name of the enrichment.
+        Name: string
+        -- The current status of the enrichment. Valid values: Initializing - CloudWatch is setting up the enrichment. Some telemetry can be enriched before setup completes. Running - The enrichment is active. Stopped - The enrichment is stopped. Impaired - The enrichment has a problem. StatusReason describes the problem.
+        Status: string
+        -- The reason for the current status. This field is present when the status is Impaired.
+        StatusReason: string
+        -- The source configuration of the enrichment.
+        TelemetrySourceConfiguration: TelemetrySourceConfigurationOutput
+        -- The tags associated with the enrichment.
+        Tags: {string : string}
+    end
+
     -- Contains summary information about an S3 Table integration for listing operations.
     record IntegrationSummary
         -- The Amazon Resource Name (ARN) of the S3 Table integration.
@@ -1001,6 +1505,20 @@ local record M
         NextToken: string
     end
 
+    record ListConnectorsInput
+        -- The maximum number of connectors to return in one call. The default is 100.
+        MaxResults: number
+        -- The token for the next page of results, returned by a previous call.
+        NextToken: string
+    end
+
+    record ListConnectorsOutput
+        -- The connectors in the account and Region.
+        ConnectorSummaries: {ConnectorSummary}
+        -- The token to use in the next call to get the next page of results. Absent when there are no more results.
+        NextToken: string
+    end
+
     record ListDatasetIntegrationsInput
         -- The maximum number of results to return in a single call.
         MaxResults: number
@@ -1012,6 +1530,24 @@ local record M
         -- The dataset integrations in your account.
         DatasetIntegrationSummaries: {DatasetIntegrationSummary}
         -- A token to resume pagination of results.
+        NextToken: string
+    end
+
+    record ListResourcesByConnectorInput
+        -- The connector to use for the query. Specify one of the following: The Amazon Resource Name (ARN) of the connector The ID of the connector
+        ConnectorIdentifier: string
+        -- What to list: one cloud provider, and one type of resource in that provider.
+        Selector: ConnectorQuery
+        -- The maximum number of results to return in one call. For an EventHubs query, a page can contain more results than this value.
+        MaxResults: number
+        -- The token for the next page of results, returned by a previous call.
+        NextToken: string
+    end
+
+    record ListResourcesByConnectorOutput
+        -- The results, in the same shape as the Selector that you specified.
+        Results: ConnectorQueryResults
+        -- The token to use in the next call to get the next page of results. Absent when there are no more results.
         NextToken: string
     end
 
@@ -1040,7 +1576,7 @@ local record M
     record TelemetryConfiguration
         -- The account ID which contains the resource managed in telemetry configuration. An example of a valid account ID is 012345678901.
         AccountIdentifier: string
-        -- The configuration state for the resource, for example { Logs: NotApplicable; Metrics: Enabled; Traces: NotApplicable; }.
+        -- The configuration state for the resource, for example { Logs: NotApplicable; Metrics: Enabled; Traces: NotApplicable; Insights: NotApplicable; }.
         TelemetryConfigurationState: {string : string}
         -- The type of resource, for example Amazon Web Services::EC2::Instance, or Amazon Web Services::EKS::Cluster, etc.
         ResourceType: string
@@ -1161,7 +1697,7 @@ local record M
         LastUpdateTimeStamp: number
         -- The type of Amazon Web Services resource the rule applies to.
         ResourceType: string
-        -- The type of telemetry (Logs, Metrics, or Traces) the rule configures.
+        -- The type of telemetry (Logs, Metrics, Traces, or Insights) the rule configures.
         TelemetryType: string
         -- The types of telemetry sources configured for this rule, such as VPC Flow Logs or EKS audit logs. TelemetrySourceTypes must be correlated with the specific resource type.
         TelemetrySourceTypes: {string}
@@ -1194,6 +1730,54 @@ local record M
         NextToken: string
     end
 
+    enum ThirdPartyTelemetrySource
+        "Azure"
+    end
+
+    record ListThirdPartyTelemetryEnrichmentsInput
+        -- Returns only the enrichments that have this status. Valid values: Initializing - CloudWatch is setting up the enrichment. Some telemetry can be enriched before setup completes. Running - The enrichment is active. Stopped - The enrichment is stopped. Impaired - The enrichment has a problem. StatusReason describes the problem.
+        Status: string
+        -- Returns only the enrichments for this third-party telemetry source.
+        TelemetrySource: string
+        -- The maximum number of results to return in a single call. If you omit this parameter, the operation returns up to 100 results.
+        MaxResults: number
+        -- The token for the next set of results. A previous call generates this token. If you omit this parameter, the operation returns the first page of results.
+        NextToken: string
+    end
+
+    -- Summary information about a third-party telemetry enrichment, as returned by ListThirdPartyTelemetryEnrichments.
+    record ThirdPartyTelemetryEnrichmentSummary
+        -- The name of the enrichment.
+        Name: string
+        -- The third-party telemetry source of the enrichment.
+        TelemetrySource: string
+        -- The current status of the enrichment. Valid values: Initializing - CloudWatch is setting up the enrichment. Some telemetry can be enriched before setup completes. Running - The enrichment is active. Stopped - The enrichment is stopped. Impaired - The enrichment has a problem. StatusReason describes the problem.
+        Status: string
+    end
+
+    record ListThirdPartyTelemetryEnrichmentsOutput
+        -- The enrichments in your account and Region.
+        TelemetryEnrichments: {ThirdPartyTelemetryEnrichmentSummary}
+        -- A token to resume pagination of results.
+        NextToken: string
+    end
+
+    record PutConnectorTelemetryManifestInput
+        -- The connector. Specify one of the following: The Amazon Resource Name (ARN) of the connector The ID of the connector
+        ConnectorIdentifier: string
+        -- The telemetry manifest.
+        Manifest: TelemetryManifest
+        -- The version of the telemetry manifest that you expect to replace, as returned by GetConnectorTelemetryManifest. Omit this value when you create the first telemetry manifest. If the value doesn't match the current version, the request fails with a ConflictException.
+        ExpectedVersion: number
+        -- A unique, case-sensitive identifier that you provide to ensure the operation completes no more than one time. If you use an Amazon Web Services SDK, the SDK generates this value and reuses it on retries. If this token matches a previous request with the same telemetry manifest, the service returns the stored version without an error. If you use the same token with a different telemetry manifest, the service returns a ValidationException. This operation is idempotent when you use the same token and parameters.
+        ClientToken: string
+    end
+
+    record PutConnectorTelemetryManifestOutput
+        -- The version of the telemetry manifest after this update.
+        Version: number
+    end
+
     record StartTelemetryEnrichmentInput
     end
 
@@ -1224,6 +1808,36 @@ local record M
     record StartTelemetryEvaluationForOrganizationOutput
     end
 
+    -- The configuration of the third-party telemetry source that a new enrichment collects resource metadata from. Specify exactly one member.
+    record TelemetrySourceConfigurationInput
+        -- The configuration for a Microsoft Azure source.
+        Azure: AzureTelemetrySourceConfigurationInput
+    end
+
+    record StartThirdPartyTelemetryEnrichmentInput
+        -- A name for the enrichment. The name must be unique in your account and Region. You can use the name instead of the ARN to identify the enrichment in other operations.
+        Name: string
+        -- The third-party telemetry source to collect resource metadata from. Specify exactly one telemetry source.
+        TelemetrySourceConfiguration: TelemetrySourceConfigurationInput
+        -- The tags to associate with the enrichment resource.
+        Tags: {string : string}
+    end
+
+    record StartThirdPartyTelemetryEnrichmentOutput
+        -- The Amazon Resource Name (ARN) of the enrichment.
+        Arn: string
+        -- The name of the enrichment.
+        Name: string
+        -- The status of the enrichment after the start operation. Valid values: Initializing - CloudWatch is setting up the enrichment. Some telemetry can be enriched before setup completes. Running - The enrichment is active. Stopped - The enrichment is stopped. Impaired - The enrichment has a problem. StatusReason describes the problem.
+        Status: string
+        -- The reason for the current status. This field is present when the status is Impaired.
+        StatusReason: string
+        -- The source configuration of the enrichment.
+        TelemetrySourceConfiguration: TelemetrySourceConfigurationOutput
+        -- The tags associated with the enrichment.
+        Tags: {string : string}
+    end
+
     record StopTelemetryEnrichmentInput
     end
 
@@ -1244,6 +1858,22 @@ local record M
     record StopTelemetryEvaluationForOrganizationOutput
     end
 
+    record StopThirdPartyTelemetryEnrichmentInput
+        -- The identifier of the enrichment to stop. You can specify one of the following: The name of the enrichment. The Amazon Resource Name (ARN) of the enrichment.
+        TelemetryEnrichmentIdentifier: string
+    end
+
+    record StopThirdPartyTelemetryEnrichmentOutput
+        -- The name of the enrichment.
+        Name: string
+        -- The third-party telemetry source of the enrichment.
+        TelemetrySource: string
+        -- The status of the enrichment after the stop operation. Valid values: Initializing - CloudWatch is setting up the enrichment. Some telemetry can be enriched before setup completes. Running - The enrichment is active. Stopped - The enrichment is stopped. Impaired - The enrichment has a problem. StatusReason describes the problem.
+        Status: string
+        -- The reason for the current status. This field is present when the status is Impaired.
+        StatusReason: string
+    end
+
     record TagResourceInput
         -- The Amazon Resource Name (ARN) of the telemetry rule resource to tag.
         ResourceARN: string
@@ -1252,6 +1882,14 @@ local record M
     end
 
     record TagResourceOutput
+    end
+
+    record StartTelemetryPipelineRefreshInput
+        -- The Amazon Resource Name (ARN) of the telemetry pipeline to refresh.
+        PipelineIdentifier: string
+    end
+
+    record StartTelemetryPipelineRefreshOutput
     end
 
     record UpdateTelemetryPipelineInput

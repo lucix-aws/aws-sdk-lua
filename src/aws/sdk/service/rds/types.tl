@@ -31,6 +31,43 @@ local record M
         "stopping"
     end
 
+    record AddDBClusterToDBClusterGroupInput
+        -- The identifier of the DB cluster group to add the DB cluster to.
+        DBClusterGroupIdentifier: string
+        -- The identifier of the DB cluster to add to the DB cluster group.
+        DBClusterIdentifier: string
+        -- The upgrade wave to assign to the DB cluster in the DB cluster group. When the DB cluster group is upgraded, Amazon RDS upgrades its member DB clusters in waves, in ascending order of wave number. To change the wave later, use ModifyDBCluster. Default: 1 Constraints: Must be a value from 1 to 10.
+        DBClusterGroupUpgradeWave: number
+    end
+
+    record AddDBClusterToDBClusterGroupOutput
+    end
+
+    -- The DB cluster group already has the maximum number of member DB clusters.
+    record DBClusterGroupMemberQuotaExceededFault
+        message: string
+    end
+
+    -- The specified DB cluster group wasn't found. Verify that the DB cluster group identifier is correct.
+    record DBClusterGroupNotFoundFault
+        message: string
+    end
+
+    -- DBClusterIdentifier doesn't refer to an existing DB cluster.
+    record DBClusterNotFoundFault
+        message: string
+    end
+
+    -- The DB cluster group isn't in a valid state.
+    record InvalidDBClusterGroupStateFault
+        message: string
+    end
+
+    -- The requested operation can't be performed while the cluster is in this state.
+    record InvalidDBClusterStateFault
+        message: string
+    end
+
     -- Contains details about an additional storage volume for a DB instance. RDS support additional storage volumes for RDS for Oracle and RDS for SQL Server.
     record AdditionalStorageVolume
         -- The name of the additional storage volume. Valid Values: RDSDBDATA2 | RDSDBDATA3 | RDSDBDATA4
@@ -81,11 +118,6 @@ local record M
     record AddRoleToDBClusterOutput
     end
 
-    -- DBClusterIdentifier doesn't refer to an existing DB cluster.
-    record DBClusterNotFoundFault
-        message: string
-    end
-
     -- The specified IAM role Amazon Resource Name (ARN) is already associated with the specified DB cluster.
     record DBClusterRoleAlreadyExistsFault
         message: string
@@ -93,11 +125,6 @@ local record M
 
     -- You have exceeded the maximum number of IAM roles that can be associated with the specified DB cluster.
     record DBClusterRoleQuotaExceededFault
-        message: string
-    end
-
-    -- The requested operation can't be performed while the cluster is in this state.
-    record InvalidDBClusterStateFault
         message: string
     end
 
@@ -201,8 +228,28 @@ local record M
         message: string
     end
 
+    -- The specified branch doesn't exist.
+    record BranchNotFoundFault
+        message: string
+    end
+
+    -- Amazon RDS couldn't find the specified data group. Verify that the data group identifier is correct.
+    record DataGroupNotFoundFault
+        message: string
+    end
+
     -- DBCapacityReservationIdentifier doesn't refer to an existing DB capacity reservation.
     record DBCapacityReservationNotFoundFault
+        message: string
+    end
+
+    -- The specified automated backup of the DB cluster group wasn't found. Verify that the DB cluster group identifier or resource ID is correct.
+    record DBClusterGroupAutomatedBackupNotFoundFault
+        message: string
+    end
+
+    -- The specified DB cluster group snapshot wasn't found. Verify that the DB cluster group snapshot identifier is correct.
+    record DBClusterGroupSnapshotNotFoundFault
         message: string
     end
 
@@ -254,7 +301,7 @@ local record M
     record ApplyPendingMaintenanceActionInput
         -- The RDS Amazon Resource Name (ARN) of the resource that the pending maintenance action applies to. For information about creating an ARN, see Constructing an RDS Amazon Resource Name (ARN).
         ResourceIdentifier: string
-        -- The pending maintenance action to apply to this resource. Valid Values: ca-certificate-rotation db-upgrade hardware-maintenance os-upgrade system-update For more information about these actions, see Maintenance actions for Amazon Aurora or Maintenance actions for Amazon RDS.
+        -- The pending maintenance action to apply to this resource. Valid Values: ca-certificate-rotation db-upgrade hardware-maintenance os-upgrade serverless-platform-version-update system-update For more information about these actions, see Maintenance actions for Amazon Aurora or Maintenance actions for Amazon RDS.
         ApplyAction: string
         -- A value that specifies the type of opt-in request, or undoes an opt-in request. An opt-in request of type immediate can't be undone. Valid Values: immediate - Apply the maintenance action immediately. next-maintenance - Apply the maintenance action during the next maintenance window for the resource. undo-opt-in - Cancel any existing next-maintenance opt-in requests.
         OptInType: string
@@ -603,7 +650,7 @@ local record M
         EngineMode: string
         -- The allocated storage size of the DB cluster snapshot in gibibytes (GiB).
         AllocatedStorage: number
-        -- The status of this DB cluster snapshot. Valid statuses are the following: available copying creating
+        -- The status of this DB cluster snapshot. Valid statuses are the following: available copying creating deleted failed
         Status: string
         -- The port that the DB cluster was listening on at the time of the snapshot.
         Port: number
@@ -646,6 +693,8 @@ local record M
         DbClusterResourceId: string
         -- Reserved for future use.
         DBSystemId: string
+        -- Specifies whether the DB cluster snapshot contains data groups that you created.
+        CustomDataGroupPresent: boolean
     end
 
     record CopyDBClusterSnapshotOutput
@@ -756,7 +805,7 @@ local record M
         Engine: string
         -- Specifies the allocated storage size in gibibytes (GiB).
         AllocatedStorage: number
-        -- Specifies the status of this DB snapshot.
+        -- The status of this DB snapshot. Valid statuses are the following: available - The DB snapshot is complete. You can restore from it, copy it, or share it. creating - Amazon RDS is creating the DB snapshot or copying data into it. pending - A cross-Region copy of the DB snapshot is scheduled but hasn't started yet. upgrading - Amazon RDS is upgrading the engine version of the DB snapshot. sharing - Amazon RDS is modifying the accounts that the RDS Custom DB snapshot is shared with. deleted - Amazon RDS is deleting the DB snapshot. The DeleteDBSnapshot operation returns this status. failed - The DB snapshot couldn't be created, copied, or upgraded. You can delete the DB snapshot. unavailable - The DB snapshot can't be used, for example because the snapshot is corrupted. You can't recover the DB snapshot from this state.
         Status: string
         -- Specifies the port that the database engine was listening on at the time of the snapshot.
         Port: number
@@ -1085,6 +1134,118 @@ local record M
         message: string
     end
 
+    -- The DB cluster already has a branch with the specified name.
+    record BranchAlreadyExistsFault
+        message: string
+    end
+
+    -- You can't create the branch because the quota for branches of the DB cluster, or for branches of the account, has been reached.
+    record BranchQuotaExceededFault
+        message: string
+    end
+
+    -- Specifies the capacity settings of a branch: its maximum capacity in Aurora capacity units (ACUs), and how long it can be idle before it pauses. The minimum capacity of a branch is always 0 ACUs.
+    record BranchScalingConfiguration
+        -- The maximum capacity of the branch, in Aurora capacity units (ACUs). Default: 16 The following constraints apply to this parameter: Must be a value from 1 to 64, in steps of 0.5. For a free plan account, must be a value from 1 to 4. The default is 4.
+        MaxCapacity: number
+        -- The number of seconds the branch can be idle before it pauses. Default: 300 (5 minutes) Constraints: Must be a value from 300 (5 minutes) to 86400 (24 hours).
+        SecondsUntilAutoPause: number
+    end
+
+    record CreateBranchInput
+        -- The name of the branch. The name must be unique among the branches of the root DB cluster. Branch names aren't case-sensitive. Amazon RDS keeps the name in the case that you specify, but a DB cluster can't have two branches whose names differ only in case. The following constraints apply to this parameter: Must contain from 1 to 63 alphanumeric characters or hyphens. First character must be a letter. Example: my-feature-branch
+        BranchName: string
+        -- The capacity settings of the branch.
+        ScalingConfiguration: BranchScalingConfiguration
+        -- The name or Amazon Resource Name (ARN) of the branch to create the branch from. The source branch must belong to the DB cluster that you specify in SourceDBClusterIdentifier. If you don't specify this parameter, Amazon RDS creates the branch from the DB cluster. The following constraints apply to this parameter: A branch name must contain from 1 to 63 alphanumeric characters or hyphens, and start with a letter. A branch ARN must be the ARN of a branch in your Amazon Web Services account and Amazon Web Services Region. The source branch must be available. The source branch can't itself have been created from a branch. The source branch must expire in at least 3600 seconds (1 hour). Can't be specified with TtlSeconds.
+        SourceBranchName: string
+        -- The identifier of the DB cluster to create the branch from. If you specify SourceBranchName, this is the root DB cluster of the source branch. You can specify either of the following: The name of the DB cluster. The Amazon Resource Name (ARN) of the DB cluster. You can't specify the DB cluster of a branch. The following constraints apply to this parameter: Must match the identifier of an existing DB cluster. The DB cluster and its writer DB instance must be available. A DB cluster ARN must be the ARN of a DB cluster in your Amazon Web Services account and Amazon Web Services Region.
+        SourceDBClusterIdentifier: string
+        -- Tags to assign to the branch.
+        Tags: {Tag}
+        -- The number of seconds after the branch is created that Amazon RDS deletes it. Default: 86400 (24 hours) The following constraints apply to this parameter: Must be a value from 3600 (1 hour) to 7776000 (90 days). Can't be specified with SourceBranchName. A branch created from a branch expires when its source branch expires.
+        TtlSeconds: number
+    end
+
+    enum BranchStatus
+        "creating"
+        "available"
+        "deleting"
+        "failed"
+        "insufficient-capacity"
+        "incompatible-network"
+    end
+
+    -- Contains the details of a branch of an Aurora PostgreSQL DB cluster. This data type is used as a response element in the CreateBranch, DeleteBranch, and DescribeBranches actions.
+    record Branch
+        -- The Amazon Resource Name (ARN) of the branch.
+        BranchArn: string
+        -- The time when the branch was created, in Universal Coordinated Time (UTC).
+        BranchCreateTime: number
+        -- The time when the branch expires, in Universal Coordinated Time (UTC). Amazon RDS deletes the branch at this time.
+        BranchExpiryTime: number
+        -- The name of the branch.
+        BranchName: string
+        -- The Amazon Web Services Region-unique, immutable identifier of the branch.
+        BranchResourceId: string
+        -- The name of the DB cluster parameter group of the branch.
+        DBClusterParameterGroup: string
+        -- The name of the DB subnet group of the branch.
+        DBSubnetGroup: string
+        -- The DNS address of the branch. Connect to the branch at this address.
+        Endpoint: string
+        -- The database engine of the branch.
+        Engine: string
+        -- The version of the database engine of the branch.
+        EngineVersion: string
+        -- Indicates whether you can use the RDS Data API through the HTTP endpoint of the branch.
+        HttpEndpointEnabled: boolean
+        -- Indicates whether mapping of Amazon Web Services Identity and Access Management (IAM) accounts to database accounts is enabled for the branch.
+        IAMDatabaseAuthenticationEnabled: boolean
+        -- Indicates whether the branch has internet-based connectivity enabled through an internet access gateway. With an internet access gateway, you connect to the branch over the internet without a VPC.
+        InternetAccessGatewayEnabled: boolean
+        -- The port that the branch listens on.
+        Port: number
+        -- The Amazon Resource Name (ARN) of the root DB cluster of the branch.
+        RootArn: string
+        -- The capacity settings of the branch.
+        ScalingConfiguration: BranchScalingConfiguration
+        -- The Amazon Resource Name (ARN) of the source of the branch: the root DB cluster, or the branch that the branch was created from.
+        SourceArn: string
+        -- The status of the branch. The branch status can be one of the following values: creating The branch is being created. available The branch is ready for use. deleting The branch is being deleted. failed The branch couldn't be created. insufficient-capacity The branch couldn't be created because there wasn't enough capacity. Delete the branch and try again later. incompatible-network The branch couldn't be created because of the network configuration of the source DB cluster.
+        Status: string
+        -- The tags assigned to the branch.
+        TagList: {Tag}
+        -- The time to live (TTL) of the branch, in seconds after the branch was created.
+        TtlSeconds: number
+        -- The VPC security groups of the branch.
+        VpcSecurityGroups: {VpcSecurityGroupMembership}
+    end
+
+    record CreateBranchOutput
+        Branch: Branch
+    end
+
+    -- There isn't enough capacity to create the branch. Try again later.
+    record InsufficientCapacityFault
+        message: string
+    end
+
+    -- You can't create a branch from the specified source because its configuration doesn't support branches.
+    record InvalidBranchSourceFault
+        message: string
+    end
+
+    -- The branch isn't in a valid state for the operation.
+    record InvalidBranchStateFault
+        message: string
+    end
+
+    -- The DB subnet group doesn't cover all Availability Zones after it's created because of users' change.
+    record InvalidVPCNetworkStateFault
+        message: string
+    end
+
     -- An error occurred while trying to create the CEV.
     record CreateCustomDBEngineVersionFault
         message: string
@@ -1172,6 +1333,8 @@ local record M
         SupportsLocalWriteForwarding: boolean
         -- Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
         SupportsIntegrations: boolean
+        -- Specifies whether the target engine version supports data groups.
+        SupportsDataGroups: boolean
     end
 
     -- This data type is used as a response element in the action DescribeDBEngineVersions.
@@ -1247,8 +1410,12 @@ local record M
         SupportsLocalWriteForwarding: boolean
         -- Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
         SupportsIntegrations: boolean
+        -- Specifies whether the DB engine version supports data groups.
+        SupportsDataGroups: boolean
         -- Specifies any Aurora Serverless v2 properties or limits that differ between Aurora engine versions. You can test the values of this attribute when deciding which Aurora version to use in a new or upgraded DB cluster. You can also retrieve the version of an existing DB cluster and check whether that version supports certain Aurora Serverless v2 features before you attempt to use those features.
         ServerlessV2FeaturesSupport: ServerlessV2FeaturesSupport
+        -- Indicates whether you can add DB clusters that run this DB engine version to a DB cluster group.
+        SupportsDBClusterGroup: boolean
     end
 
     -- A CEV with the specified name already exists.
@@ -1273,6 +1440,98 @@ local record M
 
     -- You can't delete the CEV.
     record InvalidCustomDBEngineVersionStateFault
+        message: string
+    end
+
+    record CreateDataGroupInput
+        -- The identifier of the DB cluster to create the data group in.
+        DBClusterIdentifier: string
+        -- The name of the data group. The name must be unique within the DB cluster. Constraints: For Aurora PostgreSQL, must contain from 1 to 36 letters or numbers. First character must be a letter. The name isn't case-sensitive. Amazon RDS stores it in lowercase.
+        DataGroupName: string
+        -- The Amazon Web Services KMS key identifier for the key to use to encrypt the data group. The Amazon Web Services KMS key identifier is the key ARN, key ID, alias ARN, or alias name for the KMS key. If you don't specify a KMS key, the data group uses the same encryption as the DB cluster.
+        KmsKeyId: string
+        -- An optional set of non-secret key-value pairs that contains additional contextual information about the data. For more information, see Encryption context in the Amazon Web Services Key Management Service Developer Guide. You can only include this parameter if you specify the KmsKeyId parameter.
+        AdditionalEncryptionContext: {string : string}
+        -- Specifies whether to create an endpoint for the data group. The data group endpoint stays the same when the data group moves to another DB cluster. If you enable the endpoint, you must also specify DataGroupEndpointName.
+        EnableEndpoint: boolean
+        -- The name of the data group endpoint. The name must be unique in your Amazon Web Services account in the current Amazon Web Services Region. Specify this parameter only when EnableEndpoint is true.
+        DataGroupEndpointName: string
+        -- Tags to assign to the data group.
+        Tags: {Tag}
+    end
+
+    enum DataGroupStatus
+        "creating"
+        "create-failed"
+        "active"
+        "inaccessible-encryption-credentials"
+        "preparing-for-move"
+        "cancelling-move"
+        "ready-to-move"
+        "move-in-progress"
+        "deleting"
+        "restoring"
+        "modifying"
+    end
+
+    -- Describes a data group. A data group is a container for one or more databases in an Aurora DB cluster that you manage as a single unit. This data type is used as a response element in the CreateDataGroup, DeleteDataGroup, DescribeDataGroups, ModifyDataGroup, and MoveDataGroup actions.
+    record DataGroup
+        -- The identifier of the DB cluster that contains the data group.
+        DBClusterIdentifier: string
+        -- The identifier of the DB cluster that the data group is moving to. This value is returned only while a move is pending.
+        TargetDBClusterIdentifier: string
+        -- The name of the data group.
+        DataGroupName: string
+        -- The identifier of the data group.
+        DataGroupIdentifier: string
+        -- The Amazon Resource Name (ARN) for the data group.
+        DataGroupArn: string
+        -- The Amazon Web Services KMS key identifier for the key used to encrypt the data group.
+        KmsKeyId: string
+        -- The encryption context for the data group. For more information, see Encryption context in the Amazon Web Services Key Management Service Developer Guide.
+        AdditionalEncryptionContext: {string : string}
+        -- The status of the data group. Valid Values: creating – Amazon RDS is creating the data group. create-failed – Amazon RDS couldn't create the data group. This status is final. Delete the data group and create it again. active – The data group is ready to use. modifying – Amazon RDS is modifying the data group. preparing-for-move – Amazon RDS is preparing to move the data group to the target DB cluster. Schema changes (DDL) are refused until the move ends or is canceled. You can run cancel-move. ready-to-move – The data group is ready to move. You can run execute-move or cancel-move. move-in-progress – Amazon RDS is moving the data group to the target DB cluster. Writes to the data group are refused. You can't cancel the move. cancelling-move – Amazon RDS is canceling the move. restoring – Amazon RDS is restoring the data group in a restored DB cluster. The data group becomes active after the DB cluster has an available writer DB instance. inaccessible-encryption-credentials – Amazon RDS can't access the KMS key for the data group. This status is final. Enabling the KMS key again doesn't recover the data group. You can delete the data group, or restore the DB cluster from a backup. deleting – Amazon RDS is deleting the data group.
+        Status: string
+        -- The writer endpoint of the data group. This value is returned only when the data group endpoint is enabled.
+        Endpoint: string
+        -- The reader endpoint of the data group. This value is returned only when the data group endpoint is enabled.
+        ReaderEndpoint: string
+        -- The ID of the Amazon Route 53 hosted zone of the data group endpoint.
+        HostedZoneId: string
+        -- The tags assigned to the data group.
+        TagList: {Tag}
+        -- The time when the data group was created, in Universal Coordinated Time (UTC).
+        DataGroupCreateTime: number
+        -- The type of encryption used to protect data at rest in the data group. Possible values: none – The data group isn't encrypted. sse-rds – The data group is encrypted using an Amazon Web Services owned KMS key. sse-kms – The data group is encrypted using a customer managed KMS key or Amazon Web Services managed KMS key.
+        StorageEncryptionType: string
+    end
+
+    record CreateDataGroupOutput
+        DataGroup: DataGroup
+    end
+
+    -- The specified data group endpoint name is already in use in your Amazon Web Services account in the current Amazon Web Services Region. Specify a different name.
+    record DataGroupEndpointAlreadyExistsFault
+        message: string
+    end
+
+    -- You must specify DataGroupEndpointName when you enable the data group endpoint.
+    record DataGroupEndpointNameRequiredFault
+        message: string
+    end
+
+    -- The request would result in you exceeding the allowed number of data group endpoints.
+    record DataGroupEndpointQuotaExceededFault
+        message: string
+    end
+
+    -- The specified data group name is already in use on the DB cluster. For a move, the name is in use on the target DB cluster.
+    record DataGroupNameInUseFault
+        message: string
+    end
+
+    -- The DB cluster already has the maximum number of data groups. For a move, the target DB cluster already has the maximum number of data groups.
+    record DataGroupQuotaExceededFault
         message: string
     end
 
@@ -1396,9 +1655,9 @@ local record M
         DBClusterIdentifier: string
         -- The name of the DB cluster parameter group to associate with this DB cluster. If you don't specify a value, then the default DB cluster parameter group for the specified DB engine and version is used. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters Constraints: If supplied, must match the name of an existing DB cluster parameter group.
         DBClusterParameterGroupName: string
-        -- A list of EC2 VPC security groups to associate with this DB cluster. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters
+        -- A list of EC2 VPC security groups to associate with this DB cluster. Valid only for DB clusters inside a VPC. Don't specify it when you set EnableVPCNetworking to false. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters
         VpcSecurityGroupIds: {string}
-        -- A DB subnet group to associate with this DB cluster. This setting is required to create a Multi-AZ DB cluster. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters Constraints: Must match the name of an existing DB subnet group. Example: mydbsubnetgroup
+        -- A DB subnet group to associate with this DB cluster. This setting is required to create a Multi-AZ DB cluster. Valid only for DB clusters inside a VPC. Don't specify it when you set EnableVPCNetworking to false. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters Constraints: Must match the name of an existing DB subnet group. Example: mydbsubnetgroup
         DBSubnetGroupName: string
         -- The database engine to use for this DB cluster. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters Valid Values: aurora-mysql aurora-postgresql mysql postgres neptune - For information about using Amazon Neptune, see the Amazon Neptune User Guide .
         Engine: string
@@ -1464,7 +1723,7 @@ local record M
         DomainIAMRoleName: string
         -- Specifies whether to enable this DB cluster to forward write operations to the primary cluster of a global cluster (Aurora global database). By default, write operations are not allowed on Aurora DB clusters that are secondary clusters in an Aurora global database. You can set this value only on Aurora DB clusters that are members of an Aurora global database. With this parameter enabled, a secondary cluster can forward writes to the current primary cluster, and the resulting changes are replicated back to this cluster. For the primary DB cluster of an Aurora global database, this value is used immediately if the primary is demoted by a global cluster API operation, but it does nothing until then. Valid for Cluster Type: Aurora DB clusters only
         EnableGlobalWriteForwarding: boolean
-        -- The network type of the DB cluster. The network type is determined by the DBSubnetGroup specified for the DB cluster. A DBSubnetGroup can support only the IPv4 protocol or the IPv4 and the IPv6 protocols (DUAL). For more information, see Working with a DB instance in a VPC in the Amazon Aurora User Guide. Valid for Cluster Type: Aurora DB clusters only Valid Values: IPV4 | DUAL
+        -- The network type of the DB cluster. The network type is determined by the DBSubnetGroup specified for the DB cluster. A DBSubnetGroup can support only the IPv4 protocol or the IPv4 and the IPv6 protocols (DUAL). For more information, see Working with a DB instance in a VPC in the Amazon Aurora User Guide. Don't specify it when you set EnableVPCNetworking to false. Valid for Cluster Type: Aurora DB clusters only Valid Values: IPV4 | DUAL
         NetworkType: string
         ServerlessV2ScalingConfiguration: ServerlessV2ScalingConfiguration
         -- The interval, in seconds, between points when Enhanced Monitoring metrics are collected for the DB cluster. To turn off collecting Enhanced Monitoring metrics, specify 0. If MonitoringRoleArn is specified, also set MonitoringInterval to a value other than 0. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters Valid Values: 0 | 1 | 5 | 10 | 15 | 30 | 60 Default: 0
@@ -1499,8 +1758,12 @@ local record M
         TagSpecifications: {TagSpecification}
         -- Specifies the authentication type for the master user. With IAM master user authentication, you can configure the master DB user with IAM database authentication when you create a DB cluster. You can specify one of the following values: password - Use standard database authentication with a password. iam-db-auth - Use IAM database authentication for the master user. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters This option is only valid for RDS for PostgreSQL and Aurora PostgreSQL engines.
         MasterUserAuthenticationType: string
-        -- Specifies to create an Aurora DB Cluster with express configuration in seconds. Express configuration provides a cluster with a writer instance and feature specific values set to all other input parameters of this API. Valid for Cluster Type: Aurora DB clusters
+        -- Specifies whether VPC networking is enabled for the DB cluster. Set to false to create a DB cluster without VPC networking. A DB cluster without VPC networking needs an internet access gateway and IAM database authentication. Set EnableInternetAccessGateway and EnableIAMDatabaseAuthentication to true, and set MasterUserAuthenticationType to iam-db-auth. Default: true. With WithExpressConfiguration, the default is false. Valid for Cluster Type: Aurora PostgreSQL DB clusters only
+        EnableVPCNetworking: boolean
+        -- Specifies to create an Aurora DB Cluster with express configuration in seconds. Express configuration provides a cluster with a writer instance and feature specific values set to all other input parameters of this API. By default, a DB cluster with express configuration doesn't use VPC networking. You connect to it over the internet through an internet access gateway. To create the DB cluster in a VPC instead, set EnableVPCNetworking to true and EnableInternetAccessGateway to false. You can also specify DBSubnetGroupName, VpcSecurityGroupIds, and NetworkType. If you don't specify DBSubnetGroupName, the DB cluster uses the default DB subnet group for your Amazon Web Services account, in your default VPC. A DB cluster with express configuration in a VPC takes longer to become available than one without VPC networking. Valid for Cluster Type: Aurora DB clusters
         WithExpressConfiguration: boolean
+        -- Specifies whether the DB cluster uses an internet access gateway. With an internet access gateway, you connect to the DB cluster over the internet without a VPC. Set to true only when you set EnableVPCNetworking to false. A DB cluster can't use VPC networking and an internet access gateway at the same time. Default: false. With WithExpressConfiguration, the default is true. To create a DB cluster with express configuration in a VPC, set this parameter to false. Valid for Cluster Type: Aurora PostgreSQL DB clusters only
+        EnableInternetAccessGateway: boolean
         -- A list of Amazon Web Services Identity and Access Management (IAM) roles to associate with the DB cluster. Each role grants the DB cluster permission to access other Amazon Web Services on your behalf. For each role, specify a role ARN and, optionally, the feature name (such as s3Import, s3Export, or Lambda). Valid for Cluster Type: Aurora DB clusters only
         AssociatedRoles: {DBClusterAssociatedRole}
     end
@@ -1636,6 +1899,10 @@ local record M
         -- The Provisioned IOPS (I/O operations per second) value. This setting is only for non-Aurora Multi-AZ DB clusters.
         Iops: number
         CertificateDetails: CertificateDetails
+        -- Indicates whether the DB cluster will use VPC networking after a pending networking change completes. For a pending move to a different DB subnet group, the value is true. Valid for Cluster Type: Aurora DB clusters only
+        VPCNetworkingEnabled: boolean
+        -- Indicates whether the DB cluster will use an internet access gateway after a pending networking change completes. Valid for Cluster Type: Aurora PostgreSQL DB clusters only
+        InternetAccessGatewayEnabled: boolean
     end
 
     -- The scaling configuration for an Aurora DB cluster in serverless DB engine mode. For more information, see Using Amazon Aurora Serverless v1 in the Amazon Aurora User Guide.
@@ -1852,10 +2119,18 @@ local record M
         CertificateDetails: CertificateDetails
         -- The lifecycle type for the DB cluster. For more information, see CreateDBCluster.
         EngineLifecycleSupport: string
-        -- Indicates whether the DB cluster uses VPC-based networking. This setting is applicable only for Aurora PostgreSQL clusters created through express configuration.
+        -- Indicates whether the DB cluster uses VPC-based networking. The value is false only for an Aurora PostgreSQL DB cluster without VPC networking. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters
         VPCNetworkingEnabled: boolean
-        -- Indicates whether the DB cluster has internet-based connectivity enabled through an internet access gateway. This setting is applicable only for Aurora PostgreSQL clusters created through express configuration.
+        -- Indicates whether the DB cluster has internet-based connectivity enabled through an internet access gateway. Valid for Cluster Type: Aurora PostgreSQL DB clusters only
         InternetAccessGatewayEnabled: boolean
+        -- The identifier of the DB cluster group that the DB cluster belongs to. This value is returned only for a DB cluster that belongs to a DB cluster group.
+        DBClusterGroupIdentifier: string
+        -- The upgrade wave of the DB cluster in its DB cluster group. When the DB cluster group is upgraded, Amazon RDS upgrades its member DB clusters in waves, in ascending order of wave number. This value is returned only for a DB cluster that belongs to a DB cluster group.
+        DBClusterGroupUpgradeWave: number
+        -- Specifies whether the DB cluster contains data groups that you created.
+        CustomDataGroupPresent: boolean
+        -- The identifier of the data group domain of the DB cluster. You can move data groups only between DB clusters in the same data group domain.
+        DataGroupDomainIdentifier: string
     end
 
     record CreateDBClusterOutput
@@ -1909,11 +2184,6 @@ local record M
 
     -- The requested subnet is invalid, or multiple subnets were requested that are not all in a common VPC.
     record InvalidSubnet
-        message: string
-    end
-
-    -- The DB subnet group doesn't cover all Availability Zones after it's created because of users' change.
-    record InvalidVPCNetworkStateFault
         message: string
     end
 
@@ -1978,6 +2248,257 @@ local record M
 
     -- The cluster already has the maximum number of custom endpoints.
     record DBClusterEndpointQuotaExceededFault
+        message: string
+    end
+
+    enum EndpointNetworkType
+        "IPV4"
+        "IPV6"
+        "DUAL"
+    end
+
+    -- The settings of the routing endpoint of a DB cluster group.
+    record RoutingEndpointConfiguration
+        -- The IDs of the subnets in which to create the routing endpoint. Specify subnets in at least two Availability Zones of the same VPC.
+        VpcSubnetIds: {string}
+        -- The IDs of the VPC security groups to associate with the routing endpoint. The default is the default security group for the VPC.
+        VpcSecurityGroupIds: {string}
+        -- The network type of the routing endpoint. Default: IPV4
+        NetworkType: string
+        -- The routing parameters to set, as name-value pairs. The valid names depend on the database engine of the DB cluster group. For any parameter that you don't specify, Amazon RDS uses the default value for the engine.
+        Parameters: {string : string}
+    end
+
+    record CreateDBClusterGroupInput
+        -- The identifier for the new DB cluster group. This parameter is stored as a lowercase string. Constraints: Must contain from 1 to 63 letters, numbers, or hyphens. First character must be a letter. Can't end with a hyphen or contain two consecutive hyphens. Must be unique for all DB cluster groups owned by your Amazon Web Services account in the current Amazon Web Services Region.
+        DBClusterGroupIdentifier: string
+        -- The database engine to use for the DB cluster group. All member DB clusters must use this engine. Valid Values: aurora-mysql - Aurora MySQL-Compatible Edition aurora-postgresql - Aurora PostgreSQL-Compatible Edition
+        Engine: string
+        -- The weekly time range during which system maintenance can occur for the DB cluster group, in Universal Coordinated Time (UTC). Format: ddd:hh24:mi-ddd:hh24:mi Valid Days: Mon, Tue, Wed, Thu, Fri, Sat, Sun. Default: A 30-minute window selected at random from an 8-hour block of time for each Amazon Web Services Region, occurring on a random day of the week, which doesn't overlap the preferred backup window. Constraints: Must be at least 30 minutes. Must not overlap the preferred backup window. The maintenance window of the DB cluster group can overlap the maintenance windows of its member DB clusters.
+        PreferredMaintenanceWindow: string
+        -- Specifies whether to copy all tags from the DB cluster group to snapshots of the DB cluster group. The default is not to copy them.
+        CopyTagsToSnapshot: boolean
+        -- The daily time range during which automated backups are created for the DB cluster group, in Universal Coordinated Time (UTC). Format: hh24:mi-hh24:mi Default: A 30-minute window selected at random from an 8-hour block of time for each Amazon Web Services Region, which doesn't overlap the preferred maintenance window. Constraints: Must be at least 30 minutes. Must not overlap the preferred maintenance window of the DB cluster group.
+        PreferredBackupWindow: string
+        -- The number of days for which automated backups of the DB cluster group are retained. Default: 1 Constraints: Must be a value from 1 to 35.
+        BackupRetentionPeriod: number
+        -- Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled. By default, deletion protection isn't enabled.
+        DeletionProtection: boolean
+        -- Specifies whether to enable routing for the DB cluster group. When routing is enabled, Amazon RDS creates a routing endpoint that applications connect to instead of connecting to each member DB cluster. When you enable routing, you must specify VpcSubnetIds in RoutingEndpointConfiguration, and you must specify AdminUsername and AdminUserPassword. Default: false
+        EnableRouting: boolean
+        -- The settings of the routing endpoint. Specify this parameter only when EnableRouting is true, and include VpcSubnetIds.
+        RoutingEndpointConfiguration: RoutingEndpointConfiguration
+        -- Tags to assign to the DB cluster group.
+        Tags: {Tag}
+        -- Tags to assign to resources associated with the DB cluster group.
+        TagSpecifications: {TagSpecification}
+        -- The name of the admin user that the routing endpoint uses to connect to the member DB clusters. If you specify AdminUsername, you must also specify AdminUserPassword. Default: None. An admin user is required when you enable routing.
+        AdminUsername: string
+        -- The password for the admin user that the routing endpoint uses to connect to the member DB clusters. If you specify AdminUserPassword, you must also specify AdminUsername. Default: None. An admin user is required when you enable routing.
+        AdminUserPassword: string
+    end
+
+    -- Contains the details of a DB cluster that is a member of a DB cluster group.
+    record DBClusterGroupMember
+        -- The Amazon Resource Name (ARN) for the DB cluster.
+        DBClusterArn: string
+    end
+
+    -- Contains changes to a DB cluster group that are pending.
+    record DBClusterGroupPendingModifiedValues
+        -- The engine version that the member DB clusters of the DB cluster group will be upgraded to.
+        EngineVersion: string
+    end
+
+    enum RoutingEndpointStatus
+        "available"
+        "modifying"
+        "incompatible-network"
+        "insufficient-resource-limits"
+        "creating"
+        "deleting"
+    end
+
+    -- Contains the details of the routing endpoint of a DB cluster group.
+    record RoutingEndpointConfigurationInfo
+        -- The IDs of the subnets in which the routing endpoint is created.
+        VpcSubnetIds: {string}
+        -- The IDs of the VPC security groups that are associated with the routing endpoint.
+        VpcSecurityGroupIds: {string}
+        -- The network type of the routing endpoint.
+        NetworkType: string
+        -- The status of the routing endpoint. Valid Values: creating - Amazon RDS is creating the routing endpoint. available - The routing endpoint is ready to use. modifying - Amazon RDS is applying a change to the routing endpoint. deleting - Amazon RDS is deleting the routing endpoint. incompatible-network - Amazon RDS can't use the network settings of the routing endpoint, for example because a subnet or security group no longer exists. insufficient-resource-limits - Amazon RDS can't create or update the routing endpoint because an Amazon Web Services account quota was reached.
+        Status: string
+        -- The DNS address of the router endpoint.
+        Endpoint: string
+        -- The DNS address of the reader router endpoint.
+        ReaderEndpoint: string
+        -- The port on which the routing endpoint accepts connections.
+        Port: number
+        -- The ID of the VPC of the routing endpoint.
+        VpcId: string
+        -- The routing parameters of the routing endpoint, as name-value pairs. Includes parameters set to their default values.
+        Parameters: {string : string}
+    end
+
+    enum DBClusterGroupStatus
+        "creating"
+        "available"
+        "deleting"
+        "modifying"
+        "incompatible-restore"
+    end
+
+    -- Describes a DB cluster group, including its settings, status, member DB clusters, and routing endpoint. This data type is used as a response element in the CreateDBClusterGroup, DeleteDBClusterGroup, DescribeDBClusterGroups, ModifyDBClusterGroup, RestoreDBClusterGroupFromSnapshot, and RestoreDBClusterGroupToPointInTime actions.
+    record DBClusterGroup
+        -- The identifier of the DB cluster group.
+        DBClusterGroupIdentifier: string
+        -- The Amazon Web Services Region-unique, immutable identifier for the DB cluster group.
+        DBClusterGroupResourceId: string
+        -- The Amazon Resource Name (ARN) for the DB cluster group.
+        DBClusterGroupArn: string
+        -- The status of the DB cluster group. Valid Values: creating - Amazon RDS is creating the DB cluster group. available - The DB cluster group is ready to use. modifying - Amazon RDS is applying a change to the DB cluster group. deleting - Amazon RDS is deleting the DB cluster group. incompatible-restore - Amazon RDS couldn't restore the DB cluster group.
+        Status: string
+        -- The database engine used by the DB cluster group.
+        Engine: string
+        -- The lowest engine version among the member DB clusters of the DB cluster group.
+        MinEngineVersion: string
+        -- The highest engine version among the member DB clusters of the DB cluster group.
+        MaxEngineVersion: string
+        -- Changes to the DB cluster group that are pending.
+        PendingModifiedValues: DBClusterGroupPendingModifiedValues
+        -- The weekly time range during which system maintenance can occur, in Universal Coordinated Time (UTC).
+        PreferredMaintenanceWindow: string
+        -- Specifies whether tags are copied from the DB cluster group to snapshots of the DB cluster group.
+        CopyTagsToSnapshot: boolean
+        -- The daily time range during which automated backups are created, in Universal Coordinated Time (UTC).
+        PreferredBackupWindow: string
+        -- The number of days for which automated backups of the DB cluster group are retained.
+        BackupRetentionPeriod: number
+        -- The earliest time to which the DB cluster group can be restored with point-in-time restore.
+        EarliestRestorableTime: number
+        -- The latest time to which the DB cluster group can be restored with point-in-time restore.
+        LatestRestorableTime: number
+        -- The time when the DB cluster group was created, in Universal Coordinated Time (UTC).
+        DBClusterGroupCreateTime: number
+        -- Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled.
+        DeletionProtection: boolean
+        -- Specifies whether routing is enabled for the DB cluster group.
+        RoutingEnabled: boolean
+        -- The details of the routing endpoint of the DB cluster group. This element is returned only when routing is enabled.
+        RoutingEndpointConfigurationInfo: RoutingEndpointConfigurationInfo
+        -- The tags assigned to the DB cluster group.
+        TagList: {Tag}
+        -- The DB clusters that are members of the DB cluster group.
+        DBClusterGroupMembers: {DBClusterGroupMember}
+        -- The name of the admin user that the routing endpoint uses to connect to the member DB clusters.
+        AdminUsername: string
+    end
+
+    record CreateDBClusterGroupOutput
+        DBClusterGroup: DBClusterGroup
+    end
+
+    -- The specified DB cluster group identifier is already in use in your Amazon Web Services account in the current Amazon Web Services Region. Specify a different identifier.
+    record DBClusterGroupAlreadyExistsFault
+        message: string
+    end
+
+    -- The request would result in you exceeding the allowed number of DB cluster groups. Delete DB cluster groups that you no longer need, or request a quota increase.
+    record DBClusterGroupQuotaExceededFault
+        message: string
+    end
+
+    -- The requested operation can't be performed because there aren't enough available IP addresses in the proxy's subnets. Add more CIDR blocks to the VPC or remove IP address that aren't required from the subnets.
+    record InsufficientAvailableIPsInSubnetFault
+        message: string
+    end
+
+    record CreateDBClusterGroupSnapshotInput
+        -- The identifier of the DB cluster group to create a snapshot of.
+        DBClusterGroupIdentifier: string
+        -- The identifier of the DB cluster group snapshot. This parameter is stored as a lowercase string.
+        DBClusterGroupSnapshotIdentifier: string
+        -- Tags to assign to the DB cluster group snapshot.
+        Tags: {Tag}
+    end
+
+    -- Contains the details of the snapshot of a member DB cluster in a DB cluster group snapshot.
+    record DBClusterGroupMemberSnapshot
+        -- The identifier of the DB cluster.
+        DBClusterIdentifier: string
+        -- The resource ID of the DB cluster.
+        DBClusterResourceId: string
+        -- The Amazon Web Services KMS key identifier for the encrypted DB cluster snapshot.
+        KmsKeyId: string
+        -- The engine version of the DB cluster.
+        EngineVersion: string
+        -- The type of encryption used to protect the storage of the DB cluster snapshot.
+        StorageEncryptionType: string
+    end
+
+    enum DBClusterGroupEngine
+        "aurora-postgresql"
+        "aurora-mysql"
+    end
+
+    enum DBClusterGroupSnapshotType
+        "manual"
+        "automated"
+        "awsbackup"
+    end
+
+    enum DBClusterGroupSnapshotStatus
+        "available"
+        "creating"
+        "deleting"
+        "failed"
+    end
+
+    -- Contains the details of a DB cluster group snapshot, including its type, status, and the snapshots of its member DB clusters.
+    record DBClusterGroupSnapshot
+        -- The identifier of the DB cluster group snapshot.
+        DBClusterGroupSnapshotIdentifier: string
+        -- The identifier of the DB cluster group that the snapshot was created from.
+        DBClusterGroupIdentifier: string
+        -- The resource ID of the DB cluster group that the snapshot was created from.
+        DBClusterGroupResourceId: string
+        -- The Amazon Resource Name (ARN) for the DB cluster group snapshot.
+        DBClusterGroupSnapshotArn: string
+        -- The type of the DB cluster group snapshot. Valid Values: manual - You created the snapshot. automated - Amazon RDS created the snapshot as an automated backup. awsbackup - Amazon Web Services Backup created the snapshot.
+        SnapshotType: string
+        -- The time when the snapshot was taken, in Universal Coordinated Time (UTC).
+        SnapshotCreateTime: number
+        -- The database engine of the DB cluster group that the snapshot was created from.
+        Engine: string
+        -- The status of the DB cluster group snapshot. Valid Values: creating - Amazon RDS is creating the snapshot. available - The snapshot is ready to use. deleting - Amazon RDS is deleting the snapshot. failed - Amazon RDS couldn't create the snapshot.
+        Status: string
+        -- The point in time that the data in the snapshot reflects, in Universal Coordinated Time (UTC).
+        SnapshotDatabaseTime: number
+        -- The snapshots of the member DB clusters.
+        DBClusterGroupMemberSnapshots: {DBClusterGroupMemberSnapshot}
+        -- The backup retention period of the DB cluster group when the snapshot was taken.
+        BackupRetentionPeriod: number
+        -- The preferred backup window of the DB cluster group when the snapshot was taken.
+        PreferredBackupWindow: string
+        -- The name of the admin user of the DB cluster group when the snapshot was taken.
+        AdminUsername: string
+        -- The tags assigned to the DB cluster group snapshot.
+        TagList: {Tag}
+    end
+
+    record CreateDBClusterGroupSnapshotOutput
+        -- The DB cluster group snapshot.
+        DBClusterGroupSnapshot: DBClusterGroupSnapshot
+    end
+
+    -- A DB cluster group snapshot with the specified identifier already exists.
+    record DBClusterGroupSnapshotAlreadyExistsFault
+        message: string
+    end
+
+    -- The request would result in you exceeding the allowed number of DB cluster group snapshots. Delete DB cluster group snapshots that you no longer need, or request a quota increase.
+    record DBClusterGroupSnapshotQuotaExceededFault
         message: string
     end
 
@@ -2301,6 +2822,14 @@ local record M
         DBCapacityReservationIdentifier: string
     end
 
+    -- Contains the information you need to connect to the DB instance that currently has the primary role. The endpoint stays the same when the primary role moves to another DB instance, so you don't have to connect to a different DNS name after a switchover.
+    record PrimaryEndpoint
+        -- Specifies the DNS address of the DB instance that currently has the primary role. This address doesn't change when the DB instance is renamed.
+        Address: string
+        -- Specifies the ID that Amazon Route 53 assigns when you create a hosted zone.
+        HostedZoneId: string
+    end
+
     -- Provides a list of status information for a DB instance.
     record DBInstanceStatusInfo
         -- This value is currently "read replication."
@@ -2329,6 +2858,8 @@ local record M
         DBName: string
         -- The connection endpoint for the DB instance. The endpoint might not be shown for instances with the status of creating.
         Endpoint: Endpoint
+        -- Specifies the connection endpoint for the DB instance that currently has the primary role. This endpoint points to the new primary DB instance after a switchover, so you don't have to connect to a different DNS name. A read replica reports the same primary endpoint as the DB instance it replicates from. When you promote a read replica, it reports its own primary endpoint.
+        PrimaryEndpoint: PrimaryEndpoint
         -- The amount of storage in gibibytes (GiB) allocated for the DB instance.
         AllocatedStorage: number
         -- The date and time when the DB instance was created.
@@ -2502,6 +3033,8 @@ local record M
         StorageOperationPercentProgress: number
         -- The identifier of the DB capacity reservation associated with this DB instance. Amazon RDS doesn't return this value if the DB instance doesn't use a DB capacity reservation.
         DBCapacityReservationIdentifier: string
+        -- Indicates whether the DB instance uses VPC networking. For a DB instance in an Aurora PostgreSQL DB cluster without VPC networking, the value is false.
+        VPCNetworkingEnabled: boolean
     end
 
     record CreateDBInstanceOutput
@@ -2686,12 +3219,6 @@ local record M
     enum DefaultAuthScheme
         "IAM_AUTH"
         "NONE"
-    end
-
-    enum EndpointNetworkType
-        "IPV4"
-        "IPV6"
-        "DUAL"
     end
 
     enum EngineFamily
@@ -3197,6 +3724,8 @@ local record M
         DataFilter: string
         -- A description of the integration.
         Description: string
+        -- Data rules for the integration, provided as a JSON string. Data rules define how data is processed for the integration.
+        DataRules: string
     end
 
     -- An error associated with a zero-ETL integration with Amazon Redshift.
@@ -3205,6 +3734,18 @@ local record M
         ErrorCode: string
         -- A message explaining the error.
         ErrorMessage: string
+    end
+
+    -- Statistics for an integration with an Amazon S3 Tables target, such as replication lag and table counts. The service returns them only when you describe a single integration.
+    record IntegrationStatistics
+        -- The replication lag, in milliseconds, between the source and the Amazon S3 Tables target.
+        ReplicationLagMilliseconds: number
+        -- The number of tables that the integration is currently replicating.
+        TablesReplicating: number
+        -- The number of tables that are in an error state.
+        TablesErrored: number
+        -- The number of tables that the integration has dropped from replication.
+        TablesDropped: number
     end
 
     enum IntegrationStatus
@@ -3234,14 +3775,22 @@ local record M
         -- The current status of the integration.
         Status: string
         Tags: {Tag}
+        -- A message describing any error that occurred for the integration.
+        ErrorMessage: string
+        -- The time when the integration was created, in Universal Coordinated Time (UTC).
+        IntegrationCreateTime: number
         -- Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
         DataFilter: string
         -- A description of the integration.
         Description: string
+        -- Data rules for the integration, provided as a JSON string.
+        DataRules: string
         -- The time when the integration was created, in Universal Coordinated Time (UTC).
         CreateTime: number
         -- Any errors associated with the integration.
         Errors: {IntegrationError}
+        -- Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+        Statistics: IntegrationStatistics
     end
 
     -- The integration you are trying to create already exists.
@@ -3359,6 +3908,17 @@ local record M
         message: string
     end
 
+    record DeleteBranchInput
+        -- The name or Amazon Resource Name (ARN) of the branch to delete. The branch must belong to the DB cluster that you specify in DBClusterIdentifier. The following constraints apply to this parameter: A branch name must contain from 1 to 63 alphanumeric characters or hyphens, and start with a letter. A branch ARN must be the ARN of a branch in your Amazon Web Services account and Amazon Web Services Region.
+        BranchName: string
+        -- The name of the root DB cluster of the branch. Constraints: Must match the name of an existing DB cluster.
+        DBClusterIdentifier: string
+    end
+
+    record DeleteBranchOutput
+        Branch: Branch
+    end
+
     record DeleteCustomDBEngineVersionInput
         -- The database engine. RDS Custom for Oracle supports the following values: custom-oracle-ee custom-oracle-ee-cdb custom-oracle-se2 custom-oracle-se2-cdb RDS Custom for SQL Server supports the following values: custom-sqlserver-ee custom-sqlserver-se custom-sqlserver-web custom-sqlserver-dev RDS for SQL Server supports the following values: sqlserver-ee (Bring Your Own Media) sqlserver-se (Bring Your Own Media) sqlserver-dev-ee
         Engine: string
@@ -3439,8 +3999,26 @@ local record M
         SupportsLocalWriteForwarding: boolean
         -- Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
         SupportsIntegrations: boolean
+        -- Specifies whether the DB engine version supports data groups.
+        SupportsDataGroups: boolean
         -- Specifies any Aurora Serverless v2 properties or limits that differ between Aurora engine versions. You can test the values of this attribute when deciding which Aurora version to use in a new or upgraded DB cluster. You can also retrieve the version of an existing DB cluster and check whether that version supports certain Aurora Serverless v2 features before you attempt to use those features.
         ServerlessV2FeaturesSupport: ServerlessV2FeaturesSupport
+        -- Indicates whether you can add DB clusters that run this DB engine version to a DB cluster group.
+        SupportsDBClusterGroup: boolean
+    end
+
+    record DeleteDataGroupInput
+        -- The data group to delete. You can specify: The data group identifier. The data group ARN.
+        DataGroupIdentifier: string
+    end
+
+    record DeleteDataGroupOutput
+        DataGroup: DataGroup
+    end
+
+    -- The data group isn't in a valid state for the requested operation. Wait until the data group is in a valid state and try again.
+    record InvalidDataGroupStateFault
+        message: string
     end
 
     -- The quota for retained automated backups was exceeded. This prevents you from retaining any additional automated backups. The retained automated backups quota is the same as your DB cluster quota.
@@ -3457,6 +4035,8 @@ local record M
         FinalDBSnapshotIdentifier: string
         -- Specifies whether to remove automated backups immediately after the DB cluster is deleted. This parameter isn't case-sensitive. The default is to remove automated backups immediately after the DB cluster is deleted, unless the Amazon Web Services Backup policy specifies a point-in-time restore rule.
         DeleteAutomatedBackups: boolean
+        -- Specifies whether to delete all DB instances in the DB cluster together with the DB cluster. If you set this value to true, RDS deletes every DB instance in the DB cluster and then deletes the DB cluster. You don't need to call DeleteDBInstance for each DB instance first. If you set this value to false or don't specify it, RDS deletes the DB cluster only after you delete each of its DB instances. You must have permission to call DeleteDBInstance on every DB instance in the DB cluster. If RDS can't delete a DB instance in the DB cluster, the request fails and RDS doesn't delete the DB cluster or any of its DB instances. Constraints: You can't specify this parameter for a DB cluster that is a member of an Aurora global database. Remove the DB cluster from the global database first. You can't specify this parameter for an Aurora Limitless Database DB cluster. Deletion protection must be turned off for the DB cluster. No DB instance in the DB cluster can be in the deleting state or be switching over, be the blue DB instance of an active blue/green deployment, or have an active zero-ETL integration. No DB instance in the DB cluster can be the source of an Aurora read replica DB cluster, or have a read replica that is being created or a cross-Region read replica that is being restored. The DB cluster can't be in the stopping state. If the DB cluster doesn't contain any DB instances, RDS deletes the DB cluster the same way as when you don't specify this parameter. Default: false Valid for Cluster Type: Aurora MySQL and Aurora PostgreSQL DB clusters only
+        DeleteDBInstances: boolean
     end
 
     record DeleteDBClusterOutput
@@ -3537,6 +4117,8 @@ local record M
         -- The Amazon Resource Name (ARN) of the recovery point in Amazon Web Services Backup.
         AwsBackupRecoveryPointArn: string
         TagList: {Tag}
+        -- Specifies whether the automated backup contains data groups that you created.
+        CustomDataGroupPresent: boolean
     end
 
     record DeleteDBClusterAutomatedBackupOutput
@@ -3580,6 +4162,82 @@ local record M
         ExcludedMembers: {string}
         -- The Amazon Resource Name (ARN) for the endpoint.
         DBClusterEndpointArn: string
+    end
+
+    record DeleteDBClusterGroupInput
+        -- The identifier of the DB cluster group to delete.
+        DBClusterGroupIdentifier: string
+        -- Specifies whether to remove the automated backups of the DB cluster group immediately after you delete the DB cluster group. If you keep them, Amazon RDS retains them and you can restore from them with RestoreDBClusterGroupToPointInTime. The default is to remove the automated backups immediately after the DB cluster group is deleted.
+        DeleteAutomatedBackups: boolean
+    end
+
+    record DeleteDBClusterGroupOutput
+        DBClusterGroup: DBClusterGroup
+    end
+
+    record DeleteDBClusterGroupAutomatedBackupInput
+        -- The resource ID of the DB cluster group whose automated backups you want to delete. The resource ID identifies the backups even after the DB cluster group is deleted.
+        DBClusterGroupResourceId: string
+    end
+
+    enum DBClusterGroupAutomatedBackupStatus
+        "active"
+        "retained"
+        "deleting"
+        "creating"
+    end
+
+    -- Contains the details of the automated backups of a DB cluster group, including the restore window, retention period, and status.
+    record DBClusterGroupAutomatedBackup
+        -- The database engine used by the DB cluster group.
+        Engine: string
+        -- The Amazon Resource Name (ARN) for the automated backups of the DB cluster group.
+        DBClusterGroupAutomatedBackupArn: string
+        -- The Amazon Resource Name (ARN) for the DB cluster group.
+        DBClusterGroupArn: string
+        -- The identifier of the DB cluster group.
+        DBClusterGroupIdentifier: string
+        -- The resource ID of the DB cluster group.
+        DBClusterGroupResourceId: string
+        -- The earliest and latest times to which you can restore the DB cluster group from these automated backups.
+        RestoreWindow: RestoreWindow
+        -- The Amazon Web Services Region of the automated backups.
+        Region: string
+        -- The status of the automated backups. Valid Values: creating - Amazon RDS is creating the automated backups. active - Amazon RDS is backing up the DB cluster group. retained - The DB cluster group was deleted and Amazon RDS kept its automated backups. deleting - Amazon RDS is deleting the automated backups. The status is retained for the automated backups of a deleted DB cluster group.
+        Status: string
+        -- The number of days for which the automated backups are retained.
+        BackupRetentionPeriod: number
+        -- The daily time range during which automated backups are created, in Universal Coordinated Time (UTC).
+        PreferredBackupWindow: string
+        -- The time when the DB cluster group was created, in Universal Coordinated Time (UTC).
+        DBClusterGroupCreateTime: number
+        -- The tags assigned to the automated backups of the DB cluster group.
+        TagList: {Tag}
+    end
+
+    record DeleteDBClusterGroupAutomatedBackupOutput
+        -- The automated backup of the DB cluster group.
+        DBClusterGroupAutomatedBackup: DBClusterGroupAutomatedBackup
+    end
+
+    -- The automated backup of the DB cluster group isn't in a valid state.
+    record InvalidDBClusterGroupAutomatedBackupStateFault
+        message: string
+    end
+
+    record DeleteDBClusterGroupSnapshotInput
+        -- The identifier of the DB cluster group snapshot to delete.
+        DBClusterGroupSnapshotIdentifier: string
+    end
+
+    record DeleteDBClusterGroupSnapshotOutput
+        -- The DB cluster group snapshot.
+        DBClusterGroupSnapshot: DBClusterGroupSnapshot
+    end
+
+    -- The DB cluster group snapshot isn't in a valid state.
+    record InvalidDBClusterGroupSnapshotStateFault
+        message: string
     end
 
     record DeleteDBClusterParameterGroupInput
@@ -3857,14 +4515,22 @@ local record M
         -- The current status of the integration.
         Status: string
         Tags: {Tag}
+        -- A message describing any error that occurred for the integration.
+        ErrorMessage: string
+        -- The time when the integration was created, in Universal Coordinated Time (UTC).
+        IntegrationCreateTime: number
         -- Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
         DataFilter: string
         -- A description of the integration.
         Description: string
+        -- Data rules for the integration, provided as a JSON string.
+        DataRules: string
         -- The time when the integration was created, in Universal Coordinated Time (UTC).
         CreateTime: number
         -- Any errors associated with the integration.
         Errors: {IntegrationError}
+        -- Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+        Statistics: IntegrationStatistics
     end
 
     -- The integration is in an invalid state and can't perform the requested operation.
@@ -3954,6 +4620,26 @@ local record M
         Marker: string
     end
 
+    record DescribeBranchesInput
+        -- The branch to describe. If you specify it, the response includes only that branch. Specify either the Amazon Resource Name (ARN) of the branch, or the name of the branch together with DBClusterIdentifier. The following constraints apply to this parameter: A branch name must contain from 1 to 63 alphanumeric characters or hyphens, and start with a letter. A branch ARN must be the ARN of a branch in your Amazon Web Services account and Amazon Web Services Region.
+        BranchName: string
+        -- The name or Amazon Resource Name (ARN) of a root DB cluster. If you specify it, the response includes only branches of that DB cluster. Constraints: A DB cluster ARN must be the ARN of a DB cluster in your Amazon Web Services account and Amazon Web Services Region.
+        DBClusterIdentifier: string
+        -- A filter that specifies one or more branches to describe. Supported Filters: root-db-cluster-identifier – Accepts DB cluster names and DB cluster Amazon Resource Names (ARNs). The results list only includes branches of these DB clusters. source-branch – Accepts branch names and branch ARNs. The results list only includes branches created from these branches. status – Accepts branch statuses. The results list only includes branches with these statuses. For the valid values, see Status in Branch. Each filter accepts up to 100 values.
+        Filters: {Filter}
+        -- An optional pagination token from a previous DescribeBranches response. If you specify it, the response includes only records beyond the marker, up to the value that you specify in MaxRecords.
+        Marker: string
+        -- The maximum number of records to include in the response. If more records exist than the MaxRecords value that you specify, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: 100 Constraints: Minimum 20, maximum 100
+        MaxRecords: number
+    end
+
+    record DescribeBranchesOutput
+        -- A list of branches.
+        Branches: {Branch}
+        -- A pagination token. To get the next page of results, specify it as Marker in your next DescribeBranches request.
+        Marker: string
+    end
+
     record DescribeCertificatesInput
         -- The user-supplied certificate identifier. If this parameter is specified, information for only the identified certificate is returned. This parameter isn't case-sensitive. Constraints: Must match an existing CertificateIdentifier.
         CertificateIdentifier: string
@@ -3992,6 +4678,67 @@ local record M
         -- The list of Certificate objects for the Amazon Web Services account.
         Certificates: {Certificate}
         -- An optional pagination token provided by a previous DescribeCertificates request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords .
+        Marker: string
+    end
+
+    -- Amazon RDS didn't find a restore window for the specified data group or automated backup. If you specified RestoreToTime, no restore window contains that time.
+    record DataGroupRestoreWindowNotFoundFault
+        message: string
+    end
+
+    record DescribeDataGroupRestoreWindowsInput
+        -- The data group to return restore windows for. You can specify: The data group identifier. The data group ARN.
+        DataGroupIdentifier: string
+        -- The Amazon Resource Name (ARN) of the automated backup of the DB cluster to return data group restore windows for. If you specify this parameter, you must also specify RestoreToTime.
+        DBClusterAutomatedBackupsArn: string
+        -- The time to return restore windows for, in Universal Coordinated Time (UTC). If you specify DataGroupIdentifier, Amazon RDS returns the restore window of the data group that contains this time. If you specify DBClusterAutomatedBackupsArn, Amazon RDS returns the data groups that the automated backup contains at this time. Required if you specify DBClusterAutomatedBackupsArn.
+        RestoreToTime: number
+        -- The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: 100 Constraints: Minimum 20, maximum 100.
+        MaxRecords: number
+        -- An optional pagination token provided by a previous DescribeDataGroupRestoreWindows request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+        Marker: string
+    end
+
+    -- Describes a time range to which you can restore a data group from an automated backup of a DB cluster. This data type is used as a response element in the DescribeDataGroupRestoreWindows action.
+    record DataGroupRestoreWindow
+        -- The identifier of the data group.
+        DataGroupIdentifier: string
+        -- The Amazon Resource Name (ARN) of the automated backup that contains the data group.
+        DBClusterAutomatedBackupsArn: string
+        -- The Amazon Web Services KMS key ARN for the key used to encrypt the data group.
+        KmsKeyId: string
+        -- The type of encryption used to protect data at rest in the data group. Possible values: none – The data group isn't encrypted. sse-rds – The data group is encrypted using an Amazon Web Services owned KMS key. sse-kms – The data group is encrypted using a customer managed KMS key or Amazon Web Services managed KMS key.
+        StorageEncryptionType: string
+        -- The encryption context for the data group.
+        AdditionalEncryptionContext: {string : string}
+        -- The earliest and latest times to which you can restore the data group from the automated backup.
+        RestoreWindow: RestoreWindow
+    end
+
+    record DescribeDataGroupRestoreWindowsOutput
+        -- A list of data group restore windows.
+        DataGroupRestoreWindows: {DataGroupRestoreWindow}
+        -- A pagination token that can be used in a later DescribeDataGroupRestoreWindows request.
+        Marker: string
+    end
+
+    record DescribeDataGroupsInput
+        -- The data group to describe. If you specify this parameter, Amazon RDS returns only information about that data group. You can specify: The data group identifier. The data group ARN.
+        DataGroupIdentifier: string
+        -- The identifier of a DB cluster. If you specify this parameter, Amazon RDS returns only the data groups in that DB cluster.
+        DBClusterIdentifier: string
+        -- A filter that specifies one or more data groups to describe. Supported Filters: datagroup-id – Accepts data group identifiers. The results list only includes information about the data groups identified by these identifiers. datagroup-name – Accepts data group names. The results list only includes information about the data groups with these names. db-cluster-id – Accepts DB cluster identifiers and DB cluster Amazon Resource Names (ARNs). The results list only includes information about the data groups in the DB clusters identified by these ARNs or identifiers. target-db-cluster-id – Accepts DB cluster identifiers and DB cluster ARNs. The results list only includes information about the data groups that are being moved to the DB clusters identified by these ARNs or identifiers. datagroup-status – Accepts data group statuses. The results list only includes information about the data groups with these statuses.
+        Filters: {Filter}
+        -- The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: 100 Constraints: Minimum 20, maximum 100.
+        MaxRecords: number
+        -- An optional pagination token provided by a previous DescribeDataGroups request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+        Marker: string
+    end
+
+    record DescribeDataGroupsOutput
+        -- A list of data groups.
+        DataGroups: {DataGroup}
+        -- A pagination token that can be used in a later DescribeDataGroups request.
         Marker: string
     end
 
@@ -4119,6 +4866,114 @@ local record M
         DBClusterEndpoints: {DBClusterEndpoint}
     end
 
+    record DescribeDBClusterGroupAutomatedBackupMembersInput
+        -- The identifier of the DB cluster group.
+        DBClusterGroupIdentifier: string
+        -- The resource ID of the DB cluster group. Use the resource ID for a DB cluster group that was deleted.
+        DBClusterGroupResourceId: string
+        -- The resource ID of a DB cluster. If you specify it, Amazon RDS returns only the backup members for that DB cluster.
+        DBClusterResourceId: string
+        -- The point in time for which to list the member DB clusters, in Universal Coordinated Time (UTC). Amazon RDS returns the DB clusters that were members of the DB cluster group at that time. This parameter is required. Constraints: Must be within the restore window of the automated backups of the DB cluster group.
+        RestoreToTime: number
+        -- The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: If you don't specify this parameter, the response includes up to 100 records. Constraints: Minimum 20, maximum 100.
+        MaxRecords: number
+        -- An optional pagination token provided by a previous DescribeDBClusterGroupAutomatedBackupMembers request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+        Marker: string
+    end
+
+    -- The time interval during which a DB cluster was a member of a DB cluster group.
+    record MembershipInterval
+        -- The time when the DB cluster joined the DB cluster group.
+        Start: number
+        -- The time when the DB cluster left the DB cluster group. This element is absent if the DB cluster is still a member.
+        End: number
+    end
+
+    -- Contains the details of a DB cluster that is covered by the automated backups of a DB cluster group.
+    record DBClusterGroupAutomatedBackupMember
+        -- The identifier of the DB cluster.
+        DBClusterIdentifier: string
+        -- The resource ID of the DB cluster.
+        DBClusterResourceId: string
+        -- The Amazon Web Services Key Management Service (Amazon Web Services KMS) key identifier for the encrypted DB cluster.
+        KmsKeyId: string
+        -- The type of encryption used to protect the storage of the DB cluster.
+        StorageEncryptionType: string
+        -- Specifies whether mapping of Identity and Access Management (IAM) accounts to database accounts is enabled for the DB cluster.
+        EnableIAMDatabaseAuthentication: boolean
+        -- The engine version of the DB cluster.
+        EngineVersion: string
+        -- The time interval during which the DB cluster was a member of the DB cluster group.
+        MembershipInterval: MembershipInterval
+    end
+
+    record DescribeDBClusterGroupAutomatedBackupMembersOutput
+        -- A list of the DB clusters that are covered by the automated backups of the DB cluster group.
+        DBClusterGroupAutomatedBackupMembers: {DBClusterGroupAutomatedBackupMember}
+        -- A pagination token that can be used in a later DescribeDBClusterGroupAutomatedBackupMembers request.
+        Marker: string
+    end
+
+    record DescribeDBClusterGroupAutomatedBackupsInput
+        -- The user-supplied identifier of the DB cluster group. If you specify it, Amazon RDS returns the automated backups of DB cluster groups with this identifier, including retained automated backups of deleted DB cluster groups. You can't specify both DBClusterGroupIdentifier and DBClusterGroupResourceId.
+        DBClusterGroupIdentifier: string
+        -- The resource ID of the DB cluster group. Use the resource ID for a DB cluster group that was deleted.
+        DBClusterGroupResourceId: string
+        -- A filter that specifies one or more automated backups to describe.
+        Filters: {Filter}
+        -- The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: If you don't specify this parameter, the response includes up to 100 records. Constraints: Minimum 20, maximum 100.
+        MaxRecords: number
+        -- An optional pagination token provided by a previous DescribeDBClusterGroupAutomatedBackups request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+        Marker: string
+    end
+
+    record DescribeDBClusterGroupAutomatedBackupsOutput
+        -- A list of automated backups of DB cluster groups.
+        DBClusterGroupAutomatedBackups: {DBClusterGroupAutomatedBackup}
+        -- A pagination token that can be used in a later DescribeDBClusterGroupAutomatedBackups request.
+        Marker: string
+    end
+
+    record DescribeDBClusterGroupsInput
+        -- The identifier of a DB cluster group. If you specify it, Amazon RDS returns only information about that DB cluster group.
+        DBClusterGroupIdentifier: string
+        -- A filter that specifies one or more DB cluster groups to describe.
+        Filters: {Filter}
+        -- The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: If you don't specify this parameter, the response includes up to 100 records. Constraints: Minimum 20, maximum 100.
+        MaxRecords: number
+        -- An optional pagination token provided by a previous DescribeDBClusterGroups request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+        Marker: string
+    end
+
+    record DescribeDBClusterGroupsOutput
+        -- A list of DB cluster groups.
+        DBClusterGroups: {DBClusterGroup}
+        -- A pagination token that can be used in a later DescribeDBClusterGroups request.
+        Marker: string
+    end
+
+    record DescribeDBClusterGroupSnapshotsInput
+        -- The identifier of a DB cluster group. If you specify it, Amazon RDS returns only snapshots of that DB cluster group.
+        DBClusterGroupIdentifier: string
+        -- The identifier of a DB cluster group snapshot. If you specify it, Amazon RDS returns only information about that snapshot.
+        DBClusterGroupSnapshotIdentifier: string
+        -- The type of DB cluster group snapshots to return. Valid Values: manual - Snapshots that you created. automated - Snapshots that Amazon RDS created as automated backups. awsbackup - Snapshots that Amazon Web Services Backup created.
+        SnapshotType: string
+        -- The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: If you don't specify this parameter, the response includes up to 100 records. Constraints: Minimum 20, maximum 100.
+        MaxRecords: number
+        -- An optional pagination token provided by a previous DescribeDBClusterGroupSnapshots request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+        Marker: string
+        -- A filter that specifies one or more DB cluster group snapshots to describe.
+        Filters: {Filter}
+    end
+
+    record DescribeDBClusterGroupSnapshotsOutput
+        -- A list of DB cluster group snapshots.
+        DBClusterGroupSnapshots: {DBClusterGroupSnapshot}
+        -- A pagination token that can be used in a later DescribeDBClusterGroupSnapshots request.
+        Marker: string
+    end
+
     record DescribeDBClusterParameterGroupsInput
         -- The name of a specific DB cluster parameter group to return details for. Constraints: If supplied, must match the name of an existing DBClusterParameterGroup.
         DBClusterParameterGroupName: string
@@ -4233,6 +5088,49 @@ local record M
 
     record DescribeDBClusterSnapshotAttributesOutput
         DBClusterSnapshotAttributesResult: DBClusterSnapshotAttributesResult
+    end
+
+    -- Amazon RDS couldn't find the specified data group in the DB cluster snapshot.
+    record DBClusterSnapshotDataGroupNotFoundFault
+        message: string
+    end
+
+    record DescribeDBClusterSnapshotDataGroupsInput
+        -- The identifier of a DB cluster snapshot. If you specify this parameter, Amazon RDS returns only the data groups in that DB cluster snapshot.
+        DBClusterSnapshotIdentifier: string
+        -- The identifier of a data group. If you specify this parameter, Amazon RDS returns only the DB cluster snapshots that contain that data group.
+        DataGroupIdentifier: string
+        -- The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: 100 Constraints: Minimum 20, maximum 100.
+        MaxRecords: number
+        -- An optional pagination token provided by a previous DescribeDBClusterSnapshotDataGroups request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+        Marker: string
+    end
+
+    -- Describes a data group in a DB cluster snapshot. This data type is used as a response element in the DescribeDBClusterSnapshotDataGroups action.
+    record DBClusterSnapshotDataGroup
+        -- The identifier of the DB cluster snapshot.
+        DBClusterSnapshotIdentifier: string
+        -- The identifier of the DB cluster that the snapshot was created from.
+        DBClusterIdentifier: string
+        -- The name of the data group.
+        DataGroupName: string
+        -- The identifier of the data group.
+        DataGroupIdentifier: string
+        -- The time when the DB cluster snapshot was created, in Universal Coordinated Time (UTC).
+        DBClusterSnapshotCreateTime: number
+        -- The Amazon Web Services KMS key ARN for the key used to encrypt the data group.
+        KmsKeyId: string
+        -- The encryption context for the data group.
+        AdditionalEncryptionContext: {string : string}
+        -- The type of encryption used to protect data at rest in the data group. Possible values: none – The data group isn't encrypted. sse-rds – The data group is encrypted using an Amazon Web Services owned KMS key. sse-kms – The data group is encrypted using a customer managed KMS key or Amazon Web Services managed KMS key.
+        StorageEncryptionType: string
+    end
+
+    record DescribeDBClusterSnapshotDataGroupsOutput
+        -- A list of the data groups in DB cluster snapshots.
+        DBClusterSnapshotDataGroups: {DBClusterSnapshotDataGroup}
+        -- A pagination token that can be used in a later DescribeDBClusterSnapshotDataGroups request.
+        Marker: string
     end
 
     record DescribeDBClusterSnapshotsInput
@@ -4360,8 +5258,12 @@ local record M
         SupportsLocalWriteForwarding: boolean
         -- Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
         SupportsIntegrations: boolean
+        -- Specifies whether the DB engine version supports data groups.
+        SupportsDataGroups: boolean
         -- Specifies any Aurora Serverless v2 properties or limits that differ between Aurora engine versions. You can test the values of this attribute when deciding which Aurora version to use in a new or upgraded DB cluster. You can also retrieve the version of an existing DB cluster and check whether that version supports certain Aurora Serverless v2 features before you attempt to use those features.
         ServerlessV2FeaturesSupport: ServerlessV2FeaturesSupport
+        -- Indicates whether you can add DB clusters that run this DB engine version to a DB cluster group.
+        SupportsDBClusterGroup: boolean
     end
 
     -- Contains the result of a successful invocation of the DescribeDBEngineVersions action.
@@ -5155,6 +6057,10 @@ local record M
         "blue-green-deployment"
         "db-shard-group"
         "zero-etl"
+        "db-cluster-group"
+        "integration-s3tables"
+        "db-cluster-group-snapshot"
+        "data-group"
     end
 
     record DescribeEventsInput
@@ -5325,14 +6231,22 @@ local record M
         -- The current status of the integration.
         Status: string
         Tags: {Tag}
+        -- A message describing any error that occurred for the integration.
+        ErrorMessage: string
+        -- The time when the integration was created, in Universal Coordinated Time (UTC).
+        IntegrationCreateTime: number
         -- Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
         DataFilter: string
         -- A description of the integration.
         Description: string
+        -- Data rules for the integration, provided as a JSON string.
+        DataRules: string
         -- The time when the integration was created, in Universal Coordinated Time (UTC).
         CreateTime: number
         -- Any errors associated with the integration.
         Errors: {IntegrationError}
+        -- Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+        Statistics: IntegrationStatistics
     end
 
     record DescribeIntegrationsOutput
@@ -5599,6 +6513,8 @@ local record M
         SupportsHttpEndpoint: boolean
         -- The available options for additional storage volumes for the DB instance class.
         AvailableAdditionalStorageVolumesOptions: {AvailableAdditionalStorageVolumesOption}
+        -- Indicates whether you can use this DB instance class with this DB engine version in a DB cluster that belongs to a DB cluster group.
+        SupportsDBClusterGroup: boolean
     end
 
     -- Contains the result of a successful invocation of the DescribeOrderableDBInstanceOptions action.
@@ -6183,8 +7099,25 @@ local record M
         SupportsLocalWriteForwarding: boolean
         -- Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
         SupportsIntegrations: boolean
+        -- Specifies whether the DB engine version supports data groups.
+        SupportsDataGroups: boolean
         -- Specifies any Aurora Serverless v2 properties or limits that differ between Aurora engine versions. You can test the values of this attribute when deciding which Aurora version to use in a new or upgraded DB cluster. You can also retrieve the version of an existing DB cluster and check whether that version supports certain Aurora Serverless v2 features before you attempt to use those features.
         ServerlessV2FeaturesSupport: ServerlessV2FeaturesSupport
+        -- Indicates whether you can add DB clusters that run this DB engine version to a DB cluster group.
+        SupportsDBClusterGroup: boolean
+    end
+
+    record ModifyDataGroupInput
+        -- The data group to modify. You can specify: The data group identifier. The data group ARN.
+        DataGroupIdentifier: string
+        -- Specifies whether to enable the data group endpoint. To enable the endpoint, specify true and DataGroupEndpointName. To disable it, specify false.
+        EnableEndpoint: boolean
+        -- The name of the data group endpoint. The name must be unique in your Amazon Web Services account in the current Amazon Web Services Region. To rename an existing endpoint, specify the new name without EnableEndpoint.
+        DataGroupEndpointName: string
+    end
+
+    record ModifyDataGroupOutput
+        DataGroup: DataGroup
     end
 
     enum EndDateType
@@ -6227,7 +7160,7 @@ local record M
         BackupRetentionPeriod: number
         -- The name of the DB cluster parameter group to use for the DB cluster. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters
         DBClusterParameterGroupName: string
-        -- A list of EC2 VPC security groups to associate with this DB cluster. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters
+        -- A list of EC2 VPC security groups to associate with this DB cluster. Valid only for DB clusters inside a VPC. For a DB cluster that uses an internet access gateway, specify this parameter only when you re-enable VPC networking. Set EnableVPCNetworking to true and EnableInternetAccessGateway to false. When you move the DB cluster to a different DB subnet group with DBSubnetGroupName, or re-enable VPC networking, the security groups must belong to the VPC of the DB subnet group. If you leave out this parameter in those requests, the DB cluster uses the default security group of that VPC, even for a move within the same VPC. To keep the current security groups, specify their IDs. If the VPC is a shared VPC, you must specify this parameter. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters
         VpcSecurityGroupIds: {string}
         -- The port number on which the DB cluster accepts connections. Valid for Cluster Type: Aurora DB clusters only Valid Values: 1150-65535 Default: The same port as the original DB cluster.
         Port: number
@@ -6275,7 +7208,7 @@ local record M
         Iops: number
         -- Specifies whether minor engine upgrades are applied automatically to the DB cluster during the maintenance window. By default, minor engine upgrades are applied automatically. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters. For more information about automatic minor version upgrades, see Automatically upgrading the minor engine version.
         AutoMinorVersionUpgrade: boolean
-        -- The network type of the DB cluster. The network type is determined by the DBSubnetGroup specified for the DB cluster. A DBSubnetGroup can support only the IPv4 protocol or the IPv4 and the IPv6 protocols (DUAL). For more information, see Working with a DB instance in a VPC in the Amazon Aurora User Guide. Valid for Cluster Type: Aurora DB clusters only Valid Values: IPV4 | DUAL
+        -- The network type of the DB cluster. The network type is determined by the DBSubnetGroup specified for the DB cluster. A DBSubnetGroup can support only the IPv4 protocol or the IPv4 and the IPv6 protocols (DUAL). If the subnets in the DB subnet group support only the IPv4 protocol, you can't set this parameter to DUAL. If you don't specify this parameter when you move the DB cluster to a different DB subnet group with DBSubnetGroupName, the DB cluster uses IPV4, even if it currently uses DUAL. To keep dual-stack mode, specify DUAL. The new DB subnet group must support the network type. Don't specify it when you set EnableVPCNetworking to false. For more information, see Working with a DB instance in a VPC in the Amazon Aurora User Guide. Valid for Cluster Type: Aurora DB clusters only Valid Values: IPV4 | DUAL
         NetworkType: string
         ServerlessV2ScalingConfiguration: ServerlessV2ScalingConfiguration
         -- The interval, in seconds, between points when Enhanced Monitoring metrics are collected for the DB cluster. To turn off collecting Enhanced Monitoring metrics, specify 0. If MonitoringRoleArn is specified, also set MonitoringInterval to a value other than 0. Valid for Cluster Type: Multi-AZ DB clusters only Valid Values: 0 | 1 | 5 | 10 | 15 | 30 | 60 Default: 0
@@ -6312,6 +7245,14 @@ local record M
         MasterUserAuthenticationType: string
         -- The lifecycle type for this DB cluster. You can use this setting to enroll your DB cluster into Amazon RDS Extended Support or to opt out. With RDS Extended Support, you can run the selected major engine version on your DB cluster past the end of standard support for that engine version. For more information, see the following sections: Amazon Aurora - Amazon RDS Extended Support with Amazon Aurora in the Amazon Aurora User Guide Amazon RDS - Amazon RDS Extended Support with Amazon RDS in the Amazon RDS User Guide Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters Valid Values: open-source-rds-extended-support | open-source-rds-extended-support-disabled
         EngineLifecycleSupport: string
+        -- Specifies whether the DB cluster uses an internet access gateway. With an internet access gateway, you connect to the DB cluster over the internet without a VPC. Set to true together with EnableVPCNetworking set to false to move the DB cluster out of its VPC. Set to false together with EnableVPCNetworking set to true to move the DB cluster into a VPC. A DB cluster can't use VPC networking and an internet access gateway at the same time. Valid for Cluster Type: Aurora PostgreSQL DB clusters only
+        EnableInternetAccessGateway: boolean
+        -- Specifies whether VPC networking is enabled for the DB cluster. Set to false to disable VPC networking for the DB cluster. A DB cluster without VPC networking needs an internet access gateway and IAM database authentication. Set EnableInternetAccessGateway and EnableIAMDatabaseAuthentication to true, and set MasterUserAuthenticationType to iam-db-auth. Set to true to re-enable VPC networking for a DB cluster that uses an internet access gateway. You can also specify DBSubnetGroupName, VpcSecurityGroupIds, and NetworkType. The change is applied during the next maintenance window unless ApplyImmediately is enabled. To move a DB cluster that already uses VPC networking to a different DB subnet group, you don't need to set this parameter. Specify DBSubnetGroupName instead. Valid for Cluster Type: Aurora PostgreSQL DB clusters only
+        EnableVPCNetworking: boolean
+        -- The DB subnet group for the DB cluster. Specify this parameter for one of these purposes: To move an Aurora MySQL or Aurora PostgreSQL DB cluster that uses VPC networking to a different DB subnet group. The new DB subnet group can be in the same VPC or in a different VPC. To enable VPC networking for an Aurora PostgreSQL DB cluster that uses an internet access gateway. Set EnableVPCNetworking to true and EnableInternetAccessGateway to false. When you move a DB cluster to a different DB subnet group, you don't need to set EnableVPCNetworking. If you set it to false, Aurora rejects the request. Security groups in VpcSecurityGroupIds must belong to the VPC of the new DB subnet group. If you don't specify VpcSecurityGroupIds, the DB cluster uses the default security group of that VPC. If you don't specify NetworkType, the DB cluster uses IPV4. Both defaults apply even if the DB cluster stays in the same VPC. An outage occurs during the move. The DB cluster uses VPC networking before, during, and after the move, and the move doesn't turn on an internet access gateway. If you specify the DB subnet group that the DB cluster already uses, the DB cluster isn't moved. The change is applied during the next maintenance window unless ApplyImmediately is enabled. Aurora rejects the move if the DB cluster: Is a member of an Aurora global database. Uses Aurora Limitless Database. Is a cross-Region or in-Region read replica, or is the source of one. Aurora Replicas in the DB cluster don't block the move. Has enhanced binlog (Aurora MySQL), enhanced logical replication (Aurora PostgreSQL), or Babelfish turned on. Is a target of an RDS Proxy. Is part of a blue/green deployment. Is the source of a zero-ETL integration. Has a database activity stream that isn't stopped. The move also fails if the DB cluster is switching to a different DB cluster parameter group, or if a change to enhanced binlog, enhanced logical replication, or Babelfish is pending in its DB cluster parameter group. Apply the change, and reboot if required, before you move the DB cluster. If the move fails, Aurora returns the DB cluster to its original DB subnet group and cancels the change. To try again, call ModifyDBCluster again. Aurora can't always return the DB cluster. If the move fails after Aurora starts to update the DB cluster endpoints, or if the rollback fails, the change doesn't complete. If Aurora can't restore the original network configuration, the DB instances in the DB cluster enter the incompatible-network state. In these cases, contact Amazon Web Services Support. Valid for Cluster Type: Aurora DB clusters only Default: If you don't specify this parameter when you enable VPC networking, the DB cluster uses the default DB subnet group for your Amazon Web Services account. Constraints: The DB subnet group must contain a subnet in each Availability Zone that the DB instances in the DB cluster are located in. Example: mydbsubnetgroup
+        DBSubnetGroupName: string
+        -- The upgrade wave of the DB cluster in its DB cluster group. When the DB cluster group is upgraded, Amazon RDS upgrades its member DB clusters in waves, in ascending order of wave number. You can set this only for a DB cluster that belongs to a DB cluster group. Constraints: Must be a value from 1 to 10.
+        DBClusterGroupUpgradeWave: number
     end
 
     record ModifyDBClusterOutput
@@ -6356,6 +7297,37 @@ local record M
         ExcludedMembers: {string}
         -- The Amazon Resource Name (ARN) for the endpoint.
         DBClusterEndpointArn: string
+    end
+
+    record ModifyDBClusterGroupInput
+        -- The identifier of the DB cluster group to modify.
+        DBClusterGroupIdentifier: string
+        -- The weekly time range during which system maintenance can occur for the DB cluster group, in Universal Coordinated Time (UTC). Format: ddd:hh24:mi-ddd:hh24:mi Valid Days: Mon, Tue, Wed, Thu, Fri, Sat, Sun. Constraints: Must be at least 30 minutes. Must not overlap the preferred backup window. The maintenance window of the DB cluster group can overlap the maintenance windows of its member DB clusters.
+        PreferredMaintenanceWindow: string
+        -- The daily time range during which automated backups are created for the DB cluster group, in Universal Coordinated Time (UTC). Format: hh24:mi-hh24:mi Constraints: Must be at least 30 minutes. Must not overlap the preferred maintenance window of the DB cluster group or the preferred maintenance window of any member DB cluster.
+        PreferredBackupWindow: string
+        -- The number of days for which automated backups of the DB cluster group are retained. Constraints: Must be a value from 1 to 35. Can't be greater than the backup retention period of any member DB cluster.
+        BackupRetentionPeriod: number
+        -- Specifies whether to copy all tags from the DB cluster group to snapshots of the DB cluster group. The default is not to copy them.
+        CopyTagsToSnapshot: boolean
+        -- Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled. By default, deletion protection isn't enabled.
+        DeletionProtection: boolean
+        -- Specifies whether to enable or disable routing for the DB cluster group. When you enable routing, you must specify VpcSubnetIds in RoutingEndpointConfiguration.
+        EnableRouting: boolean
+        -- The settings of the routing endpoint. Specify this parameter with EnableRouting set to true, including VpcSubnetIds, or to change Parameters while routing is enabled.
+        RoutingEndpointConfiguration: RoutingEndpointConfiguration
+        -- The engine version to upgrade the member DB clusters of the DB cluster group to. Until the upgrade is applied, the version is shown in the PendingModifiedValues of the DB cluster group.
+        EngineVersion: string
+        -- Specifies whether to apply the engine version upgrade as soon as possible, regardless of the PreferredMaintenanceWindow setting for the DB cluster group. If this parameter is disabled, the upgrade is applied during the next maintenance window. Default: false
+        ApplyImmediately: boolean
+        -- The name of the admin user that the routing endpoint uses to connect to the member DB clusters. If you specify AdminUsername, you must also specify AdminUserPassword. Default: None. An admin user is required when you enable routing.
+        AdminUsername: string
+        -- The password for the admin user that the routing endpoint uses to connect to the member DB clusters. If you specify AdminUserPassword, you must also specify AdminUsername. Default: None. An admin user is required when you enable routing.
+        AdminUserPassword: string
+    end
+
+    record ModifyDBClusterGroupOutput
+        DBClusterGroup: DBClusterGroup
     end
 
     record ModifyDBClusterParameterGroupInput
@@ -6783,6 +7755,8 @@ local record M
         DataFilter: string
         -- A new description for the integration.
         Description: string
+        -- New data rules for the integration, provided as a JSON string. Data rules define how data is processed for the integration.
+        DataRules: string
     end
 
     -- A zero-ETL integration with Amazon Redshift.
@@ -6802,14 +7776,22 @@ local record M
         -- The current status of the integration.
         Status: string
         Tags: {Tag}
+        -- A message describing any error that occurred for the integration.
+        ErrorMessage: string
+        -- The time when the integration was created, in Universal Coordinated Time (UTC).
+        IntegrationCreateTime: number
         -- Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
         DataFilter: string
         -- A description of the integration.
         Description: string
+        -- Data rules for the integration, provided as a JSON string.
+        DataRules: string
         -- The time when the integration was created, in Universal Coordinated Time (UTC).
         CreateTime: number
         -- Any errors associated with the integration.
         Errors: {IntegrationError}
+        -- Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+        Statistics: IntegrationStatistics
     end
 
     -- A list of all available options for an option group.
@@ -6862,6 +7844,25 @@ local record M
 
     record ModifyTenantDatabaseOutput
         TenantDatabase: TenantDatabase
+    end
+
+    enum MoveDataGroupOperation
+        "prepare-move"
+        "execute-move"
+        "cancel-move"
+    end
+
+    record MoveDataGroupInput
+        -- The data group to move. You can specify: The data group identifier. The data group ARN.
+        DataGroupIdentifier: string
+        -- The move step to run. Valid Values: prepare-move – Prepares the target DB cluster for the data group. The data group status changes to preparing-for-move, and then to ready-to-move. execute-move – Moves the data group to the target DB cluster. Specify the same TargetDBClusterIdentifier that you specified for prepare-move. cancel-move – Cancels a move before you execute it, when the data group status is preparing-for-move or ready-to-move. The data group returns to active on its current DB cluster. You can't cancel a move after the status is move-in-progress.
+        MoveOperation: string
+        -- The identifier of the DB cluster to move the data group to. Required for prepare-move and execute-move. For execute-move, specify the same DB cluster that you specified for prepare-move.
+        TargetDBClusterIdentifier: string
+    end
+
+    record MoveDataGroupOutput
+        DataGroup: DataGroup
     end
 
     record PromoteReadReplicaInput
@@ -6967,11 +7968,6 @@ local record M
         message: string
     end
 
-    -- The requested operation can't be performed because there aren't enough available IP addresses in the proxy's subnets. Add more CIDR blocks to the VPC or remove IP address that aren't required from the subnets.
-    record InsufficientAvailableIPsInSubnetFault
-        message: string
-    end
-
     record RegisterDBProxyTargetsInput
         -- The identifier of the DBProxy that is associated with the DBProxyTargetGroup.
         DBProxyName: string
@@ -6986,6 +7982,16 @@ local record M
     record RegisterDBProxyTargetsOutput
         -- One or more DBProxyTarget objects that are created when you register targets with a target group.
         DBProxyTargets: {DBProxyTarget}
+    end
+
+    record RemoveDBClusterFromDBClusterGroupInput
+        -- The identifier of the DB cluster group to remove the DB cluster from.
+        DBClusterGroupIdentifier: string
+        -- The identifier of the DB cluster to remove from the DB cluster group.
+        DBClusterIdentifier: string
+    end
+
+    record RemoveDBClusterFromDBClusterGroupOutput
     end
 
     record RemoveFromGlobalClusterInput
@@ -7181,6 +8187,16 @@ local record M
         message: string
     end
 
+    -- Specifies a data group to restore with a DB cluster, and its encryption settings. This data type is used as a request parameter in the RestoreDBClusterFromSnapshot and RestoreDBClusterToPointInTime actions.
+    record DataGroupRestoreConfiguration
+        -- The identifier of the data group in the source DB cluster snapshot or automated backup.
+        DataGroupIdentifier: string
+        -- An optional set of non-secret key-value pairs that contains additional contextual information about the data. For more information, see Encryption context in the Amazon Web Services Key Management Service Developer Guide.
+        AdditionalEncryptionContext: {string : string}
+        -- The Amazon Web Services KMS key identifier for the key to use to encrypt the restored data group. The Amazon Web Services KMS key identifier is the key ARN, key ID, alias ARN, or alias name for the KMS key. If you don't specify a KMS key, a data group that has its own KMS key keeps that key, and a data group that uses the KMS key of the DB cluster uses the KMS key of the restored DB cluster.
+        KmsKeyId: string
+    end
+
     record RestoreDBClusterFromSnapshotInput
         -- Provides the list of Availability Zones (AZs) where instances in the restored DB cluster can be created. Valid for: Aurora DB clusters only
         AvailabilityZones: {string}
@@ -7263,10 +8279,120 @@ local record M
         EnableInternetAccessGateway: boolean
         -- A list of Amazon Web Services Identity and Access Management (IAM) roles to associate with the DB cluster when it's restored from a snapshot. Each role grants the DB cluster permission to access other Amazon Web Services on your behalf. For each role, specify a role ARN and, optionally, the feature name (such as s3Import, s3Export, or Lambda). Valid for Cluster Type: Aurora DB clusters only
         AssociatedRoles: {DBClusterAssociatedRole}
+        -- A list of the data groups to restore, with optional encryption settings for each one. If you don't specify this parameter, Amazon RDS restores all of the data groups. If you specify it, Amazon RDS restores only the data groups in the list. Restored data groups get new identifiers.
+        DataGroupRestoreConfigurations: {DataGroupRestoreConfiguration}
     end
 
     record RestoreDBClusterFromSnapshotOutput
         DBCluster: DBCluster
+    end
+
+    -- Settings for the DB clusters that are created when you restore a DB cluster group. A setting in MemberClusterOverride takes precedence over the same setting in MemberClusterProvisioningConfiguration. A setting that you specify in neither has the default that Amazon RDS uses when it restores a single DB cluster from the source.
+    record MemberClusterProvisioningConfiguration
+        -- Specifies whether to copy all tags from the DB cluster to snapshots of the DB cluster. Default: false
+        CopyTagsToSnapshot: boolean
+        -- The name of the DB subnet group to use for the DB cluster. Constraints: If supplied, must match the name of an existing DB subnet group. Example: mydbsubnetgroup
+        DBSubnetGroupName: string
+        -- Specifies whether the DB cluster has deletion protection enabled. The DB cluster can't be deleted when deletion protection is enabled. Default: false
+        DeletionProtection: boolean
+        -- The life cycle type for the DB cluster. Valid Values: open-source-rds-extended-support - The DB cluster is enrolled in Amazon RDS Extended Support. open-source-rds-extended-support-disabled - The DB cluster isn't enrolled in Amazon RDS Extended Support. Default: open-source-rds-extended-support
+        EngineLifecycleSupport: string
+        -- The Amazon Web Services KMS key identifier to use to encrypt the DB cluster. Default: The KMS key that encrypts the source. For RestoreDBClusterGroupFromSnapshot, that's the key of the member DB cluster snapshot. For RestoreDBClusterGroupToPointInTime, it's the key of the source DB cluster.
+        KmsKeyId: string
+        -- Tags to assign to the DB cluster.
+        Tags: {Tag}
+        -- Tags to assign to resources associated with the DB cluster.
+        TagSpecifications: {TagSpecification}
+    end
+
+    -- Settings for a specific DB cluster that is created when you restore a DB cluster group.
+    record MemberClusterOverride
+        -- The resource ID of the source DB cluster that these settings apply to.
+        SourceDBClusterResourceId: string
+        -- The identifier of the DB cluster that is created from the source DB cluster. Default: The identifier of the source DB cluster, followed by a hyphen and the last five characters of the identifier of the restored DB cluster group, in lowercase. If that identifier is already in use, Amazon RDS appends -1, -2, and so on.
+        DBClusterIdentifier: string
+        -- The settings to use for this DB cluster instead of MemberClusterProvisioningConfiguration.
+        ProvisioningConfiguration: MemberClusterProvisioningConfiguration
+    end
+
+    record RestoreDBClusterGroupFromSnapshotInput
+        -- The identifier for the new DB cluster group. This parameter is stored as a lowercase string. Constraints: Must contain from 1 to 63 letters, numbers, or hyphens. First character must be a letter. Can't end with a hyphen or contain two consecutive hyphens. Must be unique for all DB cluster groups owned by your Amazon Web Services account in the current Amazon Web Services Region.
+        DBClusterGroupIdentifier: string
+        -- The settings to use for every DB cluster that Amazon RDS creates in the restored DB cluster group. To use different settings for specific DB clusters, use MemberClusterOverrides.
+        MemberClusterProvisioningConfiguration: MemberClusterProvisioningConfiguration
+        -- A list of per-DB cluster settings that override MemberClusterProvisioningConfiguration for specific source DB clusters.
+        MemberClusterOverrides: {MemberClusterOverride}
+        -- The weekly time range during which system maintenance can occur for the DB cluster group, in Universal Coordinated Time (UTC). Format: ddd:hh24:mi-ddd:hh24:mi Valid Days: Mon, Tue, Wed, Thu, Fri, Sat, Sun. Default: A 30-minute window selected at random from an 8-hour block of time for each Amazon Web Services Region, occurring on a random day of the week, which doesn't overlap the preferred backup window. Constraints: Must be at least 30 minutes. Must not overlap the preferred backup window. The maintenance window of the DB cluster group can overlap the maintenance windows of its member DB clusters.
+        PreferredMaintenanceWindow: string
+        -- Specifies whether to copy all tags from the DB cluster group to snapshots of the DB cluster group. The default is not to copy them.
+        CopyTagsToSnapshot: boolean
+        -- The daily time range during which automated backups are created for the DB cluster group, in Universal Coordinated Time (UTC). Format: hh24:mi-hh24:mi Default: The preferred backup window stored in the DB cluster group snapshot. Constraints: Must be at least 30 minutes. Must not overlap the preferred maintenance window of the DB cluster group.
+        PreferredBackupWindow: string
+        -- The number of days for which automated backups of the restored DB cluster group are retained. Default: The backup retention period stored in the DB cluster group snapshot. Constraints: Must be a value from 1 to 35. Can't be greater than the backup retention period of any member DB cluster.
+        BackupRetentionPeriod: number
+        -- Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled. By default, deletion protection isn't enabled.
+        DeletionProtection: boolean
+        -- Specifies whether to enable routing for the DB cluster group. When routing is enabled, Amazon RDS creates a routing endpoint that applications connect to instead of connecting to each member DB cluster. When you enable routing, you must specify VpcSubnetIds in RoutingEndpointConfiguration, and you must specify AdminUsername and AdminUserPassword. Default: false, even when routing is enabled on the source DB cluster group.
+        EnableRouting: boolean
+        -- The settings of the routing endpoint. Specify this parameter only when EnableRouting is true, and include VpcSubnetIds.
+        RoutingEndpointConfiguration: RoutingEndpointConfiguration
+        -- Tags to assign to the restored DB cluster group.
+        Tags: {Tag}
+        -- Tags to assign to resources associated with the DB cluster group.
+        TagSpecifications: {TagSpecification}
+        -- The name of the admin user that the routing endpoint uses to connect to the member DB clusters. You can specify this parameter only when the source has no admin user. Otherwise, the restored DB cluster group uses the admin user of the source.
+        AdminUsername: string
+        -- The password for the admin user. If you specify this parameter without AdminUsername, it changes the password of the admin user that the restored DB cluster group inherits from the source.
+        AdminUserPassword: string
+        -- The identifier of the DB cluster group snapshot to restore from.
+        DBClusterGroupSnapshotIdentifier: string
+    end
+
+    record RestoreDBClusterGroupFromSnapshotOutput
+        DBClusterGroup: DBClusterGroup
+    end
+
+    record RestoreDBClusterGroupToPointInTimeInput
+        -- The identifier for the new DB cluster group. This parameter is stored as a lowercase string. Constraints: Must contain from 1 to 63 letters, numbers, or hyphens. First character must be a letter. Can't end with a hyphen or contain two consecutive hyphens. Must be unique for all DB cluster groups owned by your Amazon Web Services account in the current Amazon Web Services Region.
+        DBClusterGroupIdentifier: string
+        -- The settings to use for every DB cluster that Amazon RDS creates in the restored DB cluster group. To use different settings for specific DB clusters, use MemberClusterOverrides.
+        MemberClusterProvisioningConfiguration: MemberClusterProvisioningConfiguration
+        -- A list of per-DB cluster settings that override MemberClusterProvisioningConfiguration for specific source DB clusters.
+        MemberClusterOverrides: {MemberClusterOverride}
+        -- The weekly time range during which system maintenance can occur for the DB cluster group, in Universal Coordinated Time (UTC). Format: ddd:hh24:mi-ddd:hh24:mi Valid Days: Mon, Tue, Wed, Thu, Fri, Sat, Sun. Default: The preferred maintenance window of the source DB cluster group. Constraints: Must be at least 30 minutes. Must not overlap the preferred backup window. The maintenance window of the DB cluster group can overlap the maintenance windows of its member DB clusters.
+        PreferredMaintenanceWindow: string
+        -- Specifies whether to copy all tags from the DB cluster group to snapshots of the DB cluster group. The default is not to copy them.
+        CopyTagsToSnapshot: boolean
+        -- The daily time range during which automated backups are created for the DB cluster group, in Universal Coordinated Time (UTC). Format: hh24:mi-hh24:mi Default: The preferred backup window of the source DB cluster group. Constraints: Must be at least 30 minutes. Must not overlap the preferred maintenance window of the DB cluster group.
+        PreferredBackupWindow: string
+        -- The number of days for which automated backups of the restored DB cluster group are retained. Default: The backup retention period of the source DB cluster group. Constraints: Must be a value from 1 to 35. Can't be greater than the backup retention period of any member DB cluster.
+        BackupRetentionPeriod: number
+        -- Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled. By default, deletion protection isn't enabled.
+        DeletionProtection: boolean
+        -- Specifies whether to enable routing for the DB cluster group. When routing is enabled, Amazon RDS creates a routing endpoint that applications connect to instead of connecting to each member DB cluster. When you enable routing, you must specify VpcSubnetIds in RoutingEndpointConfiguration, and you must specify AdminUsername and AdminUserPassword. Default: false, even when routing is enabled on the source DB cluster group.
+        EnableRouting: boolean
+        -- The settings of the routing endpoint. Specify this parameter only when EnableRouting is true, and include VpcSubnetIds.
+        RoutingEndpointConfiguration: RoutingEndpointConfiguration
+        -- Tags to assign to the restored DB cluster group.
+        Tags: {Tag}
+        -- Tags to assign to resources associated with the DB cluster group.
+        TagSpecifications: {TagSpecification}
+        -- The name of the admin user that the routing endpoint uses to connect to the member DB clusters. You can specify this parameter only when the source has no admin user. Otherwise, the restored DB cluster group uses the admin user of the source.
+        AdminUsername: string
+        -- The password for the admin user. If you specify this parameter without AdminUsername, it changes the password of the admin user that the restored DB cluster group inherits from the source.
+        AdminUserPassword: string
+        -- The identifier of the source DB cluster group. Specify either SourceDBClusterGroupIdentifier or SourceDBClusterGroupResourceId.
+        SourceDBClusterGroupIdentifier: string
+        -- The resource ID of the source DB cluster group. Use the resource ID to restore from the retained automated backups of a deleted DB cluster group. Specify either SourceDBClusterGroupIdentifier or SourceDBClusterGroupResourceId.
+        SourceDBClusterGroupResourceId: string
+        -- The date and time to restore the DB cluster group to, in Universal Coordinated Time (UTC). Constraints: Must be within the restore window of the source DB cluster group. Can't be specified if UseLatestRestorableTime is enabled.
+        RestoreToTime: number
+        -- Specifies whether to restore the DB cluster group to the latest restorable backup time. Can't be specified if RestoreToTime is specified.
+        UseLatestRestorableTime: boolean
+    end
+
+    record RestoreDBClusterGroupToPointInTimeOutput
+        DBClusterGroup: DBClusterGroup
     end
 
     record RestoreDBClusterToPointInTimeInput
@@ -7350,6 +8476,8 @@ local record M
         EnableInternetAccessGateway: boolean
         -- A list of Amazon Web Services Identity and Access Management (IAM) roles to associate with the DB cluster when it's restored to a point in time. Each role grants the DB cluster permission to access other Amazon Web Services on your behalf. For each role, specify a role ARN and, optionally, the feature name (such as s3Import, s3Export, or Lambda). Valid for Cluster Type: Aurora DB clusters only
         AssociatedRoles: {DBClusterAssociatedRole}
+        -- A list of the data groups to restore, with optional encryption settings for each one. If you don't specify this parameter, Amazon RDS restores all of the data groups. If you specify it, Amazon RDS restores only the data groups in the list. Restored data groups get new identifiers.
+        DataGroupRestoreConfigurations: {DataGroupRestoreConfiguration}
     end
 
     record RestoreDBClusterToPointInTimeOutput
@@ -7692,6 +8820,50 @@ local record M
 
     record RestoreDBInstanceToPointInTimeOutput
         DBInstance: DBInstance
+    end
+
+    record ResyncIntegrationInput
+        -- The unique identifier of the integration to resynchronize.
+        IntegrationIdentifier: string
+        -- The tables to resynchronize. Each entry is database.schema.table, database.schema.*, or database.*.*. You can specify up to 99 entries. Specify either Tables or FullResync, but not both.
+        Tables: {string}
+        -- Specifies whether to resynchronize all tables in the integration. Specify either FullResync or Tables, but not both.
+        FullResync: boolean
+    end
+
+    -- A zero-ETL integration with Amazon Redshift.
+    record ResyncIntegrationOutput
+        -- The Amazon Resource Name (ARN) of the database used as the source for replication.
+        SourceArn: string
+        -- The ARN of the Redshift data warehouse used as the target for replication.
+        TargetArn: string
+        -- The name of the integration.
+        IntegrationName: string
+        -- The ARN of the integration.
+        IntegrationArn: string
+        -- The Amazon Web Services Key Management System (Amazon Web Services KMS) key identifier for the key used to to encrypt the integration.
+        KMSKeyId: string
+        -- The encryption context for the integration. For more information, see Encryption context in the Amazon Web Services Key Management Service Developer Guide.
+        AdditionalEncryptionContext: {string : string}
+        -- The current status of the integration.
+        Status: string
+        Tags: {Tag}
+        -- A message describing any error that occurred for the integration.
+        ErrorMessage: string
+        -- The time when the integration was created, in Universal Coordinated Time (UTC).
+        IntegrationCreateTime: number
+        -- Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
+        DataFilter: string
+        -- A description of the integration.
+        Description: string
+        -- Data rules for the integration, provided as a JSON string.
+        DataRules: string
+        -- The time when the integration was created, in Universal Coordinated Time (UTC).
+        CreateTime: number
+        -- Any errors associated with the integration.
+        Errors: {IntegrationError}
+        -- Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+        Statistics: IntegrationStatistics
     end
 
     record RevokeDBSecurityGroupIngressInput

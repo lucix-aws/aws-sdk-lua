@@ -22,4 +22,22 @@ function M.items_list_resource_permission_statements(client, input)
     })
 end
 
+--- Returns a page iterator for listSessions.
+function M.pages_list_sessions(client, input)
+    return paginator.pages(client, "listSessions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listSessions.
+function M.items_list_sessions(client, input)
+    return paginator.items(client, "listSessions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
 return M

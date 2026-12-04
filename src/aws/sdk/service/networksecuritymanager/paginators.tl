@@ -76,6 +76,24 @@ function M.items_list_deployments(client, input)
     })
 end
 
+--- Returns a page iterator for listEntityCoverages.
+function M.pages_list_entity_coverages(client, input)
+    return paginator.pages(client, "listEntityCoverages", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "resourceCoverages",
+    })
+end
+
+--- Returns an item iterator for listEntityCoverages.
+function M.items_list_entity_coverages(client, input)
+    return paginator.items(client, "listEntityCoverages", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "resourceCoverages",
+    })
+end
+
 --- Returns a page iterator for listPolicies.
 function M.pages_list_policies(client, input)
     return paginator.pages(client, "listPolicies", input, {
@@ -109,6 +127,24 @@ function M.items_list_policy_snapshots(client, input)
         input_token = "nextToken",
         output_token = "nextToken",
         items = "snapshots",
+    })
+end
+
+--- Returns a page iterator for listProtectedResourceCoverages.
+function M.pages_list_protected_resource_coverages(client, input)
+    return paginator.pages(client, "listProtectedResourceCoverages", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "resourceCoverages",
+    })
+end
+
+--- Returns an item iterator for listProtectedResourceCoverages.
+function M.items_list_protected_resource_coverages(client, input)
+    return paginator.items(client, "listProtectedResourceCoverages", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "resourceCoverages",
     })
 end
 

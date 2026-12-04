@@ -41,6 +41,7 @@ local record M
     enum PolicyFirewallType
         "WAF"
         "SHIELD_ADVANCED"
+        "IGW_FIREWALL"
     end
 
     -- Defines the firewall types that an administrator can create and manage.
@@ -204,6 +205,11 @@ local record M
         resourceType: string
     end
 
+    enum CoverageStatus
+        "IN_EFFECT"
+        "SUPERSEDED"
+    end
+
     -- A reference to a policy in a create or update request.
     record PolicyReference
         -- The identifier of the policy. This is the policy's Amazon Resource Name (ARN), optionally version-qualified to pin a specific published version.
@@ -247,6 +253,8 @@ local record M
         "AWS::EC2::EIP"
         "AWS::ElasticLoadBalancingV2::LoadBalancer::application"
         "AWS::ElasticLoadBalancing::LoadBalancer"
+        "AWS::EC2::VPC"
+        "AWS::EC2::Subnet"
     end
 
     -- Coverage information for one firewall type within a deployment. It lists the deployment's policies that have this firewall type. It also lists the resource types in the deployment's scope that the firewall type protects.
@@ -423,6 +431,35 @@ local record M
         ruleIdentifier: string
     end
 
+    enum DefaultSubnetConnectivity
+        "flexible"
+        "bidirectional"
+        "outbound-only"
+    end
+
+    enum SubnetConnectivity
+        "flexible"
+        "bidirectional"
+        "outbound-only"
+        "exclude"
+    end
+
+    -- An override that applies a connectivity treatment to the subnets that a scope selects, instead of the policy's defaultSubnetConnectivity.
+    record SubnetConnectivityOverride
+        -- The connectivity treatment to apply to the selected subnets. You select both the override value as well as the subnets they apply to. The Network Firewall automated internet firewall applies the override value to the specified subnets, and applies the default connectivity to the rest of the subnets. Valid values: flexible – Sets the connectivity for each network interface in the subnet based on whether it is associated with a public IP address. A network interface with a public IP address gets bidirectional internet connectivity. A network interface without a public IP address gets outbound-only connectivity. All traffic is inspected against your firewall rules. bidirectional – Provides bidirectional internet connectivity to every network interface that has a public IP association. Any network interface without a public IP cannot communicate with the internet unless a NAT device is explicitly inserted in the path. All inbound and outbound traffic is inspected against your firewall rules. outbound-only – Provides egress-only connectivity for all network interfaces in the subnet. All outbound traffic and inbound responses are inspected against your firewall rules. Unsolicited inbound connections are dropped. For IPv4 traffic, the Network Firewall automated internet firewall performs NAT. exclude – The Network Firewall automated internet firewall doesn't inspect traffic for the selected subnets. The subnets bypass the firewall entirely, and their traffic passes directly through the internet gateway. You can specify this value only in an override, not as the defaultSubnetConnectivity.
+        connectivityType: string
+        -- A list that contains the Amazon Resource Name (ARN) of the scope that selects the subnets to override. The list must contain exactly one scope ARN. The deployment determines which accounts are in scope, and the referenced scope selects subnets within those accounts.
+        scopes: {string}
+    end
+
+    -- Policy configuration settings for Network Firewall automated internet firewall policies.
+    record IgwFirewallConfig
+        -- The default internet connectivity treatment that AWS Network Security Manager applies to subnets in scope, unless a subnet connectivity override applies. Required for Network Firewall automated internet firewall policies. Valid values: flexible – Sets the connectivity for each network interface in the subnet based on whether it is associated with a public IP address. A network interface with a public IP address gets bidirectional internet connectivity. A network interface without a public IP address gets outbound-only connectivity. All traffic is inspected against your firewall rules. bidirectional – Provides bidirectional internet connectivity to every network interface that has a public IP association. Any network interface without a public IP cannot communicate with the internet unless a NAT device is explicitly inserted in the path. All inbound and outbound traffic is inspected against your firewall rules. outbound-only – Provides egress-only connectivity for all network interfaces in the subnet. All outbound traffic and inbound responses are inspected against your firewall rules. Unsolicited inbound connections are dropped. For IPv4 traffic, the Network Firewall automated internet firewall performs NAT.
+        defaultSubnetConnectivity: string
+        -- An ordered list of overrides that apply a different connectivity treatment to the subnets that a scope selects. When a subnet matches more than one override, the first matching override in the list applies. You can specify at most one override for each connectivity type.
+        subnetConnectivityOverrides: {SubnetConnectivityOverride}
+    end
+
     enum WAFConflictResolutionOptions
         "MERGE_WHERE_APPLICABLE"
     end
@@ -445,10 +482,12 @@ local record M
     record PolicyConfiguration
         -- Specifies whether AWS Network Security Manager automatically remediates noncompliant resources. Default: false.
         remediationEnabled: boolean
-        -- Specifies whether AWS Network Security Manager automatically removes the resources it created when they are no longer needed. Default: false.
+        -- Specifies whether AWS Network Security Manager automatically removes the resources it created when they are no longer needed. This member is required, and the only supported value is true.
         resourcesCleanUp: boolean
         -- AWS WAF-specific policy settings. This is populated only for AWS WAF policies.
         wafConfig: WafConfig
+        -- Policy settings for Network Firewall automated internet firewall policies. Specify these settings only for this policy type.
+        igwFirewallConfig: IgwFirewallConfig
     end
 
     record CreatePolicyInput
@@ -545,6 +584,7 @@ local record M
 
     enum RuleFirewallType
         "WAF"
+        "IGW_FIREWALL"
     end
 
     enum RuleType
@@ -646,6 +686,10 @@ local record M
         albConfig: AlbConfiguration
     end
 
+    enum SpecializedScopeType
+        "IGW_FIREWALL_SUBNET_CONNECTIVITY_OVERRIDE"
+    end
+
     record CreateScopeSnapshotInput
         -- The identifier of the scope. This is the scope's Amazon Resource Name (ARN).
         scopeIdentifier: string
@@ -663,6 +707,7 @@ local record M
 
     enum TemplateFirewallType
         "WAF"
+        "IGW_FIREWALL"
     end
 
     record CreateTemplateInput
@@ -926,12 +971,24 @@ local record M
         unexpectedMergeableConfigurationValues: {ConfigurationIssue}
     end
 
-    -- Describes why a firewall is out of sync. Exactly one of missingFirewall or invalidFirewall is set.
+    -- Describes a single related resource whose configuration does not match the intended configuration.
+    record InvalidResourceIssue
+        -- The identifier of the resource, such as a subnet ARN.
+        resourceId: string
+        -- The attribute value that the policy configuration requires, such as the connectivity type for a subnet.
+        expectedValue: string
+        -- The current attribute value on the resource.
+        actualValue: string
+    end
+
+    -- Describes why a firewall is out of sync. Exactly one of missingFirewall, invalidFirewall, or invalidResource contains a value.
     record FirewallSyncReason
         -- Indicates that an expected firewall is missing. The value describes the missing firewall.
         missingFirewall: string
         -- Details about a firewall whose configuration does not match the intended configuration.
         invalidFirewall: InvalidFirewallReasons
+        -- A map of related resources whose configuration does not match the intended configuration, grouped by resource type. Each entry lists the resources of that type that are out of sync. For example, subnets whose connectivity type differs from the connectivity type that the policy specifies.
+        invalidResource: {string : {InvalidResourceIssue}}
     end
 
     -- The out-of-sync reasons for a resource, or a marker indicating that the details are not visible. Exactly one member is set.
@@ -969,6 +1026,7 @@ local record M
         "AWS::WAFv2::WebACL"
         "AWS::Shield::Protection"
         "AWS::ShieldRegional::Protection"
+        "AWS::EC2::VPC"
     end
 
     -- The synchronization status of a resource covered by a deployment.
@@ -1234,6 +1292,54 @@ local record M
         resourceSynchronizationStatuses: {ResourceSynchronizationStatusSummary}
     end
 
+    record ListEntityCoveragesInput
+        -- The Amazon Resource Name (ARN) of the Network Security Manager entity to list covered resources for. The ARN must not include a :DRAFT qualifier.
+        entityArn: string
+        -- Filters the results to the protected resources owned by the specified AWS account.
+        resourceOwnerAccountId: string
+        -- The maximum number of results to return in a single call. Valid range: 1–100. The default value is 100. To retrieve the remaining results, use the returned nextToken value in a subsequent call.
+        maxResults: number
+        -- The token for the next page of results. To retrieve the next page, call the operation again and provide this value. When there are no more results, this value is null.
+        nextToken: string
+    end
+
+    enum ServiceResourceType
+        "Rule"
+        "Template"
+        "Policy"
+        "Deployment"
+        "Scope"
+    end
+
+    -- Describes how an AWS Network Security Manager entity covers a protected resource.
+    record ResourceCoverageSummary
+        -- The Amazon Resource Name (ARN) of the protected resource.
+        resourceArn: string
+        -- The type of the entity that covers the resource, such as Policy.
+        entityType: string
+        -- The Amazon Resource Name (ARN) of the entity that covers the resource.
+        entityArn: string
+        -- The AWS account ID that owns the protected resource. This can differ from the account that owns the entity.
+        resourceOwnerAccountId: string
+        -- The type of the protected resource, in AWS CloudFormation format.
+        resourceType: string
+        -- The firewall type of the policy that covers the resource. This is present when entityType is Policy.
+        firewallType: string
+        -- Specifies whether the entity contributes to the effective configuration of the resource for its firewall type. For firewall types that combine policies, such as AWS WAF and AWS Shield Advanced, every policy that covers the resource is IN_EFFECT. For firewall types that apply a single policy, only the highest-priority policy is IN_EFFECT and the others are SUPERSEDED.
+        coverageStatus: string
+        -- The Amazon Resource Names (ARNs) of the deployments through which the entity covers the resource.
+        deploymentArns: {string}
+        -- The time when AWS Network Security Manager last evaluated the coverage.
+        updatedAt: number
+    end
+
+    record ListEntityCoveragesOutput
+        -- The token for the next page of results. To retrieve the next page, call the operation again and provide this value. When there are no more results, this value is null.
+        nextToken: string
+        -- The list of resource coverages for the Network Security Manager entity.
+        resourceCoverages: {ResourceCoverageSummary}
+    end
+
     record ListPoliciesInput
         -- The maximum number of results to return in a single call. Valid range: 1-100. To retrieve the remaining results, use the returned nextToken value in a subsequent call.
         maxResults: number
@@ -1288,6 +1394,24 @@ local record M
         snapshots: {PolicySummary}
     end
 
+    record ListProtectedResourceCoveragesInput
+        -- The Amazon Resource Name (ARN) of the protected resource to list coverage for. You must own the resource.
+        resourceArn: string
+        -- Filters the results by the type of the entity that covers the resource. The only supported value is Policy.
+        entityType: string
+        -- The maximum number of results to return in a single call. Valid range: 1–100. The default value is 100. To retrieve the remaining results, use the returned nextToken value in a subsequent call.
+        maxResults: number
+        -- The token for the next page of results. To retrieve the next page, call the operation again and provide this value. When there are no more results, this value is null.
+        nextToken: string
+    end
+
+    record ListProtectedResourceCoveragesOutput
+        -- The token for the next page of results. To retrieve the next page, call the operation again and provide this value. When there are no more results, this value is null.
+        nextToken: string
+        -- The list of resource coverages for the protected resource.
+        resourceCoverages: {ResourceCoverageSummary}
+    end
+
     record ListResourceAssociationsInput
         -- The identifier of the resource to list associations for. This is the resource's Amazon Resource Name (ARN).
         resourceIdentifier: string
@@ -1295,14 +1419,6 @@ local record M
         maxResults: number
         -- The token for the next page of results. To retrieve the next page, call the operation again and provide this value. When there are no more results, this value is null.
         nextToken: string
-    end
-
-    enum ServiceResourceType
-        "Rule"
-        "Template"
-        "Policy"
-        "Deployment"
-        "Scope"
     end
 
     -- Describes an association between a resource and another entity.
@@ -1391,6 +1507,8 @@ local record M
         scopeArn: string
         -- The name of the scope.
         scopeName: string
+        -- The specialized type of the scope, if the scope is built for one specific purpose. A scope with no specializedScopeType is a standard scope that you can associate with a deployment. A specialized scope can be used only for the purpose that its type defines and can't be associated with a deployment. This value is set when the scope is created and can't be changed.
+        specializedScopeType: string
         -- The current status of the resource: DRAFT (unpublished, editable), ACTIVE (published, in use), or DISABLED (deactivated; changes cannot be published until the resource is re-enabled).
         status: string
         -- The version of the resource.
@@ -1434,6 +1552,11 @@ local record M
         tags: {string : string}
     end
 
+    enum TemplateOwner
+        "CUSTOMER"
+        "AWS"
+    end
+
     record ListTemplatesInput
         -- The maximum number of results to return in a single call. Valid range: 1-100. To retrieve the remaining results, use the returned nextToken value in a subsequent call.
         maxResults: number
@@ -1441,6 +1564,8 @@ local record M
         nextToken: string
         -- Filters the results by status, either ACTIVE or DRAFT.
         status: string
+        -- Specifies which templates to list. The default is CUSTOMER. Valid values: CUSTOMER – Lists the templates in your account. AWS – Lists the AWS managed templates.
+        templateOwner: string
     end
 
     -- Summary information about a template.
@@ -1451,6 +1576,8 @@ local record M
         templateArn: string
         -- The name of the template.
         templateName: string
+        -- The owner of the template. Valid values: CUSTOMER – The template is in your account. AWS – The template is an AWS managed template.
+        templateOwner: string
         -- The current status of the resource: DRAFT (unpublished, editable) or ACTIVE (published, in use).
         status: string
         -- The version of the resource.
@@ -1699,6 +1826,8 @@ local record M
         scopeDescription: string
         -- The configuration that defines which accounts and resources are in scope.
         scopeConfiguration: ScopeConfiguration
+        -- The specialized type of the scope. Omit this value to create a standard scope that you can associate with a deployment. Set it to create a scope that is built for one specific purpose: a specialized scope can be used only for the purpose that its type defines, is validated against that use, and can't be associated with a deployment. This value is set when the scope is created and can't be changed.
+        specializedScopeType: string
         -- Specifies whether to publish the resource. When true, the resource is saved in published (ACTIVE) state. When false, it is saved as a draft (DRAFT). Default: true.
         isPublished: boolean
         -- The tags to add to the resource when it is created.
@@ -1716,6 +1845,8 @@ local record M
         scopeDescription: string
         -- The configuration that defines which accounts and resources are in scope.
         scopeConfiguration: ScopeConfiguration
+        -- The specialized type of the scope, if the scope is built for one specific purpose. A scope with no specializedScopeType is a standard scope that you can associate with a deployment. A specialized scope can be used only for the purpose that its type defines and can't be associated with a deployment. This value is set when the scope is created and can't be changed.
+        specializedScopeType: string
         -- The current status of the resource: DRAFT (unpublished, editable) or ACTIVE (published, in use).
         status: string
         -- The version of the resource.
@@ -1741,6 +1872,8 @@ local record M
         scopeDescription: string
         -- The configuration that defines which accounts and resources are in scope.
         scopeConfiguration: ScopeConfiguration
+        -- The specialized type of the scope, if the scope is built for one specific purpose. A scope with no specializedScopeType is a standard scope that you can associate with a deployment. A specialized scope can be used only for the purpose that its type defines and can't be associated with a deployment. This value is set when the scope is created and can't be changed.
+        specializedScopeType: string
         -- The current status of the resource: DRAFT (unpublished, editable) or ACTIVE (published, in use).
         status: string
         -- The version of the resource.
@@ -1766,6 +1899,8 @@ local record M
         scopeDescription: string
         -- The configuration that defines which accounts and resources are in scope.
         scopeConfiguration: ScopeConfiguration
+        -- The specialized type of the scope, if the scope is built for one specific purpose. A scope with no specializedScopeType is a standard scope that you can associate with a deployment. A specialized scope can be used only for the purpose that its type defines and can't be associated with a deployment. This value is set when the scope is created and can't be changed.
+        specializedScopeType: string
         -- The current status of the resource: DRAFT (unpublished, editable), ACTIVE (published, in use), or DISABLED (deactivated; changes cannot be published until the resource is re-enabled).
         status: string
         -- The version of the resource.
@@ -1806,6 +1941,8 @@ local record M
         scopeDescription: string
         -- The configuration that defines which accounts and resources are in scope.
         scopeConfiguration: ScopeConfiguration
+        -- The specialized type of the scope, if the scope is built for one specific purpose. A scope with no specializedScopeType is a standard scope that you can associate with a deployment. A specialized scope can be used only for the purpose that its type defines and can't be associated with a deployment. This value is set when the scope is created and can't be changed.
+        specializedScopeType: string
         -- The current status of the resource: DRAFT (unpublished, editable) or ACTIVE (published, in use).
         status: string
         -- The version of the resource.

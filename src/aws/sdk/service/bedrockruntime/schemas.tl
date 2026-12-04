@@ -3892,6 +3892,12 @@ M.ConverseInput = schema.new({
             target_id = id.from(_N, "GuardrailConfiguration"),
             target = M.GuardrailConfiguration,
         }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "ConverseInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+        }),
         additionalModelRequestFields = schema.new({
             id = id.from(_N, "ConverseInput", "additionalModelRequestFields"),
             type = "document",
@@ -4347,6 +4353,12 @@ M.ConverseStreamInput = schema.new({
             name = "guardrailConfig",
             target_id = id.from(_N, "GuardrailStreamConfiguration"),
             target = M.GuardrailStreamConfiguration,
+        }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "ConverseStreamInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
         }),
         additionalModelRequestFields = schema.new({
             id = id.from(_N, "ConverseStreamInput", "additionalModelRequestFields"),
@@ -5099,6 +5111,15 @@ M.InvokeModelInput = schema.new({
                 [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-Request-Metadata" },
             },
         }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "InvokeModelInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-ProjectIdentifier" },
+            },
+        }),
     },
 })
 
@@ -5393,6 +5414,15 @@ M.InvokeModelWithResponseStreamInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-Request-Metadata" },
+            },
+        }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "InvokeModelWithResponseStreamInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Amzn-Bedrock-ProjectIdentifier" },
             },
         }),
     },

@@ -62,9 +62,15 @@ local record M
 
     record AbortMultipartUploadOutput
         RequestCharged: string
+        -- Version ID of the object.
+        -- Returns the Version ID of the object for the aborted multipart upload, if bucket versioning
+        -- is enabled.
+        -- This functionality is not supported for directory buckets.
+        VersionId: string
     end
 
-    -- The specified multipart upload does not exist.
+    -- The specified multipart upload does not exist. The upload ID might be invalid, or the multipart
+    -- upload might have been aborted or completed.
     record NoSuchUpload
     end
 
@@ -767,8 +773,12 @@ local record M
         -- encrypted at rest. Data is automatically encrypted before being written to the file system, and
         -- automatically decrypted as it is read. These processes are handled transparently by Amazon FSx.
         ServerSideEncryption: string
-        -- If the x-amz-storage-class header is not used, the copied object will be stored in the
-        -- STANDARD Storage Class by default. The STANDARD storage class provides high
+        -- If you don't specify a storage class, the copied object is stored in the destination bucket's default
+        -- storage class, which is STANDARD unless you set a different default. The copy uses the
+        -- destination bucket's default storage class and does not inherit the storage class of the source object.
+        -- For more information, see Setting the default storage class for
+        -- a bucket in the Amazon S3 User Guide. A storage class that you specify on the
+        -- request takes precedence over the bucket default. The STANDARD storage class provides high
         -- durability and high availability. Depending on performance needs, you can specify a different Storage
         -- Class.
         -- Directory buckets -
@@ -1542,7 +1552,10 @@ local record M
         -- encrypted at rest. Data is automatically encrypted before being written to the file system, and
         -- automatically decrypted as it is read. These processes are handled transparently by Amazon FSx.
         ServerSideEncryption: string
-        -- By default, Amazon S3 uses the STANDARD Storage Class to store newly created objects. The STANDARD
+        -- If you don't specify a storage class, Amazon S3 uses the bucket's default storage class, which is
+        -- STANDARD unless you set a different default. For more information, see Setting the
+        -- default storage class for a bucket in the Amazon S3 User Guide. A storage class
+        -- that you specify on the request takes precedence over the bucket default. The STANDARD
         -- storage class provides high durability and high availability. Depending on performance needs, you can
         -- specify a different Storage Class. For more information, see Storage Classes in the
         -- Amazon S3 User Guide.
@@ -1687,6 +1700,11 @@ local record M
         -- value. For more information, see Checking object integrity in the Amazon S3
         -- User Guide.
         ChecksumType: string
+        -- Version ID of the object.
+        -- Returns the Version ID of the object for the initiated multipart upload, if bucket versioning
+        -- is enabled.
+        -- This functionality is not supported for directory buckets.
+        VersionId: string
     end
 
     enum SessionMode
@@ -2209,22 +2227,18 @@ local record M
         -- Code: AccessDenied
         -- Description: Access Denied
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: AccountProblem
         -- Description: There is a problem with your Amazon Web Services account that prevents
         -- the action from completing successfully. Contact Amazon Web Services Support for further assistance.
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: AllAccessDisabled
         -- Description: All access to this Amazon S3 resource has been disabled.
         -- Contact Amazon Web Services Support for further assistance.
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: AmbiguousGrantByEmailAddress
         -- Description: The email address you provided is associated with more
         -- than one account.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: AuthorizationHeaderMalformed
         -- Description: The authorization header you provided is invalid.
         -- HTTP Status Code: 400 Bad Request
@@ -2233,145 +2247,112 @@ local record M
         -- Description: The Content-MD5 you specified did not match what we
         -- received.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: BucketAlreadyExists
         -- Description: The requested bucket name is not available. The bucket
         -- namespace is shared by all users of the system. Please select a different name and try
         -- again.
         -- HTTP Status Code: 409 Conflict
-        -- SOAP Fault Code Prefix: Client
         -- Code: BucketAlreadyOwnedByYou
         -- Description: The bucket you tried to create already exists, and you own
         -- it. Amazon S3 returns this error in all Amazon Web Services Regions except in the North Virginia Region. For legacy
         -- compatibility, if you re-create an existing bucket that you already own in the North Virginia
         -- Region, Amazon S3 returns 200 OK and resets the bucket access control lists (ACLs).
         -- Code: 409 Conflict (in all Regions except the North Virginia Region)
-        -- SOAP Fault Code Prefix: Client
         -- Code: BucketNotEmpty
         -- Description: The bucket you tried to delete is not empty.
         -- HTTP Status Code: 409 Conflict
-        -- SOAP Fault Code Prefix: Client
         -- Code: CredentialsNotSupported
         -- Description: This request does not support credentials.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: CrossLocationLoggingProhibited
         -- Description: Cross-location logging not allowed. Buckets in one
         -- geographic location cannot log information to a bucket in another location.
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: EntityTooSmall
         -- Description: Your proposed upload is smaller than the minimum allowed
         -- object size.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: EntityTooLarge
         -- Description: Your proposed upload exceeds the maximum allowed object
         -- size.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: ExpiredToken
         -- Description: The provided token has expired.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: IllegalVersioningConfigurationException
         -- Description: Indicates that the versioning configuration specified in
         -- the request is invalid.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: IncompleteBody
         -- Description: You did not provide the number of bytes specified by the
         -- Content-Length HTTP header
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: IncorrectNumberOfFilesInPostRequest
         -- Description: POST requires exactly one file upload per request.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InlineDataTooLarge
         -- Description: Inline data exceeds the maximum allowed size.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InternalError
         -- Description: We encountered an internal error. Please try again.
         -- HTTP Status Code: 500 Internal Server Error
-        -- SOAP Fault Code Prefix: Server
         -- Code: InvalidAccessKeyId
         -- Description: The Amazon Web Services access key ID you provided does not exist in our
         -- records.
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidAddressingHeader
         -- Description: You must specify the Anonymous role.
         -- HTTP Status Code: N/A
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidArgument
         -- Description: Invalid Argument
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidBucketName
         -- Description: The specified bucket is not valid.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidBucketState
         -- Description: The request is not valid with the current state of the
         -- bucket.
         -- HTTP Status Code: 409 Conflict
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidDigest
         -- Description: The Content-MD5 you specified is not valid.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidEncryptionAlgorithmError
         -- Description: The encryption request you specified is not valid. The
         -- valid value is AES256.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidLocationConstraint
         -- Description: The specified location constraint is not valid. For more
         -- information about Regions, see How to Select a Region for Your
         -- Buckets.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidObjectState
         -- Description: The action is not valid for the current state of the
         -- object.
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidPart
         -- Description: One or more of the specified parts could not be found. The
         -- part might not have been uploaded, or the specified entity tag might not have matched the part's
         -- entity tag.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidPartOrder
         -- Description: The list of parts was not in ascending order. Parts list
         -- must be specified in order by part number.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidPayer
         -- Description: All access to this object has been disabled. Please
         -- contact Amazon Web Services Support for further assistance.
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidPolicyDocument
         -- Description: The content of the form does not meet the conditions
         -- specified in the policy document.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidRange
         -- Description: The requested range cannot be satisfied.
         -- HTTP Status Code: 416 Requested Range Not Satisfiable
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidRequest
         -- Description: Please use AWS4-HMAC-SHA256.
         -- HTTP Status Code: 400 Bad Request
         -- Code: N/A
-        -- Code: InvalidRequest
-        -- Description: SOAP requests must be made over an HTTPS
-        -- connection.
-        -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidRequest
         -- Description: Amazon S3 Transfer Acceleration is not supported for buckets
         -- with non-DNS compliant names.
@@ -2410,217 +2391,161 @@ local record M
         -- Code: InvalidSecurity
         -- Description: The provided security credentials are not valid.
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
-        -- Code: InvalidSOAPRequest
-        -- Description: The SOAP request body is invalid.
-        -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidStorageClass
         -- Description: The storage class you specified is not valid.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidTargetBucketForLogging
         -- Description: The target bucket for logging does not exist, is not owned
         -- by you, or does not have the appropriate grants for the log-delivery group.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidToken
         -- Description: The provided token is malformed or otherwise
         -- invalid.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: InvalidURI
         -- Description: Couldn't parse the specified URI.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: KeyTooLongError
         -- Description: Your key is too long.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: MalformedACLError
         -- Description: The XML you provided was not well-formed or did not
         -- validate against our published schema.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: MalformedPOSTRequest
         -- Description: The body of your POST request is not well-formed
         -- multipart/form-data.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: MalformedXML
         -- Description: This happens when the user sends malformed XML (XML that
         -- doesn't conform to the published XSD) for the configuration. The error message is, "The XML you
         -- provided was not well-formed or did not validate against our published schema."
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: MaxMessageLengthExceeded
         -- Description: Your request was too big.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: MaxPostPreDataLengthExceededError
         -- Description: Your POST request fields preceding the upload file were
         -- too large.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: MetadataTooLarge
         -- Description: Your metadata headers exceed the maximum allowed metadata
         -- size.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: MethodNotAllowed
         -- Description: The specified method is not allowed against this
         -- resource.
         -- HTTP Status Code: 405 Method Not Allowed
-        -- SOAP Fault Code Prefix: Client
-        -- Code: MissingAttachment
-        -- Description: A SOAP attachment was expected, but none were
-        -- found.
-        -- HTTP Status Code: N/A
-        -- SOAP Fault Code Prefix: Client
         -- Code: MissingContentLength
         -- Description: You must provide the Content-Length HTTP header.
         -- HTTP Status Code: 411 Length Required
-        -- SOAP Fault Code Prefix: Client
         -- Code: MissingRequestBodyError
         -- Description: This happens when the user sends an empty XML document as
         -- a request. The error message is, "Request body is empty."
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
-        -- Code: MissingSecurityElement
-        -- Description: The SOAP 1.1 request is missing a security element.
-        -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: MissingSecurityHeader
         -- Description: Your request is missing a required header.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: NoLoggingStatusForKey
         -- Description: There is no such thing as a logging status subresource for
         -- a key.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: NoSuchBucket
         -- Description: The specified bucket does not exist.
         -- HTTP Status Code: 404 Not Found
-        -- SOAP Fault Code Prefix: Client
         -- Code: NoSuchBucketPolicy
         -- Description: The specified bucket does not have a bucket policy.
         -- HTTP Status Code: 404 Not Found
-        -- SOAP Fault Code Prefix: Client
         -- Code: NoSuchKey
         -- Description: The specified key does not exist.
         -- HTTP Status Code: 404 Not Found
-        -- SOAP Fault Code Prefix: Client
         -- Code: NoSuchLifecycleConfiguration
         -- Description: The lifecycle configuration does not exist.
         -- HTTP Status Code: 404 Not Found
-        -- SOAP Fault Code Prefix: Client
         -- Code: NoSuchUpload
         -- Description: The specified multipart upload does not exist. The upload
         -- ID might be invalid, or the multipart upload might have been aborted or completed.
         -- HTTP Status Code: 404 Not Found
-        -- SOAP Fault Code Prefix: Client
         -- Code: NoSuchVersion
         -- Description: Indicates that the version ID specified in the request
         -- does not match an existing version.
         -- HTTP Status Code: 404 Not Found
-        -- SOAP Fault Code Prefix: Client
         -- Code: NotImplemented
         -- Description: A header you provided implies functionality that is not
         -- implemented.
         -- HTTP Status Code: 501 Not Implemented
-        -- SOAP Fault Code Prefix: Server
         -- Code: NotSignedUp
         -- Description: Your account is not signed up for the Amazon S3 service. You
         -- must sign up before you can use Amazon S3. You can sign up at the following URL: Amazon S3
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: OperationAborted
         -- Description: A conflicting conditional action is currently in progress
         -- against this resource. Try again.
         -- HTTP Status Code: 409 Conflict
-        -- SOAP Fault Code Prefix: Client
         -- Code: PermanentRedirect
         -- Description: The bucket you are attempting to access must be addressed
         -- using the specified endpoint. Send all future requests to this endpoint.
         -- HTTP Status Code: 301 Moved Permanently
-        -- SOAP Fault Code Prefix: Client
         -- Code: PreconditionFailed
         -- Description: At least one of the preconditions you specified did not
         -- hold.
         -- HTTP Status Code: 412 Precondition Failed
-        -- SOAP Fault Code Prefix: Client
         -- Code: Redirect
         -- Description: Temporary redirect.
         -- HTTP Status Code: 307 Moved Temporarily
-        -- SOAP Fault Code Prefix: Client
         -- Code: RestoreAlreadyInProgress
         -- Description: Object restore is already in progress.
         -- HTTP Status Code: 409 Conflict
-        -- SOAP Fault Code Prefix: Client
         -- Code: RequestIsNotMultiPartContent
         -- Description: Bucket POST must be of the enclosure-type
         -- multipart/form-data.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: RequestTimeout
         -- Description: Your socket connection to the server was not read from or
         -- written to within the timeout period.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: RequestTimeTooSkewed
         -- Description: The difference between the request time and the server's
         -- time is too large.
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: RequestTorrentOfBucketError
         -- Description: Requesting the torrent file of a bucket is not
         -- permitted.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: SignatureDoesNotMatch
         -- Description: The request signature we calculated does not match the
         -- signature you provided. Check your Amazon Web Services secret access key and signing method. For more
-        -- information, see REST Authentication and SOAP Authentication for
+        -- information, see REST Authentication for
         -- details.
         -- HTTP Status Code: 403 Forbidden
-        -- SOAP Fault Code Prefix: Client
         -- Code: ServiceUnavailable
         -- Description: Service is unable to handle request.
         -- HTTP Status Code: 503 Service Unavailable
-        -- SOAP Fault Code Prefix: Server
         -- Code: SlowDown
         -- Description: Reduce your request rate.
         -- HTTP Status Code: 503 Slow Down
-        -- SOAP Fault Code Prefix: Server
         -- Code: TemporaryRedirect
         -- Description: You are being redirected to the bucket while DNS
         -- updates.
         -- HTTP Status Code: 307 Moved Temporarily
-        -- SOAP Fault Code Prefix: Client
         -- Code: TokenRefreshRequired
         -- Description: The provided token must be refreshed.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: TooManyBuckets
         -- Description: You have attempted to create more buckets than
         -- allowed.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: UnexpectedContent
         -- Description: This request does not support content.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: UnresolvableGrantByEmailAddress
         -- Description: The email address you provided does not match any account
         -- on record.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         -- Code: UserKeyMustBeSpecified
         -- Description: The bucket POST must contain the specified field name. If
         -- it is specified, check the order of the fields.
         -- HTTP Status Code: 400 Bad Request
-        -- SOAP Fault Code Prefix: Client
         Code: string
         -- The error message contains a generic description of the error condition in English. It is intended
         -- for a human audience. Simple programs display the message directly to the end user if they encounter an
@@ -2847,6 +2772,29 @@ local record M
         -- A set of origins and methods (cross-origin access that you want to allow). You can add up to 100
         -- rules to the configuration.
         CORSRules: {CORSRule}
+    end
+
+    record GetBucketDefaultStorageClassInput
+        -- The name of the general purpose bucket.
+        Bucket: string
+        -- The Amazon Web Services account ID of the general purpose bucket's owner.
+        ExpectedBucketOwner: string
+    end
+
+    enum BucketDefaultStorageClass
+        "STANDARD"
+        "INTELLIGENT_TIERING"
+    end
+
+    -- The configuration that specifies the default storage class of the general purpose bucket. Amazon S3 applies the default storage class to new objects that you write to the bucket without the x-amz-storage-class request header. For more information, see Setting the default storage class for a bucket in the Amazon S3 User Guide.
+    record DefaultStorageClassConfiguration
+        -- The default storage class of the general purpose bucket. Valid values are STANDARD and INTELLIGENT_TIERING.
+        DefaultStorageClass: string
+    end
+
+    record GetBucketDefaultStorageClassOutput
+        -- The configuration that specifies the default storage class of the general purpose bucket.
+        DefaultStorageClassConfiguration: DefaultStorageClassConfiguration
     end
 
     record GetBucketEncryptionInput
@@ -3921,6 +3869,10 @@ local record M
         "s3:ObjectAnnotation:Put"
         "s3:ObjectAnnotation:Delete"
         "s3:ObjectRetention:Put"
+        "s3:MultipartUpload:*"
+        "s3:MultipartUpload:PartUploaded"
+        "s3:MultipartUpload:PartCopied"
+        "s3:MultipartUpload:Aborted"
     end
 
     enum FilterRuleName
@@ -4089,9 +4041,11 @@ local record M
 
     -- Specifies whether Amazon S3 replicates delete markers. If you specify a Filter in your
     -- replication configuration, you must also include a DeleteMarkerReplication element. If your
-    -- Filter includes a Tag element, the DeleteMarkerReplication
-    -- Status must be set to Disabled, because Amazon S3 does not support replicating delete markers
-    -- for tag-based rules. For an example configuration, see Basic Rule
+    -- Filter includes a Tag element, including within a Not or
+    -- Or element, the DeleteMarkerReplication
+    -- Status must be set to
+    -- Disabled, because Amazon S3 does not support replicating delete markers for tag-based rules. For an example
+    -- configuration, see Basic Rule
     -- Configuration.
     -- For more information about delete marker replication, see Basic Rule Configuration.
     -- If you are using an earlier version of the replication configuration, Amazon S3 handles replication of
@@ -4099,6 +4053,19 @@ local record M
     record DeleteMarkerReplication
         -- Indicates whether to replicate delete markers.
         -- Indicates whether to replicate delete markers.
+        Status: string
+    end
+
+    enum UseSourceMultiRegionKeyStatus
+        "Enabled"
+        "Disabled"
+    end
+
+    -- A container for configuring the use of the related multi-Region KMS key in the destination Amazon Web Services Region
+    -- for replication.
+    record UseSourceMultiRegionKey
+        -- Specifies whether Amazon S3 uses the related multi-Region KMS key in the destination Amazon Web Services Region to encrypt
+        -- the replica.
         Status: string
     end
 
@@ -4114,6 +4081,9 @@ local record M
         -- only supports symmetric encryption KMS keys. For more information, see Asymmetric keys in Amazon Web Services KMS in the
         -- Amazon Web Services Key Management Service Developer Guide.
         ReplicaKmsKeyID: string
+        -- Specifies whether Amazon S3 uses the related multi-Region KMS key in the destination Amazon Web Services Region to encrypt
+        -- the replica.
+        UseSourceMultiRegionKey: UseSourceMultiRegionKey
     end
 
     -- A container specifying the time value for S3 Replication Time Control (S3 RTC) and replication metrics
@@ -4203,6 +4173,26 @@ local record M
         Status: string
     end
 
+    -- A container for specifying one or more prefix or tag filters.
+    record ReplicationRuleOrOperator
+        -- An array of object key name prefixes.
+        Prefixes: {string}
+        -- An array of tags containing key and value pairs.
+        Tags: {Tag}
+    end
+
+    -- A container for specifying a filter that excludes matching objects from the replication rule. Specify
+    -- exactly one Prefix, Tag, or Or child element.
+    record ReplicationRuleNotOperator
+        -- An object key name prefix that identifies objects to exclude from the replication rule.
+        Prefix: string
+        -- A tag key and value that identify objects to exclude from the replication rule.
+        Tag: Tag
+        -- A container for specifying prefixes and tags. An object is excluded from the replication rule if it
+        -- matches any of the specified filters.
+        Or: ReplicationRuleOrOperator
+    end
+
     -- A container for specifying rule filters. The filters determine the subset of objects to which the
     -- rule applies. This element is required only if you specify more than one filter.
     -- For example:
@@ -4215,11 +4205,13 @@ local record M
         Prefix: string
         -- An array of tags containing key and value pairs.
         Tags: {Tag}
+        -- A container for specifying filters that exclude matching objects from the replication rule.
+        Not: ReplicationRuleNotOperator
     end
 
     -- A filter that identifies the subset of objects to which the replication rule applies. A
-    -- Filter must specify exactly one Prefix, Tag, or an
-    -- And child element.
+    -- Filter must specify exactly one Prefix, Tag, And,
+    -- or Not child element.
     record ReplicationRuleFilter
         -- An object key name prefix that identifies the subset of objects to which the rule applies.
         -- Replacement must be made for object keys containing special characters (such as carriage returns) when using
@@ -4236,6 +4228,8 @@ local record M
         -- If you specify a filter based on multiple tags, wrap the Tag elements in an
         -- And tag.
         And: ReplicationRuleAndOperator
+        -- A container for specifying filters that exclude matching objects from the replication rule.
+        Not: ReplicationRuleNotOperator
     end
 
     enum ReplicaModificationsStatus
@@ -4829,7 +4823,8 @@ local record M
         ObjectLockEventHoldDurationYears: number
     end
 
-    -- Object is archived and inaccessible until restored.
+    -- Object is archived and inaccessible until restored. Use GetObject to retrieve once
+    -- restored.
     -- If the object you are retrieving is stored in the S3 Glacier Flexible Retrieval storage class, the
     -- S3 Glacier Deep Archive storage class, the S3 Intelligent-Tiering Archive Access tier, or the
     -- S3 Intelligent-Tiering Deep Archive Access tier, before you can retrieve the object you must first restore a copy
@@ -5324,6 +5319,113 @@ local record M
         -- A Bencoded dictionary as defined by the BitTorrent specification
         Body: function(): string, string
         RequestCharged: string
+    end
+
+    record GetPartInput
+        -- The name of the bucket containing the part to retrieve.
+        Bucket: string
+        -- Object key for which the multipart upload was initiated.
+        Key: string
+        -- Downloads the specified byte range of a part. For more information about the HTTP Range header,
+        -- see https://www.rfc-editor.org/rfc/rfc9110.html#name-range.
+        -- Amazon S3 doesn't support retrieving multiple ranges of data per GetPart request.
+        Range: string
+        RequestPayer: string
+        -- Upload ID identifying the multipart upload to retrieve the specified part from.
+        UploadId: string
+        -- Part number of the part to retrieve. This is a positive integer between 1 and 10,000.
+        PartNumber: number
+        -- The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with the HTTP status code 403 Forbidden (access denied).
+        ExpectedBucketOwner: string
+        -- To retrieve the checksum, this mode must be enabled.
+        ChecksumMode: string
+    end
+
+    enum MultipartUploadStatus
+        "IN_PROGRESS"
+        "COMPLETED"
+    end
+
+    record GetPartOutput
+        -- Part data.
+        Body: function(): string, string
+        -- Indicates that a range of bytes was specified in the request.
+        AcceptRanges: string
+        -- The size of the retrieved part in bytes.
+        ContentLength: number
+        -- The entity tag of the part.
+        ETag: string
+        -- The status of the multipart upload. Possible values are:
+        -- IN_PROGRESS - CompleteMultipartUpload has not been called.
+        -- The part data exists, and can be overwritten by a subsequent UploadPart call
+        -- with the same part number.
+        -- COMPLETED - CompleteMultipartUpload has been called. The
+        -- part data is immutable, and the full object exists.
+        MultipartUploadStatus: string
+        -- The Base64 encoded, 32-bit CRC32 checksum of the part. This checksum is only present
+        -- if the checksum was uploaded with the object. For more information, see Checking object integrity
+        -- in the Amazon S3 User Guide.
+        ChecksumCRC32: string
+        -- The Base64 encoded, 32-bit CRC32C checksum of the part. This checksum is only present
+        -- if the checksum was uploaded with the object. For more information, see Checking object integrity
+        -- in the Amazon S3 User Guide.
+        ChecksumCRC32C: string
+        -- The Base64 encoded, 64-bit CRC64NVME checksum of the part. For more information, see
+        -- Checking
+        -- object integrity in the Amazon S3 User Guide.
+        ChecksumCRC64NVME: string
+        -- The Base64 encoded, 160-bit SHA1 digest of the part. This checksum is only present
+        -- if the checksum was uploaded with the object. For more information, see Checking object integrity
+        -- in the Amazon S3 User Guide.
+        ChecksumSHA1: string
+        -- The Base64 encoded, 256-bit SHA256 digest of the part. This checksum is only present
+        -- if the checksum was uploaded with the object. For more information, see Checking object integrity
+        -- in the Amazon S3 User Guide.
+        ChecksumSHA256: string
+        -- The Base64 encoded, 512-bit SHA512 digest of the part. For more information, see
+        -- Checking
+        -- object integrity in the Amazon S3 User Guide.
+        ChecksumSHA512: string
+        -- The Base64 encoded, 128-bit MD5 digest of the part. For more information, see
+        -- Checking
+        -- object integrity in the Amazon S3 User Guide.
+        ChecksumMD5: string
+        -- The Base64 encoded, 64-bit XXHASH64 checksum of the part. For more information, see
+        -- Checking
+        -- object integrity in the Amazon S3 User Guide.
+        ChecksumXXHASH64: string
+        -- The Base64 encoded, 64-bit XXHASH3 checksum of the part. For more information, see
+        -- Checking
+        -- object integrity in the Amazon S3 User Guide.
+        ChecksumXXHASH3: string
+        -- The Base64 encoded, 128-bit XXHASH128 checksum of the part. For more information, see
+        -- Checking
+        -- object integrity in the Amazon S3 User Guide.
+        ChecksumXXHASH128: string
+        -- Version ID of the object.
+        VersionId: string
+        -- The portion of the part that was returned in the response.
+        ContentRange: string
+        -- The server-side encryption algorithm used when storing this multipart upload in Amazon S3.
+        ServerSideEncryption: string
+        -- If present, indicates the ID of the KMS key that was used for object encryption.
+        SSEKMSKeyId: string
+        -- Indicates whether the multipart upload uses an S3 Bucket Key for server-side encryption with
+        -- Key Management Service (KMS) keys (SSE-KMS).
+        BucketKeyEnabled: boolean
+        -- Provides storage class information about where this part is stored.
+        -- For in-progress multipart uploads, this header can return any of the valid values listed for
+        -- this header.
+        -- For completed multipart uploads, GetPart doesn't support the
+        -- GLACIER, DEEP_ARCHIVE, or INTELLIGENT_TIERING storage
+        -- classes.
+        StorageClass: string
+        RequestCharged: string
+    end
+
+    -- The specified multipart upload part does not exist. Either the part has not been
+    -- uploaded, or the part number exceeds the number of parts in the completed object.
+    record NoSuchPart
     end
 
     record GetPublicAccessBlockInput
@@ -6036,6 +6138,11 @@ local record M
         -- Checking
         -- object integrity in the Amazon S3 User Guide.
         ChecksumType: string
+        -- Version ID of the object.
+        -- Returns the Version ID of the object for the multipart upload, if bucket versioning
+        -- is enabled.
+        -- This functionality is not supported for directory buckets.
+        VersionId: string
     end
 
     record ListMultipartUploadsOutput
@@ -6750,6 +6857,11 @@ local record M
         -- For more information, see Checking object integrity in the Amazon S3
         -- User Guide.
         ChecksumType: string
+        -- Version ID of the object.
+        -- Returns the Version ID of the object for the listed parts, if bucket versioning is
+        -- enabled.
+        -- This functionality is not supported for directory buckets.
+        VersionId: string
     end
 
     record PutBucketAbacInput
@@ -6877,6 +6989,23 @@ local record M
     end
 
     record PutBucketCorsOutput
+    end
+
+    record PutBucketDefaultStorageClassInput
+        -- The name of the general purpose bucket.
+        Bucket: string
+        -- The MD5 hash of the PutBucketDefaultStorageClass request body.
+        -- For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Services SDKs, this field is calculated automatically.
+        ContentMD5: string
+        -- Indicates the algorithm that you want Amazon S3 to use to create the checksum. For more information, see Checking object integrity in the Amazon S3 User Guide.
+        ChecksumAlgorithm: string
+        -- The Amazon Web Services account ID of the general purpose bucket's owner.
+        ExpectedBucketOwner: string
+        -- The configuration that specifies the default storage class of the general purpose bucket.
+        DefaultStorageClassConfiguration: DefaultStorageClassConfiguration
+    end
+
+    record PutBucketDefaultStorageClassOutput
     end
 
     record PutBucketEncryptionInput
@@ -7558,7 +7687,10 @@ local record M
         -- encrypted at rest. Data is automatically encrypted before being written to the file system, and
         -- automatically decrypted as it is read. These processes are handled transparently by Amazon FSx.
         ServerSideEncryption: string
-        -- By default, Amazon S3 uses the STANDARD Storage Class to store newly created objects. The STANDARD
+        -- If you don't specify a storage class, Amazon S3 uses the bucket's default storage class, which is
+        -- STANDARD unless you set a different default. For more information, see Setting the
+        -- default storage class for a bucket in the Amazon S3 User Guide. A storage class
+        -- that you specify on the request takes precedence over the bucket default. The STANDARD
         -- storage class provides high durability and high availability. Depending on performance needs, you can
         -- specify a different Storage Class. For more information, see Storage Classes in the
         -- Amazon S3 User Guide.
@@ -8883,6 +9015,11 @@ local record M
         -- Key Management Service (KMS) keys (SSE-KMS).
         BucketKeyEnabled: boolean
         RequestCharged: string
+        -- Version ID of the object.
+        -- Returns the Version ID of the object for the uploaded part, if bucket versioning is
+        -- enabled.
+        -- This functionality is not supported for directory buckets.
+        VersionId: string
     end
 
     record UploadPartCopyInput
@@ -9084,6 +9221,11 @@ local record M
         -- Key Management Service (KMS) keys (SSE-KMS).
         BucketKeyEnabled: boolean
         RequestCharged: string
+        -- Version ID of the object.
+        -- Returns the Version ID of the object for the copied part, if bucket versioning is
+        -- enabled.
+        -- This functionality is not supported for directory buckets.
+        VersionId: string
     end
 
     record WriteGetObjectResponseInput

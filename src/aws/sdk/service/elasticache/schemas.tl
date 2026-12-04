@@ -42,6 +42,8 @@ M.UserGroupIdListInput = schema.new({ type = "list", list_member = prelude.Strin
 
 M.SubnetIdsList = schema.new({ type = "list", list_member = prelude.String })
 
+M.IntegrationRequestList = schema.new({ type = "list", list_member = M.IntegrationRequest })
+
 M.PasswordListInput = schema.new({ type = "list", list_member = prelude.String })
 
 M.UserGroupIdList = schema.new({ type = "list", list_member = prelude.String })
@@ -131,6 +133,8 @@ M.NodeGroupList = schema.new({ type = "list", list_member = M.NodeGroup })
 M.ReplicationGroupOutpostArnList = schema.new({ type = "list", list_member = prelude.String })
 
 M.LogDeliveryConfigurationList = schema.new({ type = "list", list_member = M.LogDeliveryConfiguration })
+
+M.IntegrationList = schema.new({ type = "list", list_member = M.Integration })
 
 M.NodeSnapshotList = schema.new({ type = "list", list_member = M.NodeSnapshot })
 
@@ -1561,6 +1565,25 @@ M.CacheUsageLimits = schema.new({
     },
 })
 
+M.Integration = schema.new({
+    id = id.from(_N, "Integration"),
+    type = "structure",
+    members = {
+        IntegrationType = schema.new({
+            id = id.from(_N, "Integration", "IntegrationType"),
+            type = "string",
+            name = "IntegrationType",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "Integration", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.MigrationSummary = schema.new({
     id = id.from(_N, "MigrationSummary"),
     type = "structure",
@@ -1722,6 +1745,13 @@ M.ServerlessCache = schema.new({
             name = "Migration",
             target_id = id.from(_N, "MigrationSummary"),
             target = M.MigrationSummary,
+        }),
+        Integrations = schema.new({
+            id = id.from(_N, "ServerlessCache", "Integrations"),
+            type = "list",
+            name = "Integrations",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Integration, traits = { [traits.XML_NAME] = { name = "Integration" } } }),
         }),
     },
 })
@@ -4207,6 +4237,19 @@ M.ReplicationGroupAlreadyExistsFault = schema.new({
     },
 })
 
+M.IntegrationRequest = schema.new({
+    id = id.from(_N, "IntegrationRequest"),
+    type = "structure",
+    members = {
+        IntegrationType = schema.new({
+            id = id.from(_N, "IntegrationRequest", "IntegrationType"),
+            type = "string",
+            name = "IntegrationType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CreateServerlessCacheInput = schema.new({
     id = id.from(_N, "CreateServerlessCacheRequest"),
     type = "structure",
@@ -4311,6 +4354,13 @@ M.CreateServerlessCacheInput = schema.new({
             type = "string",
             name = "ConnectionType",
             target_id = prelude.String.id,
+        }),
+        Integrations = schema.new({
+            id = id.from(_N, "CreateServerlessCacheInput", "Integrations"),
+            type = "list",
+            name = "Integrations",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.IntegrationRequest, traits = { [traits.XML_NAME] = { name = "IntegrationRequest" } } }),
         }),
     },
 })

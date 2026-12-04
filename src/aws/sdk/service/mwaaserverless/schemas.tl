@@ -970,6 +970,12 @@ M.CreateWorkflowInput = schema.new({
             name = "TriggerMode",
             target_id = prelude.String.id,
         }),
+        OnBehalfOf = schema.new({
+            id = id.from(_N, "CreateWorkflowInput", "OnBehalfOf"),
+            type = "string",
+            name = "OnBehalfOf",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1158,6 +1164,47 @@ M.GetWorkflowInput = schema.new({
     },
 })
 
+M.IdentityContextStatus = schema.new({
+    id = id.from(_N, "IdentityContextStatus"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "IdentityContextStatus", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "IdentityContextStatus", "Reason"),
+            type = "string",
+            name = "Reason",
+            target_id = prelude.String.id,
+        }),
+        ExpiresAt = schema.new({
+            id = id.from(_N, "IdentityContextStatus", "ExpiresAt"),
+            type = "timestamp",
+            name = "ExpiresAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.OnBehalfOfDetails = schema.new({
+    id = id.from(_N, "OnBehalfOfDetails"),
+    type = "structure",
+    members = {
+        Subject = schema.new({
+            id = id.from(_N, "OnBehalfOfDetails", "Subject"),
+            type = "string",
+            name = "Subject",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ScheduleConfiguration = schema.new({
     id = id.from(_N, "ScheduleConfiguration"),
     type = "structure",
@@ -1307,6 +1354,20 @@ M.GetWorkflowOutput = schema.new({
             type = "string",
             name = "WorkflowDefinition",
             target_id = prelude.String.id,
+        }),
+        OnBehalfOf = schema.new({
+            id = id.from(_N, "GetWorkflowOutput", "OnBehalfOf"),
+            type = "structure",
+            name = "OnBehalfOf",
+            target_id = id.from(_N, "OnBehalfOfDetails"),
+            target = M.OnBehalfOfDetails,
+        }),
+        IdentityContextStatus = schema.new({
+            id = id.from(_N, "GetWorkflowOutput", "IdentityContextStatus"),
+            type = "structure",
+            name = "IdentityContextStatus",
+            target_id = id.from(_N, "IdentityContextStatus"),
+            target = M.IdentityContextStatus,
         }),
     },
 })
@@ -1501,6 +1562,12 @@ M.UpdateWorkflowInput = schema.new({
             id = id.from(_N, "UpdateWorkflowInput", "TriggerMode"),
             type = "string",
             name = "TriggerMode",
+            target_id = prelude.String.id,
+        }),
+        OnBehalfOf = schema.new({
+            id = id.from(_N, "UpdateWorkflowInput", "OnBehalfOf"),
+            type = "string",
+            name = "OnBehalfOf",
             target_id = prelude.String.id,
         }),
     },
@@ -1705,6 +1772,13 @@ M.GetWorkflowRunOutput = schema.new({
             name = "RunDetail",
             target_id = id.from(_N, "WorkflowRunDetail"),
             target = M.WorkflowRunDetail,
+        }),
+        OnBehalfOf = schema.new({
+            id = id.from(_N, "GetWorkflowRunOutput", "OnBehalfOf"),
+            type = "structure",
+            name = "OnBehalfOf",
+            target_id = id.from(_N, "OnBehalfOfDetails"),
+            target = M.OnBehalfOfDetails,
         }),
     },
 })

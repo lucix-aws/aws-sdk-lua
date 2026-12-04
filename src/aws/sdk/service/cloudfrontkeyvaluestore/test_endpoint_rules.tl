@@ -8,14 +8,14 @@ local endpoint = require("smithy.endpoint")
 local ruleset = require("aws.sdk.service.cloudfrontkeyvaluestore.endpoint_rules")
 
 describe("endpoint rules", function()
-    it("FIPS should error", function()
+    it("FIPS without a KVS ARN, should error on the missing ARN", function()
         local params = {
             UseFIPS = true,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_nil(result, "expected error but got result")
         assert.is_not_nil(err, "expected error but got nil")
-        assert.are.equal("Invalid Configuration: FIPS is not supported with CloudFront-KeyValueStore.", err)
+        assert.are.equal("KVS ARN must be provided to use this service", err)
     end)
 
     it("KVS ARN must be provided to use this service", function()
@@ -156,16 +156,101 @@ describe("endpoint rules", function()
         assert.are.equal("Client was configured for partition `aws-cn` but Kvs ARN has `aws`", err)
     end)
 
-    it("Valid account based endpoint with FIPS, should error", function()
+    it("Valid account based endpoint with FIPS resolves to the same endpoint", function()
         local params = {
             KvsARN = "arn:aws:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
             Region = "us-east-1",
             UseFIPS = true,
         }
         local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.cloudfront-kvs.global.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingName = "cloudfront-keyvaluestore",
+            name = "sigv4a",
+            signingRegionSet = {
+            "*",
+        },
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("Valid account based endpoint with FIPS, without SDK region", function()
+        local params = {
+            KvsARN = "arn:aws:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            UseFIPS = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.cloudfront-kvs.global.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingName = "cloudfront-keyvaluestore",
+            name = "sigv4a",
+            signingRegionSet = {
+            "*",
+        },
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("FIPS with a custom sdk endpoint override, should error", function()
+        local params = {
+            KvsARN = "arn:aws:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Region = "us-east-1",
+            Endpoint = "https://my-override.example.com",
+            UseFIPS = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
         assert.is_nil(result, "expected error but got result")
         assert.is_not_nil(err, "expected error but got nil")
-        assert.are.equal("Invalid Configuration: FIPS is not supported with CloudFront-KeyValueStore.", err)
+        assert.are.equal("Invalid Configuration: FIPS and custom endpoint are not supported", err)
+    end)
+
+    it("FIPS with a custom sdk endpoint override, without SDK region, should error", function()
+        local params = {
+            KvsARN = "arn:aws:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Endpoint = "https://my-override.example.com",
+            UseFIPS = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid Configuration: FIPS and custom endpoint are not supported", err)
+    end)
+
+    it("FIPS in an unsupported partition reports the partition, not FIPS", function()
+        local params = {
+            KvsARN = "arn:aws-cn:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            UseFIPS = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("CloudFront-KeyValueStore is not supported in partition `aws-cn`", err)
     end)
 
     it("Custom sdk endpoint override", function()
@@ -239,6 +324,195 @@ describe("endpoint rules", function()
         assert.is_nil(result, "expected error but got result")
         assert.is_not_nil(err, "expected error but got nil")
         assert.are.equal("Client was configured for partition `aws-us-gov` but Kvs ARN has `aws`", err)
+    end)
+
+    it("Valid aws ARN, aws-eusc SDK region, should error", function()
+        local params = {
+            KvsARN = "arn:aws:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Region = "eusc-de-east-1",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Client was configured for partition `aws-eusc` but Kvs ARN has `aws`", err)
+    end)
+
+    it("Empty ARN resource type should error", function()
+        local params = {
+            KvsARN = "arn:aws:cloudfront::123456789012:/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("No resource type found in the KVS ARN. Resource type must be `key-value-store`.", err)
+    end)
+
+    it("Valid account based endpoint in aws-eusc", function()
+        local params = {
+            KvsARN = "arn:aws-eusc:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.cloudfront-kvs.global.api.amazonwebservices.eu", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingName = "cloudfront-keyvaluestore",
+            name = "sigv4a",
+            signingRegionSet = {
+            "*",
+        },
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("Valid account based endpoint in aws-eusc, with SDK region", function()
+        local params = {
+            KvsARN = "arn:aws-eusc:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Region = "eusc-de-east-1",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.cloudfront-kvs.global.api.amazonwebservices.eu", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingName = "cloudfront-keyvaluestore",
+            name = "sigv4a",
+            signingRegionSet = {
+            "*",
+        },
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("Valid aws-eusc ARN, aws SDK region, should error", function()
+        local params = {
+            KvsARN = "arn:aws-eusc:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Region = "us-east-1",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Client was configured for partition `aws` but Kvs ARN has `aws-eusc`", err)
+    end)
+
+    it("Valid account based endpoint in aws-eusc with FIPS, should error", function()
+        local params = {
+            KvsARN = "arn:aws-eusc:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Region = "eusc-de-east-1",
+            UseFIPS = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid Configuration: FIPS is not supported with CloudFront-KeyValueStore.", err)
+    end)
+
+    it("aws-eusc with FIPS and a custom endpoint override reports the partition-level FIPS error", function()
+        local params = {
+            KvsARN = "arn:aws-eusc:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Region = "eusc-de-east-1",
+            Endpoint = "https://my-override.example.com",
+            UseFIPS = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid Configuration: FIPS is not supported with CloudFront-KeyValueStore.", err)
+    end)
+
+    it("Custom sdk endpoint override in aws-eusc", function()
+        local params = {
+            KvsARN = "arn:aws-eusc:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Region = "eusc-de-east-1",
+            Endpoint = "https://my-override.example.com",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.my-override.example.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingName = "cloudfront-keyvaluestore",
+            name = "sigv4a",
+            signingRegionSet = {
+            "*",
+        },
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("Custom sdk endpoint override with path and http in aws-eusc", function()
+        local params = {
+            KvsARN = "arn:aws-eusc:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Endpoint = "http://my-override.example.com/custom-path",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("http://123456789012.my-override.example.com/custom-path", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            signingName = "cloudfront-keyvaluestore",
+            name = "sigv4a",
+            signingRegionSet = {
+            "*",
+        },
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("Custom override in aws-eusc with different partition should error", function()
+        local params = {
+            KvsARN = "arn:aws-eusc:cloudfront::123456789012:key-value-store/my-first-kvs-e10b1dce4f394248811e77167e0451ba",
+            Region = "us-east-1",
+            Endpoint = "https://my-override.example.com",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Client was configured for partition `aws` but Kvs ARN has `aws-eusc`", err)
     end)
 
 end)

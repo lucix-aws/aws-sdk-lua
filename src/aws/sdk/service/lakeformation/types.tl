@@ -2,24 +2,42 @@
 
 local record M
 
-    -- Access to a resource was denied.
-    record AccessDeniedException
-        -- A message describing the problem.
-        Message: string
+    enum Permission
+        "ALL"
+        "SELECT"
+        "ALTER"
+        "DROP"
+        "DELETE"
+        "INSERT"
+        "DESCRIBE"
+        "CREATE_DATABASE"
+        "CREATE_TABLE"
+        "DATA_LOCATION_ACCESS"
+        "CREATE_LF_TAG"
+        "ASSOCIATE"
+        "GRANT_WITH_LF_TAG_EXPRESSION"
+        "CREATE_LF_TAG_EXPRESSION"
+        "CREATE_CATALOG"
+        "SUPER_USER"
+        "EXECUTE"
     end
 
-    -- A structure containing an LF-tag key-value pair.
-    record LFTagPair
-        -- The identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
-        CatalogId: string
-        -- The key-name for the LF-tag.
-        TagKey: string
-        -- A list of possible values an attribute can take.
-        TagValues: {string}
+    -- A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
+    record Condition
+        -- An expression written based on the Cedar Policy Language used to match the principal attributes.
+        Expression: string
+    end
+
+    -- The Lake Formation principal. Supported principals are IAM users
+    -- or IAM roles.
+    record DataLakePrincipal
+        -- An identifier for the Lake Formation principal.
+        DataLakePrincipalIdentifier: string
     end
 
     enum AnyResourceSupportedTypes
         "TABLE"
+        "ALL"
     end
 
     -- Represents all resources of the specified type in a Data Catalog, including resources that are created after
@@ -218,6 +236,94 @@ local record M
         UserDefinedFunction: UserDefinedFunctionResource
     end
 
+    -- A permission that contributed to a principal's access.
+    record AccessContribution
+        -- The principal that the permission was granted to.
+        Principal: DataLakePrincipal
+        -- The resource that the permission was granted on.
+        Resource: Resource
+        -- The permissions that contributed to the principal's access.
+        Actions: {string}
+        -- How the permission applies to the principal, for example Explicitly Granted or Data Lake Administrator.
+        IssuingSource: string
+        -- The condition of the permission.
+        Condition: Condition
+    end
+
+    -- A row-level security policy attached to a principal.
+    record RLSContribution
+        -- The principal that the policy is attached to.
+        Principal: DataLakePrincipal
+        -- The resource that the policy is attached to.
+        Resource: Resource
+        -- The name of the row-level security policy.
+        PolicyName: string
+        -- How the policy applies to the principal, for example Explicitly Attached.
+        IssuingSource: string
+        -- The condition of the attachment.
+        Condition: Condition
+    end
+
+    -- A row filter that applies to a column.
+    record CellFilter
+        -- The name of the column.
+        ColumnName: string
+        -- The filter expression for the column.
+        RowFilterExpression: string
+    end
+
+    -- A structure that you pass to indicate you want all rows in a filter.
+    record AllRowsWildcard
+    end
+
+    -- A PartiQL predicate.
+    record RowFilter
+        -- A filter expression.
+        FilterExpression: string
+        -- A wildcard for all rows.
+        AllRowsWildcard: AllRowsWildcard
+    end
+
+    -- Details about a principal's SELECT access on a table.
+    record SelectActionDetails
+        -- The columns the principal can access. Present only when access is limited to some columns.
+        AuthorizedColumns: {string}
+        -- The row filter that applies to the principal's access. Present only when access is limited to some rows.
+        RowFilter: RowFilter
+        -- The row filter that applies to each column. Present only when different row filters apply to different columns.
+        CellFilters: {CellFilter}
+    end
+
+    -- A principal's effective access on a resource.
+    record AccessDecision
+        -- The principal.
+        Principal: DataLakePrincipal
+        -- The actions the principal is authorized to perform on the resource.
+        AuthorizedActions: {string}
+        -- Details about the principal's SELECT access on the table.
+        SelectActionDetails: SelectActionDetails
+        -- The permissions that contributed to the principal's access.
+        ContributingGrants: {AccessContribution}
+        -- The row-level security policies that filter the principal's rows.
+        ContributingRLSPolicies: {RLSContribution}
+    end
+
+    -- Access to a resource was denied.
+    record AccessDeniedException
+        -- A message describing the problem.
+        Message: string
+    end
+
+    -- A structure containing an LF-tag key-value pair.
+    record LFTagPair
+        -- The identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
+        CatalogId: string
+        -- The key-name for the LF-tag.
+        TagKey: string
+        -- A list of possible values an attribute can take.
+        TagValues: {string}
+    end
+
     record AddLFTagsToResourceInput
         -- The identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
         CatalogId: string
@@ -291,12 +397,69 @@ local record M
         PartitionValues: {string}
     end
 
-    -- A structure that you pass to indicate you want all rows in a filter.
-    record AllRowsWildcard
-    end
-
     -- A resource to be created or added already exists.
     record AlreadyExistsException
+        -- A message describing the problem.
+        Message: string
+    end
+
+    enum ContextAttributeProviderType
+        "IAM"
+        "IDP"
+    end
+
+    -- An attribute used to analyze a principal's access.
+    record ContextAttribute
+        -- The key of the attribute.
+        Key: string
+        -- The value of the attribute.
+        Value: string
+        -- The source of the attribute: IAM for IAM principal tags or IDP for identity provider claims.
+        ProviderType: string
+    end
+
+    record AnalyzeAccessInput
+        -- The principal whose access to analyze.
+        Principal: DataLakePrincipal
+        -- For an IAM Identity Center principal, the Amazon Resource Name (ARN) of the Identity and Access Management (IAM) role that its session uses. Only one role is supported.
+        Groups: {string}
+        -- Attributes that override the principal's attributes for the analysis. You can specify up to 50 attributes. If you don't specify any, the analysis uses the principal's existing attributes.
+        ContextAttributes: {ContextAttribute}
+        -- The resource on which to analyze access.
+        Resource: Resource
+    end
+
+    record AnalyzeAccessOutput
+        -- The principal's access on the resource.
+        AccessDecision: AccessDecision
+    end
+
+    enum FederationSourceErrorCode
+        "AccessDeniedException"
+        "ThrottlingException"
+        "InvalidInputException"
+        "InvalidResponseException"
+        "EntityNotFoundException"
+        "OperationNotSupportedException"
+        "InternalServiceException"
+    end
+
+    -- A generic exception encapsulating exceptions from the federation source that are not actionable by query engines.
+    record FederationSourceException
+        -- The error code that the federation source returned, such as AccessDeniedException or ThrottlingException.
+        FederationSourceErrorCode: string
+        -- A message describing the problem.
+        Message: string
+    end
+
+    -- The federation source failed. This failure might be temporary. Retry the request.
+    record FederationSourceRetryableException
+        -- The error message that the federation source returned, which describes why the request failed.
+        Message: string
+    end
+
+    -- An encryption operation failed.
+    record GlueEncryptionException
         -- A message describing the problem.
         Message: string
     end
@@ -328,19 +491,6 @@ local record M
         Expiration: number
     end
 
-    -- A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
-    record Condition
-        -- An expression written based on the Cedar Policy Language used to match the principal attributes.
-        Expression: string
-    end
-
-    -- The Lake Formation principal. Supported principals are IAM users
-    -- or IAM roles.
-    record DataLakePrincipal
-        -- An identifier for the Lake Formation principal.
-        DataLakePrincipalIdentifier: string
-    end
-
     record AttachRLSPolicyInput
         -- The name of the row-level security policy to attach.
         Name: string
@@ -367,26 +517,6 @@ local record M
     record AuditContext
         -- The filter engine can populate the 'AdditionalAuditContext' information with the request ID for you to track. This information will be displayed in CloudTrail log in your account.
         AdditionalAuditContext: string
-    end
-
-    enum Permission
-        "ALL"
-        "SELECT"
-        "ALTER"
-        "DROP"
-        "DELETE"
-        "INSERT"
-        "DESCRIBE"
-        "CREATE_DATABASE"
-        "CREATE_TABLE"
-        "DATA_LOCATION_ACCESS"
-        "CREATE_LF_TAG"
-        "ASSOCIATE"
-        "GRANT_WITH_LF_TAG_EXPRESSION"
-        "CREATE_LF_TAG_EXPRESSION"
-        "CREATE_CATALOG"
-        "SUPER_USER"
-        "EXECUTE"
     end
 
     -- A permission to a resource granted by batch operation to the principal.
@@ -477,14 +607,6 @@ local record M
     record TransactionCanceledException
         -- A message describing the error.
         Message: string
-    end
-
-    -- A PartiQL predicate.
-    record RowFilter
-        -- A filter expression.
-        FilterExpression: string
-        -- A wildcard for all rows.
-        AllRowsWildcard: AllRowsWildcard
     end
 
     -- A structure that describes certain columns on certain rows.
@@ -884,6 +1006,36 @@ local record M
         Permissions: {string}
     end
 
+    -- This structure contains settings for a session with a propagated identity from an external IdP. It includes Scope and UseIAMRoleGrants.
+    -- You can update the fields independently with PutDataLakeSettings. If you omit a field, Lake Formation preserves its stored value.
+    -- If you have not stored IdP settings, GetDataLakeSettings omits IdpSettings. Lake Formation uses an empty Scope and true for UseIAMRoleGrants as defaults.
+    record IdpSettings
+        -- Use this list to identify trusted external accounts whose IAM roles carry a propagated identity. This trust applies when sessions use permissions that your account issues. Omit a scope entry for IAM roles in your own account.
+        -- You can include up to 100 unique entries. Each DataLakePrincipalIdentifier must contain one of the following:
+        -- An Amazon Web Services account ID - Identifies a single account.
+        -- An organization ARN - Identifies the accounts in an organization.
+        -- An organizational unit (OU) ARN - Identifies the accounts in an OU.
+        -- For new organization or OU entries, specify your own organization or one of its OUs.
+        -- To replace the stored scope, supply a list in PutDataLakeSettings. To preserve the stored scope, omit Scope. To clear the scope, supply an empty list.
+        Scope: {DataLakePrincipal}
+        -- Specifies whether Lake Formation includes IAM role permissions when authorizing a session
+        -- with a propagated identity. This setting applies to permissions that your account grants
+        -- to the session's IAM role.
+        -- You can specify the following values:
+        -- true (default) - Lake Formation combines applicable permissions for the session's IAM role
+        -- with permissions applicable to the propagated identity.
+        -- false - Lake Formation excludes the IAM role permissions and continues
+        -- to evaluate permissions applicable to the propagated identity.
+        -- Lake Formation uses the setting of the account that issues each grant.
+        -- If a producer account grants permissions directly to a consumer account's IAM role,
+        -- Lake Formation uses the producer's setting. If the consumer account re-grants permissions
+        -- to that IAM role, Lake Formation uses the consumer's setting.
+        -- To keep the stored value, omit UseIAMRoleGrants from your
+        -- PutDataLakeSettings request. Lake Formation preserves Scope
+        -- unless you also supply that field.
+        UseIAMRoleGrants: boolean
+    end
+
     -- A structure representing a list of Lake Formation principals designated as data lake administrators and lists of principal permission entries for default create database and default create table permissions.
     record DataLakeSettings
         -- A list of Lake Formation principals. Supported principals are IAM users or IAM roles.
@@ -918,6 +1070,9 @@ local record M
         ExternalDataFilteringAllowList: {DataLakePrincipal}
         -- Lake Formation relies on a privileged process secured by Amazon EMR or the third party integrator to tag the user's role while assuming it. Lake Formation will publish the acceptable key-value pair, for example key = "LakeFormationTrustedCaller" and value = "TRUE" and the third party integrator must properly tag the temporary security credentials that will be used to call Lake Formation's administrative APIs.
         AuthorizedSessionTagValueList: {string}
+        -- Use these settings to control access for a session with a propagated identity from an external identity provider (IdP).
+        -- If you omit IdpSettings from a PutDataLakeSettings request, Lake Formation preserves your stored IdP settings.
+        IdpSettings: IdpSettings
     end
 
     record GetDataLakeSettingsOutput
@@ -1125,15 +1280,19 @@ local record M
         LFTagsOnColumns: {ColumnLFTag}
     end
 
-    -- An encryption operation failed.
-    record GlueEncryptionException
-        -- A message describing the problem.
-        Message: string
-    end
-
     record GetRLSPolicyInput
         -- The name of the row-level security policy to retrieve.
         Name: string
+    end
+
+    enum RLSPolicyStatus
+        "VALID"
+        "INVALID"
+    end
+
+    enum RLSPolicyStatusReason
+        "REFERENCED_UDF_DELETED"
+        "REFERENCED_LOOKUP_TABLE_DELETED"
     end
 
     -- A structure that describes a row-level security policy, including the columns its filter expression references and the filter expression itself.
@@ -1146,6 +1305,10 @@ local record M
         AttachmentColumns: {Column}
         -- The filter predicate, written in a SQL-like syntax, that determines which rows are returned to the principal.
         FilterExpression: string
+        -- Whether the row-level security policy can be evaluated. VALID means that every lookup table and user-defined function the filter expression references exists. INVALID means that a lookup table or user-defined function the filter expression references was deleted.
+        Status: string
+        -- The reason the row-level security policy is INVALID. REFERENCED_LOOKUP_TABLE_DELETED means that a lookup table the filter expression references was deleted. REFERENCED_UDF_DELETED means that a user-defined function the filter expression references was deleted. Not returned when the status is VALID.
+        StatusReason: string
     end
 
     record GetRLSPolicyOutput

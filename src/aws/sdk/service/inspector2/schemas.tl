@@ -152,6 +152,10 @@ M.CisSecurityLevelFilterList = schema.new({ type = "list", list_member = M.CisSe
 
 M.CisFindingArnFilterList = schema.new({ type = "list", list_member = M.CisStringFilter })
 
+M.SubnetIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SecurityGroupIdList = schema.new({ type = "list", list_member = prelude.String })
+
 M.CisScanNameFilterList = schema.new({ type = "list", list_member = M.CisStringFilter })
 
 M.ResourceTagFilterList = schema.new({ type = "list", list_member = M.TagFilter })
@@ -224,6 +228,8 @@ M.ContinuousIntegrationScanSupportedEvents = schema.new({ type = "list", list_me
 
 M.AzureRegionList = schema.new({ type = "list", list_member = prelude.String })
 
+M.GcpRegionList = schema.new({ type = "list", list_member = prelude.String })
+
 M.ClusterDetailsList = schema.new({ type = "list", list_member = M.ClusterDetails })
 
 M.AmiTagFilterList = schema.new({ type = "list", list_member = M.AmiTagFilter })
@@ -262,6 +268,8 @@ M.Targets = schema.new({ type = "list", list_member = prelude.String })
 
 M.ScopeValueList = schema.new({ type = "list", list_member = prelude.String })
 
+M.GcpScopeValueList = schema.new({ type = "list", list_member = prelude.String })
+
 M.TagList = schema.new({ type = "list", list_member = prelude.String })
 
 M.LambdaLayerList = schema.new({ type = "list", list_member = prelude.String })
@@ -291,10 +299,6 @@ M.CloudSubnetIdList = schema.new({ type = "list", list_member = prelude.String }
 M.CloudSecurityGroupIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ServerlessFunctionLayerList = schema.new({ type = "list", list_member = prelude.String })
-
-M.SubnetIdList = schema.new({ type = "list", list_member = prelude.String })
-
-M.SecurityGroupIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
@@ -6013,6 +6017,57 @@ M.CodeSecurityIntegrationSummary = schema.new({
     },
 })
 
+M.CodeSecurityIntegrationVpcConfiguration = schema.new({
+    id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration"),
+    type = "structure",
+    members = {
+        vpcId = schema.new({
+            id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration", "vpcId"),
+            type = "string",
+            name = "vpcId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        vpcEndpointId = schema.new({
+            id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration", "vpcEndpointId"),
+            type = "string",
+            name = "vpcEndpointId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        codeConnectionsHostArn = schema.new({
+            id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration", "codeConnectionsHostArn"),
+            type = "string",
+            name = "codeConnectionsHostArn",
+            target_id = prelude.String.id,
+        }),
+        subnetIds = schema.new({
+            id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration", "subnetIds"),
+            type = "list",
+            name = "subnetIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        securityGroups = schema.new({
+            id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration", "securityGroups"),
+            type = "list",
+            name = "securityGroups",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        tlsCertificate = schema.new({
+            id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration", "tlsCertificate"),
+            type = "string",
+            name = "tlsCertificate",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ContinuousIntegrationScanConfiguration = schema.new({
     id = id.from(_N, "ContinuousIntegrationScanConfiguration"),
     type = "structure",
@@ -6273,6 +6328,69 @@ M.ComputePlatform = schema.new({
     },
 })
 
+M.GcpCapabilityScope = schema.new({
+    id = id.from(_N, "GcpCapabilityScope"),
+    type = "structure",
+    members = {
+        scopeType = schema.new({
+            id = id.from(_N, "GcpCapabilityScope", "scopeType"),
+            type = "string",
+            name = "scopeType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        scopeValues = schema.new({
+            id = id.from(_N, "GcpCapabilityScope", "scopeValues"),
+            type = "list",
+            name = "scopeValues",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        state = schema.new({
+            id = id.from(_N, "GcpCapabilityScope", "state"),
+            type = "string",
+            name = "state",
+            target_id = prelude.String.id,
+        }),
+        stateReason = schema.new({
+            id = id.from(_N, "GcpCapabilityScope", "stateReason"),
+            type = "string",
+            name = "stateReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GcpScopeConfiguration = schema.new({
+    id = id.from(_N, "GcpScopeConfiguration"),
+    type = "structure",
+    members = {
+        vmScanning = schema.new({
+            id = id.from(_N, "GcpScopeConfiguration", "vmScanning"),
+            type = "structure",
+            name = "vmScanning",
+            target_id = id.from(_N, "GcpCapabilityScope"),
+            target = M.GcpCapabilityScope,
+        }),
+        containerImageScanning = schema.new({
+            id = id.from(_N, "GcpScopeConfiguration", "containerImageScanning"),
+            type = "structure",
+            name = "containerImageScanning",
+            target_id = id.from(_N, "GcpCapabilityScope"),
+            target = M.GcpCapabilityScope,
+        }),
+        serverlessScanning = schema.new({
+            id = id.from(_N, "GcpScopeConfiguration", "serverlessScanning"),
+            type = "structure",
+            name = "serverlessScanning",
+            target_id = id.from(_N, "GcpCapabilityScope"),
+            target = M.GcpCapabilityScope,
+        }),
+    },
+})
+
 M.ConnectorHealth = schema.new({
     id = id.from(_N, "ConnectorHealth"),
     type = "structure",
@@ -6411,6 +6529,20 @@ M.Connector = schema.new({
             type = "boolean",
             name = "autoInstallVMScanner",
             target_id = prelude.Boolean.id,
+        }),
+        gcpRegions = schema.new({
+            id = id.from(_N, "Connector", "gcpRegions"),
+            type = "list",
+            name = "gcpRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        gcpScopeConfiguration = schema.new({
+            id = id.from(_N, "Connector", "gcpScopeConfiguration"),
+            type = "structure",
+            name = "gcpScopeConfiguration",
+            target_id = id.from(_N, "GcpScopeConfiguration"),
+            target = M.GcpScopeConfiguration,
         }),
     },
 })
@@ -7489,6 +7621,29 @@ M.CreateCisScanConfigurationOutput = schema.new({
     },
 })
 
+M.CreateGitHubEnterpriseIntegrationDetail = schema.new({
+    id = id.from(_N, "CreateGitHubEnterpriseIntegrationDetail"),
+    type = "structure",
+    members = {
+        instanceUrl = schema.new({
+            id = id.from(_N, "CreateGitHubEnterpriseIntegrationDetail", "instanceUrl"),
+            type = "string",
+            name = "instanceUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        vpcConfiguration = schema.new({
+            id = id.from(_N, "CreateGitHubEnterpriseIntegrationDetail", "vpcConfiguration"),
+            type = "structure",
+            name = "vpcConfiguration",
+            target_id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration"),
+            target = M.CodeSecurityIntegrationVpcConfiguration,
+        }),
+    },
+})
+
 M.CreateGitLabSelfManagedIntegrationDetail = schema.new({
     id = id.from(_N, "CreateGitLabSelfManagedIntegrationDetail"),
     type = "structure",
@@ -7511,6 +7666,13 @@ M.CreateGitLabSelfManagedIntegrationDetail = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        vpcConfiguration = schema.new({
+            id = id.from(_N, "CreateGitLabSelfManagedIntegrationDetail", "vpcConfiguration"),
+            type = "structure",
+            name = "vpcConfiguration",
+            target_id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration"),
+            target = M.CodeSecurityIntegrationVpcConfiguration,
+        }),
     },
 })
 
@@ -7524,6 +7686,13 @@ M.CreateIntegrationDetail = schema.new({
             name = "gitlabSelfManaged",
             target_id = id.from(_N, "CreateGitLabSelfManagedIntegrationDetail"),
             target = M.CreateGitLabSelfManagedIntegrationDetail,
+        }),
+        githubEnterprise = schema.new({
+            id = id.from(_N, "CreateIntegrationDetail", "githubEnterprise"),
+            type = "structure",
+            name = "githubEnterprise",
+            target_id = id.from(_N, "CreateGitHubEnterpriseIntegrationDetail"),
+            target = M.CreateGitHubEnterpriseIntegrationDetail,
         }),
     },
 })
@@ -7665,6 +7834,102 @@ M.CreateCodeSecurityScanConfigurationOutput = schema.new({
     },
 })
 
+M.GcpCapabilityScopeInput = schema.new({
+    id = id.from(_N, "GcpCapabilityScopeInput"),
+    type = "structure",
+    members = {
+        scopeType = schema.new({
+            id = id.from(_N, "GcpCapabilityScopeInput", "scopeType"),
+            type = "string",
+            name = "scopeType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        scopeValues = schema.new({
+            id = id.from(_N, "GcpCapabilityScopeInput", "scopeValues"),
+            type = "list",
+            name = "scopeValues",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.GcpScopeConfigurationInput = schema.new({
+    id = id.from(_N, "GcpScopeConfigurationInput"),
+    type = "structure",
+    members = {
+        vmScanning = schema.new({
+            id = id.from(_N, "GcpScopeConfigurationInput", "vmScanning"),
+            type = "structure",
+            name = "vmScanning",
+            target_id = id.from(_N, "GcpCapabilityScopeInput"),
+            target = M.GcpCapabilityScopeInput,
+        }),
+        containerImageScanning = schema.new({
+            id = id.from(_N, "GcpScopeConfigurationInput", "containerImageScanning"),
+            type = "structure",
+            name = "containerImageScanning",
+            target_id = id.from(_N, "GcpCapabilityScopeInput"),
+            target = M.GcpCapabilityScopeInput,
+        }),
+        serverlessScanning = schema.new({
+            id = id.from(_N, "GcpScopeConfigurationInput", "serverlessScanning"),
+            type = "structure",
+            name = "serverlessScanning",
+            target_id = id.from(_N, "GcpCapabilityScopeInput"),
+            target = M.GcpCapabilityScopeInput,
+        }),
+    },
+})
+
+M.GcpProviderDetailCreate = schema.new({
+    id = id.from(_N, "GcpProviderDetailCreate"),
+    type = "structure",
+    members = {
+        awsConfigConnectorArn = schema.new({
+            id = id.from(_N, "GcpProviderDetailCreate", "awsConfigConnectorArn"),
+            type = "string",
+            name = "awsConfigConnectorArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        scopeConfiguration = schema.new({
+            id = id.from(_N, "GcpProviderDetailCreate", "scopeConfiguration"),
+            type = "structure",
+            name = "scopeConfiguration",
+            target_id = id.from(_N, "GcpScopeConfigurationInput"),
+            target = M.GcpScopeConfigurationInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        gcpRegions = schema.new({
+            id = id.from(_N, "GcpProviderDetailCreate", "gcpRegions"),
+            type = "list",
+            name = "gcpRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        autoInstallVMScanner = schema.new({
+            id = id.from(_N, "GcpProviderDetailCreate", "autoInstallVMScanner"),
+            type = "boolean",
+            name = "autoInstallVMScanner",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = true },
+            },
+        }),
+    },
+})
+
 M.ProviderDetailCreate = schema.new({
     id = id.from(_N, "ProviderDetailCreate"),
     type = "union",
@@ -7675,6 +7940,13 @@ M.ProviderDetailCreate = schema.new({
             name = "azure",
             target_id = id.from(_N, "AzureProviderDetailCreate"),
             target = M.AzureProviderDetailCreate,
+        }),
+        gcp = schema.new({
+            id = id.from(_N, "ProviderDetailCreate", "gcp"),
+            type = "structure",
+            name = "gcp",
+            target_id = id.from(_N, "GcpProviderDetailCreate"),
+            target = M.GcpProviderDetailCreate,
         }),
     },
 })
@@ -7772,6 +8044,87 @@ M.PortRangeFilter = schema.new({
     },
 })
 
+M.PurlQualifierFilter = schema.new({
+    id = id.from(_N, "PurlQualifierFilter"),
+    type = "structure",
+    members = {
+        comparison = schema.new({
+            id = id.from(_N, "PurlQualifierFilter", "comparison"),
+            type = "string",
+            name = "comparison",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        key = schema.new({
+            id = id.from(_N, "PurlQualifierFilter", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "PurlQualifierFilter", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RuntimeReachabilityFilter = schema.new({
+    id = id.from(_N, "RuntimeReachabilityFilter"),
+    type = "structure",
+    members = {
+        comparison = schema.new({
+            id = id.from(_N, "RuntimeReachabilityFilter", "comparison"),
+            type = "string",
+            name = "comparison",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "RuntimeReachabilityFilter", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RuntimeReachabilityReasonFilter = schema.new({
+    id = id.from(_N, "RuntimeReachabilityReasonFilter"),
+    type = "structure",
+    members = {
+        comparison = schema.new({
+            id = id.from(_N, "RuntimeReachabilityReasonFilter", "comparison"),
+            type = "string",
+            name = "comparison",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "RuntimeReachabilityReasonFilter", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.PackageFilter = schema.new({
     id = id.from(_N, "PackageFilter"),
     type = "structure",
@@ -7831,6 +8184,27 @@ M.PackageFilter = schema.new({
             name = "filePath",
             target_id = id.from(_N, "StringFilter"),
             target = M.StringFilter,
+        }),
+        runtimeReachability = schema.new({
+            id = id.from(_N, "PackageFilter", "runtimeReachability"),
+            type = "structure",
+            name = "runtimeReachability",
+            target_id = id.from(_N, "RuntimeReachabilityFilter"),
+            target = M.RuntimeReachabilityFilter,
+        }),
+        runtimeReachabilityReason = schema.new({
+            id = id.from(_N, "PackageFilter", "runtimeReachabilityReason"),
+            type = "structure",
+            name = "runtimeReachabilityReason",
+            target_id = id.from(_N, "RuntimeReachabilityReasonFilter"),
+            target = M.RuntimeReachabilityReasonFilter,
+        }),
+        purlQualifier = schema.new({
+            id = id.from(_N, "PackageFilter", "purlQualifier"),
+            type = "structure",
+            name = "purlQualifier",
+            target_id = id.from(_N, "PurlQualifierFilter"),
+            target = M.PurlQualifierFilter,
         }),
     },
 })
@@ -9825,6 +10199,24 @@ M.VulnerablePackage = schema.new({
             name = "sourceLambdaLayerArn",
             target_id = prelude.String.id,
         }),
+        runtimeReachability = schema.new({
+            id = id.from(_N, "VulnerablePackage", "runtimeReachability"),
+            type = "string",
+            name = "runtimeReachability",
+            target_id = prelude.String.id,
+        }),
+        runtimeReachabilityReason = schema.new({
+            id = id.from(_N, "VulnerablePackage", "runtimeReachabilityReason"),
+            type = "string",
+            name = "runtimeReachabilityReason",
+            target_id = prelude.String.id,
+        }),
+        purl = schema.new({
+            id = id.from(_N, "VulnerablePackage", "purl"),
+            type = "string",
+            name = "purl",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -10552,6 +10944,33 @@ M.Finding = schema.new({
     },
 })
 
+M.GcpProviderDetailUpdate = schema.new({
+    id = id.from(_N, "GcpProviderDetailUpdate"),
+    type = "structure",
+    members = {
+        gcpRegions = schema.new({
+            id = id.from(_N, "GcpProviderDetailUpdate", "gcpRegions"),
+            type = "list",
+            name = "gcpRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        scopeConfiguration = schema.new({
+            id = id.from(_N, "GcpProviderDetailUpdate", "scopeConfiguration"),
+            type = "structure",
+            name = "scopeConfiguration",
+            target_id = id.from(_N, "GcpScopeConfigurationInput"),
+            target = M.GcpScopeConfigurationInput,
+        }),
+        autoInstallVMScanner = schema.new({
+            id = id.from(_N, "GcpProviderDetailUpdate", "autoInstallVMScanner"),
+            type = "boolean",
+            name = "autoInstallVMScanner",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
 M.GetCisScanReportInput = schema.new({
     id = id.from(_N, "GetCisScanReportRequest"),
     type = "structure",
@@ -10841,6 +11260,19 @@ M.GetCodeSecurityIntegrationOutput = schema.new({
             id = id.from(_N, "GetCodeSecurityIntegrationOutput", "authorizationUrl"),
             type = "string",
             name = "authorizationUrl",
+            target_id = prelude.String.id,
+        }),
+        vpcConfiguration = schema.new({
+            id = id.from(_N, "GetCodeSecurityIntegrationOutput", "vpcConfiguration"),
+            type = "structure",
+            name = "vpcConfiguration",
+            target_id = id.from(_N, "CodeSecurityIntegrationVpcConfiguration"),
+            target = M.CodeSecurityIntegrationVpcConfiguration,
+        }),
+        instanceUrl = schema.new({
+            id = id.from(_N, "GetCodeSecurityIntegrationOutput", "instanceUrl"),
+            type = "string",
+            name = "instanceUrl",
             target_id = prelude.String.id,
         }),
         tags = schema.new({
@@ -11436,6 +11868,22 @@ M.GetSbomExportOutput = schema.new({
             name = "filterCriteria",
             target_id = id.from(_N, "ResourceFilterCriteria"),
             target = M.ResourceFilterCriteria,
+        }),
+    },
+})
+
+M.GitHubEnterpriseServerAppRegistrationDetail = schema.new({
+    id = id.from(_N, "GitHubEnterpriseServerAppRegistrationDetail"),
+    type = "structure",
+    members = {
+        manifestCode = schema.new({
+            id = id.from(_N, "GitHubEnterpriseServerAppRegistrationDetail", "manifestCode"),
+            type = "string",
+            name = "manifestCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -13570,6 +14018,64 @@ M.UpdateGitHubIntegrationDetail = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        stateToken = schema.new({
+            id = id.from(_N, "UpdateGitHubIntegrationDetail", "stateToken"),
+            type = "string",
+            name = "stateToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateGitHubEnterpriseServerAppInstallationDetail = schema.new({
+    id = id.from(_N, "UpdateGitHubEnterpriseServerAppInstallationDetail"),
+    type = "structure",
+    members = {
+        code = schema.new({
+            id = id.from(_N, "UpdateGitHubEnterpriseServerAppInstallationDetail", "code"),
+            type = "string",
+            name = "code",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        installationId = schema.new({
+            id = id.from(_N, "UpdateGitHubEnterpriseServerAppInstallationDetail", "installationId"),
+            type = "string",
+            name = "installationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        stateToken = schema.new({
+            id = id.from(_N, "UpdateGitHubEnterpriseServerAppInstallationDetail", "stateToken"),
+            type = "string",
+            name = "stateToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateGitHubEnterpriseServerIntegrationDetail = schema.new({
+    id = id.from(_N, "UpdateGitHubEnterpriseServerIntegrationDetail"),
+    type = "union",
+    members = {
+        appInstallation = schema.new({
+            id = id.from(_N, "UpdateGitHubEnterpriseServerIntegrationDetail", "appInstallation"),
+            type = "structure",
+            name = "appInstallation",
+            target_id = id.from(_N, "UpdateGitHubEnterpriseServerAppInstallationDetail"),
+            target = M.UpdateGitHubEnterpriseServerAppInstallationDetail,
+        }),
+        appRegistration = schema.new({
+            id = id.from(_N, "UpdateGitHubEnterpriseServerIntegrationDetail", "appRegistration"),
+            type = "structure",
+            name = "appRegistration",
+            target_id = id.from(_N, "GitHubEnterpriseServerAppRegistrationDetail"),
+            target = M.GitHubEnterpriseServerAppRegistrationDetail,
+        }),
     },
 })
 
@@ -13585,6 +14091,12 @@ M.UpdateGitLabSelfManagedIntegrationDetail = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        stateToken = schema.new({
+            id = id.from(_N, "UpdateGitLabSelfManagedIntegrationDetail", "stateToken"),
+            type = "string",
+            name = "stateToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -13606,6 +14118,13 @@ M.UpdateIntegrationDetails = schema.new({
             name = "github",
             target_id = id.from(_N, "UpdateGitHubIntegrationDetail"),
             target = M.UpdateGitHubIntegrationDetail,
+        }),
+        githubEnterpriseServer = schema.new({
+            id = id.from(_N, "UpdateIntegrationDetails", "githubEnterpriseServer"),
+            type = "union",
+            name = "githubEnterpriseServer",
+            target_id = id.from(_N, "UpdateGitHubEnterpriseServerIntegrationDetail"),
+            target = M.UpdateGitHubEnterpriseServerIntegrationDetail,
         }),
     },
 })
@@ -13781,6 +14300,13 @@ M.ProviderDetailUpdate = schema.new({
             name = "azure",
             target_id = id.from(_N, "AzureProviderDetailUpdate"),
             target = M.AzureProviderDetailUpdate,
+        }),
+        gcp = schema.new({
+            id = id.from(_N, "ProviderDetailUpdate", "gcp"),
+            type = "structure",
+            name = "gcp",
+            target_id = id.from(_N, "GcpProviderDetailUpdate"),
+            target = M.GcpProviderDetailUpdate,
         }),
     },
 })

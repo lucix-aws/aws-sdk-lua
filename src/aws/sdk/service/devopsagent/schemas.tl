@@ -98,6 +98,10 @@ M.CustomHeaderNames = schema.new({ type = "list", list_member = prelude.String }
 
 M.PagerDutyScopesList = schema.new({ type = "list", list_member = prelude.String })
 
+M.AccountIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.OrgSourceIssueList = schema.new({ type = "list", list_member = M.OrgSourceIssue })
+
 M.ExchangeParameters = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.Scopes = schema.new({ type = "list", list_member = prelude.String })
@@ -123,6 +127,22 @@ M.AccessDeniedException = schema.new({
             id = id.from(_N, "AccessDeniedException", "message"),
             type = "string",
             name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RegisteredAgentSpaceServiceDetails = schema.new({
+    id = id.from(_N, "RegisteredAgentSpaceServiceDetails"),
+    type = "structure",
+    members = {
+        assumableRoleArn = schema.new({
+            id = id.from(_N, "RegisteredAgentSpaceServiceDetails", "assumableRoleArn"),
+            type = "string",
+            name = "assumableRoleArn",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -700,6 +720,13 @@ M.AdditionalServiceDetails = schema.new({
             target_id = id.from(_N, "RegisteredRemoteAgentSigV4Details"),
             target = M.RegisteredRemoteAgentSigV4Details,
         }),
+        agentspace = schema.new({
+            id = id.from(_N, "AdditionalServiceDetails", "agentspace"),
+            type = "structure",
+            name = "agentspace",
+            target_id = id.from(_N, "RegisteredAgentSpaceServiceDetails"),
+            target = M.RegisteredAgentSpaceServiceDetails,
+        }),
     },
 })
 
@@ -800,6 +827,49 @@ M.AgentSpace = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.Boolean,
+        }),
+        awsSourceMode = schema.new({
+            id = id.from(_N, "AgentSpace", "awsSourceMode"),
+            type = "string",
+            name = "awsSourceMode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgentSpaceConfiguration = schema.new({
+    id = id.from(_N, "AgentSpaceConfiguration"),
+    type = "structure",
+    members = {
+        targetAgentSpaceArn = schema.new({
+            id = id.from(_N, "AgentSpaceConfiguration", "targetAgentSpaceArn"),
+            type = "string",
+            name = "targetAgentSpaceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        relationshipType = schema.new({
+            id = id.from(_N, "AgentSpaceConfiguration", "relationshipType"),
+            type = "string",
+            name = "relationshipType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        targetAgentSpaceName = schema.new({
+            id = id.from(_N, "AgentSpaceConfiguration", "targetAgentSpaceName"),
+            type = "string",
+            name = "targetAgentSpaceName",
+            target_id = prelude.String.id,
+        }),
+        targetAgentSpaceDescription = schema.new({
+            id = id.from(_N, "AgentSpaceConfiguration", "targetAgentSpaceDescription"),
+            type = "string",
+            name = "targetAgentSpaceDescription",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -903,6 +973,12 @@ M.AWSConfiguration = schema.new({
             id = id.from(_N, "AWSConfiguration", "agentElevatedRoleArnStatus"),
             type = "string",
             name = "agentElevatedRoleArnStatus",
+            target_id = prelude.String.id,
+        }),
+        serviceManagementRoleArn = schema.new({
+            id = id.from(_N, "AWSConfiguration", "serviceManagementRoleArn"),
+            type = "string",
+            name = "serviceManagementRoleArn",
             target_id = prelude.String.id,
         }),
     },
@@ -1633,6 +1709,132 @@ M.SourceAwsConfiguration = schema.new({
     },
 })
 
+M.OrgSourceIssue = schema.new({
+    id = id.from(_N, "OrgSourceIssue"),
+    type = "structure",
+    members = {
+        reasonCode = schema.new({
+            id = id.from(_N, "OrgSourceIssue", "reasonCode"),
+            type = "string",
+            name = "reasonCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        accountCount = schema.new({
+            id = id.from(_N, "OrgSourceIssue", "accountCount"),
+            type = "integer",
+            name = "accountCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        accountIds = schema.new({
+            id = id.from(_N, "OrgSourceIssue", "accountIds"),
+            type = "list",
+            name = "accountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "OrgSourceIssue", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.OrgSourceDeploymentState = schema.new({
+    id = id.from(_N, "OrgSourceDeploymentState"),
+    type = "structure",
+    members = {
+        deployedAccountCount = schema.new({
+            id = id.from(_N, "OrgSourceDeploymentState", "deployedAccountCount"),
+            type = "integer",
+            name = "deployedAccountCount",
+            target_id = prelude.Integer.id,
+        }),
+        issues = schema.new({
+            id = id.from(_N, "OrgSourceDeploymentState", "issues"),
+            type = "list",
+            name = "issues",
+            target_id = prelude.Document.id,
+            list_member = M.OrgSourceIssue,
+        }),
+        lastEvaluatedAt = schema.new({
+            id = id.from(_N, "OrgSourceDeploymentState", "lastEvaluatedAt"),
+            type = "timestamp",
+            name = "lastEvaluatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.SourceAwsOrgUnit = schema.new({
+    id = id.from(_N, "SourceAwsOrgUnit"),
+    type = "structure",
+    members = {
+        organizationalUnitId = schema.new({
+            id = id.from(_N, "SourceAwsOrgUnit", "organizationalUnitId"),
+            type = "string",
+            name = "organizationalUnitId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        accountIds = schema.new({
+            id = id.from(_N, "SourceAwsOrgUnit", "accountIds"),
+            type = "list",
+            name = "accountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.SourceAwsOrgConfiguration = schema.new({
+    id = id.from(_N, "SourceAwsOrgConfiguration"),
+    type = "structure",
+    members = {
+        accountType = schema.new({
+            id = id.from(_N, "SourceAwsOrgConfiguration", "accountType"),
+            type = "string",
+            name = "accountType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        organizationalUnit = schema.new({
+            id = id.from(_N, "SourceAwsOrgConfiguration", "organizationalUnit"),
+            type = "structure",
+            name = "organizationalUnit",
+            target_id = id.from(_N, "SourceAwsOrgUnit"),
+            target = M.SourceAwsOrgUnit,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        deploymentState = schema.new({
+            id = id.from(_N, "SourceAwsOrgConfiguration", "deploymentState"),
+            type = "structure",
+            name = "deploymentState",
+            target_id = id.from(_N, "OrgSourceDeploymentState"),
+            target = M.OrgSourceDeploymentState,
+        }),
+    },
+})
+
 M.ServiceConfiguration = schema.new({
     id = id.from(_N, "ServiceConfiguration"),
     type = "union",
@@ -1643,6 +1845,13 @@ M.ServiceConfiguration = schema.new({
             name = "sourceAws",
             target_id = id.from(_N, "SourceAwsConfiguration"),
             target = M.SourceAwsConfiguration,
+        }),
+        sourceAwsOrg = schema.new({
+            id = id.from(_N, "ServiceConfiguration", "sourceAwsOrg"),
+            type = "structure",
+            name = "sourceAwsOrg",
+            target_id = id.from(_N, "SourceAwsOrgConfiguration"),
+            target = M.SourceAwsOrgConfiguration,
         }),
         aws = schema.new({
             id = id.from(_N, "ServiceConfiguration", "aws"),
@@ -1776,6 +1985,13 @@ M.ServiceConfiguration = schema.new({
             name = "msteams",
             target_id = id.from(_N, "MSTeamsConfiguration"),
             target = M.MSTeamsConfiguration,
+        }),
+        agentspace = schema.new({
+            id = id.from(_N, "ServiceConfiguration", "agentspace"),
+            type = "structure",
+            name = "agentspace",
+            target_id = id.from(_N, "AgentSpaceConfiguration"),
+            target = M.AgentSpaceConfiguration,
         }),
         releaseManagement = schema.new({
             id = id.from(_N, "ServiceConfiguration", "releaseManagement"),
@@ -1985,6 +2201,12 @@ M.ConflictException = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        reason = schema.new({
+            id = id.from(_N, "ConflictException", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -2519,6 +2741,12 @@ M.CreateAgentSpaceInput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.Boolean,
+        }),
+        awsSourceMode = schema.new({
+            id = id.from(_N, "CreateAgentSpaceInput", "awsSourceMode"),
+            type = "string",
+            name = "awsSourceMode",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3078,6 +3306,12 @@ M.UpdateAgentSpaceInput = schema.new({
             map_key = prelude.String,
             map_value = prelude.Boolean,
         }),
+        awsSourceMode = schema.new({
+            id = id.from(_N, "UpdateAgentSpaceInput", "awsSourceMode"),
+            type = "string",
+            name = "awsSourceMode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -3140,6 +3374,22 @@ M.UpdateOperatorAppIdpConfigOutput = schema.new({
             name = "idp",
             target_id = id.from(_N, "IdpAuthConfiguration"),
             target = M.IdpAuthConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgentSpaceServiceDetails = schema.new({
+    id = id.from(_N, "AgentSpaceServiceDetails"),
+    type = "structure",
+    members = {
+        assumableRoleArn = schema.new({
+            id = id.from(_N, "AgentSpaceServiceDetails", "assumableRoleArn"),
+            type = "string",
+            name = "assumableRoleArn",
+            target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -3601,6 +3851,12 @@ M.ChatExecution = schema.new({
             id = id.from(_N, "ChatExecution", "summary"),
             type = "string",
             name = "summary",
+            target_id = prelude.String.id,
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "ChatExecution", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
             target_id = prelude.String.id,
         }),
     },
@@ -5372,6 +5628,82 @@ M.GetBacklogTaskOutput = schema.new({
     },
 })
 
+M.GetChatInput = schema.new({
+    id = id.from(_N, "GetChatRequest"),
+    type = "structure",
+    members = {
+        agentSpaceId = schema.new({
+            id = id.from(_N, "GetChatInput", "agentSpaceId"),
+            type = "string",
+            name = "agentSpaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        executionId = schema.new({
+            id = id.from(_N, "GetChatInput", "executionId"),
+            type = "string",
+            name = "executionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetChatOutput = schema.new({
+    id = id.from(_N, "GetChatResponse"),
+    type = "structure",
+    members = {
+        executionId = schema.new({
+            id = id.from(_N, "GetChatOutput", "executionId"),
+            type = "string",
+            name = "executionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        summary = schema.new({
+            id = id.from(_N, "GetChatOutput", "summary"),
+            type = "string",
+            name = "summary",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetChatOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetChatOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "GetChatOutput", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetRecommendationInput = schema.new({
     id = id.from(_N, "GetRecommendationRequest"),
     type = "structure",
@@ -6076,6 +6408,15 @@ M.ListChatsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "ListChatsInput", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "archiveStatus" },
             },
         }),
     },
@@ -9014,6 +9355,13 @@ M.ServiceDetails = schema.new({
             target_id = id.from(_N, "RemoteAgentSigV4ServiceDetails"),
             target = M.RemoteAgentSigV4ServiceDetails,
         }),
+        agentspace = schema.new({
+            id = id.from(_N, "ServiceDetails", "agentspace"),
+            type = "structure",
+            name = "agentspace",
+            target_id = id.from(_N, "AgentSpaceServiceDetails"),
+            target = M.AgentSpaceServiceDetails,
+        }),
     },
 })
 
@@ -9468,6 +9816,94 @@ M.UpdateBacklogTaskOutput = schema.new({
             name = "task",
             target_id = id.from(_N, "Task"),
             target = M.Task,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateChatInput = schema.new({
+    id = id.from(_N, "UpdateChatRequest"),
+    type = "structure",
+    members = {
+        agentSpaceId = schema.new({
+            id = id.from(_N, "UpdateChatInput", "agentSpaceId"),
+            type = "string",
+            name = "agentSpaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        executionId = schema.new({
+            id = id.from(_N, "UpdateChatInput", "executionId"),
+            type = "string",
+            name = "executionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        summary = schema.new({
+            id = id.from(_N, "UpdateChatInput", "summary"),
+            type = "string",
+            name = "summary",
+            target_id = prelude.String.id,
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "UpdateChatInput", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
+            target_id = prelude.String.id,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "UpdateChatInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateChatOutput = schema.new({
+    id = id.from(_N, "UpdateChatResponse"),
+    type = "structure",
+    members = {
+        executionId = schema.new({
+            id = id.from(_N, "UpdateChatOutput", "executionId"),
+            type = "string",
+            name = "executionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        summary = schema.new({
+            id = id.from(_N, "UpdateChatOutput", "summary"),
+            type = "string",
+            name = "summary",
+            target_id = prelude.String.id,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "UpdateChatOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        archiveStatus = schema.new({
+            id = id.from(_N, "UpdateChatOutput", "archiveStatus"),
+            type = "string",
+            name = "archiveStatus",
+            target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -10000,6 +10436,18 @@ M.GetBacklogTask = schema.operation({
     },
 })
 
+M.GetChat = schema.operation({
+    id = id.from("com.amazonaws.devopsagent", "GetChat"),
+    input = M.GetChatInput,
+    output = M.GetChatOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/agents/agent-space/{agentSpaceId}/chat/get/{executionId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetOperatorApp = schema.operation({
     id = id.from("com.amazonaws.devopsagent", "GetOperatorApp"),
     input = M.GetOperatorAppInput,
@@ -10379,6 +10827,18 @@ M.UpdateBacklogTask = schema.operation({
     output = M.UpdateBacklogTaskOutput,
     traits = {
         [traits.HTTP] = { method = "PATCH", path = "/backlog/agent-space/{agentSpaceId}/tasks/{taskId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateChat = schema.operation({
+    id = id.from("com.amazonaws.devopsagent", "UpdateChat"),
+    input = M.UpdateChatInput,
+    output = M.UpdateChatOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/agents/agent-space/{agentSpaceId}/chat/{executionId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

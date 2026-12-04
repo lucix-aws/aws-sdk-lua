@@ -67,7 +67,7 @@ local record M
         IpSets: {IpSet}
         -- The Domain Name System (DNS) name that Global Accelerator creates that points to an accelerator's static IPv4 addresses.
         -- The naming convention for the DNS name for an accelerator is the following: A lowercase letter a,
-        -- followed by a 16-bit random hex string, followed by .awsglobalaccelerator.com. For example:
+        -- followed by a 16-character random hexadecimal string, followed by .awsglobalaccelerator.com. For example:
         -- a1234567890abcdef.awsglobalaccelerator.com.
         -- If you have a dual-stack accelerator, you also have a second DNS name, DualStackDnsName, that points to both
         -- the A record and the AAAA record for all four static addresses for the accelerator: two IPv4 addresses and two IPv6 addresses.
@@ -83,7 +83,7 @@ local record M
         -- The Domain Name System (DNS) name that Global Accelerator creates that points to a dual-stack accelerator's four static IP addresses:
         -- two IPv4 addresses and two IPv6 addresses.
         -- The naming convention for the dual-stack DNS name is the following: A lowercase letter a,
-        -- followed by a 16-bit random hex string, followed by .dualstack.awsglobalaccelerator.com. For example:
+        -- followed by a 16-character random hexadecimal string, followed by .dualstack.awsglobalaccelerator.com. For example:
         -- a1234567890abcdef.dualstack.awsglobalaccelerator.com.
         -- Note: Global Accelerator also assigns a default DNS name, DnsName, to your accelerator that points just to the static IPv4 addresses.
         -- For more information, see
@@ -163,7 +163,7 @@ local record M
         Message: string
     end
 
-    -- The endpoint that you specified doesn't exist.
+    -- The endpoint that you specified already exists.
     record EndpointAlreadyExistsException
         Message: string
     end
@@ -204,11 +204,13 @@ local record M
         Weight: number
         -- Indicates whether client IP address preservation is enabled for an endpoint.
         -- The value is true or false. The default value is true for Application Load Balancer endpoints.
-        -- If the value is set to true, the client's IP address is preserved in the X-Forwarded-For request header as
-        -- traffic travels to applications on the endpoint fronted by the accelerator.
-        -- Client IP address preservation is supported, in specific Amazon Web Services Regions, for endpoints that are Application Load
-        -- Balancers, Amazon EC2 instances, and Network Load Balancers with security groups. IMPORTANT: You cannot use client IP address preservation
-        -- with Network Load Balancers with TLS listeners.
+        -- If the value is set to true, the client's IP address is preserved in packets that arrive at the endpoint.
+        -- For Amazon EC2 instance and Network Load Balancer endpoints, the client IP address is the source address in the IP header of the packet.
+        -- For Application Load Balancer endpoints, because the Application Load Balancer terminates the incoming TCP connection, the client IP address is available
+        -- in the X-Forwarded-For request header.
+        -- Client IP address preservation is supported in all Amazon Web Services Regions where Global Accelerator is supported,
+        -- for endpoints that are Application Load Balancers, Amazon EC2 instances, and Network Load Balancers with security groups.
+        -- This includes Network Load Balancers that have TLS listeners.
         -- For more information, see
         -- Preserve client IP addresses in Global Accelerator in the Global Accelerator Developer Guide.
         ClientIPPreservationEnabled: boolean
@@ -250,11 +252,13 @@ local record M
         HealthReason: string
         -- Indicates whether client IP address preservation is enabled for an endpoint.
         -- The value is true or false. The default value is true for Application Load Balancers endpoints.
-        -- If the value is set to true, the client's IP address is preserved in the X-Forwarded-For request header as
-        -- traffic travels to applications on the endpoint fronted by the accelerator.
-        -- Client IP address preservation is supported, in specific Amazon Web Services Regions, for endpoints that are Application Load
-        -- Balancers, Amazon EC2 instances, and Network Load Balancers with security groups. IMPORTANT: You cannot use client IP address preservation
-        -- with Network Load Balancers with TLS listeners.
+        -- If the value is set to true, the client's IP address is preserved in packets that arrive at the endpoint.
+        -- For Amazon EC2 instance and Network Load Balancer endpoints, the client IP address is the source address in the IP header of the packet.
+        -- For Application Load Balancer endpoints, because the Application Load Balancer terminates the incoming TCP connection, the client IP address is available
+        -- in the X-Forwarded-For request header.
+        -- Client IP address preservation is supported in all Amazon Web Services Regions where Global Accelerator is supported,
+        -- for endpoints that are Application Load Balancers, Amazon EC2 instances, and Network Load Balancers with security groups.
+        -- This includes Network Load Balancers that have TLS listeners.
         -- For more information, see
         -- Preserve client IP addresses in Global Accelerator in the Global Accelerator Developer Guide.
         ClientIPPreservationEnabled: boolean
@@ -416,7 +420,7 @@ local record M
         -- An endpoint ID for the cross-account feature is the ARN of an Amazon Web Services resource, such as a
         -- Network Load Balancer, that Global Accelerator supports as an endpoint for an accelerator.
         EndpointId: string
-        -- An IP address range, in CIDR format, that is specified as resource. The address must
+        -- An IP address range, in CIDR format, that is specified as a resource. The address must
         -- be provisioned and advertised in Global Accelerator by following the bring your own IP address (BYOIP) process
         -- for Global Accelerator
         -- For more information, see
@@ -488,8 +492,10 @@ local record M
         -- to Amazon Web Services, you can assign one IPv4 address from each range to your accelerator. This restriction is
         -- because Global Accelerator assigns each address range to a different network zone, for high availability.
         -- You can specify one or two addresses, separated by a space. Do not include the /32 suffix.
-        -- Note that you can't update IP addresses for an existing accelerator. To change them, you must create a new
-        -- accelerator with the new addresses.
+        -- If you create an accelerator with only IP addresses provided by Global Accelerator, you can't update it later to
+        -- use BYOIP addresses. If you create an accelerator with at least one BYOIP address, you can update its IP addresses later.
+        -- For more information, see Update
+        -- an accelerator to change your IP addresses in the Global Accelerator Developer Guide.
         -- For more information, see Bring
         -- your own IP addresses (BYOIP) in the Global Accelerator Developer Guide.
         IpAddresses: {string}
@@ -548,8 +554,10 @@ local record M
         -- to Amazon Web Services, you can assign one IPv4 address from each range to your accelerator. This restriction is
         -- because Global Accelerator assigns each address range to a different network zone, for high availability.
         -- You can specify one or two addresses, separated by a space. Do not include the /32 suffix.
-        -- Note that you can't update IP addresses for an existing accelerator. To change them, you must create a new
-        -- accelerator with the new addresses.
+        -- If you create an accelerator with only IP addresses provided by Global Accelerator, you can't update it later to
+        -- use BYOIP addresses. If you create an accelerator with at least one BYOIP address, you can update its IP addresses later.
+        -- For more information, see Update
+        -- an accelerator to change your IP addresses in the Global Accelerator Developer Guide.
         -- For more information, see Bring
         -- your own IP addresses (BYOIP) in the Global Accelerator Developer Guide.
         IpAddresses: {string}
@@ -586,7 +594,7 @@ local record M
         IpSets: {IpSet}
         -- The Domain Name System (DNS) name that Global Accelerator creates that points to an accelerator's static IPv4 addresses.
         -- The naming convention for the DNS name is the following: A lowercase letter a,
-        -- followed by a 16-bit random hex string, followed by .awsglobalaccelerator.com. For example:
+        -- followed by a 16-character random hexadecimal string, followed by .awsglobalaccelerator.com. For example:
         -- a1234567890abcdef.awsglobalaccelerator.com.
         -- If you have a dual-stack accelerator, you also have a second DNS name, DualStackDnsName, that points to both the A record
         -- and the AAAA record for all four static addresses for the accelerator: two IPv4 addresses and two IPv6 addresses.
@@ -1147,8 +1155,10 @@ local record M
         -- An Application Load Balancer can be either internal or internet-facing.
         EndpointId: string
         -- Indicates whether client IP address preservation is enabled for an endpoint. The value is true or false.
-        -- If the value is set to true, the client's IP address is preserved in the X-Forwarded-For request header as
-        -- traffic travels to applications on the endpoint fronted by the accelerator.
+        -- If the value is set to true, the client's IP address is preserved in packets that arrive at the endpoint.
+        -- For Amazon EC2 instance and Network Load Balancer endpoints, the client IP address is the source address in the IP header of the packet.
+        -- For Application Load Balancer endpoints, because the Application Load Balancer terminates the incoming TCP connection, the client IP address is available
+        -- in the X-Forwarded-For request header.
         ClientIPPreservationEnabled: boolean
     end
 
@@ -1298,7 +1308,7 @@ local record M
         AcceleratorPort: number
         -- The Amazon Resource Name (ARN) of the endpoint group.
         EndpointGroupArn: string
-        -- The IP address of the VPC subnet (the subnet ID).
+        -- The ID of the virtual private cloud (VPC) subnet.
         EndpointId: string
         -- The EC2 instance IP address and port number in the virtual private cloud (VPC) subnet.
         DestinationSocketAddress: SocketAddress
@@ -1444,7 +1454,12 @@ local record M
         Name: string
         -- The IP address type that an accelerator supports. For a standard accelerator, the value can be IPV4 or DUAL_STACK.
         IpAddressType: string
-        -- The IP addresses for an accelerator.
+        -- The IP addresses for an accelerator. Specify one or two IPv4 addresses. Do not include the /32 suffix.
+        -- You can update IP addresses only for an accelerator that you created with at least one BYOIP address. You can't
+        -- update an accelerator that has only IP addresses provided by Global Accelerator to use BYOIP addresses. Instead, create
+        -- a new accelerator with your BYOIP addresses.
+        -- For more information, see Update
+        -- an accelerator to change your IP addresses in the Global Accelerator Developer Guide.
         IpAddresses: {string}
         -- Indicates whether an accelerator is enabled. The value is true or false. The default value is true.
         -- If the value is set to true, the accelerator cannot be deleted. If set to false, the accelerator can be deleted.

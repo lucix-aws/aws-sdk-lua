@@ -45,8 +45,10 @@ local record Client
     listAggregateResourceSynchronizationStatuses: function(Client, types.ListAggregateResourceSynchronizationStatusesInput, ? base_client.InvokeOptions): async.Operation<types.ListAggregateResourceSynchronizationStatusesOutput>
     listDeployments: function(Client, types.ListDeploymentsInput, ? base_client.InvokeOptions): async.Operation<types.ListDeploymentsOutput>
     listDeploymentSnapshots: function(Client, types.ListDeploymentSnapshotsInput, ? base_client.InvokeOptions): async.Operation<types.ListDeploymentSnapshotsOutput>
+    listEntityCoverages: function(Client, types.ListEntityCoveragesInput, ? base_client.InvokeOptions): async.Operation<types.ListEntityCoveragesOutput>
     listPolicies: function(Client, types.ListPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.ListPoliciesOutput>
     listPolicySnapshots: function(Client, types.ListPolicySnapshotsInput, ? base_client.InvokeOptions): async.Operation<types.ListPolicySnapshotsOutput>
+    listProtectedResourceCoverages: function(Client, types.ListProtectedResourceCoveragesInput, ? base_client.InvokeOptions): async.Operation<types.ListProtectedResourceCoveragesOutput>
     listResourceAssociations: function(Client, types.ListResourceAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceAssociationsOutput>
     listResourceSynchronizationStatuses: function(Client, types.ListResourceSynchronizationStatusesInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceSynchronizationStatusesOutput>
     listRules: function(Client, types.ListRulesInput, ? base_client.InvokeOptions): async.Operation<types.ListRulesOutput>
@@ -216,12 +218,20 @@ function C:listDeploymentSnapshots(input: types.ListDeploymentSnapshotsInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDeploymentSnapshots as schema.OperationSchema, input, options) as async.Operation<types.ListDeploymentSnapshotsOutput>
 end
 
+function C:listEntityCoverages(input: types.ListEntityCoveragesInput, options?: base_client.InvokeOptions): async.Operation<types.ListEntityCoveragesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListEntityCoverages as schema.OperationSchema, input, options) as async.Operation<types.ListEntityCoveragesOutput>
+end
+
 function C:listPolicies(input: types.ListPoliciesInput, options?: base_client.InvokeOptions): async.Operation<types.ListPoliciesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPolicies as schema.OperationSchema, input, options) as async.Operation<types.ListPoliciesOutput>
 end
 
 function C:listPolicySnapshots(input: types.ListPolicySnapshotsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPolicySnapshotsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPolicySnapshots as schema.OperationSchema, input, options) as async.Operation<types.ListPolicySnapshotsOutput>
+end
+
+function C:listProtectedResourceCoverages(input: types.ListProtectedResourceCoveragesInput, options?: base_client.InvokeOptions): async.Operation<types.ListProtectedResourceCoveragesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListProtectedResourceCoverages as schema.OperationSchema, input, options) as async.Operation<types.ListProtectedResourceCoveragesOutput>
 end
 
 function C:listResourceAssociations(input: types.ListResourceAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListResourceAssociationsOutput>

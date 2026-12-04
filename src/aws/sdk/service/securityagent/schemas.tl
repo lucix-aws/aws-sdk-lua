@@ -130,6 +130,8 @@ M.ThreatModelSummaryList = schema.new({ type = "list", list_member = M.ThreatMod
 
 M.ThreatSummaryList = schema.new({ type = "list", list_member = M.ThreatSummary })
 
+M.ActorList = schema.new({ type = "list", list_member = M.Actor })
+
 M.ScopeChangeList = schema.new({ type = "list", list_member = M.ScopeChange })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
@@ -167,8 +169,6 @@ M.TargetDomainSummaryList = schema.new({ type = "list", list_member = M.TargetDo
 M.TargetDomainList = schema.new({ type = "list", list_member = M.TargetDomain })
 
 M.EndpointList = schema.new({ type = "list", list_member = M.Endpoint })
-
-M.ActorList = schema.new({ type = "list", list_member = M.Actor })
 
 M.SourceCodeRepositoryList = schema.new({ type = "list", list_member = M.SourceCodeRepository })
 
@@ -208,6 +208,8 @@ M.CategoryList = schema.new({ type = "list", list_member = M.Category })
 
 M.CodeLocationList = schema.new({ type = "list", list_member = M.CodeLocation })
 
+M.UriList = schema.new({ type = "list", list_member = prelude.String })
+
 M.PrivateConnectionSubnetIds = schema.new({ type = "list", list_member = prelude.String })
 
 M.PrivateConnectionSecurityGroupIds = schema.new({ type = "list", list_member = prelude.String })
@@ -217,8 +219,6 @@ M.PortRanges = schema.new({ type = "list", list_member = prelude.String })
 M.CodeRemediationTaskDetailsList = schema.new({ type = "list", list_member = M.CodeRemediationTaskDetails })
 
 M.VerificationScriptEnvVarList = schema.new({ type = "list", list_member = M.VerificationScriptEnvVar })
-
-M.UriList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ClientCertificateOriginList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -3798,6 +3798,24 @@ M.CodeRemediationTaskDetails = schema.new({
             name = "pullRequestLink",
             target_id = prelude.String.id,
         }),
+        status = schema.new({
+            id = id.from(_N, "CodeRemediationTaskDetails", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        statusCode = schema.new({
+            id = id.from(_N, "CodeRemediationTaskDetails", "statusCode"),
+            type = "string",
+            name = "statusCode",
+            target_id = prelude.String.id,
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "CodeRemediationTaskDetails", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -4427,6 +4445,12 @@ M.PentestJob = schema.new({
             name = "testScope",
             target_id = id.from(_N, "TestScope"),
             target = M.TestScope,
+        }),
+        version = schema.new({
+            id = id.from(_N, "PentestJob", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
         }),
         createdAt = schema.new({
             id = id.from(_N, "PentestJob", "createdAt"),
@@ -10290,6 +10314,12 @@ M.PentestJobSummary = schema.new({
             name = "reportUrl",
             target_id = prelude.String.id,
         }),
+        version = schema.new({
+            id = id.from(_N, "PentestJobSummary", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -11622,6 +11652,113 @@ M.UpdatePrivateConnectionCertificateOutput = schema.new({
     },
 })
 
+M.ResumePentestJobInput = schema.new({
+    id = id.from(_N, "ResumePentestJobInput"),
+    type = "structure",
+    members = {
+        agentSpaceId = schema.new({
+            id = id.from(_N, "ResumePentestJobInput", "agentSpaceId"),
+            type = "string",
+            name = "agentSpaceId",
+            target_id = prelude.String.id,
+        }),
+        pentestJobId = schema.new({
+            id = id.from(_N, "ResumePentestJobInput", "pentestJobId"),
+            type = "string",
+            name = "pentestJobId",
+            target_id = prelude.String.id,
+        }),
+        actors = schema.new({
+            id = id.from(_N, "ResumePentestJobInput", "actors"),
+            type = "list",
+            name = "actors",
+            target_id = prelude.Document.id,
+            list_member = M.Actor,
+        }),
+        networkTrafficConfig = schema.new({
+            id = id.from(_N, "ResumePentestJobInput", "networkTrafficConfig"),
+            type = "structure",
+            name = "networkTrafficConfig",
+            target_id = id.from(_N, "NetworkTrafficConfig"),
+            target = M.NetworkTrafficConfig,
+        }),
+        vpcConfig = schema.new({
+            id = id.from(_N, "ResumePentestJobInput", "vpcConfig"),
+            type = "structure",
+            name = "vpcConfig",
+            target_id = id.from(_N, "VpcConfig"),
+            target = M.VpcConfig,
+        }),
+        maxTaskHours = schema.new({
+            id = id.from(_N, "ResumePentestJobInput", "maxTaskHours"),
+            type = "double",
+            name = "maxTaskHours",
+            target_id = prelude.Double.id,
+        }),
+        copyConfigFromPentest = schema.new({
+            id = id.from(_N, "ResumePentestJobInput", "copyConfigFromPentest"),
+            type = "boolean",
+            name = "copyConfigFromPentest",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ResumePentestJobOutput = schema.new({
+    id = id.from(_N, "ResumePentestJobOutput"),
+    type = "structure",
+    members = {
+        title = schema.new({
+            id = id.from(_N, "ResumePentestJobOutput", "title"),
+            type = "string",
+            name = "title",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "ResumePentestJobOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "ResumePentestJobOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "ResumePentestJobOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        pentestId = schema.new({
+            id = id.from(_N, "ResumePentestJobOutput", "pentestId"),
+            type = "string",
+            name = "pentestId",
+            target_id = prelude.String.id,
+        }),
+        pentestJobId = schema.new({
+            id = id.from(_N, "ResumePentestJobOutput", "pentestJobId"),
+            type = "string",
+            name = "pentestJobId",
+            target_id = prelude.String.id,
+        }),
+        version = schema.new({
+            id = id.from(_N, "ResumePentestJobOutput", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.UpdateSecurityRequirementPackInput = schema.new({
     id = id.from(_N, "UpdateSecurityRequirementPackInput"),
     type = "structure",
@@ -12060,6 +12197,12 @@ M.StopPentestJobInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        pause = schema.new({
+            id = id.from(_N, "StopPentestJobInput", "pause"),
+            type = "boolean",
+            name = "pause",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -14184,6 +14327,18 @@ M.ListThreats = schema.operation({
     output = M.ListThreatsOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/ListThreats" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ResumePentestJob = schema.operation({
+    id = id.from("com.amazonaws.securityagent", "ResumePentestJob"),
+    input = M.ResumePentestJobInput,
+    output = M.ResumePentestJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ResumePentestJob" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -829,6 +829,64 @@ local record M
         ConditionOverrides: ConditionOverrides
     end
 
+    enum IntentDomain
+        "DEFAULT"
+    end
+
+    enum IntentType
+        "PRICE_SENSITIVITY"
+        "WEB_SESSION_SUMMARY"
+        "UPGRADE_UPSELL_PROPENSITY"
+        "LAST_SEARCH_INTENT"
+    end
+
+    record BatchGetIntentForProfileInput
+        -- The unique name of the Customer Profiles domain.
+        DomainName: string
+        -- The intent domain of the intent definition. The only supported value is DEFAULT.
+        IntentDomain: string
+        -- A list of intent types to generate. Intent types that aren't enabled in the intent definition are returned in Errors with the INTENT_NOT_ENABLED error code.
+        Intents: {string}
+        -- A searchable identifier of a customer profile. You can use a predefined key, such as _profileId, _phone, or _email, or a custom-defined key. For more information, see Key
+        -- definitions in Customer Profiles object type mappings.
+        KeyName: string
+        -- A list of key values. Provide one value for each field of the search key.
+        KeyValues: {string}
+    end
+
+    enum IntentErrorCode
+        "INSUFFICIENT_DATA"
+        "INTENT_NOT_ENABLED"
+        "INTERNAL_SERVER_ERROR"
+    end
+
+    -- An error for an intent type that couldn't be generated.
+    record IntentError
+        -- The intent type that couldn't be generated.
+        IntentType: string
+        -- The error code that describes why the intent couldn't be generated.
+        Code: string
+        -- A message that describes the error.
+        Message: string
+    end
+
+    -- An intent generated for a profile.
+    record IntentResult
+        -- The intent type.
+        IntentType: string
+        -- A natural language summary of the intent. This is returned for the WEB_SESSION_SUMMARY and LAST_SEARCH_INTENT intent types.
+        Summary: string
+        -- The classification of the intent, such as HIGH or LOW. This is returned for the PRICE_SENSITIVITY and UPGRADE_UPSELL_PROPENSITY intent types.
+        Value: string
+    end
+
+    record BatchGetIntentForProfileOutput
+        -- A list of the intents that were generated. The list is empty if no intent could be generated.
+        Intents: {IntentResult}
+        -- A list of errors for the requested intent types that couldn't be generated. The list is empty if every requested intent was generated.
+        Errors: {IntentError}
+    end
+
     record BatchGetProfileInput
         -- The unique name of the domain.
         DomainName: string
@@ -1689,6 +1747,51 @@ local record M
         Periods: {Period}
     end
 
+    enum IntentFilterComparisonOperator
+        "INCLUSIVE"
+        "EXCLUSIVE"
+        "CONTAINS"
+        "GREATER_THAN"
+        "LESS_THAN"
+        "GREATER_THAN_OR_EQUAL"
+        "LESS_THAN_OR_EQUAL"
+        "EQUAL"
+    end
+
+    -- Identifies an intent by its intent domain and intent type.
+    record Intent
+        -- The intent domain of the intent. The only supported value is DEFAULT.
+        IntentDomain: string
+        -- The intent type. You can use PRICE_SENSITIVITY, UPGRADE_UPSELL_PROPENSITY, or LAST_SEARCH_INTENT. WEB_SESSION_SUMMARY can't be used in an intent filter.
+        Type: string
+    end
+
+    -- A condition that an intent of a profile must meet.
+    record IntentFilterCondition
+        -- The intent to evaluate.
+        Intent: Intent
+        -- The operator used to compare the intent against the values. For PRICE_SENSITIVITY and UPGRADE_UPSELL_PROPENSITY, use INCLUSIVE, EXCLUSIVE, EQUAL, GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, or LESS_THAN_OR_EQUAL. For LAST_SEARCH_INTENT, use CONTAINS.
+        ComparisonOperator: string
+        -- A list of values used for comparison. For PRICE_SENSITIVITY and UPGRADE_UPSELL_PROPENSITY, specify exactly one value, HIGH or LOW. For LAST_SEARCH_INTENT, specify up to 10 search phrases. The condition is met if the last search intent of the profile contains any of the phrases.
+        Values: {string}
+    end
+
+    -- A group of intent conditions that are combined using a logical operator.
+    record IntentFilterGroup
+        -- A list of intent conditions. You can specify up to 5 conditions, and each intent type can appear at most once in a group.
+        Conditions: {IntentFilterCondition}
+        -- The operator used to combine the conditions in the group.
+        LogicalOperator: string
+    end
+
+    -- Defines a filter on the intents of a profile. An event trigger with an intent filter triggers the destination only for profiles whose intents meet the filter.
+    record IntentFilterDefinition
+        -- A list of groups of intent conditions. Only one group is supported.
+        Groups: {IntentFilterGroup}
+        -- The operator used to combine the groups.
+        LogicalOperator: string
+    end
+
     record CreateEventTriggerInput
         -- The unique name of the domain.
         DomainName: string
@@ -1703,6 +1806,8 @@ local record M
         -- The destination is triggered only for profiles that meet the criteria of a segment
         -- definition.
         SegmentFilter: string
+        -- Defines a filter on the intents of a profile. When set, the destination is triggered only if the event trigger conditions are met and the profile's intents also meet this filter. The intent types used in the filter must be enabled in the intent definition of the domain.
+        IntentFilterDefinition: IntentFilterDefinition
         -- Defines limits controlling whether an event triggers the destination, based on ingestion
         -- latency and the number of invocations per profile over specific time periods.
         EventTriggerLimits: EventTriggerLimits
@@ -1722,6 +1827,8 @@ local record M
         -- The destination is triggered only for profiles that meet the criteria of a segment
         -- definition.
         SegmentFilter: string
+        -- The filter on the intents of a profile. The destination is triggered only for profiles whose intents meet this filter.
+        IntentFilterDefinition: IntentFilterDefinition
         -- Defines limits controlling whether an event triggers the destination, based on ingestion
         -- latency and the number of invocations per profile over specific time periods.
         EventTriggerLimits: EventTriggerLimits
@@ -2363,6 +2470,16 @@ local record M
         Message: string
     end
 
+    record DeleteIntentDefinitionInput
+        -- The unique name of the Customer Profiles domain.
+        DomainName: string
+        -- The intent domain of the intent definition. The only supported value is DEFAULT.
+        IntentDomain: string
+    end
+
+    record DeleteIntentDefinitionOutput
+    end
+
     record DeleteProfileInput
         -- The unique identifier of a customer profile.
         ProfileId: string
@@ -2843,6 +2960,8 @@ local record M
         -- The destination is triggered only for profiles that meet the criteria of a segment
         -- definition.
         SegmentFilter: string
+        -- The filter on the intents of a profile. The destination is triggered only for profiles whose intents meet this filter.
+        IntentFilterDefinition: IntentFilterDefinition
         -- Defines limits controlling whether an event triggers the destination, based on ingestion
         -- latency and the number of invocations per profile over specific time periods.
         EventTriggerLimits: EventTriggerLimits
@@ -2975,6 +3094,62 @@ local record M
         EventTriggerNames: {string}
         -- Specifies whether the integration applies to profile level data (associated with profiles) or domain level data (not associated with any specific profile). The default value is PROFILE.
         Scope: string
+    end
+
+    record GetIntentDefinitionInput
+        -- The unique name of the Customer Profiles domain.
+        DomainName: string
+        -- The intent domain of the intent definition. The only supported value is DEFAULT.
+        IntentDomain: string
+    end
+
+    -- The configuration of the LAST_SEARCH_INTENT intent type.
+    record LastSearchIntentConfig
+        -- Whether the intent type is enabled.
+        Enabled: boolean
+    end
+
+    -- The configuration of the PRICE_SENSITIVITY intent type.
+    record PriceSensitivityConfig
+        -- Whether the intent type is enabled.
+        Enabled: boolean
+    end
+
+    -- The configuration of the UPGRADE_UPSELL_PROPENSITY intent type.
+    record UpgradeUpsellPropensityConfig
+        -- Whether the intent type is enabled.
+        Enabled: boolean
+    end
+
+    -- The configuration of the WEB_SESSION_SUMMARY intent type.
+    record WebSessionSummaryConfig
+        -- Whether the intent type is enabled.
+        Enabled: boolean
+    end
+
+    -- The configuration of a single intent type. Specify exactly one member.
+    record IntentConfig
+        -- The configuration of the PRICE_SENSITIVITY intent type.
+        PriceSensitivityConfig: PriceSensitivityConfig
+        -- The configuration of the WEB_SESSION_SUMMARY intent type.
+        WebSessionSummaryConfig: WebSessionSummaryConfig
+        -- The configuration of the UPGRADE_UPSELL_PROPENSITY intent type.
+        UpgradeUpsellPropensityConfig: UpgradeUpsellPropensityConfig
+        -- The configuration of the LAST_SEARCH_INTENT intent type.
+        LastSearchIntentConfig: LastSearchIntentConfig
+    end
+
+    record GetIntentDefinitionOutput
+        -- The unique name of the Customer Profiles domain.
+        DomainName: string
+        -- The intent domain of the intent definition.
+        IntentDomain: string
+        -- The intent configurations of the intent definition.
+        Intents: {IntentConfig}
+        -- The timestamp of when the intent definition was created.
+        CreatedAt: number
+        -- The timestamp of when the intent definition was most recently updated.
+        LastUpdatedAt: number
     end
 
     record GetMatchesInput
@@ -4152,6 +4327,39 @@ local record M
         NextToken: string
     end
 
+    record ListIntentTypesInput
+        -- The intent domain to return intent types for. If you don't specify a value, intent types for all intent domains are returned.
+        IntentDomain: string
+        -- The maximum number of results to return per page. The value must be between 10 and 100. The default value is 10.
+        MaxResults: number
+        -- The token for the next set of results. Use the value returned in the previous
+        -- response in the next request to retrieve the next set of results.
+        NextToken: string
+    end
+
+    -- Information about an intent type.
+    record IntentTypeInfo
+        -- The intent type.
+        IntentType: string
+        -- A description of the intent type.
+        Description: string
+    end
+
+    -- The intent types that are available for an intent domain.
+    record IntentTypeGroup
+        -- The intent domain.
+        IntentDomain: string
+        -- The intent types that are available for the intent domain.
+        Types: {IntentTypeInfo}
+    end
+
+    record ListIntentTypesOutput
+        -- A list of intent types, grouped by intent domain.
+        Items: {IntentTypeGroup}
+        -- If there are additional results, this is the token for the next set of results.
+        NextToken: string
+    end
+
     record ListObjectTypeAttributesInput
         -- The pagination token from the previous call.
         NextToken: string
@@ -4845,6 +5053,34 @@ local record M
         Scope: string
     end
 
+    record PutIntentDefinitionInput
+        -- The unique name of the Customer Profiles domain.
+        DomainName: string
+        -- The intent domain of the intent definition. The only supported value is DEFAULT.
+        IntentDomain: string
+        -- A list of intent configurations. Each entry configures one intent type, and each intent type can appear at most once. At least one intent type must be enabled.
+        Intents: {IntentConfig}
+        -- The tags used to organize, track, or control access for this resource. You can specify tags only when you create the intent definition. If you specify tags when you update an existing intent definition, the operation returns a BadRequestException.
+        Tags: {string : string}
+    end
+
+    record PutIntentDefinitionOutput
+        -- The unique name of the Customer Profiles domain.
+        DomainName: string
+        -- The intent domain of the intent definition.
+        IntentDomain: string
+        -- The Amazon Resource Name of the intent definition.
+        IntentDefinitionArn: string
+        -- The intent configurations of the intent definition.
+        Intents: {IntentConfig}
+        -- The timestamp of when the intent definition was created.
+        CreatedAt: number
+        -- The timestamp of when the intent definition was most recently updated.
+        LastUpdatedAt: number
+        -- The tags used to organize, track, or control access for this resource.
+        Tags: {string : string}
+    end
+
     record PutProfileObjectInput
         -- The name of the profile object type.
         ObjectTypeName: string
@@ -5298,6 +5534,8 @@ local record M
         -- The destination is triggered only for profiles that meet the criteria of a segment
         -- definition.
         SegmentFilter: string
+        -- Defines a filter on the intents of a profile. When set, the destination is triggered only if the event trigger conditions are met and the profile's intents also meet this filter. The intent types used in the filter must be enabled in the intent definition of the domain.
+        IntentFilterDefinition: IntentFilterDefinition
         -- Defines limits controlling whether an event triggers the destination, based on ingestion
         -- latency and the number of invocations per profile over specific time periods.
         EventTriggerLimits: EventTriggerLimits
@@ -5315,6 +5553,8 @@ local record M
         -- The destination is triggered only for profiles that meet the criteria of a segment
         -- definition.
         SegmentFilter: string
+        -- The filter on the intents of a profile. The destination is triggered only for profiles whose intents meet this filter.
+        IntentFilterDefinition: IntentFilterDefinition
         -- Defines limits controlling whether an event triggers the destination, based on ingestion
         -- latency and the number of invocations per profile over specific time periods.
         EventTriggerLimits: EventTriggerLimits

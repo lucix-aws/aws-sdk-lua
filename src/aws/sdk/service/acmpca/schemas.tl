@@ -10,11 +10,19 @@ local _N = "com.amazonaws.acmpca"
 
 local M: {string:any} = {}
 
+M.BatchCreateCertificateAuthorityReplicaRequestEntryList = schema.new({ type = "list", list_member = M.BatchCreateCertificateAuthorityReplicaRequestEntry })
+
+M.Replicas = schema.new({ type = "list", list_member = M.Replica })
+
+M.FailedReplicas = schema.new({ type = "list", list_member = M.FailedReplica })
+
 M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
 M.ActionList = schema.new({ type = "list", list_member = prelude.String })
 
 M.CertificateAuthorities = schema.new({ type = "list", list_member = M.CertificateAuthority })
+
+M.AssociationList = schema.new({ type = "list", list_member = M.Association })
 
 M.PermissionList = schema.new({ type = "list", list_member = M.Permission })
 
@@ -306,6 +314,236 @@ M.AccessDescription = schema.new({
     },
 })
 
+M.Tag = schema.new({
+    id = id.from(_N, "Tag"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "Tag", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "Tag", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BatchCreateCertificateAuthorityReplicaRequestEntry = schema.new({
+    id = id.from(_N, "BatchCreateCertificateAuthorityReplicaRequestEntry"),
+    type = "structure",
+    members = {
+        ReplicaRegion = schema.new({
+            id = id.from(_N, "BatchCreateCertificateAuthorityReplicaRequestEntry", "ReplicaRegion"),
+            type = "string",
+            name = "ReplicaRegion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "BatchCreateCertificateAuthorityReplicaRequestEntry", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        IdempotencyToken = schema.new({
+            id = id.from(_N, "BatchCreateCertificateAuthorityReplicaRequestEntry", "IdempotencyToken"),
+            type = "string",
+            name = "IdempotencyToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchCreateCertificateAuthorityReplicaInput = schema.new({
+    id = id.from(_N, "BatchCreateCertificateAuthorityReplicaRequest"),
+    type = "structure",
+    members = {
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "BatchCreateCertificateAuthorityReplicaInput", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Replicas = schema.new({
+            id = id.from(_N, "BatchCreateCertificateAuthorityReplicaInput", "Replicas"),
+            type = "list",
+            name = "Replicas",
+            target_id = prelude.Document.id,
+            list_member = M.BatchCreateCertificateAuthorityReplicaRequestEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.FailedReplica = schema.new({
+    id = id.from(_N, "FailedReplica"),
+    type = "structure",
+    members = {
+        Region = schema.new({
+            id = id.from(_N, "FailedReplica", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FailureReason = schema.new({
+            id = id.from(_N, "FailedReplica", "FailureReason"),
+            type = "string",
+            name = "FailureReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "FailedReplica", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Replica = schema.new({
+    id = id.from(_N, "Replica"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "Replica", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        Region = schema.new({
+            id = id.from(_N, "Replica", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "Replica", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        FailureReason = schema.new({
+            id = id.from(_N, "Replica", "FailureReason"),
+            type = "string",
+            name = "FailureReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BatchCreateCertificateAuthorityReplicaOutput = schema.new({
+    id = id.from(_N, "BatchCreateCertificateAuthorityReplicaResponse"),
+    type = "structure",
+    members = {
+        Successful = schema.new({
+            id = id.from(_N, "BatchCreateCertificateAuthorityReplicaOutput", "Successful"),
+            type = "list",
+            name = "Successful",
+            target_id = prelude.Document.id,
+            list_member = M.Replica,
+        }),
+        Failed = schema.new({
+            id = id.from(_N, "BatchCreateCertificateAuthorityReplicaOutput", "Failed"),
+            type = "list",
+            name = "Failed",
+            target_id = prelude.Document.id,
+            list_member = M.FailedReplica,
+        }),
+    },
+})
+
+M.InvalidArgsException = schema.new({
+    id = id.from(_N, "InvalidArgsException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidArgsException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidArnException = schema.new({
+    id = id.from(_N, "InvalidArnException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidArnException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidStateException = schema.new({
+    id = id.from(_N, "InvalidStateException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidStateException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.KeyUsage = schema.new({
     id = id.from(_N, "KeyUsage"),
     type = "structure",
@@ -578,24 +816,18 @@ M.RevocationConfiguration = schema.new({
     },
 })
 
-M.Tag = schema.new({
-    id = id.from(_N, "Tag"),
+M.ServiceAffiliation = schema.new({
+    id = id.from(_N, "ServiceAffiliation"),
     type = "structure",
     members = {
-        Key = schema.new({
-            id = id.from(_N, "Tag", "Key"),
+        ServiceAffiliationCode = schema.new({
+            id = id.from(_N, "ServiceAffiliation", "ServiceAffiliationCode"),
             type = "string",
-            name = "Key",
+            name = "ServiceAffiliationCode",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
-        }),
-        Value = schema.new({
-            id = id.from(_N, "Tag", "Value"),
-            type = "string",
-            name = "Value",
-            target_id = prelude.String.id,
         }),
     },
 })
@@ -655,6 +887,13 @@ M.CreateCertificateAuthorityInput = schema.new({
             name = "UsageMode",
             target_id = prelude.String.id,
         }),
+        ServiceAffiliation = schema.new({
+            id = id.from(_N, "CreateCertificateAuthorityInput", "ServiceAffiliation"),
+            type = "structure",
+            name = "ServiceAffiliation",
+            target_id = id.from(_N, "ServiceAffiliation"),
+            target = M.ServiceAffiliation,
+        }),
     },
 })
 
@@ -666,22 +905,6 @@ M.CreateCertificateAuthorityOutput = schema.new({
             id = id.from(_N, "CreateCertificateAuthorityOutput", "CertificateAuthorityArn"),
             type = "string",
             name = "CertificateAuthorityArn",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.InvalidArgsException = schema.new({
-    id = id.from(_N, "InvalidArgsException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InvalidArgsException", "message"),
-            type = "string",
-            name = "message",
             target_id = prelude.String.id,
         }),
     },
@@ -734,6 +957,61 @@ M.LimitExceededException = schema.new({
         }),
     },
 })
+
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConflictException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ConflictException", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateCertificateAuthorityAssociationInput = schema.new({
+    id = id.from(_N, "CreateCertificateAuthorityAssociationRequest"),
+    type = "structure",
+    members = {
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "CreateCertificateAuthorityAssociationInput", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AssociatedResourceArn = schema.new({
+            id = id.from(_N, "CreateCertificateAuthorityAssociationInput", "AssociatedResourceArn"),
+            type = "string",
+            name = "AssociatedResourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateCertificateAuthorityAssociationOutput = prelude.Unit
 
 M.CreateCertificateAuthorityAuditReportInput = schema.new({
     id = id.from(_N, "CreateCertificateAuthorityAuditReportRequest"),
@@ -788,31 +1066,15 @@ M.CreateCertificateAuthorityAuditReportOutput = schema.new({
     },
 })
 
-M.InvalidArnException = schema.new({
-    id = id.from(_N, "InvalidArnException"),
+M.InvalidRequestException = schema.new({
+    id = id.from(_N, "InvalidRequestException"),
     type = "structure",
     traits = {
         [traits.ERROR] = { value = "client" },
     },
     members = {
         message = schema.new({
-            id = id.from(_N, "InvalidArnException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.InvalidStateException = schema.new({
-    id = id.from(_N, "InvalidStateException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InvalidStateException", "message"),
+            id = id.from(_N, "InvalidRequestException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -852,18 +1114,57 @@ M.RequestInProgressException = schema.new({
     },
 })
 
-M.ResourceNotFoundException = schema.new({
-    id = id.from(_N, "ResourceNotFoundException"),
+M.CreateCertificateAuthorityReplicaInput = schema.new({
+    id = id.from(_N, "CreateCertificateAuthorityReplicaRequest"),
     type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
     members = {
-        message = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "message"),
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "CreateCertificateAuthorityReplicaInput", "CertificateAuthorityArn"),
             type = "string",
-            name = "message",
+            name = "CertificateAuthorityArn",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReplicaRegion = schema.new({
+            id = id.from(_N, "CreateCertificateAuthorityReplicaInput", "ReplicaRegion"),
+            type = "string",
+            name = "ReplicaRegion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateCertificateAuthorityReplicaInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        IdempotencyToken = schema.new({
+            id = id.from(_N, "CreateCertificateAuthorityReplicaInput", "IdempotencyToken"),
+            type = "string",
+            name = "IdempotencyToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CreateCertificateAuthorityReplicaOutput = schema.new({
+    id = id.from(_N, "CreateCertificateAuthorityReplicaResponse"),
+    type = "structure",
+    members = {
+        Replica = schema.new({
+            id = id.from(_N, "CreateCertificateAuthorityReplicaOutput", "Replica"),
+            type = "structure",
+            name = "Replica",
+            target_id = id.from(_N, "Replica"),
+            target = M.Replica,
         }),
     },
 })
@@ -967,6 +1268,49 @@ M.DeleteCertificateAuthorityInput = schema.new({
 
 M.DeleteCertificateAuthorityOutput = prelude.Unit
 
+M.ResourceInUseException = schema.new({
+    id = id.from(_N, "ResourceInUseException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ResourceInUseException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteCertificateAuthorityAssociationInput = schema.new({
+    id = id.from(_N, "DeleteCertificateAuthorityAssociationRequest"),
+    type = "structure",
+    members = {
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "DeleteCertificateAuthorityAssociationInput", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AssociatedResourceArn = schema.new({
+            id = id.from(_N, "DeleteCertificateAuthorityAssociationInput", "AssociatedResourceArn"),
+            type = "string",
+            name = "AssociatedResourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteCertificateAuthorityAssociationOutput = prelude.Unit
+
 M.DeletePermissionInput = schema.new({
     id = id.from(_N, "DeletePermissionRequest"),
     type = "structure",
@@ -1046,6 +1390,19 @@ M.DescribeCertificateAuthorityInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.MultiRegionConfiguration = schema.new({
+    id = id.from(_N, "MultiRegionConfiguration"),
+    type = "structure",
+    members = {
+        MultiRegionType = schema.new({
+            id = id.from(_N, "MultiRegionConfiguration", "MultiRegionType"),
+            type = "string",
+            name = "MultiRegionType",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1145,6 +1502,20 @@ M.CertificateAuthority = schema.new({
             type = "string",
             name = "UsageMode",
             target_id = prelude.String.id,
+        }),
+        ServiceAffiliation = schema.new({
+            id = id.from(_N, "CertificateAuthority", "ServiceAffiliation"),
+            type = "structure",
+            name = "ServiceAffiliation",
+            target_id = id.from(_N, "ServiceAffiliation"),
+            target = M.ServiceAffiliation,
+        }),
+        MultiRegionConfiguration = schema.new({
+            id = id.from(_N, "CertificateAuthority", "MultiRegionConfiguration"),
+            type = "structure",
+            name = "MultiRegionConfiguration",
+            target_id = id.from(_N, "MultiRegionConfiguration"),
+            target = M.MultiRegionConfiguration,
         }),
     },
 })
@@ -1404,22 +1775,6 @@ M.ImportCertificateAuthorityCertificateInput = schema.new({
 })
 
 M.ImportCertificateAuthorityCertificateOutput = prelude.Unit
-
-M.InvalidRequestException = schema.new({
-    id = id.from(_N, "InvalidRequestException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InvalidRequestException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
 
 M.MalformedCertificateException = schema.new({
     id = id.from(_N, "MalformedCertificateException"),
@@ -1710,6 +2065,12 @@ M.IssueCertificateInput = schema.new({
             name = "IdempotencyToken",
             target_id = prelude.String.id,
         }),
+        ReturnValues = schema.new({
+            id = id.from(_N, "IssueCertificateInput", "ReturnValues"),
+            type = "string",
+            name = "ReturnValues",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1721,6 +2082,18 @@ M.IssueCertificateOutput = schema.new({
             id = id.from(_N, "IssueCertificateOutput", "CertificateArn"),
             type = "string",
             name = "CertificateArn",
+            target_id = prelude.String.id,
+        }),
+        Certificate = schema.new({
+            id = id.from(_N, "IssueCertificateOutput", "Certificate"),
+            type = "string",
+            name = "Certificate",
+            target_id = prelude.String.id,
+        }),
+        CertificateChain = schema.new({
+            id = id.from(_N, "IssueCertificateOutput", "CertificateChain"),
+            type = "string",
+            name = "CertificateChain",
             target_id = prelude.String.id,
         }),
     },
@@ -1799,6 +2172,134 @@ M.ListCertificateAuthoritiesOutput = schema.new({
             name = "CertificateAuthorities",
             target_id = prelude.Document.id,
             list_member = M.CertificateAuthority,
+        }),
+    },
+})
+
+M.ListCertificateAuthorityAssociationsInput = schema.new({
+    id = id.from(_N, "ListCertificateAuthorityAssociationsRequest"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityAssociationsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityAssociationsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityAssociationsInput", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Association = schema.new({
+    id = id.from(_N, "Association"),
+    type = "structure",
+    members = {
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "Association", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+        }),
+        AssociatedResourceArn = schema.new({
+            id = id.from(_N, "Association", "AssociatedResourceArn"),
+            type = "string",
+            name = "AssociatedResourceArn",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "Association", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListCertificateAuthorityAssociationsOutput = schema.new({
+    id = id.from(_N, "ListCertificateAuthorityAssociationsResponse"),
+    type = "structure",
+    members = {
+        NextToken = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityAssociationsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        Associations = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityAssociationsOutput", "Associations"),
+            type = "list",
+            name = "Associations",
+            target_id = prelude.Document.id,
+            list_member = M.Association,
+        }),
+        ServiceAffiliation = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityAssociationsOutput", "ServiceAffiliation"),
+            type = "structure",
+            name = "ServiceAffiliation",
+            target_id = id.from(_N, "ServiceAffiliation"),
+            target = M.ServiceAffiliation,
+        }),
+    },
+})
+
+M.ListCertificateAuthorityReplicasInput = schema.new({
+    id = id.from(_N, "ListCertificateAuthorityReplicasRequest"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityReplicasInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityReplicasInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        CertificateAuthorityArn = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityReplicasInput", "CertificateAuthorityArn"),
+            type = "string",
+            name = "CertificateAuthorityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListCertificateAuthorityReplicasOutput = schema.new({
+    id = id.from(_N, "ListCertificateAuthorityReplicasResponse"),
+    type = "structure",
+    members = {
+        NextToken = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityReplicasOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        Replicas = schema.new({
+            id = id.from(_N, "ListCertificateAuthorityReplicasOutput", "Replicas"),
+            type = "list",
+            name = "Replicas",
+            target_id = prelude.Document.id,
+            list_member = M.Replica,
         }),
     },
 })
@@ -2168,6 +2669,17 @@ M.Service = schema.service({
     },
 })
 
+M.BatchCreateCertificateAuthorityReplica = schema.operation({
+    id = id.from("com.amazonaws.acmpca", "BatchCreateCertificateAuthorityReplica"),
+    input = M.BatchCreateCertificateAuthorityReplicaInput,
+    output = M.BatchCreateCertificateAuthorityReplicaOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateCertificateAuthority = schema.operation({
     id = id.from("com.amazonaws.acmpca", "CreateCertificateAuthority"),
     input = M.CreateCertificateAuthorityInput,
@@ -2179,10 +2691,32 @@ M.CreateCertificateAuthority = schema.operation({
     },
 })
 
+M.CreateCertificateAuthorityAssociation = schema.operation({
+    id = id.from("com.amazonaws.acmpca", "CreateCertificateAuthorityAssociation"),
+    input = M.CreateCertificateAuthorityAssociationInput,
+    output = M.CreateCertificateAuthorityAssociationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateCertificateAuthorityAuditReport = schema.operation({
     id = id.from("com.amazonaws.acmpca", "CreateCertificateAuthorityAuditReport"),
     input = M.CreateCertificateAuthorityAuditReportInput,
     output = M.CreateCertificateAuthorityAuditReportOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateCertificateAuthorityReplica = schema.operation({
+    id = id.from("com.amazonaws.acmpca", "CreateCertificateAuthorityReplica"),
+    input = M.CreateCertificateAuthorityReplicaInput,
+    output = M.CreateCertificateAuthorityReplicaOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -2205,6 +2739,17 @@ M.DeleteCertificateAuthority = schema.operation({
     id = id.from("com.amazonaws.acmpca", "DeleteCertificateAuthority"),
     input = M.DeleteCertificateAuthorityInput,
     output = M.DeleteCertificateAuthorityOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteCertificateAuthorityAssociation = schema.operation({
+    id = id.from("com.amazonaws.acmpca", "DeleteCertificateAuthorityAssociation"),
+    input = M.DeleteCertificateAuthorityAssociationInput,
+    output = M.DeleteCertificateAuthorityAssociationOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -2326,6 +2871,28 @@ M.ListCertificateAuthorities = schema.operation({
     id = id.from("com.amazonaws.acmpca", "ListCertificateAuthorities"),
     input = M.ListCertificateAuthoritiesInput,
     output = M.ListCertificateAuthoritiesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListCertificateAuthorityAssociations = schema.operation({
+    id = id.from("com.amazonaws.acmpca", "ListCertificateAuthorityAssociations"),
+    input = M.ListCertificateAuthorityAssociationsInput,
+    output = M.ListCertificateAuthorityAssociationsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListCertificateAuthorityReplicas = schema.operation({
+    id = id.from("com.amazonaws.acmpca", "ListCertificateAuthorityReplicas"),
+    input = M.ListCertificateAuthorityReplicasInput,
+    output = M.ListCertificateAuthorityReplicasOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

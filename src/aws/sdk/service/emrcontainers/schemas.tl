@@ -1412,6 +1412,18 @@ M.VirtualCluster = schema.new({
             target_id = id.from(_N, "SchedulerStatus"),
             target = M.SchedulerStatus,
         }),
+        stateDetails = schema.new({
+            id = id.from(_N, "VirtualCluster", "stateDetails"),
+            type = "string",
+            name = "stateDetails",
+            target_id = prelude.String.id,
+        }),
+        failureReason = schema.new({
+            id = id.from(_N, "VirtualCluster", "failureReason"),
+            type = "string",
+            name = "failureReason",
+            target_id = prelude.String.id,
+        }),
     },
 })
 

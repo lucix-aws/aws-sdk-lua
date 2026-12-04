@@ -24,12 +24,14 @@ local record Client
     batchUpdateFirewallRule: function(Client, types.BatchUpdateFirewallRuleInput, ? base_client.InvokeOptions): async.Operation<types.BatchUpdateFirewallRuleOutput>
     createAccessSource: function(Client, types.CreateAccessSourceInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccessSourceOutput>
     createAccessToken: function(Client, types.CreateAccessTokenInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccessTokenOutput>
+    createCoreNetworkEndpoint: function(Client, types.CreateCoreNetworkEndpointInput, ? base_client.InvokeOptions): async.Operation<types.CreateCoreNetworkEndpointOutput>
     createDNSView: function(Client, types.CreateDNSViewInput, ? base_client.InvokeOptions): async.Operation<types.CreateDNSViewOutput>
     createFirewallDomainList: function(Client, types.CreateFirewallDomainListInput, ? base_client.InvokeOptions): async.Operation<types.CreateFirewallDomainListOutput>
     createFirewallRule: function(Client, types.CreateFirewallRuleInput, ? base_client.InvokeOptions): async.Operation<types.CreateFirewallRuleOutput>
     createGlobalResolver: function(Client, types.CreateGlobalResolverInput, ? base_client.InvokeOptions): async.Operation<types.CreateGlobalResolverOutput>
     deleteAccessSource: function(Client, types.DeleteAccessSourceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccessSourceOutput>
     deleteAccessToken: function(Client, types.DeleteAccessTokenInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccessTokenOutput>
+    deleteCoreNetworkEndpoint: function(Client, types.DeleteCoreNetworkEndpointInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCoreNetworkEndpointOutput>
     deleteDNSView: function(Client, types.DeleteDNSViewInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDNSViewOutput>
     deleteFirewallDomainList: function(Client, types.DeleteFirewallDomainListInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFirewallDomainListOutput>
     deleteFirewallRule: function(Client, types.DeleteFirewallRuleInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFirewallRuleOutput>
@@ -39,6 +41,7 @@ local record Client
     enableDNSView: function(Client, types.EnableDNSViewInput, ? base_client.InvokeOptions): async.Operation<types.EnableDNSViewOutput>
     getAccessSource: function(Client, types.GetAccessSourceInput, ? base_client.InvokeOptions): async.Operation<types.GetAccessSourceOutput>
     getAccessToken: function(Client, types.GetAccessTokenInput, ? base_client.InvokeOptions): async.Operation<types.GetAccessTokenOutput>
+    getCoreNetworkEndpoint: function(Client, types.GetCoreNetworkEndpointInput, ? base_client.InvokeOptions): async.Operation<types.GetCoreNetworkEndpointOutput>
     getDNSView: function(Client, types.GetDNSViewInput, ? base_client.InvokeOptions): async.Operation<types.GetDNSViewOutput>
     getFirewallDomainList: function(Client, types.GetFirewallDomainListInput, ? base_client.InvokeOptions): async.Operation<types.GetFirewallDomainListOutput>
     getFirewallRule: function(Client, types.GetFirewallRuleInput, ? base_client.InvokeOptions): async.Operation<types.GetFirewallRuleOutput>
@@ -48,6 +51,7 @@ local record Client
     importFirewallDomains: function(Client, types.ImportFirewallDomainsInput, ? base_client.InvokeOptions): async.Operation<types.ImportFirewallDomainsOutput>
     listAccessSources: function(Client, types.ListAccessSourcesInput, ? base_client.InvokeOptions): async.Operation<types.ListAccessSourcesOutput>
     listAccessTokens: function(Client, types.ListAccessTokensInput, ? base_client.InvokeOptions): async.Operation<types.ListAccessTokensOutput>
+    listCoreNetworkEndpoints: function(Client, types.ListCoreNetworkEndpointsInput, ? base_client.InvokeOptions): async.Operation<types.ListCoreNetworkEndpointsOutput>
     listDNSViews: function(Client, types.ListDNSViewsInput, ? base_client.InvokeOptions): async.Operation<types.ListDNSViewsOutput>
     listFirewallDomainLists: function(Client, types.ListFirewallDomainListsInput, ? base_client.InvokeOptions): async.Operation<types.ListFirewallDomainListsOutput>
     listFirewallDomains: function(Client, types.ListFirewallDomainsInput, ? base_client.InvokeOptions): async.Operation<types.ListFirewallDomainsOutput>
@@ -61,6 +65,7 @@ local record Client
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateAccessSource: function(Client, types.UpdateAccessSourceInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccessSourceOutput>
     updateAccessToken: function(Client, types.UpdateAccessTokenInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccessTokenOutput>
+    updateCoreNetworkEndpoint: function(Client, types.UpdateCoreNetworkEndpointInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCoreNetworkEndpointOutput>
     updateDNSView: function(Client, types.UpdateDNSViewInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDNSViewOutput>
     updateFirewallDomains: function(Client, types.UpdateFirewallDomainsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFirewallDomainsOutput>
     updateFirewallRule: function(Client, types.UpdateFirewallRuleInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFirewallRuleOutput>
@@ -134,6 +139,10 @@ function C:createAccessToken(input: types.CreateAccessTokenInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAccessToken as schema.OperationSchema, input, options) as async.Operation<types.CreateAccessTokenOutput>
 end
 
+function C:createCoreNetworkEndpoint(input: types.CreateCoreNetworkEndpointInput, options?: base_client.InvokeOptions): async.Operation<types.CreateCoreNetworkEndpointOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCoreNetworkEndpoint as schema.OperationSchema, input, options) as async.Operation<types.CreateCoreNetworkEndpointOutput>
+end
+
 function C:createDNSView(input: types.CreateDNSViewInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDNSViewOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDNSView as schema.OperationSchema, input, options) as async.Operation<types.CreateDNSViewOutput>
 end
@@ -156,6 +165,10 @@ end
 
 function C:deleteAccessToken(input: types.DeleteAccessTokenInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAccessTokenOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAccessToken as schema.OperationSchema, input, options) as async.Operation<types.DeleteAccessTokenOutput>
+end
+
+function C:deleteCoreNetworkEndpoint(input: types.DeleteCoreNetworkEndpointInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCoreNetworkEndpointOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCoreNetworkEndpoint as schema.OperationSchema, input, options) as async.Operation<types.DeleteCoreNetworkEndpointOutput>
 end
 
 function C:deleteDNSView(input: types.DeleteDNSViewInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDNSViewOutput>
@@ -194,6 +207,10 @@ function C:getAccessToken(input: types.GetAccessTokenInput, options?: base_clien
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAccessToken as schema.OperationSchema, input, options) as async.Operation<types.GetAccessTokenOutput>
 end
 
+function C:getCoreNetworkEndpoint(input: types.GetCoreNetworkEndpointInput, options?: base_client.InvokeOptions): async.Operation<types.GetCoreNetworkEndpointOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCoreNetworkEndpoint as schema.OperationSchema, input, options) as async.Operation<types.GetCoreNetworkEndpointOutput>
+end
+
 function C:getDNSView(input: types.GetDNSViewInput, options?: base_client.InvokeOptions): async.Operation<types.GetDNSViewOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDNSView as schema.OperationSchema, input, options) as async.Operation<types.GetDNSViewOutput>
 end
@@ -228,6 +245,10 @@ end
 
 function C:listAccessTokens(input: types.ListAccessTokensInput, options?: base_client.InvokeOptions): async.Operation<types.ListAccessTokensOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAccessTokens as schema.OperationSchema, input, options) as async.Operation<types.ListAccessTokensOutput>
+end
+
+function C:listCoreNetworkEndpoints(input: types.ListCoreNetworkEndpointsInput, options?: base_client.InvokeOptions): async.Operation<types.ListCoreNetworkEndpointsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCoreNetworkEndpoints as schema.OperationSchema, input, options) as async.Operation<types.ListCoreNetworkEndpointsOutput>
 end
 
 function C:listDNSViews(input: types.ListDNSViewsInput, options?: base_client.InvokeOptions): async.Operation<types.ListDNSViewsOutput>
@@ -280,6 +301,10 @@ end
 
 function C:updateAccessToken(input: types.UpdateAccessTokenInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAccessTokenOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAccessToken as schema.OperationSchema, input, options) as async.Operation<types.UpdateAccessTokenOutput>
+end
+
+function C:updateCoreNetworkEndpoint(input: types.UpdateCoreNetworkEndpointInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateCoreNetworkEndpointOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateCoreNetworkEndpoint as schema.OperationSchema, input, options) as async.Operation<types.UpdateCoreNetworkEndpointOutput>
 end
 
 function C:updateDNSView(input: types.UpdateDNSViewInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateDNSViewOutput>

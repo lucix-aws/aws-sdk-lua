@@ -18,6 +18,14 @@ M.BatchGetCalculatedAttributeForProfileErrorList = schema.new({ type = "list", l
 
 M.CalculatedAttributeValueList = schema.new({ type = "list", list_member = M.CalculatedAttributeValue })
 
+M.IntentTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.KeyValues = schema.new({ type = "list", list_member = prelude.String })
+
+M.IntentResultList = schema.new({ type = "list", list_member = M.IntentResult })
+
+M.IntentErrorList = schema.new({ type = "list", list_member = M.IntentError })
+
 M.BatchGetProfileIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.BatchGetProfileErrorList = schema.new({ type = "list", list_member = M.BatchGetProfileError })
@@ -49,6 +57,8 @@ M.DomainObjectTypeFields = schema.new({ type = "map", map_key = prelude.String, 
 M.ObjectTypeNames = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.EventTriggerNames = schema.new({ type = "list", list_member = prelude.String })
+
+M.IntentConfigList = schema.new({ type = "list", list_member = M.IntentConfig })
 
 M.MatchesList = schema.new({ type = "list", list_member = M.MatchItem })
 
@@ -95,6 +105,8 @@ M.EventStreamSummaryList = schema.new({ type = "list", list_member = M.EventStre
 M.EventTriggerSummaryList = schema.new({ type = "list", list_member = M.EventTriggerSummaryItem })
 
 M.IdentityResolutionJobsList = schema.new({ type = "list", list_member = M.IdentityResolutionJob })
+
+M.IntentTypeGroupList = schema.new({ type = "list", list_member = M.IntentTypeGroup })
 
 M.ListObjectTypeAttributesList = schema.new({ type = "list", list_member = M.ListObjectTypeAttributeItem })
 
@@ -143,6 +155,8 @@ M.AttributeList = schema.new({ type = "list", list_member = M.AttributeItem })
 M.GroupList = schema.new({ type = "list", list_member = M.FilterGroup })
 
 M.MatchingRules = schema.new({ type = "list", list_member = M.MatchingRule })
+
+M.IntentFilterGroups = schema.new({ type = "list", list_member = M.IntentFilterGroup })
 
 M.Periods = schema.new({ type = "list", list_member = M.Period })
 
@@ -194,9 +208,13 @@ M.RecommenderFilterValues = schema.new({ type = "map", map_key = prelude.String,
 
 M.Metrics = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.Double })
 
+M.IntentTypeInfoList = schema.new({ type = "list", list_member = M.IntentTypeInfo })
+
 M.FilterDimensionList = schema.new({ type = "list", list_member = M.FilterDimension })
 
 M.MatchingRuleAttributeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.IntentFilterConditions = schema.new({ type = "list", list_member = M.IntentFilterCondition })
 
 M.DimensionList = schema.new({ type = "list", list_member = M.Dimension })
 
@@ -213,6 +231,8 @@ M.TaskPropertiesMap = schema.new({ type = "map", map_key = prelude.String, map_v
 M.ObjectAttributes = schema.new({ type = "list", list_member = M.ObjectAttribute })
 
 M.AttributeMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.FilterAttributeDimension })
+
+M.IntentFilterValues = schema.new({ type = "list", list_member = prelude.String })
 
 M.CalculatedCustomAttributes = schema.new({ type = "map", map_key = prelude.String, map_value = M.CalculatedAttributeDimension })
 
@@ -1684,6 +1704,148 @@ M.BatchGetCalculatedAttributeForProfileOutput = schema.new({
             name = "ConditionOverrides",
             target_id = id.from(_N, "ConditionOverrides"),
             target = M.ConditionOverrides,
+        }),
+    },
+})
+
+M.BatchGetIntentForProfileInput = schema.new({
+    id = id.from(_N, "BatchGetIntentForProfileRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "BatchGetIntentForProfileInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IntentDomain = schema.new({
+            id = id.from(_N, "BatchGetIntentForProfileInput", "IntentDomain"),
+            type = "string",
+            name = "IntentDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Intents = schema.new({
+            id = id.from(_N, "BatchGetIntentForProfileInput", "Intents"),
+            type = "list",
+            name = "Intents",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KeyName = schema.new({
+            id = id.from(_N, "BatchGetIntentForProfileInput", "KeyName"),
+            type = "string",
+            name = "KeyName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KeyValues = schema.new({
+            id = id.from(_N, "BatchGetIntentForProfileInput", "KeyValues"),
+            type = "list",
+            name = "KeyValues",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IntentError = schema.new({
+    id = id.from(_N, "IntentError"),
+    type = "structure",
+    members = {
+        IntentType = schema.new({
+            id = id.from(_N, "IntentError", "IntentType"),
+            type = "string",
+            name = "IntentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Code = schema.new({
+            id = id.from(_N, "IntentError", "Code"),
+            type = "string",
+            name = "Code",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "IntentError", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.IntentResult = schema.new({
+    id = id.from(_N, "IntentResult"),
+    type = "structure",
+    members = {
+        IntentType = schema.new({
+            id = id.from(_N, "IntentResult", "IntentType"),
+            type = "string",
+            name = "IntentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Summary = schema.new({
+            id = id.from(_N, "IntentResult", "Summary"),
+            type = "string",
+            name = "Summary",
+            target_id = prelude.String.id,
+        }),
+        Value = schema.new({
+            id = id.from(_N, "IntentResult", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BatchGetIntentForProfileOutput = schema.new({
+    id = id.from(_N, "BatchGetIntentForProfileResponse"),
+    type = "structure",
+    members = {
+        Intents = schema.new({
+            id = id.from(_N, "BatchGetIntentForProfileOutput", "Intents"),
+            type = "list",
+            name = "Intents",
+            target_id = prelude.Document.id,
+            list_member = M.IntentResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchGetIntentForProfileOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.IntentError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -3593,6 +3755,119 @@ M.EventTriggerLimits = schema.new({
     },
 })
 
+M.Intent = schema.new({
+    id = id.from(_N, "Intent"),
+    type = "structure",
+    members = {
+        IntentDomain = schema.new({
+            id = id.from(_N, "Intent", "IntentDomain"),
+            type = "string",
+            name = "IntentDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "Intent", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IntentFilterCondition = schema.new({
+    id = id.from(_N, "IntentFilterCondition"),
+    type = "structure",
+    members = {
+        Intent = schema.new({
+            id = id.from(_N, "IntentFilterCondition", "Intent"),
+            type = "structure",
+            name = "Intent",
+            target_id = id.from(_N, "Intent"),
+            target = M.Intent,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ComparisonOperator = schema.new({
+            id = id.from(_N, "IntentFilterCondition", "ComparisonOperator"),
+            type = "string",
+            name = "ComparisonOperator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "IntentFilterCondition", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IntentFilterGroup = schema.new({
+    id = id.from(_N, "IntentFilterGroup"),
+    type = "structure",
+    members = {
+        Conditions = schema.new({
+            id = id.from(_N, "IntentFilterGroup", "Conditions"),
+            type = "list",
+            name = "Conditions",
+            target_id = prelude.Document.id,
+            list_member = M.IntentFilterCondition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LogicalOperator = schema.new({
+            id = id.from(_N, "IntentFilterGroup", "LogicalOperator"),
+            type = "string",
+            name = "LogicalOperator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IntentFilterDefinition = schema.new({
+    id = id.from(_N, "IntentFilterDefinition"),
+    type = "structure",
+    members = {
+        Groups = schema.new({
+            id = id.from(_N, "IntentFilterDefinition", "Groups"),
+            type = "list",
+            name = "Groups",
+            target_id = prelude.Document.id,
+            list_member = M.IntentFilterGroup,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LogicalOperator = schema.new({
+            id = id.from(_N, "IntentFilterDefinition", "LogicalOperator"),
+            type = "string",
+            name = "LogicalOperator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CreateEventTriggerInput = schema.new({
     id = id.from(_N, "CreateEventTriggerRequest"),
     type = "structure",
@@ -3648,6 +3923,13 @@ M.CreateEventTriggerInput = schema.new({
             name = "SegmentFilter",
             target_id = prelude.String.id,
         }),
+        IntentFilterDefinition = schema.new({
+            id = id.from(_N, "CreateEventTriggerInput", "IntentFilterDefinition"),
+            type = "structure",
+            name = "IntentFilterDefinition",
+            target_id = id.from(_N, "IntentFilterDefinition"),
+            target = M.IntentFilterDefinition,
+        }),
         EventTriggerLimits = schema.new({
             id = id.from(_N, "CreateEventTriggerInput", "EventTriggerLimits"),
             type = "structure",
@@ -3700,6 +3982,13 @@ M.CreateEventTriggerOutput = schema.new({
             type = "string",
             name = "SegmentFilter",
             target_id = prelude.String.id,
+        }),
+        IntentFilterDefinition = schema.new({
+            id = id.from(_N, "CreateEventTriggerOutput", "IntentFilterDefinition"),
+            type = "structure",
+            name = "IntentFilterDefinition",
+            target_id = id.from(_N, "IntentFilterDefinition"),
+            target = M.IntentFilterDefinition,
         }),
         EventTriggerLimits = schema.new({
             id = id.from(_N, "CreateEventTriggerOutput", "EventTriggerLimits"),
@@ -5609,6 +5898,38 @@ M.DeleteIntegrationOutput = schema.new({
     },
 })
 
+M.DeleteIntentDefinitionInput = schema.new({
+    id = id.from(_N, "DeleteIntentDefinitionRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "DeleteIntentDefinitionInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IntentDomain = schema.new({
+            id = id.from(_N, "DeleteIntentDefinitionInput", "IntentDomain"),
+            type = "string",
+            name = "IntentDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteIntentDefinitionOutput = schema.new({
+    id = id.from(_N, "DeleteIntentDefinitionResponse"),
+    type = "structure",
+})
+
 M.DeleteProfileInput = schema.new({
     id = id.from(_N, "DeleteProfileRequest"),
     type = "structure",
@@ -7017,6 +7338,13 @@ M.GetEventTriggerOutput = schema.new({
             name = "SegmentFilter",
             target_id = prelude.String.id,
         }),
+        IntentFilterDefinition = schema.new({
+            id = id.from(_N, "GetEventTriggerOutput", "IntentFilterDefinition"),
+            type = "structure",
+            name = "IntentFilterDefinition",
+            target_id = id.from(_N, "IntentFilterDefinition"),
+            target = M.IntentFilterDefinition,
+        }),
         EventTriggerLimits = schema.new({
             id = id.from(_N, "GetEventTriggerOutput", "EventTriggerLimits"),
             type = "structure",
@@ -7335,6 +7663,185 @@ M.GetIntegrationOutput = schema.new({
             type = "string",
             name = "Scope",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetIntentDefinitionInput = schema.new({
+    id = id.from(_N, "GetIntentDefinitionRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "GetIntentDefinitionInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IntentDomain = schema.new({
+            id = id.from(_N, "GetIntentDefinitionInput", "IntentDomain"),
+            type = "string",
+            name = "IntentDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.LastSearchIntentConfig = schema.new({
+    id = id.from(_N, "LastSearchIntentConfig"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "LastSearchIntentConfig", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PriceSensitivityConfig = schema.new({
+    id = id.from(_N, "PriceSensitivityConfig"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "PriceSensitivityConfig", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpgradeUpsellPropensityConfig = schema.new({
+    id = id.from(_N, "UpgradeUpsellPropensityConfig"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "UpgradeUpsellPropensityConfig", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WebSessionSummaryConfig = schema.new({
+    id = id.from(_N, "WebSessionSummaryConfig"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "WebSessionSummaryConfig", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IntentConfig = schema.new({
+    id = id.from(_N, "IntentConfig"),
+    type = "union",
+    members = {
+        PriceSensitivityConfig = schema.new({
+            id = id.from(_N, "IntentConfig", "PriceSensitivityConfig"),
+            type = "structure",
+            name = "PriceSensitivityConfig",
+            target_id = id.from(_N, "PriceSensitivityConfig"),
+            target = M.PriceSensitivityConfig,
+        }),
+        WebSessionSummaryConfig = schema.new({
+            id = id.from(_N, "IntentConfig", "WebSessionSummaryConfig"),
+            type = "structure",
+            name = "WebSessionSummaryConfig",
+            target_id = id.from(_N, "WebSessionSummaryConfig"),
+            target = M.WebSessionSummaryConfig,
+        }),
+        UpgradeUpsellPropensityConfig = schema.new({
+            id = id.from(_N, "IntentConfig", "UpgradeUpsellPropensityConfig"),
+            type = "structure",
+            name = "UpgradeUpsellPropensityConfig",
+            target_id = id.from(_N, "UpgradeUpsellPropensityConfig"),
+            target = M.UpgradeUpsellPropensityConfig,
+        }),
+        LastSearchIntentConfig = schema.new({
+            id = id.from(_N, "IntentConfig", "LastSearchIntentConfig"),
+            type = "structure",
+            name = "LastSearchIntentConfig",
+            target_id = id.from(_N, "LastSearchIntentConfig"),
+            target = M.LastSearchIntentConfig,
+        }),
+    },
+})
+
+M.GetIntentDefinitionOutput = schema.new({
+    id = id.from(_N, "GetIntentDefinitionResponse"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "GetIntentDefinitionOutput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IntentDomain = schema.new({
+            id = id.from(_N, "GetIntentDefinitionOutput", "IntentDomain"),
+            type = "string",
+            name = "IntentDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Intents = schema.new({
+            id = id.from(_N, "GetIntentDefinitionOutput", "Intents"),
+            type = "list",
+            name = "Intents",
+            target_id = prelude.Document.id,
+            list_member = M.IntentConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GetIntentDefinitionOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedAt = schema.new({
+            id = id.from(_N, "GetIntentDefinitionOutput", "LastUpdatedAt"),
+            type = "timestamp",
+            name = "LastUpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -10768,6 +11275,115 @@ M.ListIntegrationsOutput = schema.new({
     },
 })
 
+M.ListIntentTypesInput = schema.new({
+    id = id.from(_N, "ListIntentTypesRequest"),
+    type = "structure",
+    members = {
+        IntentDomain = schema.new({
+            id = id.from(_N, "ListIntentTypesInput", "IntentDomain"),
+            type = "string",
+            name = "IntentDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "intent-domain" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListIntentTypesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 10 },
+                [traits.HTTP_QUERY] = { name = "max-results" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListIntentTypesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "next-token" },
+            },
+        }),
+    },
+})
+
+M.IntentTypeInfo = schema.new({
+    id = id.from(_N, "IntentTypeInfo"),
+    type = "structure",
+    members = {
+        IntentType = schema.new({
+            id = id.from(_N, "IntentTypeInfo", "IntentType"),
+            type = "string",
+            name = "IntentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "IntentTypeInfo", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IntentTypeGroup = schema.new({
+    id = id.from(_N, "IntentTypeGroup"),
+    type = "structure",
+    members = {
+        IntentDomain = schema.new({
+            id = id.from(_N, "IntentTypeGroup", "IntentDomain"),
+            type = "string",
+            name = "IntentDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Types = schema.new({
+            id = id.from(_N, "IntentTypeGroup", "Types"),
+            type = "list",
+            name = "Types",
+            target_id = prelude.Document.id,
+            list_member = M.IntentTypeInfo,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListIntentTypesOutput = schema.new({
+    id = id.from(_N, "ListIntentTypesResponse"),
+    type = "structure",
+    members = {
+        Items = schema.new({
+            id = id.from(_N, "ListIntentTypesOutput", "Items"),
+            type = "list",
+            name = "Items",
+            target_id = prelude.Document.id,
+            list_member = M.IntentTypeGroup,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListIntentTypesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListObjectTypeAttributesInput = schema.new({
     id = id.from(_N, "ListObjectTypeAttributesRequest"),
     type = "structure",
@@ -12977,6 +13593,121 @@ M.PutIntegrationOutput = schema.new({
     },
 })
 
+M.PutIntentDefinitionInput = schema.new({
+    id = id.from(_N, "PutIntentDefinitionRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "PutIntentDefinitionInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IntentDomain = schema.new({
+            id = id.from(_N, "PutIntentDefinitionInput", "IntentDomain"),
+            type = "string",
+            name = "IntentDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Intents = schema.new({
+            id = id.from(_N, "PutIntentDefinitionInput", "Intents"),
+            type = "list",
+            name = "Intents",
+            target_id = prelude.Document.id,
+            list_member = M.IntentConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "PutIntentDefinitionInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.PutIntentDefinitionOutput = schema.new({
+    id = id.from(_N, "PutIntentDefinitionResponse"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "PutIntentDefinitionOutput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IntentDomain = schema.new({
+            id = id.from(_N, "PutIntentDefinitionOutput", "IntentDomain"),
+            type = "string",
+            name = "IntentDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IntentDefinitionArn = schema.new({
+            id = id.from(_N, "PutIntentDefinitionOutput", "IntentDefinitionArn"),
+            type = "string",
+            name = "IntentDefinitionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Intents = schema.new({
+            id = id.from(_N, "PutIntentDefinitionOutput", "Intents"),
+            type = "list",
+            name = "Intents",
+            target_id = prelude.Document.id,
+            list_member = M.IntentConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "PutIntentDefinitionOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedAt = schema.new({
+            id = id.from(_N, "PutIntentDefinitionOutput", "LastUpdatedAt"),
+            type = "timestamp",
+            name = "LastUpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "PutIntentDefinitionOutput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
 M.PutProfileObjectInput = schema.new({
     id = id.from(_N, "PutProfileObjectRequest"),
     type = "structure",
@@ -14193,6 +14924,13 @@ M.UpdateEventTriggerInput = schema.new({
             name = "SegmentFilter",
             target_id = prelude.String.id,
         }),
+        IntentFilterDefinition = schema.new({
+            id = id.from(_N, "UpdateEventTriggerInput", "IntentFilterDefinition"),
+            type = "structure",
+            name = "IntentFilterDefinition",
+            target_id = id.from(_N, "IntentFilterDefinition"),
+            target = M.IntentFilterDefinition,
+        }),
         EventTriggerLimits = schema.new({
             id = id.from(_N, "UpdateEventTriggerInput", "EventTriggerLimits"),
             type = "structure",
@@ -14237,6 +14975,13 @@ M.UpdateEventTriggerOutput = schema.new({
             type = "string",
             name = "SegmentFilter",
             target_id = prelude.String.id,
+        }),
+        IntentFilterDefinition = schema.new({
+            id = id.from(_N, "UpdateEventTriggerOutput", "IntentFilterDefinition"),
+            type = "structure",
+            name = "IntentFilterDefinition",
+            target_id = id.from(_N, "IntentFilterDefinition"),
+            target = M.IntentFilterDefinition,
         }),
         EventTriggerLimits = schema.new({
             id = id.from(_N, "UpdateEventTriggerOutput", "EventTriggerLimits"),
@@ -14657,6 +15402,18 @@ M.BatchGetCalculatedAttributeForProfile = schema.operation({
     },
 })
 
+M.BatchGetIntentForProfile = schema.operation({
+    id = id.from("com.amazonaws.customerprofiles", "BatchGetIntentForProfile"),
+    input = M.BatchGetIntentForProfileInput,
+    output = M.BatchGetIntentForProfileOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/domains/{DomainName}/intents/{IntentDomain}/batch-get-for-profile" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.BatchGetProfile = schema.operation({
     id = id.from("com.amazonaws.customerprofiles", "BatchGetProfile"),
     input = M.BatchGetProfileInput,
@@ -14933,6 +15690,18 @@ M.DeleteIntegration = schema.operation({
     },
 })
 
+M.DeleteIntentDefinition = schema.operation({
+    id = id.from("com.amazonaws.customerprofiles", "DeleteIntentDefinition"),
+    input = M.DeleteIntentDefinitionInput,
+    output = M.DeleteIntentDefinitionOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/domains/{DomainName}/intents/{IntentDomain}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteProfile = schema.operation({
     id = id.from("com.amazonaws.customerprofiles", "DeleteProfile"),
     input = M.DeleteProfileInput,
@@ -15191,6 +15960,18 @@ M.GetIntegration = schema.operation({
     output = M.GetIntegrationOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/domains/{DomainName}/integrations" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetIntentDefinition = schema.operation({
+    id = id.from("com.amazonaws.customerprofiles", "GetIntentDefinition"),
+    input = M.GetIntentDefinitionInput,
+    output = M.GetIntentDefinitionOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/domains/{DomainName}/intents/{IntentDomain}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -15557,6 +16338,18 @@ M.ListIntegrations = schema.operation({
     },
 })
 
+M.ListIntentTypes = schema.operation({
+    id = id.from("com.amazonaws.customerprofiles", "ListIntentTypes"),
+    input = M.ListIntentTypesInput,
+    output = M.ListIntentTypesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/intent-types" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListObjectTypeAttributes = schema.operation({
     id = id.from("com.amazonaws.customerprofiles", "ListObjectTypeAttributes"),
     input = M.ListObjectTypeAttributesInput,
@@ -15791,6 +16584,18 @@ M.PutIntegration = schema.operation({
     output = M.PutIntegrationOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/domains/{DomainName}/integrations" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutIntentDefinition = schema.operation({
+    id = id.from("com.amazonaws.customerprofiles", "PutIntentDefinition"),
+    input = M.PutIntentDefinitionInput,
+    output = M.PutIntentDefinitionOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/domains/{DomainName}/intents/{IntentDomain}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -197,7 +197,13 @@ local record M
         "capacity-reservation-cancellation-quote"
         "application-status-check"
         "capacity-reservation-modification-quote"
+        "secondary-network-acl"
+        "secondary-network-acl-association"
         "metric-category"
+        "virtual-edge-network-gateway"
+        "virtual-edge-network-gateway-route-table"
+        "virtual-edge-network-gateway-route-table-association"
+        "virtual-edge-network-route-server-peer"
     end
 
     -- Describes a tag.
@@ -367,6 +373,7 @@ local record M
         "tgw-peering"
         "network-function"
         "client-vpn"
+        "sse-connect"
     end
 
     enum TransitGatewayMulitcastDomainAssociationState
@@ -429,15 +436,40 @@ local record M
         Region: string
     end
 
+    enum TransitGatewayPeeringAttachmentMultipathResilienceMode
+        "always-on"
+    end
+
     enum DynamicRoutingValue
         "enable"
         "disable"
+    end
+
+    enum TransitGatewayPeeringAttachmentMultipathResilienceStatus
+        "pending"
+        "enabled"
+        "disabled"
     end
 
     -- Describes dynamic routing for the transit gateway peering attachment.
     record TransitGatewayPeeringAttachmentOptions
         -- Describes whether dynamic routing is enabled or disabled for the transit gateway peering attachment.
         DynamicRouting: string
+        -- Indicates whether the requester allows multipath resilience for the transit gateway peering attachment.
+        RequesterAllowMultipathResilience: boolean
+        -- The multipath resilience mode for the requester. This value is present only when the requester
+        -- allows multipath resilience.
+        RequesterMultipathResilienceMode: string
+        -- Indicates whether the accepter allows multipath resilience for the transit gateway peering attachment.
+        AccepterAllowMultipathResilience: boolean
+        -- The multipath resilience mode for the accepter. This value is present only when the accepter
+        -- allows multipath resilience.
+        AccepterMultipathResilienceMode: string
+        -- The multipath resilience status of the transit gateway peering attachment. The possible values are:
+        -- enabled – Both the requester and the accepter allow multipath resilience.
+        -- pending – Either the requester or the accepter allows multipath resilience, but not both.
+        -- disabled – Neither the requester nor the accepter allows multipath resilience.
+        MultipathResilienceStatus: string
     end
 
     enum TransitGatewayAttachmentState
@@ -489,6 +521,70 @@ local record M
     record AcceptTransitGatewayPeeringAttachmentOutput
         -- The transit gateway peering attachment.
         TransitGatewayPeeringAttachment: TransitGatewayPeeringAttachment
+    end
+
+    record AcceptTransitGatewaySseConnectAttachmentInput
+        -- The ID of the SSE Connect attachment to accept.
+        TransitGatewayAttachmentId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
+        -- Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    enum TransitGatewayAssociationState
+        "associating"
+        "associated"
+        "disassociating"
+        "disassociated"
+    end
+
+    -- Describes an association.
+    record TransitGatewayAttachmentAssociation
+        -- The ID of the route table for the transit gateway.
+        TransitGatewayRouteTableId: string
+        -- The ID of the transit gateway policy table associated with the attachment.
+        TransitGatewayPolicyTableId: string
+        -- The state of the association.
+        State: string
+    end
+
+    enum TransitGatewayAttachmentNatGatewaySupportState
+        "enabled"
+        "disabled"
+        "enabling"
+        "disabling"
+    end
+
+    -- Describes an attachment between a resource and a transit gateway.
+    record TransitGatewayAttachment
+        -- The ID of the attachment.
+        TransitGatewayAttachmentId: string
+        -- The ID of the transit gateway.
+        TransitGatewayId: string
+        -- The ID of the Amazon Web Services account that owns the transit gateway.
+        TransitGatewayOwnerId: string
+        -- The ID of the Amazon Web Services account that owns the resource.
+        ResourceOwnerId: string
+        -- The resource type. Note that the tgw-peering resource type has been deprecated.
+        ResourceType: string
+        -- The ID of the resource.
+        ResourceId: string
+        -- The attachment state. Note that the initiating state has been deprecated.
+        State: string
+        -- The association.
+        Association: TransitGatewayAttachmentAssociation
+        -- The creation time.
+        CreationTime: number
+        -- The tags for the attachment.
+        Tags: {Tag}
+        -- The state of NAT gateway support for the attachment. Only the owner of the transit gateway receives this parameter.
+        NatGatewaySupport: string
+    end
+
+    record AcceptTransitGatewaySseConnectAttachmentOutput
+        -- The SSE Connect attachment that you accepted, including its state.
+        TransitGatewayAttachment: TransitGatewayAttachment
     end
 
     record AcceptTransitGatewayVpcAttachmentInput
@@ -623,6 +719,10 @@ local record M
         Ipv6CidrBlock: string
     end
 
+    enum MultipathResilienceMode
+        "always-on"
+    end
+
     -- Describes the VPC peering connection options.
     record VpcPeeringConnectionOptionsDescription
         -- Indicates whether a local VPC can resolve public DNS hostnames to private IP addresses
@@ -632,6 +732,11 @@ local record M
         AllowEgressFromLocalClassicLinkToRemoteVpc: boolean
         -- Deprecated.
         AllowEgressFromLocalVpcToRemoteClassicLink: boolean
+        -- Indicates whether this side of the VPC peering connection allows multipath resilience.
+        AllowMultipathResilience: boolean
+        -- The multipath resilience mode for this side of the VPC peering connection. This value is present
+        -- only when this side allows multipath resilience.
+        MultipathResilienceMode: string
     end
 
     -- Describes a VPC in a VPC peering connection.
@@ -650,6 +755,12 @@ local record M
         VpcId: string
         -- The Region in which the VPC is located.
         Region: string
+    end
+
+    enum MultipathResilienceStatus
+        "pending"
+        "enabled"
+        "disabled"
     end
 
     enum VpcPeeringConnectionStateReasonCode
@@ -686,6 +797,11 @@ local record M
         Tags: {Tag}
         -- The ID of the VPC peering connection.
         VpcPeeringConnectionId: string
+        -- The multipath resilience status of the VPC peering connection. The possible values are:
+        -- enabled – Both the requester and the accepter allow multipath resilience.
+        -- pending – Either the requester or the accepter allows multipath resilience, but not both.
+        -- disabled – Neither the requester nor the accepter allows multipath resilience.
+        MultipathResilienceStatus: string
     end
 
     record AcceptVpcPeeringConnectionOutput
@@ -1269,7 +1385,7 @@ local record M
         VpcLattice: string
         -- The exclusion configuration for Elastic File System service.
         ElasticFileSystem: string
-        -- The exclusion configuration for AWS Global Accelerator.
+        -- The exclusion configuration for Amazon Web Services Global Accelerator.
         GlobalAccelerator: string
         -- The exclusion configuration for Amazon API Gateway V2.
         ApiGatewayV2: string
@@ -1307,6 +1423,14 @@ local record M
         ManagedBy: string
         -- The date and time when the account-level VPC Encryption Control configuration was last updated.
         LastUpdateTimestamp: number
+    end
+
+    -- Describes an additional key exchange round negotiated for an active VPN tunnel.
+    record ActiveVpnTunnelAdditionalKeyExchange
+        -- The additional key exchange round number.
+        AdditionalKeyExchangeRound: number
+        -- The key exchange method number negotiated for this round.
+        KeyExchangeMethod: number
     end
 
     enum InstanceHealthStatus
@@ -1354,6 +1478,10 @@ local record M
         ProvisioningStatus: string
         -- The reason for the current provisioning status.
         ProvisioningStatusReason: string
+        -- The additional key exchanges negotiated in Phase 1 IKE negotiations.
+        Phase1AdditionalKeyExchanges: {ActiveVpnTunnelAdditionalKeyExchange}
+        -- The additional key exchanges negotiated in Phase 2 IKE negotiations.
+        Phase2AdditionalKeyExchanges: {ActiveVpnTunnelAdditionalKeyExchange}
     end
 
     enum ActivityStatus
@@ -1412,6 +1540,64 @@ local record M
         OrganizationsEntityPath: string
     end
 
+    -- The key exchange method number that is permitted for an additional key exchange
+    -- round.
+    record AdditionalKeyExchangeMethodsListValue
+        -- The key exchange method number.
+        Value: number
+    end
+
+    -- Specifies a key exchange method number that is permitted for an additional key
+    -- exchange round.
+    record AdditionalKeyExchangeMethodsRequestListValue
+        -- The key exchange method number.
+        Value: number
+    end
+
+    enum AdditionalKeyExchangeRequirement
+        "required"
+        "optional"
+    end
+
+    -- Describes an additional key exchange round that is permitted for the VPN
+    -- tunnel.
+    record VpnAdditionalKeyExchange
+        -- The additional key exchange round number.
+        AdditionalKeyExchangeRound: number
+        -- The key exchange method numbers permitted for this round.
+        KeyExchangeMethods: {AdditionalKeyExchangeMethodsListValue}
+        -- Indicates whether this round is mandatory.
+        Requirement: string
+    end
+
+    -- Specifies an additional key exchange round for the VPN tunnel, as defined in RFC
+    -- 9370.
+    record VpnAdditionalKeyExchangeRequest
+        -- The additional key exchange round number.
+        -- Valid range: Minimum value of 1. Maximum value of 7.
+        AdditionalKeyExchangeRound: number
+        -- The key exchange method numbers that are permitted for this round. The method
+        -- numbers are the IANA IKEv2 key exchange method transform IDs.
+        -- A required round must specify at least one method. An
+        -- optional round can omit this parameter or specify an empty list.
+        -- If omitted or empty for an optional round, the round is disabled.
+        -- IKEv2 requires that the initial Diffie-Hellman exchange and each required round use a
+        -- different key exchange method. The permitted methods must allow a distinct method to be
+        -- selected for each of them.
+        -- Valid values: 2 | 5 | 14 | 15 |
+        -- 16 | 17 | 18 | 19 |
+        -- 20 | 21 | 22 | 23 |
+        -- 24 | 35 | 36 | 37
+        KeyExchangeMethods: {AdditionalKeyExchangeMethodsRequestListValue}
+        -- Indicates whether this round is mandatory. If
+        -- required, the tunnel isn't established unless the customer gateway
+        -- device negotiates this round. If optional, the round is negotiated only
+        -- if the customer gateway device supports it.
+        -- Valid values: required | optional
+        -- Default: required
+        Requirement: string
+    end
+
     -- An entry for a prefix list.
     record AddPrefixListEntry
         -- The CIDR block.
@@ -1431,6 +1617,8 @@ local record M
         "nlb"
         "rnat"
         "rds"
+        "lambda-network-connector"
+        "igw-firewall"
     end
 
     -- Describes an Elastic IP address, or a carrier IP address.
@@ -1464,7 +1652,6 @@ local record M
         -- The ID of the subnet where the IP address is allocated.
         SubnetId: string
         -- The service that manages the elastic IP address.
-        -- The only option supported today is alb.
         ServiceManaged: string
         -- The ID of the instance that the address is associated with (if any).
         InstanceId: string
@@ -1797,6 +1984,7 @@ local record M
         "subnet"
         "eip"
         "anycast-ip-list"
+        "virtual-edge-network-gateway-allowed-advertisement"
     end
 
     -- In IPAM, an allocation is a CIDR assignment from an IPAM pool to another IPAM pool or to a resource.
@@ -2759,13 +2947,6 @@ local record M
         DryRun: boolean
     end
 
-    enum TransitGatewayAssociationState
-        "associating"
-        "associated"
-        "disassociating"
-        "disassociated"
-    end
-
     -- Describes a transit gateway policy table association.
     record TransitGatewayPolicyTableAssociation
         -- The ID of the transit gateway policy table.
@@ -3247,6 +3428,11 @@ local record M
         "busy"
     end
 
+    enum TrimState
+        "enabled"
+        "disabled"
+    end
+
     -- Describes volume attachment details.
     record AttachVolumeOutput
         -- Indicates whether the EBS volume is deleted on instance termination.
@@ -3261,6 +3447,21 @@ local record M
         InstanceOwningService: string
         -- The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         EbsCardIndex: number
+        -- The name of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare
+        -- this value with the volume's AvailabilityZone (the active Availability Zone) and the
+        -- standby Availability Zone in its MultiAvailabilityZoneConfiguration to determine whether
+        -- the instance is in the active or the standby Availability Zone.
+        AvailabilityZone: string
+        -- The ID of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare
+        -- this value with the volume's AvailabilityZoneId (the active Availability Zone) and the
+        -- standby Availability Zone ID in its MultiAvailabilityZoneConfiguration to determine
+        -- whether the instance is in the active or the standby Availability Zone.
+        AvailabilityZoneId: string
+        -- A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes.
+        -- Valid values:
+        -- enabled: The volume reports TRIM support to the operating system.
+        -- disabled: The volume does not report TRIM support to the operating system.
+        TrimState: string
         -- The ID of the volume.
         VolumeId: string
         -- The ID of the instance.
@@ -4270,19 +4471,23 @@ local record M
         "sc1"
         "st1"
         "gp3"
+        "gp3a"
+        "io2a"
     end
 
     record CopyVolumesInput
         -- The ID of the source EBS volume to copy.
         SourceVolumeId: string
         -- The number of I/O operations per second (IOPS) to provision for the volume copy.
-        -- Required for io1 and io2 volumes. Optional for gp3
-        -- volumes. Omit for all other volume types. Full provisioned IOPS performance can be
+        -- Required for io1, io2, and io2a volumes. Optional for
+        -- gp3 and gp3a volumes. Omit for all other volume types. Full provisioned IOPS performance can be
         -- achieved only once the volume copy is fully initialized.
         -- Valid ranges:
         -- gp3: 3,000 (default) - 80,000 IOPS
+        -- gp3a: 1,000 - 80,000 IOPS. Default: 3,000
         -- io1: 100 - 64,000 IOPS
         -- io2: 100 - 256,000 IOPS
+        -- io2a: 100 - 256,000 IOPS
         -- Instances built on the Nitro System can support up to 256,000 IOPS. Other instances can support up to 32,000
         -- IOPS.
         Iops: number
@@ -4292,8 +4497,10 @@ local record M
         -- Maximum supported sizes:
         -- gp2: 16,384 GiB
         -- gp3: 65,536 GiB
+        -- gp3a: 65,536 GiB
         -- io1: 16,384 GiB
         -- io2: 65,536 GiB
+        -- io2a: 65,536 GiB
         -- st1 and sc1: 16,384 GiB
         -- standard: 1024 GiB
         Size: number
@@ -4308,12 +4515,12 @@ local record M
         TagSpecifications: {TagSpecification}
         -- Indicates whether to enable Amazon EBS Multi-Attach for the volume copy. If you enable
         -- Multi-Attach, you can attach the volume to up to 16 Nitro instances in the same
-        -- Availability Zone simultaneously. Supported with io1 and io2 volumes only. For more
+        -- Availability Zone simultaneously. Supported with io1, io2, and io2a volumes only. For more
         -- information, see
         -- Amazon EBS Multi-Attach.
         MultiAttachEnabled: boolean
         -- The throughput to provision for the volume copy, in MiB/s. Supported for gp3
-        -- volumes only. Omit for all other volume types. Full provisioned throughput performance can be
+        -- and gp3a volumes only. Omit for all other volume types. Full provisioned throughput performance can be
         -- achieved only once the volume copy is fully initialized.
         -- Valid Range: 125 - 2000 MiB/s
         Throughput: number
@@ -4350,6 +4557,21 @@ local record M
         InstanceOwningService: string
         -- The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         EbsCardIndex: number
+        -- The name of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare
+        -- this value with the volume's AvailabilityZone (the active Availability Zone) and the
+        -- standby Availability Zone in its MultiAvailabilityZoneConfiguration to determine whether
+        -- the instance is in the active or the standby Availability Zone.
+        AvailabilityZone: string
+        -- The ID of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare
+        -- this value with the volume's AvailabilityZoneId (the active Availability Zone) and the
+        -- standby Availability Zone ID in its MultiAvailabilityZoneConfiguration to determine
+        -- whether the instance is in the active or the standby Availability Zone.
+        AvailabilityZoneId: string
+        -- A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes.
+        -- Valid values:
+        -- enabled: The volume reports TRIM support to the operating system.
+        -- disabled: The volume does not report TRIM support to the operating system.
+        TrimState: string
         -- The ID of the volume.
         VolumeId: string
         -- The ID of the instance.
@@ -4364,6 +4586,28 @@ local record M
         State: string
         -- The time stamp when the attachment initiated.
         AttachTime: number
+    end
+
+    enum MultiAzConfigurationType
+        "multi-az-1"
+    end
+
+    -- A standby Availability Zone of a Multi-Availability Zone volume.
+    record StandbyVolumeAvailabilityZone
+        -- The name of the standby Availability Zone.
+        AvailabilityZone: string
+        -- The ID of the standby Availability Zone.
+        AvailabilityZoneId: string
+    end
+
+    -- The Multi-Availability Zone configuration of a volume.
+    record MultiAvailabilityZoneVolumeConfiguration
+        -- The type of Multi-Availability Zone configuration for the volume.
+        -- Valid values: multi-az-1. For this configuration, the volume is synchronously
+        -- replicated to a standby replica in a second Availability Zone.
+        ConfigurationType: string
+        -- The standby Availability Zone of the Multi-Availability Zone volume.
+        StandbyAvailabilityZones: {StandbyVolumeAvailabilityZone}
     end
 
     -- Describes whether the resource is managed by a service provider and, if so, describes
@@ -4394,6 +4638,11 @@ local record M
         "error"
     end
 
+    enum TrimOnAttach
+        "enabled"
+        "disabled"
+    end
+
     -- Describes a volume.
     record Volume
         -- The ID of the Availability Zone for the volume.
@@ -4403,7 +4652,7 @@ local record M
         -- The ID of the source volume from which the volume copy was created. Only for
         -- volume copies.
         SourceVolumeId: string
-        -- The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents
+        -- The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents
         -- the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline
         -- performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
         Iops: number
@@ -4430,6 +4679,14 @@ local record M
         VolumeArn: string
         -- The ID of the Amazon Web Services account that owns the volume.
         OwnerId: string
+        -- The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone
+        -- volumes.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
+        -- Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see Amazon EBS TRIM in the Amazon EBS User Guide.
+        -- Valid values:
+        -- enabled: The volume reports TRIM support to the operating system.
+        -- disabled: The volume does not report TRIM support to the operating system.
+        TrimOnAttach: string
         -- The ID of the volume.
         VolumeId: string
         -- The size of the volume, in GiBs.
@@ -7798,6 +8055,14 @@ local record M
         InternetGatewayBlockMode: string
     end
 
+    enum NetworkFirewallConnectivityType
+        "flexible"
+        "outbound-only"
+        "bidirectional"
+        "exclude"
+        "az-unsupported"
+    end
+
     enum HostnameType
         "ip-name"
         "resource-name"
@@ -7869,6 +8134,13 @@ local record M
         -- API Reference
         -- .
         Type: string
+        -- The internet connectivity treatment that the Automated Internet Firewall applies to the subnet. The response includes this value only if the subnet is in a VPC that has a firewall. Possible values:
+        -- az-unsupported: The firewall doesn't support the subnet's Availability Zone, so it doesn't inspect traffic for the subnet.
+        -- bidirectional: Provides bidirectional internet connectivity to every network interface that has a public IP association. Any network interface without a public IP cannot communicate with the internet unless a NAT device is explicitly inserted in the path. All inbound and outbound traffic is inspected against your firewall rules.
+        -- exclude: The firewall doesn't inspect traffic for the subnet. The subnet bypasses the firewall, and its traffic passes directly through the internet gateway.
+        -- flexible: Sets the connectivity for each network interface in the subnet based on whether it is associated with a public IP address. A network interface with a public IP address gets bidirectional internet connectivity. A network interface without a public IP address gets outbound-only connectivity. All traffic is inspected against your firewall rules.
+        -- outbound-only: Provides egress-only connectivity for all network interfaces in the subnet. All outbound traffic and inbound responses are inspected against your firewall rules. Unsolicited inbound connections are dropped. For IPv4 traffic, the firewall performs NAT.
+        NetworkFirewallConnectivityType: string
         -- The ID of the subnet.
         SubnetId: string
         -- The current state of the subnet.
@@ -7939,7 +8211,7 @@ local record M
         VpcLattice: VpcEncryptionControlExclusion
         -- The exclusion configuration for Elastic File System traffic.
         ElasticFileSystem: VpcEncryptionControlExclusion
-        -- The exclusion configuration for AWS Global Accelerator traffic.
+        -- The exclusion configuration for Amazon Web Services Global Accelerator traffic.
         GlobalAccelerator: VpcEncryptionControlExclusion
         -- The exclusion configuration for Amazon API Gateway V2 traffic.
         ApiGatewayV2: VpcEncryptionControlExclusion
@@ -7982,6 +8254,32 @@ local record M
         "host"
     end
 
+    enum FirewallMode
+        "monitor"
+        "enforce"
+    end
+
+    enum FirewallOnboardingStatus
+        "pending"
+        "active"
+        "disabling"
+    end
+
+    -- Describes an Automated Internet Firewall that inspects traffic between a VPC and its internet gateway or egress-only internet gateway.
+    record NetworkFirewallAssociation
+        -- The Amazon Resource Name (ARN) of the firewall.
+        FirewallArn: string
+        -- The status of the firewall for the VPC. Possible values:
+        -- active: The firewall inspects traffic for the VPC.
+        -- disabling: AWS is removing the firewall from the VPC.
+        -- pending: AWS is setting up the firewall for the VPC. The firewall might not inspect traffic yet.
+        FirewallOnboardingStatus: string
+        -- The mode of the firewall. Possible values:
+        -- enforce: The firewall applies its policy to traffic.
+        -- monitor: The firewall logs traffic that its policy would act on, but doesn't block it.
+        FirewallMode: string
+    end
+
     enum VpcState
         "pending"
         "available"
@@ -8005,6 +8303,8 @@ local record M
         Tags: {Tag}
         -- The state of VPC Block Public Access (BPA).
         BlockPublicAccessStates: BlockPublicAccessStates
+        -- Information about the firewall associations for the VPC. Automated Internet Firewall, a feature of Amazon Virtual Private Cloud (Amazon VPC), inspects traffic between the VPC and its internet gateway or egress-only internet gateway. This list is empty if the VPC doesn't have a firewall.
+        NetworkFirewallAssociations: {NetworkFirewallAssociation}
         -- The ID of the VPC.
         VpcId: string
         -- The current state of the VPC.
@@ -8234,6 +8534,29 @@ local record M
         LaunchTemplateSpecificationUserData: string
     end
 
+    -- A standby Availability Zone for a Multi-Availability Zone volume.
+    record StandbyVolumeAvailabilityZoneRequest
+        -- The name of the standby Availability Zone. For example, us-east-1a.
+        -- Either AvailabilityZone or AvailabilityZoneId must be specified, but not
+        -- both.
+        AvailabilityZone: string
+        -- The ID of the standby Availability Zone. For example, use1-az1.
+        -- Either AvailabilityZone or AvailabilityZoneId must be specified, but not
+        -- both.
+        AvailabilityZoneId: string
+    end
+
+    -- The Multi-Availability Zone configuration to apply to a volume.
+    record MultiAvailabilityZoneVolumeConfigurationRequest
+        -- The type of Multi-Availability Zone configuration for the volume.
+        -- Valid values: multi-az-1. For this configuration, the volume is synchronously
+        -- replicated to a standby replica in a second Availability Zone.
+        ConfigurationType: string
+        -- The standby Availability Zone for the Multi-Availability Zone volume. You must specify exactly
+        -- one.
+        StandbyAvailabilityZones: {StandbyVolumeAvailabilityZoneRequest}
+    end
+
     -- Describes a block device for an EBS volume.
     record FleetEbsBlockDeviceRequest
         -- Indicates whether the encryption state of an EBS volume is changed while being restored
@@ -8270,22 +8593,24 @@ local record M
         -- information, see Preserve data when
         -- an instance is terminated in the Amazon EC2 User Guide.
         DeleteOnTermination: boolean
-        -- The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes,
-        -- this represents the number of IOPS that are provisioned for the volume. For gp2
+        -- The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a
+        -- volumes, this represents the number of IOPS that are provisioned for the volume. For gp2
         -- volumes, this represents the baseline performance of the volume and the rate at which
         -- the volume accumulates I/O credits for bursting.
         -- The following are the supported values for each volume type:
         -- gp3: 3,000 - 80,000 IOPS
+        -- gp3a: 1,000 - 80,000 IOPS
         -- io1: 100 - 64,000 IOPS
         -- io2: 100 - 256,000 IOPS
-        -- For io2 volumes, you can achieve up to 256,000 IOPS on
+        -- io2a: 100 - 256,000 IOPS
+        -- For io2 and io2a volumes, you can achieve up to 256,000 IOPS on
         -- instances
         -- built on the Nitro System. On other instances, you can achieve performance up to 32,000 IOPS.
-        -- This parameter is required for io1 and io2 volumes. The default for gp3 volumes
+        -- This parameter is required for io1, io2, and io2a volumes. The default for gp3 and gp3a volumes
         -- is 3,000 IOPS.
         Iops: number
         -- The throughput that the volume supports, in MiB/s.
-        -- This parameter is valid only for gp3 volumes.
+        -- This parameter is valid only for gp3 and gp3a volumes.
         -- Valid Range: Minimum value of 125. Maximum value of 2,000.
         Throughput: number
         -- Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key
@@ -8301,14 +8626,19 @@ local record M
         -- The following are the supported sizes for each volume type:
         -- gp2: 1 - 16,384 GiB
         -- gp3: 1 - 65,536 GiB
+        -- gp3a: 1 - 65,536 GiB
         -- io1: 4 - 16,384 GiB
         -- io2: 4 - 65,536 GiB
+        -- io2a: 4 - 65,536 GiB
         -- st1 and sc1: 125 - 16,384 GiB
         -- standard: 1 - 1024 GiB
         VolumeSize: number
         -- The volume type. For more information, see Amazon EBS volume types in the
         -- Amazon EBS User Guide.
         VolumeType: string
+        -- The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone
+        -- volume, specify the configuration type and the standby Availability Zone.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfigurationRequest
     end
 
     -- Describes a block device mapping, which defines the EBS volumes and instance store
@@ -8958,8 +9288,8 @@ local record M
         Encrypted: boolean
         -- Indicates whether the volume is deleted on instance termination.
         DeleteOnTermination: boolean
-        -- The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes,
-        -- this represents the number of IOPS that are provisioned for the volume. For gp2
+        -- The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a
+        -- volumes, this represents the number of IOPS that are provisioned for the volume. For gp2
         -- volumes, this represents the baseline performance of the volume and the rate at which
         -- the volume accumulates I/O credits for bursting.
         Iops: number
@@ -8975,6 +9305,9 @@ local record M
         -- The volume type. For more information, see Amazon EBS volume types in the
         -- Amazon EBS User Guide.
         VolumeType: string
+        -- The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone
+        -- volumes.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
     end
 
     -- Describes a block device mapping, which defines the EBS volumes and instance store
@@ -9708,18 +10041,20 @@ local record M
         -- information, see Preserving Amazon EBS volumes on instance termination in the
         -- Amazon EC2 User Guide.
         DeleteOnTermination: boolean
-        -- The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes,
-        -- this represents the number of IOPS that are provisioned for the volume. For gp2
+        -- The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a
+        -- volumes, this represents the number of IOPS that are provisioned for the volume. For gp2
         -- volumes, this represents the baseline performance of the volume and the rate at which
         -- the volume accumulates I/O credits for bursting.
         -- The following are the supported values for each volume type:
         -- gp3: 3,000 - 80,000 IOPS
+        -- gp3a: 1,000 - 80,000 IOPS
         -- io1: 100 - 64,000 IOPS
         -- io2: 100 - 256,000 IOPS
-        -- For io2 volumes, you can achieve up to 256,000 IOPS on
+        -- io2a: 100 - 256,000 IOPS
+        -- For io2 and io2a volumes, you can achieve up to 256,000 IOPS on
         -- instances
         -- built on the Nitro System. On other instances, you can achieve performance up to 32,000 IOPS.
-        -- This parameter is required for io1 and io2 volumes. The default for gp3 volumes
+        -- This parameter is required for io1, io2, and io2a volumes. The default for gp3 and gp3a volumes
         -- is 3,000 IOPS.
         Iops: number
         -- The ID of the snapshot.
@@ -9730,8 +10065,10 @@ local record M
         -- The following are the supported sizes for each volume type:
         -- gp2: 1 - 16,384 GiB
         -- gp3: 1 - 65,536 GiB
+        -- gp3a: 1 - 65,536 GiB
         -- io1: 4 - 16,384 GiB
         -- io2: 4 - 65,536 GiB
+        -- io2a: 4 - 65,536 GiB
         -- st1 and sc1: 125 - 16,384 GiB
         -- standard: 1 - 1024 GiB
         VolumeSize: number
@@ -9745,7 +10082,7 @@ local record M
         -- and RequestSpotInstances.
         KmsKeyId: string
         -- The throughput that the volume supports, in MiB/s.
-        -- This parameter is valid only for gp3 volumes.
+        -- This parameter is valid only for gp3 and gp3a volumes.
         -- Valid Range: Minimum value of 125. Maximum value of 2,000.
         Throughput: number
         -- The ARN of the Outpost on which the snapshot is stored.
@@ -9764,6 +10101,9 @@ local record M
         -- RequestSpotInstances, and
         -- RunInstances.
         AvailabilityZone: string
+        -- The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone
+        -- volume, specify the configuration type and the standby Availability Zone.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
         -- Indicates whether the encryption state of an EBS volume is changed while being
         -- restored from a backing snapshot. The effect of setting the encryption state to true depends on
         -- the volume origin (new or from a snapshot), starting encryption state, ownership, and whether encryption by default is enabled. For more information, see Amazon EBS encryption in the Amazon EBS User Guide.
@@ -10630,6 +10970,7 @@ local record M
     enum IpamPoolAwsService
         "ec2"
         "global-services"
+        "virtual-edge-network"
     end
 
     enum IpamPoolPublicIpSource
@@ -11320,19 +11661,21 @@ local record M
         Encrypted: boolean
         -- Indicates whether the EBS volume is deleted on instance termination.
         DeleteOnTermination: boolean
-        -- The number of I/O operations per second (IOPS). For gp3,
-        -- io1, and io2 volumes, this represents the number of IOPS that
+        -- The number of I/O operations per second (IOPS). For gp3, gp3a,
+        -- io1, io2, and io2a volumes, this represents the number of IOPS that
         -- are provisioned for the volume. For gp2 volumes, this represents the
         -- baseline performance of the volume and the rate at which the volume accumulates I/O
         -- credits for bursting.
         -- The following are the supported values for each volume type:
         -- gp3: 3,000 - 80,000 IOPS
+        -- gp3a: 1,000 - 80,000 IOPS
         -- io1: 100 - 64,000 IOPS
         -- io2: 100 - 256,000 IOPS
-        -- For io2 volumes, you can achieve up to 256,000 IOPS on
+        -- io2a: 100 - 256,000 IOPS
+        -- For io2 and io2a volumes, you can achieve up to 256,000 IOPS on
         -- instances
         -- built on the Nitro System. On other instances, you can achieve performance up to 32,000 IOPS.
-        -- This parameter is supported for io1, io2, and gp3 volumes only.
+        -- This parameter is supported for io1, io2, io2a, gp3, and gp3a volumes only.
         Iops: number
         -- Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption.
         KmsKeyId: string
@@ -11342,15 +11685,17 @@ local record M
         -- size. The following are the supported volumes sizes for each volume type:
         -- gp2: 1 - 16,384 GiB
         -- gp3: 1 - 65,536 GiB
+        -- gp3a: 1 - 65,536 GiB
         -- io1: 4 - 16,384 GiB
         -- io2: 4 - 65,536 GiB
+        -- io2a: 4 - 65,536 GiB
         -- st1 and sc1: 125 - 16,384 GiB
         -- standard: 1 - 1024 GiB
         VolumeSize: number
         -- The volume type. For more information, see Amazon EBS volume types in the
         -- Amazon EBS User Guide.
         VolumeType: string
-        -- The throughput to provision for a gp3 volume, with a maximum of 2,000
+        -- The throughput to provision for a gp3 or gp3a volume, with a maximum of 2,000
         -- MiB/s.
         -- Valid Range: Minimum value of 125. Maximum value of 2,000.
         Throughput: number
@@ -11372,6 +11717,9 @@ local record M
         VolumeInitializationRate: number
         -- The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         EbsCardIndex: number
+        -- The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone
+        -- volume, specify the configuration type and the standby Availability Zone.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfigurationRequest
     end
 
     -- Describes a block device mapping.
@@ -11890,10 +12238,20 @@ local record M
         "secondary"
     end
 
+    -- Describes an IPv6 address to assign to a secondary interface in a launch template.
+    record LaunchTemplateSecondaryInterfaceIpv6AddressRequest
+        -- The IPv6 address.
+        Ipv6Address: string
+    end
+
     -- Describes a private IPv4 address specification for a secondary interface request.
     record SecondaryInterfacePrivateIpAddressSpecificationRequest
         -- The private IPv4 address.
         PrivateIpAddress: string
+    end
+
+    enum SecondaryInterfaceVlanMode
+        "access"
     end
 
     -- Describes a secondary interface specification for a launch template request.
@@ -11913,6 +12271,14 @@ local record M
         InterfaceType: string
         -- The index of the network card.
         NetworkCardIndex: number
+        -- The IPv6 addresses to assign to the secondary interface. When you launch an instance from the launch template, the same rules apply as for Ipv6Addresses in InstanceSecondaryInterfaceSpecificationRequest.
+        Ipv6Addresses: {LaunchTemplateSecondaryInterfaceIpv6AddressRequest}
+        -- The number of IPv6 addresses to assign to the secondary interface. When you launch an instance from the launch template, the same rules apply as for Ipv6AddressCount in InstanceSecondaryInterfaceSpecificationRequest.
+        Ipv6AddressCount: number
+        -- The number of ENA queues to create for the secondary interface. When you launch an instance from the launch template, the same rules apply as for EnaQueueCount in InstanceSecondaryInterfaceSpecificationRequest.
+        EnaQueueCount: number
+        -- The VLAN mode of the secondary interface. When you launch an instance from the launch template, the same rules apply as for VlanMode in InstanceSecondaryInterfaceSpecificationRequest.
+        VlanMode: string
     end
 
     -- The tags specification for the resources that are created during instance
@@ -12244,6 +12610,9 @@ local record M
         VolumeInitializationRate: number
         -- The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         EbsCardIndex: number
+        -- The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone
+        -- volumes.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
     end
 
     -- Describes a block device mapping.
@@ -12627,6 +12996,12 @@ local record M
         EnableResourceNameDnsAAAARecord: boolean
     end
 
+    -- Describes an IPv6 address assigned to a secondary interface in a launch template.
+    record LaunchTemplateSecondaryInterfaceIpv6Address
+        -- The IPv6 address.
+        Ipv6Address: string
+    end
+
     -- Describes a private IPv4 address specification for a secondary interface.
     record SecondaryInterfacePrivateIpAddressSpecification
         -- The private IPv4 address.
@@ -12652,6 +13027,14 @@ local record M
         InterfaceType: string
         -- The index of the network card.
         NetworkCardIndex: number
+        -- The IPv6 addresses to assign to the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        Ipv6Addresses: {LaunchTemplateSecondaryInterfaceIpv6Address}
+        -- The number of IPv6 addresses to assign to the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        Ipv6AddressCount: number
+        -- The number of ENA queues to create for the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        EnaQueueCount: number
+        -- The VLAN mode of the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        VlanMode: string
     end
 
     -- The tags specification for the launch template.
@@ -14934,6 +15317,14 @@ local record M
         GatewayId: string
     end
 
+    -- Describes the Automated Internet Firewall that inspects traffic for an internet gateway or egress-only internet gateway route.
+    record IgwFirewall
+        -- The ARN of the firewall that inspects traffic for this route.
+        FirewallArn: string
+        -- The status of the firewall that inspects traffic for this route. Uses the same values as NetworkFirewallAssociation$firewallOnboardingStatus: active, disabling, or pending.
+        Status: string
+    end
+
     enum RouteOrigin
         "CreateRouteTable"
         "CreateRoute"
@@ -14992,6 +15383,8 @@ local record M
         -- The next hop IP address for routes propagated by VPC Route
         -- Server into VPC route tables.
         IpAddress: string
+        -- Information about the Automated Internet Firewall that inspects traffic for this route. The response includes this value only for routes that target an internet gateway or egress-only internet gateway in a VPC that has a firewall. The route target remains the internet gateway or egress-only internet gateway.
+        IgwFirewall: IgwFirewall
     end
 
     -- Describes a route table.
@@ -15021,6 +15414,11 @@ local record M
 
     enum SecondaryNetworkType
         "rdma"
+        "virtual-edge"
+    end
+
+    enum SecondaryNetworkVlanMode
+        "access"
     end
 
     record CreateSecondaryNetworkInput
@@ -15028,12 +15426,20 @@ local record M
         ClientToken: string
         -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
         DryRun: boolean
-        -- The IPv4 CIDR block for the secondary network. The CIDR block size must be between /12 and /28.
+        -- The IPv4 CIDR block for the secondary network. The allowed size for the CIDR block is between /28 netmask (16 IP addresses) and /12 netmask (1,048,576 IP addresses). Required for rdma secondary networks, and not supported for virtual-edge secondary networks.
         Ipv4CidrBlock: string
-        -- The type of secondary network.
+        -- The type of secondary network. To create a virtual edge network, specify virtual-edge.
         NetworkType: string
+        -- The VLAN mode of the secondary network. Required for virtual-edge secondary networks, and not supported for rdma secondary networks.
+        VlanMode: string
         -- The tags to assign to the secondary network.
         TagSpecifications: {TagSpecification}
+        -- The Availability Zone or Local Zone where you run the secondary network. You must specify either AvailabilityZone or AvailabilityZoneId, but not both. Supported only for virtual-edge secondary networks.
+        AvailabilityZone: string
+        -- The ID of the Availability Zone or Local Zone where you run the secondary network. You must specify either AvailabilityZone or AvailabilityZoneId, but not both. This option is preferred over AvailabilityZone because it provides a consistent identifier across Amazon Web Services accounts. Supported only for virtual-edge secondary networks.
+        AvailabilityZoneId: string
+        -- The default native VLAN ID for the secondary network. Secondary subnets that you create in the secondary network use this VLAN. Valid values are from 1 to 4094. The default is 1. Supported only for virtual-edge secondary networks.
+        DefaultNativeVlan: number
     end
 
     enum SecondaryNetworkCidrBlockAssociationState
@@ -15076,14 +15482,22 @@ local record M
         OwnerId: string
         -- The type of the secondary network.
         Type: string
+        -- The VLAN mode of the secondary network. This value is returned only for virtual-edge secondary networks.
+        VlanMode: string
         -- The state of the secondary network.
         State: string
         -- The reason for the current state of the secondary network.
         StateReason: string
-        -- Information about the IPv4 CIDR blocks associated with the secondary network.
+        -- Information about the IPv4 CIDR blocks associated with the secondary network. This value is returned only for rdma secondary networks.
         Ipv4CidrBlockAssociations: {SecondaryNetworkIpv4CidrBlockAssociation}
         -- The tags assigned to the secondary network.
         Tags: {Tag}
+        -- The Availability Zone of the secondary network. This value is returned only for virtual-edge secondary networks.
+        AvailabilityZone: string
+        -- The ID of the Availability Zone of the secondary network. This value is returned only for virtual-edge secondary networks.
+        AvailabilityZoneId: string
+        -- The default native VLAN ID for the secondary network. This value is returned only for virtual-edge secondary networks.
+        DefaultNativeVlan: number
     end
 
     record CreateSecondaryNetworkOutput
@@ -15093,21 +15507,241 @@ local record M
         ClientToken: string
     end
 
+    enum SecondaryNetworkAclAddressType
+        "ipv4"
+        "ipv6"
+    end
+
+    record CreateSecondaryNetworkAclInput
+        -- The address family of the secondary network ACL.
+        AddressType: string
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The ID of the secondary network in which to create the secondary network ACL.
+        SecondaryNetworkId: string
+        -- The tags to assign to the secondary network ACL.
+        TagSpecifications: {TagSpecification}
+    end
+
+    enum SecondaryNetworkAclState
+        "create-in-progress"
+        "create-complete"
+        "create-failed"
+        "update-in-progress"
+        "update-complete"
+        "update-failed"
+        "delete-in-progress"
+        "delete-complete"
+        "delete-failed"
+    end
+
+    -- Describes a secondary network ACL.
+    record SecondaryNetworkAcl
+        -- The ID of the secondary network ACL.
+        SecondaryNetworkAclId: string
+        -- The Amazon Resource Name (ARN) of the secondary network ACL.
+        SecondaryNetworkAclArn: string
+        -- The ID of the secondary network that contains the secondary network ACL.
+        SecondaryNetworkId: string
+        -- The ID of the Amazon Web Services account that owns the secondary network ACL.
+        OwnerId: string
+        -- The ID of the Availability Zone of the secondary network ACL.
+        AvailabilityZoneId: string
+        -- The Availability Zone of the secondary network ACL.
+        AvailabilityZone: string
+        -- The address family of the secondary network ACL.
+        AddressType: string
+        -- The state of the secondary network ACL.
+        State: string
+        -- The reason for the current state of the secondary network ACL.
+        StateReason: string
+        -- The tags assigned to the secondary network ACL.
+        Tags: {Tag}
+    end
+
+    record CreateSecondaryNetworkAclOutput
+        -- Information about the secondary network ACL.
+        SecondaryNetworkAcl: SecondaryNetworkAcl
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    record CreateSecondaryNetworkAclAssociationInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The ID of the secondary network ACL.
+        SecondaryNetworkAclId: string
+        -- The ID of the secondary subnet.
+        SecondarySubnetId: string
+        -- The tags to assign to the secondary network ACL association.
+        TagSpecifications: {TagSpecification}
+    end
+
+    enum SecondaryNetworkAclAssociationState
+        "create-in-progress"
+        "create-complete"
+        "create-failed"
+        "update-in-progress"
+        "update-complete"
+        "update-failed"
+        "delete-in-progress"
+        "delete-complete"
+        "delete-failed"
+    end
+
+    -- Describes an association between a secondary network ACL and a secondary subnet.
+    record SecondaryNetworkAclAssociation
+        -- The ID of the association.
+        SecondaryNetworkAclAssociationId: string
+        -- The Amazon Resource Name (ARN) of the association.
+        SecondaryNetworkAclAssociationArn: string
+        -- The ID of the secondary network ACL.
+        SecondaryNetworkAclId: string
+        -- The ID of the secondary subnet.
+        SecondarySubnetId: string
+        -- The ID of the Amazon Web Services account that owns the association.
+        OwnerId: string
+        -- The ID of the Availability Zone of the association.
+        AvailabilityZoneId: string
+        -- The Availability Zone of the association.
+        AvailabilityZone: string
+        -- The state of the association.
+        State: string
+        -- The reason for the current state of the association.
+        StateReason: string
+        -- The tags assigned to the association.
+        Tags: {Tag}
+    end
+
+    record CreateSecondaryNetworkAclAssociationOutput
+        -- Information about the secondary network ACL association.
+        SecondaryNetworkAclAssociation: SecondaryNetworkAclAssociation
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    enum SecondaryNetworkAclEntryAction
+        "allow"
+        "deny"
+    end
+
+    enum SecondaryNetworkAclEntryDirection
+        "ingress"
+        "egress"
+    end
+
+    -- Describes the ICMP type and code that a secondary network ACL entry applies to.
+    record SecondaryNetworkAclEntryIcmpTypeCodeRequest
+        -- The ICMP code. Specify -1 for all codes for the ICMP type, or a code from 0 to 255. Code is required when you specify IcmpTypeCode.
+        Code: number
+        -- The ICMP type. Specify -1 for all types, or a type from 0 to 255. Type is required when you specify IcmpTypeCode.
+        Type: number
+    end
+
+    -- Describes a range of ports for a secondary network ACL entry.
+    record SecondaryNetworkAclEntryPortRangeRequest
+        -- The first port in the range. Valid values are from 0 to 65535. The value must be less than or equal to To.
+        From: number
+        -- The last port in the range. Valid values are from 0 to 65535.
+        To: number
+    end
+
+    -- Describes an entry to add to a secondary network ACL.
+    record SecondaryNetworkAclEntryRequest
+        -- The action to take on traffic that matches the entry.
+        Action: string
+        -- The direction of traffic that the entry applies to.
+        Direction: string
+        -- The ICMP type and code that the entry applies to. An ICMP type and code is required for ICMP (protocol 1) and ICMPv6 (protocol 58), and isn't accepted for any other protocol.
+        IcmpTypeCode: SecondaryNetworkAclEntryIcmpTypeCodeRequest
+        -- The IPv4 CIDR block that the entry matches. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both, and it must match the address family of the secondary network ACL.
+        Ipv4CidrBlock: string
+        -- The IPv6 CIDR block that the entry matches. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both, and it must match the address family of the secondary network ACL.
+        Ipv6CidrBlock: string
+        -- The range of ports that the entry applies to. A port range is required for TCP (protocol 6) and UDP (protocol 17), and isn't accepted for any other protocol.
+        PortRange: SecondaryNetworkAclEntryPortRangeRequest
+        -- The protocol number that the entry applies to. Specify -1 for all protocols, or a protocol number from 0 to 255.
+        Protocol: number
+        -- The rule number of the entry. Entries are evaluated in order, starting with the lowest rule number.
+        -- Constraints: Positive integer from 1 to 32766.
+        RuleNumber: number
+    end
+
+    record CreateSecondaryNetworkAclEntriesInput
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The entries to create.
+        Entries: {SecondaryNetworkAclEntryRequest}
+        -- The ID of the secondary network ACL.
+        SecondaryNetworkAclId: string
+    end
+
+    -- Describes the ICMP type and code that a secondary network ACL entry applies to.
+    record SecondaryNetworkAclEntryIcmpTypeCode
+        -- The ICMP code. -1 indicates all codes for the ICMP type.
+        Code: number
+        -- The ICMP type. -1 indicates all types.
+        Type: number
+    end
+
+    -- Describes a range of ports for a secondary network ACL entry.
+    record SecondaryNetworkAclEntryPortRange
+        -- The first port in the range, or -1 (all ports) for a protocol other than TCP (protocol 6) or UDP (protocol 17).
+        From: number
+        -- The last port in the range, or -1 (all ports) for a protocol other than TCP (protocol 6) or UDP (protocol 17).
+        To: number
+    end
+
+    -- Describes an entry in a secondary network ACL.
+    record SecondaryNetworkAclEntry
+        -- The ID of the secondary network ACL.
+        SecondaryNetworkAclId: string
+        -- The rule number of the entry. Entries are evaluated in order, starting with the lowest rule number.
+        RuleNumber: number
+        -- The protocol number that the entry applies to.
+        Protocol: number
+        -- The range of ports that the entry applies to. For a protocol other than TCP (protocol 6) or UDP (protocol 17), from and to are both -1.
+        PortRange: SecondaryNetworkAclEntryPortRange
+        -- The ICMP type and code that the entry applies to. Returned only for entries that specify the ICMP (protocol 1) or ICMPv6 (protocol 58) protocol.
+        IcmpTypeCode: SecondaryNetworkAclEntryIcmpTypeCode
+        -- The IPv4 CIDR block that the entry matches.
+        Ipv4CidrBlock: string
+        -- The IPv6 CIDR block that the entry matches.
+        Ipv6CidrBlock: string
+        -- The direction of traffic that the entry applies to.
+        Direction: string
+        -- The action to take on traffic that matches the entry.
+        Action: string
+        -- The ID of the Amazon Web Services account that owns the secondary network ACL.
+        OwnerId: string
+    end
+
+    record CreateSecondaryNetworkAclEntriesOutput
+        -- Information about the entries that were created.
+        SecondaryNetworkAclEntries: {SecondaryNetworkAclEntry}
+    end
+
     record CreateSecondarySubnetInput
         -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
         ClientToken: string
-        -- The Availability Zone for the secondary subnet. You cannot specify both AvailabilityZone and AvailabilityZoneId in the same request.
+        -- The Availability Zone for the secondary subnet. You must specify either AvailabilityZone or AvailabilityZoneId, but not both. For a secondary subnet in a virtual-edge secondary network, specify the Availability Zone that you specified when you created the secondary network.
         AvailabilityZone: string
-        -- The ID of the Availability Zone for the secondary subnet. This option is preferred over AvailabilityZone as it provides a consistent identifier across Amazon Web Services accounts. You cannot specify both AvailabilityZone and AvailabilityZoneId in the same request.
+        -- The ID of the Availability Zone for the secondary subnet. You must specify either AvailabilityZone or AvailabilityZoneId, but not both. For a secondary subnet in a virtual-edge secondary network, specify the Availability Zone that you specified when you created the secondary network. This option is preferred over AvailabilityZone because it provides a consistent identifier across Amazon Web Services accounts.
         AvailabilityZoneId: string
         -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
         DryRun: boolean
-        -- The IPv4 CIDR block for the secondary subnet. The CIDR block size must be between /12 and /28.
+        -- The IPv4 CIDR block for the secondary subnet. The allowed size for the CIDR block is between /28 netmask and /12 netmask.
         Ipv4CidrBlock: string
         -- The ID of the secondary network in which to create the secondary subnet.
         SecondaryNetworkId: string
         -- The tags to assign to the secondary subnet.
         TagSpecifications: {TagSpecification}
+        -- The IPv6 CIDR block for the secondary subnet. The CIDR block size must be between /44 and /64. Supported only for virtual-edge secondary networks.
+        Ipv6CidrBlock: string
     end
 
     enum SecondarySubnetCidrBlockAssociationState
@@ -15125,6 +15759,18 @@ local record M
         AssociationId: string
         -- The IPv4 CIDR block.
         CidrBlock: string
+        -- The state of the CIDR block association.
+        State: string
+        -- The reason for the current state of the CIDR block association.
+        StateReason: string
+    end
+
+    -- Describes an IPv6 CIDR block associated with a secondary subnet.
+    record SecondarySubnetIpv6CidrBlockAssociation
+        -- The association ID for the IPv6 CIDR block.
+        AssociationId: string
+        -- The IPv6 CIDR block.
+        Ipv6CidrBlock: string
         -- The state of the CIDR block association.
         State: string
         -- The reason for the current state of the CIDR block association.
@@ -15164,6 +15810,8 @@ local record M
         StateReason: string
         -- The tags assigned to the secondary subnet.
         Tags: {Tag}
+        -- Information about the IPv6 CIDR blocks associated with the secondary subnet. This value is returned only for secondary subnets in virtual-edge secondary networks.
+        Ipv6CidrBlockAssociations: {SecondarySubnetIpv6CidrBlockAssociation}
     end
 
     record CreateSecondarySubnetOutput
@@ -16423,6 +17071,16 @@ local record M
     record CreateTransitGatewayPeeringAttachmentRequestOptions
         -- Indicates whether dynamic routing is enabled or disabled.
         DynamicRouting: string
+        -- Specifies whether you allow multipath resilience for the requester side of the transit gateway peering attachment.
+        -- Multipath resilience is supported only for inter-Region transit gateway peering attachments between supported Regions. It takes effect
+        -- only when both the requester and the accepter allow it. If you don't specify this parameter, the default is false.
+        AllowMultipathResilience: boolean
+        -- The multipath resilience mode. You can specify this parameter only if
+        -- AllowMultipathResilience is true.
+        -- The following value is valid:
+        -- always-on – Replicates traffic across multiple network paths while multipath resilience is in effect.
+        -- If AllowMultipathResilience is true and you don't specify a mode, the default is always-on.
+        MultipathResilienceMode: string
     end
 
     record CreateTransitGatewayPeeringAttachmentInput
@@ -17256,8 +17914,485 @@ local record M
         VerifiedAccessTrustProvider: VerifiedAccessTrustProvider
     end
 
+    record CreateVirtualEdgeNetworkGatewayInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The ID of the secondary network in which to create the virtual edge network gateway.
+        SecondaryNetworkId: string
+        -- The tags to assign to the virtual edge network gateway.
+        TagSpecifications: {TagSpecification}
+    end
+
+    enum VirtualEdgeNetworkGatewayState
+        "create-in-progress"
+        "create-complete"
+        "create-failed"
+        "update-in-progress"
+        "update-complete"
+        "update-failed"
+        "delete-in-progress"
+        "delete-complete"
+        "delete-failed"
+    end
+
+    -- Describes a virtual edge network gateway.
+    record VirtualEdgeNetworkGateway
+        -- The ID of the virtual edge network gateway.
+        VirtualEdgeNetworkGatewayId: string
+        -- The Amazon Resource Name (ARN) of the virtual edge network gateway.
+        VirtualEdgeNetworkGatewayArn: string
+        -- The ID of the Amazon Web Services account that owns the virtual edge network gateway.
+        OwnerId: string
+        -- The ID of the secondary network that contains the virtual edge network gateway.
+        SecondaryNetworkId: string
+        -- The ID of the Availability Zone of the virtual edge network gateway.
+        AvailabilityZoneId: string
+        -- The Availability Zone of the virtual edge network gateway.
+        AvailabilityZone: string
+        -- The state of the virtual edge network gateway.
+        State: string
+        -- The reason for the current state of the virtual edge network gateway.
+        StateReason: string
+        -- The tags assigned to the virtual edge network gateway.
+        Tags: {Tag}
+    end
+
+    record CreateVirtualEdgeNetworkGatewayOutput
+        -- Information about the virtual edge network gateway.
+        VirtualEdgeNetworkGateway: VirtualEdgeNetworkGateway
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    enum VirtualEdgeNetworkGatewayAllowedAdvertisementType
+        "internet"
+        "aws-global-network"
+    end
+
+    record CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput
+        -- The ID of the virtual edge network gateway.
+        VirtualEdgeNetworkGatewayId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The ID of the IPAM pool that manages the CIDR block to advertise. If you specify IpamPoolId, you must also specify Ipv4CidrBlock or Ipv6CidrBlock.
+        IpamPoolId: string
+        -- The IPv4 CIDR block that the virtual edge network gateway is allowed to advertise. The CIDR block must be within a CIDR provisioned to the IPAM pool that you specify in IpamPoolId, and its prefix length must be /24 or shorter. The CIDR block must not overlap with an existing allowed advertisement from the same IPAM pool in the same Availability Zone.
+        Ipv4CidrBlock: string
+        -- The netmask length of the IPv4 CIDR block for Amazon to allocate. Valid values are from 28 to 30. You can't specify Ipv4NetmaskLength with IpamPoolId or a CIDR block. When you specify a netmask length, the only supported type is internet.
+        Ipv4NetmaskLength: number
+        -- The IPv6 CIDR block that the virtual edge network gateway is allowed to advertise. The CIDR block must be within a CIDR provisioned to the IPAM pool that you specify in IpamPoolId, and its prefix length must be /48 or shorter. The CIDR block must not overlap with an existing allowed advertisement from the same IPAM pool in the same Availability Zone.
+        Ipv6CidrBlock: string
+        -- The netmask length of the IPv6 CIDR block for Amazon to allocate. Valid values are from 52 to 64. You can't specify Ipv6NetmaskLength with IpamPoolId or a CIDR block. When you specify a netmask length, the only supported type is internet.
+        Ipv6NetmaskLength: number
+        -- The locations where the CIDR block can be advertised. internet also includes aws-global-network, so you can't specify both.
+        -- If you specify a netmask length instead of an IPAM pool and CIDR block, the only supported type is internet. The type defaults to internet if you omit this parameter. Otherwise, you must specify at least one type.
+        Types: {string}
+    end
+
+    enum VirtualEdgeNetworkGatewayAllowedAdvertisementState
+        "create-in-progress"
+        "create-complete"
+        "create-failed"
+        "delete-in-progress"
+        "delete-complete"
+        "delete-failed"
+    end
+
+    -- Describes an allowed advertisement for a virtual edge network gateway.
+    record VirtualEdgeNetworkGatewayAllowedAdvertisement
+        -- The ID of the virtual edge network gateway.
+        VirtualEdgeNetworkGatewayId: string
+        -- The ID of the IPAM pool that manages the CIDR block.
+        IpamPoolId: string
+        -- The IPv4 CIDR block that the virtual edge network gateway is allowed to advertise.
+        Ipv4CidrBlock: string
+        -- The IPv6 CIDR block that the virtual edge network gateway is allowed to advertise.
+        Ipv6CidrBlock: string
+        -- The ID of the Amazon Web Services account that owns the allowed advertisement.
+        OwnerId: string
+        -- The state of the allowed advertisement.
+        State: string
+        -- The reason for the current state of the allowed advertisement.
+        StateReason: string
+        -- The locations where the CIDR block can be advertised.
+        Types: {string}
+    end
+
+    record CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput
+        -- Information about the allowed advertisement.
+        VirtualEdgeNetworkGatewayAllowedAdvertisement: VirtualEdgeNetworkGatewayAllowedAdvertisement
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteReachabilityScope
+        "internet"
+        "aws-global-network"
+    end
+
+    -- Describes a target of a virtual edge network gateway route.
+    record VirtualEdgeNetworkGatewayRouteTargetRequest
+        -- The ID of the secondary subnet.
+        SecondarySubnetId: string
+        -- The ID of the secondary interface.
+        SecondaryInterfaceId: string
+        -- The IPv4 address of the target.
+        Ipv4Address: string
+        -- The IPv6 address of the target.
+        Ipv6Address: string
+        -- The weight of the target. A weight of 1 sends traffic to the target. A weight of 0 stops sending traffic to the target. The default is 1.
+        Weight: number
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteTargetType
+        "blackhole"
+        "internet"
+        "subnet"
+    end
+
+    -- Describes a static route to create in a virtual edge network gateway route table.
+    record VirtualEdgeNetworkGatewayRouteRequest
+        -- The IPv4 CIDR block used for the destination match. You must specify either Ipv4DestinationCidrBlock or Ipv6DestinationCidrBlock, but not both, and it must match the address family of the route table.
+        Ipv4DestinationCidrBlock: string
+        -- The IPv6 CIDR block used for the destination match. You must specify either Ipv4DestinationCidrBlock or Ipv6DestinationCidrBlock, but not both, and it must match the address family of the route table.
+        Ipv6DestinationCidrBlock: string
+        -- The type of target for the route, which determines where the gateway forwards matching traffic. Valid values:
+        -- blackhole – Drops matching traffic.
+        -- internet – Forwards matching traffic to the internet.
+        -- subnet – Forwards matching traffic to a secondary subnet.
+        TargetType: string
+        -- The targets of the route. For the target type subnet, you must specify at least one target. For the target types blackhole and internet, you can't specify targets.
+        Targets: {VirtualEdgeNetworkGatewayRouteTargetRequest}
+        -- The reachability scopes of the route, which determine where the route is advertised. You can specify reachability scopes only for routes with the target type subnet. If you don't specify a reachability scope, the route isn't advertised.
+        ReachabilityScopes: {string}
+        -- The route preference. The gateway uses the most specific route that matches a destination. When routes for the same destination conflict, the route with the lowest route preference takes precedence. Valid values are from 0 to 255. The default is 1.
+        RoutePreference: number
+    end
+
+    record CreateVirtualEdgeNetworkGatewayRoutesInput
+        -- The ID of the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTableId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The routes to create.
+        Routes: {VirtualEdgeNetworkGatewayRouteRequest}
+    end
+
+    -- Describes a target of a virtual edge network gateway route.
+    record VirtualEdgeNetworkGatewayRouteTarget
+        -- The ID of the secondary subnet.
+        SecondarySubnetId: string
+        -- The ID of the secondary interface.
+        SecondaryInterfaceId: string
+        -- The IPv4 address of the target.
+        Ipv4Address: string
+        -- The IPv6 address of the target.
+        Ipv6Address: string
+        -- The weight of the target.
+        Weight: number
+    end
+
+    -- Describes a static route in a virtual edge network gateway route table.
+    record VirtualEdgeNetworkGatewayRoute
+        -- The ID of the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTableId: string
+        -- The IPv4 CIDR block used for the destination match.
+        Ipv4DestinationCidrBlock: string
+        -- The IPv6 CIDR block used for the destination match.
+        Ipv6DestinationCidrBlock: string
+        -- The type of target for the route, which determines where the gateway forwards matching traffic. Valid values:
+        -- blackhole – Drops matching traffic.
+        -- internet – Forwards matching traffic to the internet.
+        -- subnet – Forwards matching traffic to a secondary subnet.
+        TargetType: string
+        -- The targets that the route forwards traffic to. A target is one of the following:
+        -- A blackhole, which drops the traffic.
+        -- An IP address.
+        -- A secondary subnet.
+        -- The internet.
+        Targets: {VirtualEdgeNetworkGatewayRouteTarget}
+        -- The reachability scopes of the route, which determine where the route is advertised.
+        ReachabilityScopes: {string}
+        -- The route preference. The gateway uses the most specific route that matches a destination. When routes for the same destination conflict, the route with the lowest route preference takes precedence. The default is 1 for static routes and 100 for routes learned from route server peers.
+        RoutePreference: number
+        -- The maximum transmission unit (MTU), in bytes, for the route. The MTU is 1500 for routes with the target type internet, and 8500 for other routes.
+        Mtu: number
+        -- The ID of the Amazon Web Services account that owns the route.
+        OwnerId: string
+    end
+
+    record CreateVirtualEdgeNetworkGatewayRoutesOutput
+        -- Information about the routes that were created.
+        VirtualEdgeNetworkGatewayRoutes: {VirtualEdgeNetworkGatewayRoute}
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteTableAddressType
+        "ipv4"
+        "ipv6"
+    end
+
+    record CreateVirtualEdgeNetworkGatewayRouteTableInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- The ID of the virtual edge network gateway in which to create the route table.
+        VirtualEdgeNetworkGatewayId: string
+        -- The address family of the route table.
+        AddressType: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The tags to assign to the virtual edge network gateway route table.
+        TagSpecifications: {TagSpecification}
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteTableState
+        "create-in-progress"
+        "create-complete"
+        "create-failed"
+        "update-in-progress"
+        "update-complete"
+        "update-failed"
+        "delete-in-progress"
+        "delete-complete"
+        "delete-failed"
+    end
+
+    -- Describes a virtual edge network gateway route table.
+    record VirtualEdgeNetworkGatewayRouteTable
+        -- The ID of the route table.
+        VirtualEdgeNetworkGatewayRouteTableId: string
+        -- The Amazon Resource Name (ARN) of the route table.
+        VirtualEdgeNetworkGatewayRouteTableArn: string
+        -- The ID of the virtual edge network gateway that contains the route table.
+        VirtualEdgeNetworkGatewayId: string
+        -- The ID of the Amazon Web Services account that owns the route table.
+        OwnerId: string
+        -- The address family of the route table.
+        AddressType: string
+        -- The ID of the Availability Zone of the route table.
+        AvailabilityZoneId: string
+        -- The Availability Zone of the route table.
+        AvailabilityZone: string
+        -- The state of the route table.
+        State: string
+        -- The reason for the current state of the route table.
+        StateReason: string
+        -- The tags assigned to the route table.
+        Tags: {Tag}
+    end
+
+    record CreateVirtualEdgeNetworkGatewayRouteTableOutput
+        -- Information about the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTable: VirtualEdgeNetworkGatewayRouteTable
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    -- Describes a route filter for a virtual edge network gateway route table association.
+    record VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest
+        -- The maximum prefix length of routes that route server peers can advertise. Routes that are more specific are filtered out of the forwarding information base (FIB). For IPv4 route tables, the value must be between 12 and 28. For IPv6 route tables, the value must be between 44 and 64. If you don't specify a value, no maximum prefix length applies.
+        MaxPrefixLength: number
+    end
+
+    -- Describes the BGP options for routes advertised by route server peers in the associated secondary subnet.
+    record VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest
+        -- Indicates whether to propagate routes that route server peers advertise to the forwarding information base (FIB). If false, route server peers can establish BGP sessions and their routes are added to the routing information base (RIB), but the routes are filtered out of the FIB. The default is true.
+        RoutePropagationEnabled: boolean
+        -- The route filter for routes that route server peers advertise.
+        RouteFilter: VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest
+    end
+
+    record CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput
+        -- The BGP options for routes advertised by route server peers in the secondary subnet.
+        BgpOptions: VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- The ID of the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTableId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The ID of the secondary subnet.
+        SecondarySubnetId: string
+        -- The tags to assign to the virtual edge network gateway route table association.
+        TagSpecifications: {TagSpecification}
+    end
+
+    -- Describes a route filter for a virtual edge network gateway route table association.
+    record VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter
+        -- The maximum prefix length of routes that route server peers can advertise. Routes that are more specific are filtered out of the forwarding information base (FIB).
+        MaxPrefixLength: number
+    end
+
+    -- Describes the BGP options for routes advertised by route server peers in the associated secondary subnet.
+    record VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions
+        -- Indicates whether routes that route server peers advertise are propagated to the forwarding information base (FIB).
+        RoutePropagationEnabled: boolean
+        -- The route filter for routes that route server peers advertise.
+        RouteFilter: VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteTableAssociationState
+        "create-in-progress"
+        "create-complete"
+        "create-failed"
+        "update-in-progress"
+        "update-complete"
+        "update-failed"
+        "delete-in-progress"
+        "delete-complete"
+        "delete-failed"
+    end
+
+    -- Describes an association between a virtual edge network gateway route table and a secondary subnet.
+    record VirtualEdgeNetworkGatewayRouteTableAssociation
+        -- The ID of the association.
+        VirtualEdgeNetworkGatewayRouteTableAssociationId: string
+        -- The Amazon Resource Name (ARN) of the association.
+        VirtualEdgeNetworkGatewayRouteTableAssociationArn: string
+        -- The ID of the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTableId: string
+        -- The ID of the secondary subnet.
+        SecondarySubnetId: string
+        -- The ID of the Amazon Web Services account that owns the association.
+        OwnerId: string
+        -- The ID of the Availability Zone of the association.
+        AvailabilityZoneId: string
+        -- The Availability Zone of the association.
+        AvailabilityZone: string
+        -- The BGP options for routes advertised by route server peers in the secondary subnet.
+        BgpOptions: VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions
+        -- The state of the association.
+        State: string
+        -- The reason for the current state of the association.
+        StateReason: string
+        -- The tags assigned to the association.
+        Tags: {Tag}
+    end
+
+    record CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput
+        -- Information about the virtual edge network gateway route table association.
+        VirtualEdgeNetworkGatewayRouteTableAssociation: VirtualEdgeNetworkGatewayRouteTableAssociation
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    -- Describes the Bidirectional Forwarding Detection (BFD) configuration for a virtual edge network route server peer.
+    record VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest
+        -- The minimum interval, in milliseconds, between BFD control packets. Valid values are from 100 to 30000. The default is 100.
+        Duration: number
+        -- The number of consecutive BFD control packets that can be missed before the peer is considered unavailable. Valid values are from 3 to 10. The default is 3.
+        Multiplier: number
+    end
+
+    enum VirtualEdgeNetworkRouteServerPeerLivenessDetection
+        "bgp-keepalive"
+        "bfd"
+    end
+
+    -- Describes the BGP options for a virtual edge network route server peer.
+    record VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest
+        -- The autonomous system number (ASN) of the peer. The ASN must be a private ASN in the range 64512-65534 or 4200000000-4294967294.
+        PeerAsn: number
+        -- The method used to detect whether the peer is available. The default is bgp-keepalive.
+        PeerLivenessDetection: string
+        -- The BFD configuration for the peer. You can specify this only when PeerLivenessDetection is bfd.
+        BfdConfiguration: VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest
+    end
+
+    enum VirtualEdgeNetworkRouteServerPeerEndpoint
+        "endpoint-1"
+        "endpoint-2"
+    end
+
+    record CreateVirtualEdgeNetworkRouteServerPeerInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- The autonomous system number (ASN) for the Amazon side of the BGP session. The ASN must be a private ASN in the range 64512-65534 or 4200000000-4294967294.
+        AmazonSideAsn: number
+        -- The BGP options for the route server peer.
+        BgpOptions: VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The IPv4 CIDR block of the instance IP addresses that are authorized to establish BGP sessions with the route server endpoint. Specify Ipv4PeerAddressRange for an IPv4 secondary subnet or Ipv6PeerAddressRange for an IPv6 secondary subnet, but not both. The range must be within the CIDR block of the secondary subnet and must not include the subnet's reserved IP addresses. It must not overlap the peer address range of another route server peer on the same route server endpoint. Route server peers on different endpoints can use the same range, which is the expected configuration for a redundant pair.
+        Ipv4PeerAddressRange: string
+        -- The IPv6 CIDR block of the instance IP addresses that are authorized to establish BGP sessions with the route server endpoint. Specify Ipv4PeerAddressRange for an IPv4 secondary subnet or Ipv6PeerAddressRange for an IPv6 secondary subnet, but not both. The range must be within the CIDR block of the secondary subnet and must not include the subnet's reserved IP addresses. It must not overlap the peer address range of another route server peer on the same route server endpoint. Route server peers on different endpoints can use the same range, which is the expected configuration for a redundant pair.
+        Ipv6PeerAddressRange: string
+        -- The ID of the secondary subnet in which to create the route server peer.
+        SecondarySubnetId: string
+        -- The tags to assign to the route server peer.
+        TagSpecifications: {TagSpecification}
+        -- The route server endpoint in the secondary subnet to peer with. Each route server peer connects to one endpoint, and each endpoint is an independent BGP speaker.
+        -- For redundancy, create a route server peer for each endpoint, with the same peer address range, ASNs, and BGP options. If you create a peer for only one endpoint, BGP sessions to the other endpoint don't come up and you have no route server redundancy.
+        RouteServerEndpoint: string
+    end
+
+    -- Describes the Bidirectional Forwarding Detection (BFD) configuration for a virtual edge network route server peer.
+    record VirtualEdgeNetworkRouteServerPeerBfdConfiguration
+        -- The minimum interval, in milliseconds, between BFD control packets.
+        Duration: number
+        -- The number of consecutive BFD control packets that can be missed before the peer is considered unavailable.
+        Multiplier: number
+    end
+
+    -- Describes the BGP options for a virtual edge network route server peer.
+    record VirtualEdgeNetworkRouteServerPeerBgpOptions
+        -- The autonomous system number (ASN) of the peer.
+        PeerAsn: number
+        -- The method used to detect whether the peer is available.
+        PeerLivenessDetection: string
+        -- The BFD configuration for the peer.
+        BfdConfiguration: VirtualEdgeNetworkRouteServerPeerBfdConfiguration
+    end
+
+    enum VirtualEdgeNetworkRouteServerPeerState
+        "create-in-progress"
+        "create-complete"
+        "create-failed"
+        "delete-in-progress"
+        "delete-complete"
+        "delete-failed"
+    end
+
+    -- Describes a virtual edge network route server peer. Routes that your instances advertise over its BGP sessions are added to the routing information base (RIB) of the associated gateway route table.
+    record VirtualEdgeNetworkRouteServerPeer
+        -- The ID of the route server peer.
+        VirtualEdgeNetworkRouteServerPeerId: string
+        -- The Amazon Resource Name (ARN) of the route server peer.
+        VirtualEdgeNetworkRouteServerPeerArn: string
+        -- The ID of the secondary subnet.
+        SecondarySubnetId: string
+        -- The ID of the Amazon Web Services account that owns the route server peer.
+        OwnerId: string
+        -- The ID of the Availability Zone of the route server peer.
+        AvailabilityZoneId: string
+        -- The Availability Zone of the route server peer.
+        AvailabilityZone: string
+        -- The autonomous system number (ASN) for the Amazon side of the BGP session.
+        AmazonSideAsn: number
+        -- The IPv4 CIDR block of the instance IP addresses that are authorized to establish BGP sessions with the route server endpoint.
+        Ipv4PeerAddressRange: string
+        -- The IPv6 CIDR block of the instance IP addresses that are authorized to establish BGP sessions with the route server endpoint.
+        Ipv6PeerAddressRange: string
+        -- The BGP options for the route server peer.
+        BgpOptions: VirtualEdgeNetworkRouteServerPeerBgpOptions
+        -- The state of the route server peer.
+        State: string
+        -- The reason for the current state of the route server peer.
+        StateReason: string
+        -- The tags assigned to the route server peer.
+        Tags: {Tag}
+        -- The route server endpoint that the route server peer connects to.
+        RouteServerEndpoint: string
+    end
+
+    record CreateVirtualEdgeNetworkRouteServerPeerOutput
+        -- Information about the route server peer.
+        VirtualEdgeNetworkRouteServerPeer: VirtualEdgeNetworkRouteServerPeer
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
     record CreateVolumeInput
-        -- The ID of the Availability Zone in which to create the volume. For example, us-east-1a.
+        -- The name of the Availability Zone in which to create the volume. For example, us-east-1a.
         -- Either AvailabilityZone or AvailabilityZoneId must be specified,
         -- but not both.
         AvailabilityZone: string
@@ -17275,12 +18410,14 @@ local record M
         -- instance types.
         Encrypted: boolean
         -- The number of I/O operations per second (IOPS) to provision for the volume.
-        -- Required for io1 and io2 volumes. Optional for gp3
-        -- volumes. Omit for all other volume types.
+        -- Required for io1, io2, and io2a volumes. Optional for
+        -- gp3 and gp3a volumes. Omit for all other volume types.
         -- Valid ranges:
         -- gp3: 3,000 (default) - 80,000 IOPS
+        -- gp3a: 1,000 - 80,000 IOPS. Default: 3,000
         -- io1: 100 - 64,000 IOPS
         -- io2: 100 - 256,000 IOPS
+        -- io2a: 100 - 256,000 IOPS
         -- Instances built on the Nitro System can support up to 256,000 IOPS. Other instances can support up to 32,000
         -- IOPS.
         Iops: number
@@ -17306,8 +18443,10 @@ local record M
         -- Valid sizes:
         -- gp2: 1 - 16,384 GiB
         -- gp3: 1 - 65,536 GiB
+        -- gp3a: 1 - 65,536 GiB
         -- io1: 4 - 16,384 GiB
         -- io2: 4 - 65,536 GiB
+        -- io2a: 4 - 65,536 GiB
         -- st1 and sc1: 125 - 16,384 GiB
         -- standard: 1 - 1024 GiB
         Size: number
@@ -17315,7 +18454,9 @@ local record M
         SnapshotId: string
         -- The volume type. This parameter can be one of the following values:
         -- General Purpose SSD: gp2 | gp3
+        -- General Purpose Adaptive SSD: gp3a
         -- Provisioned IOPS SSD: io1 | io2
+        -- Provisioned IOPS Adaptive SSD: io2a
         -- Throughput Optimized HDD: st1
         -- Cold HDD: sc1
         -- Magnetic: standard
@@ -17328,12 +18469,12 @@ local record M
         TagSpecifications: {TagSpecification}
         -- Indicates whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the
         -- volume to up to 16 Instances built on the Nitro System in the same Availability Zone. This parameter is
-        -- supported with io1 and io2 volumes only. For more information,
+        -- supported with io1, io2, and io2a volumes only. For more information,
         -- see
         -- Amazon EBS Multi-Attach in the Amazon EBS User Guide.
         MultiAttachEnabled: boolean
         -- The throughput to provision for the volume, in MiB/s. Supported for gp3
-        -- volumes only. Omit for all other volume types.
+        -- and gp3a volumes only. Omit for all other volume types.
         -- Valid Range: 125 - 2000 MiB/s
         Throughput: number
         -- Unique, case-sensitive identifier that you provide to ensure the idempotency
@@ -17358,6 +18499,15 @@ local record M
         VolumeInitializationRate: number
         -- Reserved for internal use.
         Operator: OperatorRequest
+        -- The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone
+        -- volume, specify the configuration type and the standby Availability Zone.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfigurationRequest
+        -- Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume using DescribeVolumes. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see Amazon EBS TRIM in the Amazon EBS User Guide.
+        -- If you omit this parameter, the default is enabled for gp3a and io2a volumes, and disabled for gp2, gp3, io1, io2, sc1, and st1 volumes.
+        -- Valid values:
+        -- enabled: The volume reports TRIM support to the operating system.
+        -- disabled: The volume does not report TRIM support to the operating system.
+        TrimOnAttach: string
         -- Checks whether you have the required permissions for the action, without actually making the request,
         -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
         -- Otherwise, it is UnauthorizedOperation.
@@ -17373,7 +18523,7 @@ local record M
         -- The ID of the source volume from which the volume copy was created. Only for
         -- volume copies.
         SourceVolumeId: string
-        -- The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents
+        -- The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents
         -- the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline
         -- performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
         Iops: number
@@ -17400,6 +18550,14 @@ local record M
         VolumeArn: string
         -- The ID of the Amazon Web Services account that owns the volume.
         OwnerId: string
+        -- The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone
+        -- volumes.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
+        -- Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see Amazon EBS TRIM in the Amazon EBS User Guide.
+        -- Valid values:
+        -- enabled: The volume reports TRIM support to the operating system.
+        -- disabled: The volume does not report TRIM support to the operating system.
+        TrimOnAttach: string
         -- The ID of the volume.
         VolumeId: string
         -- The size of the volume, in GiBs.
@@ -17448,7 +18606,7 @@ local record M
         VpcLatticeExclusion: string
         -- Specifies whether to exclude Elastic File System traffic from encryption enforcement.
         ElasticFileSystemExclusion: string
-        -- Specifies whether to exclude AWS Global Accelerator traffic from encryption enforcement.
+        -- Specifies whether to exclude Amazon Web Services Global Accelerator traffic from encryption enforcement.
         GlobalAcceleratorExclusion: string
         -- Specifies whether to exclude Amazon API Gateway V2 traffic from encryption enforcement.
         ApiGatewayV2Exclusion: string
@@ -18053,6 +19211,21 @@ local record M
         ClientToken: string
     end
 
+    -- The VPC peering connection options to apply to the requester VPC when you create a VPC peering connection.
+    record CreatePeeringConnectionOptionsRequest
+        -- Specifies whether you allow multipath resilience for the requester VPC. Multipath resilience is supported only
+        -- for inter-Region VPC peering connections between supported Regions. It takes effect only when both the requester and the
+        -- accepter allow it. Accepting the VPC peering connection request also allows multipath resilience
+        -- for the accepter VPC. If you don't specify this parameter, the default is false.
+        AllowMultipathResilience: boolean
+        -- The multipath resilience mode. You can specify this parameter only if
+        -- AllowMultipathResilience is true.
+        -- The following value is valid:
+        -- always-on – Replicates traffic across multiple network paths while multipath resilience is in effect.
+        -- If AllowMultipathResilience is true and you don't specify a mode, the default is always-on.
+        MultipathResilienceMode: string
+    end
+
     record CreateVpcPeeringConnectionInput
         -- The Region code for the accepter VPC, if the accepter VPC is located in a Region
         -- other than the Region in which you make the request.
@@ -18060,6 +19233,8 @@ local record M
         PeerRegion: string
         -- The tags to assign to the peering connection.
         TagSpecifications: {TagSpecification}
+        -- The VPC peering connection options to apply to the requester VPC.
+        RequesterPeeringConnectionOptions: CreatePeeringConnectionOptionsRequest
         -- Checks whether you have the required permissions for the action, without actually making the request,
         -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
         -- Otherwise, it is UnauthorizedOperation.
@@ -18284,14 +19459,15 @@ local record M
         -- phase 1 IKE negotiations.
         -- Valid values: 2 | 14 | 15 | 16 |
         -- 17 | 18 | 19 | 20 |
-        -- 21 | 22 | 23 | 24
+        -- 21 | 22 | 23 | 24 |
+        -- 35
         Phase1DHGroupNumbers: {Phase1DHGroupNumbersRequestListValue}
         -- One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for
         -- phase 2 IKE negotiations.
         -- Valid values: 2 | 5 | 14 | 15 |
         -- 16 | 17 | 18 | 19 |
         -- 20 | 21 | 22 | 23 |
-        -- 24
+        -- 24 | 35 | 36 | 37
         Phase2DHGroupNumbers: {Phase2DHGroupNumbersRequestListValue}
         -- The IKE versions that are permitted for the VPN tunnel.
         -- Valid values: ikev1 | ikev2
@@ -18307,6 +19483,20 @@ local record M
         LogOptions: VpnTunnelLogOptionsSpecification
         -- Turn on or off tunnel endpoint lifecycle control feature.
         EnableTunnelLifecycleControl: boolean
+        -- One or more additional key exchange rounds that are permitted for the VPN tunnel for
+        -- phase 1 IKE negotiations. Additional key exchanges occur after the initial
+        -- Diffie-Hellman exchange. Each round must have a unique round number.
+        -- Additional key exchanges are supported only with IKEv2. You can't specify a
+        -- required round if IKEVersions contains only
+        -- ikev1.
+        Phase1AdditionalKeyExchanges: {VpnAdditionalKeyExchangeRequest}
+        -- One or more additional key exchange rounds that are permitted for the VPN tunnel for
+        -- phase 2 IKE negotiations. Additional key exchanges occur after the initial
+        -- Diffie-Hellman exchange. Each round must have a unique round number.
+        -- Additional key exchanges are supported only with IKEv2. You can't specify a
+        -- required round if IKEVersions contains only
+        -- ikev1.
+        Phase2AdditionalKeyExchanges: {VpnAdditionalKeyExchangeRequest}
     end
 
     -- Describes VPN connection options.
@@ -18504,6 +19694,12 @@ local record M
         LogOptions: VpnTunnelLogOptions
         -- Status of tunnel endpoint lifecycle control feature.
         EnableTunnelLifecycleControl: boolean
+        -- The permitted additional key exchange rounds for the VPN tunnel for phase 1 IKE
+        -- negotiations.
+        Phase1AdditionalKeyExchanges: {VpnAdditionalKeyExchange}
+        -- The permitted additional key exchange rounds for the VPN tunnel for phase 2 IKE
+        -- negotiations.
+        Phase2AdditionalKeyExchanges: {VpnAdditionalKeyExchange}
     end
 
     -- Describes VPN connection options.
@@ -19697,6 +20893,61 @@ local record M
         ClientToken: string
     end
 
+    record DeleteSecondaryNetworkAclInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The ID of the secondary network ACL.
+        SecondaryNetworkAclId: string
+    end
+
+    record DeleteSecondaryNetworkAclOutput
+        -- Information about the secondary network ACL.
+        SecondaryNetworkAcl: SecondaryNetworkAcl
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    record DeleteSecondaryNetworkAclAssociationInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The ID of the secondary network ACL association.
+        SecondaryNetworkAclAssociationId: string
+    end
+
+    record DeleteSecondaryNetworkAclAssociationOutput
+        -- Information about the secondary network ACL association.
+        SecondaryNetworkAclAssociation: SecondaryNetworkAclAssociation
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    -- Describes the direction and rule number that identify an entry in a secondary network ACL.
+    record SecondaryNetworkAclEntryKeyRequest
+        -- The direction of traffic that the entry applies to.
+        Direction: string
+        -- The rule number of the entry.
+        -- Constraints: Positive integer from 1 to 32766.
+        RuleNumber: number
+    end
+
+    record DeleteSecondaryNetworkAclEntriesInput
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The entries to delete. Each entry must exist in the secondary network ACL.
+        Entries: {SecondaryNetworkAclEntryKeyRequest}
+        -- The ID of the secondary network ACL.
+        SecondaryNetworkAclId: string
+    end
+
+    record DeleteSecondaryNetworkAclEntriesOutput
+        -- Information about the entries that were deleted.
+        SecondaryNetworkAclEntries: {SecondaryNetworkAclEntry}
+    end
+
     record DeleteSecondarySubnetInput
         -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
         ClientToken: string
@@ -20157,6 +21408,102 @@ local record M
     record DeleteVerifiedAccessTrustProviderOutput
         -- Details about the Verified Access trust provider.
         VerifiedAccessTrustProvider: VerifiedAccessTrustProvider
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- The ID of the virtual edge network gateway.
+        VirtualEdgeNetworkGatewayId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayOutput
+        -- Information about the virtual edge network gateway.
+        VirtualEdgeNetworkGateway: VirtualEdgeNetworkGateway
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput
+        -- The ID of the virtual edge network gateway.
+        VirtualEdgeNetworkGatewayId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The IPv4 CIDR block of the allowed advertisement. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both.
+        Ipv4CidrBlock: string
+        -- The IPv6 CIDR block of the allowed advertisement. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both.
+        Ipv6CidrBlock: string
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput
+        -- Information about the allowed advertisement.
+        VirtualEdgeNetworkGatewayAllowedAdvertisement: VirtualEdgeNetworkGatewayAllowedAdvertisement
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayRoutesInput
+        -- The ID of the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTableId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The IPv4 destination CIDR blocks of the routes to delete. You must specify either Ipv4DestinationCidrBlocks or Ipv6DestinationCidrBlocks, but not both.
+        Ipv4DestinationCidrBlocks: {string}
+        -- The IPv6 destination CIDR blocks of the routes to delete. You must specify either Ipv4DestinationCidrBlocks or Ipv6DestinationCidrBlocks, but not both.
+        Ipv6DestinationCidrBlocks: {string}
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayRoutesOutput
+        -- Information about the routes that were deleted.
+        VirtualEdgeNetworkGatewayRoutes: {VirtualEdgeNetworkGatewayRoute}
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayRouteTableInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- The ID of the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTableId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayRouteTableOutput
+        -- Information about the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTable: VirtualEdgeNetworkGatewayRouteTable
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- The ID of the virtual edge network gateway route table association.
+        VirtualEdgeNetworkGatewayRouteTableAssociationId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput
+        -- Information about the virtual edge network gateway route table association.
+        VirtualEdgeNetworkGatewayRouteTableAssociation: VirtualEdgeNetworkGatewayRouteTableAssociation
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
+    end
+
+    record DeleteVirtualEdgeNetworkRouteServerPeerInput
+        -- Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency.
+        ClientToken: string
+        -- The ID of the route server peer.
+        VirtualEdgeNetworkRouteServerPeerId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record DeleteVirtualEdgeNetworkRouteServerPeerOutput
+        -- Information about the route server peer.
+        VirtualEdgeNetworkRouteServerPeer: VirtualEdgeNetworkRouteServerPeer
+        -- Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request.
+        ClientToken: string
     end
 
     record DeleteVolumeInput
@@ -21303,6 +22650,13 @@ local record M
         NextToken: string
     end
 
+    -- Instance type preference for a Capacity Block search. Specifies one or more instance
+    -- types to evaluate when searching for available Capacity Blocks.
+    record CapacityBlockInstanceTypePreference
+        -- The instance type to consider in the Capacity Block search.
+        InstanceType: string
+    end
+
     record DescribeCapacityBlockOfferingsInput
         -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
         DryRun: boolean
@@ -21331,6 +22685,38 @@ local record M
         -- If you do not use this parameter, the results include available offerings from all
         -- Availability Zones in the Amazon Web Services Region and Local Zones you are opted into.
         AllAvailabilityZones: boolean
+        -- List of instance type preferences for the Capacity Block offering search. Accepts one
+        -- or more instance type names. Either this or the legacy InstanceType parameter is
+        -- required.
+        InstanceTypePreferences: {CapacityBlockInstanceTypePreference}
+    end
+
+    -- Describes an individual segment within a Capacity Block offering. Each segment
+    -- represents a distinct block of capacity with its own Availability Zone, instance type,
+    -- duration, pricing, and schedule.
+    record CapacityBlockOfferingSegment
+        -- The instance type of the Capacity Block offering segment.
+        InstanceType: string
+        -- The Availability Zone of the Capacity Block offering segment.
+        AvailabilityZone: string
+        -- The ID of the Availability Zone for the Capacity Block offering segment.
+        AvailabilityZoneId: string
+        -- The number of instances in the Capacity Block offering segment.
+        InstanceCount: number
+        -- The start date of the Capacity Block offering segment.
+        StartDate: number
+        -- The end date of the Capacity Block offering segment.
+        EndDate: number
+        -- The number of hours for the duration of the Capacity Block offering segment.
+        CapacityBlockDurationHours: number
+        -- The number of minutes for the duration of the Capacity Block offering segment.
+        CapacityBlockDurationMinutes: number
+        -- The total price to be paid up front for the Capacity Block offering segment.
+        UpfrontFee: string
+        -- The currency of the payment for the Capacity Block offering segment.
+        CurrencyCode: string
+        -- The type of zone where the Capacity Block offering segment is available.
+        ZoneType: string
     end
 
     -- The recommended Capacity Block that fits your search requirements.
@@ -21367,6 +22753,10 @@ local record M
         CapacityBlockDurationMinutes: number
         -- The type of zone where the Capacity Block offering is available.
         ZoneType: string
+        -- The individual segments that compose the Capacity Block offering. Each segment
+        -- describes a distinct block of capacity with its own Availability Zone, instance type,
+        -- schedule, and pricing.
+        CapacityBlockOfferingSegments: {CapacityBlockOfferingSegment}
     end
 
     record DescribeCapacityBlockOfferingsOutput
@@ -24445,7 +25835,8 @@ local record M
         -- block-device-mapping.volume-size - The volume size of the Amazon EBS volume, in
         -- GiB.
         -- block-device-mapping.volume-type - The volume type of the Amazon EBS volume
-        -- (io1 | io2 | gp2 | gp3 | sc1
+        -- (io1 | io2 | io2a | gp2 | gp3 |
+        -- gp3a | sc1
         -- | st1 | standard).
         -- block-device-mapping.encrypted - A Boolean that indicates whether the Amazon EBS
         -- volume is encrypted.
@@ -25217,6 +26608,14 @@ local record M
         Operator: OperatorResponse
         -- The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         EbsCardIndex: number
+        -- The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone
+        -- volumes.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
+        -- A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes.
+        -- Valid values:
+        -- enabled: The volume reports TRIM support to the operating system.
+        -- disabled: The volume does not report TRIM support to the operating system.
+        TrimState: string
     end
 
     -- Describes a block device mapping.
@@ -26279,6 +27678,14 @@ local record M
         Status: string
         -- The index of the network card.
         NetworkCardIndex: number
+        -- The number of ENA queues for the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        EnaQueueCount: number
+    end
+
+    -- Describes an IPv6 address assigned to a secondary interface.
+    record InstanceSecondaryInterfaceIpv6Address
+        -- The IPv6 address.
+        Ipv6Address: string
     end
 
     -- Describes a private IPv4 address for a secondary interface.
@@ -26314,6 +27721,10 @@ local record M
         SecondaryNetworkId: string
         -- The type of secondary interface.
         InterfaceType: string
+        -- The IPv6 addresses associated with the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks. A secondary interface in an IPv6 secondary subnet has only IPv6 addresses.
+        Ipv6Addresses: {InstanceSecondaryInterfaceIpv6Address}
+        -- The VLAN mode of the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        VlanMode: string
     end
 
     -- Describes an instance.
@@ -30216,22 +31627,25 @@ local record M
     record DescribeSecondaryInterfacesInput
         -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
         DryRun: boolean
-        -- The filters.
-        -- attachment.attachment-id - The ID of the secondary interface attachment.
-        -- attachment.instance-id - The ID of the instance to which the secondary interface is attached.
-        -- attachment.instance-owner-id - The ID of the Amazon Web Services account that owns the instance to which the secondary interface is attached.
-        -- attachment.status - The attachment status (attaching | attached | detaching | detached).
-        -- private-ipv4-addresses.private-ip-address - The private IPv4 address associated with the secondary interface.
-        -- owner-id - The ID of the Amazon Web Services account that owns the secondary interface.
-        -- secondary-interface-arn - The ARN of the secondary interface.
-        -- secondary-interface-id - The ID of the secondary interface.
-        -- secondary-interface-type - The type of secondary interface (secondary).
-        -- secondary-network-id - The ID of the secondary network.
-        -- secondary-network-type - The type of the secondary network (rdma).
-        -- secondary-subnet-id - The ID of the secondary subnet.
-        -- status - The status of the secondary interface (available | in-use).
+        -- The filters. The following are the possible values:
+        -- attachment.attachment-id – The ID of the secondary interface attachment.
+        -- attachment.ena-queue-count – The number of ENA queues for the secondary interface.
+        -- attachment.instance-id – The ID of the instance to which the secondary interface is attached.
+        -- attachment.instance-owner-id – The ID of the Amazon Web Services account that owns the instance to which the secondary interface is attached.
+        -- attachment.status – The attachment status (attaching | attached | detaching | detached).
+        -- ipv6-addresses.ipv6-address – An IPv6 address associated with the secondary interface.
+        -- private-ipv4-addresses.private-ip-address – The private IPv4 address associated with the secondary interface.
+        -- owner-id – The ID of the Amazon Web Services account that owns the secondary interface.
+        -- secondary-interface-arn – The ARN of the secondary interface.
+        -- secondary-interface-id – The ID of the secondary interface.
+        -- secondary-interface-type – The type of secondary interface (secondary).
+        -- secondary-network-id – The ID of the secondary network.
+        -- secondary-network-type – The type of the secondary network (rdma | virtual-edge).
+        -- secondary-subnet-id – The ID of the secondary subnet.
+        -- status – The status of the secondary interface (available | in-use).
         -- tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
-        -- tag-key - The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        -- tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        -- vlan-mode – The VLAN mode of the secondary interface (access).
         Filters: {Filter}
         -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
         MaxResults: number
@@ -30252,6 +31666,8 @@ local record M
         DeleteOnTermination: boolean
         -- The device index of the secondary interface.
         DeviceIndex: number
+        -- The number of ENA queues for the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        EnaQueueCount: number
         -- The ID of the instance to which the secondary interface is attached.
         InstanceId: string
         -- The Amazon Web Services account ID of the owner of the instance.
@@ -30260,6 +31676,12 @@ local record M
         NetworkCardIndex: number
         -- The attachment state.
         Status: string
+    end
+
+    -- Describes an IPv6 address assigned to a secondary interface.
+    record SecondaryInterfaceIpv6Address
+        -- The IPv6 address.
+        Ipv6Address: string
     end
 
     -- Describes a private IPv4 address for a secondary interface.
@@ -30300,6 +31722,10 @@ local record M
         Status: string
         -- The tags assigned to the secondary interface.
         Tags: {Tag}
+        -- The IPv6 addresses associated with the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks. A secondary interface in an IPv6 secondary subnet has only IPv6 addresses.
+        Ipv6Addresses: {SecondaryInterfaceIpv6Address}
+        -- The VLAN mode of the secondary interface. This value is returned only for secondary interfaces in virtual-edge secondary networks.
+        VlanMode: string
     end
 
     record DescribeSecondaryInterfacesOutput
@@ -30309,20 +31735,108 @@ local record M
         NextToken: string
     end
 
+    record DescribeSecondaryNetworkAclAssociationsInput
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- owner-id – The ID of the Amazon Web Services account that owns the association.
+        -- secondary-network-acl-association-arn – The ARN of the association.
+        -- secondary-network-acl-association-id – The ID of the association.
+        -- secondary-network-acl-id – The ID of the secondary network ACL.
+        -- secondary-subnet-id – The ID of the secondary subnet.
+        -- state – The state of the association (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+        -- tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+        -- tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+        -- The IDs of the secondary network ACL associations.
+        SecondaryNetworkAclAssociationIds: {string}
+    end
+
+    record DescribeSecondaryNetworkAclAssociationsOutput
+        -- Information about the secondary network ACL associations.
+        SecondaryNetworkAclAssociations: {SecondaryNetworkAclAssociation}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    record DescribeSecondaryNetworkAclEntriesInput
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- action – The action for the entry (allow | deny).
+        -- direction – The direction of traffic for the entry (ingress | egress).
+        -- ipv4-cidr-block – The IPv4 CIDR block of the entry.
+        -- ipv6-cidr-block – The IPv6 CIDR block of the entry.
+        -- owner-id – The ID of the Amazon Web Services account that owns the secondary network ACL.
+        -- port-range.from – The first port in the port range of the entry.
+        -- port-range.to – The last port in the port range of the entry.
+        -- protocol – The protocol number of the entry.
+        -- rule-number – The rule number of the entry.
+        -- secondary-network-acl-id – The ID of the secondary network ACL.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record DescribeSecondaryNetworkAclEntriesOutput
+        -- Information about the secondary network ACL entries.
+        SecondaryNetworkAclEntries: {SecondaryNetworkAclEntry}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    record DescribeSecondaryNetworkAclsInput
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- address-type – The address family of the secondary network ACL (ipv4 | ipv6).
+        -- owner-id – The ID of the Amazon Web Services account that owns the secondary network ACL.
+        -- secondary-network-acl-arn – The ARN of the secondary network ACL.
+        -- secondary-network-acl-id – The ID of the secondary network ACL.
+        -- secondary-network-id – The ID of the secondary network.
+        -- state – The state of the secondary network ACL (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+        -- tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+        -- tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+        -- The IDs of the secondary network ACLs.
+        SecondaryNetworkAclIds: {string}
+    end
+
+    record DescribeSecondaryNetworkAclsOutput
+        -- Information about the secondary network ACLs.
+        SecondaryNetworkAcls: {SecondaryNetworkAcl}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
     record DescribeSecondaryNetworksInput
         -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
         DryRun: boolean
         -- The filters. The following are the possible values:
-        -- ipv4-cidr-block-association.association-id - The association ID for an IPv4 CIDR block associated with the secondary network.
-        -- ipv4-cidr-block-association.cidr-block - An IPv4 CIDR block associated with the secondary network.
-        -- ipv4-cidr-block-association.state - The state of an IPv4 CIDR block associated with the secondary network.
-        -- owner-id - The ID of the Amazon Web Services account that owns the secondary network.
-        -- secondary-network-id - The ID of the secondary network.
-        -- secondary-network-arn - The ARN of the secondary network.
-        -- state - The state of the secondary network (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
+        -- availability-zone – The Availability Zone of the secondary network.
+        -- availability-zone-id – The ID of the Availability Zone of the secondary network.
+        -- default-native-vlan – The default native VLAN ID of the secondary network.
+        -- ipv4-cidr-block-association.association-id – The association ID for an IPv4 CIDR block associated with the secondary network.
+        -- ipv4-cidr-block-association.cidr-block – An IPv4 CIDR block associated with the secondary network.
+        -- ipv4-cidr-block-association.state – The state of an IPv4 CIDR block associated with the secondary network.
+        -- owner-id – The ID of the Amazon Web Services account that owns the secondary network.
+        -- secondary-network-id – The ID of the secondary network.
+        -- secondary-network-arn – The ARN of the secondary network.
+        -- state – The state of the secondary network (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
         -- tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
-        -- tag-key - The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
-        -- type - The type of the secondary network (rdma).
+        -- tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        -- type – The type of the secondary network (rdma | virtual-edge).
+        -- vlan-mode – The VLAN mode of the secondary network (access).
         Filters: {Filter}
         -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
         MaxResults: number
@@ -30342,18 +31856,21 @@ local record M
     record DescribeSecondarySubnetsInput
         -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
         DryRun: boolean
-        -- The filters.
-        -- ipv4-cidr-block-association.association-id - The association ID for an IPv4 CIDR block associated with the secondary subnet.
-        -- ipv4-cidr-block-association.cidr-block - An IPv4 CIDR block associated with the secondary subnet.
-        -- ipv4-cidr-block-association.state - The state of an IPv4 CIDR block associated with the secondary subnet.
-        -- owner-id - The ID of the Amazon Web Services account that owns the secondary subnet.
-        -- secondary-network-id - The ID of the secondary network.
-        -- secondary-network-type - The type of the secondary network (rdma).
-        -- secondary-subnet-id - The ID of the secondary subnet.
-        -- secondary-subnet-arn - The ARN of the secondary subnet.
-        -- state - The state of the secondary subnet (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
+        -- The filters. The following are the possible values:
+        -- ipv4-cidr-block-association.association-id – The association ID for an IPv4 CIDR block associated with the secondary subnet.
+        -- ipv4-cidr-block-association.cidr-block – An IPv4 CIDR block associated with the secondary subnet.
+        -- ipv4-cidr-block-association.state – The state of an IPv4 CIDR block associated with the secondary subnet.
+        -- ipv6-cidr-block-association.association-id – The association ID for an IPv6 CIDR block associated with the secondary subnet.
+        -- ipv6-cidr-block-association.ipv6-cidr-block – An IPv6 CIDR block associated with the secondary subnet.
+        -- ipv6-cidr-block-association.state – The state of an IPv6 CIDR block associated with the secondary subnet.
+        -- owner-id – The ID of the Amazon Web Services account that owns the secondary subnet.
+        -- secondary-network-id – The ID of the secondary network.
+        -- secondary-network-type – The type of the secondary network (rdma | virtual-edge).
+        -- secondary-subnet-id – The ID of the secondary subnet.
+        -- secondary-subnet-arn – The ARN of the secondary subnet.
+        -- state – The state of the secondary subnet (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
         -- tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
-        -- tag-key - The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        -- tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
         Filters: {Filter}
         -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
         MaxResults: number
@@ -31629,8 +33146,9 @@ local record M
         -- launch.block-device-mapping.volume-size - The size of the EBS
         -- volume, in GiB.
         -- launch.block-device-mapping.volume-type - The type of EBS volume:
-        -- gp2 or gp3 for General Purpose SSD, io1
-        -- or io2 for Provisioned IOPS SSD, st1 for Throughput
+        -- gp2 or gp3 for General Purpose SSD, gp3a
+        -- for General Purpose Adaptive SSD, io1 or io2 for
+        -- Provisioned IOPS SSD, io2a for Provisioned IOPS Adaptive SSD, st1 for Throughput
         -- Optimized HDD, sc1 for Cold HDD, or standard for
         -- Magnetic.
         -- launch.group-id - The ID of the security group for the
@@ -32290,49 +33808,6 @@ local record M
         DryRun: boolean
     end
 
-    -- Describes an association.
-    record TransitGatewayAttachmentAssociation
-        -- The ID of the route table for the transit gateway.
-        TransitGatewayRouteTableId: string
-        -- The ID of the transit gateway policy table associated with the attachment.
-        TransitGatewayPolicyTableId: string
-        -- The state of the association.
-        State: string
-    end
-
-    enum TransitGatewayAttachmentNatGatewaySupportState
-        "enabled"
-        "disabled"
-        "enabling"
-        "disabling"
-    end
-
-    -- Describes an attachment between a resource and a transit gateway.
-    record TransitGatewayAttachment
-        -- The ID of the attachment.
-        TransitGatewayAttachmentId: string
-        -- The ID of the transit gateway.
-        TransitGatewayId: string
-        -- The ID of the Amazon Web Services account that owns the transit gateway.
-        TransitGatewayOwnerId: string
-        -- The ID of the Amazon Web Services account that owns the resource.
-        ResourceOwnerId: string
-        -- The resource type. Note that the tgw-peering resource type has been deprecated.
-        ResourceType: string
-        -- The ID of the resource.
-        ResourceId: string
-        -- The attachment state. Note that the initiating state has been deprecated.
-        State: string
-        -- The association.
-        Association: TransitGatewayAttachmentAssociation
-        -- The creation time.
-        CreationTime: number
-        -- The tags for the attachment.
-        Tags: {Tag}
-        -- The state of NAT gateway support for the attachment. Only the owner of the transit gateway receives this parameter.
-        NatGatewaySupport: string
-    end
-
     record DescribeTransitGatewayAttachmentsOutput
         -- Information about the attachments.
         TransitGatewayAttachments: {TransitGatewayAttachment}
@@ -32867,6 +34342,369 @@ local record M
         NextToken: string
     end
 
+    record DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- ipam-pool-id – The ID of the IPAM pool.
+        -- ipv4-cidr-block – The IPv4 CIDR block of the allowed advertisement.
+        -- ipv6-cidr-block – The IPv6 CIDR block of the allowed advertisement.
+        -- owner-id – The ID of the Amazon Web Services account that owns the allowed advertisement.
+        -- state – The state of the allowed advertisement (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
+        -- types – A location where the CIDR block can be advertised (internet | aws-global-network).
+        -- virtual-edge-network-gateway-id – The ID of the virtual edge network gateway.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput
+        -- Information about the allowed advertisements.
+        VirtualEdgeNetworkGatewayAllowedAdvertisements: {VirtualEdgeNetworkGatewayAllowedAdvertisement}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRoutesInput
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- ipv4-destination-cidr-block – The IPv4 destination CIDR block of the route.
+        -- ipv6-destination-cidr-block – The IPv6 destination CIDR block of the route.
+        -- mtu – The maximum transmission unit (MTU) of the route (1500 | 8500).
+        -- owner-id – The ID of the Amazon Web Services account that owns the route.
+        -- reachability-scope – A reachability scope of the route (internet | aws-global-network).
+        -- route-preference – The preference used to choose between routes to the same destination, where a lower value wins.
+        -- target-type – The target type of the route (blackhole | internet | subnet).
+        -- target.ipv4-address – The IPv4 address of a route target.
+        -- target.ipv6-address – The IPv6 address of a route target.
+        -- target.secondary-interface-id – The ID of the secondary interface of a route target.
+        -- target.secondary-subnet-id – The ID of the secondary subnet of a route target.
+        -- target.weight – The weight of a route target.
+        -- virtual-edge-network-gateway-route-table-id – The ID of the virtual edge network gateway route table.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRoutesOutput
+        -- Information about the routes.
+        VirtualEdgeNetworkGatewayRoutes: {VirtualEdgeNetworkGatewayRoute}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput
+        -- The IDs of the virtual edge network gateway route table associations.
+        VirtualEdgeNetworkGatewayRouteTableAssociationIds: {string}
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- bgp-options.route-filter.max-prefix-length – The maximum prefix length in the route filter of the association.
+        -- bgp-options.route-propagation-enabled – Indicates whether route propagation is enabled for the association (true | false).
+        -- owner-id – The ID of the Amazon Web Services account that owns the association.
+        -- secondary-subnet-id – The ID of the secondary subnet.
+        -- state – The state of the association (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+        -- tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+        -- tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        -- virtual-edge-network-gateway-route-table-association-arn – The ARN of the association.
+        -- virtual-edge-network-gateway-route-table-association-id – The ID of the association.
+        -- virtual-edge-network-gateway-route-table-id – The ID of the virtual edge network gateway route table.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput
+        -- Information about the virtual edge network gateway route table associations.
+        VirtualEdgeNetworkGatewayRouteTableAssociations: {VirtualEdgeNetworkGatewayRouteTableAssociation}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRouteTableFibInput
+        -- The ID of the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTableId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- ipv4-destination-cidr-block – The IPv4 destination CIDR block of the route.
+        -- ipv6-destination-cidr-block – The IPv6 destination CIDR block of the route.
+        -- mtu – The maximum transmission unit (MTU) of the route.
+        -- target-type – The target type of the route (blackhole | internet | subnet).
+        -- target.ipv4-address – The IPv4 address of a route target.
+        -- target.ipv6-address – The IPv6 address of a route target.
+        -- target.secondary-interface-id – The ID of the secondary interface of a route target.
+        -- target.secondary-subnet-id – The ID of the secondary subnet of a route target.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    -- Describes a route in the forwarding information base (FIB) of a virtual edge network gateway route table.
+    record VirtualEdgeNetworkGatewayRouteFibEntry
+        -- The IPv4 CIDR block used for the destination match.
+        Ipv4DestinationCidrBlock: string
+        -- The IPv6 CIDR block used for the destination match.
+        Ipv6DestinationCidrBlock: string
+        -- The type of target for the route, which determines where the gateway forwards matching traffic. Valid values:
+        -- blackhole – Drops matching traffic.
+        -- internet – Forwards matching traffic to the internet.
+        -- subnet – Forwards matching traffic to a secondary subnet.
+        TargetType: string
+        -- The targets that the route forwards traffic to. A target is one of the following:
+        -- A blackhole, which drops the traffic.
+        -- An IP address.
+        -- A secondary subnet.
+        -- The internet.
+        Targets: {VirtualEdgeNetworkGatewayRouteTarget}
+        -- The maximum transmission unit (MTU), in bytes, for the route.
+        Mtu: number
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput
+        -- Information about the routes in the FIB.
+        VirtualEdgeNetworkGatewayRoutes: {VirtualEdgeNetworkGatewayRouteFibEntry}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRouteTableRibInput
+        -- The ID of the virtual edge network gateway route table.
+        VirtualEdgeNetworkGatewayRouteTableId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- announcement-target – The highest target to which the route is announced (local | aws-global-network | internet).
+        -- border-scope – The border scope of the route (region | continental | global).
+        -- filtered – Indicates whether the route is filtered out of the FIB (true | false).
+        -- filtered-reason – The reason that the route is filtered out of the FIB (another-route-preferred | bogon-or-martian | dampened | internal-error | invalid-prepend-value | invalid-scope-community-value | prefix-length-exceeded | prefix-limit-exceeded | prefix-not-allowed | private-prefix-requires-community | route-propagation-disabled | transit-violation).
+        -- internet-scope – The internet scope of the route (city).
+        -- ipv4-destination-cidr-block – The IPv4 destination CIDR block of the route.
+        -- ipv6-destination-cidr-block – The IPv6 destination CIDR block of the route.
+        -- mtu – The maximum transmission unit (MTU) of the route.
+        -- origin – The origin of the route (create-virtual-edge-network-gateway-route | route-server-peer-endpoint-1 | route-server-peer-endpoint-2).
+        -- prepend-count – The number of AS path prepends for the route.
+        -- route-preference – The preference used to choose between routes to the same destination, where a lower value wins.
+        -- status – The status of the route (active | mismatch).
+        -- target-type – The target type of the route (blackhole | internet | subnet).
+        -- target.ipv4-address – The IPv4 address of a route target.
+        -- target.ipv6-address – The IPv6 address of a route target.
+        -- target.secondary-interface-id – The ID of the secondary interface of a route target.
+        -- target.secondary-subnet-id – The ID of the secondary subnet of a route target.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteAnnouncementTarget
+        "local"
+        "aws-global-network"
+        "internet"
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteBorderScope
+        "region"
+        "continental"
+        "global"
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteFilteredReason
+        "route-propagation-disabled"
+        "prefix-not-allowed"
+        "bogon-or-martian"
+        "prefix-length-exceeded"
+        "prefix-limit-exceeded"
+        "transit-violation"
+        "dampened"
+        "another-route-preferred"
+        "private-prefix-requires-community"
+        "invalid-prepend-value"
+        "invalid-scope-community-value"
+        "internal-error"
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteInternetScope
+        "city"
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteOrigin
+        "create-virtual-edge-network-gateway-route"
+        "route-server-peer-endpoint-1"
+        "route-server-peer-endpoint-2"
+    end
+
+    enum VirtualEdgeNetworkGatewayRouteStatus
+        "active"
+        "mismatch"
+    end
+
+    -- Describes a route in the routing information base (RIB) of a virtual edge network gateway route table.
+    record VirtualEdgeNetworkGatewayRouteRibEntry
+        -- The IPv4 CIDR block used for the destination match.
+        Ipv4DestinationCidrBlock: string
+        -- The IPv6 CIDR block used for the destination match.
+        Ipv6DestinationCidrBlock: string
+        -- The type of target for the route, which determines where the gateway forwards matching traffic. Valid values:
+        -- blackhole – Drops matching traffic.
+        -- internet – Forwards matching traffic to the internet.
+        -- subnet – Forwards matching traffic to a secondary subnet.
+        TargetType: string
+        -- The targets that the route forwards traffic to. A target is one of the following:
+        -- A blackhole, which drops the traffic.
+        -- An IP address.
+        -- A secondary subnet.
+        -- The internet.
+        Targets: {VirtualEdgeNetworkGatewayRouteTarget}
+        -- The highest target to which the route is announced. local announces the route within the virtual edge network only. aws-global-network also announces it to the Amazon Web Services global network. internet also announces it to the internet.
+        AnnouncementTarget: string
+        -- The scope of the route announcement on the Amazon Web Services network. region announces it within the edge location's Amazon Web Services Region. continental announces it within the edge location's continent. global announces it worldwide.
+        BorderScope: string
+        -- The scope of the route announcement on the internet. city announces it to the internet from the edge location's metro only.
+        InternetScope: string
+        -- The number of times the AS path is prepended for the route, from 1 to 3. The value is 0 for blackhole routes.
+        PrependCount: number
+        -- The route preference of the route.
+        RoutePreference: number
+        -- The origin of the route. Valid values:
+        -- create-virtual-edge-network-gateway-route – A static route.
+        -- route-server-peer-endpoint-1 – A route learned from a route server peer on route server endpoint 1.
+        -- route-server-peer-endpoint-2 – A route learned from a route server peer on route server endpoint 2.
+        Origin: string
+        -- The status of a route learned from a route server peer. Valid values:
+        -- active – Both route server endpoints report the same route.
+        -- mismatch – Only one route server endpoint reports the route, or the endpoints report different versions of it.
+        -- Static routes don't have a status.
+        Status: string
+        -- The length of the BGP AS path of the route.
+        AsPathLength: number
+        -- The BGP multi-exit discriminator (MED) of the route.
+        Med: number
+        -- The BGP local preference of the route.
+        LocalPref: number
+        -- The maximum transmission unit (MTU), in bytes, for the route.
+        Mtu: number
+        -- Indicates whether the route is filtered out of the forwarding information base (FIB).
+        Filtered: boolean
+        -- The reason that the route is filtered out of the FIB.
+        -- another-route-preferred – BGP best-path selection prefers another route for the same prefix (higher local preference, shorter AS path, or lower MED).
+        -- bogon-or-martian – The route is for a bogon or martian prefix (an address range that shouldn't appear on the public internet) and is announced beyond the virtual edge network. Bogon prefixes include 0.0.0.0/0, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.2.0/24, 192.168.0.0/16, 198.51.100.0/24, 203.0.113.0/24, 240.0.0.0/4, ::/0, 2001:db8::/32, and fc00::/7.
+        -- dampened – The route is suppressed because it was repeatedly announced and withdrawn.
+        -- internal-error – The route is filtered because of an internal error.
+        -- invalid-prepend-value – The AS path prepend value is invalid. The prepend value must be between 1 and 3.
+        -- invalid-scope-community-value – The route carries a community with ASN 16509 and an unsupported function or value, or a public prefix doesn't carry an announcement community. The supported announcement communities are 16509:1:1000000, 16509:1:2100000, 16509:1:2200000, 16509:1:2300000, 16509:1:3110000, 16509:1:3210000, and 16509:1:3310000.
+        -- prefix-length-exceeded – The route is more specific than the maximum prefix length of the route filter or the maximum prefix length for its announcement target. The maximum prefix length for IPv4 is /32 for local, /28 for aws-global-network, and /24 for internet. For IPv6, the maximum prefix length is /128 for local, /64 for aws-global-network, and /48 for internet.
+        -- prefix-limit-exceeded – The secondary network has reached the maximum number of routes learned from route server peers for the announcement target.
+        -- prefix-not-allowed – The route is for a public prefix that isn't covered by an allowed advertisement of the virtual edge network gateway.
+        -- private-prefix-requires-community – The route is for a private prefix and isn't limited to the virtual edge network. Private prefixes are 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, and 100.64.0.0/10 for IPv4, and unique local address prefixes in fd00::/8 outside fd00::/16 for IPv6. A private prefix must carry the NO_EXPORT community, the blackhole community 65535:666, or the community 16509:1:1000000.
+        -- route-propagation-disabled – Route propagation is disabled for the route table association.
+        -- transit-violation – A prefix learned from Direct Connect is re-advertised beyond the virtual edge network.
+        FilteredReason: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput
+        -- Information about the routes in the RIB.
+        VirtualEdgeNetworkGatewayRoutes: {VirtualEdgeNetworkGatewayRouteRibEntry}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRouteTablesInput
+        -- The IDs of the virtual edge network gateway route tables.
+        VirtualEdgeNetworkGatewayRouteTableIds: {string}
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- owner-id – The ID of the Amazon Web Services account that owns the route table.
+        -- state – The state of the route table (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+        -- tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+        -- tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        -- virtual-edge-network-gateway-id – The ID of the virtual edge network gateway.
+        -- virtual-edge-network-gateway-route-table-arn – The ARN of the route table.
+        -- virtual-edge-network-gateway-route-table-id – The ID of the route table.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewayRouteTablesOutput
+        -- Information about the virtual edge network gateway route tables.
+        VirtualEdgeNetworkGatewayRouteTables: {VirtualEdgeNetworkGatewayRouteTable}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewaysInput
+        -- The IDs of the virtual edge network gateways.
+        VirtualEdgeNetworkGatewayIds: {string}
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- owner-id – The ID of the Amazon Web Services account that owns the virtual edge network gateway.
+        -- secondary-network-id – The ID of the secondary network.
+        -- state – The state of the virtual edge network gateway (create-in-progress | create-complete | create-failed | update-in-progress | update-complete | update-failed | delete-in-progress | delete-complete | delete-failed).
+        -- tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+        -- tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        -- virtual-edge-network-gateway-arn – The ARN of the virtual edge network gateway.
+        -- virtual-edge-network-gateway-id – The ID of the virtual edge network gateway.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkGatewaysOutput
+        -- Information about the virtual edge network gateways.
+        VirtualEdgeNetworkGateways: {VirtualEdgeNetworkGateway}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkRouteServerPeersInput
+        -- The IDs of the route server peers.
+        VirtualEdgeNetworkRouteServerPeerIds: {string}
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The filters. The following are the possible values:
+        -- amazon-side-asn – The ASN for the Amazon side of the BGP session.
+        -- bgp-options.bfd-configuration.duration – The BFD duration, in milliseconds.
+        -- bgp-options.bfd-configuration.multiplier – The BFD multiplier.
+        -- bgp-options.peer-asn – The ASN of the peer.
+        -- bgp-options.peer-liveness-detection – The liveness detection method for the peer (bgp-keepalive | bfd).
+        -- owner-id – The ID of the Amazon Web Services account that owns the route server peer.
+        -- secondary-subnet-id – The ID of the secondary subnet.
+        -- state – The state of the route server peer (create-in-progress | create-complete | create-failed | delete-in-progress | delete-complete | delete-failed).
+        -- tag: - The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
+        -- tag-key – The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
+        -- virtual-edge-network-route-server-peer-arn – The ARN of the route server peer.
+        -- virtual-edge-network-route-server-peer-id – The ID of the route server peer.
+        Filters: {Filter}
+        -- The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record DescribeVirtualEdgeNetworkRouteServerPeersOutput
+        -- Information about the route server peers.
+        VirtualEdgeNetworkRouteServerPeers: {VirtualEdgeNetworkRouteServerPeer}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        NextToken: string
+    end
+
     enum VolumeAttributeName
         "autoEnableIO"
         "productCodes"
@@ -32937,8 +34775,8 @@ local record M
         -- For example, to find all resources that have a tag with the key Owner and the value TeamA, specify tag:Owner for the filter name and TeamA for the filter value.
         -- tag-key - The key of a tag assigned to the resource. Use this filter to find all resources assigned a tag with a specific key, regardless of the tag value.
         -- volume-id - The volume ID.
-        -- volume-type - The Amazon EBS volume type (gp2 | gp3 | io1 | io2 |
-        -- st1 | sc1| standard)
+        -- volume-type - The Amazon EBS volume type (gp2 | gp3 | gp3a | io1 | io2 |
+        -- io2a | st1 | sc1| standard)
         Filters: {Filter}
         -- The token returned from a previous paginated request.
         -- Pagination continues from the end of the items returned by the previous request.
@@ -32970,13 +34808,13 @@ local record M
         -- original-iops - The original IOPS rate of the volume.
         -- original-size - The original size of the volume, in GiB.
         -- original-volume-type - The original volume type of the volume (standard |
-        -- io1 | io2 | gp2 | sc1 | st1).
+        -- io1 | io2 | io2a | gp2 | gp3 | gp3a | sc1 | st1).
         -- originalMultiAttachEnabled - Indicates whether Multi-Attach support was enabled (true | false).
         -- start-time - The modification start time.
         -- target-iops - The target IOPS rate of the volume.
         -- target-size - The target size of the volume, in GiB.
         -- target-volume-type - The target volume type of the volume (standard |
-        -- io1 | io2 | gp2 | sc1 | st1).
+        -- io1 | io2 | io2a | gp2 | gp3 | gp3a | sc1 | st1).
         -- targetMultiAttachEnabled - Indicates whether Multi-Attach support is to be enabled (true | false).
         -- volume-id - The ID of the volume.
         Filters: {Filter}
@@ -33033,6 +34871,14 @@ local record M
         EndTime: number
         -- The service provider that manages the resource.
         Operator: OperatorResponse
+        -- The Multi-Availability Zone configuration of the volume before the modification.
+        OriginalMultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
+        -- The Multi-Availability Zone configuration that the volume is being modified to.
+        TargetMultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
+        -- The TrimOnAttach setting that the volume is being modified to.
+        TargetTrimOnAttach: string
+        -- The TrimOnAttach setting of the volume before the modification.
+        OriginalTrimOnAttach: string
     end
 
     record DescribeVolumesModificationsOutput
@@ -33151,6 +34997,53 @@ local record M
         EstimatedTimeToCompleteInSeconds: number
     end
 
+    enum FailoverReadiness
+        "ready"
+        "not-ready"
+        "insufficient-data"
+    end
+
+    enum ReplicationDataState
+        "in-sync"
+        "out-of-sync"
+        "catching-up"
+        "insufficient-data"
+    end
+
+    -- The status information related to a Multi-Availability Zone volume.
+    record MultiAvailabilityZoneStatusDetails
+        -- The state of data replication between the active and standby replicas of the volume.
+        -- Valid values:
+        -- in-sync: The standby replica maintains the same data as the active
+        -- replica.
+        -- catching-up: Replication has resumed and is catching up on data that was written
+        -- to the active replica while the volume was out-of-sync.
+        -- out-of-sync: Replication has stopped and the volume was
+        -- out-of-sync.
+        -- insufficient-data: There is not enough data to determine the replication data state.
+        ReplicationDataState: string
+        -- The readiness of the volume to fail over to its standby Availability Zone. Failover readiness
+        -- reflects both the health of the standby Availability Zone infrastructure and the data replication
+        -- state. This value is based on the most recent metric view and might not reflect the real-time state.
+        -- If you need to fail over, call FailoverVolumes, which performs a real-time readiness
+        -- check.
+        -- Valid values:
+        -- ready: The volume can fail over to its standby Availability Zone.
+        -- not-ready: The volume cannot fail over at this time.
+        -- insufficient-data: There is not enough data to determine failover readiness.
+        FailoverReadiness: string
+        -- When replicationDataState is catching-up, the data that was written to
+        -- the active replica while the volume was out-of-sync is being replicated to the
+        -- standby replica. This value is the percentage of that data that has been replicated, from 0 to
+        -- 100.
+        CatchupProgress: number
+        -- When replicationDataState is catching-up, the total number of bytes that
+        -- were written to the active replica while the volume was out-of-sync and must be
+        -- replicated to the standby replica. This value does not change during the catch-up. Use
+        -- catchupProgress to monitor how much has been replicated.
+        CatchupTotalBytes: number
+    end
+
     enum VolumeStatusName
         "io-enabled"
         "io-performance"
@@ -33215,6 +35108,9 @@ local record M
         AvailabilityZoneId: string
         -- The service provider that manages the resource.
         Operator: OperatorResponse
+        -- The status information related to the Multi-Availability Zone volume. Returned only for
+        -- Multi-Availability Zone volumes.
+        MultiAvailabilityZoneStatusDetails: MultiAvailabilityZoneStatusDetails
     end
 
     record DescribeVolumeStatusOutput
@@ -34120,6 +36016,21 @@ local record M
         InstanceOwningService: string
         -- The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         EbsCardIndex: number
+        -- The name of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare
+        -- this value with the volume's AvailabilityZone (the active Availability Zone) and the
+        -- standby Availability Zone in its MultiAvailabilityZoneConfiguration to determine whether
+        -- the instance is in the active or the standby Availability Zone.
+        AvailabilityZone: string
+        -- The ID of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare
+        -- this value with the volume's AvailabilityZoneId (the active Availability Zone) and the
+        -- standby Availability Zone ID in its MultiAvailabilityZoneConfiguration to determine
+        -- whether the instance is in the active or the standby Availability Zone.
+        AvailabilityZoneId: string
+        -- A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes.
+        -- Valid values:
+        -- enabled: The volume reports TRIM support to the operating system.
+        -- disabled: The volume does not report TRIM support to the operating system.
+        TrimState: string
         -- The ID of the volume.
         VolumeId: string
         -- The ID of the instance.
@@ -35709,6 +37620,71 @@ local record M
         OpenVpnConfigurations: {VerifiedAccessInstanceOpenVpnClientConfiguration}
     end
 
+    record FailoverVolumesInput
+        -- The ID of the Multi-AZ volume to fail over. The Multi-AZ volume's active replica must be in
+        -- the Availability Zone specified by SourceActiveAvailabilityZone or
+        -- SourceActiveAvailabilityZoneId.
+        -- Either VolumeId or InstanceId must be specified, but not
+        -- both.
+        VolumeId: string
+        -- The ID of the instance. The instance must be in the Availability Zone specified by
+        -- SourceActiveAvailabilityZone or SourceActiveAvailabilityZoneId.
+        -- EBS fails over all Multi-AZ volumes that are attached to the instance and have their active
+        -- replica in the specified Availability Zone.
+        -- Either VolumeId or InstanceId must be specified, but not
+        -- both.
+        InstanceId: string
+        -- The name of the Availability Zone that the volume's active replica is in, or that the
+        -- instance is in. For example, us-east-1a.
+        -- Either SourceActiveAvailabilityZone or
+        -- SourceActiveAvailabilityZoneId must be specified, but not both.
+        SourceActiveAvailabilityZone: string
+        -- The ID of the Availability Zone that the volume's active replica is in, or that the
+        -- instance is in. For example, use1-az1.
+        -- Either SourceActiveAvailabilityZone or
+        -- SourceActiveAvailabilityZoneId must be specified, but not both.
+        SourceActiveAvailabilityZoneId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
+        -- Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    -- Describes an Availability Zone by both its name and ID.
+    record FailoverAvailabilityZone
+        -- The name of the Availability Zone.
+        AvailabilityZone: string
+        -- The ID of the Availability Zone.
+        AvailabilityZoneId: string
+    end
+
+    -- Describes a single volume that was failed over, including its active and standby
+    -- Availability Zones before and after the failover.
+    record VolumeFailoverInfo
+        -- The ID of the volume.
+        VolumeId: string
+        -- The name of the Availability Zone that was active before the failover.
+        SourceActiveAvailabilityZone: string
+        -- The ID of the Availability Zone that was active before the failover.
+        SourceActiveAvailabilityZoneId: string
+        -- The Availability Zone that was standby before the failover. Each entry includes the
+        -- Availability Zone name and ID.
+        SourceStandbyAvailabilityZones: {FailoverAvailabilityZone}
+        -- The name of the Availability Zone that will become active after the failover.
+        TargetActiveAvailabilityZone: string
+        -- The ID of the Availability Zone that will become active after the failover.
+        TargetActiveAvailabilityZoneId: string
+        -- The Availability Zone that will become standby after the failover. Each entry includes the
+        -- Availability Zone name and ID.
+        TargetStandbyAvailabilityZones: {FailoverAvailabilityZone}
+    end
+
+    record FailoverVolumesOutput
+        -- The failover details for each volume that was failed over, including its volume ID and the
+        -- Availability Zones that it failed over from and to.
+        VolumeFailovers: {VolumeFailoverInfo}
+    end
+
     record GetActiveVpnTunnelStatusInput
         -- The ID of the VPN connection for which to retrieve the active tunnel status.
         VpnConnectionId: string
@@ -36690,6 +38666,7 @@ local record M
         "t3a"
         "t4g"
         "t8i"
+        "t9g"
     end
 
     record GetDefaultCreditSpecificationInput
@@ -37590,6 +39567,8 @@ local record M
         "eip"
         "rds"
         "rnat"
+        "lambda-network-connector"
+        "igw-firewall"
     end
 
     record GetIpamPolicyAllocationRulesInput
@@ -37606,6 +39585,11 @@ local record M
         -- The resource type for which to get the allocation rules.
         -- The Amazon Web Services service or resource type that can use IP addresses through IPAM policies. Supported services and resource types include:
         -- Elastic IP addresses
+        -- Application Load Balancers
+        -- Amazon RDS
+        -- NAT gateways in regional availability mode
+        -- Lambda Network Connector
+        -- Automated Internet Firewall
         ResourceType: string
         -- The maximum number of results to return in a single call.
         MaxResults: number
@@ -37630,6 +39614,11 @@ local record M
         -- The resource type of the IPAM policy document.
         -- The Amazon Web Services service or resource type that can use IP addresses through IPAM policies. Supported services and resource types include:
         -- Elastic IP addresses
+        -- Application Load Balancers
+        -- Amazon RDS
+        -- NAT gateways in regional availability mode
+        -- Lambda Network Connector
+        -- Automated Internet Firewall
         ResourceType: string
         -- The allocation rules in the IPAM policy document.
         -- Allocation rules are optional configurations within an IPAM policy that map Amazon Web Services resource types to specific IPAM pools. If no rules are defined, the resource types default to using Amazon-provided IP addresses.
@@ -38140,6 +40129,7 @@ local record M
         "update-complete"
         "delete-in-progress"
         "delete-complete"
+        "disable-complete"
     end
 
     -- Contains information about a routing policy registration that represents a Route Origin Authorization (ROA) managed through IPAM.
@@ -39740,6 +41730,9 @@ local record M
         RecycleBinEnterTime: number
         -- The date and time when the volume is to be permanently deleted from the Recycle Bin.
         RecycleBinExitTime: number
+        -- The Multi-Availability Zone configuration of the volume when it was sent to the Recycle Bin.
+        -- Returned only for Multi-Availability Zone volumes.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
     end
 
     record ListVolumesInRecycleBinOutput
@@ -39862,7 +41855,7 @@ local record M
         VpcLattice: string
         -- Specifies whether to exclude Elastic File System service from account-level encryption enforcement.
         ElasticFileSystem: string
-        -- Specifies whether to exclude AWS Global Accelerator from account-level encryption enforcement.
+        -- Specifies whether to exclude Amazon Web Services Global Accelerator from account-level encryption enforcement.
         GlobalAccelerator: string
         -- Specifies whether to exclude Amazon API Gateway V2 from account-level encryption enforcement.
         ApiGatewayV2: string
@@ -41063,6 +43056,11 @@ local record M
         -- The resource type for which to modify the allocation rules.
         -- The Amazon Web Services service or resource type that can use IP addresses through IPAM policies. Supported services and resource types include:
         -- Elastic IP addresses
+        -- Application Load Balancers
+        -- Amazon RDS
+        -- NAT gateways in regional availability mode
+        -- Lambda Network Connector
+        -- Automated Internet Firewall
         ResourceType: string
         -- The new allocation rules to apply to the IPAM policy.
         -- Allocation rules are optional configurations within an IPAM policy that map Amazon Web Services resource types to specific IPAM pools. If no rules are defined, the resource types default to using Amazon-provided IP addresses.
@@ -42062,6 +44060,36 @@ local record M
         TransitGatewayNetworkFunctionAttachment: TransitGatewayNetworkFunctionAttachment
     end
 
+    -- Contains the options to modify for a transit gateway peering attachment, including multipath resilience settings.
+    record ModifyTransitGatewayPeeringAttachmentRequestOptions
+        -- Specifies whether you allow multipath resilience for your side of the transit gateway peering attachment. Multipath
+        -- resilience is supported only for inter-Region transit gateway peering attachments between supported Regions. It takes effect only when
+        -- both the requester and the accepter allow it. If you don't specify this parameter, the current setting doesn't change.
+        AllowMultipathResilience: boolean
+        -- The multipath resilience mode. You can specify this parameter only if
+        -- AllowMultipathResilience is true.
+        -- The following value is valid:
+        -- always-on – Replicates traffic across multiple network paths while multipath resilience is in effect.
+        -- If AllowMultipathResilience is true and you don't specify a mode, the default is always-on.
+        MultipathResilienceMode: string
+    end
+
+    record ModifyTransitGatewayPeeringAttachmentInput
+        -- The ID of the transit gateway peering attachment.
+        TransitGatewayAttachmentId: string
+        -- The options to modify for the transit gateway peering attachment.
+        Options: ModifyTransitGatewayPeeringAttachmentRequestOptions
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
+        -- Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record ModifyTransitGatewayPeeringAttachmentOutput
+        -- Information about the transit gateway peering attachment.
+        TransitGatewayPeeringAttachment: TransitGatewayPeeringAttachment
+    end
+
     record ModifyTransitGatewayPolicyTableEntryInput
         -- The ID of the transit gateway policy table.
         TransitGatewayPolicyTableId: string
@@ -42444,6 +44472,25 @@ local record M
         VerifiedAccessTrustProvider: VerifiedAccessTrustProvider
     end
 
+    -- The Multi-Availability Zone configuration to apply when modifying a volume.
+    record MultiAvailabilityZoneVolumeConfigurationModifyRequest
+        -- The type of Multi-Availability Zone configuration for the volume. To change the standby
+        -- Availability Zone, you do not need to specify this parameter, only
+        -- StandbyAvailabilityZones.
+        -- Valid values: multi-az-1
+        ConfigurationType: string
+        -- Specifies whether to force-detach the volume from any instance in the current standby Availability
+        -- Zone as part of relocating the standby replica. Before EBS can relocate the standby replica, the
+        -- volume must be detached from the current standby Availability Zone. Set this parameter to
+        -- true to have EBS detach it for you instead of detaching it yourself first. If the volume
+        -- is attached and you do not set this parameter, the request fails. Setting it to true is
+        -- highly recommended when the standby Availability Zone is unavailable, because a normal detach might
+        -- not complete.
+        ForceDetachStandby: boolean
+        -- The Availability Zone to move the standby replica to. You must specify exactly one.
+        StandbyAvailabilityZones: {StandbyVolumeAvailabilityZoneRequest}
+    end
+
     record ModifyVolumeInput
         -- Checks whether you have the required permissions for the action, without actually making the request,
         -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
@@ -42456,8 +44503,10 @@ local record M
         -- The following are the supported volumes sizes for each volume type:
         -- gp2: 1 - 16,384 GiB
         -- gp3: 1 - 65,536 GiB
+        -- gp3a: 1 - 65,536 GiB
         -- io1: 4 - 16,384 GiB
         -- io2: 4 - 65,536 GiB
+        -- io2a: 4 - 65,536 GiB
         -- st1 and sc1: 125 - 16,384 GiB
         -- standard: 1 - 1024 GiB
         -- Default: The existing size is retained.
@@ -42465,28 +44514,40 @@ local record M
         -- The target EBS volume type of the volume. For more information, see Amazon EBS volume types in the Amazon EBS User Guide.
         -- Default: The existing type is retained.
         VolumeType: string
-        -- The target IOPS rate of the volume. This parameter is valid only for gp3, io1, and io2 volumes.
+        -- The target IOPS rate of the volume. This parameter is valid only for gp3, gp3a, io1, io2, and io2a volumes.
         -- The following are the supported values for each volume type:
         -- gp3: 3,000 - 80,000 IOPS
+        -- gp3a: 1,000 - 80,000 IOPS
         -- io1: 100 - 64,000 IOPS
         -- io2: 100 - 256,000 IOPS
+        -- io2a: 100 - 256,000 IOPS
         -- Instances built on the Nitro System can support up to 256,000 IOPS. Other instances can support up to 32,000
         -- IOPS.
         -- Default: The existing value is retained if you keep the same volume type. If you change
-        -- the volume type to io1, io2, or gp3, the default is 3,000.
+        -- the volume type to io1, io2, io2a, gp3, or gp3a, the default is 3,000.
         Iops: number
-        -- The target throughput of the volume, in MiB/s. This parameter is valid only for gp3 volumes.
+        -- The target throughput of the volume, in MiB/s. This parameter is valid only for gp3 and gp3a volumes.
         -- The maximum value is 2,000.
-        -- Default: The existing value is retained if the source and target volume type is gp3.
+        -- Default: The existing value is retained if the source and target volume type is gp3 or gp3a.
         -- Otherwise, the default value is 125.
         -- Valid Range: Minimum value of 125. Maximum value of 2,000.
         Throughput: number
         -- Specifies whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the
         -- volume to up to 16
         -- Nitro-based instances in the same Availability Zone. This parameter is
-        -- supported with io1 and io2 volumes only. For more information, see
+        -- supported with io1, io2, and io2a volumes only. For more information, see
         -- Amazon EBS Multi-Attach in the Amazon EBS User Guide.
         MultiAttachEnabled: boolean
+        -- The Multi-Availability Zone configuration for the volume. To move the standby replica to a
+        -- different Availability Zone, specify the new standby Availability Zone in
+        -- StandbyAvailabilityZones.
+        MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfigurationModifyRequest
+        -- Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume using DescribeVolumes. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see Amazon EBS TRIM in the Amazon EBS User Guide.
+        -- If you use ModifyVolume to change this setting, you must detach and reattach the volume to the EC2 instance.
+        -- Valid values:
+        -- enabled: The volume reports TRIM support to the operating system.
+        -- disabled: The volume does not report TRIM support to the operating system.
+        TrimOnAttach: string
     end
 
     record ModifyVolumeOutput
@@ -42588,7 +44649,7 @@ local record M
         VpcLatticeExclusion: string
         -- Specifies whether to exclude Elastic File System traffic from encryption enforcement.
         ElasticFileSystemExclusion: string
-        -- Specifies whether to exclude AWS Global Accelerator traffic from encryption enforcement.
+        -- Specifies whether to exclude Amazon Web Services Global Accelerator traffic from encryption enforcement.
         GlobalAcceleratorExclusion: string
         -- Specifies whether to exclude Amazon API Gateway V2 traffic from encryption enforcement.
         ApiGatewayV2Exclusion: string
@@ -42780,6 +44841,16 @@ local record M
         AllowEgressFromLocalClassicLinkToRemoteVpc: boolean
         -- Deprecated.
         AllowEgressFromLocalVpcToRemoteClassicLink: boolean
+        -- Specifies whether you allow multipath resilience for this side of the VPC peering connection. Multipath
+        -- resilience is supported only for inter-Region VPC peering connections between supported Regions. It takes effect only when
+        -- both the requester and the accepter allow it. If you don't specify this parameter, the current setting doesn't change.
+        AllowMultipathResilience: boolean
+        -- The multipath resilience mode. You can specify this parameter only if
+        -- AllowMultipathResilience is true.
+        -- The following value is valid:
+        -- always-on – Replicates traffic across multiple network paths while multipath resilience is in effect.
+        -- If AllowMultipathResilience is true and you don't specify a mode, the default is always-on.
+        MultipathResilienceMode: string
     end
 
     record ModifyVpcPeeringConnectionOptionsInput
@@ -42804,6 +44875,11 @@ local record M
         AllowEgressFromLocalClassicLinkToRemoteVpc: boolean
         -- Deprecated.
         AllowEgressFromLocalVpcToRemoteClassicLink: boolean
+        -- Indicates whether this side of the VPC peering connection allows multipath resilience.
+        AllowMultipathResilience: boolean
+        -- The multipath resilience mode for this side of the VPC peering connection. This value is present
+        -- only when this side allows multipath resilience.
+        MultipathResilienceMode: string
     end
 
     record ModifyVpcPeeringConnectionOptionsOutput
@@ -42981,14 +45057,15 @@ local record M
         -- phase 1 IKE negotiations.
         -- Valid values: 2 | 14 | 15 | 16 |
         -- 17 | 18 | 19 | 20 |
-        -- 21 | 22 | 23 | 24
+        -- 21 | 22 | 23 | 24 |
+        -- 35
         Phase1DHGroupNumbers: {Phase1DHGroupNumbersRequestListValue}
         -- One or more Diffie-Hellman group numbers that are permitted for the VPN tunnel for
         -- phase 2 IKE negotiations.
         -- Valid values: 2 | 5 | 14 | 15 |
         -- 16 | 17 | 18 | 19 |
         -- 20 | 21 | 22 | 23 |
-        -- 24
+        -- 24 | 35 | 36 | 37
         Phase2DHGroupNumbers: {Phase2DHGroupNumbersRequestListValue}
         -- The IKE versions that are permitted for the VPN tunnel.
         -- Valid values: ikev1 | ikev2
@@ -43004,6 +45081,20 @@ local record M
         LogOptions: VpnTunnelLogOptionsSpecification
         -- Turn on or off tunnel endpoint lifecycle control feature.
         EnableTunnelLifecycleControl: boolean
+        -- One or more additional key exchange rounds that are permitted for the VPN tunnel for
+        -- phase 1 IKE negotiations. Additional key exchanges occur after the initial
+        -- Diffie-Hellman exchange. Each round must have a unique round number.
+        -- Additional key exchanges are supported only with IKEv2. You can't specify a
+        -- required round if IKEVersions contains only
+        -- ikev1.
+        Phase1AdditionalKeyExchanges: {VpnAdditionalKeyExchangeRequest}
+        -- One or more additional key exchange rounds that are permitted for the VPN tunnel for
+        -- phase 2 IKE negotiations. Additional key exchanges occur after the initial
+        -- Diffie-Hellman exchange. Each round must have a unique round number.
+        -- Additional key exchanges are supported only with IKEv2. You can't specify a
+        -- required round if IKEVersions contains only
+        -- ikev1.
+        Phase2AdditionalKeyExchanges: {VpnAdditionalKeyExchangeRequest}
     end
 
     record ModifyVpnTunnelOptionsInput
@@ -43268,6 +45359,10 @@ local record M
         CapacityReservation: CapacityReservation
         -- The Capacity Block.
         CapacityBlocks: {CapacityBlock}
+        -- The Capacity Reservations created as a result of the Capacity Block purchase. When a
+        -- Capacity Block offering contains multiple segments, a separate Capacity Reservation is
+        -- created for each segment.
+        CapacityReservations: {CapacityReservation}
     end
 
     record PurchaseCapacityBlockExtensionInput
@@ -43625,6 +45720,20 @@ local record M
     record RejectTransitGatewayPeeringAttachmentOutput
         -- The transit gateway peering attachment.
         TransitGatewayPeeringAttachment: TransitGatewayPeeringAttachment
+    end
+
+    record RejectTransitGatewaySseConnectAttachmentInput
+        -- The ID of the SSE Connect attachment to reject.
+        TransitGatewayAttachmentId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
+        -- Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record RejectTransitGatewaySseConnectAttachmentOutput
+        -- The SSE Connect attachment that you rejected, including its state.
+        TransitGatewayAttachment: TransitGatewayAttachment
     end
 
     record RejectTransitGatewayVpcAttachmentInput
@@ -44863,6 +46972,12 @@ local record M
         EnableResourceNameDnsAAAARecord: boolean
     end
 
+    -- Describes an IPv6 address to assign to a secondary interface.
+    record InstanceSecondaryInterfaceIpv6AddressRequest
+        -- The IPv6 address.
+        Ipv6Address: string
+    end
+
     -- Describes a private IPv4 address for a secondary interface request.
     record InstanceSecondaryInterfacePrivateIpAddressRequest
         -- The private IPv4 address.
@@ -44880,12 +46995,20 @@ local record M
         PrivateIpAddresses: {InstanceSecondaryInterfacePrivateIpAddressRequest}
         -- The number of private IPv4 addresses to assign to the secondary interface.
         PrivateIpAddressCount: number
+        -- The IPv6 addresses to assign to the secondary interface. You can specify this parameter only for a secondary interface in an IPv6 secondary subnet. You can't specify both Ipv6Addresses and Ipv6AddressCount. Supported only for virtual-edge secondary networks.
+        Ipv6Addresses: {InstanceSecondaryInterfaceIpv6AddressRequest}
+        -- The number of IPv6 addresses to assign to the secondary interface. The value must be greater than 0. You can specify this parameter only for a secondary interface in an IPv6 secondary subnet. You can't specify both Ipv6Addresses and Ipv6AddressCount. Supported only for virtual-edge secondary networks.
+        Ipv6AddressCount: number
         -- The ID of the secondary subnet.
         SecondarySubnetId: string
         -- The type of secondary interface.
         InterfaceType: string
         -- The index of the network card. The network card must support secondary interfaces.
         NetworkCardIndex: number
+        -- The number of ENA queues to create for the secondary interface. The value must be a power of 2 and can't exceed the maximum for each interface. The total for the interfaces on a network card can't exceed the network card's maximum. If you don't specify a value, Amazon EC2 uses the network card's default. Supported only for virtual-edge secondary networks.
+        EnaQueueCount: number
+        -- The VLAN mode of the secondary interface. Required for secondary interfaces in virtual-edge secondary networks, and not supported for secondary interfaces in rdma secondary networks.
+        VlanMode: string
     end
 
     record RunInstancesInput

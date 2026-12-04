@@ -19,13 +19,17 @@ local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     acceptChannelHandshake: function(Client, types.AcceptChannelHandshakeInput, ? base_client.InvokeOptions): async.Operation<types.AcceptChannelHandshakeOutput>
+    cancelChannelContract: function(Client, types.CancelChannelContractInput, ? base_client.InvokeOptions): async.Operation<types.CancelChannelContractOutput>
     cancelChannelHandshake: function(Client, types.CancelChannelHandshakeInput, ? base_client.InvokeOptions): async.Operation<types.CancelChannelHandshakeOutput>
+    createChannelContract: function(Client, types.CreateChannelContractInput, ? base_client.InvokeOptions): async.Operation<types.CreateChannelContractOutput>
     createChannelHandshake: function(Client, types.CreateChannelHandshakeInput, ? base_client.InvokeOptions): async.Operation<types.CreateChannelHandshakeOutput>
     createProgramManagementAccount: function(Client, types.CreateProgramManagementAccountInput, ? base_client.InvokeOptions): async.Operation<types.CreateProgramManagementAccountOutput>
     createRelationship: function(Client, types.CreateRelationshipInput, ? base_client.InvokeOptions): async.Operation<types.CreateRelationshipOutput>
     deleteProgramManagementAccount: function(Client, types.DeleteProgramManagementAccountInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProgramManagementAccountOutput>
     deleteRelationship: function(Client, types.DeleteRelationshipInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRelationshipOutput>
+    getChannelContract: function(Client, types.GetChannelContractInput, ? base_client.InvokeOptions): async.Operation<types.GetChannelContractOutput>
     getRelationship: function(Client, types.GetRelationshipInput, ? base_client.InvokeOptions): async.Operation<types.GetRelationshipOutput>
+    listChannelContracts: function(Client, types.ListChannelContractsInput, ? base_client.InvokeOptions): async.Operation<types.ListChannelContractsOutput>
     listChannelHandshakes: function(Client, types.ListChannelHandshakesInput, ? base_client.InvokeOptions): async.Operation<types.ListChannelHandshakesOutput>
     listProgramManagementAccounts: function(Client, types.ListProgramManagementAccountsInput, ? base_client.InvokeOptions): async.Operation<types.ListProgramManagementAccountsOutput>
     listRelationships: function(Client, types.ListRelationshipsInput, ? base_client.InvokeOptions): async.Operation<types.ListRelationshipsOutput>
@@ -83,8 +87,16 @@ function C:acceptChannelHandshake(input: types.AcceptChannelHandshakeInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AcceptChannelHandshake as schema.OperationSchema, input, options) as async.Operation<types.AcceptChannelHandshakeOutput>
 end
 
+function C:cancelChannelContract(input: types.CancelChannelContractInput, options?: base_client.InvokeOptions): async.Operation<types.CancelChannelContractOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelChannelContract as schema.OperationSchema, input, options) as async.Operation<types.CancelChannelContractOutput>
+end
+
 function C:cancelChannelHandshake(input: types.CancelChannelHandshakeInput, options?: base_client.InvokeOptions): async.Operation<types.CancelChannelHandshakeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelChannelHandshake as schema.OperationSchema, input, options) as async.Operation<types.CancelChannelHandshakeOutput>
+end
+
+function C:createChannelContract(input: types.CreateChannelContractInput, options?: base_client.InvokeOptions): async.Operation<types.CreateChannelContractOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateChannelContract as schema.OperationSchema, input, options) as async.Operation<types.CreateChannelContractOutput>
 end
 
 function C:createChannelHandshake(input: types.CreateChannelHandshakeInput, options?: base_client.InvokeOptions): async.Operation<types.CreateChannelHandshakeOutput>
@@ -107,8 +119,16 @@ function C:deleteRelationship(input: types.DeleteRelationshipInput, options?: ba
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteRelationship as schema.OperationSchema, input, options) as async.Operation<types.DeleteRelationshipOutput>
 end
 
+function C:getChannelContract(input: types.GetChannelContractInput, options?: base_client.InvokeOptions): async.Operation<types.GetChannelContractOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetChannelContract as schema.OperationSchema, input, options) as async.Operation<types.GetChannelContractOutput>
+end
+
 function C:getRelationship(input: types.GetRelationshipInput, options?: base_client.InvokeOptions): async.Operation<types.GetRelationshipOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetRelationship as schema.OperationSchema, input, options) as async.Operation<types.GetRelationshipOutput>
+end
+
+function C:listChannelContracts(input: types.ListChannelContractsInput, options?: base_client.InvokeOptions): async.Operation<types.ListChannelContractsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListChannelContracts as schema.OperationSchema, input, options) as async.Operation<types.ListChannelContractsOutput>
 end
 
 function C:listChannelHandshakes(input: types.ListChannelHandshakesInput, options?: base_client.InvokeOptions): async.Operation<types.ListChannelHandshakesOutput>

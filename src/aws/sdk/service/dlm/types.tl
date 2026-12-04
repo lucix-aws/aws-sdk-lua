@@ -90,10 +90,40 @@ local record M
         RetainRule: ArchiveRetainRule
     end
 
-    -- [Default policies only] Specifies a destination Region for cross-Region copy actions.
+    enum CopyIntervalUnitValues
+        "HOURS"
+        "DAYS"
+    end
+
+    -- [MultiAvailabilityZone policies only] Specifies the interval at which the policy copies snapshots to the
+    -- destination Regions.
+    record CopyInterval
+        -- The interval between copies, in the unit that you specify for IntervalUnit.
+        Interval: number
+        -- The unit of time for the copy interval.
+        -- HOURS; The interval is specified in hours.
+        -- DAYS; The interval is specified in days.
+        IntervalUnit: string
+    end
+
+    -- [Default and MultiAvailabilityZone policies only] Specifies a destination Region for cross-Region copy actions.
     record CrossRegionCopyTarget
         -- The target Region, for example us-east-1.
         TargetRegion: string
+    end
+
+    -- [MultiAvailabilityZone policies only] Specifies the cross-Region copy settings for a MultiAvailabilityZone
+    -- policy, including the copy interval and destination Regions.
+    record CrossRegionCopyConfiguration
+        -- Specifies how often the policy copies snapshots to the destination Regions. The first
+        -- cross-Region copy is created after the first snapshot of the volume completes in-region.
+        -- After that, the policy copies cross-Region at the specified interval, each time copying
+        -- the most recent completed snapshot of the volume.
+        CopyInterval: CopyInterval
+        -- The destination Regions for the snapshot copies, specified as a list of
+        -- CrossRegionCopyTarget. You can specify up to 3 destinations. You can specify
+        -- each Region only once, and you can't specify the Region in which the policy is created.
+        Destinations: {CrossRegionCopyTarget}
     end
 
     enum DefaultPolicyTypeValues
@@ -109,20 +139,25 @@ local record M
         Value: string
     end
 
-    -- [Default policies only] Specifies exclusion parameters for volumes or instances for which you
+    -- [Default and MultiAvailabilityZone policies only] Specifies exclusion parameters for volumes or instances for which you
     -- do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs
     -- for target resources that match any of the specified exclusion parameters.
     record Exclusions
-        -- [Default policies for EBS snapshots only] Indicates whether to exclude volumes that are attached to
+        -- [Default and MultiAvailabilityZone policies for EBS snapshots only] Indicates whether to exclude volumes that are attached to
         -- instances as the boot volume. If you exclude boot volumes, only volumes attached as data
         -- (non-boot) volumes will be backed up by the policy. To exclude boot volumes, specify
         -- true.
         ExcludeBootVolumes: boolean
-        -- [Default policies for EBS snapshots only] Specifies the volume types to exclude. Volumes of the specified
+        -- [Default and MultiAvailabilityZone policies for EBS snapshots only] Specifies the volume types to exclude. Volumes of the specified
         -- types will not be targeted by the policy.
         ExcludeVolumeTypes: {string}
-        -- [Default policies for EBS-backed AMIs only] Specifies whether to exclude volumes that have specific tags.
+        -- [Default and MultiAvailabilityZone policies only] Specifies the tags of the volumes or instances to exclude.
+        -- Resources that have any of the specified tags are not targeted by the policy.
         ExcludeTags: {Tag}
+    end
+
+    enum PolicyClassValues
+        "MULTI_AVAILABILITY_ZONE_POLICY"
     end
 
     enum EventTypeValues
@@ -151,7 +186,7 @@ local record M
 
     -- [Event-based policies only] Specifies an event that activates an event-based policy.
     record EventSource
-        -- The source of the event. Currently only managed CloudWatch Events rules are supported.
+        -- The source of the event. Currently only managed Amazon EventBridge (formerly known as Amazon CloudWatch) events are supported.
         Type: string
         -- Information about the event.
         Parameters: EventParameters
@@ -325,8 +360,8 @@ local record M
         -- not specify a time, Amazon Data Lifecycle Manager selects a time within the next 24 hours.
         Times: {string}
         -- The schedule, as a Cron expression. The schedule interval must be between 1 hour and 1
-        -- year. For more information, see the Cron expressions reference in
-        -- the Amazon EventBridge User Guide.
+        -- year. For more information, see the Cron and rate expressions
+        -- in the Amazon EventBridge User Guide.
         CronExpression: string
         -- [Custom snapshot policies that target instances only] Specifies pre and/or post scripts for a snapshot lifecycle policy
         -- that targets instances. This is useful for creating application-consistent snapshots, or for
@@ -546,7 +581,7 @@ local record M
         -- only one action per policy.
         Actions: {Action}
         -- The type of policy to create. Specify one of the following:
-        -- SIMPLIFIED To create a default policy.
+        -- SIMPLIFIED To create a default or MultiAvailabilityZone policy.
         -- STANDARD To create a custom policy.
         PolicyLanguage: string
         -- [Default policies only] Specify the type of default policy to create.
@@ -555,6 +590,7 @@ local record M
         -- To create a default policy for EBS-backed AMIs, that creates EBS-backed
         -- AMIs from all instances in the Region that do not have recent backups, specify
         -- INSTANCE.
+        -- [MultiAvailabilityZone policies only] For MultiAvailabilityZone policies, this value is always VOLUME.
         ResourceType: string
         -- [Default policies only] Specifies how often the policy should run and create snapshots or AMIs.
         -- The creation frequency can range from 1 to 7 days. If you do not specify a value, the
@@ -567,14 +603,18 @@ local record M
         -- AMI at any given time. If you do not specify a value, the default is 7.
         -- Default: 7
         RetainInterval: number
-        -- [Default policies only] Indicates whether the policy should copy tags from the source resource
+        -- [Default and MultiAvailabilityZone policies only] Indicates whether the policy should copy tags from the source resource
         -- to the snapshot or AMI. If you do not specify a value, the default is false.
         -- Default: false
         CopyTags: boolean
         -- [Default policies only] Specifies destination Regions for snapshot or AMI copies. You can specify
         -- up to 3 destination Regions. If you do not want to create cross-Region copies, omit this
         -- parameter.
+        -- [MultiAvailabilityZone policies only] Use CrossRegionCopyConfiguration instead.
         CrossRegionCopyTargets: {CrossRegionCopyTarget}
+        -- [MultiAvailabilityZone policies only] Specifies the cross-Region copy settings for the policy, including the copy
+        -- interval and destination Regions.
+        CrossRegionCopyConfiguration: CrossRegionCopyConfiguration
         -- [Default policies only] Defines the snapshot or AMI retention behavior for the policy if the
         -- source volume or instance is deleted, or if the policy enters the error, disabled, or
         -- deleted state.
@@ -592,7 +632,7 @@ local record M
         -- If you do not specify a value, the default is false.
         -- Default: false
         ExtendDeletion: boolean
-        -- [Default policies only] Specifies exclusion parameters for volumes or instances for which you
+        -- [Default and MultiAvailabilityZone policies only] Specifies exclusion parameters for volumes or instances for which you
         -- do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs
         -- for target resources that match any of the specified exclusion parameters.
         Exclusions: Exclusions
@@ -615,6 +655,8 @@ local record M
         -- The configuration details of the lifecycle policy.
         -- If you create a default policy, you can specify the request parameters either in
         -- the request body, or in the PolicyDetails request structure, but not both.
+        -- If you create a MultiAvailabilityZone policy, specify the request parameters in
+        -- the request body. You can't use the PolicyDetails request structure.
         PolicyDetails: PolicyDetails
         -- The tags to apply to the lifecycle policy during creation.
         Tags: {string : string}
@@ -625,6 +667,16 @@ local record M
         -- AMIs from all instances in the Region that do not have recent backups, specify
         -- INSTANCE.
         DefaultPolicy: string
+        -- Specifies the class of the lifecycle policy. A policy's class defines its overall
+        -- behavior, including target selection, cadence, and retention. Currently, the only
+        -- supported class is:
+        -- MULTI_AVAILABILITY_ZONE_POLICY - Creates a MultiAvailabilityZone
+        -- policy that takes a snapshot of each Multi-AZ volume every 15 minutes and retains
+        -- only the most recent completed snapshot. If a snapshot takes longer than 15 minutes,
+        -- the policy creates the next snapshot as soon as the previous one completes.
+        -- MultiAvailabilityZone policies create EBS snapshots only. They do not create
+        -- EBS-backed AMIs. You can create one MultiAvailabilityZone policy per Region.
+        PolicyClass: string
         -- [Default policies only] Specifies how often the policy should run and create snapshots or AMIs.
         -- The creation frequency can range from 1 to 7 days. If you do not specify a value, the
         -- default is 1.
@@ -636,7 +688,7 @@ local record M
         -- AMI at any given time. If you do not specify a value, the default is 7.
         -- Default: 7
         RetainInterval: number
-        -- [Default policies only] Indicates whether the policy should copy tags from the source resource
+        -- [Default and MultiAvailabilityZone policies only] Indicates whether the policy should copy tags from the source resource
         -- to the snapshot or AMI. If you do not specify a value, the default is false.
         -- Default: false
         CopyTags: boolean
@@ -660,8 +712,13 @@ local record M
         -- [Default policies only] Specifies destination Regions for snapshot or AMI copies. You can specify
         -- up to 3 destination Regions. If you do not want to create cross-Region copies, omit this
         -- parameter.
+        -- [MultiAvailabilityZone policies only] Use CrossRegionCopyConfiguration instead.
         CrossRegionCopyTargets: {CrossRegionCopyTarget}
-        -- [Default policies only] Specifies exclusion parameters for volumes or instances for which you
+        -- [MultiAvailabilityZone policies only] Specifies cross-Region copy settings for the policy. You can copy each
+        -- snapshot to up to 3 destination Regions, at a minimum copy interval of 1 hour. If you
+        -- do not want to create cross-Region copies, omit this parameter.
+        CrossRegionCopyConfiguration: CrossRegionCopyConfiguration
+        -- [Default and MultiAvailabilityZone policies only] Specifies exclusion parameters for volumes or instances for which you
         -- do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs
         -- for target resources that match any of the specified exclusion parameters.
         Exclusions: Exclusions
@@ -746,6 +803,11 @@ local record M
         -- INSTANCE - To get only the default policy for EBS-backed AMIs
         -- ALL - To get all default policies
         DefaultPolicyType: string
+        -- Specifies the class of policies to get. A policy's class defines its overall behavior,
+        -- including target selection, cadence, and retention. Currently, the only supported value is:
+        -- MULTI_AVAILABILITY_ZONE_POLICY - To get only the
+        -- MultiAvailabilityZone policy.
+        PolicyClass: string
     end
 
     -- Summary information about a lifecycle policy.
@@ -768,6 +830,9 @@ local record M
         -- VOLUME - Default policy for EBS snapshots
         -- INSTANCE - Default policy for EBS-backed AMIs
         DefaultPolicy: boolean
+        -- The class of the lifecycle policy. Returned only for policies that have a class.
+        -- Currently, the only value returned is MULTI_AVAILABILITY_ZONE_POLICY.
+        PolicyClass: string
     end
 
     record GetLifecyclePoliciesOutput
@@ -806,8 +871,11 @@ local record M
         -- Indicates whether the policy is a default lifecycle policy or a custom
         -- lifecycle policy.
         -- true - the policy is a default policy.
-        -- false - the policy is a custom policy.
+        -- false - the policy is a custom policy or a MultiAvailabilityZone policy.
         DefaultPolicy: boolean
+        -- The class of the lifecycle policy. Returned only for policies that have a class.
+        -- Currently, the only value returned is MULTI_AVAILABILITY_ZONE_POLICY.
+        PolicyClass: string
     end
 
     record GetLifecyclePolicyOutput
@@ -866,7 +934,7 @@ local record M
         -- than the creation frequency to ensure that the policy retains at least 1 snapshot or
         -- AMI at any given time.
         RetainInterval: number
-        -- [Default policies only] Indicates whether the policy should copy tags from the source resource
+        -- [Default and MultiAvailabilityZone policies only] Indicates whether the policy should copy tags from the source resource
         -- to the snapshot or AMI.
         CopyTags: boolean
         -- [Default policies only] Defines the snapshot or AMI retention behavior for the policy if the
@@ -888,8 +956,14 @@ local record M
         -- [Default policies only] Specifies destination Regions for snapshot or AMI copies. You can specify
         -- up to 3 destination Regions. If you do not want to create cross-Region copies, omit this
         -- parameter.
+        -- [MultiAvailabilityZone policies only] Use CrossRegionCopyConfiguration instead.
         CrossRegionCopyTargets: {CrossRegionCopyTarget}
-        -- [Default policies only] Specifies exclusion parameters for volumes or instances for which you
+        -- [MultiAvailabilityZone policies only] Specifies a new CrossRegionCopyConfiguration for the policy.
+        -- The value you specify replaces the existing CrossRegionCopyConfiguration
+        -- on the policy. To stop creating cross-Region copies, specify an empty configuration
+        -- ({}). To leave the existing configuration unchanged, omit this parameter.
+        CrossRegionCopyConfiguration: CrossRegionCopyConfiguration
+        -- [Default and MultiAvailabilityZone policies only] Specifies exclusion parameters for volumes or instances for which you
         -- do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs
         -- for target resources that match any of the specified exclusion parameters.
         Exclusions: Exclusions

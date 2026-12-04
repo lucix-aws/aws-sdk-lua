@@ -32,6 +32,8 @@ M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
 M.FilterList = schema.new({ type = "list", list_member = M.Filter })
 
+M.WebhookMetadataHttpHeaderList = schema.new({ type = "list", list_member = prelude.String })
+
 M.SqsMessageAttributeMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.SqsMessageAttributeValue })
 
 M.SnsMessageAttributeMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.SnsMessageAttributeValue })
@@ -43,6 +45,8 @@ M.HeaderParametersMap = schema.new({ type = "map", map_key = prelude.String, map
 M.QueryStringParametersMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.EventBusV2MetadataMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.MskHeaderList = schema.new({ type = "list", list_member = M.MskHeader })
 
 M.PutEventsResourceList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -424,6 +428,254 @@ M.PartnerEventsSourceConfiguration = schema.new({
     },
 })
 
+M.WebhookBasicHttpAuthConfiguration = schema.new({
+    id = id.from(_N, "WebhookBasicHttpAuthConfiguration"),
+    type = "structure",
+    members = {
+        Username = schema.new({
+            id = id.from(_N, "WebhookBasicHttpAuthConfiguration", "Username"),
+            type = "string",
+            name = "Username",
+            target_id = prelude.String.id,
+        }),
+        Password = schema.new({
+            id = id.from(_N, "WebhookBasicHttpAuthConfiguration", "Password"),
+            type = "string",
+            name = "Password",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.WebhookHmacAuthConfiguration = schema.new({
+    id = id.from(_N, "WebhookHmacAuthConfiguration"),
+    type = "structure",
+    members = {
+        Algorithm = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "Algorithm"),
+            type = "string",
+            name = "Algorithm",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Encoding = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "Encoding"),
+            type = "string",
+            name = "Encoding",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SignatureHttpHeader = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "SignatureHttpHeader"),
+            type = "string",
+            name = "SignatureHttpHeader",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SignaturePrefix = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "SignaturePrefix"),
+            type = "string",
+            name = "SignaturePrefix",
+            target_id = prelude.String.id,
+        }),
+        Delimiter = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "Delimiter"),
+            type = "string",
+            name = "Delimiter",
+            target_id = prelude.String.id,
+        }),
+        TimestampHttpHeader = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "TimestampHttpHeader"),
+            type = "string",
+            name = "TimestampHttpHeader",
+            target_id = prelude.String.id,
+        }),
+        TimestampPrefix = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "TimestampPrefix"),
+            type = "string",
+            name = "TimestampPrefix",
+            target_id = prelude.String.id,
+        }),
+        TimestampToleranceInSeconds = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "TimestampToleranceInSeconds"),
+            type = "integer",
+            name = "TimestampToleranceInSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        MessageIdHttpHeader = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "MessageIdHttpHeader"),
+            type = "string",
+            name = "MessageIdHttpHeader",
+            target_id = prelude.String.id,
+        }),
+        SignedMessageComposition = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "SignedMessageComposition"),
+            type = "string",
+            name = "SignedMessageComposition",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SecretValue = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "SecretValue"),
+            type = "string",
+            name = "SecretValue",
+            target_id = prelude.String.id,
+        }),
+        SecretEncoding = schema.new({
+            id = id.from(_N, "WebhookHmacAuthConfiguration", "SecretEncoding"),
+            type = "string",
+            name = "SecretEncoding",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.WebhookStaticTokenAuthConfiguration = schema.new({
+    id = id.from(_N, "WebhookStaticTokenAuthConfiguration"),
+    type = "structure",
+    members = {
+        TokenHttpHeader = schema.new({
+            id = id.from(_N, "WebhookStaticTokenAuthConfiguration", "TokenHttpHeader"),
+            type = "string",
+            name = "TokenHttpHeader",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SecretValue = schema.new({
+            id = id.from(_N, "WebhookStaticTokenAuthConfiguration", "SecretValue"),
+            type = "string",
+            name = "SecretValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.WebhookAuthConfiguration = schema.new({
+    id = id.from(_N, "WebhookAuthConfiguration"),
+    type = "union",
+    members = {
+        StaticTokenAuthConfiguration = schema.new({
+            id = id.from(_N, "WebhookAuthConfiguration", "StaticTokenAuthConfiguration"),
+            type = "structure",
+            name = "StaticTokenAuthConfiguration",
+            target_id = id.from(_N, "WebhookStaticTokenAuthConfiguration"),
+            target = M.WebhookStaticTokenAuthConfiguration,
+        }),
+        BasicHttpAuthConfiguration = schema.new({
+            id = id.from(_N, "WebhookAuthConfiguration", "BasicHttpAuthConfiguration"),
+            type = "structure",
+            name = "BasicHttpAuthConfiguration",
+            target_id = id.from(_N, "WebhookBasicHttpAuthConfiguration"),
+            target = M.WebhookBasicHttpAuthConfiguration,
+        }),
+        HmacAuthConfiguration = schema.new({
+            id = id.from(_N, "WebhookAuthConfiguration", "HmacAuthConfiguration"),
+            type = "structure",
+            name = "HmacAuthConfiguration",
+            target_id = id.from(_N, "WebhookHmacAuthConfiguration"),
+            target = M.WebhookHmacAuthConfiguration,
+        }),
+    },
+})
+
+M.WebhookDeduplicationConfiguration = schema.new({
+    id = id.from(_N, "WebhookDeduplicationConfiguration"),
+    type = "structure",
+    members = {
+        DeduplicationType = schema.new({
+            id = id.from(_N, "WebhookDeduplicationConfiguration", "DeduplicationType"),
+            type = "string",
+            name = "DeduplicationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.LogConfiguration = schema.new({
+    id = id.from(_N, "LogConfiguration"),
+    type = "structure",
+    members = {
+        Level = schema.new({
+            id = id.from(_N, "LogConfiguration", "Level"),
+            type = "string",
+            name = "Level",
+            target_id = prelude.String.id,
+        }),
+        IncludePayload = schema.new({
+            id = id.from(_N, "LogConfiguration", "IncludePayload"),
+            type = "string",
+            name = "IncludePayload",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.WebhookEventsSourceConfiguration = schema.new({
+    id = id.from(_N, "WebhookEventsSourceConfiguration"),
+    type = "structure",
+    members = {
+        AuthConfiguration = schema.new({
+            id = id.from(_N, "WebhookEventsSourceConfiguration", "AuthConfiguration"),
+            type = "union",
+            name = "AuthConfiguration",
+            target_id = id.from(_N, "WebhookAuthConfiguration"),
+            target = M.WebhookAuthConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsKeyIdentifier = schema.new({
+            id = id.from(_N, "WebhookEventsSourceConfiguration", "KmsKeyIdentifier"),
+            type = "string",
+            name = "KmsKeyIdentifier",
+            target_id = prelude.String.id,
+        }),
+        RoleArn = schema.new({
+            id = id.from(_N, "WebhookEventsSourceConfiguration", "RoleArn"),
+            type = "string",
+            name = "RoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MetadataHttpHeaders = schema.new({
+            id = id.from(_N, "WebhookEventsSourceConfiguration", "MetadataHttpHeaders"),
+            type = "list",
+            name = "MetadataHttpHeaders",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        DeduplicationConfiguration = schema.new({
+            id = id.from(_N, "WebhookEventsSourceConfiguration", "DeduplicationConfiguration"),
+            type = "structure",
+            name = "DeduplicationConfiguration",
+            target_id = id.from(_N, "WebhookDeduplicationConfiguration"),
+            target = M.WebhookDeduplicationConfiguration,
+        }),
+        LogConfiguration = schema.new({
+            id = id.from(_N, "WebhookEventsSourceConfiguration", "LogConfiguration"),
+            type = "structure",
+            name = "LogConfiguration",
+            target_id = id.from(_N, "LogConfiguration"),
+            target = M.LogConfiguration,
+        }),
+    },
+})
+
 M.EventSourceConfiguration = schema.new({
     id = id.from(_N, "EventSourceConfiguration"),
     type = "union",
@@ -441,6 +693,13 @@ M.EventSourceConfiguration = schema.new({
             name = "PartnerEventsConfiguration",
             target_id = id.from(_N, "PartnerEventsSourceConfiguration"),
             target = M.PartnerEventsSourceConfiguration,
+        }),
+        WebhookEventsConfiguration = schema.new({
+            id = id.from(_N, "EventSourceConfiguration", "WebhookEventsConfiguration"),
+            type = "structure",
+            name = "WebhookEventsConfiguration",
+            target_id = id.from(_N, "WebhookEventsSourceConfiguration"),
+            target = M.WebhookEventsSourceConfiguration,
         }),
     },
 })
@@ -503,6 +762,39 @@ M.CreateEventSourceInput = schema.new({
     },
 })
 
+M.WebhookDetails = schema.new({
+    id = id.from(_N, "WebhookDetails"),
+    type = "structure",
+    members = {
+        WebhookUrl = schema.new({
+            id = id.from(_N, "WebhookDetails", "WebhookUrl"),
+            type = "string",
+            name = "WebhookUrl",
+            target_id = prelude.String.id,
+        }),
+        SecretArn = schema.new({
+            id = id.from(_N, "WebhookDetails", "SecretArn"),
+            type = "string",
+            name = "SecretArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.EventSourceDetails = schema.new({
+    id = id.from(_N, "EventSourceDetails"),
+    type = "structure",
+    members = {
+        WebhookDetails = schema.new({
+            id = id.from(_N, "EventSourceDetails", "WebhookDetails"),
+            type = "structure",
+            name = "WebhookDetails",
+            target_id = id.from(_N, "WebhookDetails"),
+            target = M.WebhookDetails,
+        }),
+    },
+})
+
 M.CreateEventSourceOutput = schema.new({
     id = id.from(_N, "CreateEventSourceResponse"),
     type = "structure",
@@ -530,6 +822,13 @@ M.CreateEventSourceOutput = schema.new({
             type = "string",
             name = "State",
             target_id = prelude.String.id,
+        }),
+        EventSourceDetails = schema.new({
+            id = id.from(_N, "CreateEventSourceOutput", "EventSourceDetails"),
+            type = "structure",
+            name = "EventSourceDetails",
+            target_id = id.from(_N, "EventSourceDetails"),
+            target = M.EventSourceDetails,
         }),
         CreationTime = schema.new({
             id = id.from(_N, "CreateEventSourceOutput", "CreationTime"),
@@ -772,6 +1071,84 @@ M.LambdaParameters = schema.new({
             type = "string",
             name = "InvocationTimeoutSeconds",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.MskHeader = schema.new({
+    id = id.from(_N, "MskHeader"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "MskHeader", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "MskHeader", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.MskParameters = schema.new({
+    id = id.from(_N, "MskParameters"),
+    type = "structure",
+    members = {
+        TopicName = schema.new({
+            id = id.from(_N, "MskParameters", "TopicName"),
+            type = "string",
+            name = "TopicName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Compression = schema.new({
+            id = id.from(_N, "MskParameters", "Compression"),
+            type = "string",
+            name = "Compression",
+            target_id = prelude.String.id,
+        }),
+        Acks = schema.new({
+            id = id.from(_N, "MskParameters", "Acks"),
+            type = "string",
+            name = "Acks",
+            target_id = prelude.String.id,
+        }),
+        PartitionKey = schema.new({
+            id = id.from(_N, "MskParameters", "PartitionKey"),
+            type = "string",
+            name = "PartitionKey",
+            target_id = prelude.String.id,
+        }),
+        Headers = schema.new({
+            id = id.from(_N, "MskParameters", "Headers"),
+            type = "list",
+            name = "Headers",
+            target_id = prelude.Document.id,
+            list_member = M.MskHeader,
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "MskParameters", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+        }),
+        Connectivity = schema.new({
+            id = id.from(_N, "MskParameters", "Connectivity"),
+            type = "string",
+            name = "Connectivity",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1034,6 +1411,13 @@ M.InvokeConfiguration = schema.new({
             target_id = id.from(_N, "EventBusV2Parameters"),
             target = M.EventBusV2Parameters,
         }),
+        MskParameters = schema.new({
+            id = id.from(_N, "InvokeConfiguration", "MskParameters"),
+            type = "structure",
+            name = "MskParameters",
+            target_id = id.from(_N, "MskParameters"),
+            target = M.MskParameters,
+        }),
         TargetArn = schema.new({
             id = id.from(_N, "InvokeConfiguration", "TargetArn"),
             type = "string",
@@ -1042,25 +1426,6 @@ M.InvokeConfiguration = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
-        }),
-    },
-})
-
-M.LogConfiguration = schema.new({
-    id = id.from(_N, "LogConfiguration"),
-    type = "structure",
-    members = {
-        Level = schema.new({
-            id = id.from(_N, "LogConfiguration", "Level"),
-            type = "string",
-            name = "Level",
-            target_id = prelude.String.id,
-        }),
-        IncludePayload = schema.new({
-            id = id.from(_N, "LogConfiguration", "IncludePayload"),
-            type = "string",
-            name = "IncludePayload",
-            target_id = prelude.String.id,
         }),
     },
 })
@@ -1279,6 +1644,45 @@ M.CreateSubscriberInput = schema.new({
     },
 })
 
+M.MskDetails = schema.new({
+    id = id.from(_N, "MskDetails"),
+    type = "structure",
+    members = {
+        ConnectivityState = schema.new({
+            id = id.from(_N, "MskDetails", "ConnectivityState"),
+            type = "string",
+            name = "ConnectivityState",
+            target_id = prelude.String.id,
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "MskDetails", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+        }),
+        VpcConnectionArn = schema.new({
+            id = id.from(_N, "MskDetails", "VpcConnectionArn"),
+            type = "string",
+            name = "VpcConnectionArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SubscriberDetails = schema.new({
+    id = id.from(_N, "SubscriberDetails"),
+    type = "structure",
+    members = {
+        MskDetails = schema.new({
+            id = id.from(_N, "SubscriberDetails", "MskDetails"),
+            type = "structure",
+            name = "MskDetails",
+            target_id = id.from(_N, "MskDetails"),
+            target = M.MskDetails,
+        }),
+    },
+})
+
 M.CreateSubscriberOutput = schema.new({
     id = id.from(_N, "CreateSubscriberResponse"),
     type = "structure",
@@ -1331,6 +1735,13 @@ M.CreateSubscriberOutput = schema.new({
             type = "timestamp",
             name = "CreationTime",
             target_id = prelude.Timestamp.id,
+        }),
+        SubscriberDetails = schema.new({
+            id = id.from(_N, "CreateSubscriberOutput", "SubscriberDetails"),
+            type = "structure",
+            name = "SubscriberDetails",
+            target_id = id.from(_N, "SubscriberDetails"),
+            target = M.SubscriberDetails,
         }),
     },
 })
@@ -1613,6 +2024,13 @@ M.DescribeEventSourceOutput = schema.new({
             name = "Revoked",
             target_id = prelude.Boolean.id,
         }),
+        EventSourceDetails = schema.new({
+            id = id.from(_N, "DescribeEventSourceOutput", "EventSourceDetails"),
+            type = "structure",
+            name = "EventSourceDetails",
+            target_id = id.from(_N, "EventSourceDetails"),
+            target = M.EventSourceDetails,
+        }),
         CreationTime = schema.new({
             id = id.from(_N, "DescribeEventSourceOutput", "CreationTime"),
             type = "timestamp",
@@ -1763,6 +2181,13 @@ M.DescribeSubscriberOutput = schema.new({
             type = "timestamp",
             name = "LastModifiedTime",
             target_id = prelude.Timestamp.id,
+        }),
+        SubscriberDetails = schema.new({
+            id = id.from(_N, "DescribeSubscriberOutput", "SubscriberDetails"),
+            type = "structure",
+            name = "SubscriberDetails",
+            target_id = id.from(_N, "SubscriberDetails"),
+            target = M.SubscriberDetails,
         }),
     },
 })
@@ -2793,6 +3218,79 @@ M.RevokeResourceOutput = schema.new({
     },
 })
 
+M.WebhookCredential = schema.new({
+    id = id.from(_N, "WebhookCredential"),
+    type = "union",
+    members = {
+        StaticTokenSecretValue = schema.new({
+            id = id.from(_N, "WebhookCredential", "StaticTokenSecretValue"),
+            type = "string",
+            name = "StaticTokenSecretValue",
+            target_id = prelude.String.id,
+        }),
+        BasicHttpPassword = schema.new({
+            id = id.from(_N, "WebhookCredential", "BasicHttpPassword"),
+            type = "string",
+            name = "BasicHttpPassword",
+            target_id = prelude.String.id,
+        }),
+        HmacSecretValue = schema.new({
+            id = id.from(_N, "WebhookCredential", "HmacSecretValue"),
+            type = "string",
+            name = "HmacSecretValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RotateWebhookCredentialsInput = schema.new({
+    id = id.from(_N, "RotateWebhookCredentialsRequest"),
+    type = "structure",
+    members = {
+        EventSourceArn = schema.new({
+            id = id.from(_N, "RotateWebhookCredentialsInput", "EventSourceArn"),
+            type = "string",
+            name = "EventSourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Credential = schema.new({
+            id = id.from(_N, "RotateWebhookCredentialsInput", "Credential"),
+            type = "union",
+            name = "Credential",
+            target_id = id.from(_N, "WebhookCredential"),
+            target = M.WebhookCredential,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "RotateWebhookCredentialsInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.RotateWebhookCredentialsOutput = schema.new({
+    id = id.from(_N, "RotateWebhookCredentialsResponse"),
+    type = "structure",
+    members = {
+        SecretArn = schema.new({
+            id = id.from(_N, "RotateWebhookCredentialsOutput", "SecretArn"),
+            type = "string",
+            name = "SecretArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.TagResourceInput = schema.new({
     id = id.from(_N, "TagResourceRequest"),
     type = "structure",
@@ -3084,6 +3582,13 @@ M.UpdateInvokeConfiguration = schema.new({
             target_id = id.from(_N, "EventBusV2Parameters"),
             target = M.EventBusV2Parameters,
         }),
+        MskParameters = schema.new({
+            id = id.from(_N, "UpdateInvokeConfiguration", "MskParameters"),
+            type = "structure",
+            name = "MskParameters",
+            target_id = id.from(_N, "MskParameters"),
+            target = M.MskParameters,
+        }),
     },
 })
 
@@ -3222,6 +3727,13 @@ M.UpdateSubscriberOutput = schema.new({
             type = "timestamp",
             name = "LastModifiedTime",
             target_id = prelude.Timestamp.id,
+        }),
+        SubscriberDetails = schema.new({
+            id = id.from(_N, "UpdateSubscriberOutput", "SubscriberDetails"),
+            type = "structure",
+            name = "SubscriberDetails",
+            target_id = id.from(_N, "SubscriberDetails"),
+            target = M.SubscriberDetails,
         }),
     },
 })
@@ -3500,6 +4012,17 @@ M.RevokeResource = schema.operation({
     id = id.from("com.amazonaws.eventbridgev2", "RevokeResource"),
     input = M.RevokeResourceInput,
     output = M.RevokeResourceOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.RotateWebhookCredentials = schema.operation({
+    id = id.from("com.amazonaws.eventbridgev2", "RotateWebhookCredentials"),
+    input = M.RotateWebhookCredentialsInput,
+    output = M.RotateWebhookCredentialsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

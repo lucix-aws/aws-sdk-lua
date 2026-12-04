@@ -40,6 +40,24 @@ function M.items_list_access_tokens(client, input)
     })
 end
 
+--- Returns a page iterator for listCoreNetworkEndpoints.
+function M.pages_list_core_network_endpoints(client, input)
+    return paginator.pages(client, "listCoreNetworkEndpoints", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "coreNetworkEndpoints",
+    })
+end
+
+--- Returns an item iterator for listCoreNetworkEndpoints.
+function M.items_list_core_network_endpoints(client, input)
+    return paginator.items(client, "listCoreNetworkEndpoints", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "coreNetworkEndpoints",
+    })
+end
+
 --- Returns a page iterator for listDNSViews.
 function M.pages_list_d_n_s_views(client, input)
     return paginator.pages(client, "listDNSViews", input, {

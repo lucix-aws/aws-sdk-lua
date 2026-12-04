@@ -2,7 +2,7 @@
 
 local record M
 
-    -- The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
+    -- You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
     record AccessDeniedException
         -- Error description.
         message: string
@@ -72,21 +72,21 @@ local record M
         associatedCollector: AssociatedCollector
     end
 
-    -- The request could not be completed due to a conflict with the current state of the resource.
+    -- The request conflicts with the current state of the resource. Check the state of the resource and try again.
     record ConflictException
-        -- Description of the conflict.
+        -- Error description.
         message: string
     end
 
-    -- The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
+    -- An unexpected error occurred on the server. Try the request again.
     record InternalServerException
         -- Error description.
         message: string
     end
 
-    -- The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    -- The resource you requested doesn't exist. Check the identifier and try again.
     record ResourceNotFoundException
-        -- Description of the resource that was not found.
+        -- Error description.
         message: string
     end
 
@@ -96,13 +96,19 @@ local record M
         message: string
     end
 
+    -- A field that failed validation.
     record ValidationExceptionField
+        -- The path to the field that failed validation.
         path: string
+        -- Why the field failed validation.
         message: string
     end
 
+    -- The request isn't valid. Check the request parameters and try again.
     record ValidationException
+        -- Error description.
         message: string
+        -- The fields that failed validation, if the failure is about specific fields.
         fieldList: {ValidationExceptionField}
     end
 
@@ -137,6 +143,25 @@ local record M
         collectorDataAccessRoleArn: string
     end
 
+    enum FocusMode
+        "COMPREHENSIVE"
+        "FOCUSED"
+    end
+
+    -- Per-scan cap on new issues. When a scan produces more pursued findings than
+    -- the cap, Continuum starts issues for the highest-ranked findings (severity,
+    -- then CVSS base score) after the scan completes, and records the rest as
+    -- NOT_PURSUED with notPursuedReason ISSUE_BUDGET. Like scan-produced findings
+    -- not pursued because of the focus mode, those findings are retained by the
+    -- service but are not returned by GetCodeFinding or ListCodeFindings. The cap
+    -- applies only to findings a scan produces, never to findings submitted with
+    -- CreateCodeFinding. 0 removes the cap. The cap in force when a scan starts
+    -- applies to that scan; a change takes effect at the next scan.
+    record IssueBudget
+        -- Maximum new issues per scan, 1 to 1000. 0 removes the cap.
+        maxIssuesPerScan: number
+    end
+
     -- Network policy for agent execution.
     record EnvironmentNetworkConfiguration
         -- Domains that an environment's agent execution may contact.
@@ -157,6 +182,12 @@ local record M
         scanFrequency: string
         -- Whether Continuum creates a patch for a proposed remediation. Defaults to DISABLED.
         patchCreationPolicy: string
+        -- Which findings Continuum pursues, by the severity reported when the finding
+        -- is created. Defaults to COMPREHENSIVE.
+        focusMode: string
+        -- Caps the new issues each scan may start. Absent, or maxIssuesPerScan 0,
+        -- means no cap. A change takes effect at the next scan.
+        issueBudget: IssueBudget
     end
 
     enum ScanFailureStage
@@ -205,7 +236,8 @@ local record M
     record EnvironmentRepositorySource
         -- Integration that provides the selected repository.
         integrationId: string
-        -- Repository selected from that integration in owner/repository form.
+        -- Repository selected from that integration: owner/repository for GitHub, or the
+        -- project's full (possibly nested) path for GitLab.
         repository: string
         -- Branch used when a scan does not choose a more specific revision.
         defaultBranch: string
@@ -271,6 +303,7 @@ local record M
         "VALIDATING"
         "CONFIRMED"
         "DISCARDED"
+        "NOT_PURSUED"
     end
 
     -- Contains the identifier, ARN, title, and initial status of the newly ingested finding.
@@ -308,6 +341,11 @@ local record M
         "INSUFFICIENT_EVIDENCE"
         "PROCESSING_FAILED"
         "SOURCE_REPO_NOT_FOUND"
+    end
+
+    enum NotPursuedReason
+        "FOCUS_MODE"
+        "ISSUE_BUDGET"
     end
 
     enum FindingOcsfClass
@@ -602,6 +640,10 @@ local record M
         -- When processing finished, whether by creating an issue or discarding.
         -- Absent while the finding is still in flight.
         completedAt: number
+        -- May be present when status is NOT_PURSUED: why Continuum did not pursue
+        -- it. Only findings submitted with CreateCodeFinding are returned when not
+        -- pursued, so in practice FOCUS_MODE.
+        notPursuedReason: string
     end
 
     -- Specifies the environment and pagination parameters for listing findings.
@@ -672,6 +714,10 @@ local record M
         category: string
         -- The file the finding is about, when it has a code location.
         filePath: string
+        -- May be present when status is NOT_PURSUED: why Continuum did not pursue
+        -- it. Only findings submitted with CreateCodeFinding are listed when not
+        -- pursued, so in practice FOCUS_MODE.
+        notPursuedReason: string
     end
 
     -- Contains the list of finding summaries and an optional pagination token.
@@ -778,6 +824,22 @@ local record M
         "UNSUPPORTED_ENVIRONMENT_SCHEMA"
         "github_destination_not_enabled"
         "patch_creation_policy_disabled"
+        "GITHUB_ACCESS_LOST"
+        "GITHUB_INSTALLATION_NOT_FOUND"
+        "GITLAB_ACCESS_DENIED"
+        "GITLAB_BASE_NOT_FOUND"
+        "GITLAB_BRANCH_CONFLICT"
+        "GITLAB_BRANCH_PROTECTED"
+        "GITLAB_NOT_FOUND"
+        "GITLAB_PROJECT_CHANGED"
+        "GITLAB_PROJECT_NOT_FOUND"
+        "GITLAB_RATE_LIMITED"
+        "GITLAB_REQUEST_FAILED"
+        "GITLAB_REQUEST_REJECTED"
+        "GITLAB_RESPONSE_INVALID"
+        "INVALID_GITLAB_PROVENANCE"
+        "gitlab_destination_not_enabled"
+        "GITHUB_BRANCH_CREATION_REFUSED"
     end
 
     enum IssuePatchDeliveryStatus
@@ -806,6 +868,9 @@ local record M
         -- Distinct reasons of the failed deliveries, in ascending order. Present only
         -- when failedCount is greater than zero.
         failureReasons: {string}
+        -- Distinct modeled reasons of the skipped deliveries, in ascending order.
+        -- Absent when no skipped delivery has a reason.
+        skippedReasons: {string}
     end
 
     enum IssuePhase
@@ -908,6 +973,28 @@ local record M
         "PATCH"
     end
 
+    enum DeliveredChangeRequestState
+        "OPEN"
+        "MERGED"
+        "CLOSED"
+    end
+
+    -- The state of a delivered pull or merge request, as Continuum last read it
+    -- from GitHub or GitLab. Continuum reads it again each time a scan of the
+    -- environment is queued.
+    record DeliveredChangeRequest
+        -- Whether the pull or merge request is still open, was merged, or was
+        -- closed without being merged.
+        state: string
+        -- When it was merged. Present only when `state` is MERGED and the provider
+        -- reported the time.
+        mergedAt: number
+        -- When it was closed, merged or not. Absent while it is open.
+        closedAt: number
+        -- When Continuum last read it from the provider.
+        checkedAt: number
+    end
+
     enum DeliveryStatus
         "PENDING"
         "SUCCEEDED"
@@ -930,6 +1017,23 @@ local record M
         headSha: string
     end
 
+    -- The GitLab project a patch is delivered to, and the merge request that
+    -- carries it once opened.
+    record GitLabTarget
+        -- The project's full path (for example `group/subgroup/project`) as the
+        -- Build recorded it.
+        projectPath: string
+        -- Project-scoped merge request number assigned by GitLab (the `!N` it
+        -- shows; its API calls it the IID).
+        mergeRequestNumber: number
+        -- Canonical HTTPS URL returned by GitLab for the opened merge request.
+        -- Absent until publication has returned a merge request.
+        mergeRequestUri: string
+        -- The head commit SHA of the merge request. Absent until the merge request
+        -- is opened.
+        headSha: string
+    end
+
     -- The S3 object a patch is delivered to.
     record S3Target
         bucket: string
@@ -946,6 +1050,9 @@ local record M
         -- The GitHub repository the patch is delivered to, including the pull
         -- request once it is opened.
         github: GitHubTarget
+        -- The GitLab project the patch is delivered to, including the merge
+        -- request once it is opened.
+        gitlab: GitLabTarget
     end
 
     -- Delivery of a patch to a destination the customer owns: an object in the environment's source bucket or a pull request in the source repository.
@@ -958,6 +1065,11 @@ local record M
         target: DestinationTarget
         -- When the delivery status last changed.
         updatedAt: number
+        -- The pull request (GitHub) or merge request (GitLab) this patch was
+        -- delivered as, as Continuum last read it from the provider. Absent until
+        -- Continuum first reads it, and for deliveries that are not a pull or
+        -- merge request.
+        changeRequest: DeliveredChangeRequest
     end
 
     enum PatchFormat
@@ -1265,15 +1377,24 @@ local record M
     -- One proof program file. Further members, such as path and purpose, can be
     -- added later as optional details.
     record ValidationProofMaterial
-        -- The file's non-blank text, exactly as retained.
+        -- Pre-gate file text, including whitespace-only files, or the actual command for command-only.
         content: string
+        -- Where the file lived, relative to the validation workspace root,
+        -- e.g. ".scanner/harness/ctxmod.py". Absent on command-only entries or when not recorded.
+        path: string
     end
 
-    -- The executed proof's program. Further members, such as command,
-    -- workingDirectory and supportingInputs, can be added later as optional details.
+    -- The whole declared harness and its invocation. Declaration completeness is not guaranteed.
     record ValidationProofCode
-        -- Proof program files, main file first, in their retained order.
+        -- Runtime pre-gate text of declared program files, helpers, payloads, fixtures and configuration,
+        -- in declaration order with the main file first when retained. Zero-byte helpers are skipped;
+        -- whitespace-only nonempty files are retained. Legacy content has one unnamed payload entry.
+        -- Command present and no entry having a path means command-only: one actual command entry.
         proofCode: {ValidationProofMaterial}
+        -- Exact command the existing gate ran. Absent: invocation was not recorded.
+        command: string
+        -- Repository-relative gate directory; a single dot means root. Absent: not recorded.
+        workingDirectory: string
     end
 
     enum ExploitEffect
@@ -1291,6 +1412,37 @@ local record M
         consoleOutput: string
     end
 
+    enum ValidationProofResultChange
+        "CREATED"
+        "MODIFIED"
+        "DELETED"
+        "UNCHANGED"
+    end
+
+    -- One predeclared result path, read by the runtime around the existing gate.
+    record ValidationProofResultMaterial
+        -- Canonical workspace-relative path or sandbox /tmp/... path.
+        path: string
+        -- Computed by comparing runtime reads, never selected by the agent.
+        change: string
+        -- Present iff the result existed before the gate. Empty text is a real zero-byte file.
+        -- MODIFIED and DELETED require it. UNCHANGED has both contents present and equal, or both absent.
+        before: string
+        -- Present iff the result existed after the gate. Empty text is a real zero-byte file.
+        -- CREATED and MODIFIED require it. UNCHANGED has both contents present and equal, or both absent.
+        after: string
+    end
+
+    -- Agent-declared boundary, prerequisites and substitutions, not verified inventory.
+    record ValidationProofSetting
+        -- What was exercised for real. Plain text, including literal technical expressions.
+        testBoundary: string
+        -- Preconditions the agent declared. Empty means none declared.
+        conditions: {string}
+        -- Mocks or substitutes the agent declared. Empty means none declared.
+        substitutions: {string}
+    end
+
     -- Proof of exploitability the validation agent produced by executing code against the repository under test, with the output that execution produced.
     record ValidationExecutedProof
         -- The code that was run. Not a request payload: it imports the
@@ -1303,6 +1455,12 @@ local record M
         -- `effect`: this one was witnessed, and the name has to stay distinguishable
         -- from `ValidationSourceAnalysis.inferredEffect`, which was not.
         observedEffect: string
+        -- Agent-declared real boundary, conditions and substitutions.
+        -- Absent: not recorded.
+        setting: ValidationProofSetting
+        -- Runtime before/after states of paths declared before the gate. Empty means none declared.
+        -- Absent: result materials were not recorded.
+        resultMaterials: {ValidationProofResultMaterial}
     end
 
     -- A concrete exploit payload and the effect validation observed from it.
@@ -1369,6 +1527,20 @@ local record M
         exploitArtifact: ValidationExploitArtifact
     end
 
+    -- Source lines retained by the runtime, apart from secret redaction.
+    record ValidationSourceReference
+        -- The diagram node supported by these lines.
+        nodeId: string
+        -- File relative to the validation workspace root.
+        path: string
+        -- First line, one-based and inclusive.
+        startLine: number
+        -- Last line, inclusive. Absent means one line.
+        endLine: number
+        -- Exact source text read by the runtime, apart from secret redaction.
+        excerpt: string
+    end
+
     -- Proof of exploitability the validation agent produced by reading the repository's source, with nothing built or run. Further members, such as diagram and references, can be added later as optional details.
     record ValidationSourceAnalysis
         -- The non-blank analysis as Markdown: the annotated entry-to-sink walk,
@@ -1378,6 +1550,10 @@ local record M
         -- nothing was executed, so this is reasoned from the source and must not be
         -- read as an observation. See `ValidationExecutedProof.observedEffect`.
         inferredEffect: string
+        -- Mermaid flowchart of the entry-to-sink path. Absent: none produced.
+        diagram: string
+        -- Exact source lines cited by diagram nodes. Absent: none retained.
+        references: {ValidationSourceReference}
     end
 
     enum ValidationTerminalStatus
@@ -1596,13 +1772,13 @@ local record M
         scan: CodeScanSummary
     end
 
-    -- The request would exceed a service quota. Review your quota and request an increase if needed.
+    -- The request would exceed a service quota. Request a quota increase or reduce your usage, then try again.
     record ServiceQuotaExceededException
-        -- Description of the quota that was exceeded.
+        -- Error description.
         message: string
-        -- The quota code for the exceeded limit.
+        -- Code identifying the quota that would be exceeded.
         quotaCode: string
-        -- The service code for the exceeded limit.
+        -- Code identifying the service that owns the quota.
         serviceCode: string
     end
 
@@ -1837,6 +2013,229 @@ local record M
         updatedAt: number
     end
 
+    enum Operator
+        "MATCHES"
+        "AT_LEAST"
+        "EQUALS"
+        "NOT_EQUALS"
+        "IN"
+        "PRESENT"
+    end
+
+    enum Signal
+        "PACKAGE_IDENTITY"
+        "INSPECTOR_SEVERITY"
+        "KEV"
+        "MALICIOUS"
+    end
+
+    -- Identifies a package or a set of versions of a package. The ecosystem and name are required; the version members narrow the match when present. Omitting both version members matches every version.
+    record PackageIdentity
+        -- The package ecosystem, such as npm or pypi.
+        ecosystem: string
+        -- The package name, as used in its ecosystem.
+        name: string
+        -- Exact version. Mutually exclusive with versionRange, validated server-side.
+        version: string
+        -- A version range as one or more comparisons separated by commas, such as >=1.0, <2.0. Each comparison is =, >, >=, <, or <= followed by a version in the ecosystem's own format. Ecosystem shorthands such as ^1.0 or ~=1.2 aren't accepted. Mutually exclusive with version.
+        versionRange: string
+    end
+
+    enum InspectorSeverity
+        "LOW"
+        "MEDIUM"
+        "HIGH"
+        "CRITICAL"
+        "UNTRIAGED"
+    end
+
+    -- The value of a condition. Specify exactly one member, matching the signal and operator: packageIdentity for PACKAGE_IDENTITY with MATCHES, severity for INSPECTOR_SEVERITY with AT_LEAST, EQUALS, or NOT_EQUALS, stringValue for EQUALS or NOT_EQUALS, and stringSet for IN.
+    record ConditionValue
+        -- The package to match, for the PACKAGE_IDENTITY signal.
+        packageIdentity: PackageIdentity
+        -- An Amazon Inspector severity, for the INSPECTOR_SEVERITY signal.
+        severity: string
+        -- A single value, for the EQUALS and NOT_EQUALS operators.
+        stringValue: string
+        -- A set of up to 20 values, for the IN operator.
+        stringSet: {string}
+    end
+
+    -- A single condition: a signal, an operator, and a value. The service checks that the operator and value are valid for the signal when the policy is created or updated.
+    record Condition
+        -- The package attribute that the condition tests.
+        signal: string
+        -- How the signal is compared with the value.
+        operator: string
+        -- The value to compare the signal with. Omit it for the PRESENT operator, which takes no value.
+        value: ConditionValue
+    end
+
+    -- Input for CreatePackageDecision.
+    record CreatePackageDecisionInput
+        -- The package URL (purl) of the package version to evaluate, such as pkg:npm/lodash@4.17.21.
+        purl: string
+        -- Idempotency token. Generated SDKs fill it automatically. Within one hour, the same token with the same parameters returns the original decision, and the same token with different parameters returns ValidationException. Requests without a token are rejected with ValidationException.
+        clientToken: string
+    end
+
+    enum PackageAction
+        "ALLOW"
+        "DENY"
+    end
+
+    enum EnforcementMode
+        "NONE"
+        "AUDIT"
+        "ENFORCE"
+    end
+
+    enum DecisionReason
+        "NO_DENY_MATCH"
+        "MALICIOUS_PACKAGE"
+        "POLICY_RULE_MATCHED"
+    end
+
+    -- Output for CreatePackageDecision.
+    record CreatePackageDecisionOutput
+        -- The ID of the decision. Use it with GetPackageDecision and ListDecisionEvidence.
+        decisionId: string
+        -- The package URL (purl) that was evaluated, as accepted by the service.
+        canonicalPurl: string
+        -- The result of policy evaluation: DENY when the malicious-package baseline or a deny rule matched and no policy exception suppressed it, otherwise ALLOW.
+        evaluatedAction: string
+        -- The action to take. It differs from evaluatedAction only when enforcementMode is AUDIT: evaluatedAction is then DENY and enforcementAction is ALLOW.
+        enforcementAction: string
+        -- The strongest enforcement mode among matches that a policy exception didn't suppress: ENFORCE for the malicious-package baseline or an enforced rule, AUDIT for an audit-mode rule. NONE when there is no such match, including when policy exceptions suppressed every match.
+        enforcementMode: string
+        -- Why the decision was made.
+        reason: string
+    end
+
+    -- The conditions of a rule. All of them must be true for the rule to match.
+    record DenyWhen
+        -- The conditions, from 1 to 20. All of them must be true for the rule to match.
+        allOf: {Condition}
+    end
+
+    enum PolicyEnforcementMode
+        "AUDIT"
+        "ENFORCE"
+    end
+
+    -- A single deny rule. The rule matches a package when all of its conditions are true. When several rules match, the strongest enforcement mode wins.
+    record Rule
+        -- The identifier of the rule, unique within the policy. Policy exceptions and decision evidence refer to rules by this ID.
+        ruleId: string
+        -- What happens when the rule matches. ENFORCE denies the package. AUDIT records the match and allows the package.
+        enforcementMode: string
+        -- The conditions that must all be true for the rule to match.
+        denyWhen: DenyWhen
+    end
+
+    -- A deny-only policy owned by one account in one Region. A policy holds up to five rules, and each rule is evaluated on its own. A package is denied when an ENFORCE rule matches it and no active policy exception suppresses that rule.
+    record SupplyChainPolicy
+        -- The display name of the policy.
+        name: string
+        -- A description of the policy.
+        description: string
+        -- The deny rules of the policy, from 1 to 5.
+        rules: {Rule}
+    end
+
+    -- Input for CreateSupplyChainPolicy.
+    record CreateSupplyChainPolicyInput
+        -- The policy to create: its name, description, and rules.
+        policy: SupplyChainPolicy
+        -- Tags to add to the policy when it's created.
+        tags: {string : string}
+        -- Idempotency token. Generated SDKs fill it automatically. Within one hour, the same token with the same policy returns the policy it created. The same token with a different policy, or after that policy was deleted, returns ConflictException. Tags are not compared, and a repeated create leaves the policy's tags unchanged.
+        clientToken: string
+    end
+
+    -- Output for CreateSupplyChainPolicy.
+    record CreateSupplyChainPolicyOutput
+        -- Opaque identifier generated by the service.
+        id: string
+        -- The ARN of the policy.
+        arn: string
+        -- The policy as stored.
+        policy: SupplyChainPolicy
+        -- The time the policy was created.
+        createdAt: number
+        -- The time the policy was last updated. Equal to createdAt for a new policy.
+        updatedAt: number
+        -- The tags on the policy.
+        tags: {string : string}
+    end
+
+    -- Temporarily suppresses specific rules of exactly one referenced customer or service-managed policy. An exception never produces an allow decision.
+    record SupplyChainPolicyException
+        -- Customer-chosen display name.
+        name: string
+        -- The ARN of the policy that the exception applies to, either a customer-managed or a service-managed policy in the same account and Region.
+        policyArn: string
+        -- The IDs of the rules in that policy to suppress.
+        ruleIds: {string}
+        -- The package that the exception applies to. Rules are suppressed only for packages that match this identity.
+        package: PackageIdentity
+        -- Why the exception is needed.
+        justification: string
+        -- Must be in the future and no later than 365 days after the exception was originally created.
+        expiresAt: number
+    end
+
+    -- Input for CreateSupplyChainPolicyException.
+    record CreateSupplyChainPolicyExceptionInput
+        -- The exception to create: the policy and rules it suppresses, the package it applies to, a justification, and an expiry time.
+        exception: SupplyChainPolicyException
+        -- Tags to add to the policy exception when it's created.
+        tags: {string : string}
+        -- Idempotency token. Generated SDKs fill it automatically. Within one hour, the same token with the same exception returns the exception it created. The same token with a different exception, or after that exception was deleted, returns ConflictException. Tags are not compared, and a repeated create leaves the exception's tags unchanged.
+        clientToken: string
+    end
+
+    enum ExceptionStatus
+        "ACTIVE"
+        "EXPIRED"
+    end
+
+    -- Output for CreateSupplyChainPolicyException.
+    record CreateSupplyChainPolicyExceptionOutput
+        -- Opaque identifier generated by the service.
+        id: string
+        -- The ARN of the policy exception.
+        arn: string
+        -- The policy exception as stored.
+        exception: SupplyChainPolicyException
+        -- Computed from expiresAt at read time.
+        status: string
+        -- The time the policy exception was created.
+        createdAt: number
+        -- The time the policy exception was last updated. Equal to createdAt for a new exception.
+        updatedAt: number
+        -- The tags on the policy exception.
+        tags: {string : string}
+    end
+
+    -- Input for DeleteSupplyChainPolicy.
+    record DeleteSupplyChainPolicyInput
+        -- The ID of the policy to delete.
+        id: string
+    end
+
+    record DeleteSupplyChainPolicyOutput
+    end
+
+    -- Input for DeleteSupplyChainPolicyException.
+    record DeleteSupplyChainPolicyExceptionInput
+        -- The ID of the policy exception to delete.
+        id: string
+    end
+
+    record DeleteSupplyChainPolicyExceptionOutput
+    end
+
     -- Source and operating-policy settings for a new code environment.
     record CreateCodeConfiguration
         -- Source configuration for the environment.
@@ -1852,7 +2251,7 @@ local record M
         codeConfiguration: CreateCodeConfiguration
     end
 
-    -- Specifies the name and type-specific configuration of the new environment. Source and operating-policy settings belong to configuration.codeConfiguration.
+    -- Specifies the name and type-specific configuration of the new environment. Source and operating-policy settings belong to configuration.codeConfiguration. Pentest settings belong to configuration.pentestConfiguration.
     record CreateEnvironmentInput
         -- The customer-visible name of the environment.
         name: string
@@ -2002,6 +2401,8 @@ local record M
         -- a network without allowedDomains allows no domains. Builds accepted before
         -- the change keep the domains they were accepted with. patchCreationPolicy
         -- replaces the patch creation policy. scanFrequency updates scan cadence.
+        -- focusMode replaces the focus mode and applies only to findings created
+        -- after the change; findings created before it are unaffected.
         -- Omitted members preserve their stored values.
         environmentConfiguration: EnvironmentConfiguration
     end
@@ -2012,7 +2413,7 @@ local record M
         codeConfiguration: UpdateCodeConfiguration
     end
 
-    -- Specifies the mutable environment properties. Supply a name or a change under configuration.codeConfiguration. Its sourceConfiguration.s3Sources and sourceConfiguration.repositorySources replace the S3 source and repository selections. Its environmentConfiguration has patch semantics: omitted members preserve stored values, scanFrequency updates scan cadence, and network and patchCreationPolicy replace the corresponding policies.
+    -- Specifies the mutable environment properties. Supply a name, a change under configuration.codeConfiguration, or configuration.pentestConfiguration. Its sourceConfiguration.s3Sources and sourceConfiguration.repositorySources replace the S3 source and repository selections. Its environmentConfiguration has patch semantics: omitted members preserve stored values, scanFrequency updates scan cadence, and network, patchCreationPolicy and focusMode replace the corresponding policies. A focusMode change applies only to findings created after it; findings created before it are unaffected.
     record UpdateEnvironmentInput
         -- The unique identifier of the environment to update.
         environmentId: string
@@ -2040,9 +2441,36 @@ local record M
         -- The timestamp when the environment was created. Uses the existing
         -- GetEnvironment/ListEnvironments ISO-8601 wire format for this field.
         createdAt: number
-        -- Type-specific state, including Collector details and the latest scan.
-        -- Read source and operating-policy settings through GetEnvironment.
+        -- Type-specific state, including Collector details, the latest scan, and the
+        -- pentest configuration. Read source and operating-policy settings through
+        -- GetEnvironment.
         configuration: EnvironmentConfigurationDetails
+    end
+
+    -- Input for GetPackageDecision.
+    record GetPackageDecisionInput
+        -- The ID of the decision, as returned by CreatePackageDecision.
+        decisionId: string
+    end
+
+    -- Output for GetPackageDecision.
+    record GetPackageDecisionOutput
+        -- The ID of the decision.
+        decisionId: string
+        -- The time the package was evaluated. Policy exceptions are applied based on this time.
+        evaluatedAt: number
+        -- The time the decision was recorded.
+        completedAt: number
+        -- The package URL (purl) that was evaluated, as accepted by the service.
+        canonicalPurl: string
+        -- The result of policy evaluation: DENY when the malicious-package baseline or a deny rule matched and no policy exception suppressed it, otherwise ALLOW.
+        evaluatedAction: string
+        -- The action the caller was told to take. It differs from evaluatedAction only when enforcementMode is AUDIT.
+        enforcementAction: string
+        -- The strongest enforcement mode among matches that a policy exception didn't suppress: ENFORCE for the malicious-package baseline or an enforced rule, AUDIT for an audit-mode rule. NONE when there is no such match, including when policy exceptions suppressed every match.
+        enforcementMode: string
+        -- Why the decision was made.
+        reason: string
     end
 
     -- Specifies the resource.
@@ -2058,21 +2486,124 @@ local record M
         revisionId: string
     end
 
+    -- Input for GetSupplyChainManagedPolicy.
+    record GetSupplyChainManagedPolicyInput
+        -- The ID of the service-managed policy. ListSupplyChainPolicies returns the IDs.
+        id: string
+    end
+
+    -- Output for GetSupplyChainManagedPolicy.
+    record GetSupplyChainManagedPolicyOutput
+        -- The ID of the service-managed policy.
+        id: string
+        -- The ARN of the service-managed policy.
+        arn: string
+        -- The AWS service that manages the policy, as a service principal.
+        managedBy: string
+        -- The name, description, and rules of the policy.
+        policy: SupplyChainPolicy
+    end
+
+    -- Input for GetSupplyChainPolicy.
+    record GetSupplyChainPolicyInput
+        -- The ID of the policy.
+        id: string
+    end
+
+    -- Output for GetSupplyChainPolicy.
+    record GetSupplyChainPolicyOutput
+        -- The ID of the policy.
+        id: string
+        -- The ARN of the policy.
+        arn: string
+        -- The name, description, and rules of the policy.
+        policy: SupplyChainPolicy
+        -- The time the policy was created.
+        createdAt: number
+        -- The time the policy was last updated.
+        updatedAt: number
+        -- The tags on the policy.
+        tags: {string : string}
+    end
+
+    -- Input for GetSupplyChainPolicyException.
+    record GetSupplyChainPolicyExceptionInput
+        -- The ID of the policy exception.
+        id: string
+    end
+
+    -- Output for GetSupplyChainPolicyException.
+    record GetSupplyChainPolicyExceptionOutput
+        -- The ID of the policy exception.
+        id: string
+        -- The ARN of the policy exception.
+        arn: string
+        -- The definition of the policy exception.
+        exception: SupplyChainPolicyException
+        -- Computed from expiresAt at read time.
+        status: string
+        -- The time the policy exception was created.
+        createdAt: number
+        -- The time the policy exception was last updated.
+        updatedAt: number
+        -- The tags on the policy exception.
+        tags: {string : string}
+    end
+
+    -- Input for GetVulnerability.
+    record GetVulnerabilityInput
+        -- The vulnerability ID, such as CVE-2024-1234 or an ID from MandatoryBaselineEvidence.vulnerabilityIds.
+        vulnerabilityId: string
+    end
+
+    enum VulnerabilityAnalysisState
+        "RESOLVED"
+        "RESOLVED_WITH_PEDIGREE"
+        "EXPLOITABLE"
+        "IN_TRIAGE"
+        "FALSE_POSITIVE"
+        "NOT_AFFECTED"
+    end
+
+    enum VulnerabilitySeverity
+        "CRITICAL"
+        "HIGH"
+        "MEDIUM"
+        "LOW"
+        "INFO"
+        "NONE"
+        "UNKNOWN"
+    end
+
+    -- Output for GetVulnerability.
+    record GetVulnerabilityOutput
+        -- The vulnerability ID.
+        id: string
+        -- Whether Amazon Inspector classifies this vulnerability as malicious.
+        malicious: boolean
+        -- Amazon Inspector's severity rating.
+        severity: string
+        -- Amazon Inspector's analysis state.
+        analysisState: string
+        -- A description of the vulnerability.
+        description: string
+        -- The CWE numbers of the weaknesses behind the vulnerability.
+        cwes: {number}
+        -- URLs of advisories that describe the vulnerability.
+        advisoryUrls: {string}
+    end
+
     -- Write-only OAuth credentials used to authorize a GitHub.com integration. Not stored or returned after creation.
     record GitHubAuthorizationConfiguration
-        -- The OAuth authorization code returned by GitHub after the user authorizes the application.
+        -- OAuth authorization code returned by GitHub after the user authorizes the application.
         authorizationCode: string
-        -- The `state` returned by GitHub in the OAuth callback. It must be the state
-        -- that StartIntegrationAuthorization returned to the same AWS account, and the
-        -- authorization request must have sent that call's codeChallenge. The state can
-        -- be redeemed once. A stage that enforces authorization sessions rejects a
-        -- missing, expired, already used, or other-account state with
-        -- ValidationException; restart the authorization with
-        -- StartIntegrationAuthorization.
+        -- Opaque `state` echoed back by GitHub in its OAuth callback. Must match the state that
+        -- StartIntegrationAuthorization returned to the same AWS account; the authorization request
+        -- must have sent that call's codeChallenge. The state can be redeemed once.
         state: string
-        -- The redirect URL used to obtain the authorization code. Must match one of the
-        -- redirect URLs registered on the GitHub App. If omitted, the App's default
-        -- redirect URL is used. Not stored or returned after creation.
+        -- Optional redirect URL used to obtain the authorization code. Must match one of the
+        -- redirect URLs registered on the GitHub App. If omitted, the App's default redirect URL
+        -- is used. Not stored or returned.
         redirectUrl: string
     end
 
@@ -2081,8 +2612,8 @@ local record M
         -- OAuth authorization used to establish the integration.
         -- Required on create; not returned on read operations.
         authorization: GitHubAuthorizationConfiguration
-        -- The name of the GitHub organization to associate with the integration.
-        -- If not specified, the integration is associated with the authenticated user's personal account.
+        -- Optional name of the GitHub organization to associate with the integration. If omitted,
+        -- the integration is associated with the authenticated user's personal account.
         organizationName: string
     end
 
@@ -2093,15 +2624,13 @@ local record M
 
     -- Configuration for a GitLab integration using a pasted access token.
     record GitLabConfiguration
-        -- The HTTPS base URL of the GitLab instance (gitlab.com or self-managed).
+        -- HTTPS base URL of the GitLab instance (gitlab.com or self-managed).
         instanceUrl: string
         -- Whether the integration targets a group or a single project.
         targetType: string
-        -- The group or project path the integration targets.
+        -- Group or project path the integration targets.
         targetPath: string
-        -- The GitLab access token (personal, group or project). Write-only; not
-        -- stored or returned after creation. If the token carries the self-rotate
-        -- scope, rotation is opted in and Continuum manages the token thereafter.
+        -- GitLab access token. Write-only; not stored or returned after creation.
         accessToken: string
     end
 
@@ -2109,14 +2638,14 @@ local record M
     record S3Configuration
         -- Customer-managed source bucket name.
         bucket: string
-        -- Role Continuum will assume to read from the source bucket.
+        -- IAM role Continuum assumes to read from the source bucket.
         roleArn: string
-        -- Caller-provided external ID required by the role trust policy.
+        -- Caller-provided external ID required by the role's trust policy. Sensitive; never
+        -- returned on read operations.
         externalId: string
     end
 
-    -- Provider-specific configuration for creating an integration.
-    -- Only one member may be specified.
+    -- Provider-specific configuration for a Continuum integration. Exactly one member is set.
     record ProviderConfiguration
         -- Configuration for a GitHub.com integration.
         github: GitHubConfiguration
@@ -2128,31 +2657,35 @@ local record M
 
     -- Specifies the provider configuration and name for the new integration.
     record CreateIntegrationInput
-        -- An optional token identifying one create attempt within the caller's account,
-        -- Region, and operation. SDKs generate a token when omitted. If a request reaches
-        -- the service without a token, the service generates one for that request.
-        -- Each request without a token starts a new attempt. To replay an attempt,
-        -- supply the same token and identical input. Authorized users and roles in
-        -- the same account can retry an attempt this way.
-        -- Token records are retained for eight hours after success or terminal failure,
-        -- including after deletion of a successfully created integration.
-        -- Different input with the same token returns ValidationException.
+        -- Optional idempotency token identifying one create attempt within the caller's account,
+        -- Region, and operation. The service treats requests with the same token and identical
+        -- input as replays of the first attempt.
         clientToken: string
-        -- The name for the integration.
+        -- Caller-provided name for the new integration. Unique per account.
         name: string
-        -- The provider-specific configuration required to create the integration.
-        -- Only one member may be specified.
+        -- Provider-specific configuration. Exactly one union member is set.
         providerConfiguration: ProviderConfiguration
+        -- Optional customer managed KMS key ID. If present, Continuum provisions a Miyu CMK
+        -- domain on this key and binds the integration's secrets to it.
+        kmsKeyId: string
+        -- Tags to add to the integration when it's created.
+        tags: {string : string}
     end
 
     -- Contains the original identifier, ARN, and creation time of the new or replayed integration. A replay can refer to an integration that has since been deleted.
     record CreateIntegrationOutput
-        -- The unique identifier of the created integration.
+        -- Unique identifier of the created integration.
         integrationId: string
-        -- The ARN of the created integration.
+        -- ARN of the created integration.
         integrationArn: string
-        -- The timestamp when the integration was created.
+        -- Time at which the integration was created.
         createdAt: number
+        -- Identifier of the customer managed KMS key, in key ARN form, resolved from the
+        -- request's kmsKeyId. As in KMS responses, the key ID is returned as the key ARN.
+        -- Present only when the request supplied kmsKeyId.
+        kmsKeyId: string
+        -- The tags on the integration.
+        tags: {string : string}
     end
 
     -- Specifies the integration to delete.
@@ -2195,23 +2728,19 @@ local record M
         targetType: string
         -- The group or project path the integration targets.
         targetPath: string
-        -- How the integration's access token is rotated. AUTOMATIC only when the
-        -- pasted token had the self-rotate scope and rotation was opted in at
-        -- installation time.
+        -- How the integration's access token is rotated. AUTOMATIC only when the pasted token had the self-rotate scope and rotation was opted in at installation time.
         tokenRotation: string
-        -- The expiry of the stored access token, for non-rotating tokens only. A
-        -- rotated token's original expiry is stale, so this is omitted when
-        -- tokenRotation is AUTOMATIC.
+        -- The expiry of the stored access token, for non-rotating tokens only. A rotated token's original expiry is stale, so this is omitted when tokenRotation is AUTOMATIC.
         expiresAt: number
     end
 
-    -- Public details for a customer-managed S3 integration. The sensitive external ID is intentionally omitted.
+    -- Public details for a customer-managed S3 integration. The sensitive external ID is omitted.
     record S3Details
         bucket: string
         roleArn: string
     end
 
-    -- Provider-specific details for an integration. Only one member will be present.
+    -- Provider-specific details for an integration. Exactly one member is present.
     record ProviderDetails
         -- Details for a GitHub.com integration.
         github: GitHubDetails
@@ -2237,18 +2766,21 @@ local record M
         createdAt: number
         -- The timestamp when the integration was last updated.
         updatedAt: number
+        -- Customer managed KMS key ID, if the integration was created with one.
+        kmsKeyId: string
+        -- The tags on the integration.
+        tags: {string : string}
     end
 
     -- Specifies pagination parameters for listing integrations.
     record ListIntegrationsInput
-        -- The maximum number of results to return in a single call.
+        -- Maximum number of integrations to return per page.
         maxResults: number
-        -- A pagination token returned by a previous call.
-        -- Set to null for the first request; use the returned token for subsequent calls.
+        -- Pagination token returned by a previous call. Omit for the first request.
         nextToken: string
     end
 
-    -- A summary of an integration returned in list responses.
+    -- Summary of a Continuum integration returned in list responses.
     record IntegrationSummary
         -- The unique identifier of the integration.
         integrationId: string
@@ -2264,30 +2796,27 @@ local record M
         createdAt: number
         -- The timestamp when the integration was last updated.
         updatedAt: number
+        -- ARN of the customer managed KMS key, if the integration was created with one.
+        kmsKeyId: string
     end
 
     -- Contains the list of integration summaries and an optional pagination token.
     record ListIntegrationsOutput
         -- The integrations in the account, ordered by integrationId descending.
         items: {IntegrationSummary}
-        -- A pagination token to retrieve the next page of results.
-        -- Absent when there are no more results.
+        -- Pagination token for the next page. Absent when there are no more results.
         nextToken: string
     end
 
     -- Replacement credentials for a customer-managed S3 integration. The bucket cannot be changed.
     record UpdateS3Configuration
-        -- The role to use. Supply the current role when rotating only the external ID.
-        -- The caller must be allowed to pass this exact role to Continuum.
+        -- Role to use. Supply the current role when rotating only the external ID.
         roleArn: string
-        -- The replacement external ID used when assuming the supplied role.
-        -- If omitted, the existing external ID is preserved. This value is sensitive
-        -- and is never included in the public integration response.
+        -- If omitted, the existing external ID is preserved. Sensitive; never included on read.
         externalId: string
     end
 
-    -- Provider-specific changes for updating an integration.
-    -- Only S3 integrations can be updated, so S3 is the only member.
+    -- Provider-specific changes for updating a Continuum integration. Only S3 is supported.
     record UpdateProviderConfiguration
         -- Replacement credentials for a customer-managed S3 integration.
         s3: UpdateS3Configuration
@@ -2297,8 +2826,8 @@ local record M
     record UpdateIntegrationInput
         -- The unique identifier of the S3 integration to update.
         integrationId: string
-        -- The provider-specific changes to apply. The member must match the
-        -- integration's provider type, and only S3 integrations can be updated.
+        -- Provider-specific changes to apply. The union member must match the integration's
+        -- provider type, and only S3 integrations can be updated.
         providerConfiguration: UpdateProviderConfiguration
     end
 
@@ -2313,6 +2842,211 @@ local record M
         createdAt: number
         -- When the integration was last updated.
         updatedAt: number
+    end
+
+    -- Input for ListDecisionEvidence.
+    record ListDecisionEvidenceInput
+        -- The ID of the decision, as returned by CreatePackageDecision.
+        decisionId: string
+        -- The maximum number of evidence items to return, from 1 to 100.
+        maxResults: number
+        -- The token returned by a previous call, to get the next page of evidence.
+        nextToken: string
+    end
+
+    -- Evidence that the service-managed malicious-package baseline matched the package.
+    record MandatoryBaselineEvidence
+        -- The ARN of the service-managed policy that matched.
+        baselineArn: string
+        -- The vulnerability IDs that Amazon Inspector associated with the package at evaluation time, returned unchanged. The list doesn't say which ID caused the malicious verdict. Pass any of them to GetVulnerability.
+        vulnerabilityIds: {string}
+    end
+
+    -- Evidence that a policy exception applied to the decision.
+    record PolicyExceptionEvidence
+        -- The ARN of the policy exception.
+        exceptionArn: string
+        -- The ARN of the policy that the exception applies to.
+        policyArn: string
+        -- The IDs of the rules that the exception suppressed.
+        ruleIds: {string}
+    end
+
+    -- Evidence that a rule in one of your policies matched the package.
+    record PolicyRuleMatchEvidence
+        -- The ARN of the policy.
+        policyArn: string
+        -- The ID of the rule that matched.
+        ruleId: string
+        -- The enforcement mode of the rule.
+        enforcementMode: string
+    end
+
+    -- One item of evidence recorded for a decision. Exactly one member is set.
+    record DecisionEvidence
+        -- The service-managed malicious-package baseline matched the package.
+        mandatoryBaseline: MandatoryBaselineEvidence
+        -- A rule in one of your policies matched the package.
+        policyRuleMatch: PolicyRuleMatchEvidence
+        -- A policy exception suppressed one or more matching rules.
+        policyException: PolicyExceptionEvidence
+    end
+
+    -- Output for ListDecisionEvidence.
+    record ListDecisionEvidenceOutput
+        -- The evidence recorded for the decision.
+        evidence: {DecisionEvidence}
+        -- The token to pass in the next call to get the next page of evidence. Absent when there is no more evidence.
+        nextToken: string
+    end
+
+    -- Input for ListPackageDecisions.
+    record ListPackageDecisionsInput
+        -- Only return decisions completed at or after this time.
+        completedAfter: number
+        -- Only return decisions completed before this time.
+        completedBefore: number
+        -- The maximum number of decisions to return, from 1 to 100.
+        maxResults: number
+        -- The token returned by a previous call, to get the next page of decisions.
+        nextToken: string
+    end
+
+    -- A package decision returned by ListPackageDecisions.
+    record PackageDecisionSummary
+        -- The ID of the decision.
+        decisionId: string
+        -- The time the package was evaluated. Policy exceptions are applied based on this time.
+        evaluatedAt: number
+        -- The time the decision was recorded.
+        completedAt: number
+        -- The package URL (purl) that was evaluated, as accepted by the service.
+        canonicalPurl: string
+        -- The result of policy evaluation: DENY when the malicious-package baseline or a deny rule matched and no policy exception suppressed it, otherwise ALLOW.
+        evaluatedAction: string
+        -- The action the caller was told to take. It differs from evaluatedAction only when enforcementMode is AUDIT.
+        enforcementAction: string
+        -- The strongest enforcement mode among matches that a policy exception didn't suppress: ENFORCE for the malicious-package baseline or an enforced rule, AUDIT for an audit-mode rule. NONE when there is no such match, including when policy exceptions suppressed every match.
+        enforcementMode: string
+        -- Why the decision was made.
+        reason: string
+    end
+
+    -- Output for ListPackageDecisions.
+    record ListPackageDecisionsOutput
+        -- The decisions, newest first.
+        decisions: {PackageDecisionSummary}
+        -- The token to pass in the next call to get the next page of decisions. Absent when there are no more decisions.
+        nextToken: string
+    end
+
+    enum SupplyChainPolicyType
+        "CUSTOMER_MANAGED"
+        "SERVICE_MANAGED"
+    end
+
+    -- Input for ListSupplyChainPolicies.
+    record ListSupplyChainPoliciesInput
+        -- Filters the response by policy ownership. When omitted, both customer-managed and service-managed policies are returned.
+        policyType: string
+        -- The maximum number of policies to return, from 1 to 100.
+        maxResults: number
+        -- The token returned by a previous call, to get the next page of policies.
+        nextToken: string
+    end
+
+    -- Metadata for a read-only policy managed by an AWS service.
+    record ManagedPolicySummary
+        -- The ID of the service-managed policy.
+        id: string
+        -- Identifies this entry as a service-managed policy.
+        policyType: string
+        -- The ARN of the service-managed policy.
+        arn: string
+        -- The AWS service that manages the policy, as a service principal.
+        managedBy: string
+        -- The display name of the policy.
+        name: string
+    end
+
+    -- Metadata returned by ListSupplyChainPolicies. Use GetSupplyChainPolicy to retrieve rules and description.
+    record PolicySummary
+        -- The ID of the policy.
+        id: string
+        -- Identifies this entry as a customer-managed policy.
+        policyType: string
+        -- The ARN of the policy.
+        arn: string
+        -- The display name of the policy.
+        name: string
+        -- The time the policy was created.
+        createdAt: number
+        -- The time the policy was last updated.
+        updatedAt: number
+    end
+
+    -- One customer-owned or service-managed policy returned by the list operation.
+    record PolicyListEntry
+        -- A customer-managed policy.
+        policy: PolicySummary
+        -- A service-managed policy.
+        managedPolicy: ManagedPolicySummary
+    end
+
+    -- Output for ListSupplyChainPolicies.
+    record ListSupplyChainPoliciesOutput
+        -- The policies, one entry per policy.
+        policies: {PolicyListEntry}
+        -- The token to pass in the next call to get the next page of policies. Absent when there are no more policies.
+        nextToken: string
+    end
+
+    -- Input for ListSupplyChainPolicyExceptions.
+    record ListSupplyChainPolicyExceptionsInput
+        -- The maximum number of policy exceptions to return, from 1 to 100.
+        maxResults: number
+        -- The token returned by a previous call, to get the next page of policy exceptions.
+        nextToken: string
+    end
+
+    -- Metadata returned by ListSupplyChainPolicyExceptions. Use GetSupplyChainPolicyException to retrieve package scope and justification.
+    record PolicyExceptionSummary
+        -- The ID of the policy exception.
+        id: string
+        -- The ARN of the policy exception.
+        arn: string
+        -- The display name of the policy exception.
+        name: string
+        -- The ARN of the policy that the exception applies to.
+        policyArn: string
+        -- The IDs of the rules that the exception suppresses.
+        ruleIds: {string}
+        -- Computed from expiresAt at read time.
+        status: string
+        -- The time the policy exception expires.
+        expiresAt: number
+        -- The time the policy exception was created.
+        createdAt: number
+        -- The time the policy exception was last updated.
+        updatedAt: number
+    end
+
+    -- Output for ListSupplyChainPolicyExceptions.
+    record ListSupplyChainPolicyExceptionsOutput
+        -- The policy exceptions.
+        exceptions: {PolicyExceptionSummary}
+        -- The token to pass in the next call to get the next page of policy exceptions. Absent when there are no more policy exceptions.
+        nextToken: string
+    end
+
+    record ListTagsForResourceInput
+        -- The ARN of the resource whose tags to return.
+        resourceArn: string
+    end
+
+    record ListTagsForResourceOutput
+        -- The tags on the resource, as a map of tag keys to tag values.
+        tags: {string : string}
     end
 
     -- Specifies the resource and its new policy.
@@ -2341,13 +3075,10 @@ local record M
 
     -- Specifies the provider to authorize and, optionally, the name the new integration will use.
     record StartIntegrationAuthorizationInput
-        -- The provider to authorize. Only GITHUB is supported.
+        -- Provider to authorize.
         providerType: string
-        -- The name the integration will be created with. When specified, the request
-        -- fails with ConflictException if an integration with this name already exists
-        -- in the account, before the caller leaves for the provider. The name is only
-        -- checked: it is not reserved, stored, or authorized. CreateIntegration requires
-        -- its own name, checks it again, and may use a different one.
+        -- Optional name the resulting integration will be created with. When set, the service
+        -- pre-reserves the name against the forwarded customer account.
         name: string
     end
 
@@ -2357,15 +3088,82 @@ local record M
 
     -- Contains the values to send to the provider's authorization endpoint.
     record StartIntegrationAuthorizationOutput
-        -- An opaque value to send as the OAuth `state` parameter. Pass the value the
-        -- provider returns in its callback to CreateIntegration as `authorization.state`.
+        -- Opaque value to send as the OAuth `state` parameter. Pass the value the provider returns
+        -- in its callback to CreateIntegration as `providerConfiguration.github.authorization.state`.
         state: string
-        -- The PKCE code challenge to send as the OAuth `code_challenge` parameter.
+        -- PKCE code challenge to send as the OAuth `code_challenge` parameter.
         codeChallenge: string
-        -- The PKCE challenge method to send as the OAuth `code_challenge_method` parameter.
+        -- PKCE challenge method to send as the OAuth `code_challenge_method` parameter.
         codeChallengeMethod: string
-        -- The time after which CreateIntegration no longer accepts this authorization.
+        -- Time after which CreateIntegration no longer accepts this authorization. Uses the same
+        -- date-time wire format as every other Continuum integration timestamp.
         expiresAt: number
+    end
+
+    record TagResourceInput
+        -- The ARN of the resource to tag.
+        resourceArn: string
+        -- The tags to add, as a map of tag keys to tag values.
+        tags: {string : string}
+    end
+
+    record TagResourceOutput
+    end
+
+    record UntagResourceInput
+        -- The ARN of the resource to untag.
+        resourceArn: string
+        -- The keys of the tags to remove.
+        tagKeys: {string}
+    end
+
+    record UntagResourceOutput
+    end
+
+    -- Input for UpdateSupplyChainPolicy.
+    record UpdateSupplyChainPolicyInput
+        -- The ID of the policy to update.
+        id: string
+        -- The updated policy. The name must match the existing name, and the rules must include every existing rule ID.
+        policy: SupplyChainPolicy
+    end
+
+    -- Output for UpdateSupplyChainPolicy.
+    record UpdateSupplyChainPolicyOutput
+        -- The ID of the policy.
+        id: string
+        -- The ARN of the policy.
+        arn: string
+        -- The policy as stored after the update.
+        policy: SupplyChainPolicy
+        -- The time the policy was created.
+        createdAt: number
+        -- The time of this update.
+        updatedAt: number
+    end
+
+    -- Input for UpdateSupplyChainPolicyException.
+    record UpdateSupplyChainPolicyExceptionInput
+        -- The ID of the policy exception to update.
+        id: string
+        -- The updated policy exception. The name and policyArn must match the existing exception.
+        exception: SupplyChainPolicyException
+    end
+
+    -- Output for UpdateSupplyChainPolicyException.
+    record UpdateSupplyChainPolicyExceptionOutput
+        -- The ID of the policy exception.
+        id: string
+        -- The ARN of the policy exception.
+        arn: string
+        -- The policy exception as stored after the update.
+        exception: SupplyChainPolicyException
+        -- Computed from expiresAt at read time.
+        status: string
+        -- The time the policy exception was created.
+        createdAt: number
+        -- The time of this update.
+        updatedAt: number
     end
 
 end

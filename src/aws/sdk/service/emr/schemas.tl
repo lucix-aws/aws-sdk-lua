@@ -34,6 +34,8 @@ M.SimplifiedApplicationList = schema.new({ type = "list", list_member = M.Simpli
 
 M.OSReleaseList = schema.new({ type = "list", list_member = M.OSRelease })
 
+M.SystemTablesConfigurationSummaryList = schema.new({ type = "list", list_member = M.SystemTablesConfigurationSummary })
+
 M.CommandList = schema.new({ type = "list", list_member = M.Command })
 
 M.ClusterStateList = schema.new({ type = "list", list_member = prelude.String })
@@ -72,6 +74,8 @@ M.SupportedInstanceTypesList = schema.new({ type = "list", list_member = M.Suppo
 
 M.InstanceGroupModifyConfigList = schema.new({ type = "list", list_member = M.InstanceGroupModifyConfig })
 
+M.SystemTablesConfigurationList = schema.new({ type = "list", list_member = M.SystemTablesConfiguration })
+
 M.BootstrapActionConfigList = schema.new({ type = "list", list_member = M.BootstrapActionConfig })
 
 M.SupportedProductsList = schema.new({ type = "list", list_member = prelude.String })
@@ -108,6 +112,8 @@ M.StepDetailList = schema.new({ type = "list", list_member = M.StepDetail })
 
 M.BootstrapActionDetailList = schema.new({ type = "list", list_member = M.BootstrapActionDetail })
 
+M.SystemTableList = schema.new({ type = "list", list_member = M.SystemTable })
+
 M.InstanceTypeSpecificationList = schema.new({ type = "list", list_member = M.InstanceTypeSpecification })
 
 M.EbsBlockDeviceList = schema.new({ type = "list", list_member = M.EbsBlockDevice })
@@ -131,6 +137,23 @@ M.ErrorData = schema.new({ type = "list", list_member = M.StringMap })
 M.EC2InstanceIdsList = schema.new({ type = "list", list_member = prelude.String })
 
 M.MetricDimensionList = schema.new({ type = "list", list_member = M.MetricDimension })
+
+M.AccessDeniedException = schema.new({
+    id = id.from(_N, "AccessDeniedException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "AccessDeniedException", httpResponseCode = 403 },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "AccessDeniedException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
 
 M.VolumeSpecification = schema.new({
     id = id.from(_N, "VolumeSpecification"),
@@ -1697,6 +1720,23 @@ M.ComputeLimits = schema.new({
             type = "integer",
             name = "MaximumCoreCapacityUnits",
             target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "ConflictException", httpResponseCode = 409 },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "ConflictException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -4128,6 +4168,173 @@ M.GetStudioSessionMappingOutput = schema.new({
     },
 })
 
+M.GetSystemTablesConfigurationInput = schema.new({
+    id = id.from(_N, "GetSystemTablesConfigurationInput"),
+    type = "structure",
+    members = {
+        Platform = schema.new({
+            id = id.from(_N, "GetSystemTablesConfigurationInput", "Platform"),
+            type = "string",
+            name = "Platform",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SystemTablesEncryptionConfiguration = schema.new({
+    id = id.from(_N, "SystemTablesEncryptionConfiguration"),
+    type = "structure",
+    members = {
+        KmsKeyArn = schema.new({
+            id = id.from(_N, "SystemTablesEncryptionConfiguration", "KmsKeyArn"),
+            type = "string",
+            name = "KmsKeyArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SystemTablesSelection = schema.new({
+    id = id.from(_N, "SystemTablesSelection"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "SystemTablesSelection", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SystemTable = schema.new({
+    id = id.from(_N, "SystemTable"),
+    type = "structure",
+    members = {
+        TableType = schema.new({
+            id = id.from(_N, "SystemTable", "TableType"),
+            type = "string",
+            name = "TableType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "SystemTable", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StatusReason = schema.new({
+            id = id.from(_N, "SystemTable", "StatusReason"),
+            type = "string",
+            name = "StatusReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SystemTablesConfigurationSummary = schema.new({
+    id = id.from(_N, "SystemTablesConfigurationSummary"),
+    type = "structure",
+    members = {
+        Platform = schema.new({
+            id = id.from(_N, "SystemTablesConfigurationSummary", "Platform"),
+            type = "string",
+            name = "Platform",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SystemTables = schema.new({
+            id = id.from(_N, "SystemTablesConfigurationSummary", "SystemTables"),
+            type = "structure",
+            name = "SystemTables",
+            target_id = id.from(_N, "SystemTablesSelection"),
+            target = M.SystemTablesSelection,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "SystemTablesConfigurationSummary", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "SystemTablesEncryptionConfiguration"),
+            target = M.SystemTablesEncryptionConfiguration,
+        }),
+        Tables = schema.new({
+            id = id.from(_N, "SystemTablesConfigurationSummary", "Tables"),
+            type = "list",
+            name = "Tables",
+            target_id = prelude.Document.id,
+            list_member = M.SystemTable,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetSystemTablesConfigurationOutput = schema.new({
+    id = id.from(_N, "GetSystemTablesConfigurationOutput"),
+    type = "structure",
+    members = {
+        Configurations = schema.new({
+            id = id.from(_N, "GetSystemTablesConfigurationOutput", "Configurations"),
+            type = "list",
+            name = "Configurations",
+            target_id = prelude.Document.id,
+            list_member = M.SystemTablesConfigurationSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ThrottlingException = schema.new({
+    id = id.from(_N, "ThrottlingException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "ThrottlingException", httpResponseCode = 429 },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "ThrottlingException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ValidationException = schema.new({
+    id = id.from(_N, "ValidationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "ValidationException", httpResponseCode = 400 },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "ValidationException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListBootstrapActionsInput = schema.new({
     id = id.from(_N, "ListBootstrapActionsInput"),
     type = "structure",
@@ -5531,6 +5738,73 @@ M.PutManagedScalingPolicyInput = schema.new({
 M.PutManagedScalingPolicyOutput = schema.new({
     id = id.from(_N, "PutManagedScalingPolicyOutput"),
     type = "structure",
+})
+
+M.SystemTablesConfiguration = schema.new({
+    id = id.from(_N, "SystemTablesConfiguration"),
+    type = "structure",
+    members = {
+        Platform = schema.new({
+            id = id.from(_N, "SystemTablesConfiguration", "Platform"),
+            type = "string",
+            name = "Platform",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SystemTables = schema.new({
+            id = id.from(_N, "SystemTablesConfiguration", "SystemTables"),
+            type = "structure",
+            name = "SystemTables",
+            target_id = id.from(_N, "SystemTablesSelection"),
+            target = M.SystemTablesSelection,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EncryptionConfiguration = schema.new({
+            id = id.from(_N, "SystemTablesConfiguration", "EncryptionConfiguration"),
+            type = "structure",
+            name = "EncryptionConfiguration",
+            target_id = id.from(_N, "SystemTablesEncryptionConfiguration"),
+            target = M.SystemTablesEncryptionConfiguration,
+        }),
+    },
+})
+
+M.PutSystemTablesConfigurationInput = schema.new({
+    id = id.from(_N, "PutSystemTablesConfigurationInput"),
+    type = "structure",
+    members = {
+        Platforms = schema.new({
+            id = id.from(_N, "PutSystemTablesConfigurationInput", "Platforms"),
+            type = "list",
+            name = "Platforms",
+            target_id = prelude.Document.id,
+            list_member = M.SystemTablesConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutSystemTablesConfigurationOutput = schema.new({
+    id = id.from(_N, "PutSystemTablesConfigurationOutput"),
+    type = "structure",
+    members = {
+        Configurations = schema.new({
+            id = id.from(_N, "PutSystemTablesConfigurationOutput", "Configurations"),
+            type = "list",
+            name = "Configurations",
+            target_id = prelude.Document.id,
+            list_member = M.SystemTablesConfigurationSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
 })
 
 M.RemoveAutoScalingPolicyInput = schema.new({
@@ -8172,6 +8446,17 @@ M.GetStudioSessionMapping = schema.operation({
     },
 })
 
+M.GetSystemTablesConfiguration = schema.operation({
+    id = id.from("com.amazonaws.emr", "GetSystemTablesConfiguration"),
+    input = M.GetSystemTablesConfigurationInput,
+    output = M.GetSystemTablesConfigurationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListBootstrapActions = schema.operation({
     id = id.from("com.amazonaws.emr", "ListBootstrapActions"),
     input = M.ListBootstrapActionsInput,
@@ -8385,6 +8670,17 @@ M.PutManagedScalingPolicy = schema.operation({
     id = id.from("com.amazonaws.emr", "PutManagedScalingPolicy"),
     input = M.PutManagedScalingPolicyInput,
     output = M.PutManagedScalingPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutSystemTablesConfiguration = schema.operation({
+    id = id.from("com.amazonaws.emr", "PutSystemTablesConfiguration"),
+    input = M.PutSystemTablesConfigurationInput,
+    output = M.PutSystemTablesConfigurationOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

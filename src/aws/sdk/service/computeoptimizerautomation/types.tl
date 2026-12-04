@@ -12,6 +12,21 @@ local record M
         "NoneAllowed"
     end
 
+    enum OrganizationRuleModeSourceType
+        "Applied"
+        "Inherited"
+        "Direct"
+        "Default"
+    end
+
+    -- Information about the source of an effective organization rule mode.
+    record OrganizationRuleModeSource
+        -- How the effective organization rule mode is supplied. Applied - An organization enrollment configuration is on this organizational unit or account. Inherited - The organization enrollment configuration is on the parent organizational unit or root. Direct - The organization rule mode is set on the account itself, with no organization enrollment configuration applied. Default - No organization enrollment configuration applies, so the organization rule mode is None allowed.
+        sourceType: string
+        -- The ID of the account, organizational unit (OU), or organization root that has the organization enrollment configuration. This field is omitted when sourceType is Direct or Default.
+        sourceTargetId: string
+    end
+
     enum EnrollmentStatus
         "Active"
         "Inactive"
@@ -27,6 +42,8 @@ local record M
         status: string
         -- Specifies whether the management account can create Automation rules that implement optimization actions for this account.
         organizationRuleMode: string
+        -- Information about the source of the account's effective organization rule mode.
+        organizationRuleModeSource: OrganizationRuleModeSource
         -- The reason for the current Automation enrollment status.
         statusReason: string
         -- The timestamp when the account's Automation enrollment status was last updated.
@@ -36,7 +53,7 @@ local record M
     record AssociateAccountsInput
         -- The IDs of the member accounts to associate. You can specify up to 50 account IDs.
         accountIds: {string}
-        -- A unique identifier to ensure idempotency of the request. Valid for 24 hours after creation.
+        -- A unique identifier to ensure idempotency of the request. Valid for 30 minutes after creation.
         clientToken: string
     end
 
@@ -72,7 +89,7 @@ local record M
         message: string
     end
 
-    -- The operation can only be performed by a management account.
+    -- The operation can only be performed by an organization's management account or a delegated administrator.
     record NotManagementAccountException
         message: string
     end
@@ -90,6 +107,11 @@ local record M
     -- The request was denied due to request throttling.
     record ThrottlingException
         message: string
+    end
+
+    enum AutoEnrollMemberAccounts
+        "All"
+        "None"
     end
 
     enum SavingsEstimationMode
@@ -175,7 +197,7 @@ local record M
     record AutomationEventFilter
         -- The name of the filter to apply.
         name: string
-        -- The values to use for the specified filter.
+        -- The values to use for the specified filter. For the ResourceType, EventType, and EventStatus filters, the value that you specify must exactly match the corresponding field of the automation event, including case. For example, specify Complete, not complete. Wildcards aren't supported. An asterisk (*) or a question mark (?) in a value matches only that literal character. Valid values for the EventStatus filter are Ready, InProgress, Complete, Failed, Cancelled, RollbackReady, RollbackInProgress, RollbackComplete, and RollbackFailed.
         values: {string}
     end
 
@@ -256,12 +278,18 @@ local record M
         "AfterAccountRules"
     end
 
-    -- Configuration settings for organization-wide automation rules.
+    -- Configuration settings that define the scope of an organization-wide automation rule. Each organizational unit (OU) list can contain up to 150 OUs or organization roots, and each account list can contain up to 50 accounts. Each included OU or organization root must have an effective organization rule mode of AnyAllowed. Exclusions take precedence over inclusions. An account that is in an included OU and is also excluded is excluded. The rule doesn't apply to the management account when the account is reached through an OU or the organization root.
     record OrganizationConfiguration
         -- Specifies when organization rules should be applied relative to account rules.
         ruleApplyOrder: string
-        -- List of specific Amazon Web Services account IDs where the organization rule should be applied.
+        -- The specific Amazon Web Services account IDs where the organization rule should be applied. You can specify up to 50 account IDs.
         accountIds: {string}
+        -- The organizational unit (OU) or organization root IDs to include in the organization rule scope. The rule applies to accounts in the specified OUs and their child OUs. You can specify up to 150 IDs.
+        organizationalUnitIds: {string}
+        -- The organizational unit (OU) or organization root IDs to exclude from the organization rule scope. The rule doesn't apply to accounts in the specified OUs or their child OUs. You can specify up to 150 IDs.
+        excludedOrganizationalUnitIds: {string}
+        -- The Amazon Web Services account IDs to exclude from the organization rule scope. You can specify up to 50 account IDs. An excluded account remains excluded even if it is in an included OU.
+        excludedAccountIds: {string}
     end
 
     enum RecommendedActionType
@@ -359,7 +387,7 @@ local record M
 
     -- Defines a condition for filtering based on integer values with comparison operators.
     record IntegerCriteriaCondition
-        -- The comparison operator used to evaluate the attribute against the specified values.
+        -- The comparison operator used to evaluate the attribute against the specified values. Only operators that begin with Numeric are valid. Any other operator returns an InvalidParameterValueException.
         comparison: string
         -- The list of integer values to compare against using the specified comparison operator.
         values: {number}
@@ -367,7 +395,7 @@ local record M
 
     -- Criteria condition for filtering based on string values, including comparison operators and target values.
     record StringCriteriaCondition
-        -- The comparison operator used to evaluate the attribute against the specified values.
+        -- The comparison operator used to evaluate the attribute against the specified values. Only operators that begin with String are valid. Any other operator returns an InvalidParameterValueException.
         comparison: string
         -- List of string values to compare against when applying the criteria condition.
         values: {string}
@@ -375,7 +403,7 @@ local record M
 
     -- Defines a condition for filtering based on double/floating-point numeric values with comparison operators.
     record DoubleCriteriaCondition
-        -- The comparison operator used to evaluate the attribute against the specified values.
+        -- The comparison operator used to evaluate the attribute against the specified values. Only operators that begin with Numeric are valid. Any other operator returns an InvalidParameterValueException.
         comparison: string
         -- The list of double values to compare against using the specified comparison operator.
         values: {number}
@@ -383,7 +411,7 @@ local record M
 
     -- Criteria condition for filtering resources based on their tags, including comparison operators and values.
     record ResourceTagsCriteriaCondition
-        -- The comparison operator used to evaluate the attribute against the specified values.
+        -- The comparison operator used to evaluate the attribute against the specified values. Only operators that begin with String are valid. Any other operator returns an InvalidParameterValueException.
         comparison: string
         -- The tag key to use for comparison when filtering resources.
         key: string
@@ -407,7 +435,7 @@ local record M
         resourceTag: {ResourceTagsCriteriaCondition}
         -- Filter criteria for the lookback period in days used to analyze resource utilization.
         lookBackPeriodInDays: {IntegerCriteriaCondition}
-        -- Filter criteria indicating whether the recommended action requires a resource restart.
+        -- Filter criteria indicating whether the recommended action requires a resource restart. Valid values are true and false. Values are case-sensitive unless you use an IgnoreCase comparison operator. For example, StringEquals with the value False matches no recommended actions.
         restartNeeded: {StringCriteriaCondition}
     end
 
@@ -494,6 +522,35 @@ local record M
     end
 
     record DeleteAutomationRuleOutput
+    end
+
+    -- The request conflicts with a concurrent change to the same resource. Retry the request.
+    record ConflictException
+        message: string
+    end
+
+    enum OrganizationEnrollmentConfigurationType
+        "OrganizationRuleMode"
+    end
+
+    -- An account, organizational unit (OU), or organization root to which an organization enrollment configuration applies. The management account can't be specified as an account target.
+    record OrganizationTarget
+        -- The ID of the member account to target. You can't specify the management account.
+        accountId: string
+        -- The ID of the organizational unit (OU) or organization root to target.
+        organizationalUnitId: string
+    end
+
+    record DeleteOrganizationEnrollmentConfigurationInput
+        -- The account, organizational unit (OU), or organization root whose organization enrollment configuration you want to delete.
+        target: OrganizationTarget
+        -- The organization enrollment configuration types to delete from the target.
+        configurationTypes: {string}
+        -- A unique identifier to ensure idempotency of the request.
+        clientToken: string
+    end
+
+    record DeleteOrganizationEnrollmentConfigurationOutput
     end
 
     record DisassociateAccountsInput
@@ -587,6 +644,11 @@ local record M
     record GetEnrollmentConfigurationInput
     end
 
+    enum OrganizationEnrollmentConfigurationStatus
+        "Active"
+        "Inactive"
+    end
+
     record GetEnrollmentConfigurationOutput
         -- The current enrollment status.
         status: string
@@ -596,6 +658,8 @@ local record M
         organizationRuleMode: string
         -- The timestamp of the last update to the enrollment configuration.
         lastUpdatedTimestamp: number
+        -- Specifies whether an organization enrollment configuration on your account, or inherited from a parent OU or the organization root, enables Automation for your member account. Associations made using AssociateAccounts don't affect this status. This field is returned for organization member accounts, including delegated administrators. It's omitted for management accounts and accounts that aren't in an organization.
+        organizationEnrollmentConfigurationStatus: string
     end
 
     record ListAccountsInput
@@ -615,11 +679,13 @@ local record M
     record ListAutomationEventsInput
         -- The filters to apply to the list of automation events.
         filters: {AutomationEventFilter}
+        -- The organizational unit (OU) or organization root IDs to use to filter the results. The response includes events for accounts in the specified OUs and their child OUs. Only the management account or a delegated administrator can specify this parameter.
+        organizationalUnitIds: {string}
         -- The start of the time range to query for events.
         startTimeInclusive: number
         -- The end of the time range to query for events.
         endTimeExclusive: number
-        -- The maximum number of results to return in a single call.
+        -- The maximum number of automation events to return in a single response. If you don't specify a value, the default is 100.
         maxResults: number
         -- The token for the next page of results.
         nextToken: string
@@ -635,7 +701,7 @@ local record M
     record ListAutomationEventStepsInput
         -- The ID of the automation event.
         eventId: string
-        -- The maximum number of automation event steps to return in a single response. Valid range is 1-1000.
+        -- The maximum number of automation event steps to return in a single response. If you don't specify a value, the default is 100.
         maxResults: number
         -- A token used for pagination to retrieve the next set of results when the response is truncated.
         nextToken: string
@@ -651,11 +717,13 @@ local record M
     record ListAutomationEventSummariesInput
         -- The filters to apply to the list of automation event summaries.
         filters: {AutomationEventFilter}
+        -- The organizational unit (OU) or organization root IDs to use to filter the results. The response includes event summaries for accounts in the specified OUs and their child OUs. Only the management account or a delegated administrator can specify this parameter.
+        organizationalUnitIds: {string}
         -- The start date for filtering automation event summaries, inclusive. Events created on or after this date will be included.
         startDateInclusive: string
         -- The end date for filtering automation event summaries, exclusive. Events created before this date will be included.
         endDateExclusive: string
-        -- The maximum number of automation event summaries to return in a single response. Valid range is 1-1000.
+        -- The maximum number of automation event summaries to return in a single response. If you don't specify a value, the default is 100.
         maxResults: number
         -- A token used for pagination to retrieve the next set of results when the response is truncated.
         nextToken: string
@@ -672,18 +740,24 @@ local record M
     record OrganizationScope
         -- List of Amazon Web Services account IDs to include in the organization scope.
         accountIds: {string}
+        -- The organizational unit (OU) or organization root IDs to include in the preview scope. The preview includes accounts in the specified OUs and their child OUs.
+        organizationalUnitIds: {string}
+        -- The organizational unit (OU) or organization root IDs to exclude from the preview scope. The preview doesn't include accounts in the specified OUs or their child OUs.
+        excludedOrganizationalUnitIds: {string}
+        -- The Amazon Web Services account IDs to exclude from the preview scope.
+        excludedAccountIds: {string}
     end
 
     record ListAutomationRulePreviewInput
         -- The type of rule. Only the management account or a delegated administrator can set the ruleType to be OrganizationRule.
         ruleType: string
-        -- The organizational scope for the rule preview.
+        -- The organizational scope for the rule preview. This parameter is required when ruleType is OrganizationRule. Don't specify it when ruleType is AccountRule.
         organizationScope: OrganizationScope
         -- The types of recommended actions to include in the preview.
         recommendedActionTypes: {string}
         -- A set of conditions that specify which recommended action qualify for implementation. When a rule is active and a recommended action matches these criteria, Compute Optimizer implements the action at the scheduled run time.
         criteria: Criteria
-        -- The maximum number of automation rule preview results to return in a single response. Valid range is 1-1000.
+        -- The maximum number of automation rule preview results to return in a single response. If you don't specify a value, the default is 100.
         maxResults: number
         -- A token used for pagination to retrieve the next set of results when the response is truncated.
         nextToken: string
@@ -752,12 +826,12 @@ local record M
     record ListAutomationRulePreviewSummariesInput
         -- The type of rule.
         ruleType: string
-        -- The organizational scope for the rule preview.
+        -- The organizational scope for the rule preview. This parameter is required when ruleType is OrganizationRule. Don't specify it when ruleType is AccountRule.
         organizationScope: OrganizationScope
         -- The types of recommended actions to include in the preview.
         recommendedActionTypes: {string}
         criteria: Criteria
-        -- The maximum number of automation rule preview summaries to return in a single response. Valid range is 1-1000.
+        -- The maximum number of automation rule preview summaries to return in a single response. If you don't specify a value, the default is 100.
         maxResults: number
         -- A token used for pagination to retrieve the next set of results when the response is truncated.
         nextToken: string
@@ -795,7 +869,7 @@ local record M
     record ListAutomationRulesInput
         -- The filters to apply to the list of automation rules.
         filters: {Filter}
-        -- The maximum number of automation rules to return in a single response. Valid range is 1-1000.
+        -- The maximum number of automation rules to return in a single response. If you don't specify a value, the default is 100.
         maxResults: number
         -- A token used for pagination to retrieve the next set of results when the response is truncated.
         nextToken: string
@@ -805,6 +879,65 @@ local record M
         -- The list of automation rules that match the specified criteria.
         automationRules: {AutomationRule}
         -- A token used for pagination. If present, indicates there are more results available and can be used in subsequent requests.
+        nextToken: string
+    end
+
+    record ListOrganizationalUnitsInput
+        -- The organizational unit (OU) or organization root IDs to return. If you don't specify this parameter, the operation returns the organization root and every OU.
+        organizationalUnitIds: {string}
+        -- The maximum number of organizational units to return in a single response. If you don't specify a value, the default is 1,000.
+        maxResults: number
+        -- The token to use to retrieve the next page of results.
+        nextToken: string
+    end
+
+    -- Information about an organizational unit (OU) or the organization root, including whether an applicable organization enrollment configuration enables Automation for member accounts and the effective organization rule mode.
+    record OrganizationalUnitInfo
+        -- The ID of the organizational unit (OU) or organization root.
+        organizationalUnitId: string
+        -- Whether an applicable organization enrollment configuration enables Automation for eligible member accounts beneath the organizational unit (OU) or organization root. All - An organization enrollment configuration applies and enables Automation for affected member accounts, including accounts that join later. This value applies to configurations with either AnyAllowed or NoneAllowed. None - No organization enrollment configuration applies, so Automation isn't enabled by an organization enrollment configuration.
+        autoEnrollMemberAccounts: string
+        -- The effective organization rule mode for the organizational unit or organization root.
+        organizationRuleMode: string
+        -- Information about the source of the effective organization rule mode.
+        organizationRuleModeSource: OrganizationRuleModeSource
+    end
+
+    record ListOrganizationalUnitsOutput
+        -- The organizational units and organization root returned in this page of results, including the organization rule mode that applies to each.
+        organizationalUnits: {OrganizationalUnitInfo}
+        -- The token to use to retrieve the next page of results.
+        nextToken: string
+    end
+
+    enum OrganizationTargetType
+        "Account"
+        "OrganizationalUnit"
+    end
+
+    record ListOrganizationEnrollmentConfigurationsInput
+        -- The target type to use to filter the results. If you specify OrganizationalUnit, the results also include configurations stored on the organization root. If you don't specify a target type, the operation returns configurations for every target type.
+        targetType: string
+        -- The maximum number of organization enrollment configurations to return in a single response. If you don't specify a value, the default is 1,000.
+        maxResults: number
+        -- The token to use to retrieve the next page of results.
+        nextToken: string
+    end
+
+    -- An organization enrollment configuration sets the organization rule mode on an account, organizational unit (OU), or the organization root and enables Automation for affected member accounts that have opted in to Compute Optimizer.
+    record OrganizationEnrollmentConfiguration
+        -- The ID of the account, organizational unit (OU), or organization root on which the configuration is stored.
+        targetId: string
+        -- The type of target on which the configuration is stored.
+        targetType: string
+        -- The organization rule mode set on the target by the organization enrollment configuration.
+        organizationRuleMode: string
+    end
+
+    record ListOrganizationEnrollmentConfigurationsOutput
+        -- The organization enrollment configurations stored on each target in this page of results.
+        organizationEnrollmentConfigurations: {OrganizationEnrollmentConfiguration}
+        -- The token to use to retrieve the next page of results.
         nextToken: string
     end
 
@@ -820,18 +953,20 @@ local record M
         "RestartNeeded"
     end
 
-    -- A filter used to narrow down recommended action results based on specific criteria.
+    -- A filter used to narrow down recommended action results based on specific criteria. If a filter has more than one value, a recommended action matches the filter when it matches any of the values. If you specify more than one filter, a recommended action must match all of the filters.
     record RecommendedActionFilter
         -- The name of the filter field to apply.
         name: string
-        -- List of filter values to match against the specified filter name. Used to narrow down recommended actions based on specific criteria.
+        -- The list of values to filter by for the specified filter name. Wildcards aren't supported. An asterisk (*) or a question mark (?) in a value matches only that literal character. How a value is matched depends on the filter name: ResourceType, RecommendedActionType, ResourceId, and AccountId The value that you specify must exactly match the corresponding field of the recommended action, including case. For example, specify EbsVolume, not ebsvolume. CurrentResourceDetailsEbsVolumeType Matches when the value appears anywhere in the current resource details of the recommended action, which include the volume type, size, IOPS, and throughput. Matching is case sensitive, and a partial value also matches. For example, gp matches both gp2 and gp3 volumes, and 100 matches any volume whose size, IOPS, or throughput contains 100. To filter by volume type, specify the complete volume type, such as gp3 or io2. ResourceTagsKey and ResourceTagsValue Matches when the value appears anywhere in the tags of the resource. Both filter names search every tag key and tag value. Matching is case sensitive, and a partial value also matches. For example, a ResourceTagsKey value of test matches a resource that has a tag value of test. LookBackPeriodInDays Matches when the lookback period of the recommended action equals the value. Specify a number of days, such as 14. RestartNeeded Matches recommended actions based on whether implementing them requires a resource restart. Specify true or false.
         values: {string}
     end
 
     record ListRecommendedActionsInput
         -- The filters to apply to the list of recommended actions.
         filters: {RecommendedActionFilter}
-        -- The maximum number of recommended actions to return in a single response. Valid range is 1-1000.
+        -- The organizational unit (OU) or organization root IDs to use to filter the results. The response includes recommended actions for accounts in the specified OUs and their child OUs. Only the management account or a delegated administrator can specify this parameter.
+        organizationalUnitIds: {string}
+        -- The maximum number of recommended actions to return in a single response. If you don't specify a value, the default is 100.
         maxResults: number
         -- A token used for pagination to retrieve the next set of results when the response is truncated.
         nextToken: string
@@ -878,7 +1013,9 @@ local record M
     record ListRecommendedActionSummariesInput
         -- A list of filters to apply when retrieving recommended action summaries. Filters can be based on resource type, action type, account ID, and other criteria.
         filters: {RecommendedActionFilter}
-        -- The maximum number of recommended action summaries to return in a single response. Valid range is 1-1000.
+        -- The organizational unit (OU) or organization root IDs to use to filter the results. The response includes recommended action summaries for accounts in the specified OUs and their child OUs. Only the management account or a delegated administrator can specify this parameter.
+        organizationalUnitIds: {string}
+        -- The maximum number of recommended action summaries to return in a single response. If you don't specify a value, the default is 100.
         maxResults: number
         -- A token used for pagination to retrieve the next set of results when the response is truncated.
         nextToken: string
@@ -914,6 +1051,18 @@ local record M
     record ListTagsForResourceOutput
         -- The list of tags associated with the specified resource.
         tags: {Tag}
+    end
+
+    record PutOrganizationEnrollmentConfigurationInput
+        -- The account, organizational unit (OU), or organization root on which to create or update the organization enrollment configuration. You can't specify the management account.
+        target: OrganizationTarget
+        -- The organization rule mode to set on the target. An organization enrollment configuration with either AnyAllowed or NoneAllowed enables Automation for affected member accounts. AnyAllowed permits organization rules to apply to those accounts, while NoneAllowed doesn't.
+        organizationRuleMode: string
+        -- A unique identifier to ensure idempotency of the request.
+        clientToken: string
+    end
+
+    record PutOrganizationEnrollmentConfigurationOutput
     end
 
     record RollbackAutomationEventInput
@@ -1029,7 +1178,7 @@ local record M
     end
 
     record UpdateEnrollmentConfigurationInput
-        -- The desired enrollment status. Active - Enables the Automation feature for your account. Inactive - Disables the Automation feature for your account and stops all of your automation rules. If you opt in again later, all rules will be inactive, and you must enable the rules you want to run. You must wait at least 24 hours after opting out to opt in again. The Pending and Failed options cannot be used to update the enrollment status of an account. They are returned in the response of a request to update the enrollment status of an account. If you are a member account, your account must be disassociated from your organization’s management account before you can disable Automation. Contact your administrator to make this change.
+        -- The desired enrollment status. Active - Enables the Automation feature for your account. Inactive - Disables the Automation feature for your account and stops all of your automation rules. If you opt in again later, all rules will be inactive, and you must enable the rules you want to run. You must wait at least 24 hours after opting out to opt in again. The Pending and Failed options can't be used to update the enrollment status of an account. They are returned in the response of a request to update the enrollment status of an account. If you are a member account, you can't disable Automation while an organization enrollment configuration applies. If no organization enrollment configuration applies, you also can't disable Automation while your organization rule mode is AnyAllowed. Ask your administrator to delete the organization enrollment configuration or disassociate your account, as applicable.
         status: string
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Must be 1-64 characters long and contain only alphanumeric characters, underscores, and hyphens.
         clientToken: string

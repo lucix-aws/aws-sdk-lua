@@ -113,6 +113,7 @@ local record M
 
     -- Request cannot be processed due to known reasons. Eg. partition full.
     record UnprocessableException
+        -- A message describing the problem.
         message: string
         -- The reason for the unprocessable exception.
         reason: string
@@ -215,6 +216,26 @@ local record M
         state: string
     end
 
+    -- The compute configuration for a graph session.
+    record GraphSessionConfiguration
+        -- The minimum Session Neptune Capacity Units (s-NCUs) available to the graph session. A graph session can burst up to 2x the configured min memory. For example, a minMemory of 4 can burst up to 8 s-NCUs, and a minMemory of 8 can burst up to 16 s-NCUs.
+        minMemory: number
+    end
+
+    -- The compute configuration for a provisioned graph.
+    record ProvisionedGraphConfiguration
+        -- The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph.
+        memory: number
+    end
+
+    -- The compute configuration of a graph. A graph is either a provisioned graph or a graph session.
+    record ComputeConfiguration
+        -- Configuration for a provisioned graph. A provisioned graph uses dedicated compute that is always available. Use provisioned graphs for workloads that require higher memory or predictable latency.
+        provisionedGraph: ProvisionedGraphConfiguration
+        -- Configuration for a graph session. A graph session uses ephemeral compute that is bootstrapped when a query is sent to the graph. The compute is automatically stopped after a few minutes with no traffic; the next query bootstraps the compute again. Queries that bootstrap the compute are subject to cold start latency.
+        graphSession: GraphSessionConfiguration
+    end
+
     -- Specifies the number of dimensions for vector embeddings loaded into the graph. Max = 65535
     record VectorSearchConfiguration
         -- The number of dimensions.
@@ -236,8 +257,10 @@ local record M
         replicaCount: number
         -- Indicates whether or not to enable deletion protection on the graph. The graph can’t be deleted when deletion protection is enabled. (true or false).
         deletionProtection: boolean
-        -- The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16
+        -- The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16 This field is deprecated. We recommend using computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration for the new graph. Specify provisionedGraph to create a provisioned graph with dedicated, always-available compute, or graphSession to create a graph session that uses ephemeral compute bootstrapped on demand when a query is sent, and is subject to cold start latency.
+        computeConfiguration: ComputeConfiguration
     end
 
     enum GraphStatus
@@ -267,8 +290,10 @@ local record M
         statusReason: string
         -- The time when the graph was created.
         createTime: number
-        -- The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16
+        -- The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16 This field is deprecated. For backward compatibility, it returns memory for a provisionedGraph and minMemory for a graphSession. Use computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration of the graph: either a provisioned graph or a graph session.
+        computeConfiguration: ComputeConfiguration
         -- The graph endpoint.
         endpoint: string
         -- Specifies whether or not the graph can be reachable over the internet. All access to graphs is IAM authenticated. If enabling public connectivity for the first time, there will be a delay while it is enabled.
@@ -289,6 +314,7 @@ local record M
 
     -- A service quota was exceeded.
     record ServiceQuotaExceededException
+        -- A message describing the problem.
         message: string
         -- The identifier of the resource that exceeded quota.
         resourceId: string
@@ -320,12 +346,15 @@ local record M
         statusReason: string
         -- The time at which the graph was created.
         createTime: number
-        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph. This field is deprecated. For backward compatibility, it returns memory for a provisionedGraph and minMemory for a graphSession. Use computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration of the graph: either a provisioned graph or a graph session.
+        computeConfiguration: ComputeConfiguration
         -- The graph endpoint.
         endpoint: string
         -- If true, the graph has a public endpoint, otherwise not.
         publicConnectivity: boolean
+        -- The vector-search configuration for the graph, which specifies the vector dimension to use in the vector index, if any.
         vectorSearchConfiguration: VectorSearchConfiguration
         -- The number of replicas for the graph.
         replicaCount: number
@@ -357,12 +386,15 @@ local record M
         statusReason: string
         -- The time at which the graph was created.
         createTime: number
-        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph. This field is deprecated. For backward compatibility, it returns memory for a provisionedGraph and minMemory for a graphSession. Use computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration of the graph: either a provisioned graph or a graph session.
+        computeConfiguration: ComputeConfiguration
         -- The graph endpoint.
         endpoint: string
         -- If true, the graph has a public endpoint, otherwise not.
         publicConnectivity: boolean
+        -- The vector-search configuration for the graph, which specifies the vector dimension to use in the vector index, if any.
         vectorSearchConfiguration: VectorSearchConfiguration
         -- The number of replicas for the graph.
         replicaCount: number
@@ -393,7 +425,7 @@ local record M
         arn: string
         -- The status of the graph.
         status: string
-        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph. This field is deprecated. For backward compatibility, it returns memory for a provisionedGraph and minMemory for a graphSession. Use computeConfiguration instead.
         provisionedMemory: number
         -- If true, the graph has a public endpoint, otherwise not.
         publicConnectivity: boolean
@@ -405,6 +437,8 @@ local record M
         kmsKeyIdentifier: string
         -- If true, deletion protection is enabled for the graph.
         deletionProtection: boolean
+        -- The compute configuration of the graph: either a provisioned graph or a graph session.
+        computeConfiguration: ComputeConfiguration
     end
 
     record ListGraphsOutput
@@ -434,12 +468,15 @@ local record M
         statusReason: string
         -- The time at which the graph was created.
         createTime: number
-        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph. This field is deprecated. For backward compatibility, it returns memory for a provisionedGraph and minMemory for a graphSession. Use computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration of the graph: either a provisioned graph or a graph session.
+        computeConfiguration: ComputeConfiguration
         -- The graph endpoint.
         endpoint: string
         -- If true, the graph has a public endpoint, otherwise not.
         publicConnectivity: boolean
+        -- The vector-search configuration for the graph, which specifies the vector dimension to use in the vector index, if any.
         vectorSearchConfiguration: VectorSearchConfiguration
         -- The number of replicas for the graph.
         replicaCount: number
@@ -458,8 +495,10 @@ local record M
         snapshotIdentifier: string
         -- A name for the new Neptune Analytics graph to be created from the snapshot. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens. Only lowercase letters are allowed.
         graphName: string
-        -- The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16
+        -- The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16 This field is deprecated. We recommend using computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration for the restored graph. A snapshot can be restored into either a provisioned graph or a graph session, regardless of the compute type of the source graph. A snapshot taken from a provisioned graph can be restored into a graph session as long as the data in the snapshot fits within the graph session.
+        computeConfiguration: ComputeConfiguration
         -- A value that indicates whether the graph has deletion protection enabled. The graph can't be deleted when deletion protection is enabled.
         deletionProtection: boolean
         -- Adds metadata tags to the snapshot. These tags can also be used with cost allocation reporting, or used in a Condition statement in an IAM policy.
@@ -483,12 +522,15 @@ local record M
         statusReason: string
         -- The time at which the graph was created.
         createTime: number
-        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph. This field is deprecated. For backward compatibility, it returns memory for a provisionedGraph and minMemory for a graphSession. Use computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration of the graph: either a provisioned graph or a graph session.
+        computeConfiguration: ComputeConfiguration
         -- The graph endpoint.
         endpoint: string
         -- If true, the graph has a public endpoint, otherwise not.
         publicConnectivity: boolean
+        -- The vector-search configuration for the graph, which specifies the vector dimension to use in the vector index, if any.
         vectorSearchConfiguration: VectorSearchConfiguration
         -- The number of replicas for the graph.
         replicaCount: number
@@ -520,12 +562,15 @@ local record M
         statusReason: string
         -- The time at which the graph was created.
         createTime: number
-        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph. This field is deprecated. For backward compatibility, it returns memory for a provisionedGraph and minMemory for a graphSession. Use computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration of the graph: either a provisioned graph or a graph session.
+        computeConfiguration: ComputeConfiguration
         -- The graph endpoint.
         endpoint: string
         -- If true, the graph has a public endpoint, otherwise not.
         publicConnectivity: boolean
+        -- The vector-search configuration for the graph, which specifies the vector dimension to use in the vector index, if any.
         vectorSearchConfiguration: VectorSearchConfiguration
         -- The number of replicas for the graph.
         replicaCount: number
@@ -557,12 +602,15 @@ local record M
         statusReason: string
         -- The time at which the graph was created.
         createTime: number
-        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph. This field is deprecated. For backward compatibility, it returns memory for a provisionedGraph and minMemory for a graphSession. Use computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration of the graph: either a provisioned graph or a graph session.
+        computeConfiguration: ComputeConfiguration
         -- The graph endpoint.
         endpoint: string
         -- If true, the graph has a public endpoint, otherwise not.
         publicConnectivity: boolean
+        -- The vector-search configuration for the graph, which specifies the vector dimension to use in the vector index, if any.
         vectorSearchConfiguration: VectorSearchConfiguration
         -- The number of replicas for the graph.
         replicaCount: number
@@ -581,8 +629,10 @@ local record M
         graphIdentifier: string
         -- Specifies whether or not the graph can be reachable over the internet. All access to graphs is IAM authenticated. (true to enable, or false to disable.
         publicConnectivity: boolean
-        -- The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16
+        -- The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16 This field is deprecated. We recommend using computeConfiguration instead.
         provisionedMemory: number
+        -- The updated compute configuration for the graph. A graph session can be scaled up to a provisioned graph, and a provisioned graph can be scaled down to a graph session, as long as the data in the graph fits within the graph session.
+        computeConfiguration: ComputeConfiguration
         -- A value that indicates whether the graph has deletion protection enabled. The graph can't be deleted when deletion protection is enabled.
         deletionProtection: boolean
     end
@@ -600,12 +650,15 @@ local record M
         statusReason: string
         -- The time at which the graph was created.
         createTime: number
-        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+        -- The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph. This field is deprecated. For backward compatibility, it returns memory for a provisionedGraph and minMemory for a graphSession. Use computeConfiguration instead.
         provisionedMemory: number
+        -- The compute configuration of the graph: either a provisioned graph or a graph session.
+        computeConfiguration: ComputeConfiguration
         -- The graph endpoint.
         endpoint: string
         -- If true, the graph has a public endpoint, otherwise not.
         publicConnectivity: boolean
+        -- The vector-search configuration for the graph, which specifies the vector dimension to use in the vector index, if any.
         vectorSearchConfiguration: VectorSearchConfiguration
         -- The number of replicas for the graph.
         replicaCount: number
@@ -1280,6 +1333,7 @@ local record M
     end
 
     record StartImportTaskInput
+        -- Contains options for controlling the import process. For example, if the failOnError key is set to false, the import skips problem data and attempts to continue (whereas if set to true, the default, or if omitted, the import operation halts immediately when an error is encountered.
         importOptions: ImportOptions
         -- If set to true, the task halts when an import error is encountered. If set to false, the task skips the data that caused the error and continues if possible.
         failOnError: boolean
@@ -1312,6 +1366,7 @@ local record M
         roleArn: string
         -- The status of the import task.
         status: string
+        -- Contains options for controlling the import process. For example, if the failOnError key is set to false, the import skips problem data and attempts to continue (whereas if set to true, the default, or if omitted, the import operation halts immediately when an error is encountered.
         importOptions: ImportOptions
     end
 

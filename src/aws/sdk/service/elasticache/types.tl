@@ -701,6 +701,29 @@ local record M
         "public"
     end
 
+    enum IntegrationType
+        "dynamodb"
+    end
+
+    enum IntegrationStatus
+        "enabled"
+        "disabled"
+        "enabling"
+        "disabling"
+        "failed"
+    end
+
+    -- An integration configured on the serverless cache, and its current status.
+    -- ElastiCache supports DynamoDB integration.
+    record Integration
+        -- The integration type. ElastiCache supports dynamodb.
+        IntegrationType: string
+        -- The current status of the integration. Valid values are:
+        -- enabled – The integration is enabled.
+        -- disabled – The integration is disabled.
+        Status: string
+    end
+
     -- Provides a summary of the current migration status for a serverless cache.
     record MigrationSummary
         -- The current status of the migration.
@@ -766,6 +789,8 @@ local record M
         ConnectionType: string
         -- Provides a summary of the migration status for the serverless cache.
         Migration: MigrationSummary
+        -- Configured integrations and their status.
+        Integrations: {Integration}
     end
 
     record CompleteMigrationOutput
@@ -2634,6 +2659,13 @@ local record M
         message: string
     end
 
+    -- Specifies an integration to enable on the serverless cache when you create it.
+    record IntegrationRequest
+        -- The integration type to enable.
+        -- Must be dynamodb.
+        IntegrationType: string
+    end
+
     record CreateServerlessCacheInput
         -- User-provided identifier for the serverless cache. This parameter is stored as a lowercase string.
         ServerlessCacheName: string
@@ -2681,6 +2713,11 @@ local record M
         -- This value cannot be changed after the serverless cache is created.
         -- Setting this to public requires Valkey 9 or above.
         ConnectionType: string
+        -- Which serverless cache integrations to enable. Valid values are:
+        -- dynamodb – DynamoDB integration.
+        -- DynamoDB integration requires the Valkey engine with a major engine version of 9 or above.
+        -- If not specified, no integrations are enabled.
+        Integrations: {IntegrationRequest}
     end
 
     record CreateServerlessCacheOutput
@@ -5406,7 +5443,7 @@ local record M
 
     -- Configuration for authenticating with the source using Secrets Manager during migration.
     record SecretManagerAuthConfig
-        -- The ARN of the secret in AWS Secrets Manager that contains the credentials for authenticating
+        -- The ARN of the secret in Secrets Manager that contains the credentials for authenticating
         -- with the source.
         SecretArn: string
     end

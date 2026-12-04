@@ -230,6 +230,8 @@ M.EnabledStandardIdentifierList = schema.new({ type = "list", list_member = prel
 
 M.AzureRegionList = schema.new({ type = "list", list_member = prelude.String })
 
+M.GcpRegionList = schema.new({ type = "list", list_member = prelude.String })
+
 M.CategoryList = schema.new({ type = "list", list_member = prelude.String })
 
 M.IntegrationTypeList = schema.new({ type = "list", list_member = prelude.String })
@@ -23257,6 +23259,12 @@ M.ResourceDetails = schema.new({
             name = "AzureResource",
             target_id = prelude.Document.id,
         }),
+        GcpResource = schema.new({
+            id = id.from(_N, "ResourceDetails", "GcpResource"),
+            type = "document",
+            name = "GcpResource",
+            target_id = prelude.Document.id,
+        }),
     },
 })
 
@@ -27098,6 +27106,65 @@ M.ConfigurationPolicySummary = schema.new({
     },
 })
 
+M.GcpScopeConfiguration = schema.new({
+    id = id.from(_N, "GcpScopeConfiguration"),
+    type = "structure",
+    members = {
+        ScopeType = schema.new({
+            id = id.from(_N, "GcpScopeConfiguration", "ScopeType"),
+            type = "string",
+            name = "ScopeType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ScopeValues = schema.new({
+            id = id.from(_N, "GcpScopeConfiguration", "ScopeValues"),
+            type = "list",
+            name = "ScopeValues",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.GcpDetail = schema.new({
+    id = id.from(_N, "GcpDetail"),
+    type = "structure",
+    members = {
+        AWSConfigConnectorArn = schema.new({
+            id = id.from(_N, "GcpDetail", "AWSConfigConnectorArn"),
+            type = "string",
+            name = "AWSConfigConnectorArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ScopeConfiguration = schema.new({
+            id = id.from(_N, "GcpDetail", "ScopeConfiguration"),
+            type = "structure",
+            name = "ScopeConfiguration",
+            target_id = id.from(_N, "GcpScopeConfiguration"),
+            target = M.GcpScopeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        GCPRegions = schema.new({
+            id = id.from(_N, "GcpDetail", "GCPRegions"),
+            type = "list",
+            name = "GCPRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.JiraCloudDetail = schema.new({
     id = id.from(_N, "JiraCloudDetail"),
     type = "structure",
@@ -27190,6 +27257,13 @@ M.ProviderDetail = schema.new({
             name = "Azure",
             target_id = id.from(_N, "AzureDetail"),
             target = M.AzureDetail,
+        }),
+        GCP = schema.new({
+            id = id.from(_N, "ProviderDetail", "GCP"),
+            type = "structure",
+            name = "GCP",
+            target_id = id.from(_N, "GcpDetail"),
+            target = M.GcpDetail,
         }),
     },
 })
@@ -27830,6 +27904,42 @@ M.CreateConfigurationPolicyOutput = schema.new({
     },
 })
 
+M.GcpProviderConfiguration = schema.new({
+    id = id.from(_N, "GcpProviderConfiguration"),
+    type = "structure",
+    members = {
+        AWSConfigConnectorArn = schema.new({
+            id = id.from(_N, "GcpProviderConfiguration", "AWSConfigConnectorArn"),
+            type = "string",
+            name = "AWSConfigConnectorArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ScopeConfiguration = schema.new({
+            id = id.from(_N, "GcpProviderConfiguration", "ScopeConfiguration"),
+            type = "structure",
+            name = "ScopeConfiguration",
+            target_id = id.from(_N, "GcpScopeConfiguration"),
+            target = M.GcpScopeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        GCPRegions = schema.new({
+            id = id.from(_N, "GcpProviderConfiguration", "GCPRegions"),
+            type = "list",
+            name = "GCPRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CspmProviderConfiguration = schema.new({
     id = id.from(_N, "CspmProviderConfiguration"),
     type = "union",
@@ -27840,6 +27950,13 @@ M.CspmProviderConfiguration = schema.new({
             name = "Azure",
             target_id = id.from(_N, "AzureProviderConfiguration"),
             target = M.AzureProviderConfiguration,
+        }),
+        GCP = schema.new({
+            id = id.from(_N, "CspmProviderConfiguration", "GCP"),
+            type = "structure",
+            name = "GCP",
+            target_id = id.from(_N, "GcpProviderConfiguration"),
+            target = M.GcpProviderConfiguration,
         }),
     },
 })
@@ -27992,6 +28109,13 @@ M.ProviderConfiguration = schema.new({
             name = "Azure",
             target_id = id.from(_N, "AzureProviderConfiguration"),
             target = M.AzureProviderConfiguration,
+        }),
+        GCP = schema.new({
+            id = id.from(_N, "ProviderConfiguration", "GCP"),
+            type = "structure",
+            name = "GCP",
+            target_id = id.from(_N, "GcpProviderConfiguration"),
+            target = M.GcpProviderConfiguration,
         }),
     },
 })
@@ -28348,6 +28472,13 @@ M.CspmProviderDetail = schema.new({
             target_id = id.from(_N, "AzureDetail"),
             target = M.AzureDetail,
         }),
+        GCP = schema.new({
+            id = id.from(_N, "CspmProviderDetail", "GCP"),
+            type = "structure",
+            name = "GCP",
+            target_id = id.from(_N, "GcpDetail"),
+            target = M.GcpDetail,
+        }),
     },
 })
 
@@ -28503,6 +28634,33 @@ M.CspmHealthCheck = schema.new({
     },
 })
 
+M.GcpUpdateConfiguration = schema.new({
+    id = id.from(_N, "GcpUpdateConfiguration"),
+    type = "structure",
+    members = {
+        ScopeConfiguration = schema.new({
+            id = id.from(_N, "GcpUpdateConfiguration", "ScopeConfiguration"),
+            type = "structure",
+            name = "ScopeConfiguration",
+            target_id = id.from(_N, "GcpScopeConfiguration"),
+            target = M.GcpScopeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        GCPRegions = schema.new({
+            id = id.from(_N, "GcpUpdateConfiguration", "GCPRegions"),
+            type = "list",
+            name = "GCPRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CspmProviderUpdateConfiguration = schema.new({
     id = id.from(_N, "CspmProviderUpdateConfiguration"),
     type = "union",
@@ -28513,6 +28671,13 @@ M.CspmProviderUpdateConfiguration = schema.new({
             name = "Azure",
             target_id = id.from(_N, "AzureUpdateConfiguration"),
             target = M.AzureUpdateConfiguration,
+        }),
+        GCP = schema.new({
+            id = id.from(_N, "CspmProviderUpdateConfiguration", "GCP"),
+            type = "structure",
+            name = "GCP",
+            target_id = id.from(_N, "GcpUpdateConfiguration"),
+            target = M.GcpUpdateConfiguration,
         }),
     },
 })
@@ -34539,6 +34704,13 @@ M.ProviderUpdateConfiguration = schema.new({
             name = "Azure",
             target_id = id.from(_N, "AzureUpdateConfiguration"),
             target = M.AzureUpdateConfiguration,
+        }),
+        GCP = schema.new({
+            id = id.from(_N, "ProviderUpdateConfiguration", "GCP"),
+            type = "structure",
+            name = "GCP",
+            target_id = id.from(_N, "GcpUpdateConfiguration"),
+            target = M.GcpUpdateConfiguration,
         }),
     },
 })

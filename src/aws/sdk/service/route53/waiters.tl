@@ -4,6 +4,78 @@ local waiter = require("smithy.waiter")
 
 local M = {}
 
+--- Wait until HealthCheckSourceCreated.
+function M.wait_until_health_check_source_created(client, input, options)
+    return waiter.wait(client, "getHealthCheckSource", input, {
+        min_delay = 15,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "HealthCheckSource.HealthCheckSourceStatus",
+                        expected = "CREATE_COMPLETED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "HealthCheckSource.HealthCheckSourceStatus",
+                        expected = "CREATE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
+                state = "retry",
+                matcher = {
+                    errorType = "NoSuchHealthCheckSource",
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until HealthCheckSourceDeleted.
+function M.wait_until_health_check_source_deleted(client, input, options)
+    return waiter.wait(client, "getHealthCheckSource", input, {
+        min_delay = 15,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    errorType = "NoSuchHealthCheckSource",
+                },
+            },
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "HealthCheckSource.HealthCheckSourceStatus",
+                        expected = "DELETE_COMPLETED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "HealthCheckSource.HealthCheckSourceStatus",
+                        expected = "DELETE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
 --- Wait until ResourceRecordSetsChanged.
 function M.wait_until_resource_record_sets_changed(client, input, options)
     return waiter.wait(client, "getChange", input, {

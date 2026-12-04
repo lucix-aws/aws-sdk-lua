@@ -210,6 +210,24 @@ local record M
         failureSpans: {FailureSpanDetail}
     end
 
+    -- The configuration for invoking an agent hosted on AgentCore Runtime. Each scenario runs in its own runtime session, and the turns of a scenario are sent in order within that session. The batch evaluation uses your credentials to read the agent runtime endpoint and the dataset, invoke the agent runtime, and read the resulting traces. You must have permission for these actions.
+    record AgentCoreRuntimeInvocation
+        -- The Amazon Resource Name (ARN) of the agent runtime endpoint to invoke. Specify an endpoint in the same account and Region as the batch evaluation. The service requires the endpoint and its agent runtime version to be ready. The agent runtime must use the HTTP protocol and IAM inbound authorization.
+        agentRuntimeEndpointArn: string
+        -- A JSON object template for the request payload sent to the agent for each turn. The template must contain the placeholder {{turn.input}} exactly once, as the complete value of a JSON string and not as a field name. The service replaces the placeholder with the input of the turn. If the input isn't a string, the service inserts it as a JSON value. If you don't specify a template, the service uses {"prompt": "{{turn.input}}"}.
+        requestTemplate: string
+    end
+
+    -- The details of the agent hosted on AgentCore Runtime that a batch evaluation invoked.
+    record AgentCoreRuntimeInvocationDetails
+        -- The Amazon Resource Name (ARN) of the agent runtime endpoint that the batch evaluation invoked.
+        agentRuntimeEndpointArn: string
+        -- The version of the agent runtime that the endpoint pointed to when the batch evaluation started. If you update the endpoint after the batch evaluation starts, each later turn uses the version that the endpoint points to when the turn runs.
+        agentRuntimeVersion: string
+        -- The request payload template that the batch evaluation used for each turn. If the request didn't specify a template, this is the default template.
+        requestTemplate: string
+    end
+
     record GetAgentCardInput
         -- The session ID that the AgentCore Runtime agent is using.
         runtimeSessionId: string
@@ -470,6 +488,59 @@ local record M
     -- This exception is thrown when the JWT bearer token is invalid or not found for OAuth bearer token based access
     record UnauthorizedException
         message: string
+    end
+
+    enum AgentInsightArchiveStatus
+        "ACTIVE"
+        "ARCHIVED"
+    end
+
+    enum AgentInsightCustomerMetadataStatus
+        "AVAILABLE"
+        "CUSTOMER_KEY_UNAVAILABLE"
+        "UNAVAILABLE"
+    end
+
+    enum InsightType
+        "FAILURE"
+    end
+
+    -- Contains summary information about an Amazon Bedrock AgentCore Agent Insight, including its label, description, and creation time. This structure is returned by ListAgentInsights; use GetAgentInsight to retrieve the sample sessions and root causes for a specific insight.
+    record AgentInsightSummary
+        -- A generated display label for the Agent Insight. This is a human-readable summary of the detected pattern, not an identifier.
+        name: string
+        -- A generated description of the Agent Insight that explains the detected pattern and its observed behavior across sessions.
+        description: string
+        -- The date and time when the Agent Insight was first created.
+        createdAt: number
+        -- The number of sessions affected by the insight pattern.
+        affectedSessionCount: number
+        -- The unique identifier of the Agent Insight.
+        agentInsightId: string
+        -- The application that the Agent Insight belongs to.
+        applicationName: string
+        -- The Batch Evaluation that produced this Insight, when applicable.
+        batchEvaluationId: string
+        -- Specifies whether customer-encrypted metadata is available for the Agent Insight.
+        customerMetadataStatus: string
+        -- The date and time when the Agent Insight was last updated.
+        updatedAt: number
+        -- Specifies whether the Agent Insight is active or archived. Valid values: ACTIVE - The insight is currently active. ARCHIVED - The insight has been archived.
+        archiveStatus: string
+        -- The most recent date and time when the insight pattern was observed.
+        lastSeenAt: number
+    end
+
+    -- The agent that the batch evaluation invokes with each scenario in the dataset.
+    record AgentInvocationConfig
+        -- The configuration for invoking an agent hosted on AgentCore Runtime.
+        agentCoreRuntime: AgentCoreRuntimeInvocation
+    end
+
+    -- The agent that a batch evaluation invoked with each scenario in the dataset.
+    record AgentInvocationDetails
+        -- The details of the agent hosted on AgentCore Runtime that the batch evaluation invoked.
+        agentCoreRuntime: AgentCoreRuntimeInvocationDetails
     end
 
     -- The structured skill definition with a schema version and inline content.
@@ -1422,6 +1493,28 @@ local record M
         status: string
     end
 
+    record DeleteDatasetGenerationInput
+        -- The unique identifier of the dataset.
+        datasetId: string
+        -- The unique identifier of the dataset generation.
+        generationId: string
+    end
+
+    enum DatasetGenerationStatus
+        "IN_PROGRESS"
+        "COMPLETED"
+        "COMPLETED_WITH_ERRORS"
+        "FAILED"
+        "DELETING"
+    end
+
+    record DeleteDatasetGenerationOutput
+        -- The unique identifier of the dataset generation.
+        generationId: string
+        -- The status of the dataset generation.
+        status: string
+    end
+
     record DeleteRecommendationInput
         -- The unique identifier of the recommendation to delete.
         recommendationId: string
@@ -1601,9 +1694,105 @@ local record M
         results: ABTestResults
     end
 
+    record GetAgentInsightInput
+        -- The application that the Agent Insight belongs to.
+        applicationName: string
+        -- The unique identifier of the Agent Insight to retrieve.
+        agentInsightId: string
+    end
+
+    enum FindingTargetType
+        "SPAN_ID"
+        "TRACE_ID"
+        "SPAN_NAME"
+    end
+
+    -- A failure found in a session.
+    record SessionFinding
+        -- The identifier or name of the location in the session where the failure was found, interpreted according to targetType.
+        targetId: string
+        -- The type of location that targetId refers to.
+        targetType: string
+        -- A description of the failure.
+        description: string
+        -- The category of the failure.
+        category: string
+        -- The confidence that the finding is a failure, from 0 to 1.
+        confidence: number
+    end
+
+    -- A session affected by an insight or root cause. Use the session ID to find the per-session evaluation results in CloudWatch Logs.
+    record SampleSession
+        -- The unique identifier of the session.
+        sessionId: string
+        -- The latest timestamp observed for the session in the batch evaluation input.
+        lastSeenAt: number
+        -- The failures found in the session that belong to the insight or root cause, up to 10.
+        findings: {SessionFinding}
+    end
+
+    -- A root cause that contributes to an insight.
+    record InsightRootCause
+        -- A generated label for the root cause.
+        name: string
+        -- An explanation of how the root cause leads to the failures in the insight.
+        explanation: string
+        -- The number of distinct sessions affected by the root cause. A session can be affected by more than one root cause of the same insight.
+        affectedSessionCount: number
+        -- A suggested change to the agent that addresses the root cause.
+        suggestedFix: string
+        -- A sample of up to 10 sessions affected by the root cause.
+        sampleSessions: {SampleSession}
+    end
+
+    record GetAgentInsightOutput
+        -- A generated display label for the Agent Insight. This is a human-readable summary of the detected pattern, not an identifier.
+        name: string
+        -- A generated description of the Agent Insight that explains the detected pattern and its observed behavior across sessions.
+        description: string
+        -- The date and time when the Agent Insight was first created.
+        createdAt: number
+        -- The number of sessions affected by the insight pattern.
+        affectedSessionCount: number
+        -- A list of sample sessions that illustrate the Agent Insight, including per-session findings that point to the relevant spans or traces.
+        sampleSessions: {SampleSession}
+        -- The root causes identified for the Agent Insight, each with an explanation, an affected session count, an optional suggested fix, and sample sessions that illustrate the root cause.
+        rootCauses: {InsightRootCause}
+        -- The unique identifier of the Agent Insight.
+        agentInsightId: string
+        -- The application that the Agent Insight belongs to.
+        applicationName: string
+        -- The Batch Evaluation that produced this Insight, when applicable.
+        batchEvaluationId: string
+        -- Specifies whether customer-encrypted metadata is available for the Agent Insight.
+        customerMetadataStatus: string
+        -- The date and time when the Agent Insight was last updated.
+        updatedAt: number
+        -- Specifies whether the Agent Insight is active or archived. Valid values: ACTIVE - The insight is currently active. ARCHIVED - The insight has been archived.
+        archiveStatus: string
+        -- The most recent date and time when the insight pattern was observed.
+        lastSeenAt: number
+    end
+
     record GetBatchEvaluationInput
         -- The unique identifier of the batch evaluation to retrieve.
         batchEvaluationId: string
+    end
+
+    -- Identifies the dataset and the version of it that a batch evaluation ran.
+    record DatasetDetails
+        -- The unique identifier of the dataset.
+        datasetId: string
+        -- The version of the dataset that the batch evaluation ran. If the request didn't specify a version, this is the latest published version when the batch evaluation started.
+        datasetVersion: string
+    end
+
+    -- The details of the dataset and agent that a batch evaluation ran.
+    record DatasetExecutionDetails
+        -- The dataset and the version of it that the batch evaluation ran.
+        dataset: DatasetDetails
+        -- The agent that the batch evaluation invoked.
+        agentInvocation: AgentInvocationDetails
     end
 
     -- A pairing of a session with the specific trace IDs to evaluate within that session. Use this to evaluate individual traces rather than an entire session.
@@ -1782,54 +1971,6 @@ local record M
         failures: {FailureCategoryCluster}
     end
 
-    enum FindingTargetType
-        "SPAN_ID"
-        "TRACE_ID"
-        "SPAN_NAME"
-    end
-
-    -- A failure found in a session.
-    record SessionFinding
-        -- The identifier or name of the location in the session where the failure was found, interpreted according to targetType.
-        targetId: string
-        -- The type of location that targetId refers to.
-        targetType: string
-        -- A description of the failure.
-        description: string
-        -- The category of the failure.
-        category: string
-        -- The confidence that the finding is a failure, from 0 to 1.
-        confidence: number
-    end
-
-    -- A session affected by an insight or root cause. Use the session ID to find the per-session evaluation results in CloudWatch Logs.
-    record SampleSession
-        -- The unique identifier of the session.
-        sessionId: string
-        -- The latest timestamp observed for the session in the batch evaluation input.
-        lastSeenAt: number
-        -- The failures found in the session that belong to the insight or root cause, up to 10.
-        findings: {SessionFinding}
-    end
-
-    -- A root cause that contributes to an insight.
-    record InsightRootCause
-        -- A generated label for the root cause.
-        name: string
-        -- An explanation of how the root cause leads to the failures in the insight.
-        explanation: string
-        -- The number of distinct sessions affected by the root cause. A session can be affected by more than one root cause of the same insight.
-        affectedSessionCount: number
-        -- A suggested change to the agent that addresses the root cause.
-        suggestedFix: string
-        -- A sample of up to 10 sessions affected by the root cause.
-        sampleSessions: {SampleSession}
-    end
-
-    enum InsightType
-        "FAILURE"
-    end
-
     -- An insight that groups related failures found across the sessions in a batch evaluation.
     record InsightResult
         -- A generated label for the insight. The name is not an identifier and can differ between batch evaluations.
@@ -1940,6 +2081,376 @@ local record M
         updatedAt: number
         -- The ARN of the KMS key used to encrypt evaluation data.
         kmsKeyArn: string
+        -- The details of the dataset and agent that the batch evaluation ran, including the dataset version and agent runtime version that the service resolved when the batch evaluation started. This field is present only if the batch evaluation was started with a datasetExecutionConfig.
+        datasetExecutionDetails: DatasetExecutionDetails
+    end
+
+    record GetDatasetGenerationInput
+        -- The unique identifier of the dataset.
+        datasetId: string
+        -- The unique identifier of the dataset generation.
+        generationId: string
+    end
+
+    -- The failures in a dataset generation that share an error code.
+    record GenerationErrorDetail
+        -- The error code, for example ACCESS_DENIED or EXPIRED_CREDENTIALS. New codes can be added.
+        errorCode: string
+        -- A description of the error.
+        errorMessage: string
+        -- The number of sessions and traces that failed with this error code. Absent for a generation that finished before failures were counted by code. In that case, sessionIds is a sample.
+        count: number
+        -- Up to 10 of the sessions that failed with this error code. Each entry is a session ID, or the ID of a trace named in the request.
+        sessionIds: {string}
+    end
+
+    -- Counts of the sessions, scenarios and examples a dataset generation has processed.
+    record GenerationResults
+        -- The number of sessions that matched the filters or were named in the request, before sampling. This includes sessions that later failed.
+        sessionsMatched: number
+        -- The number of sessions left after sampling.
+        sessionsSelected: number
+        -- The number of sessions left out because an evaluator filter had no result to compare, either because the session wasn't evaluated yet or because the evaluation failed.
+        sessionsUnscored: number
+        -- The number of sessions dropped because of an error. See errorDetails for the errors.
+        sessionsFailed: number
+        -- The number of scenarios generated.
+        scenariosGenerated: number
+        -- The number of scenarios left out as duplicates, of each other or of examples already in the draft.
+        scenariosDeduplicated: number
+        -- The number of examples added to the dataset's draft.
+        examplesWritten: number
+        -- The number of added examples that have reference fields.
+        examplesWithGroundTruth: number
+    end
+
+    -- A summary of what redaction found in a dataset generation. It contains counts only, never the masked data.
+    record RedactionSummary
+        -- The number of scenarios scanned for sensitive data.
+        scenariosScanned: number
+        -- The number of matches for each data identifier.
+        findingCounts: {string : number}
+    end
+
+    enum ScenarioType
+        "FIXED"
+        "DYNAMIC"
+    end
+
+    enum GroundTruthField
+        "expected_response"
+        "expected_trajectory"
+    end
+
+    enum ResultAggregation
+        "Min"
+        "Max"
+        "Mean"
+        "AllMatch"
+        "AnyMatch"
+    end
+
+    enum GenerationFilterOperator
+        "Equals"
+        "NotEquals"
+        "GreaterThan"
+        "LessThan"
+        "GreaterThanOrEqual"
+        "LessThanOrEqual"
+        "Contains"
+        "NotContains"
+    end
+
+    -- The value a filter compares with. Specify exactly one. Attribute filters support all three types. Evaluator filters support stringValue and doubleValue.
+    record GenerationFilterValue
+        -- A string value.
+        stringValue: string
+        -- A numeric value.
+        doubleValue: number
+        -- A Boolean value.
+        booleanValue: boolean
+    end
+
+    -- A condition on a session's evaluation result.
+    record EvaluatorFilter
+        -- The unique identifier of the evaluator whose result to compare.
+        evaluatorId: string
+        -- The dimension of the evaluator's result to compare. Required for an evaluator that scores more than one dimension. Don't specify it for any other evaluator.
+        evaluationDimensionName: string
+        -- How to compare the evaluation result with value.
+        operator: string
+        -- The value to compare the evaluation result with. Use doubleValue for a score and stringValue for a label. booleanValue isn't supported.
+        value: GenerationFilterValue
+        -- How to combine the evaluator's per-trace or per-span results into one result for the session. Required for an evaluator that scores traces or spans. Don't specify it for an evaluator that scores sessions.
+        aggregation: string
+    end
+
+    -- Reference fields to copy from the sessions into the generated examples.
+    record GroundTruthConfig
+        -- The reference fields to copy. Values are copied from the session as observed, not generated.
+        fields: {string}
+        -- Evaluator conditions that a selected session must also meet to have reference fields copied. If you don't specify these, the generation uses the evaluator filters from selection. If the selection names sessions and traces by ID, every selected session gets reference fields. Specify an empty list to give every selected session reference fields. You can't specify quality filters with a cloudWatchLogs source.
+        qualityFilters: {EvaluatorFilter}
+    end
+
+    -- A custom data identifier, defined by a regular expression.
+    record CustomDataIdentifier
+        -- The name of the custom data identifier. It can't be the same as the name of a managed data identifier.
+        name: string
+        -- The regular expression that matches the data to mask. Lookahead and lookbehind aren't supported.
+        regex: string
+    end
+
+    enum RedactionIdentifier
+        "ADDRESS"
+        "AWS_SECRET_KEY"
+        "BANK_ACCOUNT_NUMBER_DE"
+        "BANK_ACCOUNT_NUMBER_ES"
+        "BANK_ACCOUNT_NUMBER_FR"
+        "BANK_ACCOUNT_NUMBER_GB"
+        "BANK_ACCOUNT_NUMBER_IT"
+        "BANK_ACCOUNT_NUMBER_US"
+        "CEP_CODE_BR"
+        "CNPJ_BR"
+        "CPF_CODE_BR"
+        "CREDIT_CARD_EXPIRATION"
+        "CREDIT_CARD_MAGNETIC_STRIPE"
+        "CREDIT_CARD_NUMBER"
+        "CREDIT_CARD_SECURITY_CODE"
+        "DATE_OF_BIRTH"
+        "DRIVERS_LICENSE_AT"
+        "DRIVERS_LICENSE_AU"
+        "DRIVERS_LICENSE_BE"
+        "DRIVERS_LICENSE_BG"
+        "DRIVERS_LICENSE_CA"
+        "DRIVERS_LICENSE_CY"
+        "DRIVERS_LICENSE_CZ"
+        "DRIVERS_LICENSE_DE"
+        "DRIVERS_LICENSE_DK"
+        "DRIVERS_LICENSE_EE"
+        "DRIVERS_LICENSE_ES"
+        "DRIVERS_LICENSE_FI"
+        "DRIVERS_LICENSE_FR"
+        "DRIVERS_LICENSE_GB"
+        "DRIVERS_LICENSE_GR"
+        "DRIVERS_LICENSE_HR"
+        "DRIVERS_LICENSE_HU"
+        "DRIVERS_LICENSE_IE"
+        "DRIVERS_LICENSE_IT"
+        "DRIVERS_LICENSE_LT"
+        "DRIVERS_LICENSE_LU"
+        "DRIVERS_LICENSE_LV"
+        "DRIVERS_LICENSE_MT"
+        "DRIVERS_LICENSE_NL"
+        "DRIVERS_LICENSE_PL"
+        "DRIVERS_LICENSE_PT"
+        "DRIVERS_LICENSE_RO"
+        "DRIVERS_LICENSE_SE"
+        "DRIVERS_LICENSE_SI"
+        "DRIVERS_LICENSE_SK"
+        "DRIVERS_LICENSE_US"
+        "DRUG_ENFORCEMENT_AGENCY_NUMBER_US"
+        "ELECTORAL_ROLL_NUMBER_GB"
+        "EMAIL_ADDRESS"
+        "HEALTH_INSURANCE_CARD_NUMBER_EU"
+        "HEALTH_INSURANCE_CLAIM_NUMBER_US"
+        "HEALTH_INSURANCE_NUMBER_FR"
+        "HEALTHCARE_PROCEDURE_CODE_US"
+        "INDIVIDUAL_TAX_IDENTIFICATION_NUMBER_US"
+        "INSEE_CODE_FR"
+        "IP_ADDRESS"
+        "LAT_LONG"
+        "MEDICARE_BENEFICIARY_NUMBER_US"
+        "NAME"
+        "NATIONAL_DRUG_CODE_US"
+        "NATIONAL_IDENTIFICATION_NUMBER_DE"
+        "NATIONAL_IDENTIFICATION_NUMBER_ES"
+        "NATIONAL_IDENTIFICATION_NUMBER_IT"
+        "NATIONAL_INSURANCE_NUMBER_GB"
+        "NATIONAL_PROVIDER_ID_US"
+        "NHS_NUMBER_GB"
+        "NIE_NUMBER_ES"
+        "NIF_NUMBER_ES"
+        "OPEN_SSH_PRIVATE_KEY"
+        "PASSPORT_NUMBER_CA"
+        "PASSPORT_NUMBER_DE"
+        "PASSPORT_NUMBER_ES"
+        "PASSPORT_NUMBER_FR"
+        "PASSPORT_NUMBER_GB"
+        "PASSPORT_NUMBER_IT"
+        "PASSPORT_NUMBER_US"
+        "PERMANENT_RESIDENCE_NUMBER_CA"
+        "PERSONAL_HEALTH_NUMBER_CA"
+        "PGP_PRIVATE_KEY"
+        "PHONE_NUMBER_BR"
+        "PHONE_NUMBER_DE"
+        "PHONE_NUMBER_ES"
+        "PHONE_NUMBER_FR"
+        "PHONE_NUMBER_GB"
+        "PHONE_NUMBER_IT"
+        "PHONE_NUMBER_US"
+        "PKCS_PRIVATE_KEY"
+        "POSTAL_CODE_CA"
+        "PUTTY_PRIVATE_KEY"
+        "RG_NUMBER_BR"
+        "SOCIAL_INSURANCE_NUMBER_CA"
+        "SSN_ES"
+        "SSN_US"
+        "TAX_ID_DE"
+        "TAX_ID_ES"
+        "TAX_ID_FR"
+        "TAX_ID_GB"
+        "VEHICLE_IDENTIFICATION_NUMBER"
+        "ZIP_CODE_US"
+    end
+
+    -- Sensitive data to mask in generated examples. Nothing is redacted unless you specify at least one identifier. Each character of a match is replaced with *, so a masked value keeps its length. If detection fails, the generation fails and no examples are written.
+    record RedactionConfiguration
+        -- The managed data identifiers to apply. These match the CloudWatch Logs managed data identifiers.
+        identifiers: {string}
+        -- Custom data identifiers to apply, up to 10. You can use custom identifiers without any managed identifiers.
+        customDataIdentifiers: {CustomDataIdentifier}
+    end
+
+    -- How many scenarios a dataset generation produces.
+    record GenerationSamplingConfig
+        -- The maximum number of scenarios to generate, from 1 to 1,000. The default is 100. The generation produces at most one scenario for each selected session. The dataset's draft examples plus this value can't be more than 1,000.
+        maxScenarios: number
+    end
+
+    -- A condition on a session attribute.
+    record GenerationAttributeFilter
+        -- The attribute key.
+        key: string
+        -- How to compare the attribute with value.
+        operator: string
+        -- The value to compare the attribute with.
+        value: GenerationFilterValue
+    end
+
+    -- A range of turn counts. Each bound is from 1 to 100, and min can't be greater than max.
+    record TurnCountRange
+        -- The minimum number of turns.
+        min: number
+        -- The maximum number of turns. The default is 100.
+        max: number
+    end
+
+    -- Conditions that a session must meet to be selected. A session must meet every condition you specify. Attribute and turn count filters work with any source. Evaluator filters need a source that has evaluation results.
+    record GenerationFilters
+        -- Attribute conditions, up to 5. A session must meet all of them. An attribute on a span matches when any span in the session meets the condition.
+        attributeFilters: {GenerationAttributeFilter}
+        -- The range of turns a session can have. For example, set max to 1 for single-turn sessions only, or min to 2 for multi-turn sessions only. Sessions with more than 100 turns are never selected.
+        turnCount: TurnCountRange
+        -- Conditions on evaluation results, up to 10. A session must meet all of them. You can use these only with an onlineEvaluation or batchEvaluation source. A cloudWatchLogs source has no evaluation results.
+        evaluatorFilters: {EvaluatorFilter}
+    end
+
+    -- The number of session and trace IDs a dataset generation was started with.
+    record GenerationIdentifierCounts
+        -- The number of session IDs in the request.
+        sessionIdCount: number
+        -- The number of trace IDs in the request.
+        traceIdCount: number
+    end
+
+    -- How a dataset generation was asked to choose sessions. Filters are returned as submitted. Session and trace IDs are returned as counts, and the IDs themselves are never returned.
+    record GenerationSelectionRecord
+        -- The filters the generation was started with.
+        filters: GenerationFilters
+        -- The number of session and trace IDs the generation was started with.
+        identifiers: GenerationIdentifierCounts
+    end
+
+    -- A batch evaluation source for a dataset generation. The generation reads the sessions the batch evaluation evaluated, so there is no time window.
+    record BatchEvaluationSourceConfig
+        -- The Amazon Resource Name (ARN) of the batch evaluation.
+        batchEvaluationArn: string
+    end
+
+    -- A CloudWatch Logs source for a dataset generation. Specify either logGroupNames or logGroupNamePrefixes.
+    record CloudWatchLogsSourceConfig
+        -- The names of the log groups to read, from 1 to 5. You can't specify this together with logGroupNamePrefixes.
+        logGroupNames: {string}
+        -- Prefixes of the names of the log groups to read, from 1 to 5. You can't specify this together with logGroupNames.
+        logGroupNamePrefixes: {string}
+        -- The service name of the agent, which matches the service.name resource attribute in its traces. Specify exactly one.
+        serviceNames: {string}
+        -- The start of the time window to read sessions from. The default is 7 days before endTime.
+        startTime: number
+        -- The end of the time window to read sessions from. The default is the time the generation starts.
+        endTime: number
+    end
+
+    -- An online evaluation source for a dataset generation.
+    record OnlineEvaluationSourceConfig
+        -- The Amazon Resource Name (ARN) of the online evaluation configuration.
+        onlineEvaluationConfigArn: string
+        -- The start of the time window to read sessions from. The default is 7 days before endTime.
+        startTime: number
+        -- The end of the time window to read sessions from. The default is the time the generation starts.
+        endTime: number
+    end
+
+    -- Where a dataset generation reads sessions from. Specify exactly one source.
+    record TraceSourceConfig
+        -- Reads sessions from CloudWatch Logs log groups.
+        cloudWatchLogs: CloudWatchLogsSourceConfig
+        -- Reads sessions, with their evaluation results, from an online evaluation configuration.
+        onlineEvaluation: OnlineEvaluationSourceConfig
+        -- Reads sessions, with their evaluation results, from a batch evaluation.
+        batchEvaluation: BatchEvaluationSourceConfig
+    end
+
+    -- The trace source a dataset generation was started with.
+    record TraceGenerationRecord
+        -- Where the generation reads sessions from, including the resolved time window.
+        sourceConfig: TraceSourceConfig
+        -- How the generation chooses sessions. Filters are returned as submitted, with the resolved maximum turn count. Session and trace IDs are returned as counts. If this is absent, the request had no selection.
+        selection: GenerationSelectionRecord
+        -- How many scenarios the generation produces.
+        sampling: GenerationSamplingConfig
+        -- The reference fields the generation copies into the examples. If the request didn't specify quality filters, the filters the generation applies are returned here.
+        groundTruth: GroundTruthConfig
+        -- The sensitive data the generation masks in the examples.
+        redactionConfiguration: RedactionConfiguration
+    end
+
+    -- The source a dataset generation was started with.
+    record GenerationSourceRecord
+        -- The trace source the generation was started with.
+        traceGeneration: TraceGenerationRecord
+    end
+
+    record GetDatasetGenerationOutput
+        -- The unique identifier of the dataset generation.
+        generationId: string
+        -- The name of the dataset generation.
+        name: string
+        -- The description of the dataset generation.
+        description: string
+        -- The unique identifier of the dataset.
+        datasetId: string
+        -- The type of scenario the generation produces. This is the value from the request, or DYNAMIC if the request didn't specify one.
+        scenarioType: string
+        -- The status of the dataset generation.
+        status: string
+        -- The reason the dataset generation failed. Present only when the status is FAILED.
+        failureReason: string
+        -- The time at which the dataset generation started.
+        createdAt: number
+        -- The time at which the dataset generation last changed status.
+        updatedAt: number
+        -- The time at which the dataset generation finished. Present only when the generation has finished.
+        completedAt: number
+        -- The source the generation was started with, including the resolved time window. If you selected sessions and traces by ID, the response gives the number of IDs instead of the IDs.
+        source: GenerationSourceRecord
+        -- Counts of the sessions, scenarios and examples the generation has processed.
+        generationResults: GenerationResults
+        -- A summary of what redaction found. Present only when the generation was started with redaction.
+        redactionSummary: RedactionSummary
+        -- The errors the generation hit, grouped by error code. The list holds the 10 most frequent error codes, most frequent first.
+        errorDetails: {GenerationErrorDetail}
     end
 
     record GetRecommendationInput
@@ -2143,6 +2654,26 @@ local record M
         nextToken: string
     end
 
+    record ListAgentInsightsInput
+        -- Filters the results to Agent Insights for an application.
+        applicationName: string
+        -- Filters the results to Agent Insights produced by a batch evaluation.
+        batchEvaluationId: string
+        -- Filters the results by archive status.
+        archiveStatus: string
+        -- The maximum number of Agent Insight summaries to return in one response. If you don't specify a value, the operation returns up to 50 summaries.
+        maxResults: number
+        -- A token to specify where to start paginating the results. This token is returned in a previous response.
+        nextToken: string
+    end
+
+    record ListAgentInsightsOutput
+        -- The Agent Insight summaries.
+        agentInsights: {AgentInsightSummary}
+        -- A token to use to retrieve the next page of results. This value is present only when additional results are available.
+        nextToken: string
+    end
+
     record ListBatchEvaluationsInput
         -- The maximum number of results to return in the response. If the total number of results is greater than this value, use the token returned in the response in the nextToken field when making another request to return the next batch of results.
         maxResults: number
@@ -2185,6 +2716,42 @@ local record M
         nextToken: string
     end
 
+    record ListDatasetGenerationsInput
+        -- The unique identifier of the dataset.
+        datasetId: string
+        -- The maximum number of results to return in the response. The default is 20. If the total number of results is greater than this value, use the token returned in the response in the nextToken field when making another request to return the next batch of results.
+        maxResults: number
+        -- If the total number of results is greater than the maxResults value provided in the request, enter the token returned in the nextToken field in the response in this field to return the next batch of results.
+        nextToken: string
+    end
+
+    -- A summary of a dataset generation. To get its counts and the request it was started with, call GetDatasetGeneration.
+    record DatasetGenerationSummary
+        -- The unique identifier of the dataset generation.
+        generationId: string
+        -- The unique identifier of the dataset.
+        datasetId: string
+        -- The name of the dataset generation.
+        name: string
+        -- The description of the dataset generation.
+        description: string
+        -- The type of scenario the generation produces.
+        scenarioType: string
+        -- The status of the dataset generation.
+        status: string
+        -- The time at which the dataset generation started.
+        createdAt: number
+        -- The time at which the dataset generation finished. Present only when the generation has finished.
+        completedAt: number
+    end
+
+    record ListDatasetGenerationsOutput
+        -- The dataset generations.
+        datasetGenerations: {DatasetGenerationSummary}
+        -- If the total number of results is greater than the maxResults value provided in the request, use this token when making another request in the nextToken field to return the next batch of results.
+        nextToken: string
+    end
+
     record ListRecommendationsInput
         -- The maximum number of results to return in the response. If the total number of results is greater than this value, use the token returned in the response in the nextToken field when making another request to return the next batch of results.
         maxResults: number
@@ -2217,6 +2784,22 @@ local record M
         recommendationSummaries: {RecommendationSummary}
         -- If the total number of results is greater than the maxResults value provided in the request, use this token when making another request in the nextToken field to return the next batch of results.
         nextToken: string
+    end
+
+    -- Identifies the dataset and the version of it to run.
+    record DatasetSource
+        -- The unique identifier of the dataset.
+        datasetId: string
+        -- The number of a published version of the dataset. You can't run the DRAFT version. If you don't specify a version, the batch evaluation uses the latest published version.
+        datasetVersion: string
+    end
+
+    -- The configuration for running the scenarios in a dataset against an agent as part of a batch evaluation.
+    record DatasetExecutionConfig
+        -- The dataset whose scenarios are sent to the agent. The dataset must use the predefined evaluation schema, and the version that runs must contain between 1 and 1,000 scenarios.
+        dataset: DatasetSource
+        -- Specifies the agent runtime endpoint and the request template that the batch evaluation uses to invoke the agent for each scenario in the dataset.
+        agentInvocation: AgentInvocationConfig
     end
 
     -- The input for a ground truth conversation turn.
@@ -2287,6 +2870,8 @@ local record M
         -- The description of the batch evaluation.
         description: string
         outputConfig: OutputConfig
+        -- The configuration for running the scenarios in a dataset against an agent before evaluating the resulting sessions. When you specify this field, the batch evaluation runs each scenario in the dataset against the agent. It then evaluates the sessions that the agent produces. You must also specify evaluators and a dataSourceConfig that uses cloudWatchLogs. Configure cloudWatchLogs with the service name and log groups that the agent uses for its traces. You can't specify insights or an onlineEvaluationConfigSource data source with this field.
+        datasetExecutionConfig: DatasetExecutionConfig
     end
 
     record StartBatchEvaluationOutput
@@ -2312,6 +2897,70 @@ local record M
         kmsKeyArn: string
         -- The description of the batch evaluation.
         description: string
+    end
+
+    -- The sessions and traces to generate examples from. Specify at least one session ID or trace ID. A session with more than 100 turns is reported as an error and produces no example.
+    record GenerationIdentifiers
+        -- The IDs of the sessions to use, up to 25.
+        sessionIds: {string}
+        -- The IDs of the traces to use, up to 25.
+        traceIds: {string}
+    end
+
+    -- How a dataset generation chooses sessions. Specify exactly one: filters, to have AgentCore find matching sessions, or identifiers, to name the sessions and traces yourself. Sessions and traces you name aren't filtered further.
+    record GenerationSelection
+        -- Conditions that a session must meet to be selected.
+        filters: GenerationFilters
+        -- The sessions and traces to use.
+        identifiers: GenerationIdentifiers
+    end
+
+    -- Settings for generating examples from your agent's traces.
+    record TraceGenerationSource
+        -- Where to read the sessions from.
+        sourceConfig: TraceSourceConfig
+        -- How to choose sessions from the source. If you don't specify a selection, the generation uses every session in the source and time window that has at most 100 turns.
+        selection: GenerationSelection
+        -- How many scenarios to generate from the selected sessions.
+        sampling: GenerationSamplingConfig
+        -- Reference fields to copy from the sessions into the examples. If you don't specify this, the examples have no reference fields.
+        groundTruth: GroundTruthConfig
+        -- Sensitive data to mask in the examples. If you don't specify this, nothing is redacted.
+        redactionConfiguration: RedactionConfiguration
+    end
+
+    -- The source of a dataset generation.
+    record GenerationSource
+        -- Generates examples from your agent's traces.
+        traceGeneration: TraceGenerationSource
+    end
+
+    record StartDatasetGenerationInput
+        -- The unique identifier of the dataset to add the generated examples to. The dataset must be ACTIVE.
+        datasetId: string
+        -- The name of the dataset generation. The generation ID starts with this name.
+        name: string
+        -- A description of the dataset generation.
+        description: string
+        -- The type of scenario to generate. If you don't specify a value, the generation produces DYNAMIC scenarios.
+        scenarioType: string
+        -- Where the generation reads sessions from, and how it selects, samples, labels and redacts them.
+        source: GenerationSource
+        -- A unique, case-sensitive identifier to ensure that the API request completes no more than one time. If this token matches a previous request, the service ignores the request, but does not return an error.
+        clientToken: string
+    end
+
+    record StartDatasetGenerationOutput
+        -- The unique identifier of the dataset generation.
+        generationId: string
+        -- The name of the dataset generation.
+        name: string
+        -- The unique identifier of the dataset.
+        datasetId: string
+        -- The status of the dataset generation.
+        status: string
+        -- The time at which the dataset generation started.
+        createdAt: number
     end
 
     record StartRecommendationInput
@@ -2398,6 +3047,24 @@ local record M
         updatedAt: number
     end
 
+    record UpdateAgentInsightInput
+        -- The application that the Agent Insight belongs to.
+        applicationName: string
+        -- The unique identifier of the Agent Insight to update.
+        agentInsightId: string
+        -- The archive status to apply to the Agent Insight. Valid values: ACTIVE - Marks the insight as active. ARCHIVED - Marks the insight as archived.
+        archiveStatus: string
+    end
+
+    record UpdateAgentInsightOutput
+        -- The unique identifier of the updated Agent Insight.
+        agentInsightId: string
+        -- The archive status of the updated Agent Insight. Valid values: ACTIVE - The insight is active. ARCHIVED - The insight is archived.
+        archiveStatus: string
+        -- The date and time when the Agent Insight was updated.
+        updatedAt: number
+    end
+
     record GetResourceApiKeyInput
         -- The identity token of the workload from which you want to retrieve the API key.
         workloadIdentityToken: string
@@ -2479,6 +3146,11 @@ local record M
         requestBody: string
     end
 
+    -- PayPal token request. Takes no parameters. The service mints a short-lived OAuth2 bearer from
+    -- the credential provider's PayPal client ID and client secret.
+    record PayPalTokenRequestInput
+    end
+
     -- Stripe Privy token request parameters.
     record StripePrivyTokenRequestInput
         -- The host for the Privy API request. Defaults to "api.privy.io".
@@ -2491,12 +3163,28 @@ local record M
         includeAuthorizationSignature: boolean
     end
 
+    -- Stripe token request. Intentionally empty: the vend takes no parameters.
+    -- The member exists because paymentTokenRequest is @required and a union needs exactly one member
+    -- set, so a Stripe caller has to select this one. Nothing about the request varies the result.
+    -- No requestPath: unlike Coinbase and Privy, Stripe is a bearer partner, so the declared path
+    -- cannot constrain anything. A signature is valid only over the call it was computed for; a
+    -- restricted key is not, and the caller can send it to any path Stripe accepts. What limits a
+    -- restricted key is the scope the merchant set on it in the Stripe Dashboard.
+    -- No requestHost: there is a single Stripe host, api.stripe.com, in live and test mode alike, and
+    -- the mode comes from the key rather than from the caller.
+    record StripeTokenRequestInput
+    end
+
     -- Vendor-specific token request configuration.
     record PaymentTokenRequestInput
         -- The Coinbase CDP token request.
         coinbaseCdpTokenRequest: CoinbaseCdpTokenRequestInput
         -- The Stripe Privy token request.
         stripePrivyTokenRequest: StripePrivyTokenRequestInput
+        -- Request for the Stripe restricted key that the credential provider stores.
+        stripeTokenRequest: StripeTokenRequestInput
+        -- Request for a short-lived PayPal OAuth2 access token.
+        payPalTokenRequest: PayPalTokenRequestInput
     end
 
     record GetResourcePaymentTokenInput
@@ -2516,6 +3204,26 @@ local record M
         walletAuthToken: string
     end
 
+    enum PayPalEnvironmentType
+        "LIVE"
+        "SANDBOX"
+    end
+
+    -- PayPal token response carrying the short-lived OAuth2 bearer and the environment it is valid in.
+    record PayPalTokenResponseOutput
+        -- Bearer credential for the Authorization header. A short-lived OAuth2 access token minted
+        -- from the merchant's clientId/clientSecret. The caller applies it as
+        -- `Authorization: Bearer `.
+        bearerToken: string
+        -- Unix timestamp (seconds) when the bearer token expires.
+        tokenExpiry: number
+        -- Space-delimited OAuth2 scopes granted to the token, when PayPal returns them.
+        scope: string
+        -- The provider's PayPal environment. The bearer is valid only against this environment's API:
+        -- https://api-m.paypal.com for LIVE, https://api-m.sandbox.paypal.com for SANDBOX.
+        environment: string
+    end
+
     -- Stripe Privy token response containing appId, basicAuthToken, and optionally authorizationSignature.
     record StripePrivyTokenResponseOutput
         -- Base64-encoded ECDSA P-256 authorization signature (only present when includeAuthorizationSignature is true).
@@ -2528,12 +3236,30 @@ local record M
         basicAuthToken: string
     end
 
+    -- Stripe token response carrying the bearer credential for the Authorization header.
+    -- One member, because that is all a bearer partner needs. A MANUAL restricted key does not expire
+    -- and only the merchant can revoke it, so there is no expiry to report. Task 06's QUICK_CREATE
+    -- tokens do expire; adding an optional expiry member then is additive and breaks no client.
+    record StripeTokenResponseOutput
+        -- Bearer credential for the Authorization header. A merchant-created restricted key
+        -- (rk_live_* or rk_test_*) for a MANUAL connector. The caller applies it as
+        -- `Authorization: Bearer `.
+        bearerToken: string
+        -- Stripe publishable key (pk_live_* or pk_test_*). Present only when one is stored on the
+        -- provider. Public by design, so the caller returns it to the browser for the Payment Element.
+        publishableKey: string
+    end
+
     -- Vendor-specific token response configuration.
     record PaymentTokenResponseOutput
         -- The Coinbase CDP token response.
         coinbaseCdpTokenResponse: CoinbaseCdpTokenResponseOutput
         -- The Stripe Privy token response.
         stripePrivyTokenResponse: StripePrivyTokenResponseOutput
+        -- The Stripe restricted key that the credential provider stores.
+        stripeTokenResponse: StripeTokenResponseOutput
+        -- The short-lived PayPal OAuth2 access token and the environment it is valid in.
+        payPalTokenResponse: PayPalTokenResponseOutput
     end
 
     record GetResourcePaymentTokenOutput
@@ -3339,7 +4065,7 @@ local record M
     record PublishedDateFilter
         -- The earliest publication time of the results, inclusive.
         publishedAfter: number
-        -- The latest publication time of the results, inclusive. A date without a time, such as one passed to the AWS CLI, means midnight UTC. To include a whole day, use the last second of that day, for example 2026-01-31T23:59:59Z.
+        -- The latest publication time of the results, inclusive. A date without a time, such as one passed to the Amazon Web Services CLI, means midnight UTC. To include a whole day, use the last second of that day, for example 2026-01-31T23:59:59Z.
         publishedBefore: number
     end
 
@@ -3349,6 +4075,12 @@ local record M
         domainFilter: DomainFilter
         -- The publication time range of the results.
         publishedDateFilter: PublishedDateFilter
+    end
+
+    -- The geographic location to use for the web search.
+    record WebSearchUserLocation
+        -- The two-letter ISO 3166-1 alpha-2 country code. The code is case-insensitive.
+        country: string
     end
 
     -- Request for the InvokeWebSearch operation.
@@ -3361,6 +4093,8 @@ local record M
         maxResults: number
         -- The filters to apply to the search results.
         filters: WebSearchFilters
+        -- userLocation may allow for Web Search results to be refined for that location. This is done by supplying a country. The field is optional. The value is checked against assigned ISO 3166-1 alpha-2 codes, so unassigned and user-assigned codes such as UK and XK, empty or whitespace-only values are rejected. An omitted value is treated as absent. Without location, as a fallback Web Search may use your query to localize results or default to en_US.
+        userLocation: WebSearchUserLocation
     end
 
     -- A web search result.
@@ -4381,6 +5115,348 @@ local record M
         nextToken: string
     end
 
+    -- Request structure for authorizing a payment intent
+    record AuthorizePaymentIntentInput
+        -- The user ID associated with this payment intent.
+        userId: string
+        -- The agent name associated with this request, used for observability.
+        agentName: string
+        -- The ARN of the payment manager that owns this payment intent.
+        paymentManagerArn: string
+        -- The ID of the payment intent to authorize (must be in INITIATED status).
+        paymentIntentId: string
+        -- Optional callback result returned by the payment partner after browser interaction.
+        -- Stripe and PayPal do not require it in the current flow; Amazon Pay uses it.
+        partnerCallbackResult: string
+        -- Idempotency token to ensure request uniqueness.
+        clientToken: string
+    end
+
+    enum PaymentIntentCurrency
+        "USD"
+        "EUR"
+    end
+
+    -- Money amount with currency for payment intents, captures, and the mandates and buyer
+    -- approvals that bind to them. Separate from `Amount`, which payment sessions use, so the
+    -- currencies supported for traditional commerce can grow without widening session budgets.
+    record PaymentIntentAmount
+        -- The numeric value of the amount.
+        value: string
+        -- The currency code for this amount.
+        currency: string
+    end
+
+    enum CaptureStatus
+        "CAPTURE_PENDING"
+        "CAPTURED"
+        "FAILED"
+    end
+
+    -- A capture of previously-authorized funds against a payment intent.
+    -- Created by CapturePaymentIntent (FUTURE) or at Authorize (INSTANT).
+    record Capture
+        -- The AgentCore identifier for this capture.
+        captureId: string
+        -- The amount captured.
+        captureAmount: PaymentIntentAmount
+        -- The status of this capture.
+        status: string
+        -- The provider capture reference (Stripe the pi/charge, PayPal/Amazon Pay capture id).
+        partnerCaptureReference: string
+        -- The timestamp when this capture was created.
+        createdAt: number
+        -- The timestamp when this capture was last updated.
+        updatedAt: number
+    end
+
+    enum BuyerApprovalStatus
+        "BUYER_APPROVAL_REQUIRED"
+        "BUYER_APPROVAL_IN_PROGRESS"
+        "BUYER_APPROVAL_CONFIRMED"
+        "BUYER_APPROVAL_REJECTED"
+        "BUYER_APPROVAL_EXPIRED"
+    end
+
+    enum CaptureStrategy
+        "INSTANT"
+        "FUTURE"
+        "SETUP"
+    end
+
+    -- The non-item parts of a payment intent's total. Each amount is optional, must be zero or
+    -- more, and must be in the same currency as `totalAmount`.
+    record PaymentIntentAmountBreakdown
+        -- The shipping charge for the order.
+        shipping: PaymentIntentAmount
+        -- The tax charged on the order.
+        tax: PaymentIntentAmount
+        -- The discount applied to the order, as a positive amount that is subtracted from the total.
+        discount: PaymentIntentAmount
+    end
+
+    enum AmountMode
+        "EXACT"
+        "UPTO"
+    end
+
+    -- A line item in a payment intent
+    record PaymentLineItem
+        -- The SKU identifier for this line item.
+        sku: string
+        -- The quantity of this line item. Defaults to 1 if not specified.
+        quantity: number
+        -- The unit price of one item. The line total is `amount` × `quantity`.
+        amount: PaymentIntentAmount
+    end
+
+    -- A merchant (payee) that receives the payment. Copied into the Payment Mandate `payee`
+    -- from trusted server state when the buyer confirms; the agent does not supply it at
+    -- authorization.
+    record Merchant
+        -- The merchant name. The widget shows it to the buyer on the Trusted Surface.
+        name: string
+        -- The optional website URL. The widget shows it so the buyer can confirm the payee.
+        website: string
+    end
+
+    -- Checkout details for a payment intent
+    record PaymentIntentCheckoutDetails
+        -- The line items included in this payment intent. When present, the service requires
+        -- the sum of `amount` × `quantity` across them, plus `amountBreakdown.shipping` and
+        -- `amountBreakdown.tax`, minus `amountBreakdown.discount`, to equal `totalAmount`, or,
+        -- for a SETUP intent whose `totalAmount` is an UPTO ceiling, not to exceed it.
+        lineItems: {PaymentLineItem}
+        -- The total amount for this payment intent.
+        totalAmount: PaymentIntentAmount
+        -- The shipping, tax and discount that make up `totalAmount` alongside the line items.
+        -- Optional; absent means none of them apply.
+        amountBreakdown: PaymentIntentAmountBreakdown
+        -- How to interpret totalAmount. EXACT (default) charges totalAmount exactly. UPTO treats
+        -- totalAmount as a ceiling for the save-and-reuse flow: off-session charges accumulate up to it,
+        -- and the service rejects any charge that would take the total above it. Optional; absent means
+        -- EXACT, so existing callers are unaffected.
+        amountMode: string
+        -- The URL to redirect to after payment selection.
+        returnUrl: string
+        -- The merchant's reference identifier. The service sends it to the payment provider. Optional.
+        referenceId: string
+        -- The merchant (payee) that receives this payment. The service copies it into the
+        -- Payment Mandate `payee` when the buyer confirms, so the payee is trusted server
+        -- state — the agent does not supply it at authorization.
+        merchant: Merchant
+    end
+
+    enum PaymentIntentStatus
+        "CREATED"
+        "INITIATED"
+        "AUTHORIZED"
+        "PARTIALLY_CAPTURED"
+        "CAPTURED"
+        "FAILED"
+        "CANCELLED"
+        "SAVE_PENDING"
+        "SAVED"
+        "SAVE_FAILED"
+        "REAUTH_REQUIRED"
+        "PAYMENT_DECLINED"
+    end
+
+    -- Represents a payment intent
+    record PaymentIntent
+        -- The unique identifier for this payment intent.
+        paymentIntentId: string
+        -- The ARN of the payment manager that owns this payment intent.
+        paymentManagerArn: string
+        -- The immutable version represented by this response.
+        version: number
+        -- Buyer Approval state for the current PaymentIntent version.
+        buyerApprovalStatus: string
+        -- The single connector selected when this payment intent was created.
+        paymentConnectorId: string
+        -- The checkout details for this payment intent.
+        checkoutDetails: PaymentIntentCheckoutDetails
+        -- The current status of this payment intent.
+        status: string
+        -- The capture timing strategy for this intent (INSTANT | FUTURE). Set at CreatePaymentIntent.
+        captureStrategy: string
+        -- The amount held at Authorize (for FUTURE); normally equal to checkoutDetails.totalAmount.
+        authorizedAmount: PaymentIntentAmount
+        -- The cumulative amount captured across all captures (aggregate roll-up).
+        capturedAmount: PaymentIntentAmount
+        -- The PSP session reference created by InitiatePaymentIntent.
+        partnerIntentReference: string
+        -- The provider authorization reference produced at Authorize (Stripe pi_, PayPal authorization_id,
+        -- Amazon Pay chargeId). Consumed by CapturePaymentIntent and CancelPaymentIntent.
+        partnerAuthorizationReference: string
+        -- The captures created against this intent (populated on Get). Empty until first capture.
+        captures: {Capture}
+        -- The timestamp when this payment intent was created.
+        createdAt: number
+        -- The timestamp when this payment intent was last updated.
+        updatedAt: number
+    end
+
+    -- Response structure for authorizing a payment intent
+    record AuthorizePaymentIntentOutput
+        -- The updated payment intent (status AUTHORIZED for FUTURE, CAPTURED for INSTANT). For INSTANT,
+        -- if the provider accepted the capture but has not settled it (capture status CAPTURE_PENDING),
+        -- the intent stays INITIATED; call AuthorizePaymentIntent again to refresh it.
+        -- Its partnerAuthorizationReference carries the provider authorization reference.
+        paymentIntent: PaymentIntent
+        -- The capture created when captureStrategy=INSTANT (funds captured at authorization).
+        capture: Capture
+    end
+
+    -- Request structure for cancelling a payment intent
+    record CancelPaymentIntentInput
+        -- The user ID associated with this payment intent.
+        userId: string
+        -- The agent name associated with this request, used for observability.
+        agentName: string
+        -- The ARN of the payment manager that owns this payment intent.
+        paymentManagerArn: string
+        -- The ID of the payment intent to cancel.
+        paymentIntentId: string
+        -- Idempotency token to ensure request uniqueness.
+        clientToken: string
+    end
+
+    -- Response structure for cancelling a payment intent
+    record CancelPaymentIntentOutput
+        -- The updated payment intent (status CANCELLED).
+        paymentIntent: PaymentIntent
+    end
+
+    -- Request structure for capturing a payment intent
+    record CapturePaymentIntentInput
+        -- The user ID associated with this payment intent.
+        userId: string
+        -- The agent name associated with this request, used for observability.
+        agentName: string
+        -- The ARN of the payment manager that owns this payment intent.
+        paymentManagerArn: string
+        -- The ID of the payment intent to capture (must be in AUTHORIZED or PARTIALLY_CAPTURED status).
+        paymentIntentId: string
+        -- The amount to capture. Omit to capture the remaining authorized amount.
+        captureAmount: PaymentIntentAmount
+        -- Idempotency token identifying this capture. AWS SDKs and the CLI generate one automatically.
+        -- An intent can be captured more than once (partial captures), so the service cannot tell a
+        -- retry from a new capture on its own: the token is what makes them distinguishable. Reuse the
+        -- same clientToken when retrying the same capture (the original result is returned and the
+        -- provider is not charged again); a new clientToken always requests a new capture.
+        clientToken: string
+    end
+
+    -- Response structure for capturing a payment intent
+    record CapturePaymentIntentOutput
+        -- The updated payment intent (status CAPTURED or PARTIALLY_CAPTURED; capturedAmount rolled up).
+        paymentIntent: PaymentIntent
+        -- The capture that was created.
+        capture: Capture
+    end
+
+    -- Request structure for creating a Buyer Approval URL.
+    record CreateBuyerApprovalUrlInput
+        -- The user ID associated with this payment intent.
+        userId: string
+        -- The agent name associated with this request, used for observability.
+        agentName: string
+        -- The ARN of the payment manager that owns this payment intent.
+        paymentManagerArn: string
+        -- The ID of the payment intent whose current version requires approval.
+        paymentIntentId: string
+        -- The exact origin that is permitted to embed the Buyer Approval widget.
+        parentOrigin: string
+        -- Idempotency token used to replay the original created URL response.
+        clientToken: string
+    end
+
+    -- Response structure containing the opaque Buyer Approval URL.
+    record CreateBuyerApprovalUrlOutput
+        -- The ID of the payment intent the buyer approval URL is for.
+        paymentIntentId: string
+        -- The version of the payment intent that the buyer approves through this URL.
+        paymentIntentVersion: number
+        -- The URL that opens buyer approval for the payment intent.
+        buyerApprovalUrl: string
+        -- Deadline for the first redemption of this URL.
+        expiresAt: number
+    end
+
+    -- Request structure for creating a payment intent
+    record CreatePaymentIntentInput
+        -- The user ID associated with this payment intent.
+        userId: string
+        -- The agent name associated with this request, used for observability.
+        agentName: string
+        -- The ARN of the payment manager that owns this payment intent.
+        paymentManagerArn: string
+        -- The connector used for this payment intent.
+        paymentConnectorId: string
+        -- The checkout details for this payment intent including line items and total amount.
+        checkoutDetails: PaymentIntentCheckoutDetails
+        -- The capture timing strategy (INSTANT | FUTURE).
+        captureStrategy: string
+        -- Idempotency token to ensure request uniqueness.
+        clientToken: string
+    end
+
+    -- Response structure for creating a payment intent
+    record CreatePaymentIntentOutput
+        -- The payment intent that you created.
+        paymentIntent: PaymentIntent
+    end
+
+    -- Request structure for getting a payment intent
+    record GetPaymentIntentInput
+        -- The user ID associated with this payment intent.
+        userId: string
+        -- The agent name associated with this request, used for observability.
+        agentName: string
+        -- The ARN of the payment manager that owns this payment intent.
+        paymentManagerArn: string
+        -- The ID of the payment intent to retrieve.
+        paymentIntentId: string
+    end
+
+    -- Response structure for getting a payment intent
+    record GetPaymentIntentOutput
+        -- The requested payment intent.
+        paymentIntent: PaymentIntent
+    end
+
+    -- Request structure for initiating a payment intent with a connector
+    record InitiatePaymentIntentInput
+        -- The user ID associated with this payment intent.
+        userId: string
+        -- The agent name associated with this request, used for observability.
+        agentName: string
+        -- The ARN of the payment manager that owns this payment intent.
+        paymentManagerArn: string
+        -- The ID of the payment intent to initiate.
+        paymentIntentId: string
+        -- Idempotency token to ensure request uniqueness.
+        clientToken: string
+    end
+
+    -- Response structure for initiating a payment intent
+    record InitiatePaymentIntentOutput
+        -- The ARN of the payment manager.
+        paymentManagerArn: string
+        -- The ID of the payment connector that was initiated.
+        paymentConnectorId: string
+        -- The ID of the payment intent that was initiated.
+        paymentIntentId: string
+        -- The partner reference identifier needed for frontend rendering.
+        partnerIntentReference: string
+        -- Partner intent data needed for frontend rendering (stringified JSON or encrypted string).
+        -- For the SETUP capture strategy (save-and-reuse), this carries the Stripe-hosted Checkout
+        -- Session URL the buyer opens to save a payment method with no charge — the setup Checkout
+        -- Session is created here, during InitiatePaymentIntent, not at CreatePaymentIntent.
+        partnerIntentData: any
+    end
+
     enum Currency
         "USD"
     end
@@ -4527,6 +5603,44 @@ local record M
         nextToken: string
     end
 
+    enum JwkEllipticCurve
+        "P-256"
+        "P-384"
+        "P-521"
+    end
+
+    enum JwkKeyType
+        "EC"
+    end
+
+    -- An elliptic curve public key in JSON Web Key (JWK) format, as described in RFC 7518 section 6.2, used to bind a payment token to the agent.
+    record DpopJwk
+        -- The key type. The only valid value is EC.
+        kty: string
+        -- The elliptic curve of the key.
+        crv: string
+        -- The x-coordinate of the elliptic curve point, base64url-encoded.
+        x: string
+        -- The y-coordinate of the elliptic curve point, base64url-encoded.
+        y: string
+    end
+
+    -- Optional settings for an Amazon Web Services Billing payment.
+    record AwsBillingPaymentOptions
+        -- The agent's public key for Demonstrating Proof of Possession (DPoP), as described in RFC 9449. If you specify a key, the payment token is bound to it, and the seller can verify that the token is presented by the holder of the matching private key. If you don't specify a key, the payment token isn't bound to a key.
+        dpopJwk: DpopJwk
+    end
+
+    -- The input for an Amazon Web Services Billing x402 payment. The payment pays an Amazon Web Services Marketplace seller's x402 (HTTP 402) payment requirement and is billed to the Amazon Web Services account that owns the payment manager, through the payment manager's Amazon Web Services Billing payment connector.
+    record AwsBillingX402PaymentInput
+        -- The x402 protocol version of the seller's HTTP 402 response, from its x402Version field. For example, 2.
+        version: string
+        -- The seller's x402 payment requirement for Amazon Web Services Billing, passed unchanged as a JSON object. The service reads the seller-signed quote token from extra.quoteToken and returns a ValidationException if it is missing or invalid. Any change to the quote token invalidates its signature.
+        payload: any
+        -- Optional settings for the Amazon Web Services Billing payment.
+        options: AwsBillingPaymentOptions
+    end
+
     -- The input for a crypto X402 payment.
     record CryptoX402PaymentInput
         -- The version of the X402 protocol.
@@ -4552,11 +5666,14 @@ local record M
         -- Input for a crypto X402 payment.
         cryptoX402: CryptoX402PaymentInput
         mpp: MppPaymentInput
+        -- Input for an Amazon Web Services Billing x402 payment, which pays an Amazon Web Services Marketplace seller's quote and charges it to the Amazon Web Services account that owns the payment manager.
+        awsBillingX402: AwsBillingX402PaymentInput
     end
 
     enum PaymentType
         "CRYPTO_X402"
         "MPP"
+        "AWS_BILLING_X402"
     end
 
     -- Request structure for processing a payment.
@@ -4569,7 +5686,7 @@ local record M
         paymentManagerArn: string
         -- The ID of the payment session.
         paymentSessionId: string
-        -- The ID of the payment instrument to use.
+        -- The ID of the payment instrument to use. For the CRYPTO_X402 and MPP payment types, specify the ID of a payment instrument that you created. For the AWS_BILLING_X402 payment type, specify the service-managed instrument ID aws.agentcorepayments.awsbilling.v1. You don't create this instrument; it's available for any payment manager that has an Amazon Web Services Billing payment connector.
         paymentInstrumentId: string
         -- The type of payment to process.
         paymentType: string
@@ -4577,6 +5694,14 @@ local record M
         paymentInput: PaymentInput
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
+    end
+
+    -- The output of an Amazon Web Services Billing x402 payment.
+    record AwsBillingX402PaymentOutput
+        -- The x402 protocol version. This is the same value as the version in the request.
+        version: string
+        -- The payment token, a signed JSON Web Token (JWT). Include it when you retry your request to the seller. Treat the payment token as a credential: don't log or share it.
+        paymentToken: string
     end
 
     -- The output from a crypto X402 payment.
@@ -4602,6 +5727,8 @@ local record M
         -- Output from a crypto X402 payment.
         cryptoX402: CryptoX402PaymentOutput
         mpp: MppPaymentOutput
+        -- Output from an Amazon Web Services Billing x402 payment.
+        awsBillingX402: AwsBillingX402PaymentOutput
     end
 
     enum PaymentStatus
@@ -4616,7 +5743,7 @@ local record M
         paymentManagerArn: string
         -- The ID of the payment session used.
         paymentSessionId: string
-        -- The ID of the payment instrument used.
+        -- The ID of the payment instrument used. For the AWS_BILLING_X402 payment type, this is the service-managed instrument ID aws.agentcorepayments.awsbilling.v1.
         paymentInstrumentId: string
         -- The type of payment processed.
         paymentType: string

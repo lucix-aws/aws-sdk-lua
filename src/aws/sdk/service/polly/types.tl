@@ -2,6 +2,14 @@
 
 local record M
 
+    -- You don't have sufficient permissions to perform this action. For a
+    -- custom voice that uses a customer managed key, Amazon Polly also returns this
+    -- exception if you don't have the required Amazon Web Services KMS permissions on the
+    -- key.
+    record AccessDeniedException
+        Message: string
+    end
+
     -- Contains a chunk of synthesized audio data.
     record AudioEvent
         -- A chunk of synthesized audio data encoded in the format specified by the
@@ -9,39 +17,141 @@ local record M
         AudioChunk: string
     end
 
+    enum AudioFormat
+        "wav"
+        "flac"
+        "ogg_vorbis"
+        "mp3"
+    end
+
     -- Indicates the end of the input stream. After sending this event, the input stream
     -- will be closed and all audio will be returned.
     record CloseStreamEvent
     end
 
-    record DeleteLexiconInput
-        -- The name of the lexicon to delete. Must be an existing lexicon in
-        -- the region.
+    enum ResourceType
+        "lexicon"
+        "voice"
+    end
+
+    -- The request conflicts with the current state of the resource. For
+    -- a custom voice, the voice isn't in the status that the operation
+    -- requires. Check the status with GetVoice, and then try
+    -- again.
+    record ConflictException
+        message: string
+        -- The ID of the resource that the request conflicts with.
+        resourceId: string
+        -- The type of the resource that the request conflicts with.
+        resourceType: string
+    end
+
+    -- The customer managed key that encrypts your custom voice. If you
+    -- don't specify a key, Amazon Polly encrypts the voice with an Amazon Web Services owned
+    -- key.
+    record CustomerManagedEncryption
+        -- The Amazon Resource Name (ARN) of the key. The key must be a
+        -- symmetric encryption key in the same Amazon Web Services Region as the voice. To create
+        -- the voice, you need kms:DescribeKey,
+        -- kms:GenerateDataKey, and kms:Decrypt permissions
+        -- on the key. To synthesize speech with the voice, you need
+        -- kms:Decrypt permission on the key.
+        KmsKeyArn: string
+        -- The key-value pairs that Amazon Polly includes as the encryption context
+        -- when it encrypts or decrypts the voice with the key. You can use these
+        -- pairs in key policy conditions. Don't use keys that start with
+        -- aws:, which are reserved.
+        EncryptionContext: {string : string}
+    end
+
+    enum CustomVoiceLanguageCode
+        "de-DE"
+        "en-US"
+        "es-US"
+        "fr-FR"
+        "hi-IN"
+        "it-IT"
+        "pt-BR"
+    end
+
+    -- The audio source of a recording. In a CreateVoice
+    -- request, specify exactly one of S3Url and Bytes.
+    -- In a response, a recording that Amazon Polly read from Amazon S3 includes its
+    -- S3Url. A recording that you passed as Bytes
+    -- includes neither field, because Amazon Polly doesn't return the
+    -- audio.
+    record RecordingData
+        -- The Amazon S3 URL of the audio object, in the form
+        -- s3://bucket/key. You need s3:GetObject
+        -- permission on the object.
+        S3Url: string
+        -- The audio data, passed directly in the request. The data must be
+        -- in the format that Format specifies and can be up to 5 MB.
+        -- Amazon Polly doesn't store the audio after it creates the voice, and doesn't
+        -- return this field in responses.
+        Bytes: string
+    end
+
+    -- A recording of the speaker whose voice you want to create. The
+    -- recording specifies its audio format and its audio source.
+    record Recording
+        -- The audio format of the recording: wav,
+        -- flac, ogg_vorbis, or mp3. The
+        -- format must match the audio data.
+        Format: string
+        -- The audio source of the recording. Specify either an Amazon S3
+        -- object or the audio data.
+        Data: RecordingData
+    end
+
+    -- The audio that you provide to create a custom voice.
+    record VoiceCreationData
+        -- The recordings of the speaker. Each recording specifies its audio
+        -- format and its audio source.
+        Recordings: {Recording}
+    end
+
+    record CreateVoiceInput
+        -- The name of the voice. Use the name to identify the voice in your
+        -- application. The name can contain letters, digits, hyphens, and
+        -- underscores, and can be up to 64 characters long. The name doesn't have to
+        -- be unique. The name isn't the voice ID, which Amazon Polly assigns.
         Name: string
-    end
-
-    record DeleteLexiconOutput
-    end
-
-    -- Amazon Polly can't find the specified lexicon. This could be caused by a
-    -- lexicon that is missing, its name is misspelled or specifying a lexicon
-    -- that is in a different region.
-    -- Verify that the lexicon exists, is in the region (see ListLexicons) and that you spelled its name is spelled
-    -- correctly. Then try again.
-    record LexiconNotFoundException
-        message: string
-    end
-
-    -- An unknown condition has caused a service failure.
-    record ServiceFailureException
-        message: string
-    end
-
-    enum Engine
-        "standard"
-        "neural"
-        "long-form"
-        "generative"
+        -- The language of the recordings, for example, en-US.
+        -- Amazon Polly doesn't detect the language from the recordings.
+        LanguageCode: string
+        -- Confirms the following two statements:
+        -- "I confirm that I have obtained all necessary consents required
+        -- under any applicable laws and regulations, including biometric privacy
+        -- laws, from the owner of this voice to clone these voice
+        -- samples."
+        -- "I confirm that I will not use the generated content for any
+        -- illegal, fraudulent, or harmful purpose and reaffirm my obligation to
+        -- abide by the AWS Service Terms, Biometric Notice and Consent Terms,
+        -- AWS Responsible AI Policy, and AWS Acceptable Use Policy."
+        -- You can read the AWS Service Terms, the Biometric Notice and Consent Terms, the AWS Responsible
+        -- AI Policy, and the AWS
+        -- Acceptable Use Policy on the Amazon Web Services website.
+        -- You must set this parameter to true to create a voice.
+        -- Otherwise, the request fails with ValidationException.
+        TermsAccepted: boolean
+        -- The recordings that Amazon Polly uses to create the voice.
+        VoiceCreationData: VoiceCreationData
+        -- The customer managed key that you want Amazon Polly to encrypt the voice
+        -- with. If you omit this parameter, Amazon Polly encrypts the voice with an Amazon Web Services
+        -- owned key.
+        CustomerManagedEncryption: CustomerManagedEncryption
+        -- The tags that you apply to the voice to help you categorize and
+        -- organize it. Each tag consists of a key and an optional value, both of
+        -- which you define.
+        Tags: {string : string}
+        -- A unique, case-sensitive identifier that you provide to ensure the
+        -- idempotency of the request. If you don't specify a client token, the
+        -- Amazon Web Services SDKs generate one for you. If you retry a request that succeeded
+        -- with the same client token and the same parameters, Amazon Polly returns the
+        -- voice that the first request created and doesn't create a second
+        -- voice.
+        ClientToken: string
     end
 
     enum LanguageCode
@@ -87,29 +197,6 @@ local record M
         "cs-CZ"
         "de-CH"
         "en-SG"
-    end
-
-    record DescribeVoicesInput
-        -- Specifies the engine (standard, neural,
-        -- long-form or generative) used by Amazon Polly when
-        -- processing input text for speech synthesis.
-        Engine: string
-        -- The language identification tag (ISO 639 code for the language
-        -- name-ISO 3166 country code) for filtering the list of voices returned. If
-        -- you don't specify this optional parameter, all available voices are
-        -- returned.
-        LanguageCode: string
-        -- Boolean value indicating whether to return any bilingual voices that
-        -- use the specified language as an additional language. For instance, if you
-        -- request all languages that use US English (es-US), and there is an Italian
-        -- voice that speaks both Italian (it-IT) and US English, that voice will be
-        -- included if you specify yes but not if you specify
-        -- no.
-        IncludeAdditionalLanguageCodes: boolean
-        -- An opaque pagination token returned from the previous
-        -- DescribeVoices operation. If present, this indicates where
-        -- to continue the listing.
-        NextToken: string
     end
 
     enum Gender
@@ -236,21 +323,75 @@ local record M
         "Tina"
     end
 
-    -- Description of the voice.
+    enum VoiceOrigin
+        "aws"
+        "customer"
+    end
+
+    enum VoiceStatus
+        "pending"
+        "active"
+        "failed"
+    end
+
+    enum Engine
+        "standard"
+        "neural"
+        "long-form"
+        "generative"
+    end
+
+    -- Describes a voice. Amazon Polly provides voices, and you can create custom
+    -- voices with CreateVoice. Origin indicates
+    -- whether Amazon Polly provides the voice or you created it.
+    -- DescribeVoices returns a subset of the fields for each
+    -- voice. GetVoice returns all fields of a custom
+    -- voice.
     record Voice
-        -- Gender of the voice.
+        -- The Amazon Resource Name (ARN) of a custom voice, in the form
+        -- arn:partition:polly:region:account-id:voice/voice-id.
+        -- CreateVoice and GetVoice return this field.
+        -- Voices that Amazon Polly provides don't have an ARN.
+        Arn: string
+        -- The gender of the voice. Custom voices don't include this
+        -- field.
         Gender: string
-        -- Amazon Polly assigned voice ID. This is the ID that you specify when
-        -- calling the SynthesizeSpeech operation.
+        -- The voice ID that Amazon Polly assigns. You specify this ID when you
+        -- call the SynthesizeSpeech operation. For a custom voice,
+        -- Amazon Polly assigns an ID that consists of vc- followed by
+        -- hexadecimal characters, for example, vc-9a8fa85dd3.
         Id: string
         -- Language code of the voice.
         LanguageCode: string
         -- Human readable name of the language in English.
         LanguageName: string
-        -- Name of the voice (for example, Salli, Kendra, etc.). This provides
-        -- a human readable voice name that you might display in your
-        -- application.
+        -- The name of the voice, for example, Salli or Kendra. The name is
+        -- human-readable, and you might display it in your application. For a custom
+        -- voice, this is the Name that you specified in
+        -- CreateVoice.
         Name: string
+        -- Indicates who provides the voice. The origin is one of the
+        -- following:
+        -- aws
+        -- A voice that Amazon Polly provides.
+        -- customer
+        -- A custom voice that you created with
+        -- CreateVoice.
+        Origin: string
+        -- The status of a custom voice. Voices that Amazon Polly provides don't
+        -- include this field. The status is one of the following:
+        -- pending
+        -- Amazon Polly is creating the voice.
+        -- active
+        -- The voice is ready for speech synthesis.
+        -- failed
+        -- Amazon Polly couldn't create the voice. StatusReason
+        -- describes why.
+        Status: string
+        -- Additional information about the status of a custom voice. When the
+        -- status is failed, this field describes why Amazon Polly couldn't
+        -- create the voice.
+        StatusReason: string
         -- Additional codes for languages available for the specified voice in
         -- addition to its default language.
         -- For example, the default language for Aditi is Indian English (en-IN)
@@ -261,6 +402,175 @@ local record M
         -- Specifies which engines (standard, neural,
         -- long-form or generative) are supported by a given voice.
         SupportedEngines: {string}
+        -- The data from which you created the custom voice.
+        -- CreateVoice and GetVoice return this field. The
+        -- response doesn't include the audio: a recording that Amazon Polly read from
+        -- Amazon S3 includes its S3Url, and a recording that you passed
+        -- as Bytes has no fields in Data.
+        VoiceCreationData: VoiceCreationData
+        -- The customer managed key that encrypts your custom voice.
+        -- CreateVoice and GetVoice return this field if
+        -- you specified a key in CreateVoice.
+        CustomerManagedEncryption: CustomerManagedEncryption
+        -- The date and time when you created the custom voice. Voices that
+        -- Amazon Polly provides don't include this field.
+        CreationTime: number
+    end
+
+    record CreateVoiceOutput
+        -- The new voice, in pending status.
+        Voice: Voice
+    end
+
+    -- The resource ARN or a tag in the request isn't valid. Specify the ARN
+    -- of a supported resource in the Amazon Web Services account and Region of the request.
+    -- Tag keys can have a maximum length of 128 characters, and tag values can
+    -- have a maximum length of 256 characters. Correct the ARN or the tags, and
+    -- then try again.
+    record InvalidTagParameterException
+        message: string
+    end
+
+    -- An unknown condition has caused a service failure.
+    record ServiceFailureException
+        message: string
+    end
+
+    enum QuotaCode
+        "input-stream-inbound-event-timeout"
+        "input-stream-timeout"
+        "custom-voice-max-count"
+    end
+
+    enum ServiceCode
+        "polly"
+    end
+
+    -- The request would cause a service quota to be exceeded.
+    record ServiceQuotaExceededException
+        message: string
+        -- The quota code identifying the specific quota.
+        quotaCode: string
+        -- The service code identifying the originating service.
+        serviceCode: string
+    end
+
+    -- Provides information about a specific throttling reason.
+    record ThrottlingReason
+        -- The reason code explaining why the request was throttled.
+        reason: string
+        -- The resource that caused the throttling.
+        resource: string
+    end
+
+    -- The request was denied because of request throttling.
+    record ThrottlingException
+        message: string
+        -- A list of reasons explaining why the request was throttled.
+        throttlingReasons: {ThrottlingReason}
+    end
+
+    -- The list of tags on the resource is over the limit. The maximum number
+    -- of tags that can be applied to a resource is 50. Remove unused tags or
+    -- reduce the number of tags in the request, and then try again.
+    record TooManyTagsException
+        message: string
+    end
+
+    -- Information about a field that failed validation.
+    record ValidationExceptionField
+        -- The name of the field that failed validation.
+        name: string
+        -- A message describing why the field failed validation.
+        message: string
+    end
+
+    enum ValidationExceptionReason
+        "unsupportedOperation"
+        "fieldValidationFailed"
+        "other"
+        "invalidInboundEvent"
+        "kmsKeyNotFound"
+        "kmsKeyUnusable"
+    end
+
+    -- The input fails to satisfy the constraints specified by the service.
+    record ValidationException
+        message: string
+        -- The reason the request failed validation. If Amazon Polly can't use the
+        -- Amazon Web Services KMS key that you specified in CreateVoice,
+        -- fields names CustomerManagedEncryption.KmsKeyArn
+        -- and the reason is one of the following:
+        -- kmsKeyNotFound
+        -- No key with the specified ARN exists.
+        -- kmsKeyUnusable
+        -- The key is disabled, scheduled for deletion, or missing its
+        -- key material, or it isn't a symmetric encryption key.
+        reason: string
+        -- The fields that caused the validation error.
+        fields: {ValidationExceptionField}
+    end
+
+    record DeleteLexiconInput
+        -- The name of the lexicon to delete. Must be an existing lexicon in
+        -- the region.
+        Name: string
+    end
+
+    record DeleteLexiconOutput
+    end
+
+    -- Amazon Polly can't find the specified lexicon. This could be caused by a
+    -- lexicon that is missing, its name is misspelled or specifying a lexicon
+    -- that is in a different region.
+    -- Verify that the lexicon exists, is in the region (see ListLexicons) and that you spelled its name is spelled
+    -- correctly. Then try again.
+    record LexiconNotFoundException
+        message: string
+    end
+
+    record DeleteVoiceInput
+        -- The ID of the custom voice to delete, for example,
+        -- vc-9a8fa85dd3. You can't specify the ARN of the
+        -- voice.
+        VoiceId: string
+    end
+
+    record DeleteVoiceOutput
+    end
+
+    -- Amazon Polly can't find the specified resource. Verify that the resource
+    -- exists in the Amazon Web Services account and Region of the request and that its ARN or
+    -- ID is spelled correctly, and then try again.
+    record ResourceNotFoundException
+        message: string
+        -- The identifier of the resource that wasn't found.
+        resourceId: string
+        -- The type of the resource that wasn't found.
+        resourceType: string
+    end
+
+    record DescribeVoicesInput
+        -- Specifies the engine (standard, neural,
+        -- long-form or generative) used by Amazon Polly when
+        -- processing input text for speech synthesis.
+        Engine: string
+        -- The language identification tag (ISO 639 code for the language
+        -- name-ISO 3166 country code) for filtering the list of voices returned. If
+        -- you don't specify this optional parameter, all available voices are
+        -- returned.
+        LanguageCode: string
+        -- Boolean value indicating whether to return any bilingual voices that
+        -- use the specified language as an additional language. For instance, if you
+        -- request all languages that use US English (es-US), and there is an Italian
+        -- voice that speaks both Italian (it-IT) and US English, that voice will be
+        -- included if you specify yes but not if you specify
+        -- no.
+        IncludeAdditionalLanguageCodes: boolean
+        -- An opaque pagination token returned from the previous
+        -- DescribeVoices operation. If present, this indicates where
+        -- to continue the listing.
+        NextToken: string
     end
 
     record DescribeVoicesOutput
@@ -453,6 +763,18 @@ local record M
         message: string
     end
 
+    record GetVoiceInput
+        -- The ID of the custom voice that CreateVoice returned,
+        -- for example, vc-9a8fa85dd3. You can't specify the ARN of the
+        -- voice.
+        VoiceId: string
+    end
+
+    record GetVoiceOutput
+        -- The custom voice.
+        Voice: Voice
+    end
+
     -- Amazon Polly can't find the specified lexicon. Verify that the lexicon's
     -- name is spelled correctly, and then try again.
     record InvalidLexiconException
@@ -485,15 +807,6 @@ local record M
     -- The SSML you provided is invalid. Verify the SSML syntax, spelling
     -- of tags and values, and then try again.
     record InvalidSsmlException
-        message: string
-    end
-
-    -- The resource ARN or a tag in the request isn't valid. Specify the ARN
-    -- of a supported resource in the Amazon Web Services account and Region of the request.
-    -- Tag keys can have a maximum length of 128 characters, and tag values can
-    -- have a maximum length of 256 characters. Correct the ARN or the tags, and
-    -- then try again.
-    record InvalidTagParameterException
         message: string
     end
 
@@ -557,69 +870,14 @@ local record M
     end
 
     record ListTagsForResourceInput
-        -- The Amazon Resource Name (ARN) that identifies the resource for which
-        -- to list the tags. Currently, the only supported resource is an Amazon Polly
-        -- lexicon.
+        -- The Amazon Resource Name (ARN) of the resource to list the tags for.
+        -- You can tag Amazon Polly lexicons and custom voices.
         ResourceArn: string
     end
 
     record ListTagsForResourceOutput
         -- The tags for the resource.
         Tags: {string : string}
-    end
-
-    enum ResourceType
-        "lexicon"
-    end
-
-    -- Amazon Polly can't find the specified resource. Verify that the resource
-    -- exists in the Amazon Web Services account and Region of the request and that its ARN is
-    -- spelled correctly, and then try again.
-    record ResourceNotFoundException
-        message: string
-        -- The identifier of the resource that wasn't found.
-        resourceId: string
-        -- The type of the resource that wasn't found.
-        resourceType: string
-    end
-
-    -- Provides information about a specific throttling reason.
-    record ThrottlingReason
-        -- The reason code explaining why the request was throttled.
-        reason: string
-        -- The resource that caused the throttling.
-        resource: string
-    end
-
-    -- The request was denied because of request throttling.
-    record ThrottlingException
-        message: string
-        -- A list of reasons explaining why the request was throttled.
-        throttlingReasons: {ThrottlingReason}
-    end
-
-    -- Information about a field that failed validation.
-    record ValidationExceptionField
-        -- The name of the field that failed validation.
-        name: string
-        -- A message describing why the field failed validation.
-        message: string
-    end
-
-    enum ValidationExceptionReason
-        "unsupportedOperation"
-        "fieldValidationFailed"
-        "other"
-        "invalidInboundEvent"
-    end
-
-    -- The input fails to satisfy the constraints specified by the service.
-    record ValidationException
-        message: string
-        -- The reason the request failed validation.
-        reason: string
-        -- The fields that caused the validation error.
-        fields: {ValidationExceptionField}
     end
 
     -- Speech marks are not supported for the OutputFormat
@@ -660,13 +918,6 @@ local record M
     record PutLexiconOutput
     end
 
-    -- The list of tags on the resource is over the limit. The maximum number
-    -- of tags that can be applied to a resource is 50. Remove unused tags or
-    -- reduce the number of tags in the request, and then try again.
-    record TooManyTagsException
-        message: string
-    end
-
     -- The alphabet specified by the lexicon is not a supported alphabet.
     -- Valid values are ipa, x-sampa,
     -- x-amazon-pinyin, x-amazon-jyutping,
@@ -681,24 +932,6 @@ local record M
     -- supported languages, see Lexicon Attributes.
     record UnsupportedPlsLanguageException
         message: string
-    end
-
-    enum QuotaCode
-        "input-stream-inbound-event-timeout"
-        "input-stream-timeout"
-    end
-
-    enum ServiceCode
-        "polly"
-    end
-
-    -- The request would cause a service quota to be exceeded.
-    record ServiceQuotaExceededException
-        message: string
-        -- The quota code identifying the specific quota.
-        quotaCode: string
-        -- The service code identifying the originating service.
-        serviceCode: string
     end
 
     -- Contains text content to be synthesized into speech.
@@ -736,7 +969,7 @@ local record M
         OutputFormat: string
         -- The audio frequency, specified in Hz.
         SampleRate: string
-        -- The voice to use in synthesis. To get a list of available voice IDs, use the DescribeVoices operation.
+        -- The voice ID to use for the synthesis. To get a list of available voice IDs, use the DescribeVoices operation. To use a custom voice, specify the voice ID that CreateVoice returned, for example, vc-9a8fa85dd3. You can't specify the ARN of a voice.
         VoiceId: string
         -- The input event stream that contains text events and stream control events.
         ActionStream: function(): string, string
@@ -822,7 +1055,9 @@ local record M
         -- Specifies whether the input text is plain text or SSML. The default
         -- value is plain text.
         TextType: string
-        -- Voice ID to use for the synthesis.
+        -- The voice ID to use for the synthesis. To use a custom voice, specify the
+        -- voice ID that CreateVoice returned, for example,
+        -- vc-9a8fa85dd3. You can't specify the ARN of a voice.
         VoiceId: string
     end
 
@@ -890,8 +1125,10 @@ local record M
         -- default value is plain text. For more information, see Using
         -- SSML.
         TextType: string
-        -- Voice ID to use for the synthesis. You can get a list of available
-        -- voice IDs by calling the DescribeVoices operation.
+        -- The voice ID to use for the synthesis. You can get a list of available
+        -- voice IDs by calling the DescribeVoices operation. To use a custom voice, specify the
+        -- voice ID that CreateVoice returned, for example,
+        -- vc-9a8fa85dd3. You can't specify the ARN of a voice.
         VoiceId: string
     end
 
@@ -927,8 +1164,8 @@ local record M
     end
 
     record TagResourceInput
-        -- The Amazon Resource Name (ARN) of the resource to which to add tags.
-        -- Currently, the only supported resource is an Amazon Polly lexicon.
+        -- The Amazon Resource Name (ARN) of the resource to add tags to. You
+        -- can tag Amazon Polly lexicons and custom voices.
         ResourceArn: string
         -- The tags to add to the resource, as key-value pairs. Tag keys can have
         -- a maximum character length of 128 characters, and tag values can have a
@@ -940,8 +1177,8 @@ local record M
     end
 
     record UntagResourceInput
-        -- The Amazon Resource Name (ARN) of the resource from which to remove
-        -- tags. Currently, the only supported resource is an Amazon Polly lexicon.
+        -- The Amazon Resource Name (ARN) of the resource to remove tags from.
+        -- You can tag Amazon Polly lexicons and custom voices.
         ResourceArn: string
         -- The keys of the tags to be removed.
         TagKeys: {string}

@@ -25,10 +25,14 @@ local record Client
     decodeAuthorizationMessage: function(Client, types.DecodeAuthorizationMessageInput, ? base_client.InvokeOptions): async.Operation<types.DecodeAuthorizationMessageOutput>
     getAccessKeyInfo: function(Client, types.GetAccessKeyInfoInput, ? base_client.InvokeOptions): async.Operation<types.GetAccessKeyInfoOutput>
     getCallerIdentity: function(Client, types.GetCallerIdentityInput, ? base_client.InvokeOptions): async.Operation<types.GetCallerIdentityOutput>
+    getCertificate: function(Client, types.GetCertificateInput, ? base_client.InvokeOptions): async.Operation<types.GetCertificateOutput>
     getDelegatedAccessToken: function(Client, types.GetDelegatedAccessTokenInput, ? base_client.InvokeOptions): async.Operation<types.GetDelegatedAccessTokenOutput>
     getFederationToken: function(Client, types.GetFederationTokenInput, ? base_client.InvokeOptions): async.Operation<types.GetFederationTokenOutput>
+    getScopedCredentials: function(Client, types.GetScopedCredentialsInput, ? base_client.InvokeOptions): async.Operation<types.GetScopedCredentialsOutput>
     getSessionToken: function(Client, types.GetSessionTokenInput, ? base_client.InvokeOptions): async.Operation<types.GetSessionTokenOutput>
+    getTrustBundles: function(Client, types.GetTrustBundlesInput, ? base_client.InvokeOptions): async.Operation<types.GetTrustBundlesOutput>
     getWebIdentityToken: function(Client, types.GetWebIdentityTokenInput, ? base_client.InvokeOptions): async.Operation<types.GetWebIdentityTokenOutput>
+    issueWorkloadIdentityContext: function(Client, types.IssueWorkloadIdentityContextInput, ? base_client.InvokeOptions): async.Operation<types.IssueWorkloadIdentityContextOutput>
 end
 
 local record M
@@ -101,6 +105,10 @@ function C:getCallerIdentity(input: types.GetCallerIdentityInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCallerIdentity as schema.OperationSchema, input, options) as async.Operation<types.GetCallerIdentityOutput>
 end
 
+function C:getCertificate(input: types.GetCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.GetCertificateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCertificate as schema.OperationSchema, input, options) as async.Operation<types.GetCertificateOutput>
+end
+
 function C:getDelegatedAccessToken(input: types.GetDelegatedAccessTokenInput, options?: base_client.InvokeOptions): async.Operation<types.GetDelegatedAccessTokenOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDelegatedAccessToken as schema.OperationSchema, input, options) as async.Operation<types.GetDelegatedAccessTokenOutput>
 end
@@ -109,12 +117,24 @@ function C:getFederationToken(input: types.GetFederationTokenInput, options?: ba
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetFederationToken as schema.OperationSchema, input, options) as async.Operation<types.GetFederationTokenOutput>
 end
 
+function C:getScopedCredentials(input: types.GetScopedCredentialsInput, options?: base_client.InvokeOptions): async.Operation<types.GetScopedCredentialsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetScopedCredentials as schema.OperationSchema, input, options) as async.Operation<types.GetScopedCredentialsOutput>
+end
+
 function C:getSessionToken(input: types.GetSessionTokenInput, options?: base_client.InvokeOptions): async.Operation<types.GetSessionTokenOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSessionToken as schema.OperationSchema, input, options) as async.Operation<types.GetSessionTokenOutput>
 end
 
+function C:getTrustBundles(input: types.GetTrustBundlesInput, options?: base_client.InvokeOptions): async.Operation<types.GetTrustBundlesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetTrustBundles as schema.OperationSchema, input, options) as async.Operation<types.GetTrustBundlesOutput>
+end
+
 function C:getWebIdentityToken(input: types.GetWebIdentityTokenInput, options?: base_client.InvokeOptions): async.Operation<types.GetWebIdentityTokenOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetWebIdentityToken as schema.OperationSchema, input, options) as async.Operation<types.GetWebIdentityTokenOutput>
+end
+
+function C:issueWorkloadIdentityContext(input: types.IssueWorkloadIdentityContextInput, options?: base_client.InvokeOptions): async.Operation<types.IssueWorkloadIdentityContextOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.IssueWorkloadIdentityContext as schema.OperationSchema, input, options) as async.Operation<types.IssueWorkloadIdentityContextOutput>
 end
 
 return M

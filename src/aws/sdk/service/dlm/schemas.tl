@@ -36,6 +36,8 @@ M.ScheduleList = schema.new({ type = "list", list_member = M.Schedule })
 
 M.ActionList = schema.new({ type = "list", list_member = M.Action })
 
+M.CrossRegionCopyDestinationList = schema.new({ type = "list", list_member = M.CrossRegionCopyTarget })
+
 M.ExcludeVolumeTypesList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ExcludeTagsList = schema.new({ type = "list", list_member = M.Tag })
@@ -225,6 +227,31 @@ M.ArchiveRule = schema.new({
     },
 })
 
+M.CopyInterval = schema.new({
+    id = id.from(_N, "CopyInterval"),
+    type = "structure",
+    members = {
+        Interval = schema.new({
+            id = id.from(_N, "CopyInterval", "Interval"),
+            type = "integer",
+            name = "Interval",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IntervalUnit = schema.new({
+            id = id.from(_N, "CopyInterval", "IntervalUnit"),
+            type = "string",
+            name = "IntervalUnit",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CrossRegionCopyTarget = schema.new({
     id = id.from(_N, "CrossRegionCopyTarget"),
     type = "structure",
@@ -234,6 +261,27 @@ M.CrossRegionCopyTarget = schema.new({
             type = "string",
             name = "TargetRegion",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CrossRegionCopyConfiguration = schema.new({
+    id = id.from(_N, "CrossRegionCopyConfiguration"),
+    type = "structure",
+    members = {
+        CopyInterval = schema.new({
+            id = id.from(_N, "CrossRegionCopyConfiguration", "CopyInterval"),
+            type = "structure",
+            name = "CopyInterval",
+            target_id = id.from(_N, "CopyInterval"),
+            target = M.CopyInterval,
+        }),
+        Destinations = schema.new({
+            id = id.from(_N, "CrossRegionCopyConfiguration", "Destinations"),
+            type = "list",
+            name = "Destinations",
+            target_id = prelude.Document.id,
+            list_member = M.CrossRegionCopyTarget,
         }),
     },
 })
@@ -835,6 +883,13 @@ M.PolicyDetails = schema.new({
             target_id = prelude.Document.id,
             list_member = M.CrossRegionCopyTarget,
         }),
+        CrossRegionCopyConfiguration = schema.new({
+            id = id.from(_N, "PolicyDetails", "CrossRegionCopyConfiguration"),
+            type = "structure",
+            name = "CrossRegionCopyConfiguration",
+            target_id = id.from(_N, "CrossRegionCopyConfiguration"),
+            target = M.CrossRegionCopyConfiguration,
+        }),
         ExtendDeletion = schema.new({
             id = id.from(_N, "PolicyDetails", "ExtendDeletion"),
             type = "boolean",
@@ -903,6 +958,12 @@ M.CreateLifecyclePolicyInput = schema.new({
             name = "DefaultPolicy",
             target_id = prelude.String.id,
         }),
+        PolicyClass = schema.new({
+            id = id.from(_N, "CreateLifecyclePolicyInput", "PolicyClass"),
+            type = "string",
+            name = "PolicyClass",
+            target_id = prelude.String.id,
+        }),
         CreateInterval = schema.new({
             id = id.from(_N, "CreateLifecyclePolicyInput", "CreateInterval"),
             type = "integer",
@@ -933,6 +994,13 @@ M.CreateLifecyclePolicyInput = schema.new({
             name = "CrossRegionCopyTargets",
             target_id = prelude.Document.id,
             list_member = M.CrossRegionCopyTarget,
+        }),
+        CrossRegionCopyConfiguration = schema.new({
+            id = id.from(_N, "CreateLifecyclePolicyInput", "CrossRegionCopyConfiguration"),
+            type = "structure",
+            name = "CrossRegionCopyConfiguration",
+            target_id = id.from(_N, "CrossRegionCopyConfiguration"),
+            target = M.CrossRegionCopyConfiguration,
         }),
         Exclusions = schema.new({
             id = id.from(_N, "CreateLifecyclePolicyInput", "Exclusions"),
@@ -1162,6 +1230,15 @@ M.GetLifecyclePoliciesInput = schema.new({
                 [traits.HTTP_QUERY] = { name = "defaultPolicyType" },
             },
         }),
+        PolicyClass = schema.new({
+            id = id.from(_N, "GetLifecyclePoliciesInput", "PolicyClass"),
+            type = "string",
+            name = "PolicyClass",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "policyClass" },
+            },
+        }),
     },
 })
 
@@ -1206,6 +1283,12 @@ M.LifecyclePolicySummary = schema.new({
             type = "boolean",
             name = "DefaultPolicy",
             target_id = prelude.Boolean.id,
+        }),
+        PolicyClass = schema.new({
+            id = id.from(_N, "LifecyclePolicySummary", "PolicyClass"),
+            type = "string",
+            name = "PolicyClass",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1319,6 +1402,12 @@ M.LifecyclePolicy = schema.new({
             type = "boolean",
             name = "DefaultPolicy",
             target_id = prelude.Boolean.id,
+        }),
+        PolicyClass = schema.new({
+            id = id.from(_N, "LifecyclePolicy", "PolicyClass"),
+            type = "string",
+            name = "PolicyClass",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1504,6 +1593,13 @@ M.UpdateLifecyclePolicyInput = schema.new({
             name = "CrossRegionCopyTargets",
             target_id = prelude.Document.id,
             list_member = M.CrossRegionCopyTarget,
+        }),
+        CrossRegionCopyConfiguration = schema.new({
+            id = id.from(_N, "UpdateLifecyclePolicyInput", "CrossRegionCopyConfiguration"),
+            type = "structure",
+            name = "CrossRegionCopyConfiguration",
+            target_id = id.from(_N, "CrossRegionCopyConfiguration"),
+            target = M.CrossRegionCopyConfiguration,
         }),
         Exclusions = schema.new({
             id = id.from(_N, "UpdateLifecyclePolicyInput", "Exclusions"),

@@ -8,6 +8,7 @@ local record M
 
     -- The request was denied due to insufficient permissions.
     record AccessDeniedException
+        -- A human-readable message describing the access denial reason.
         Message: string
         -- The reason for the access denial.
         Reason: string
@@ -70,6 +71,8 @@ local record M
         TotalActiveRevenueAttributionAllocationCount: number
         -- The total number of allocations under this revenue attribution, counting both ACTIVE and INACTIVE.
         TotalRevenueAttributionAllocationCount: number
+        -- Program-defined key-value attributes for the revenue attribution.
+        Context: {string : string}
     end
 
     enum ConflictExceptionReason
@@ -81,9 +84,31 @@ local record M
 
     -- The request could not be completed due to a conflict with the current state of the resource.
     record ConflictException
+        -- A human-readable message describing the conflict that occurred.
         Message: string
         -- The reason for the conflict.
         Reason: string
+    end
+
+    enum RevenueShareProductAccountType
+        "DEPLOYMENT"
+        "ORGANIZATION"
+    end
+
+    -- A typed account list supplied for a product in a CreateMarketplaceRevenueShare or UpdateMarketplaceRevenueShare request.
+    record RevenueShareProductAccountEntry
+        -- The type of account list.
+        AccountType: string
+        -- The AWS account identifiers for this type. Each ID must be a 12-digit AWS account ID. Account ownership is verified after the request is accepted.
+        AccountIds: {string}
+    end
+
+    -- A product and its typed account lists as supplied in a CreateMarketplaceRevenueShare or UpdateMarketplaceRevenueShare request.
+    record MarketplaceRevenueShareProductEntry
+        -- The AWS Marketplace product ID or product ARN. The share stores and returns the product ID.
+        ProductId: string
+        -- The typed account lists for this product. Omit to have the service determine the accounts. At most one entry per type; each entry must carry at least one account. An empty list is the same as omitting the field.
+        Accounts: {RevenueShareProductAccountEntry}
     end
 
     -- A key-value pair used for organizing and managing resources through metadata tags.
@@ -99,33 +124,52 @@ local record M
         Catalog: string
         -- A unique token to ensure idempotency of the create request.
         ClientToken: string
-        -- The AWS Marketplace product identifier for this revenue share.
-        ProductId: string
+        -- The products in the marketplace revenue share, each with its typed account lists. 1 to 25 products.
+        Products: {MarketplaceRevenueShareProductEntry}
         -- Tags to associate with the marketplace revenue share upon creation.
         Tags: {Tag}
     end
 
-    record CreateMarketplaceRevenueShareOutput
-        -- The AWS Marketplace product identifier of the newly created revenue share.
+    -- A per-type count of accounts associated with a product.
+    record RevenueShareProductAccountSummary
+        -- The type of account list.
+        AccountType: string
+        -- The number of accounts of this type.
+        Count: number
+    end
+
+    -- A product in a marketplace revenue share, as returned in Create, Update and List responses, with per-type account counts but no account IDs.
+    record MarketplaceRevenueShareProductSummary
+        -- The AWS Marketplace product identifier.
         ProductId: string
+        -- The AWS Marketplace product code, resolved by the service.
+        ProductCode: string
+        -- The display name of the AWS Marketplace product, resolved by the service.
+        ProductName: string
+        -- Per-type counts of the accounts associated with this product.
+        Accounts: {RevenueShareProductAccountSummary}
+    end
+
+    record CreateMarketplaceRevenueShareOutput
+        -- The unique identifier of the newly created marketplace revenue share, short ID form (mrs-...).
+        Id: string
         -- The Amazon Resource Name (ARN) of the newly created marketplace revenue share.
         Arn: string
         -- The catalog that the marketplace revenue share belongs to.
         Catalog: string
-        -- The AWS Marketplace product code.
-        ProductCode: string
-        -- The display name of the AWS Marketplace product.
-        ProductName: string
+        -- The products in the newly created marketplace revenue share, each with per-type account counts.
+        Products: {MarketplaceRevenueShareProductSummary}
         -- The date when the marketplace revenue share was created.
         CreatedDate: number
         -- The date when the marketplace revenue share was last modified.
         LastModifiedDate: number
-        -- The revision number of the newly created marketplace revenue share.
-        Revision: number
+        -- The revision of the newly created marketplace revenue share.
+        Revision: string
     end
 
     -- An internal server error occurred. Retry your request.
     record InternalServerException
+        -- A human-readable message describing the internal server error.
         Message: string
     end
 
@@ -135,6 +179,7 @@ local record M
 
     -- The specified resource was not found.
     record ResourceNotFoundException
+        -- A human-readable message describing which resource was not found.
         Message: string
         -- The reason the resource was not found.
         Reason: string
@@ -147,6 +192,7 @@ local record M
 
     -- The request would exceed a service quota limit.
     record ServiceQuotaExceededException
+        -- A human-readable message describing which service quota would be exceeded.
         Message: string
         -- The reason the service quota was exceeded.
         Reason: string
@@ -154,6 +200,7 @@ local record M
 
     -- The request was throttled due to too many requests. Retry your request.
     record ThrottlingException
+        -- A human-readable message indicating that the request rate limit has been exceeded.
         Message: string
         -- The service code associated with the throttling error.
         ServiceCode: string
@@ -190,6 +237,7 @@ local record M
 
     -- The request failed validation due to invalid input parameters.
     record ValidationException
+        -- A human-readable message describing the validation failure.
         Message: string
         -- The reason for the validation failure.
         Reason: string
@@ -200,13 +248,15 @@ local record M
     record CreateMarketplaceRevenueShareAllocationInput
         -- The catalog in which to create the allocation.
         Catalog: string
-        -- The AWS Marketplace product identifier for the parent revenue share.
-        ProductId: string
+        -- The parent marketplace revenue share, by ID (mrs-...) or ARN.
+        MarketplaceRevenueShareIdentifier: string
         -- A unique token to ensure idempotency of the create request.
         ClientToken: string
+        -- The revision of the parent marketplace revenue share that the caller last read, for optimistic concurrency control. A stale value returns ConflictException with Reason REVISION_MISMATCH.
+        MarketplaceRevenueShareRevision: string
         -- The effective start date for the allocation. Must be the first day of a month.
         EffectiveFrom: string
-        -- The effective end date for the allocation. Must be the last day of a month (YYYY-MM-DD). Omit for open-ended allocations.
+        -- The effective end date for the allocation. Must be the last day of a month (YYYY-MM-DD).
         EffectiveUntil: string
         -- The revenue share percentage for this allocation.
         RevenueSharePercent: string
@@ -215,15 +265,11 @@ local record M
     record CreateMarketplaceRevenueShareAllocationOutput
         -- The unique identifier of the newly created allocation.
         MarketplaceRevenueShareAllocationId: string
-        -- The AWS Marketplace product identifier.
-        ProductId: string
-        -- The display name of the AWS Marketplace product.
-        ProductName: string
-        -- The Amazon Resource Name (ARN) of the allocation.
-        Arn: string
+        -- The parent marketplace revenue share, short ID form (mrs-...).
+        MarketplaceRevenueShareIdentifier: string
         -- The effective start date of the allocation.
         EffectiveFrom: string
-        -- The effective end date of the allocation, or null if open-ended.
+        -- The effective end date of the allocation.
         EffectiveUntil: string
         -- The revenue share percentage.
         RevenueSharePercent: string
@@ -233,38 +279,64 @@ local record M
         CreatedDate: number
         -- The date when the allocation was last modified.
         LastModifiedDate: number
+        -- The revision of the parent marketplace revenue share at which the allocation was created.
+        MarketplaceRevenueShareRevision: string
         -- The latest revision of the parent marketplace revenue share.
-        LatestMarketplaceRevenueShareRevision: string
+        MarketplaceRevenueShareLatestRevision: string
     end
 
     record GetMarketplaceRevenueShareInput
         -- The catalog that the marketplace revenue share belongs to.
         Catalog: string
-        -- The AWS Marketplace product identifier of the revenue share to retrieve.
-        ProductId: string
+        -- The marketplace revenue share to retrieve, by ID (mrs-...) or ARN.
+        Identifier: string
         -- The revision of the marketplace revenue share to retrieve. Omit to return the latest revision.
-        Revision: number
+        Revision: string
+    end
+
+    -- A typed account list returned by GetMarketplaceRevenueShare, with its count and full list of IDs.
+    record RevenueShareProductAccountDetail
+        -- The type of account list.
+        AccountType: string
+        -- The number of accounts of this type.
+        Count: number
+        -- The full list of AWS account identifiers of this type.
+        AccountIds: {string}
+    end
+
+    -- A product in a marketplace revenue share, as returned by GetMarketplaceRevenueShare, with the full typed account lists.
+    record MarketplaceRevenueShareProductDetail
+        -- The AWS Marketplace product identifier.
+        ProductId: string
+        -- The AWS Marketplace product code, resolved by the service.
+        ProductCode: string
+        -- The display name of the AWS Marketplace product, resolved by the service.
+        ProductName: string
+        -- The typed account lists for this product, each with its count and full list of IDs.
+        Accounts: {RevenueShareProductAccountDetail}
     end
 
     record GetMarketplaceRevenueShareOutput
-        -- The AWS Marketplace product identifier of the revenue share.
-        ProductId: string
+        -- The unique identifier of the marketplace revenue share, short ID form (mrs-...).
+        Id: string
         -- The Amazon Resource Name (ARN) of the marketplace revenue share.
         Arn: string
         -- The catalog that the marketplace revenue share belongs to.
         Catalog: string
-        -- The AWS Marketplace product code.
-        ProductCode: string
-        -- The display name of the AWS Marketplace product.
-        ProductName: string
+        -- The products in the marketplace revenue share, each with its typed account lists and full account IDs. Empty when the share is closed.
+        Products: {MarketplaceRevenueShareProductDetail}
         -- The date when the marketplace revenue share was created.
         CreatedDate: number
         -- The date when the marketplace revenue share was last modified.
         LastModifiedDate: number
-        -- The revision number of the retrieved marketplace revenue share.
-        Revision: number
-        -- The latest revision number of the marketplace revenue share.
-        LatestRevision: number
+        -- The revision of the retrieved marketplace revenue share.
+        Revision: string
+        -- The latest revision of the marketplace revenue share.
+        LatestRevision: string
+        -- The date from which this share is effective, derived from the earliest ACTIVE allocation start date (YYYY-MM-DD). Absent when no ACTIVE allocation remains.
+        EffectiveFrom: string
+        -- The date until which this share is effective, derived from the latest ACTIVE allocation end date (YYYY-MM-DD). Absent when no ACTIVE allocation remains.
+        EffectiveUntil: string
         -- The number of active allocations under this marketplace revenue share.
         TotalActiveMarketplaceRevenueShareAllocationCount: number
         -- The total number of allocations under this marketplace revenue share.
@@ -274,8 +346,8 @@ local record M
     record GetMarketplaceRevenueShareAllocationInput
         -- The catalog that the allocation belongs to.
         Catalog: string
-        -- The AWS Marketplace product identifier of the parent revenue share.
-        ProductId: string
+        -- The parent marketplace revenue share, by ID (mrs-...) or ARN.
+        MarketplaceRevenueShareIdentifier: string
         -- The unique identifier of the allocation to retrieve.
         MarketplaceRevenueShareAllocationId: string
         -- The revision of the parent marketplace revenue share at which to retrieve the allocation. Omit to return the latest.
@@ -285,15 +357,11 @@ local record M
     record GetMarketplaceRevenueShareAllocationOutput
         -- The unique identifier of the allocation.
         MarketplaceRevenueShareAllocationId: string
-        -- The AWS Marketplace product identifier.
-        ProductId: string
-        -- The display name of the AWS Marketplace product.
-        ProductName: string
-        -- The Amazon Resource Name (ARN) of the allocation.
-        Arn: string
+        -- The parent marketplace revenue share, short ID form (mrs-...).
+        MarketplaceRevenueShareIdentifier: string
         -- The effective start date of the allocation.
         EffectiveFrom: string
-        -- The effective end date of the allocation, or null if open-ended.
+        -- The effective end date of the allocation.
         EffectiveUntil: string
         -- The revenue share percentage.
         RevenueSharePercent: string
@@ -303,8 +371,10 @@ local record M
         CreatedDate: number
         -- The date when the allocation was last modified.
         LastModifiedDate: number
+        -- The revision of the parent marketplace revenue share at which the allocation was read.
+        MarketplaceRevenueShareRevision: string
         -- The latest revision of the parent marketplace revenue share.
-        LatestMarketplaceRevenueShareRevision: string
+        MarketplaceRevenueShareLatestRevision: string
     end
 
     enum MarketplaceRevenueShareAllocationSortField
@@ -319,17 +389,21 @@ local record M
     record ListMarketplaceRevenueShareAllocationsInput
         -- The catalog containing the allocations.
         Catalog: string
-        -- The AWS Marketplace product identifier for the parent revenue share.
-        ProductId: string
+        -- The parent marketplace revenue share, by ID (mrs-...) or ARN.
+        MarketplaceRevenueShareIdentifier: string
         -- Filter by allocation status.
-        Status: string
+        StatusFilter: string
         -- Inclusive lower bound for EffectiveFrom date filter.
         AfterEffectiveFrom: string
         -- Exclusive upper bound for EffectiveFrom date filter (half-open range).
         BeforeEffectiveFrom: string
+        -- Inclusive lower bound for EffectiveUntil date filter.
+        AfterEffectiveUntil: string
+        -- Exclusive upper bound for EffectiveUntil date filter (half-open range).
+        BeforeEffectiveUntil: string
         -- The field to sort marketplace revenue share allocations by.
         SortBy: string
-        -- The direction to sort results. Defaults to DESCENDING.
+        -- The direction to sort results. Defaults to ASCENDING.
         SortOrder: string
         -- Maximum number of results per page.
         MaxResults: number
@@ -343,15 +417,11 @@ local record M
     record MarketplaceRevenueShareAllocationSummary
         -- The unique identifier of the allocation.
         MarketplaceRevenueShareAllocationId: string
-        -- The AWS Marketplace product identifier.
-        ProductId: string
-        -- The display name of the AWS Marketplace product.
-        ProductName: string
-        -- The Amazon Resource Name (ARN) of the parent marketplace revenue share.
-        Arn: string
+        -- The parent marketplace revenue share, short ID form (mrs-...).
+        MarketplaceRevenueShareIdentifier: string
         -- The effective start date of the allocation.
         EffectiveFrom: string
-        -- The effective end date of the allocation, or null if open-ended.
+        -- The effective end date of the allocation.
         EffectiveUntil: string
         -- The revenue share percentage.
         RevenueSharePercent: string
@@ -377,9 +447,11 @@ local record M
     record ListMarketplaceRevenueSharesInput
         -- The catalog to list marketplace revenue shares from.
         Catalog: string
-        -- Filter results to only include shares with these product identifiers.
+        -- Filter results to only include these marketplace revenue shares, by ID or ARN. 1 to 100 identifiers. When several filters are sent, a share must match all of them.
+        Identifiers: {string}
+        -- Filter results to the marketplace revenue shares that contain any of these products. 1 to 10 product IDs or product ARNs. Shares the caller does not own are never returned.
         ProductIds: {string}
-        -- Filter results to only include shares with these product codes.
+        -- Filter results to the marketplace revenue shares that contain a product with any of these product codes. 1 to 10 product codes.
         ProductCodes: {string}
         -- The maximum number of results to return in a single call.
         MaxResults: number
@@ -389,30 +461,32 @@ local record M
         SortBy: string
         -- The direction to sort results.
         SortOrder: string
-        -- Filter results to only include marketplace revenue shares created after this timestamp.
+        -- Filter results to marketplace revenue shares created at or after this timestamp (inclusive).
         CreatedAfter: number
-        -- Filter results to only include marketplace revenue shares created before this timestamp.
+        -- Filter results to marketplace revenue shares created before this timestamp (exclusive).
         CreatedBefore: number
     end
 
     -- Summary information about a marketplace revenue share.
     record MarketplaceRevenueShareSummary
-        -- The AWS Marketplace product identifier.
-        ProductId: string
+        -- The unique identifier of the marketplace revenue share, short ID form (mrs-...).
+        Id: string
         -- The Amazon Resource Name (ARN) of the marketplace revenue share.
         Arn: string
         -- The catalog that the marketplace revenue share belongs to.
         Catalog: string
-        -- The AWS Marketplace product code.
-        ProductCode: string
-        -- The display name of the AWS Marketplace product.
-        ProductName: string
+        -- The products in the marketplace revenue share, each with per-type account counts. Empty when the share is closed.
+        Products: {MarketplaceRevenueShareProductSummary}
         -- The date when the marketplace revenue share was created.
         CreatedDate: number
         -- The date when the marketplace revenue share was last modified.
         LastModifiedDate: number
-        -- The latest revision number of the marketplace revenue share.
-        LatestRevision: number
+        -- The latest revision of the marketplace revenue share.
+        LatestRevision: string
+        -- The date from which this share is effective, derived from the earliest ACTIVE allocation start date (YYYY-MM-DD). Absent when no ACTIVE allocation remains.
+        EffectiveFrom: string
+        -- The date until which this share is effective, derived from the latest ACTIVE allocation end date (YYYY-MM-DD). Absent when no ACTIVE allocation remains.
+        EffectiveUntil: string
         -- The number of active allocations under this share.
         TotalActiveMarketplaceRevenueShareAllocationCount: number
         -- The total number of allocations under this share.
@@ -426,21 +500,43 @@ local record M
         NextToken: string
     end
 
+    record UpdateMarketplaceRevenueShareInput
+        -- The catalog that the marketplace revenue share belongs to.
+        Catalog: string
+        -- The marketplace revenue share to update, by ID (mrs-...) or ARN.
+        Identifier: string
+        -- A unique token to ensure idempotency of the update request.
+        ClientToken: string
+        -- The current revision of the marketplace revenue share, for optimistic concurrency control. A stale value returns ConflictException with Reason REVISION_MISMATCH.
+        Revision: string
+        -- The complete desired set of products in the marketplace revenue share, each with its typed account lists. 0 to 25 products; an empty list closes the marketplace revenue share.
+        Products: {MarketplaceRevenueShareProductEntry}
+    end
+
+    record UpdateMarketplaceRevenueShareOutput
+        -- The unique identifier of the updated marketplace revenue share, short ID form (mrs-...).
+        Id: string
+        -- The Amazon Resource Name (ARN) of the updated marketplace revenue share.
+        Arn: string
+        -- The products in the marketplace revenue share after the update, each with per-type account counts. Empty when the marketplace revenue share is closed.
+        Products: {MarketplaceRevenueShareProductSummary}
+        -- The date when the marketplace revenue share was last modified.
+        LastModifiedDate: number
+        -- The latest revision of the marketplace revenue share after the update.
+        LatestRevision: string
+    end
+
     record UpdateMarketplaceRevenueShareAllocationInput
         -- The catalog containing the allocation.
         Catalog: string
-        -- The AWS Marketplace product identifier for the parent revenue share.
-        ProductId: string
+        -- The parent marketplace revenue share, by ID (mrs-...) or ARN.
+        MarketplaceRevenueShareIdentifier: string
         -- The identifier of the allocation to update.
         MarketplaceRevenueShareAllocationId: string
         -- The current revision of the parent share. Must match for optimistic concurrency control.
         MarketplaceRevenueShareRevision: string
         -- A unique token to ensure idempotency of the update request.
         ClientToken: string
-        -- The new effective start date. Must be the first day of a month. Only modifiable on future-dated allocations.
-        EffectiveFrom: string
-        -- The new effective end date. Must be the last day of a month and on or after today.
-        EffectiveUntil: string
         -- The new revenue share percentage. Only modifiable on future-dated allocations.
         RevenueSharePercent: string
         -- The new status. Set to INACTIVE for soft-delete. Only modifiable on future-dated allocations.
@@ -450,15 +546,11 @@ local record M
     record UpdateMarketplaceRevenueShareAllocationOutput
         -- The unique identifier of the updated allocation.
         MarketplaceRevenueShareAllocationId: string
-        -- The AWS Marketplace product identifier.
-        ProductId: string
-        -- The display name of the AWS Marketplace product.
-        ProductName: string
-        -- The Amazon Resource Name (ARN) of the parent marketplace revenue share.
-        Arn: string
+        -- The parent marketplace revenue share, short ID form (mrs-...).
+        MarketplaceRevenueShareIdentifier: string
         -- The effective start date of the allocation.
         EffectiveFrom: string
-        -- The effective end date of the allocation, or null if open-ended.
+        -- The effective end date of the allocation.
         EffectiveUntil: string
         -- The revenue share percentage.
         RevenueSharePercent: string
@@ -468,8 +560,10 @@ local record M
         CreatedDate: number
         -- The date when the allocation was last modified.
         LastModifiedDate: number
+        -- The revision of the parent marketplace revenue share at which the update was committed.
+        MarketplaceRevenueShareRevision: string
         -- The latest revision of the parent marketplace revenue share after the update.
-        LatestMarketplaceRevenueShareRevision: string
+        MarketplaceRevenueShareLatestRevision: string
     end
 
     record CreateRevenueAttributionInput
@@ -487,6 +581,8 @@ local record M
         ProductIdentifier: string
         -- Tags to associate with the revenue attribution upon creation.
         Tags: {Tag}
+        -- Program-defined key-value attributes for the revenue attribution.
+        Context: {string : string}
     end
 
     record CreateRevenueAttributionOutput
@@ -504,6 +600,8 @@ local record M
         MarketplaceProduct: MarketplaceProductSummary
         -- The revision of the newly created attribution resource.
         Revision: string
+        -- Program-defined key-value attributes for the revenue attribution.
+        Context: {string : string}
     end
 
     record GetRevenueAttributionInput
@@ -546,6 +644,8 @@ local record M
         TotalActiveRevenueAttributionAllocationCount: number
         -- The total number of allocations under this revenue attribution, counting both ACTIVE and INACTIVE.
         TotalRevenueAttributionAllocationCount: number
+        -- Program-defined key-value attributes for the revenue attribution.
+        Context: {string : string}
     end
 
     record GetRevenueAttributionAllocationInput
@@ -736,6 +836,14 @@ local record M
         NextToken: string
     end
 
+    -- Filters revenue attributions by a context key and, optionally, a set of values.
+    record ContextFilter
+        -- The context key to filter on.
+        Key: string
+        -- Matches when the stored value equals any of these values. When omitted, matches when the key is present.
+        Values: {string}
+    end
+
     record ListRevenueAttributionsInput
         -- The catalog to list revenue attributions from.
         Catalog: string
@@ -753,6 +861,8 @@ local record M
         MaxResults: number
         -- Token for pagination. Use the value returned in the previous response to retrieve the next page.
         NextToken: string
+        -- Filter results by context. Filters are combined with AND; values within a filter are combined with OR.
+        ContextFilters: {ContextFilter}
     end
 
     record ListRevenueAttributionsOutput
@@ -825,6 +935,8 @@ local record M
         Description: string
         -- The current revision of the revenue attribution. Must match the server's current value.
         Revision: string
+        -- Full-replacement context map. Omit to leave the stored context unchanged; pass an empty map to clear it.
+        Context: {string : string}
     end
 
     record UpdateRevenueAttributionOutput
@@ -838,6 +950,8 @@ local record M
         LastModifiedDate: number
         -- The latest revision of the attribution after the update.
         LatestRevision: string
+        -- The context stored on the revenue attribution after the update.
+        Context: {string : string}
     end
 
     record ListTagsForResourceInput

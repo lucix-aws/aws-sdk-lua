@@ -22,11 +22,25 @@ local record M
         "APPLY_IAM_POLICY"
         "APPLY_SCP_POLICY"
         "RUN_SSM_DOCUMENTS"
+        "BLOCK_SERVICE"
     end
 
     enum ApprovalModel
         "AUTOMATIC"
         "MANUAL"
+    end
+
+    enum BlockedService
+        "BEDROCK"
+    end
+
+    -- The block service action definition details. A BLOCK_SERVICE action
+    -- blocks new requests to the specified service when the action runs. You can use this action only
+    -- with a COST budget whose metric is PublicOnDemandCost or
+    -- EstimatedContractedCost.
+    record BlockServiceActionDefinition
+        -- The service to block.
+        Service: string
     end
 
     -- The Identity and Access Management (IAM) action definition details.
@@ -72,6 +86,8 @@ local record M
         ScpActionDefinition: ScpActionDefinition
         -- The Amazon Web Services Systems Manager (SSM) action definition details.
         SsmActionDefinition: SsmActionDefinition
+        -- The block service action definition details.
+        BlockServiceActionDefinition: BlockServiceActionDefinition
     end
 
     enum NotificationType
@@ -232,6 +248,23 @@ local record M
         Unit: string
     end
 
+    enum BudgetLimitDimensionType
+        "DIMENSION"
+    end
+
+    -- A dimension that a budget limit applies to separately for each value.
+    record BudgetLimitDimension
+        -- The type of the dimension. The only valid value is DIMENSION.
+        Type: string
+        -- The key of the dimension. The key must be the same value as the budget's
+        -- SpendAttributions. Valid values are the following:
+        -- IDENTITY_CENTER_USER – Applies separately to each IAM
+        -- Identity Center user.
+        -- IAM_PRINCIPAL – Applies separately to each IAM user or
+        -- role.
+        Key: string
+    end
+
     enum BudgetType
         "USAGE"
         "COST"
@@ -326,6 +359,9 @@ local record M
         "OPERATION"
         "PURCHASE_TYPE"
         "REGION"
+        "IDENTITY_CENTER_USER"
+        "IDENTITY_CENTER_GROUP"
+        "IAM_PRINCIPAL"
         "SERVICE"
         "SERVICE_CODE"
         "USAGE_TYPE"
@@ -363,6 +399,28 @@ local record M
         Values: {string}
         -- The match options that you can use to filter your results. You can specify only one of these
         -- values in the array.
+        MatchOptions: {string}
+    end
+
+    enum IdentityCenterAttributeName
+        "organization"
+        "division"
+        "department"
+        "costCenter"
+    end
+
+    -- The IAM Identity Center user attribute values used for filtering
+    -- the costs by key and value pairs.
+    record IdentityCenterAttributeValues
+        -- The name of the Identity Center user attribute to filter on. Valid values are
+        -- organization, division, department, and
+        -- costCenter.
+        Key: string
+        -- The specific values of the Identity Center user attribute. You can specify 1 to 200
+        -- values. Each value is 1 to 1,024 characters long and can't contain control
+        -- characters.
+        Values: {string}
+        -- The match options that you can use to filter your results.
         MatchOptions: {string}
     end
 
@@ -417,6 +475,7 @@ local record M
         "BILLING_VIEW_UNHEALTHY"
         "FILTER_INVALID"
         "MULTI_YEAR_HISTORICAL_DATA_DISABLED"
+        "IDENTITY_CENTER_PREFERENCE_CHANGED"
     end
 
     -- Provides information about the current operational state of a billing view resource,
@@ -432,6 +491,7 @@ local record M
         -- FILTER_INVALID: The filter contains reference to an account you
         -- do not have access to.
         -- MULTI_YEAR_HISTORICAL_DATA_DISABLED: The budget is not being updated. Enable multi-year historical data in your Cost Management preferences.
+        -- IDENTITY_CENTER_PREFERENCE_CHANGED: The IAM Identity Center instance that the budget uses no longer matches the instance in your account's Cost Management preferences.
         StatusReason: string
         LastUpdatedTime: number
     end
@@ -445,6 +505,30 @@ local record M
         "UsageQuantity"
         "NormalizedUsageAmount"
         "Hours"
+        "PublicOnDemandCost"
+        "EstimatedContractedCost"
+    end
+
+    enum SpendAttribution
+        "IDENTITY_CENTER_USER"
+        "IAM_PRINCIPAL"
+    end
+
+    -- A read-only summary of a budget's spend for the current budget period.
+    record SpendSummary
+        -- The number of principals that have spend in the current period. Amazon Web Services
+        -- Budgets doesn't return this field for a budget without
+        -- BudgetLimitDimensions.
+        PrincipalsWithSpend: number
+        -- The number of budget limits that have been reached in the current period.
+        -- Amazon Web Services Budgets doesn't return this field for a budget that has no
+        -- BudgetLimitDimensions.
+        LimitsReached: number
+        -- The total spend of the budget in the current period.
+        TotalSpend: Spend
+        -- The time when Amazon Web Services Budgets last updated the spend for the current
+        -- period.
+        LastUpdatedTime: number
     end
 
     -- The period of time that's covered by a budget. The period has a start date and an end
@@ -471,6 +555,7 @@ local record M
 
     enum TimeUnit
         "DAILY"
+        "WEEKLY"
         "MONTHLY"
         "QUARTERLY"
         "ANNUALLY"
@@ -521,6 +606,12 @@ local record M
         -- Specifies whether this notification is in alarm. If a budget notification is in the
         -- ALARM state, you passed the set threshold for the budget.
         NotificationState: string
+        -- The number of budget limits that are at or above the notification threshold in the
+        -- current period. Amazon Web Services Budgets returns this field only for a budget that
+        -- has BudgetLimitDimensions set and uses the
+        -- PublicOnDemandCost or EstimatedContractedCost metric.
+        -- Amazon Web Services Budgets ignores this field in a request.
+        InAlarmCount: number
     end
 
     -- A notification with subscribers. A notification can have one SNS subscriber and up to
@@ -749,6 +840,9 @@ local record M
         AccountId: string
         MaxResults: number
         NextToken: string
+        -- The metrics to filter by. If you specify this parameter, the response includes only
+        -- the actions for budgets that use one of the specified metrics.
+        Metrics: {string}
     end
 
     record DescribeBudgetActionsForAccountOutput
@@ -776,6 +870,9 @@ local record M
         -- default is 50.
         MaxResults: number
         NextToken: string
+        -- The metrics to filter by. If you specify this parameter, the response includes only
+        -- the notifications for budgets that use one of the specified metrics.
+        Metrics: {string}
     end
 
     -- The budget name and associated notifications for an account.
@@ -829,6 +926,132 @@ local record M
         -- budgets. By showing the filter expression, you can see detailed filtering logic applied to
         -- the budgets, such as Amazon Web Services services or tags that are being tracked.
         ShowFilterExpression: boolean
+        -- The metrics to filter by. If you specify this parameter, the response includes only
+        -- budgets that use one of the specified metrics.
+        Metrics: {string}
+    end
+
+    -- How to group the spend of a budget. A group definition has the same shape as the
+    -- group definition of the Cost Explorer GetCostAndUsage operation.
+    record GroupDefinition
+        -- The type of the group. The only valid value is DIMENSION.
+        Type: string
+        -- The key to group by. The key must be the same value as the budget's
+        -- SpendAttributions. Valid values are IDENTITY_CENTER_USER
+        -- and IAM_PRINCIPAL.
+        Key: string
+    end
+
+    enum LimitStatus
+        "WITHIN_LIMIT"
+        "LIMIT_REACHED"
+    end
+
+    -- One row of a budget's spend for the current period. The row is the spend of one limit,
+    -- or of one principal's share when you group by the budget's
+    -- SpendAttributions key.
+    record SpendGroup
+        -- The values that identify the row, one for each entry in
+        -- GroupDefinitions, in the same order. When you group by the budget's
+        -- SpendAttributions key, the value is the ID of the principal. The list
+        -- is empty for the total spend of a budget without BudgetLimitDimensions.
+        Keys: {string}
+        -- The spend of the row in the current period.
+        Spend: Spend
+        -- Specifies whether the spend has reached the budget limit that the row counts toward.
+        -- That limit is the principal's own limit, or the limit of the whole budget.
+        LimitStatus: string
+        -- The time of the most recent usage that counts toward the row. Amazon Web Services
+        -- Budgets doesn't return this field when the budget has no
+        -- BudgetLimitDimensions or when the budget has no usage in the current
+        -- period yet.
+        LastUsageTime: number
+    end
+
+    -- Response of DescribeBudgetSpend
+    record DescribeBudgetSpendOutput
+        -- The budget limit of the budget.
+        BudgetLimit: Spend
+        -- The dimension that the budget limit applies to. With this value and
+        -- BudgetLimit, you can tell whether a row is a principal's own limit or a
+        -- share of a limit for all principals.
+        BudgetLimitDimensions: {BudgetLimitDimension}
+        -- The grouping that the response uses. The Keys of each row in
+        -- SpendByGroup follow this order.
+        GroupDefinitions: {GroupDefinition}
+        -- The rows of spend for the current period.
+        SpendByGroup: {SpendGroup}
+        -- The current period of the budget.
+        TimePeriod: TimePeriod
+        -- The time when Amazon Web Services Budgets last updated the spend for the current
+        -- period.
+        LastUpdatedTime: number
+        -- The pagination token in the service response that indicates the next set of results that you can retrieve.
+        NextToken: string
+    end
+
+    enum SpendPrincipalType
+        "IDENTITY_CENTER_USER"
+        "IAM_PRINCIPAL"
+    end
+
+    -- A principal whose spend you want to query.
+    record SpendPrincipal
+        -- The kind of principal. Valid values are IDENTITY_CENTER_USER and
+        -- IAM_PRINCIPAL.
+        Type: string
+        -- The ID of the principal. The value depends on the principal type:
+        -- For an Identity Center user, specify the user ID.
+        -- For an IAM principal, specify the ARN of the IAM root user, IAM user or
+        -- role, or the STS assumed-role or federated-user ARN.
+        Id: string
+    end
+
+    -- Request of DescribeBudgetSpendForPrincipal
+    record DescribeBudgetSpendForPrincipalInput
+        -- The accountId that is associated with the budgets.
+        AccountId: string
+        -- The principal whose spend you want to describe.
+        Principal: SpendPrincipal
+        -- The maximum number of results to return in one page. Valid range is 1 to 1000. If you
+        -- don't specify MaxResults, the default is 100.
+        MaxResults: number
+        -- The pagination token that you include in your request to indicate the next set of results that you want to retrieve.
+        NextToken: string
+    end
+
+    -- A principal's spend in one budget for that budget's current period.
+    record PerBudgetSpendItem
+        -- The name of the budget.
+        BudgetName: string
+        -- The budget limit that applies to the principal.
+        BudgetLimit: Spend
+        -- The current period of the budget.
+        TimePeriod: TimePeriod
+        -- The principal's spend in the budget for the current period.
+        Spend: Spend
+        -- Specifies whether the principal's spend has reached the budget limit.
+        LimitStatus: string
+        -- The time of the principal's most recent usage that counts toward the budget.
+        LastUsageTime: number
+        -- The dimension that the budget limit applies to.
+        BudgetLimitDimensions: {BudgetLimitDimension}
+        -- The time when Amazon Web Services Budgets last updated the spend for the current
+        -- period.
+        LastUpdatedTime: number
+        -- The values of the budget's BudgetLimitDimensions, in the same order. For
+        -- a budget with a limit for each principal, this is the ID of the principal. For a
+        -- budget with one limit for all principals, the list is empty.
+        Keys: {string}
+    end
+
+    -- Response of DescribeBudgetSpendForPrincipal
+    record DescribeBudgetSpendForPrincipalOutput
+        -- The principal's spend in each budget. Each item has the budget's own current
+        -- period.
+        SpendByBudget: {PerBudgetSpendItem}
+        -- The pagination token in the service response that indicates the next set of results that you can retrieve.
+        NextToken: string
     end
 
     -- Request of DescribeNotificationsForBudget
@@ -1001,6 +1224,9 @@ local record M
         Not: Expression
         -- The specific Dimension to use for Expression.
         Dimensions: ExpressionDimensionValues
+        -- The filter that limits results based on the attributes of IAM
+        -- Identity Center users.
+        IdentityCenterAttributes: IdentityCenterAttributeValues
         -- The specific Tag to use for Expression.
         Tags: TagValues
         -- The filter that's based on CostCategoryValues.
@@ -1030,6 +1256,18 @@ local record M
         -- with PlannedBudgetLimits for CreateBudget and
         -- UpdateBudget actions.
         BudgetLimit: Spend
+        -- The dimension that the budget limit applies to. When you set a dimension, the
+        -- BudgetLimit applies to each value of that dimension separately instead
+        -- of to the budget as a whole. For example, with the IDENTITY_CENTER_USER
+        -- key, each IAM Identity Center user gets their own limit of
+        -- BudgetLimit.
+        -- If you don't set BudgetLimitDimensions, the limit applies to the total
+        -- spend of the budget. You can specify at most one dimension. The dimension key must be
+        -- the same value as the budget's SpendAttributions.
+        BudgetLimitDimensions: {BudgetLimitDimension}
+        -- The kind of principal whose spend counts toward the budget. You can specify exactly
+        -- one value.
+        SpendAttributions: {string}
         -- A map containing multiple BudgetLimit, including current or future
         -- limits.
         -- PlannedBudgetLimits is available for cost or usage budget and supports
@@ -1109,6 +1347,12 @@ local record M
         BillingViewArn: string
         -- The current operational state of a Billing View derived resource.
         HealthStatus: HealthStatus
+        -- A read-only summary of the budget's spend for the current period.
+        -- DescribeBudget and DescribeBudgets return this field for
+        -- budgets that use the PublicOnDemandCost or
+        -- EstimatedContractedCost metric. You can't set it in
+        -- CreateBudget or UpdateBudget.
+        SpendSummary: SpendSummary
     end
 
     -- A history of the state of a budget at the end of the budget's specified time
@@ -1134,6 +1378,30 @@ local record M
         FilterExpression: Expression
         -- The definition for how the budget data is aggregated.
         Metrics: {string}
+    end
+
+    -- Request of DescribeBudgetSpend
+    record DescribeBudgetSpendInput
+        -- The accountId that is associated with the budget.
+        AccountId: string
+        -- The name of the budget whose spend you want to describe.
+        BudgetName: string
+        -- How to group the spend. You can specify no entry or one entry. To get one row for each
+        -- principal, specify one DIMENSION entry whose key is the budget's
+        -- SpendAttributions value. If you don't specify GroupBy, the
+        -- response uses the budget's BudgetLimitDimensions.
+        GroupBy: {GroupDefinition}
+        -- The principals to return spend for. Specify one Dimensions clause whose
+        -- key is the budget's SpendAttributions value, with the EQUALS
+        -- match option and 1 to 20 principal IDs. If you don't specify
+        -- FilterExpression, Amazon Web Services Budgets returns spend for every
+        -- principal that has spend in the budget.
+        FilterExpression: Expression
+        -- The maximum number of results to return in one page. Valid range is 1 to 1000. If you
+        -- don't specify MaxResults, the default is 100.
+        MaxResults: number
+        -- The pagination token that you include in your request to indicate the next set of results that you want to retrieve.
+        NextToken: string
     end
 
     -- Request of CreateBudget

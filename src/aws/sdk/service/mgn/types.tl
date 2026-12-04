@@ -978,6 +978,8 @@ local record M
         "st1"
         "sc1"
         "standard"
+        "gp3a"
+        "io2a"
     end
 
     -- Launch template disk configuration.
@@ -1037,6 +1039,8 @@ local record M
         enableMapAutoTagging: boolean
         -- Launch configuration template map auto tagging MPE ID.
         mapAutoTaggingMpeID: string
+        -- Launch configuration template map auto tagging key.
+        mapAutoTaggingKey: string
         -- Request to associate tags during creation of a Launch Configuration Template.
         tags: {string : string}
         -- Launch disposition.
@@ -1075,6 +1079,8 @@ local record M
         enableMapAutoTagging: boolean
         -- Launch configuration template map auto tagging MPE ID.
         mapAutoTaggingMpeID: string
+        -- Launch configuration template map auto tagging key.
+        mapAutoTaggingKey: string
         -- Tags of the Launch Configuration Template.
         tags: {string : string}
         -- EC2 launch template ID.
@@ -1132,6 +1138,8 @@ local record M
         enableMapAutoTagging: boolean
         -- Launch configuration template map auto tagging MPE ID.
         mapAutoTaggingMpeID: string
+        -- Launch configuration template map auto tagging key.
+        mapAutoTaggingKey: string
         -- Tags of the Launch Configuration Template.
         tags: {string : string}
         -- EC2 launch template ID.
@@ -1300,6 +1308,8 @@ local record M
         enableMapAutoTagging: boolean
         -- Launch configuration template map auto tagging MPE ID.
         mapAutoTaggingMpeID: string
+        -- Launch configuration template map auto tagging key.
+        mapAutoTaggingKey: string
         -- Launch disposition.
         launchDisposition: string
         -- Target instance type right-sizing method.
@@ -1336,6 +1346,8 @@ local record M
         enableMapAutoTagging: boolean
         -- Launch configuration template map auto tagging MPE ID.
         mapAutoTaggingMpeID: string
+        -- Launch configuration template map auto tagging key.
+        mapAutoTaggingKey: string
         -- Tags of the Launch Configuration Template.
         tags: {string : string}
         -- EC2 launch template ID.
@@ -1493,6 +1505,11 @@ local record M
         updatedCidr: string
     end
 
+    enum DefinitionType
+        "MIGRATION"
+        "NEW_NETWORK"
+    end
+
     enum SourceEnvironment
         "NSX"
         "VSPHERE"
@@ -1503,6 +1520,7 @@ local record M
         "MODELIZE_IT"
         "AWS_DISCOVERY_COLLECTOR"
         "MIGRATION_PLANNING_ARTIFACTS"
+        "F5_BIGIP"
     end
 
     -- S3 configuration for source network data.
@@ -1567,6 +1585,8 @@ local record M
         description: string
         -- A list of source configurations for the network migration.
         sourceConfigurations: {SourceConfiguration}
+        -- Specifies the type of the definition. MIGRATION migrates an existing network. NEW_NETWORK designs a new network. If you omit this value, the definition type is MIGRATION.
+        definitionType: string
         -- The S3 configuration for storing the target network artifacts.
         targetS3Configuration: TargetS3Configuration
         -- The target network configuration including topology and CIDR ranges.
@@ -1594,6 +1614,8 @@ local record M
         description: string
         -- A list of source configurations for the network migration.
         sourceConfigurations: {SourceConfiguration}
+        -- Specifies the type of the definition. MIGRATION migrates an existing network. NEW_NETWORK designs a new network.
+        definitionType: string
         -- The S3 configuration for storing the target network artifacts.
         targetS3Configuration: TargetS3Configuration
         -- The target network configuration including topology and CIDR ranges.
@@ -1638,6 +1660,8 @@ local record M
         description: string
         -- A list of source configurations for the network migration.
         sourceConfigurations: {SourceConfiguration}
+        -- Specifies the type of the definition. MIGRATION migrates an existing network. NEW_NETWORK designs a new network.
+        definitionType: string
         -- The S3 configuration for storing the target network artifacts.
         targetS3Configuration: TargetS3Configuration
         -- The target network configuration including topology and CIDR ranges.
@@ -1669,6 +1693,36 @@ local record M
         constructID: string
     end
 
+    -- The associations that bind a security group to source machines before they are provisioned.
+    record SecurityGroupAssociations
+        -- The CIDR ranges associated with the security group. A provided list replaces the stored list; an empty list clears it, and omitting the field leaves it unchanged.
+        cidrs: {string}
+        -- The UUIDs of the source machines associated with the security group.
+        vmUUIDs: {string}
+        -- The user-provided identifiers of the source machines associated with the security group.
+        userProvidedIDs: {string}
+    end
+
+    -- Behavioral configuration for a security group construct.
+    record SecurityGroupConfiguration
+        -- The CIDR ranges and machine identifiers that associate source machines with the security group. Each list provided replaces the stored list rather than merging into it.
+        associations: SecurityGroupAssociations
+    end
+
+    -- Behavioral configuration for a security group rule construct.
+    record SecurityGroupRuleConfiguration
+        -- Whether automatic conversion of CIDR-based sources and destinations to security group references applies to this rule.
+        enableReferencing: boolean
+    end
+
+    -- Construct-type-specific behavioral configuration. The variant provided must match the construct type.
+    record OperationConfigurationUnion
+        -- Behavioral configuration for a security group construct.
+        securityGroup: SecurityGroupConfiguration
+        -- Behavioral configuration for a security group rule construct.
+        securityGroupRule: SecurityGroupRuleConfiguration
+    end
+
     -- Represents a construct within a mapper segment. A construct is an individual infrastructure component such as a VPC, subnet, security group, route table, or other network resource that is part of the network migration.
     record NetworkMigrationMapperSegmentConstruct
         -- The unique identifier of the construct.
@@ -1689,6 +1743,10 @@ local record M
         updatedAt: number
         -- The properties and configuration of the construct.
         properties: {string : string}
+        -- The construct properties using their native value types. Returned by Get, and by List when includeEnrichedProperties is true.
+        enrichedProperties: {string : any}
+        -- The construct-type-specific behavioral configuration. Returned by Get, and by List when includeConfiguration is true.
+        configuration: OperationConfigurationUnion
     end
 
     record GetNetworkMigrationMapperSegmentConstructOutput
@@ -2009,6 +2067,8 @@ local record M
         tags: {string : string}
         -- Scope tags for the network migration definition.
         scopeTags: {string : string}
+        -- The type of the network migration definition.
+        definitionType: string
     end
 
     record ListNetworkMigrationDefinitionsOutput
@@ -2190,6 +2250,107 @@ local record M
         nextToken: string
     end
 
+    enum InsightType
+        "INTENT_GAP"
+        "WARNING"
+        "QUESTION"
+        "INFO"
+        "ERROR"
+        "CONTEXT"
+        "EXCLUDED"
+        "BEHAVIOR_CHANGE"
+    end
+
+    -- Filters for listing network migration insights.
+    record ListNetworkMigrationInsightsFilters
+        -- The insight types to include in the results.
+        insightTypes: {string}
+    end
+
+    record ListNetworkMigrationInsightsInput
+        -- The unique identifier of the network migration definition.
+        networkMigrationDefinitionID: string
+        -- The unique identifier of the network migration execution to narrow the results to.
+        networkMigrationExecutionID: string
+        -- The identifier of the job or API request to narrow the results to.
+        producerID: string
+        -- The unique identifier of the segment to narrow the results to.
+        segmentID: string
+        -- The unique identifier of the construct to narrow the results to.
+        constructID: string
+        -- Filters to apply when listing insights.
+        filters: ListNetworkMigrationInsightsFilters
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+        -- The token for the next page of results.
+        nextToken: string
+    end
+
+    enum InsightLevel
+        "RUN"
+        "SEGMENT"
+        "CONSTRUCT"
+    end
+
+    -- The content of a network migration insight.
+    record InsightMessage
+        -- A stable identifier for the kind of insight.
+        code: string
+        -- The human-readable insight message.
+        message: string
+        -- The topic that the insight relates to.
+        topic: string
+    end
+
+    enum InsightProducerName
+        "MAPPING"
+        "MAPPING_UPDATE"
+        "CODE_GENERATION"
+        "DEPLOY"
+        "DEPLOYED_STACKS_DELETION"
+        "ANALYZE"
+    end
+
+    enum InsightProducerType
+        "JOB"
+        "API"
+    end
+
+    -- An insight produced during a network migration, such as a warning, decision, question, or other context beyond the migrated output.
+    record NetworkMigrationInsight
+        -- The unique identifier of the network migration definition the insight belongs to.
+        networkMigrationDefinitionID: string
+        -- The unique identifier of the network migration execution the insight belongs to.
+        networkMigrationExecutionID: string
+        -- The identifier of the job or API request that produced the insight.
+        producerID: string
+        -- Whether the insight was produced by a job or by an API request.
+        producerType: string
+        -- The job type or API name that produced the insight.
+        producerName: string
+        -- The unique identifier of the segment the insight relates to; absent for run-level insights.
+        segmentID: string
+        -- The unique identifier of the construct the insight relates to; absent for run-level and segment-level insights.
+        constructID: string
+        -- The unique identifier of the insight.
+        insightID: string
+        -- The level that the insight applies to: the run, a segment, or a construct.
+        insightLevel: string
+        -- The type of the insight.
+        insightType: string
+        -- The content of the insight.
+        insightMessage: InsightMessage
+        -- The timestamp when the insight was created.
+        createdAt: number
+    end
+
+    record ListNetworkMigrationInsightsOutput
+        -- A list of network migration insights.
+        items: {NetworkMigrationInsight}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        nextToken: string
+    end
+
     -- Filters for listing mapper segment constructs.
     record ListNetworkMigrationMapperSegmentConstructsFilters
         -- A list of construct IDs to filter by.
@@ -2211,6 +2372,10 @@ local record M
         maxResults: number
         -- The token for the next page of results.
         nextToken: string
+        -- Whether to return construct properties using their native value types.
+        includeEnrichedProperties: boolean
+        -- Whether to return construct-type-specific behavioral configuration.
+        includeConfiguration: boolean
     end
 
     record ListNetworkMigrationMapperSegmentConstructsOutput
@@ -2430,6 +2595,18 @@ local record M
         jobID: string
     end
 
+    -- An operation that creates a new construct in the segment.
+    record CreateOperation
+        -- The name for the new construct.
+        name: string
+        -- Whether the new construct is excluded from the migration.
+        excluded: boolean
+        -- The properties of the new construct, using their native value types.
+        properties: {string : any}
+        -- The initial construct-type-specific behavioral configuration for the new construct.
+        configuration: OperationConfigurationUnion
+    end
+
     -- An operation that deletes a construct from the mapping.
     record DeleteOperation
     end
@@ -2470,6 +2647,20 @@ local record M
         properties: {string : string}
     end
 
+    -- An operation that updates a construct using native property value types and construct-type-specific behavioral configuration.
+    record UpdateOperationV2
+        -- The updated name for the construct.
+        name: string
+        -- Whether to exclude this construct from the migration.
+        excluded: boolean
+        -- The properties to set or overwrite on the construct, using their native value types; omitted keys are unchanged.
+        properties: {string : any}
+        -- The property keys to remove from the construct.
+        propertiesToDelete: {string}
+        -- Construct-type-specific behavioral configuration to apply, such as security group associations or security group rule referencing.
+        configuration: OperationConfigurationUnion
+    end
+
     -- A union type representing the operation to perform on a construct during a mapping update.
     record OperationUnion
         -- A merge operation to combine constructs from different segments.
@@ -2480,24 +2671,74 @@ local record M
         delete: DeleteOperation
         -- An update operation to modify construct properties.
         update: UpdateOperation
+        -- An update operation that modifies a construct using native property value types and behavioral configuration, with partial updates and property removal.
+        updateV2: UpdateOperationV2
+        -- A create operation that adds a new construct to the segment, identified by the constructLogicalID on the parent construct entry.
+        create: CreateOperation
     end
 
     -- A construct update to apply during a mapping update operation.
     record StartNetworkMigrationMappingUpdateConstruct
         -- The ID of the segment containing the construct.
         segmentID: string
+        -- The identifier of a segment created in the same request that this construct belongs to. Use it instead of segmentID for a new segment.
+        segmentLogicalID: string
         -- The ID of the construct to update.
         constructID: string
         -- The type of the construct.
         constructType: string
+        -- The logical identifier for a construct created by a create operation; other operations identify the construct by constructID. Other entries in the same request can reference the new construct as {"Ref": "<constructLogicalID>"}.
+        constructLogicalID: string
         -- The operation to perform on the construct.
         operation: OperationUnion
+    end
+
+    -- An operation that creates a segment.
+    record SegmentCreateOperation
+        -- The name of the new segment.
+        name: string
+        -- A description of the new segment.
+        description: string
+        -- The target AWS account for the new segment.
+        targetAccount: string
+        -- Scope tags for the new segment.
+        scopeTags: {string : string}
+    end
+
+    -- An operation that deletes a segment from the mapping.
+    record SegmentDeleteOperation
+    end
+
+    -- An operation that updates the properties of a segment.
+    record SegmentUpdateOperation
+        -- The updated name for the segment.
+        name: string
+        -- The updated description for the segment.
+        description: string
+        -- The updated target AWS account for the segment.
+        targetAccount: string
+        -- The updated scope tags for the segment.
+        scopeTags: {string : string}
+    end
+
+    -- Specifies the operation to perform on a segment during a mapping update. Specify one of a create, update, or delete operation.
+    record SegmentOperation
+        -- A create operation to add a new segment.
+        create: SegmentCreateOperation
+        -- An update operation to modify segment properties.
+        update: SegmentUpdateOperation
+        -- A delete operation to remove a segment from the mapping.
+        delete: SegmentDeleteOperation
     end
 
     -- A segment update to apply during a mapping update operation.
     record StartNetworkMigrationMappingUpdateSegment
         -- The ID of the segment to update.
         segmentID: string
+        -- An identifier that you choose for a segment created by this request. You can use it in other constructs in the same request to refer to the new segment.
+        segmentLogicalID: string
+        -- The operation to perform on the segment.
+        operation: SegmentOperation
         -- The updated target AWS account for the segment.
         targetAccount: string
         -- The updated scope tags for the segment.
@@ -2561,6 +2802,8 @@ local record M
         cidrMappings: {CidrMapping}
         -- The updated scope tags for the network migration definition.
         scopeTags: {string : string}
+        -- The updated type of the network migration definition.
+        definitionType: string
     end
 
     record UpdateNetworkMigrationDefinitionOutput
@@ -2574,6 +2817,8 @@ local record M
         description: string
         -- A list of source configurations for the network migration.
         sourceConfigurations: {SourceConfiguration}
+        -- Specifies the type of the definition. MIGRATION migrates an existing network. NEW_NETWORK designs a new network.
+        definitionType: string
         -- The S3 configuration for storing the target network artifacts.
         targetS3Configuration: TargetS3Configuration
         -- The target network configuration including topology and CIDR ranges.
@@ -2638,6 +2883,266 @@ local record M
         referencedSegments: {string}
     end
 
+    enum RemoteSourceActionInvocationStatus
+        "PENDING"
+        "IN_PROGRESS"
+        "DELAYED"
+        "SUCCESS"
+        "CANCELLED"
+        "TIMED_OUT"
+        "FAILED"
+        "CANCELLING"
+        "STALLED"
+    end
+
+    -- Filters for listing source action invocations.
+    record ListRemoteSourceActionInvocationsRequestFilters
+        -- A list of source server ARNs to filter by.
+        sourceServerArns: {string}
+        -- A list of source action ARNs to filter by.
+        remoteSourceActionArns: {string}
+        -- A list of invocation statuses to filter by.
+        statuses: {string}
+    end
+
+    record ListRemoteSourceActionInvocationsInput
+        -- The unique identifier of the job to list invocations for.
+        remoteSourceActionJobID: string
+        -- Filters to apply when listing invocations, such as source server or status.
+        filters: ListRemoteSourceActionInvocationsRequestFilters
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+        -- The token for the next page of results.
+        nextToken: string
+        -- Account ID.
+        accountID: string
+    end
+
+    -- The run of a source action on one source server as part of a job.
+    record RemoteSourceActionInvocation
+        -- The ARN of the source server.
+        sourceServerArn: string
+        -- The ARN of the source action.
+        remoteSourceActionArn: string
+        -- The ID of the AWS Systems Manager command that runs the source action on the connector.
+        ssmCommandInvocationID: string
+        -- The current status of the invocation.
+        status: string
+        -- The timestamp when the command started running.
+        startedAt: number
+        -- The timestamp when the command finished.
+        endedAt: number
+    end
+
+    record ListRemoteSourceActionInvocationsOutput
+        -- A list of source action invocations.
+        items: {RemoteSourceActionInvocation}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        nextToken: string
+    end
+
+    -- Filters for listing source action jobs.
+    record ListRemoteSourceActionJobsRequestFilters
+        -- A list of job IDs to filter by.
+        remoteSourceActionJobIDs: {string}
+    end
+
+    record ListRemoteSourceActionJobsInput
+        -- Filters to apply when listing source action jobs.
+        filters: ListRemoteSourceActionJobsRequestFilters
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+        -- The token for the next page of results.
+        nextToken: string
+        -- Account ID.
+        accountID: string
+    end
+
+    enum RemoteSourceActionJobStatus
+        "PENDING"
+        "RUNNING"
+        "COMPLETED"
+        "FAILED"
+        "STALLED"
+    end
+
+    -- A job that runs a source action on source servers through a connector.
+    record RemoteSourceActionJob
+        -- The unique identifier of the job.
+        remoteSourceActionJobID: string
+        -- The Amazon Resource Name (ARN) of the job.
+        arn: string
+        -- The current status of the job.
+        status: string
+        -- The ARNs of the source servers that the job runs on.
+        sourceServerArns: {string}
+        -- The ARNs of the source actions that the job runs.
+        remoteSourceActionArns: {string}
+        -- The ARN of the connector that runs the job.
+        connectorArn: string
+        -- The timestamp when the job started running.
+        startedAt: number
+        -- The timestamp when the job completed or failed.
+        endedAt: number
+        -- The reason the job failed.
+        statusReason: string
+        -- Tags assigned to the job.
+        tags: {string : string}
+    end
+
+    record ListRemoteSourceActionJobsOutput
+        -- A list of source action jobs.
+        items: {RemoteSourceActionJob}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        nextToken: string
+    end
+
+    record StartRemoteSourceActionJobInput
+        -- The ARNs of the source actions to run.
+        remoteSourceActionArns: {string}
+        -- The ARN of the connector that runs the source actions.
+        connectorArn: string
+        -- The ARNs of the source servers to run the source actions on.
+        sourceServerArns: {string}
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+        clientToken: string
+        -- Tags to assign to the job.
+        tags: {string : string}
+        -- Account ID.
+        accountID: string
+    end
+
+    record StartRemoteSourceActionJobOutput
+        -- The job that was started.
+        remoteSourceActionJob: RemoteSourceActionJob
+    end
+
+    record CreateRemoteSourceActionInput
+        -- The name of the source action.
+        name: string
+        -- A description of the source action.
+        description: string
+        -- AWS Systems Manager Parameter Store parameter name.
+        ssmParameterName: string
+        -- The maximum time, in seconds, that the script can run on each source server.
+        timeoutSeconds: number
+        -- The operating system of the source servers that the script runs on. Set to linux or windows to run the script only on source servers with that operating system, or all to run it on both.
+        operatingSystem: string
+        -- Tags to assign to the source action.
+        tags: {string : string}
+        -- Account ID.
+        accountID: string
+    end
+
+    record CreateRemoteSourceActionOutput
+        -- The unique identifier of the source action.
+        remoteSourceActionID: string
+        -- The Amazon Resource Name (ARN) of the source action.
+        arn: string
+        -- The name of the source action.
+        name: string
+        -- A description of the source action.
+        description: string
+        -- AWS Systems Manager Parameter Store parameter name.
+        ssmParameterName: string
+        -- The maximum time, in seconds, that the script can run on each source server.
+        timeoutSeconds: number
+        -- The operating system of the source servers that the script runs on. Absent when the script runs on both Linux and Windows.
+        operatingSystem: string
+        -- Tags assigned to the source action.
+        tags: {string : string}
+    end
+
+    record DeleteRemoteSourceActionInput
+        -- The unique identifier of the source action to delete.
+        remoteSourceActionID: string
+        -- Account ID.
+        accountID: string
+    end
+
+    record DeleteRemoteSourceActionOutput
+    end
+
+    -- Filters for listing source actions.
+    record ListRemoteSourceActionsRequestFilters
+        -- A list of source action IDs to filter by.
+        remoteSourceActionIDs: {string}
+    end
+
+    record ListRemoteSourceActionsInput
+        -- Filters to apply when listing source actions.
+        filters: ListRemoteSourceActionsRequestFilters
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+        -- The token for the next page of results.
+        nextToken: string
+        -- Account ID.
+        accountID: string
+    end
+
+    -- A source action, which references a script in AWS Systems Manager Parameter Store that Application Migration Service runs on source servers through a connector.
+    record RemoteSourceAction
+        -- The unique identifier of the source action.
+        remoteSourceActionID: string
+        -- The Amazon Resource Name (ARN) of the source action.
+        arn: string
+        -- The name of the source action.
+        name: string
+        -- A description of the source action.
+        description: string
+        -- AWS Systems Manager Parameter Store parameter name.
+        ssmParameterName: string
+        -- The maximum time, in seconds, that the script can run on each source server.
+        timeoutSeconds: number
+        -- The operating system of the source servers that the script runs on. Absent when the script runs on both Linux and Windows.
+        operatingSystem: string
+        -- Tags assigned to the source action.
+        tags: {string : string}
+    end
+
+    record ListRemoteSourceActionsOutput
+        -- A list of source actions.
+        items: {RemoteSourceAction}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        nextToken: string
+    end
+
+    record UpdateRemoteSourceActionInput
+        -- The unique identifier of the source action to update.
+        remoteSourceActionID: string
+        -- The updated name of the source action.
+        name: string
+        -- The updated description of the source action.
+        description: string
+        -- AWS Systems Manager Parameter Store parameter name.
+        ssmParameterName: string
+        -- The updated maximum time, in seconds, that the script can run on each source server.
+        timeoutSeconds: number
+        -- The updated operating system of the source servers that the script runs on. Set to linux or windows to run the script only on source servers with that operating system, or all to run it on both.
+        operatingSystem: string
+        -- Account ID.
+        accountID: string
+    end
+
+    record UpdateRemoteSourceActionOutput
+        -- The unique identifier of the source action.
+        remoteSourceActionID: string
+        -- The Amazon Resource Name (ARN) of the source action.
+        arn: string
+        -- The name of the source action.
+        name: string
+        -- A description of the source action.
+        description: string
+        -- AWS Systems Manager Parameter Store parameter name.
+        ssmParameterName: string
+        -- The maximum time, in seconds, that the script can run on each source server.
+        timeoutSeconds: number
+        -- The operating system of the source servers that the script runs on. Absent when the script runs on both Linux and Windows.
+        operatingSystem: string
+        -- Tags assigned to the source action.
+        tags: {string : string}
+    end
+
     enum ReplicationConfigurationDataPlaneRouting
         "PRIVATE_IP"
         "PUBLIC_IP"
@@ -2657,6 +3162,11 @@ local record M
     enum InternetProtocol
         "IPV4"
         "IPV6"
+    end
+
+    enum OutpostSnapshotLocation
+        "OUTPOST"
+        "REGION"
     end
 
     -- FSx for ONTAP storage configuration.
@@ -2713,6 +3223,8 @@ local record M
         internetProtocol: string
         -- Request to store snapshot on local zone during Replication Settings template creation.
         storeSnapshotOnLocalZone: boolean
+        -- Request to set the location of replication snapshots when the staging area subnet is on an AWS Outpost during Replication Settings template creation. Set to OUTPOST to keep replication snapshots on the Outpost, or REGION to store them in the AWS Region. Required when the staging area subnet is on an Outpost, and not allowed otherwise.
+        outpostSnapshotLocation: string
         -- Request to configure storage during Replication Settings template creation.
         storageConfiguration: StorageConfiguration
     end
@@ -2754,6 +3266,8 @@ local record M
         internetProtocol: string
         -- Replication Configuration template store snapshot on local zone.
         storeSnapshotOnLocalZone: boolean
+        -- Indicates the location of replication snapshots in the Replication Configuration template when the staging area subnet is on an AWS Outpost. OUTPOST keeps replication snapshots on the Outpost, and REGION stores them in the AWS Region.
+        outpostSnapshotLocation: string
         -- Replication Configuration template storage configuration.
         storageConfiguration: StorageConfiguration
     end
@@ -2812,6 +3326,8 @@ local record M
         internetProtocol: string
         -- Replication Configuration template store snapshot on local zone.
         storeSnapshotOnLocalZone: boolean
+        -- Indicates the location of replication snapshots in the Replication Configuration template when the staging area subnet is on an AWS Outpost. OUTPOST keeps replication snapshots on the Outpost, and REGION stores them in the AWS Region.
+        outpostSnapshotLocation: string
         -- Replication Configuration template storage configuration.
         storageConfiguration: StorageConfiguration
     end
@@ -2858,6 +3374,8 @@ local record M
         internetProtocol: string
         -- Update replication configuration template store snapshot on local zone request.
         storeSnapshotOnLocalZone: boolean
+        -- Updates the location of replication snapshots in the Replication Configuration template when the staging area subnet is on an AWS Outpost. Set to OUTPOST to keep replication snapshots on the Outpost, or REGION to store them in the AWS Region. Required when the staging area subnet is on an Outpost, and not allowed otherwise.
+        outpostSnapshotLocation: string
         -- Update replication configuration template storage configuration request.
         storageConfiguration: StorageConfiguration
     end
@@ -2899,6 +3417,8 @@ local record M
         internetProtocol: string
         -- Replication Configuration template store snapshot on local zone.
         storeSnapshotOnLocalZone: boolean
+        -- Indicates the location of replication snapshots in the Replication Configuration template when the staging area subnet is on an AWS Outpost. OUTPOST keeps replication snapshots on the Outpost, and REGION stores them in the AWS Region.
+        outpostSnapshotLocation: string
         -- Replication Configuration template storage configuration.
         storageConfiguration: StorageConfiguration
     end
@@ -3049,6 +3569,8 @@ local record M
         lastSnapshotDateTime: string
         -- Replication server instance ID.
         replicatorId: string
+        -- The ARN of the AWS Outpost that hosts the staging area, when the staging area subnet is on an Outpost.
+        stagingOutpostArn: string
     end
 
     enum FirstBoot
@@ -3467,6 +3989,45 @@ local record M
         enableMapAutoTagging: boolean
         -- Map auto tagging MPE ID.
         mapAutoTaggingMpeID: string
+        -- Map auto tagging key.
+        mapAutoTaggingKey: string
+    end
+
+    record GetLaunchConfigurationDefaultsInput
+        -- Request to get the launch configuration defaults by Source Server ID.
+        sourceServerID: string
+        -- Request to get the launch configuration defaults by Account ID.
+        accountID: string
+    end
+
+    enum DeleteOnTermination
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- Contains the Amazon Elastic Block Store (Amazon EBS) volume configuration for the disk mappings created later in the source server's Amazon Elastic Compute Cloud (Amazon EC2) launch template. Fields that aren't set get the service's default values.
+    record SourceServerVolumeConfiguration
+        -- EBS volume type.
+        volumeType: string
+        -- Provisioned IOPS, for io1, io2, io2a, gp3 and gp3a volumes.
+        iops: number
+        -- Throughput in MiB/s, for gp3 and gp3a volumes only.
+        throughput: number
+        -- Provisioned rate for volume initialization, in MiB/s.
+        volumeInitializationRate: number
+        -- Specifies whether the volume is deleted when the launched instance terminates.
+        deleteOnTermination: string
+    end
+
+    record GetLaunchConfigurationDefaultsOutput
+        -- Source Server ID of the launch configuration defaults.
+        sourceServerID: string
+        -- Disks up to this size, in GiB, use the small volume configuration, and larger disks use the large one. 0 means every disk uses the large one.
+        smallVolumeMaxSize: number
+        -- Volume configuration for disks up to smallVolumeMaxSize. Omitted when none of its fields is set.
+        smallVolumeConfiguration: SourceServerVolumeConfiguration
+        -- Volume configuration for disks larger than smallVolumeMaxSize. Omitted when none of its fields is set.
+        largeVolumeConfiguration: SourceServerVolumeConfiguration
     end
 
     record GetReplicationConfigurationInput
@@ -3539,8 +4100,42 @@ local record M
         internetProtocol: string
         -- Replication Configuration store snapshot on local zone.
         storeSnapshotOnLocalZone: boolean
+        -- Indicates the location of replication snapshots when the staging area subnet is on an AWS Outpost. OUTPOST keeps replication snapshots on the Outpost, and REGION stores them in the AWS Region.
+        outpostSnapshotLocation: string
         -- Replication Configuration storage configuration.
         storageConfiguration: StorageConfiguration
+    end
+
+    record ListRemoteSourceActionInvocationResultsInput
+        -- The unique identifier of the source server to list invocation results for.
+        sourceServerID: string
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+        -- The token for the next page of results.
+        nextToken: string
+        -- Account ID.
+        accountID: string
+    end
+
+    -- The latest invocation result of a source action on a source server.
+    record RemoteSourceActionInvocationResult
+        -- The unique identifier of the source action.
+        remoteSourceActionID: string
+        -- The ID of the account that owns the connector that ran the source action.
+        connectorOwnerAccountID: string
+        -- The status of the latest invocation.
+        status: string
+        -- The timestamp when the command started running.
+        startedAt: number
+        -- The timestamp when the command finished.
+        endedAt: number
+    end
+
+    record ListRemoteSourceActionInvocationResultsOutput
+        -- A list of source action invocation results.
+        items: {RemoteSourceActionInvocationResult}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        nextToken: string
     end
 
     -- Source server post migration custom action filters.
@@ -3958,6 +4553,8 @@ local record M
         enableMapAutoTagging: boolean
         -- Launch configuration map auto tagging MPE ID.
         mapAutoTaggingMpeID: string
+        -- Launch configuration map auto tagging key.
+        mapAutoTaggingKey: string
         -- Update Launch configuration Account ID.
         accountID: string
     end
@@ -3986,6 +4583,32 @@ local record M
         enableMapAutoTagging: boolean
         -- Map auto tagging MPE ID.
         mapAutoTaggingMpeID: string
+        -- Map auto tagging key.
+        mapAutoTaggingKey: string
+    end
+
+    record UpdateLaunchConfigurationDefaultsInput
+        -- Request to update the launch configuration defaults by Source Server ID.
+        sourceServerID: string
+        -- Request to update the launch configuration defaults by Account ID.
+        accountID: string
+        -- Disks up to this size, in GiB, use the small volume configuration, and larger disks use the large one. 0 means every disk uses the large one. If you omit it, the current value is kept.
+        smallVolumeMaxSize: number
+        -- Volume configuration for disks up to smallVolumeMaxSize. If you omit it, the current one is kept. If you send it, it replaces the current one: fields you omit are cleared, and an empty configuration, {}, clears all of them.
+        smallVolumeConfiguration: SourceServerVolumeConfiguration
+        -- Volume configuration for disks larger than smallVolumeMaxSize. If you omit it, the current one is kept. If you send it, it replaces the current one: fields you omit are cleared, and an empty configuration, {}, clears all of them.
+        largeVolumeConfiguration: SourceServerVolumeConfiguration
+    end
+
+    record UpdateLaunchConfigurationDefaultsOutput
+        -- Source Server ID of the launch configuration defaults.
+        sourceServerID: string
+        -- Disks up to this size, in GiB, use the small volume configuration, and larger disks use the large one. 0 means every disk uses the large one.
+        smallVolumeMaxSize: number
+        -- Volume configuration for disks up to smallVolumeMaxSize. Omitted when none of its fields is set.
+        smallVolumeConfiguration: SourceServerVolumeConfiguration
+        -- Volume configuration for disks larger than smallVolumeMaxSize. Omitted when none of its fields is set.
+        largeVolumeConfiguration: SourceServerVolumeConfiguration
     end
 
     record UpdateReplicationConfigurationInput
@@ -4027,6 +4650,8 @@ local record M
         internetProtocol: string
         -- Update replication configuration store snapshot on local zone.
         storeSnapshotOnLocalZone: boolean
+        -- Updates the location of replication snapshots when the staging area subnet is on an AWS Outpost. Set to OUTPOST to keep replication snapshots on the Outpost, or REGION to store them in the AWS Region. Required when the staging area subnet is on an Outpost, and not allowed otherwise.
+        outpostSnapshotLocation: string
         -- Update replication configuration storage configuration.
         storageConfiguration: StorageConfiguration
     end
@@ -4068,6 +4693,8 @@ local record M
         internetProtocol: string
         -- Replication Configuration store snapshot on local zone.
         storeSnapshotOnLocalZone: boolean
+        -- Indicates the location of replication snapshots when the staging area subnet is on an AWS Outpost. OUTPOST keeps replication snapshots on the Outpost, and REGION stores them in the AWS Region.
+        outpostSnapshotLocation: string
         -- Replication Configuration storage configuration.
         storageConfiguration: StorageConfiguration
     end

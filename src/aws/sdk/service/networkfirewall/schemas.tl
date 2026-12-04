@@ -134,6 +134,10 @@ M.ServerCertificateScopes = schema.new({ type = "list", list_member = M.ServerCe
 
 M.LogDestinationMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.PublicIPv6Addresses = schema.new({ type = "list", list_member = prelude.String })
+
+M.PublicIPv4Addresses = schema.new({ type = "list", list_member = prelude.String })
+
 M.VariableDefinitionList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ContextDefinitionList = schema.new({ type = "list", list_member = prelude.String })
@@ -324,6 +328,27 @@ M.Address = schema.new({
     },
 })
 
+M.AddressTranslations = schema.new({
+    id = id.from(_N, "AddressTranslations"),
+    type = "structure",
+    members = {
+        PublicIPv6Addresses = schema.new({
+            id = id.from(_N, "AddressTranslations", "PublicIPv6Addresses"),
+            type = "list",
+            name = "PublicIPv6Addresses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        PublicIPv4Addresses = schema.new({
+            id = id.from(_N, "AddressTranslations", "PublicIPv4Addresses"),
+            type = "list",
+            name = "PublicIPv4Addresses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.AnalysisReport = schema.new({
     id = id.from(_N, "AnalysisReport"),
     type = "structure",
@@ -506,6 +531,12 @@ M.AssociateAvailabilityZonesInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        FirewallType = schema.new({
+            id = id.from(_N, "AssociateAvailabilityZonesInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -619,6 +650,12 @@ M.AssociateFirewallPolicyInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        FirewallType = schema.new({
+            id = id.from(_N, "AssociateFirewallPolicyInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1263,6 +1300,22 @@ M.EncryptionConfiguration = schema.new({
     },
 })
 
+M.IgwFirewallConfiguration = schema.new({
+    id = id.from(_N, "IgwFirewallConfiguration"),
+    type = "structure",
+    members = {
+        EnforcementMode = schema.new({
+            id = id.from(_N, "IgwFirewallConfiguration", "EnforcementMode"),
+            type = "string",
+            name = "EnforcementMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ListenerProperty = schema.new({
     id = id.from(_N, "ListenerProperty"),
     type = "structure",
@@ -1448,6 +1501,13 @@ M.CreateFirewallInput = schema.new({
                 [traits.DEFAULT] = { value = false },
             },
         }),
+        IgwFirewallConfiguration = schema.new({
+            id = id.from(_N, "CreateFirewallInput", "IgwFirewallConfiguration"),
+            type = "structure",
+            name = "IgwFirewallConfiguration",
+            target_id = id.from(_N, "IgwFirewallConfiguration"),
+            target = M.IgwFirewallConfiguration,
+        }),
         NatGatewayCreateMappings = schema.new({
             id = id.from(_N, "CreateFirewallInput", "NatGatewayCreateMappings"),
             type = "list",
@@ -1619,6 +1679,13 @@ M.Firewall = schema.new({
                 [traits.DEFAULT] = { value = false },
             },
         }),
+        IgwFirewallConfiguration = schema.new({
+            id = id.from(_N, "Firewall", "IgwFirewallConfiguration"),
+            type = "structure",
+            name = "IgwFirewallConfiguration",
+            target_id = id.from(_N, "IgwFirewallConfiguration"),
+            target = M.IgwFirewallConfiguration,
+        }),
         NatGatewayCreateMappings = schema.new({
             id = id.from(_N, "Firewall", "NatGatewayCreateMappings"),
             type = "list",
@@ -1735,6 +1802,13 @@ M.SyncState = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = M.PerObjectStatus,
+        }),
+        AddressTranslations = schema.new({
+            id = id.from(_N, "SyncState", "AddressTranslations"),
+            type = "structure",
+            name = "AddressTranslations",
+            target_id = id.from(_N, "AddressTranslations"),
+            target = M.AddressTranslations,
         }),
         NatGatewayAttachments = schema.new({
             id = id.from(_N, "SyncState", "NatGatewayAttachments"),
@@ -4216,6 +4290,12 @@ M.DeleteFirewallInput = schema.new({
             name = "FirewallArn",
             target_id = prelude.String.id,
         }),
+        FirewallType = schema.new({
+            id = id.from(_N, "DeleteFirewallInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
+        }),
         DeleteAssociatedNatGateways = schema.new({
             id = id.from(_N, "DeleteFirewallInput", "DeleteAssociatedNatGateways"),
             type = "boolean",
@@ -4687,6 +4767,12 @@ M.DescribeFirewallInput = schema.new({
             name = "FirewallArn",
             target_id = prelude.String.id,
         }),
+        FirewallType = schema.new({
+            id = id.from(_N, "DescribeFirewallInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5082,6 +5168,12 @@ M.DescribeLoggingConfigurationInput = schema.new({
             id = id.from(_N, "DescribeLoggingConfigurationInput", "FirewallName"),
             type = "string",
             name = "FirewallName",
+            target_id = prelude.String.id,
+        }),
+        FirewallType = schema.new({
+            id = id.from(_N, "DescribeLoggingConfigurationInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
             target_id = prelude.String.id,
         }),
     },
@@ -5765,6 +5857,12 @@ M.DisassociateAvailabilityZonesInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        FirewallType = schema.new({
+            id = id.from(_N, "DisassociateAvailabilityZonesInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -6346,6 +6444,12 @@ M.ListFirewallsInput = schema.new({
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+        }),
+        FirewallType = schema.new({
+            id = id.from(_N, "ListFirewallsInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -7519,6 +7623,12 @@ M.UpdateFirewallAnalysisSettingsInput = schema.new({
             name = "UpdateToken",
             target_id = prelude.String.id,
         }),
+        FirewallType = schema.new({
+            id = id.from(_N, "UpdateFirewallAnalysisSettingsInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -7586,6 +7696,12 @@ M.UpdateFirewallDeleteProtectionInput = schema.new({
                 [traits.DEFAULT] = { value = false },
             },
         }),
+        FirewallType = schema.new({
+            id = id.from(_N, "UpdateFirewallDeleteProtectionInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -7651,6 +7767,12 @@ M.UpdateFirewallDescriptionInput = schema.new({
             name = "Description",
             target_id = prelude.String.id,
         }),
+        FirewallType = schema.new({
+            id = id.from(_N, "UpdateFirewallDescriptionInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -7713,6 +7835,12 @@ M.UpdateFirewallEncryptionConfigurationInput = schema.new({
             name = "EncryptionConfiguration",
             target_id = id.from(_N, "EncryptionConfiguration"),
             target = M.EncryptionConfiguration,
+        }),
+        FirewallType = schema.new({
+            id = id.from(_N, "UpdateFirewallEncryptionConfigurationInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -7867,6 +7995,12 @@ M.UpdateFirewallPolicyChangeProtectionInput = schema.new({
                 [traits.DEFAULT] = { value = false },
             },
         }),
+        FirewallType = schema.new({
+            id = id.from(_N, "UpdateFirewallPolicyChangeProtectionInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -8004,6 +8138,12 @@ M.UpdateLoggingConfigurationInput = schema.new({
             id = id.from(_N, "UpdateLoggingConfigurationInput", "FirewallName"),
             type = "string",
             name = "FirewallName",
+            target_id = prelude.String.id,
+        }),
+        FirewallType = schema.new({
+            id = id.from(_N, "UpdateLoggingConfigurationInput", "FirewallType"),
+            type = "string",
+            name = "FirewallType",
             target_id = prelude.String.id,
         }),
         LoggingConfiguration = schema.new({

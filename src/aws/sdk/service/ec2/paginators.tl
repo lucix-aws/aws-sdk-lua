@@ -1714,6 +1714,60 @@ function M.items_describe_secondary_interfaces(client, input)
     })
 end
 
+--- Returns a page iterator for describeSecondaryNetworkAclAssociations.
+function M.pages_describe_secondary_network_acl_associations(client, input)
+    return paginator.pages(client, "describeSecondaryNetworkAclAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SecondaryNetworkAclAssociations",
+    })
+end
+
+--- Returns an item iterator for describeSecondaryNetworkAclAssociations.
+function M.items_describe_secondary_network_acl_associations(client, input)
+    return paginator.items(client, "describeSecondaryNetworkAclAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SecondaryNetworkAclAssociations",
+    })
+end
+
+--- Returns a page iterator for describeSecondaryNetworkAclEntries.
+function M.pages_describe_secondary_network_acl_entries(client, input)
+    return paginator.pages(client, "describeSecondaryNetworkAclEntries", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SecondaryNetworkAclEntries",
+    })
+end
+
+--- Returns an item iterator for describeSecondaryNetworkAclEntries.
+function M.items_describe_secondary_network_acl_entries(client, input)
+    return paginator.items(client, "describeSecondaryNetworkAclEntries", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SecondaryNetworkAclEntries",
+    })
+end
+
+--- Returns a page iterator for describeSecondaryNetworkAcls.
+function M.pages_describe_secondary_network_acls(client, input)
+    return paginator.pages(client, "describeSecondaryNetworkAcls", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SecondaryNetworkAcls",
+    })
+end
+
+--- Returns an item iterator for describeSecondaryNetworkAcls.
+function M.items_describe_secondary_network_acls(client, input)
+    return paginator.items(client, "describeSecondaryNetworkAcls", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SecondaryNetworkAcls",
+    })
+end
+
 --- Returns a page iterator for describeSecondaryNetworks.
 function M.pages_describe_secondary_networks(client, input)
     return paginator.pages(client, "describeSecondaryNetworks", input, {
@@ -2305,6 +2359,150 @@ function M.items_describe_verified_access_trust_providers(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "VerifiedAccessTrustProviders",
+    })
+end
+
+--- Returns a page iterator for describeVirtualEdgeNetworkGatewayAllowedAdvertisements.
+function M.pages_describe_virtual_edge_network_gateway_allowed_advertisements(client, input)
+    return paginator.pages(client, "describeVirtualEdgeNetworkGatewayAllowedAdvertisements", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayAllowedAdvertisements",
+    })
+end
+
+--- Returns an item iterator for describeVirtualEdgeNetworkGatewayAllowedAdvertisements.
+function M.items_describe_virtual_edge_network_gateway_allowed_advertisements(client, input)
+    return paginator.items(client, "describeVirtualEdgeNetworkGatewayAllowedAdvertisements", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayAllowedAdvertisements",
+    })
+end
+
+--- Returns a page iterator for describeVirtualEdgeNetworkGatewayRouteTableAssociations.
+function M.pages_describe_virtual_edge_network_gateway_route_table_associations(client, input)
+    return paginator.pages(client, "describeVirtualEdgeNetworkGatewayRouteTableAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRouteTableAssociations",
+    })
+end
+
+--- Returns an item iterator for describeVirtualEdgeNetworkGatewayRouteTableAssociations.
+function M.items_describe_virtual_edge_network_gateway_route_table_associations(client, input)
+    return paginator.items(client, "describeVirtualEdgeNetworkGatewayRouteTableAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRouteTableAssociations",
+    })
+end
+
+--- Returns a page iterator for describeVirtualEdgeNetworkGatewayRouteTableFib.
+function M.pages_describe_virtual_edge_network_gateway_route_table_fib(client, input)
+    return paginator.pages(client, "describeVirtualEdgeNetworkGatewayRouteTableFib", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRoutes",
+    })
+end
+
+--- Returns an item iterator for describeVirtualEdgeNetworkGatewayRouteTableFib.
+function M.items_describe_virtual_edge_network_gateway_route_table_fib(client, input)
+    return paginator.items(client, "describeVirtualEdgeNetworkGatewayRouteTableFib", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRoutes",
+    })
+end
+
+--- Returns a page iterator for describeVirtualEdgeNetworkGatewayRouteTableRib.
+function M.pages_describe_virtual_edge_network_gateway_route_table_rib(client, input)
+    return paginator.pages(client, "describeVirtualEdgeNetworkGatewayRouteTableRib", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRoutes",
+    })
+end
+
+--- Returns an item iterator for describeVirtualEdgeNetworkGatewayRouteTableRib.
+function M.items_describe_virtual_edge_network_gateway_route_table_rib(client, input)
+    return paginator.items(client, "describeVirtualEdgeNetworkGatewayRouteTableRib", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRoutes",
+    })
+end
+
+--- Returns a page iterator for describeVirtualEdgeNetworkGatewayRouteTables.
+function M.pages_describe_virtual_edge_network_gateway_route_tables(client, input)
+    return paginator.pages(client, "describeVirtualEdgeNetworkGatewayRouteTables", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRouteTables",
+    })
+end
+
+--- Returns an item iterator for describeVirtualEdgeNetworkGatewayRouteTables.
+function M.items_describe_virtual_edge_network_gateway_route_tables(client, input)
+    return paginator.items(client, "describeVirtualEdgeNetworkGatewayRouteTables", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRouteTables",
+    })
+end
+
+--- Returns a page iterator for describeVirtualEdgeNetworkGatewayRoutes.
+function M.pages_describe_virtual_edge_network_gateway_routes(client, input)
+    return paginator.pages(client, "describeVirtualEdgeNetworkGatewayRoutes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRoutes",
+    })
+end
+
+--- Returns an item iterator for describeVirtualEdgeNetworkGatewayRoutes.
+function M.items_describe_virtual_edge_network_gateway_routes(client, input)
+    return paginator.items(client, "describeVirtualEdgeNetworkGatewayRoutes", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGatewayRoutes",
+    })
+end
+
+--- Returns a page iterator for describeVirtualEdgeNetworkGateways.
+function M.pages_describe_virtual_edge_network_gateways(client, input)
+    return paginator.pages(client, "describeVirtualEdgeNetworkGateways", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGateways",
+    })
+end
+
+--- Returns an item iterator for describeVirtualEdgeNetworkGateways.
+function M.items_describe_virtual_edge_network_gateways(client, input)
+    return paginator.items(client, "describeVirtualEdgeNetworkGateways", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkGateways",
+    })
+end
+
+--- Returns a page iterator for describeVirtualEdgeNetworkRouteServerPeers.
+function M.pages_describe_virtual_edge_network_route_server_peers(client, input)
+    return paginator.pages(client, "describeVirtualEdgeNetworkRouteServerPeers", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkRouteServerPeers",
+    })
+end
+
+--- Returns an item iterator for describeVirtualEdgeNetworkRouteServerPeers.
+function M.items_describe_virtual_edge_network_route_server_peers(client, input)
+    return paginator.items(client, "describeVirtualEdgeNetworkRouteServerPeers", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "VirtualEdgeNetworkRouteServerPeers",
     })
 end
 

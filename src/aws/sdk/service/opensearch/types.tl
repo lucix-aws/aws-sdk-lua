@@ -1134,6 +1134,42 @@ local record M
         UseOffPeakWindow: boolean
     end
 
+    -- Encryption settings for the tables in a service-managed Amazon S3 Tables
+    -- catalog.
+    record S3TablesEncryptionConfiguration
+        -- Whether to encrypt the tables with the AWS KMS key specified in
+        -- KmsKeyArn.
+        Enabled: boolean
+        -- The ARN of the AWS KMS key to encrypt the tables with. Takes the form
+        -- arn:aws:kms:region:account-id:key/key-id.
+        KmsKeyArn: string
+    end
+
+    -- Configuration for an Amazon S3 Tables catalog that OpenSearch Service creates and
+    -- manages for the domain.
+    record ServiceManagedS3TablesCatalog
+        -- Encryption settings for the tables in the catalog.
+        EncryptionConfiguration: S3TablesEncryptionConfiguration
+    end
+
+    -- The catalog that a domain publishes to. Specify exactly one catalog type.
+    record CatalogConfiguration
+        -- An Amazon S3 Tables catalog that OpenSearch Service creates and manages for the
+        -- domain.
+        ServiceManagedS3Tables: ServiceManagedS3TablesCatalog
+    end
+
+    -- Container for the parameters that configure the domain's integration with a data
+    -- catalog, so that the domain can publish its data as tables. The only supported
+    -- catalog is an Amazon S3 Tables catalog that OpenSearch Service creates and manages
+    -- for the domain.
+    record CatalogOptions
+        -- Whether the domain publishes data to the catalog.
+        Enabled: boolean
+        -- The catalog that the domain publishes to.
+        Catalog: CatalogConfiguration
+    end
+
     -- Container for the parameters required to enable cold storage for an OpenSearch Service
     -- domain. For more information, see Cold storage for
     -- Amazon OpenSearch Service.
@@ -1644,6 +1680,9 @@ local record M
         AdvancedOptions: {string : string}
         -- Key-value pairs to configure log publishing.
         LogPublishingOptions: {string : LogPublishingOption}
+        -- Options for publishing the domain's data to a data catalog, such as a
+        -- service-managed Amazon S3 Tables catalog.
+        CatalogOptions: CatalogOptions
         -- Additional options for the domain endpoint, such as whether to require HTTPS for all
         -- traffic.
         DomainEndpointOptions: DomainEndpointOptions
@@ -1900,6 +1939,8 @@ local record M
         AdvancedOptions: {string : string}
         -- Log publishing options for the domain.
         LogPublishingOptions: {string : LogPublishingOption}
+        -- The catalog options for the domain.
+        CatalogOptions: CatalogOptions
         -- The current status of the domain's service software.
         ServiceSoftwareOptions: ServiceSoftwareOptions
         -- Additional options for the domain endpoint, such as whether to require HTTPS for all
@@ -2693,6 +2734,14 @@ local record M
         Status: AutoTuneStatus
     end
 
+    -- The configured catalog options for the domain and their current status.
+    record CatalogOptionsStatus
+        -- The catalog options configured for the domain.
+        Options: CatalogOptions
+        -- The status of the catalog options for the domain.
+        Status: OptionStatus
+    end
+
     -- The cluster configuration status for a domain.
     record ClusterConfigStatus
         -- Cluster configuration options for the specified domain.
@@ -2865,6 +2914,8 @@ local record M
         AdvancedOptions: AdvancedOptionsStatus
         -- Key-value pairs to configure log publishing.
         LogPublishingOptions: LogPublishingOptionsStatus
+        -- The catalog options configured for the domain and their current status.
+        CatalogOptions: CatalogOptionsStatus
         -- Additional options for the domain endpoint, such as whether to require HTTPS for all
         -- traffic.
         DomainEndpointOptions: DomainEndpointOptionsStatus
@@ -5130,6 +5181,9 @@ local record M
         IPAddressType: string
         -- Options to publish OpenSearch logs to Amazon CloudWatch Logs.
         LogPublishingOptions: {string : LogPublishingOption}
+        -- Options for publishing the domain's data to a data catalog, such as a
+        -- service-managed Amazon S3 Tables catalog.
+        CatalogOptions: CatalogOptions
         -- Encryption at rest options for the domain.
         EncryptionAtRestOptions: EncryptionAtRestOptions
         -- Additional options for the domain endpoint, such as whether to require HTTPS for all

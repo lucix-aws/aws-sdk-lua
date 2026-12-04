@@ -101,6 +101,105 @@ local record M
         AccessLocation: GeneralName
     end
 
+    -- Tags are labels that you can use to identify and organize your private CAs. Each tag consists of a key and an optional value. You can associate up to 50 tags with a private CA. To add one or more tags to a private CA, call the TagCertificateAuthority action. To remove a tag, call the UntagCertificateAuthority action.
+    record Tag
+        -- Key (name) of the tag.
+        Key: string
+        -- Value of the tag.
+        Value: string
+    end
+
+    -- Describes a replica to create in a BatchCreateCertificateAuthorityReplica request.
+    record BatchCreateCertificateAuthorityReplicaRequestEntry
+        -- The Amazon Web Services Region in which to create the replica. Specify a Region other than the Region of the primary CA. If the Region is an opt-in Region, you must enable it for your account first.
+        ReplicaRegion: string
+        -- The key-value pairs to attach to the replica. You can attach up to 50 tags to a private CA. Amazon Web Services Private CA doesn't copy the tags of the primary CA to the replica.
+        Tags: {Tag}
+        -- A unique, case-sensitive string that ensures the BatchCreateCertificateAuthorityReplica request for this Region completes no more than one time. If this token matches a previous request, Amazon Web Services Private CA returns the same replica instead of creating another one.
+        IdempotencyToken: string
+    end
+
+    record BatchCreateCertificateAuthorityReplicaInput
+        -- The Amazon Resource Name (ARN) of the primary CA to replicate. This must be of the form: arn:aws:acm-pca:region:account:certificate-authority/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111
+        CertificateAuthorityArn: string
+        -- The replicas to create, one entry for each replica Region. You can specify up to 20 entries.
+        Replicas: {BatchCreateCertificateAuthorityReplicaRequestEntry}
+    end
+
+    enum ReplicaFailureReason
+        "REQUEST_TIMED_OUT"
+        "LIMIT_EXCEEDED"
+        "INVALID_TAG"
+        "CONFLICT"
+        "REQUEST_IN_PROGRESS"
+        "OTHER"
+    end
+
+    -- Describes a replica Region where a BatchCreateCertificateAuthorityReplica request failed.
+    record FailedReplica
+        -- The replica Region where the request failed.
+        Region: string
+        -- The reason Amazon Web Services Private CA could not create the replica. Valid values: CONFLICT – The Region already has a replica of the CA. You don't need to retry this Region. INVALID_TAG – A tag for the replica is not valid. Fix the tag, and then retry the Region. LIMIT_EXCEEDED – The Region is at its quota for CAs. Delete a CA in the Region or request a quota increase, and then retry the Region. OTHER – The request failed for another reason. For details, see Message. REQUEST_IN_PROGRESS – An earlier request with the same idempotency token hasn't finished. Retry the Region later. REQUEST_TIMED_OUT – The request for the Region didn't finish in time. Retry the Region.
+        FailureReason: string
+        -- A description of the failure.
+        Message: string
+    end
+
+    enum FailureReason
+        "REQUEST_TIMED_OUT"
+        "UNSUPPORTED_ALGORITHM"
+        "OTHER"
+    end
+
+    enum CertificateAuthorityStatus
+        "CREATING"
+        "PENDING_CERTIFICATE"
+        "ACTIVE"
+        "DELETED"
+        "DISABLED"
+        "EXPIRED"
+        "FAILED"
+    end
+
+    -- Contains information about a replica of a multi-Region private certificate authority (CA).
+    record Replica
+        -- The Amazon Resource Name (ARN) of the replica.
+        Arn: string
+        -- The Amazon Web Services Region of the replica.
+        Region: string
+        -- The status of the replica. Valid values: CREATING – Amazon Web Services Private CA is creating the replica. ACTIVE – The replica is active. DISABLED – The replica is disabled. FAILED – Amazon Web Services Private CA could not create the replica. For the cause, see FailureReason.
+        Status: string
+        -- The reason Amazon Web Services Private CA could not create the replica.
+        FailureReason: string
+    end
+
+    record BatchCreateCertificateAuthorityReplicaOutput
+        -- The replicas that Amazon Web Services Private CA started to create. A new replica has the status CREATING. If you retry an entry with the same idempotency token, Amazon Web Services Private CA returns the replica from the original request.
+        Successful: {Replica}
+        -- The replica Regions where the request failed, with the reason for each failure.
+        Failed: {FailedReplica}
+    end
+
+    -- One or more of the specified arguments was not valid.
+    record InvalidArgsException
+        message: string
+    end
+
+    -- The requested Amazon Resource Name (ARN) does not refer to an existing resource.
+    record InvalidArnException
+        message: string
+    end
+
+    -- The state of the private CA does not allow this action to occur.
+    record InvalidStateException
+        message: string
+    end
+
+    -- A resource such as a private CA, S3 bucket, certificate, audit report, or policy cannot be found.
+    record ResourceNotFoundException
+        message: string
+    end
+
     -- Defines one or more purposes for which the key contained in the certificate can be used. Default value for each option is false.
     record KeyUsage
         -- Key can be used for digital signing.
@@ -235,17 +334,16 @@ local record M
         OcspConfiguration: OcspConfiguration
     end
 
-    -- Tags are labels that you can use to identify and organize your private CAs. Each tag consists of a key and an optional value. You can associate up to 50 tags with a private CA. To add one or more tags to a private CA, call the TagCertificateAuthority action. To remove a tag, call the UntagCertificateAuthority action.
-    record Tag
-        -- Key (name) of the tag.
-        Key: string
-        -- Value of the tag.
-        Value: string
+    -- Contains service-affiliation details, such as the affiliated Amazon Web Services service code, for a service-affiliated private certificate authority (CA). Only the Amazon Web Services service that the CA is affiliated with can issue certificates from it. This field is present only for service-affiliated CAs.
+    record ServiceAffiliation
+        -- A code identifying the Amazon Web Services service that the private CA is affiliated with.
+        ServiceAffiliationCode: string
     end
 
     enum CertificateAuthorityUsageMode
         "GENERAL_PURPOSE"
         "SHORT_LIVED_CERTIFICATE"
+        "SERVICE_AFFILIATED"
     end
 
     record CreateCertificateAuthorityInput
@@ -261,18 +359,15 @@ local record M
         KeyStorageSecurityStandard: string
         -- Key-value pairs that will be attached to the new private CA. You can associate up to 50 tags with a private CA. For information using tags with IAM to manage permissions, see Controlling Access Using IAM Tags.
         Tags: {Tag}
-        -- Specifies whether the CA issues general-purpose certificates that typically require a revocation mechanism, or short-lived certificates that may optionally omit revocation because they expire quickly. Short-lived certificate validity is limited to seven days. The default value is GENERAL_PURPOSE.
+        -- Specifies whether the CA issues general-purpose certificates that typically require a revocation mechanism, short-lived certificates that might omit revocation because they expire quickly, or certificates that only an affiliated Amazon Web Services service can issue. Short-lived certificate validity is limited to seven days. For SERVICE_AFFILIATED, you must also specify ServiceAffiliation. You can't change the usage mode after you create the CA. The default value is GENERAL_PURPOSE.
         UsageMode: string
+        -- Specifies the Amazon Web Services service that can issue certificates from the new private CA. Specify this parameter when you set UsageMode to SERVICE_AFFILIATED. You can't change the service affiliation after you create the CA.
+        ServiceAffiliation: ServiceAffiliation
     end
 
     record CreateCertificateAuthorityOutput
         -- If successful, the Amazon Resource Name (ARN) of the certificate authority (CA). This is of the form: arn:aws:acm-pca:region:account:certificate-authority/12345678-1234-1234-1234-123456789012 .
         CertificateAuthorityArn: string
-    end
-
-    -- One or more of the specified arguments was not valid.
-    record InvalidArgsException
-        message: string
     end
 
     -- The resource policy is invalid or is missing a required statement. For general information about IAM policy and statement structure, see Overview of JSON Policies.
@@ -288,6 +383,23 @@ local record M
     -- An Amazon Web Services Private CA quota has been exceeded. See the exception message returned to determine the quota that was exceeded.
     record LimitExceededException
         message: string
+    end
+
+    -- The request was rejected because it conflicts with the current state of the specified resource.
+    record ConflictException
+        message: string
+        -- The identifier of the resource involved in the conflict.
+        resourceId: string
+    end
+
+    record CreateCertificateAuthorityAssociationInput
+        -- The Amazon Resource Name (ARN) of the service-affiliated private CA to associate the resource with.
+        CertificateAuthorityArn: string
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services resource to associate with the private CA.
+        AssociatedResourceArn: string
+    end
+
+    record CreateCertificateAuthorityAssociationOutput
     end
 
     enum AuditReportResponseFormat
@@ -311,13 +423,8 @@ local record M
         S3Key: string
     end
 
-    -- The requested Amazon Resource Name (ARN) does not refer to an existing resource.
-    record InvalidArnException
-        message: string
-    end
-
-    -- The state of the private CA does not allow this action to occur.
-    record InvalidStateException
+    -- The request action cannot be performed or is prohibited.
+    record InvalidRequestException
         message: string
     end
 
@@ -331,15 +438,30 @@ local record M
         message: string
     end
 
-    -- A resource such as a private CA, S3 bucket, certificate, audit report, or policy cannot be found.
-    record ResourceNotFoundException
-        message: string
+    record CreateCertificateAuthorityReplicaInput
+        -- The Amazon Resource Name (ARN) of the primary CA to replicate. This must be of the form: arn:aws:acm-pca:region:account:certificate-authority/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111
+        CertificateAuthorityArn: string
+        -- The Amazon Web Services Region in which to create the replica. Specify a Region other than the Region of the primary CA. If the Region is an opt-in Region, you must enable it for your account first.
+        ReplicaRegion: string
+        -- The key-value pairs to attach to the replica. You can attach up to 50 tags to a private CA. Amazon Web Services Private CA doesn't copy the tags of the primary CA to the replica.
+        Tags: {Tag}
+        -- A unique, case-sensitive string that ensures the request completes no more than one time. If this token matches a previous request, Amazon Web Services Private CA returns the same replica instead of creating another one. If you don't specify an idempotency token, the Amazon Web Services SDK generates one for you.
+        IdempotencyToken: string
+    end
+
+    record CreateCertificateAuthorityReplicaOutput
+        -- The replica that Amazon Web Services Private CA started to create. A new replica has the status CREATING. If you retry the request with the same idempotency token, Amazon Web Services Private CA returns the replica from the original request.
+        Replica: Replica
     end
 
     enum ActionType
         "IssueCertificate"
         "GetCertificate"
         "ListPermissions"
+        "CreateCertificateAuthorityAssociation"
+        "DescribeCertificateAuthority"
+        "GetCertificateAuthorityCertificate"
+        "DeleteCertificateAuthorityAssociation"
     end
 
     record CreatePermissionInput
@@ -376,6 +498,21 @@ local record M
     record DeleteCertificateAuthorityOutput
     end
 
+    -- The requested resource can not be deleted or modified because it is currently in use.
+    record ResourceInUseException
+        message: string
+    end
+
+    record DeleteCertificateAuthorityAssociationInput
+        -- The Amazon Resource Name (ARN) of the service-affiliated private CA whose association you want to remove.
+        CertificateAuthorityArn: string
+        -- The Amazon Resource Name (ARN) of the associated Amazon Web Services resource to remove.
+        AssociatedResourceArn: string
+    end
+
+    record DeleteCertificateAuthorityAssociationOutput
+    end
+
     record DeletePermissionInput
         -- The Amazon Resource Number (ARN) of the private CA that issued the permissions. You can find the CA's ARN by calling the ListCertificateAuthorities action. This must have the following form: arn:aws:acm-pca:region:account:certificate-authority/12345678-1234-1234-1234-123456789012 .
         CertificateAuthorityArn: string
@@ -406,20 +543,15 @@ local record M
         CertificateAuthorityArn: string
     end
 
-    enum FailureReason
-        "REQUEST_TIMED_OUT"
-        "UNSUPPORTED_ALGORITHM"
-        "OTHER"
+    enum MultiRegionType
+        "PRIMARY"
+        "REPLICA"
     end
 
-    enum CertificateAuthorityStatus
-        "CREATING"
-        "PENDING_CERTIFICATE"
-        "ACTIVE"
-        "DELETED"
-        "DISABLED"
-        "EXPIRED"
-        "FAILED"
+    -- Contains information about the role of a private CA in a multi-Region CA.
+    record MultiRegionConfiguration
+        -- Whether the private CA is the primary (PRIMARY) or a replica (REPLICA) of a multi-Region CA.
+        MultiRegionType: string
     end
 
     -- Contains information about your private certificate authority (CA). Your private CA can issue and revoke X.509 digital certificates. Digital certificates verify that the entity named in the certificate Subject field owns or controls the public key contained in the Subject Public Key Info field. Call the CreateCertificateAuthority action to create your private CA. You must then call the GetCertificateAuthorityCertificate action to retrieve a private CA certificate signing request (CSR). Sign the CSR with your Amazon Web Services Private CA-hosted or on-premises root or subordinate CA certificate. Call the ImportCertificateAuthorityCertificate action to import the signed certificate into Certificate Manager (ACM).
@@ -452,8 +584,12 @@ local record M
         RestorableUntil: number
         -- Defines a cryptographic key management compliance standard for handling and protecting CA keys. Default: FIPS_140_2_LEVEL_3_OR_HIGHER Starting January 26, 2023, Amazon Web Services Private CA protects all CA private keys in non-China regions using hardware security modules (HSMs) that comply with FIPS PUB 140-2 Level 3. For information about security standard support in different Amazon Web Services Regions, see Storage and security compliance of Amazon Web Services Private CA private keys.
         KeyStorageSecurityStandard: string
-        -- Specifies whether the CA issues general-purpose certificates that typically require a revocation mechanism, or short-lived certificates that may optionally omit revocation because they expire quickly. Short-lived certificate validity is limited to seven days. The default value is GENERAL_PURPOSE.
+        -- Specifies whether the CA issues general-purpose certificates that typically require a revocation mechanism, short-lived certificates that might omit revocation because they expire quickly, or certificates that only an affiliated Amazon Web Services service can issue. Short-lived certificate validity is limited to seven days. For SERVICE_AFFILIATED, you must also specify ServiceAffiliation. You can't change the usage mode after you create the CA. The default value is GENERAL_PURPOSE.
         UsageMode: string
+        -- Service-affiliation details for the CA. Present only when the CA is service-affiliated.
+        ServiceAffiliation: ServiceAffiliation
+        -- The multi-Region configuration of the private CA. This field is present only when the private CA is the primary or a replica of a multi-Region CA.
+        MultiRegionConfiguration: MultiRegionConfiguration
     end
 
     record DescribeCertificateAuthorityOutput
@@ -548,11 +684,6 @@ local record M
     record ImportCertificateAuthorityCertificateOutput
     end
 
-    -- The request action cannot be performed or is prohibited.
-    record InvalidRequestException
-        message: string
-    end
-
     -- One or more fields in the certificate are invalid.
     record MalformedCertificateException
         message: string
@@ -634,6 +765,11 @@ local record M
         Subject: ASN1Subject
     end
 
+    enum IssueCertificateReturnValue
+        "ARN"
+        "CERTIFICATE"
+    end
+
     enum ValidityPeriodType
         "END_DATE"
         "ABSOLUTE"
@@ -667,11 +803,17 @@ local record M
         ValidityNotBefore: Validity
         -- Alphanumeric string that can be used to distinguish between calls to the IssueCertificate action. Idempotency tokens for IssueCertificate time out after five minutes. Therefore, if you call IssueCertificate multiple times with the same idempotency token within five minutes, Amazon Web Services Private CA recognizes that you are requesting only one certificate and will issue only one. If you change the idempotency token for each call, Amazon Web Services Private CA recognizes that you are requesting multiple certificates.
         IdempotencyToken: string
+        -- Specifies what the response contains. With ARN, the default, the response contains only the ARN of the issued certificate. With CERTIFICATE, the response also contains the issued certificate and its certificate chain. To use CERTIFICATE, you must have the acm-pca:GetCertificate permission on the private CA.
+        ReturnValues: string
     end
 
     record IssueCertificateOutput
         -- The Amazon Resource Name (ARN) of the issued certificate and the certificate serial number. This is of the form: arn:aws:acm-pca:region:account:certificate-authority/12345678-1234-1234-1234-123456789012/certificate/286535153982981100925020015808220737245
         CertificateArn: string
+        -- The base64 PEM-encoded issued certificate. This field is present only when the ReturnValues parameter is CERTIFICATE.
+        Certificate: string
+        -- The base64 PEM-encoded certificate chain that chains up to the root CA certificate. This field is present only when the ReturnValues parameter is CERTIFICATE.
+        CertificateChain: string
     end
 
     -- The certificate signing request is invalid.
@@ -703,6 +845,50 @@ local record M
         NextToken: string
         -- Summary information about each certificate authority you have created.
         CertificateAuthorities: {CertificateAuthority}
+    end
+
+    record ListCertificateAuthorityAssociationsInput
+        -- Use this parameter when paginating results to specify the maximum number of associations to return in the response on each page. If additional associations exist beyond the number you specify, the NextToken element is sent in the response. Use this NextToken value in a subsequent request to retrieve additional associations.
+        MaxResults: number
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
+        NextToken: string
+        -- The Amazon Resource Name (ARN) of the service-affiliated private CA whose associations you want to list.
+        CertificateAuthorityArn: string
+    end
+
+    -- Represents an association between a service-affiliated private certificate authority (CA) and an Amazon Web Services resource. The affiliated Amazon Web Services service uses the private CA to issue certificates for the associated resource.
+    record Association
+        -- The Amazon Resource Name (ARN) of the service-affiliated private CA.
+        CertificateAuthorityArn: string
+        -- The Amazon Resource Name (ARN) of the Amazon Web Services resource associated with the private CA.
+        AssociatedResourceArn: string
+        -- The date and time at which the association was created.
+        CreatedAt: number
+    end
+
+    record ListCertificateAuthorityAssociationsOutput
+        -- When the list is truncated, this value is present and should be used for the NextToken parameter in a subsequent pagination request.
+        NextToken: string
+        -- Summary information about each Amazon Web Services resource associated with the private CA.
+        Associations: {Association}
+        -- Service-affiliation details for the CA whose associations are listed. Present only when the CA is service-affiliated.
+        ServiceAffiliation: ServiceAffiliation
+    end
+
+    record ListCertificateAuthorityReplicasInput
+        -- The maximum number of replicas to return on each page. If more replicas exist, the response includes a NextToken value that you can use in a subsequent request to retrieve them.
+        MaxResults: number
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
+        NextToken: string
+        -- The Amazon Resource Name (ARN) of the primary CA whose replicas you want to list. This must be of the form: arn:aws:acm-pca:region:account:certificate-authority/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111
+        CertificateAuthorityArn: string
+    end
+
+    record ListCertificateAuthorityReplicasOutput
+        -- When the list is truncated, the response includes this value. To retrieve the next page, pass it as the NextToken parameter in a subsequent request.
+        NextToken: string
+        -- Summary information about each replica of the primary CA.
+        Replicas: {Replica}
     end
 
     record ListPermissionsInput

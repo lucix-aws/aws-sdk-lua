@@ -4,6 +4,42 @@ local paginator = require("smithy.paginator")
 
 local M = {}
 
+--- Returns a page iterator for listPublisherAssociations.
+function M.pages_list_publisher_associations(client, input)
+    return paginator.pages(client, "listPublisherAssociations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listPublisherAssociations.
+function M.items_list_publisher_associations(client, input)
+    return paginator.items(client, "listPublisherAssociations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for listPublishers.
+function M.pages_list_publishers(client, input)
+    return paginator.pages(client, "listPublishers", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listPublishers.
+function M.items_list_publishers(client, input)
+    return paginator.items(client, "listPublishers", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
 --- Returns a page iterator for listRegistries.
 function M.pages_list_registries(client, input)
     return paginator.pages(client, "listRegistries", input, {

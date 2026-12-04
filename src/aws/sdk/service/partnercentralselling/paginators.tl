@@ -4,6 +4,42 @@ local paginator = require("smithy.paginator")
 
 local M = {}
 
+--- Returns a page iterator for listCustomerAccountBulkJobResults.
+function M.pages_list_customer_account_bulk_job_results(client, input)
+    return paginator.pages(client, "listCustomerAccountBulkJobResults", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Results",
+    })
+end
+
+--- Returns an item iterator for listCustomerAccountBulkJobResults.
+function M.items_list_customer_account_bulk_job_results(client, input)
+    return paginator.items(client, "listCustomerAccountBulkJobResults", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Results",
+    })
+end
+
+--- Returns a page iterator for listCustomerAccountBulkJobs.
+function M.pages_list_customer_account_bulk_jobs(client, input)
+    return paginator.pages(client, "listCustomerAccountBulkJobs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listCustomerAccountBulkJobs.
+function M.items_list_customer_account_bulk_jobs(client, input)
+    return paginator.items(client, "listCustomerAccountBulkJobs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "items",
+    })
+end
+
 --- Returns a page iterator for listEngagementByAcceptingInvitationTasks.
 function M.pages_list_engagement_by_accepting_invitation_tasks(client, input)
     return paginator.pages(client, "listEngagementByAcceptingInvitationTasks", input, {
@@ -37,6 +73,24 @@ function M.items_list_engagement_from_opportunity_tasks(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "TaskSummaries",
+    })
+end
+
+--- Returns a page iterator for listEngagementGroups.
+function M.pages_list_engagement_groups(client, input)
+    return paginator.pages(client, "listEngagementGroups", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "EngagementGroupSummaries",
+    })
+end
+
+--- Returns an item iterator for listEngagementGroups.
+function M.items_list_engagement_groups(client, input)
+    return paginator.items(client, "listEngagementGroups", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "EngagementGroupSummaries",
     })
 end
 
@@ -130,6 +184,42 @@ function M.items_list_opportunities(client, input)
     })
 end
 
+--- Returns a page iterator for listOpportunityBulkJobResults.
+function M.pages_list_opportunity_bulk_job_results(client, input)
+    return paginator.pages(client, "listOpportunityBulkJobResults", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Results",
+    })
+end
+
+--- Returns an item iterator for listOpportunityBulkJobResults.
+function M.items_list_opportunity_bulk_job_results(client, input)
+    return paginator.items(client, "listOpportunityBulkJobResults", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Results",
+    })
+end
+
+--- Returns a page iterator for listOpportunityBulkJobs.
+function M.pages_list_opportunity_bulk_jobs(client, input)
+    return paginator.pages(client, "listOpportunityBulkJobs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "OpportunityBulkJobSummaries",
+    })
+end
+
+--- Returns an item iterator for listOpportunityBulkJobs.
+function M.items_list_opportunity_bulk_jobs(client, input)
+    return paginator.items(client, "listOpportunityBulkJobs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "OpportunityBulkJobSummaries",
+    })
+end
+
 --- Returns a page iterator for listOpportunityFromEngagementTasks.
 function M.pages_list_opportunity_from_engagement_tasks(client, input)
     return paginator.pages(client, "listOpportunityFromEngagementTasks", input, {
@@ -217,6 +307,60 @@ function M.items_list_solutions(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "SolutionSummaries",
+    })
+end
+
+--- Returns a page iterator for searchCustomerAccounts.
+function M.pages_search_customer_accounts(client, input)
+    return paginator.pages(client, "searchCustomerAccounts", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "CustomerAccountSummaries",
+    })
+end
+
+--- Returns an item iterator for searchCustomerAccounts.
+function M.items_search_customer_accounts(client, input)
+    return paginator.items(client, "searchCustomerAccounts", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "CustomerAccountSummaries",
+    })
+end
+
+--- Returns a page iterator for searchEngagements.
+function M.pages_search_engagements(client, input)
+    return paginator.pages(client, "searchEngagements", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "EngagementSearchSummaries",
+    })
+end
+
+--- Returns an item iterator for searchEngagements.
+function M.items_search_engagements(client, input)
+    return paginator.items(client, "searchEngagements", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "EngagementSearchSummaries",
+    })
+end
+
+--- Returns a page iterator for searchOpportunities.
+function M.pages_search_opportunities(client, input)
+    return paginator.pages(client, "searchOpportunities", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "OpportunitySearchSummaries",
+    })
+end
+
+--- Returns an item iterator for searchOpportunities.
+function M.items_search_opportunities(client, input)
+    return paginator.items(client, "searchOpportunities", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "OpportunitySearchSummaries",
     })
 end
 

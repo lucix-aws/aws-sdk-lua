@@ -20,9 +20,13 @@ local record Client
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     batchCreateTopicReviewedAnswer: function(Client, types.BatchCreateTopicReviewedAnswerInput, ? base_client.InvokeOptions): async.Operation<types.BatchCreateTopicReviewedAnswerOutput>
     batchDeleteKnowledgeBase: function(Client, types.BatchDeleteKnowledgeBaseInput, ? base_client.InvokeOptions): async.Operation<types.BatchDeleteKnowledgeBaseOutput>
+    batchDeletePolicyAssignmentByPolicy: function(Client, types.BatchDeletePolicyAssignmentByPolicyInput, ? base_client.InvokeOptions): async.Operation<types.BatchDeletePolicyAssignmentByPolicyOutput>
     batchDeleteTopicReviewedAnswer: function(Client, types.BatchDeleteTopicReviewedAnswerInput, ? base_client.InvokeOptions): async.Operation<types.BatchDeleteTopicReviewedAnswerOutput>
     batchDescribeUserLimits: function(Client, types.BatchDescribeUserLimitsInput, ? base_client.InvokeOptions): async.Operation<types.BatchDescribeUserLimitsOutput>
+    batchPutPolicyAssignmentByPolicy: function(Client, types.BatchPutPolicyAssignmentByPolicyInput, ? base_client.InvokeOptions): async.Operation<types.BatchPutPolicyAssignmentByPolicyOutput>
     cancelIngestion: function(Client, types.CancelIngestionInput, ? base_client.InvokeOptions): async.Operation<types.CancelIngestionOutput>
+    createAccessControlApplication: function(Client, types.CreateAccessControlApplicationInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccessControlApplicationOutput>
+    createAccessControlApplicationSecret: function(Client, types.CreateAccessControlApplicationSecretInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccessControlApplicationSecretOutput>
     createAccountCustomization: function(Client, types.CreateAccountCustomizationInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccountCustomizationOutput>
     createAccountSubscription: function(Client, types.CreateAccountSubscriptionInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccountSubscriptionOutput>
     createActionConnector: function(Client, types.CreateActionConnectorInput, ? base_client.InvokeOptions): async.Operation<types.CreateActionConnectorOutput>
@@ -41,8 +45,10 @@ local record Client
     createGroup: function(Client, types.CreateGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateGroupOutput>
     createGroupMembership: function(Client, types.CreateGroupMembershipInput, ? base_client.InvokeOptions): async.Operation<types.CreateGroupMembershipOutput>
     createIAMPolicyAssignment: function(Client, types.CreateIAMPolicyAssignmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateIAMPolicyAssignmentOutput>
+    createInboundConnector: function(Client, types.CreateInboundConnectorInput, ? base_client.InvokeOptions): async.Operation<types.CreateInboundConnectorOutput>
     createIngestion: function(Client, types.CreateIngestionInput, ? base_client.InvokeOptions): async.Operation<types.CreateIngestionOutput>
     createKnowledgeBase: function(Client, types.CreateKnowledgeBaseInput, ? base_client.InvokeOptions): async.Operation<types.CreateKnowledgeBaseOutput>
+    createKnowledgeBaseRefreshSchedule: function(Client, types.CreateKnowledgeBaseRefreshScheduleInput, ? base_client.InvokeOptions): async.Operation<types.CreateKnowledgeBaseRefreshScheduleOutput>
     createLimitsProfile: function(Client, types.CreateLimitsProfileInput, ? base_client.InvokeOptions): async.Operation<types.CreateLimitsProfileOutput>
     createNamespace: function(Client, types.CreateNamespaceInput, ? base_client.InvokeOptions): async.Operation<types.CreateNamespaceOutput>
     createOAuthClientApplication: function(Client, types.CreateOAuthClientApplicationInput, ? base_client.InvokeOptions): async.Operation<types.CreateOAuthClientApplicationOutput>
@@ -57,6 +63,8 @@ local record Client
     createTopicRefreshSchedule: function(Client, types.CreateTopicRefreshScheduleInput, ? base_client.InvokeOptions): async.Operation<types.CreateTopicRefreshScheduleOutput>
     createTopicV2: function(Client, types.CreateTopicV2Input, ? base_client.InvokeOptions): async.Operation<types.CreateTopicV2Output>
     createVPCConnection: function(Client, types.CreateVPCConnectionInput, ? base_client.InvokeOptions): async.Operation<types.CreateVPCConnectionOutput>
+    deleteAccessControlApplication: function(Client, types.DeleteAccessControlApplicationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccessControlApplicationOutput>
+    deleteAccessControlApplicationSecret: function(Client, types.DeleteAccessControlApplicationSecretInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccessControlApplicationSecretOutput>
     deleteAccountCustomization: function(Client, types.DeleteAccountCustomizationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccountCustomizationOutput>
     deleteAccountCustomPermission: function(Client, types.DeleteAccountCustomPermissionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccountCustomPermissionOutput>
     deleteAccountSubscription: function(Client, types.DeleteAccountSubscriptionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccountSubscriptionOutput>
@@ -81,10 +89,13 @@ local record Client
     deleteGroupMembership: function(Client, types.DeleteGroupMembershipInput, ? base_client.InvokeOptions): async.Operation<types.DeleteGroupMembershipOutput>
     deleteIAMPolicyAssignment: function(Client, types.DeleteIAMPolicyAssignmentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIAMPolicyAssignmentOutput>
     deleteIdentityPropagationConfig: function(Client, types.DeleteIdentityPropagationConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIdentityPropagationConfigOutput>
+    deleteInboundConnector: function(Client, types.DeleteInboundConnectorInput, ? base_client.InvokeOptions): async.Operation<types.DeleteInboundConnectorOutput>
     deleteKnowledgeBase: function(Client, types.DeleteKnowledgeBaseInput, ? base_client.InvokeOptions): async.Operation<types.DeleteKnowledgeBaseOutput>
+    deleteKnowledgeBaseRefreshSchedule: function(Client, types.DeleteKnowledgeBaseRefreshScheduleInput, ? base_client.InvokeOptions): async.Operation<types.DeleteKnowledgeBaseRefreshScheduleOutput>
     deleteLimitsProfile: function(Client, types.DeleteLimitsProfileInput, ? base_client.InvokeOptions): async.Operation<types.DeleteLimitsProfileOutput>
     deleteNamespace: function(Client, types.DeleteNamespaceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteNamespaceOutput>
     deleteOAuthClientApplication: function(Client, types.DeleteOAuthClientApplicationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteOAuthClientApplicationOutput>
+    deletePolicyAssignment: function(Client, types.DeletePolicyAssignmentInput, ? base_client.InvokeOptions): async.Operation<types.DeletePolicyAssignmentOutput>
     deleteRefreshSchedule: function(Client, types.DeleteRefreshScheduleInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRefreshScheduleOutput>
     deleteRoleCustomPermission: function(Client, types.DeleteRoleCustomPermissionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRoleCustomPermissionOutput>
     deleteRoleMembership: function(Client, types.DeleteRoleMembershipInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRoleMembershipOutput>
@@ -100,6 +111,7 @@ local record Client
     deleteUserByPrincipalId: function(Client, types.DeleteUserByPrincipalIdInput, ? base_client.InvokeOptions): async.Operation<types.DeleteUserByPrincipalIdOutput>
     deleteUserCustomPermission: function(Client, types.DeleteUserCustomPermissionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteUserCustomPermissionOutput>
     deleteVPCConnection: function(Client, types.DeleteVPCConnectionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVPCConnectionOutput>
+    describeAccessControlApplication: function(Client, types.DescribeAccessControlApplicationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAccessControlApplicationOutput>
     describeAccountCustomization: function(Client, types.DescribeAccountCustomizationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAccountCustomizationOutput>
     describeAccountCustomPermission: function(Client, types.DescribeAccountCustomPermissionInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAccountCustomPermissionOutput>
     describeAccountSettings: function(Client, types.DescribeAccountSettingsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAccountSettingsOutput>
@@ -141,11 +153,13 @@ local record Client
     describeGroup: function(Client, types.DescribeGroupInput, ? base_client.InvokeOptions): async.Operation<types.DescribeGroupOutput>
     describeGroupMembership: function(Client, types.DescribeGroupMembershipInput, ? base_client.InvokeOptions): async.Operation<types.DescribeGroupMembershipOutput>
     describeIAMPolicyAssignment: function(Client, types.DescribeIAMPolicyAssignmentInput, ? base_client.InvokeOptions): async.Operation<types.DescribeIAMPolicyAssignmentOutput>
+    describeInboundConnector: function(Client, types.DescribeInboundConnectorInput, ? base_client.InvokeOptions): async.Operation<types.DescribeInboundConnectorOutput>
     describeIngestion: function(Client, types.DescribeIngestionInput, ? base_client.InvokeOptions): async.Operation<types.DescribeIngestionOutput>
     describeIpRestriction: function(Client, types.DescribeIpRestrictionInput, ? base_client.InvokeOptions): async.Operation<types.DescribeIpRestrictionOutput>
     describeKeyRegistration: function(Client, types.DescribeKeyRegistrationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeKeyRegistrationOutput>
     describeKnowledgeBase: function(Client, types.DescribeKnowledgeBaseInput, ? base_client.InvokeOptions): async.Operation<types.DescribeKnowledgeBaseOutput>
     describeKnowledgeBasePermissions: function(Client, types.DescribeKnowledgeBasePermissionsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeKnowledgeBasePermissionsOutput>
+    describeKnowledgeBaseRefreshSchedule: function(Client, types.DescribeKnowledgeBaseRefreshScheduleInput, ? base_client.InvokeOptions): async.Operation<types.DescribeKnowledgeBaseRefreshScheduleOutput>
     describeLimitsProfile: function(Client, types.DescribeLimitsProfileInput, ? base_client.InvokeOptions): async.Operation<types.DescribeLimitsProfileOutput>
     describeNamespace: function(Client, types.DescribeNamespaceInput, ? base_client.InvokeOptions): async.Operation<types.DescribeNamespaceOutput>
     describeOAuthClientApplication: function(Client, types.DescribeOAuthClientApplicationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeOAuthClientApplicationOutput>
@@ -179,7 +193,9 @@ local record Client
     getFlowMetadata: function(Client, types.GetFlowMetadataInput, ? base_client.InvokeOptions): async.Operation<types.GetFlowMetadataOutput>
     getFlowPermissions: function(Client, types.GetFlowPermissionsInput, ? base_client.InvokeOptions): async.Operation<types.GetFlowPermissionsOutput>
     getIdentityContext: function(Client, types.GetIdentityContextInput, ? base_client.InvokeOptions): async.Operation<types.GetIdentityContextOutput>
+    getPolicyAssignment: function(Client, types.GetPolicyAssignmentInput, ? base_client.InvokeOptions): async.Operation<types.GetPolicyAssignmentOutput>
     getSessionEmbedUrl: function(Client, types.GetSessionEmbedUrlInput, ? base_client.InvokeOptions): async.Operation<types.GetSessionEmbedUrlOutput>
+    listAccessControlApplications: function(Client, types.ListAccessControlApplicationsInput, ? base_client.InvokeOptions): async.Operation<types.ListAccessControlApplicationsOutput>
     listActionConnectors: function(Client, types.ListActionConnectorsInput, ? base_client.InvokeOptions): async.Operation<types.ListActionConnectorsOutput>
     listAgents: function(Client, types.ListAgentsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgentsOutput>
     listAnalyses: function(Client, types.ListAnalysesInput, ? base_client.InvokeOptions): async.Operation<types.ListAnalysesOutput>
@@ -203,11 +219,15 @@ local record Client
     listIAMPolicyAssignments: function(Client, types.ListIAMPolicyAssignmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListIAMPolicyAssignmentsOutput>
     listIAMPolicyAssignmentsForUser: function(Client, types.ListIAMPolicyAssignmentsForUserInput, ? base_client.InvokeOptions): async.Operation<types.ListIAMPolicyAssignmentsForUserOutput>
     listIdentityPropagationConfigs: function(Client, types.ListIdentityPropagationConfigsInput, ? base_client.InvokeOptions): async.Operation<types.ListIdentityPropagationConfigsOutput>
+    listInboundConnectorApplicationAssociations: function(Client, types.ListInboundConnectorApplicationAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListInboundConnectorApplicationAssociationsOutput>
+    listInboundConnectors: function(Client, types.ListInboundConnectorsInput, ? base_client.InvokeOptions): async.Operation<types.ListInboundConnectorsOutput>
     listIngestions: function(Client, types.ListIngestionsInput, ? base_client.InvokeOptions): async.Operation<types.ListIngestionsOutput>
+    listKnowledgeBaseRefreshSchedules: function(Client, types.ListKnowledgeBaseRefreshSchedulesInput, ? base_client.InvokeOptions): async.Operation<types.ListKnowledgeBaseRefreshSchedulesOutput>
     listKnowledgeBases: function(Client, types.ListKnowledgeBasesInput, ? base_client.InvokeOptions): async.Operation<types.ListKnowledgeBasesOutput>
     listLimitsProfiles: function(Client, types.ListLimitsProfilesInput, ? base_client.InvokeOptions): async.Operation<types.ListLimitsProfilesOutput>
     listNamespaces: function(Client, types.ListNamespacesInput, ? base_client.InvokeOptions): async.Operation<types.ListNamespacesOutput>
     listOAuthClientApplications: function(Client, types.ListOAuthClientApplicationsInput, ? base_client.InvokeOptions): async.Operation<types.ListOAuthClientApplicationsOutput>
+    listPrincipalsForPolicy: function(Client, types.ListPrincipalsForPolicyInput, ? base_client.InvokeOptions): async.Operation<types.ListPrincipalsForPolicyOutput>
     listRefreshSchedules: function(Client, types.ListRefreshSchedulesInput, ? base_client.InvokeOptions): async.Operation<types.ListRefreshSchedulesOutput>
     listRoleMemberships: function(Client, types.ListRoleMembershipsInput, ? base_client.InvokeOptions): async.Operation<types.ListRoleMembershipsOutput>
     listSelfUpgrades: function(Client, types.ListSelfUpgradesInput, ? base_client.InvokeOptions): async.Operation<types.ListSelfUpgradesOutput>
@@ -230,6 +250,7 @@ local record Client
     listVPCConnections: function(Client, types.ListVPCConnectionsInput, ? base_client.InvokeOptions): async.Operation<types.ListVPCConnectionsOutput>
     predictQAResults: function(Client, types.PredictQAResultsInput, ? base_client.InvokeOptions): async.Operation<types.PredictQAResultsOutput>
     putDataSetRefreshProperties: function(Client, types.PutDataSetRefreshPropertiesInput, ? base_client.InvokeOptions): async.Operation<types.PutDataSetRefreshPropertiesOutput>
+    putPolicyAssignment: function(Client, types.PutPolicyAssignmentInput, ? base_client.InvokeOptions): async.Operation<types.PutPolicyAssignmentOutput>
     registerUser: function(Client, types.RegisterUserInput, ? base_client.InvokeOptions): async.Operation<types.RegisterUserOutput>
     restoreAnalysis: function(Client, types.RestoreAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.RestoreAnalysisOutput>
     searchActionConnectors: function(Client, types.SearchActionConnectorsInput, ? base_client.InvokeOptions): async.Operation<types.SearchActionConnectorsOutput>
@@ -253,6 +274,8 @@ local record Client
     startDashboardSnapshotJobSchedule: function(Client, types.StartDashboardSnapshotJobScheduleInput, ? base_client.InvokeOptions): async.Operation<types.StartDashboardSnapshotJobScheduleOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    updateAccessControlApplication: function(Client, types.UpdateAccessControlApplicationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccessControlApplicationOutput>
+    updateAccessControlApplicationSecret: function(Client, types.UpdateAccessControlApplicationSecretInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccessControlApplicationSecretOutput>
     updateAccountCustomization: function(Client, types.UpdateAccountCustomizationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccountCustomizationOutput>
     updateAccountCustomPermission: function(Client, types.UpdateAccountCustomPermissionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccountCustomPermissionOutput>
     updateAccountSettings: function(Client, types.UpdateAccountSettingsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccountSettingsOutput>
@@ -287,10 +310,13 @@ local record Client
     updateGroup: function(Client, types.UpdateGroupInput, ? base_client.InvokeOptions): async.Operation<types.UpdateGroupOutput>
     updateIAMPolicyAssignment: function(Client, types.UpdateIAMPolicyAssignmentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateIAMPolicyAssignmentOutput>
     updateIdentityPropagationConfig: function(Client, types.UpdateIdentityPropagationConfigInput, ? base_client.InvokeOptions): async.Operation<types.UpdateIdentityPropagationConfigOutput>
+    updateInboundConnector: function(Client, types.UpdateInboundConnectorInput, ? base_client.InvokeOptions): async.Operation<types.UpdateInboundConnectorOutput>
+    updateInboundConnectorApplicationAssociations: function(Client, types.UpdateInboundConnectorApplicationAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateInboundConnectorApplicationAssociationsOutput>
     updateIpRestriction: function(Client, types.UpdateIpRestrictionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateIpRestrictionOutput>
     updateKeyRegistration: function(Client, types.UpdateKeyRegistrationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateKeyRegistrationOutput>
     updateKnowledgeBase: function(Client, types.UpdateKnowledgeBaseInput, ? base_client.InvokeOptions): async.Operation<types.UpdateKnowledgeBaseOutput>
     updateKnowledgeBasePermissions: function(Client, types.UpdateKnowledgeBasePermissionsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateKnowledgeBasePermissionsOutput>
+    updateKnowledgeBaseRefreshSchedule: function(Client, types.UpdateKnowledgeBaseRefreshScheduleInput, ? base_client.InvokeOptions): async.Operation<types.UpdateKnowledgeBaseRefreshScheduleOutput>
     updateLimitsProfile: function(Client, types.UpdateLimitsProfileInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLimitsProfileOutput>
     updateOAuthClientApplication: function(Client, types.UpdateOAuthClientApplicationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateOAuthClientApplicationOutput>
     updatePublicSharingSettings: function(Client, types.UpdatePublicSharingSettingsInput, ? base_client.InvokeOptions): async.Operation<types.UpdatePublicSharingSettingsOutput>
@@ -371,6 +397,10 @@ function C:batchDeleteKnowledgeBase(input: types.BatchDeleteKnowledgeBaseInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchDeleteKnowledgeBase as schema.OperationSchema, input, options) as async.Operation<types.BatchDeleteKnowledgeBaseOutput>
 end
 
+function C:batchDeletePolicyAssignmentByPolicy(input: types.BatchDeletePolicyAssignmentByPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.BatchDeletePolicyAssignmentByPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchDeletePolicyAssignmentByPolicy as schema.OperationSchema, input, options) as async.Operation<types.BatchDeletePolicyAssignmentByPolicyOutput>
+end
+
 function C:batchDeleteTopicReviewedAnswer(input: types.BatchDeleteTopicReviewedAnswerInput, options?: base_client.InvokeOptions): async.Operation<types.BatchDeleteTopicReviewedAnswerOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchDeleteTopicReviewedAnswer as schema.OperationSchema, input, options) as async.Operation<types.BatchDeleteTopicReviewedAnswerOutput>
 end
@@ -379,8 +409,20 @@ function C:batchDescribeUserLimits(input: types.BatchDescribeUserLimitsInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchDescribeUserLimits as schema.OperationSchema, input, options) as async.Operation<types.BatchDescribeUserLimitsOutput>
 end
 
+function C:batchPutPolicyAssignmentByPolicy(input: types.BatchPutPolicyAssignmentByPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.BatchPutPolicyAssignmentByPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchPutPolicyAssignmentByPolicy as schema.OperationSchema, input, options) as async.Operation<types.BatchPutPolicyAssignmentByPolicyOutput>
+end
+
 function C:cancelIngestion(input: types.CancelIngestionInput, options?: base_client.InvokeOptions): async.Operation<types.CancelIngestionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelIngestion as schema.OperationSchema, input, options) as async.Operation<types.CancelIngestionOutput>
+end
+
+function C:createAccessControlApplication(input: types.CreateAccessControlApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAccessControlApplicationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAccessControlApplication as schema.OperationSchema, input, options) as async.Operation<types.CreateAccessControlApplicationOutput>
+end
+
+function C:createAccessControlApplicationSecret(input: types.CreateAccessControlApplicationSecretInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAccessControlApplicationSecretOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAccessControlApplicationSecret as schema.OperationSchema, input, options) as async.Operation<types.CreateAccessControlApplicationSecretOutput>
 end
 
 function C:createAccountCustomization(input: types.CreateAccountCustomizationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAccountCustomizationOutput>
@@ -455,12 +497,20 @@ function C:createIAMPolicyAssignment(input: types.CreateIAMPolicyAssignmentInput
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateIAMPolicyAssignment as schema.OperationSchema, input, options) as async.Operation<types.CreateIAMPolicyAssignmentOutput>
 end
 
+function C:createInboundConnector(input: types.CreateInboundConnectorInput, options?: base_client.InvokeOptions): async.Operation<types.CreateInboundConnectorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateInboundConnector as schema.OperationSchema, input, options) as async.Operation<types.CreateInboundConnectorOutput>
+end
+
 function C:createIngestion(input: types.CreateIngestionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateIngestionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateIngestion as schema.OperationSchema, input, options) as async.Operation<types.CreateIngestionOutput>
 end
 
 function C:createKnowledgeBase(input: types.CreateKnowledgeBaseInput, options?: base_client.InvokeOptions): async.Operation<types.CreateKnowledgeBaseOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateKnowledgeBase as schema.OperationSchema, input, options) as async.Operation<types.CreateKnowledgeBaseOutput>
+end
+
+function C:createKnowledgeBaseRefreshSchedule(input: types.CreateKnowledgeBaseRefreshScheduleInput, options?: base_client.InvokeOptions): async.Operation<types.CreateKnowledgeBaseRefreshScheduleOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateKnowledgeBaseRefreshSchedule as schema.OperationSchema, input, options) as async.Operation<types.CreateKnowledgeBaseRefreshScheduleOutput>
 end
 
 function C:createLimitsProfile(input: types.CreateLimitsProfileInput, options?: base_client.InvokeOptions): async.Operation<types.CreateLimitsProfileOutput>
@@ -517,6 +567,14 @@ end
 
 function C:createVPCConnection(input: types.CreateVPCConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVPCConnectionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVPCConnection as schema.OperationSchema, input, options) as async.Operation<types.CreateVPCConnectionOutput>
+end
+
+function C:deleteAccessControlApplication(input: types.DeleteAccessControlApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAccessControlApplicationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAccessControlApplication as schema.OperationSchema, input, options) as async.Operation<types.DeleteAccessControlApplicationOutput>
+end
+
+function C:deleteAccessControlApplicationSecret(input: types.DeleteAccessControlApplicationSecretInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAccessControlApplicationSecretOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAccessControlApplicationSecret as schema.OperationSchema, input, options) as async.Operation<types.DeleteAccessControlApplicationSecretOutput>
 end
 
 function C:deleteAccountCustomization(input: types.DeleteAccountCustomizationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAccountCustomizationOutput>
@@ -615,8 +673,16 @@ function C:deleteIdentityPropagationConfig(input: types.DeleteIdentityPropagatio
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteIdentityPropagationConfig as schema.OperationSchema, input, options) as async.Operation<types.DeleteIdentityPropagationConfigOutput>
 end
 
+function C:deleteInboundConnector(input: types.DeleteInboundConnectorInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteInboundConnectorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteInboundConnector as schema.OperationSchema, input, options) as async.Operation<types.DeleteInboundConnectorOutput>
+end
+
 function C:deleteKnowledgeBase(input: types.DeleteKnowledgeBaseInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteKnowledgeBaseOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteKnowledgeBase as schema.OperationSchema, input, options) as async.Operation<types.DeleteKnowledgeBaseOutput>
+end
+
+function C:deleteKnowledgeBaseRefreshSchedule(input: types.DeleteKnowledgeBaseRefreshScheduleInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteKnowledgeBaseRefreshScheduleOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteKnowledgeBaseRefreshSchedule as schema.OperationSchema, input, options) as async.Operation<types.DeleteKnowledgeBaseRefreshScheduleOutput>
 end
 
 function C:deleteLimitsProfile(input: types.DeleteLimitsProfileInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteLimitsProfileOutput>
@@ -629,6 +695,10 @@ end
 
 function C:deleteOAuthClientApplication(input: types.DeleteOAuthClientApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteOAuthClientApplicationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteOAuthClientApplication as schema.OperationSchema, input, options) as async.Operation<types.DeleteOAuthClientApplicationOutput>
+end
+
+function C:deletePolicyAssignment(input: types.DeletePolicyAssignmentInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePolicyAssignmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeletePolicyAssignment as schema.OperationSchema, input, options) as async.Operation<types.DeletePolicyAssignmentOutput>
 end
 
 function C:deleteRefreshSchedule(input: types.DeleteRefreshScheduleInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteRefreshScheduleOutput>
@@ -689,6 +759,10 @@ end
 
 function C:deleteVPCConnection(input: types.DeleteVPCConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVPCConnectionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVPCConnection as schema.OperationSchema, input, options) as async.Operation<types.DeleteVPCConnectionOutput>
+end
+
+function C:describeAccessControlApplication(input: types.DescribeAccessControlApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeAccessControlApplicationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeAccessControlApplication as schema.OperationSchema, input, options) as async.Operation<types.DescribeAccessControlApplicationOutput>
 end
 
 function C:describeAccountCustomization(input: types.DescribeAccountCustomizationInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeAccountCustomizationOutput>
@@ -855,6 +929,10 @@ function C:describeIAMPolicyAssignment(input: types.DescribeIAMPolicyAssignmentI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeIAMPolicyAssignment as schema.OperationSchema, input, options) as async.Operation<types.DescribeIAMPolicyAssignmentOutput>
 end
 
+function C:describeInboundConnector(input: types.DescribeInboundConnectorInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeInboundConnectorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeInboundConnector as schema.OperationSchema, input, options) as async.Operation<types.DescribeInboundConnectorOutput>
+end
+
 function C:describeIngestion(input: types.DescribeIngestionInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeIngestionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeIngestion as schema.OperationSchema, input, options) as async.Operation<types.DescribeIngestionOutput>
 end
@@ -873,6 +951,10 @@ end
 
 function C:describeKnowledgeBasePermissions(input: types.DescribeKnowledgeBasePermissionsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeKnowledgeBasePermissionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeKnowledgeBasePermissions as schema.OperationSchema, input, options) as async.Operation<types.DescribeKnowledgeBasePermissionsOutput>
+end
+
+function C:describeKnowledgeBaseRefreshSchedule(input: types.DescribeKnowledgeBaseRefreshScheduleInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeKnowledgeBaseRefreshScheduleOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeKnowledgeBaseRefreshSchedule as schema.OperationSchema, input, options) as async.Operation<types.DescribeKnowledgeBaseRefreshScheduleOutput>
 end
 
 function C:describeLimitsProfile(input: types.DescribeLimitsProfileInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeLimitsProfileOutput>
@@ -1007,8 +1089,16 @@ function C:getIdentityContext(input: types.GetIdentityContextInput, options?: ba
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIdentityContext as schema.OperationSchema, input, options) as async.Operation<types.GetIdentityContextOutput>
 end
 
+function C:getPolicyAssignment(input: types.GetPolicyAssignmentInput, options?: base_client.InvokeOptions): async.Operation<types.GetPolicyAssignmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPolicyAssignment as schema.OperationSchema, input, options) as async.Operation<types.GetPolicyAssignmentOutput>
+end
+
 function C:getSessionEmbedUrl(input: types.GetSessionEmbedUrlInput, options?: base_client.InvokeOptions): async.Operation<types.GetSessionEmbedUrlOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSessionEmbedUrl as schema.OperationSchema, input, options) as async.Operation<types.GetSessionEmbedUrlOutput>
+end
+
+function C:listAccessControlApplications(input: types.ListAccessControlApplicationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAccessControlApplicationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAccessControlApplications as schema.OperationSchema, input, options) as async.Operation<types.ListAccessControlApplicationsOutput>
 end
 
 function C:listActionConnectors(input: types.ListActionConnectorsInput, options?: base_client.InvokeOptions): async.Operation<types.ListActionConnectorsOutput>
@@ -1103,8 +1193,20 @@ function C:listIdentityPropagationConfigs(input: types.ListIdentityPropagationCo
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIdentityPropagationConfigs as schema.OperationSchema, input, options) as async.Operation<types.ListIdentityPropagationConfigsOutput>
 end
 
+function C:listInboundConnectorApplicationAssociations(input: types.ListInboundConnectorApplicationAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListInboundConnectorApplicationAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListInboundConnectorApplicationAssociations as schema.OperationSchema, input, options) as async.Operation<types.ListInboundConnectorApplicationAssociationsOutput>
+end
+
+function C:listInboundConnectors(input: types.ListInboundConnectorsInput, options?: base_client.InvokeOptions): async.Operation<types.ListInboundConnectorsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListInboundConnectors as schema.OperationSchema, input, options) as async.Operation<types.ListInboundConnectorsOutput>
+end
+
 function C:listIngestions(input: types.ListIngestionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListIngestionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIngestions as schema.OperationSchema, input, options) as async.Operation<types.ListIngestionsOutput>
+end
+
+function C:listKnowledgeBaseRefreshSchedules(input: types.ListKnowledgeBaseRefreshSchedulesInput, options?: base_client.InvokeOptions): async.Operation<types.ListKnowledgeBaseRefreshSchedulesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListKnowledgeBaseRefreshSchedules as schema.OperationSchema, input, options) as async.Operation<types.ListKnowledgeBaseRefreshSchedulesOutput>
 end
 
 function C:listKnowledgeBases(input: types.ListKnowledgeBasesInput, options?: base_client.InvokeOptions): async.Operation<types.ListKnowledgeBasesOutput>
@@ -1121,6 +1223,10 @@ end
 
 function C:listOAuthClientApplications(input: types.ListOAuthClientApplicationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListOAuthClientApplicationsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOAuthClientApplications as schema.OperationSchema, input, options) as async.Operation<types.ListOAuthClientApplicationsOutput>
+end
+
+function C:listPrincipalsForPolicy(input: types.ListPrincipalsForPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.ListPrincipalsForPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPrincipalsForPolicy as schema.OperationSchema, input, options) as async.Operation<types.ListPrincipalsForPolicyOutput>
 end
 
 function C:listRefreshSchedules(input: types.ListRefreshSchedulesInput, options?: base_client.InvokeOptions): async.Operation<types.ListRefreshSchedulesOutput>
@@ -1209,6 +1315,10 @@ end
 
 function C:putDataSetRefreshProperties(input: types.PutDataSetRefreshPropertiesInput, options?: base_client.InvokeOptions): async.Operation<types.PutDataSetRefreshPropertiesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutDataSetRefreshProperties as schema.OperationSchema, input, options) as async.Operation<types.PutDataSetRefreshPropertiesOutput>
+end
+
+function C:putPolicyAssignment(input: types.PutPolicyAssignmentInput, options?: base_client.InvokeOptions): async.Operation<types.PutPolicyAssignmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutPolicyAssignment as schema.OperationSchema, input, options) as async.Operation<types.PutPolicyAssignmentOutput>
 end
 
 function C:registerUser(input: types.RegisterUserInput, options?: base_client.InvokeOptions): async.Operation<types.RegisterUserOutput>
@@ -1301,6 +1411,14 @@ end
 
 function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
+end
+
+function C:updateAccessControlApplication(input: types.UpdateAccessControlApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAccessControlApplicationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAccessControlApplication as schema.OperationSchema, input, options) as async.Operation<types.UpdateAccessControlApplicationOutput>
+end
+
+function C:updateAccessControlApplicationSecret(input: types.UpdateAccessControlApplicationSecretInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAccessControlApplicationSecretOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAccessControlApplicationSecret as schema.OperationSchema, input, options) as async.Operation<types.UpdateAccessControlApplicationSecretOutput>
 end
 
 function C:updateAccountCustomization(input: types.UpdateAccountCustomizationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAccountCustomizationOutput>
@@ -1439,6 +1557,14 @@ function C:updateIdentityPropagationConfig(input: types.UpdateIdentityPropagatio
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateIdentityPropagationConfig as schema.OperationSchema, input, options) as async.Operation<types.UpdateIdentityPropagationConfigOutput>
 end
 
+function C:updateInboundConnector(input: types.UpdateInboundConnectorInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateInboundConnectorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateInboundConnector as schema.OperationSchema, input, options) as async.Operation<types.UpdateInboundConnectorOutput>
+end
+
+function C:updateInboundConnectorApplicationAssociations(input: types.UpdateInboundConnectorApplicationAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateInboundConnectorApplicationAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateInboundConnectorApplicationAssociations as schema.OperationSchema, input, options) as async.Operation<types.UpdateInboundConnectorApplicationAssociationsOutput>
+end
+
 function C:updateIpRestriction(input: types.UpdateIpRestrictionInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateIpRestrictionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateIpRestriction as schema.OperationSchema, input, options) as async.Operation<types.UpdateIpRestrictionOutput>
 end
@@ -1453,6 +1579,10 @@ end
 
 function C:updateKnowledgeBasePermissions(input: types.UpdateKnowledgeBasePermissionsInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateKnowledgeBasePermissionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateKnowledgeBasePermissions as schema.OperationSchema, input, options) as async.Operation<types.UpdateKnowledgeBasePermissionsOutput>
+end
+
+function C:updateKnowledgeBaseRefreshSchedule(input: types.UpdateKnowledgeBaseRefreshScheduleInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateKnowledgeBaseRefreshScheduleOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateKnowledgeBaseRefreshSchedule as schema.OperationSchema, input, options) as async.Operation<types.UpdateKnowledgeBaseRefreshScheduleOutput>
 end
 
 function C:updateLimitsProfile(input: types.UpdateLimitsProfileInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateLimitsProfileOutput>

@@ -24,6 +24,7 @@ local record Client
     getOfferTerms: function(Client, types.GetOfferTermsInput, ? base_client.InvokeOptions): async.Operation<types.GetOfferTermsOutput>
     getProduct: function(Client, types.GetProductInput, ? base_client.InvokeOptions): async.Operation<types.GetProductOutput>
     listFulfillmentOptions: function(Client, types.ListFulfillmentOptionsInput, ? base_client.InvokeOptions): async.Operation<types.ListFulfillmentOptionsOutput>
+    listListingAttributes: function(Client, types.ListListingAttributesInput, ? base_client.InvokeOptions): async.Operation<types.ListListingAttributesOutput>
     listPurchaseOptions: function(Client, types.ListPurchaseOptionsInput, ? base_client.InvokeOptions): async.Operation<types.ListPurchaseOptionsOutput>
     searchFacets: function(Client, types.SearchFacetsInput, ? base_client.InvokeOptions): async.Operation<types.SearchFacetsOutput>
     searchListings: function(Client, types.SearchListingsInput, ? base_client.InvokeOptions): async.Operation<types.SearchListingsOutput>
@@ -93,6 +94,10 @@ end
 
 function C:listFulfillmentOptions(input: types.ListFulfillmentOptionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListFulfillmentOptionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListFulfillmentOptions as schema.OperationSchema, input, options) as async.Operation<types.ListFulfillmentOptionsOutput>
+end
+
+function C:listListingAttributes(input: types.ListListingAttributesInput, options?: base_client.InvokeOptions): async.Operation<types.ListListingAttributesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListListingAttributes as schema.OperationSchema, input, options) as async.Operation<types.ListListingAttributesOutput>
 end
 
 function C:listPurchaseOptions(input: types.ListPurchaseOptionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPurchaseOptionsOutput>

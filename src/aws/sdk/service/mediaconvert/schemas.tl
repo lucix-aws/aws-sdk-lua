@@ -88,6 +88,8 @@ M.__listOfOutputDetail = schema.new({ type = "list", list_member = M.OutputDetai
 
 M.__listOf__integerMin32Max8182 = schema.new({ type = "list", list_member = prelude.Integer })
 
+M.__listOfRectangle = schema.new({ type = "list", list_member = M.Rectangle })
+
 M.__listOfTrack = schema.new({ type = "list", list_member = M.Track })
 
 M.__listOfInsertableImage = schema.new({ type = "list", list_member = M.InsertableImage })
@@ -661,6 +663,65 @@ M.AiffSettings = schema.new({
         }),
         SampleRate = schema.new({
             id = id.from(_N, "AiffSettings", "SampleRate"),
+            type = "integer",
+            name = "SampleRate",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "sampleRate" },
+            },
+        }),
+    },
+})
+
+M.DtscSettings = schema.new({
+    id = id.from(_N, "DtscSettings"),
+    type = "structure",
+    members = {
+        Bitrate = schema.new({
+            id = id.from(_N, "DtscSettings", "Bitrate"),
+            type = "integer",
+            name = "Bitrate",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "bitrate" },
+            },
+        }),
+        SampleRate = schema.new({
+            id = id.from(_N, "DtscSettings", "SampleRate"),
+            type = "integer",
+            name = "SampleRate",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "sampleRate" },
+            },
+        }),
+    },
+})
+
+M.DtsxSettings = schema.new({
+    id = id.from(_N, "DtsxSettings"),
+    type = "structure",
+    members = {
+        Bitrate = schema.new({
+            id = id.from(_N, "DtsxSettings", "Bitrate"),
+            type = "integer",
+            name = "Bitrate",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "bitrate" },
+            },
+        }),
+        CodingMode = schema.new({
+            id = id.from(_N, "DtsxSettings", "CodingMode"),
+            type = "string",
+            name = "CodingMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "codingMode" },
+            },
+        }),
+        SampleRate = schema.new({
+            id = id.from(_N, "DtsxSettings", "SampleRate"),
             type = "integer",
             name = "SampleRate",
             target_id = prelude.Integer.id,
@@ -1318,6 +1379,26 @@ M.AudioCodecSettings = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "codec" },
+            },
+        }),
+        DtscSettings = schema.new({
+            id = id.from(_N, "AudioCodecSettings", "DtscSettings"),
+            type = "structure",
+            name = "DtscSettings",
+            target_id = id.from(_N, "DtscSettings"),
+            target = M.DtscSettings,
+            traits = {
+                [traits.JSON_NAME] = { name = "dtscSettings" },
+            },
+        }),
+        DtsxSettings = schema.new({
+            id = id.from(_N, "AudioCodecSettings", "DtsxSettings"),
+            type = "structure",
+            name = "DtsxSettings",
+            target_id = id.from(_N, "DtsxSettings"),
+            target = M.DtsxSettings,
+            traits = {
+                [traits.JSON_NAME] = { name = "dtsxSettings" },
             },
         }),
         Eac3AtmosSettings = schema.new({
@@ -9217,6 +9298,15 @@ M.Av1Settings = schema.new({
                 [traits.JSON_NAME] = { name = "bitrate" },
             },
         }),
+        FastDecode = schema.new({
+            id = id.from(_N, "Av1Settings", "FastDecode"),
+            type = "string",
+            name = "FastDecode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "fastDecode" },
+            },
+        }),
         FilmGrainSynthesis = schema.new({
             id = id.from(_N, "Av1Settings", "FilmGrainSynthesis"),
             type = "string",
@@ -9269,6 +9359,15 @@ M.Av1Settings = schema.new({
             target_id = prelude.Double.id,
             traits = {
                 [traits.JSON_NAME] = { name = "gopSize" },
+            },
+        }),
+        GopSizeUnits = schema.new({
+            id = id.from(_N, "Av1Settings", "GopSizeUnits"),
+            type = "string",
+            name = "GopSizeUnits",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "gopSizeUnits" },
             },
         }),
         MaxBitrate = schema.new({
@@ -9361,6 +9460,15 @@ M.Av1Settings = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "spatialAdaptiveQuantization" },
+            },
+        }),
+        TemporalAdaptiveQuantization = schema.new({
+            id = id.from(_N, "Av1Settings", "TemporalAdaptiveQuantization"),
+            type = "string",
+            name = "TemporalAdaptiveQuantization",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "temporalAdaptiveQuantization" },
             },
         }),
     },
@@ -12086,6 +12194,32 @@ M.VideoCodecSettings = schema.new({
     },
 })
 
+M.DynamicMultiviewSettings = schema.new({
+    id = id.from(_N, "DynamicMultiviewSettings"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "DynamicMultiviewSettings", "Enabled"),
+            type = "string",
+            name = "Enabled",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "enabled" },
+            },
+        }),
+        Regions = schema.new({
+            id = id.from(_N, "DynamicMultiviewSettings", "Regions"),
+            type = "list",
+            name = "Regions",
+            target_id = prelude.Document.id,
+            list_member = M.Rectangle,
+            traits = {
+                [traits.JSON_NAME] = { name = "regions" },
+            },
+        }),
+    },
+})
+
 M.ClipLimits = schema.new({
     id = id.from(_N, "ClipLimits"),
     type = "structure",
@@ -12814,6 +12948,16 @@ M.VideoDescription = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "dropFrameTimecode" },
+            },
+        }),
+        DynamicMultiviewSettings = schema.new({
+            id = id.from(_N, "VideoDescription", "DynamicMultiviewSettings"),
+            type = "structure",
+            name = "DynamicMultiviewSettings",
+            target_id = id.from(_N, "DynamicMultiviewSettings"),
+            target = M.DynamicMultiviewSettings,
+            traits = {
+                [traits.JSON_NAME] = { name = "dynamicMultiviewSettings" },
             },
         }),
         FixedAfd = schema.new({

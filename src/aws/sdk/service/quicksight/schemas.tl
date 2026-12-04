@@ -22,6 +22,14 @@ M.BatchDeleteKnowledgeBaseSuccessList = schema.new({ type = "list", list_member 
 
 M.BatchDeleteKnowledgeBaseFailureList = schema.new({ type = "list", list_member = M.BatchDeleteKnowledgeBaseFailure })
 
+M.BatchDeletePolicyAssignmentByPolicyRequestPrincipalArnsList = schema.new({ type = "list", list_member = prelude.String })
+
+M.BatchDeletePolicyAssignmentSuccessList = schema.new({ type = "list", list_member = M.BatchDeletePolicyAssignmentSuccess })
+
+M.BatchDeletePolicyAssignmentErrorList = schema.new({ type = "list", list_member = M.BatchDeletePolicyAssignmentError })
+
+M.ValidationExceptionFieldList = schema.new({ type = "list", list_member = M.ValidationExceptionField })
+
 M.AnswerIds = schema.new({ type = "list", list_member = prelude.String })
 
 M.BatchDescribeUserLimitsRequestUsersList = schema.new({ type = "list", list_member = M.UserLimitsEntry })
@@ -31,6 +39,12 @@ M.ResourceTypeList = schema.new({ type = "list", list_member = prelude.String })
 M.UserLimitsList = schema.new({ type = "list", list_member = M.UserLimits })
 
 M.BatchDescribeUserLimitsErrorList = schema.new({ type = "list", list_member = M.BatchDescribeUserLimitsError })
+
+M.BatchPutPolicyAssignmentByPolicyRequestAssignmentsList = schema.new({ type = "list", list_member = M.PutAssignmentEntry })
+
+M.BatchPutPolicyAssignmentSuccessList = schema.new({ type = "list", list_member = M.BatchPutPolicyAssignmentSuccess })
+
+M.BatchPutPolicyAssignmentErrorList = schema.new({ type = "list", list_member = M.BatchPutPolicyAssignmentError })
 
 M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
@@ -65,6 +79,8 @@ M.FieldFolderMap = schema.new({ type = "map", map_key = prelude.String, map_valu
 M.ColumnLevelPermissionRuleList = schema.new({ type = "list", list_member = M.ColumnLevelPermissionRule })
 
 M.DatasetParameterList = schema.new({ type = "list", list_member = M.DatasetParameter })
+
+M.UnmaterializedCalculatedColumnList = schema.new({ type = "list", list_member = M.UnmaterializedCalculatedColumn })
 
 M.PermissionsList = schema.new({ type = "list", list_member = M.Permission })
 
@@ -114,6 +130,8 @@ M.StringList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AdditionalDashboardIdList = schema.new({ type = "list", list_member = prelude.String })
 
+M.AccessControlApplicationSummaryList = schema.new({ type = "list", list_member = M.AccessControlApplicationSummary })
+
 M.ActionConnectorSummaryList = schema.new({ type = "list", list_member = M.ActionConnectorSummary })
 
 M.AgentSummaries = schema.new({ type = "list", list_member = M.AgentSummary })
@@ -160,7 +178,15 @@ M.ActiveIAMPolicyAssignmentList = schema.new({ type = "list", list_member = M.Ac
 
 M.AuthorizedTargetsByServices = schema.new({ type = "list", list_member = M.AuthorizedTargetsByService })
 
+M.InboundConnectorApplicationAssociationSummaryList = schema.new({ type = "list", list_member = M.InboundConnectorApplicationAssociationSummary })
+
+M.InboundConnectorTypeFilterList = schema.new({ type = "list", list_member = prelude.String })
+
+M.InboundConnectorSummaryList = schema.new({ type = "list", list_member = M.InboundConnectorSummary })
+
 M.Ingestions = schema.new({ type = "list", list_member = M.Ingestion })
+
+M.KnowledgeBaseRefreshScheduleList = schema.new({ type = "list", list_member = M.KnowledgeBaseRefreshScheduleSummary })
 
 M.KnowledgeBaseSummaries = schema.new({ type = "list", list_member = M.KnowledgeBaseSummary })
 
@@ -169,6 +195,8 @@ M.LimitsProfileList = schema.new({ type = "list", list_member = M.LimitsProfile 
 M.Namespaces = schema.new({ type = "list", list_member = M.NamespaceInfoV2 })
 
 M.OAuthClientApplicationSummaryList = schema.new({ type = "list", list_member = M.OAuthClientApplicationSummary })
+
+M.PolicyPrincipalList = schema.new({ type = "list", list_member = M.PolicyPrincipal })
 
 M.RefreshSchedules = schema.new({ type = "list", list_member = M.RefreshSchedule })
 
@@ -240,6 +268,10 @@ M.TopicSearchFilterList = schema.new({ type = "list", list_member = M.TopicSearc
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.RegionalSecretManagerArnMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.AwsRegionList = schema.new({ type = "list", list_member = prelude.String })
+
 M.UpdateAgentRequestSpacesToAddList = schema.new({ type = "list", list_member = prelude.String })
 
 M.UpdateAgentRequestSpacesToRemoveList = schema.new({ type = "list", list_member = prelude.String })
@@ -261,6 +293,8 @@ M.UpdateFlowPermissionsInputGrantPermissionsList = schema.new({ type = "list", l
 M.UpdateFlowPermissionsInputRevokePermissionsList = schema.new({ type = "list", list_member = M.Permission })
 
 M.AuthorizedTargetsList = schema.new({ type = "list", list_member = prelude.String })
+
+M.InboundConnectorAssociationArnList = schema.new({ type = "list", list_member = prelude.String })
 
 M.FailedKeyRegistrationEntries = schema.new({ type = "list", list_member = M.FailedKeyRegistrationEntry })
 
@@ -482,6 +516,8 @@ M.TopicVisuals = schema.new({ type = "list", list_member = M.TopicVisual })
 
 M.Slots = schema.new({ type = "list", list_member = M.Slot })
 
+M.RedirectUriList = schema.new({ type = "list", list_member = prelude.String })
+
 M.SensitiveStringList = schema.new({ type = "list", list_member = prelude.String })
 
 M.SensitiveLongList = schema.new({ type = "list", list_member = prelude.Long })
@@ -603,6 +639,8 @@ M.SharedColumnSemanticMetadataList = schema.new({ type = "list", list_member = M
 M.ColumnSchemaList = schema.new({ type = "list", list_member = M.ColumnSchema })
 
 M.TopicV2DataSetRelationColumnNames = schema.new({ type = "list", list_member = prelude.String })
+
+M.ExternalIdpConfidentialClientSecretList = schema.new({ type = "list", list_member = M.ExternalIdpConfidentialClientSecret })
 
 M.AssetBundlePrincipalList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -873,6 +911,536 @@ M.BodySectionDynamicDimensionSortConfigurationList = schema.new({ type = "list",
 M.GeospatialGradientStepColorList = schema.new({ type = "list", list_member = M.GeospatialGradientStepColor })
 
 M.GeospatialCategoricalDataColorList = schema.new({ type = "list", list_member = M.GeospatialCategoricalDataColor })
+
+M.IdcTrustedTokenIssuerConfig = schema.new({
+    id = id.from(_N, "IdcTrustedTokenIssuerConfig"),
+    type = "structure",
+    members = {
+        IdcTrustedTokenIssuerArn = schema.new({
+            id = id.from(_N, "IdcTrustedTokenIssuerConfig", "IdcTrustedTokenIssuerArn"),
+            type = "string",
+            name = "IdcTrustedTokenIssuerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ExternalIdpConfidentialClientSecret = schema.new({
+    id = id.from(_N, "ExternalIdpConfidentialClientSecret"),
+    type = "structure",
+    members = {
+        ClientSecretId = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialClientSecret", "ClientSecretId"),
+            type = "string",
+            name = "ClientSecretId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RegionalSecretManagerArns = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialClientSecret", "RegionalSecretManagerArns"),
+            type = "map",
+            name = "RegionalSecretManagerArns",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialClientSecret", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialClientSecret", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialClientSecret", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ExternalIdpConfidentialAuthCodeAuthorizingConfig = schema.new({
+    id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfig"),
+    type = "structure",
+    members = {
+        ClientId = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfig", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IssuerUrl = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfig", "IssuerUrl"),
+            type = "string",
+            name = "IssuerUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientSecrets = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfig", "ClientSecrets"),
+            type = "list",
+            name = "ClientSecrets",
+            target_id = prelude.Document.id,
+            list_member = M.ExternalIdpConfidentialClientSecret,
+        }),
+    },
+})
+
+M.ExternalIdpPublicAuthCodeAuthorizingConfig = schema.new({
+    id = id.from(_N, "ExternalIdpPublicAuthCodeAuthorizingConfig"),
+    type = "structure",
+    members = {
+        ClientId = schema.new({
+            id = id.from(_N, "ExternalIdpPublicAuthCodeAuthorizingConfig", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IssuerUrl = schema.new({
+            id = id.from(_N, "ExternalIdpPublicAuthCodeAuthorizingConfig", "IssuerUrl"),
+            type = "string",
+            name = "IssuerUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IdpAuthorizingConfigurationDetail = schema.new({
+    id = id.from(_N, "IdpAuthorizingConfigurationDetail"),
+    type = "union",
+    members = {
+        ExternalIdpPublicAuthCode = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigurationDetail", "ExternalIdpPublicAuthCode"),
+            type = "structure",
+            name = "ExternalIdpPublicAuthCode",
+            target_id = id.from(_N, "ExternalIdpPublicAuthCodeAuthorizingConfig"),
+            target = M.ExternalIdpPublicAuthCodeAuthorizingConfig,
+        }),
+        ExternalIdpConfidentialAuthCode = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigurationDetail", "ExternalIdpConfidentialAuthCode"),
+            type = "structure",
+            name = "ExternalIdpConfidentialAuthCode",
+            target_id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfig"),
+            target = M.ExternalIdpConfidentialAuthCodeAuthorizingConfig,
+        }),
+    },
+})
+
+M.IdpAuthorizingConfig = schema.new({
+    id = id.from(_N, "IdpAuthorizingConfig"),
+    type = "structure",
+    members = {
+        IdpAuthorizingType = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfig", "IdpAuthorizingType"),
+            type = "string",
+            name = "IdpAuthorizingType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IdpAuthorizingConfigurationDetail = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfig", "IdpAuthorizingConfigurationDetail"),
+            type = "union",
+            name = "IdpAuthorizingConfigurationDetail",
+            target_id = id.from(_N, "IdpAuthorizingConfigurationDetail"),
+            target = M.IdpAuthorizingConfigurationDetail,
+        }),
+        IdcTrustedTokenIssuerConfiguration = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfig", "IdcTrustedTokenIssuerConfiguration"),
+            type = "structure",
+            name = "IdcTrustedTokenIssuerConfiguration",
+            target_id = id.from(_N, "IdcTrustedTokenIssuerConfig"),
+            target = M.IdcTrustedTokenIssuerConfig,
+        }),
+    },
+})
+
+M.QuickManagedPublicAuthCodeQuickAuthenticationConfig = schema.new({
+    id = id.from(_N, "QuickManagedPublicAuthCodeQuickAuthenticationConfig"),
+    type = "structure",
+    members = {
+        RedirectUris = schema.new({
+            id = id.from(_N, "QuickManagedPublicAuthCodeQuickAuthenticationConfig", "RedirectUris"),
+            type = "list",
+            name = "RedirectUris",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "QuickManagedPublicAuthCodeQuickAuthenticationConfig", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.QuickAuthenticationConfigurationDetail = schema.new({
+    id = id.from(_N, "QuickAuthenticationConfigurationDetail"),
+    type = "union",
+    members = {
+        QuickManagedPublicAuthCode = schema.new({
+            id = id.from(_N, "QuickAuthenticationConfigurationDetail", "QuickManagedPublicAuthCode"),
+            type = "structure",
+            name = "QuickManagedPublicAuthCode",
+            target_id = id.from(_N, "QuickManagedPublicAuthCodeQuickAuthenticationConfig"),
+            target = M.QuickManagedPublicAuthCodeQuickAuthenticationConfig,
+        }),
+    },
+})
+
+M.QuickAuthenticationConfig = schema.new({
+    id = id.from(_N, "QuickAuthenticationConfig"),
+    type = "structure",
+    members = {
+        QuickAuthenticationType = schema.new({
+            id = id.from(_N, "QuickAuthenticationConfig", "QuickAuthenticationType"),
+            type = "string",
+            name = "QuickAuthenticationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QuickAuthenticationConfigurationDetail = schema.new({
+            id = id.from(_N, "QuickAuthenticationConfig", "QuickAuthenticationConfigurationDetail"),
+            type = "union",
+            name = "QuickAuthenticationConfigurationDetail",
+            target_id = id.from(_N, "QuickAuthenticationConfigurationDetail"),
+            target = M.QuickAuthenticationConfigurationDetail,
+        }),
+    },
+})
+
+M.AccessControlApplication = schema.new({
+    id = id.from(_N, "AccessControlApplication"),
+    type = "structure",
+    members = {
+        ApplicationId = schema.new({
+            id = id.from(_N, "AccessControlApplication", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "AccessControlApplication", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AccessControlApplication", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Namespace = schema.new({
+            id = id.from(_N, "AccessControlApplication", "Namespace"),
+            type = "string",
+            name = "Namespace",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AuthenticationType = schema.new({
+            id = id.from(_N, "AccessControlApplication", "AuthenticationType"),
+            type = "string",
+            name = "AuthenticationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AccessControlApplication", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "AccessControlApplication", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "AccessControlApplication", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantUrl = schema.new({
+            id = id.from(_N, "AccessControlApplication", "TenantUrl"),
+            type = "string",
+            name = "TenantUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AccessControlApplication", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        IdcApplicationArn = schema.new({
+            id = id.from(_N, "AccessControlApplication", "IdcApplicationArn"),
+            type = "string",
+            name = "IdcApplicationArn",
+            target_id = prelude.String.id,
+        }),
+        IdpAuthorizingConfiguration = schema.new({
+            id = id.from(_N, "AccessControlApplication", "IdpAuthorizingConfiguration"),
+            type = "structure",
+            name = "IdpAuthorizingConfiguration",
+            target_id = id.from(_N, "IdpAuthorizingConfig"),
+            target = M.IdpAuthorizingConfig,
+        }),
+        QuickAuthenticationConfiguration = schema.new({
+            id = id.from(_N, "AccessControlApplication", "QuickAuthenticationConfiguration"),
+            type = "structure",
+            name = "QuickAuthenticationConfiguration",
+            target_id = id.from(_N, "QuickAuthenticationConfig"),
+            target = M.QuickAuthenticationConfig,
+        }),
+    },
+})
+
+M.ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary = schema.new({
+    id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary"),
+    type = "structure",
+    members = {
+        ClientId = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IssuerUrl = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary", "IssuerUrl"),
+            type = "string",
+            name = "IssuerUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IdpAuthorizingConfigurationSummaryDetail = schema.new({
+    id = id.from(_N, "IdpAuthorizingConfigurationSummaryDetail"),
+    type = "union",
+    members = {
+        ExternalIdpPublicAuthCode = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigurationSummaryDetail", "ExternalIdpPublicAuthCode"),
+            type = "structure",
+            name = "ExternalIdpPublicAuthCode",
+            target_id = id.from(_N, "ExternalIdpPublicAuthCodeAuthorizingConfig"),
+            target = M.ExternalIdpPublicAuthCodeAuthorizingConfig,
+        }),
+        ExternalIdpConfidentialAuthCode = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigurationSummaryDetail", "ExternalIdpConfidentialAuthCode"),
+            type = "structure",
+            name = "ExternalIdpConfidentialAuthCode",
+            target_id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary"),
+            target = M.ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary,
+        }),
+    },
+})
+
+M.IdpAuthorizingConfigSummary = schema.new({
+    id = id.from(_N, "IdpAuthorizingConfigSummary"),
+    type = "structure",
+    members = {
+        IdpAuthorizingType = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigSummary", "IdpAuthorizingType"),
+            type = "string",
+            name = "IdpAuthorizingType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IdpAuthorizingConfigurationSummaryDetail = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigSummary", "IdpAuthorizingConfigurationSummaryDetail"),
+            type = "union",
+            name = "IdpAuthorizingConfigurationSummaryDetail",
+            target_id = id.from(_N, "IdpAuthorizingConfigurationSummaryDetail"),
+            target = M.IdpAuthorizingConfigurationSummaryDetail,
+        }),
+        IdcTrustedTokenIssuerConfiguration = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigSummary", "IdcTrustedTokenIssuerConfiguration"),
+            type = "structure",
+            name = "IdcTrustedTokenIssuerConfiguration",
+            target_id = id.from(_N, "IdcTrustedTokenIssuerConfig"),
+            target = M.IdcTrustedTokenIssuerConfig,
+        }),
+    },
+})
+
+M.AccessControlApplicationSummary = schema.new({
+    id = id.from(_N, "AccessControlApplicationSummary"),
+    type = "structure",
+    members = {
+        ApplicationId = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Namespace = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "Namespace"),
+            type = "string",
+            name = "Namespace",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AuthenticationType = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "AuthenticationType"),
+            type = "string",
+            name = "AuthenticationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantUrl = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "TenantUrl"),
+            type = "string",
+            name = "TenantUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IdpAuthorizingConfiguration = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "IdpAuthorizingConfiguration"),
+            type = "structure",
+            name = "IdpAuthorizingConfiguration",
+            target_id = id.from(_N, "IdpAuthorizingConfigSummary"),
+            target = M.IdpAuthorizingConfigSummary,
+        }),
+        QuickAuthenticationConfiguration = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "QuickAuthenticationConfiguration"),
+            type = "structure",
+            name = "QuickAuthenticationConfiguration",
+            target_id = id.from(_N, "QuickAuthenticationConfig"),
+            target = M.QuickAuthenticationConfig,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AccessControlApplicationSummary", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+    },
+})
 
 M.AccessControlConfiguration = schema.new({
     id = id.from(_N, "AccessControlConfiguration"),
@@ -23428,6 +23996,12 @@ M.RedshiftParameters = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        FederatedCatalog = schema.new({
+            id = id.from(_N, "RedshiftParameters", "FederatedCatalog"),
+            type = "string",
+            name = "FederatedCatalog",
+            target_id = prelude.String.id,
+        }),
         ClusterId = schema.new({
             id = id.from(_N, "RedshiftParameters", "ClusterId"),
             type = "string",
@@ -26396,6 +26970,185 @@ M.PreconditionNotMetException = schema.new({
     },
 })
 
+M.BatchDeletePolicyAssignmentByPolicyInput = schema.new({
+    id = id.from(_N, "BatchDeletePolicyAssignmentByPolicyRequest"),
+    type = "structure",
+    members = {
+        AccountId = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentByPolicyInput", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        PolicyArn = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentByPolicyInput", "PolicyArn"),
+            type = "string",
+            name = "PolicyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PrincipalArns = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentByPolicyInput", "PrincipalArns"),
+            type = "list",
+            name = "PrincipalArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchDeletePolicyAssignmentError = schema.new({
+    id = id.from(_N, "BatchDeletePolicyAssignmentError"),
+    type = "structure",
+    members = {
+        PrincipalArn = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentError", "PrincipalArn"),
+            type = "string",
+            name = "PrincipalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentError", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchDeletePolicyAssignmentSuccess = schema.new({
+    id = id.from(_N, "BatchDeletePolicyAssignmentSuccess"),
+    type = "structure",
+    members = {
+        PrincipalArn = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentSuccess", "PrincipalArn"),
+            type = "string",
+            name = "PrincipalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchDeletePolicyAssignmentByPolicyOutput = schema.new({
+    id = id.from(_N, "BatchDeletePolicyAssignmentByPolicyResponse"),
+    type = "structure",
+    members = {
+        PolicyArn = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentByPolicyOutput", "PolicyArn"),
+            type = "string",
+            name = "PolicyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Success = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentByPolicyOutput", "Success"),
+            type = "list",
+            name = "Success",
+            target_id = prelude.Document.id,
+            list_member = M.BatchDeletePolicyAssignmentSuccess,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchDeletePolicyAssignmentByPolicyOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.BatchDeletePolicyAssignmentError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ValidationExceptionField = schema.new({
+    id = id.from(_N, "ValidationExceptionField"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "ValidationExceptionField", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "ValidationExceptionField", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ValidationException = schema.new({
+    id = id.from(_N, "ValidationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "ValidationException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "ValidationException", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+        }),
+        FieldList = schema.new({
+            id = id.from(_N, "ValidationException", "FieldList"),
+            type = "list",
+            name = "FieldList",
+            target_id = prelude.Document.id,
+            list_member = M.ValidationExceptionField,
+        }),
+    },
+})
+
 M.BatchDeleteTopicReviewedAnswerInput = schema.new({
     id = id.from(_N, "BatchDeleteTopicReviewedAnswerRequest"),
     type = "structure",
@@ -26707,6 +27460,171 @@ M.BatchDescribeUserLimitsOutput = schema.new({
             name = "errors",
             target_id = prelude.Document.id,
             list_member = M.BatchDescribeUserLimitsError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutAssignmentEntry = schema.new({
+    id = id.from(_N, "PutAssignmentEntry"),
+    type = "structure",
+    members = {
+        PrincipalArn = schema.new({
+            id = id.from(_N, "PutAssignmentEntry", "PrincipalArn"),
+            type = "string",
+            name = "PrincipalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ExistingPolicyArn = schema.new({
+            id = id.from(_N, "PutAssignmentEntry", "ExistingPolicyArn"),
+            type = "string",
+            name = "ExistingPolicyArn",
+            target_id = prelude.String.id,
+        }),
+        Revision = schema.new({
+            id = id.from(_N, "PutAssignmentEntry", "Revision"),
+            type = "long",
+            name = "Revision",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.BatchPutPolicyAssignmentByPolicyInput = schema.new({
+    id = id.from(_N, "BatchPutPolicyAssignmentByPolicyRequest"),
+    type = "structure",
+    members = {
+        AccountId = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentByPolicyInput", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        PolicyArn = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentByPolicyInput", "PolicyArn"),
+            type = "string",
+            name = "PolicyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Assignments = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentByPolicyInput", "Assignments"),
+            type = "list",
+            name = "Assignments",
+            target_id = prelude.Document.id,
+            list_member = M.PutAssignmentEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchPutPolicyAssignmentError = schema.new({
+    id = id.from(_N, "BatchPutPolicyAssignmentError"),
+    type = "structure",
+    members = {
+        PrincipalArn = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentError", "PrincipalArn"),
+            type = "string",
+            name = "PrincipalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentError", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchPutPolicyAssignmentSuccess = schema.new({
+    id = id.from(_N, "BatchPutPolicyAssignmentSuccess"),
+    type = "structure",
+    members = {
+        PrincipalArn = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentSuccess", "PrincipalArn"),
+            type = "string",
+            name = "PrincipalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReplacedPolicyArn = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentSuccess", "ReplacedPolicyArn"),
+            type = "string",
+            name = "ReplacedPolicyArn",
+            target_id = prelude.String.id,
+        }),
+        Revision = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentSuccess", "Revision"),
+            type = "long",
+            name = "Revision",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchPutPolicyAssignmentByPolicyOutput = schema.new({
+    id = id.from(_N, "BatchPutPolicyAssignmentByPolicyResponse"),
+    type = "structure",
+    members = {
+        PolicyArn = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentByPolicyOutput", "PolicyArn"),
+            type = "string",
+            name = "PolicyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Success = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentByPolicyOutput", "Success"),
+            type = "list",
+            name = "Success",
+            target_id = prelude.Document.id,
+            list_member = M.BatchPutPolicyAssignmentSuccess,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchPutPolicyAssignmentByPolicyOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.BatchPutPolicyAssignmentError,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -28429,6 +29347,24 @@ M.Capabilities = schema.new({
             id = id.from(_N, "Capabilities", "UseMCPAction"),
             type = "string",
             name = "UseMCPAction",
+            target_id = prelude.String.id,
+        }),
+        LocalMCPAction = schema.new({
+            id = id.from(_N, "Capabilities", "LocalMCPAction"),
+            type = "string",
+            name = "LocalMCPAction",
+            target_id = prelude.String.id,
+        }),
+        CreateAndUpdateLocalMCPAction = schema.new({
+            id = id.from(_N, "Capabilities", "CreateAndUpdateLocalMCPAction"),
+            type = "string",
+            name = "CreateAndUpdateLocalMCPAction",
+            target_id = prelude.String.id,
+        }),
+        UseLocalMCPAction = schema.new({
+            id = id.from(_N, "Capabilities", "UseLocalMCPAction"),
+            type = "string",
+            name = "UseLocalMCPAction",
             target_id = prelude.String.id,
         }),
         OpenAPIAction = schema.new({
@@ -30814,6 +31750,61 @@ M.CellValueSynonym = schema.new({
     },
 })
 
+M.IdpClientSecretInput = schema.new({
+    id = id.from(_N, "IdpClientSecretInput"),
+    type = "structure",
+    members = {
+        RegionalSecretManagerArns = schema.new({
+            id = id.from(_N, "IdpClientSecretInput", "RegionalSecretManagerArns"),
+            type = "map",
+            name = "RegionalSecretManagerArns",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ClientSecretConfigurationDetail = schema.new({
+    id = id.from(_N, "ClientSecretConfigurationDetail"),
+    type = "union",
+    members = {
+        Idp = schema.new({
+            id = id.from(_N, "ClientSecretConfigurationDetail", "Idp"),
+            type = "structure",
+            name = "Idp",
+            target_id = id.from(_N, "IdpClientSecretInput"),
+            target = M.IdpClientSecretInput,
+        }),
+    },
+})
+
+M.ClientSecretConfiguration = schema.new({
+    id = id.from(_N, "ClientSecretConfiguration"),
+    type = "structure",
+    members = {
+        ClientSecretSourceType = schema.new({
+            id = id.from(_N, "ClientSecretConfiguration", "ClientSecretSourceType"),
+            type = "string",
+            name = "ClientSecretSourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientSecretConfigurationDetail = schema.new({
+            id = id.from(_N, "ClientSecretConfiguration", "ClientSecretConfigurationDetail"),
+            type = "union",
+            name = "ClientSecretConfigurationDetail",
+            target_id = id.from(_N, "ClientSecretConfigurationDetail"),
+            target = M.ClientSecretConfigurationDetail,
+        }),
+    },
+})
+
 M.CollectiveConstant = schema.new({
     id = id.from(_N, "CollectiveConstant"),
     type = "structure",
@@ -31110,6 +32101,440 @@ M.ControlTitleFontConfiguration = schema.new({
             type = "string",
             name = "TextAlignment",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ExternalIdpConfidentialAuthCodeAuthorizingConfigInput = schema.new({
+    id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigInput"),
+    type = "structure",
+    members = {
+        ClientId = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigInput", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IssuerUrl = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigInput", "IssuerUrl"),
+            type = "string",
+            name = "IssuerUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientSecret = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigInput", "ClientSecret"),
+            type = "structure",
+            name = "ClientSecret",
+            target_id = id.from(_N, "IdpClientSecretInput"),
+            target = M.IdpClientSecretInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IdpAuthorizingConfigurationDetailInput = schema.new({
+    id = id.from(_N, "IdpAuthorizingConfigurationDetailInput"),
+    type = "union",
+    members = {
+        ExternalIdpPublicAuthCode = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigurationDetailInput", "ExternalIdpPublicAuthCode"),
+            type = "structure",
+            name = "ExternalIdpPublicAuthCode",
+            target_id = id.from(_N, "ExternalIdpPublicAuthCodeAuthorizingConfig"),
+            target = M.ExternalIdpPublicAuthCodeAuthorizingConfig,
+        }),
+        ExternalIdpConfidentialAuthCode = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigurationDetailInput", "ExternalIdpConfidentialAuthCode"),
+            type = "structure",
+            name = "ExternalIdpConfidentialAuthCode",
+            target_id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigInput"),
+            target = M.ExternalIdpConfidentialAuthCodeAuthorizingConfigInput,
+        }),
+    },
+})
+
+M.IdpAuthorizingConfigInput = schema.new({
+    id = id.from(_N, "IdpAuthorizingConfigInput"),
+    type = "structure",
+    members = {
+        IdpAuthorizingType = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigInput", "IdpAuthorizingType"),
+            type = "string",
+            name = "IdpAuthorizingType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IdpAuthorizingConfigurationDetailInput = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigInput", "IdpAuthorizingConfigurationDetailInput"),
+            type = "union",
+            name = "IdpAuthorizingConfigurationDetailInput",
+            target_id = id.from(_N, "IdpAuthorizingConfigurationDetailInput"),
+            target = M.IdpAuthorizingConfigurationDetailInput,
+        }),
+        IdcTrustedTokenIssuerConfiguration = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigInput", "IdcTrustedTokenIssuerConfiguration"),
+            type = "structure",
+            name = "IdcTrustedTokenIssuerConfiguration",
+            target_id = id.from(_N, "IdcTrustedTokenIssuerConfig"),
+            target = M.IdcTrustedTokenIssuerConfig,
+        }),
+    },
+})
+
+M.QuickManagedAuthCodeQuickAuthenticationConfigInput = schema.new({
+    id = id.from(_N, "QuickManagedAuthCodeQuickAuthenticationConfigInput"),
+    type = "structure",
+    members = {
+        RedirectUris = schema.new({
+            id = id.from(_N, "QuickManagedAuthCodeQuickAuthenticationConfigInput", "RedirectUris"),
+            type = "list",
+            name = "RedirectUris",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.QuickAuthenticationConfigurationDetailInput = schema.new({
+    id = id.from(_N, "QuickAuthenticationConfigurationDetailInput"),
+    type = "union",
+    members = {
+        QuickManagedPublicAuthCode = schema.new({
+            id = id.from(_N, "QuickAuthenticationConfigurationDetailInput", "QuickManagedPublicAuthCode"),
+            type = "structure",
+            name = "QuickManagedPublicAuthCode",
+            target_id = id.from(_N, "QuickManagedAuthCodeQuickAuthenticationConfigInput"),
+            target = M.QuickManagedAuthCodeQuickAuthenticationConfigInput,
+        }),
+    },
+})
+
+M.QuickAuthenticationConfigInput = schema.new({
+    id = id.from(_N, "QuickAuthenticationConfigInput"),
+    type = "structure",
+    members = {
+        QuickAuthenticationType = schema.new({
+            id = id.from(_N, "QuickAuthenticationConfigInput", "QuickAuthenticationType"),
+            type = "string",
+            name = "QuickAuthenticationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QuickAuthenticationConfigurationDetailInput = schema.new({
+            id = id.from(_N, "QuickAuthenticationConfigInput", "QuickAuthenticationConfigurationDetailInput"),
+            type = "union",
+            name = "QuickAuthenticationConfigurationDetailInput",
+            target_id = id.from(_N, "QuickAuthenticationConfigurationDetailInput"),
+            target = M.QuickAuthenticationConfigurationDetailInput,
+        }),
+    },
+})
+
+M.CreateAccessControlApplicationInput = schema.new({
+    id = id.from(_N, "CreateAccessControlApplicationRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationInput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Namespace = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationInput", "Namespace"),
+            type = "string",
+            name = "Namespace",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AuthenticationType = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationInput", "AuthenticationType"),
+            type = "string",
+            name = "AuthenticationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IdpAuthorizingConfiguration = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationInput", "IdpAuthorizingConfiguration"),
+            type = "structure",
+            name = "IdpAuthorizingConfiguration",
+            target_id = id.from(_N, "IdpAuthorizingConfigInput"),
+            target = M.IdpAuthorizingConfigInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QuickAuthenticationConfiguration = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationInput", "QuickAuthenticationConfiguration"),
+            type = "structure",
+            name = "QuickAuthenticationConfiguration",
+            target_id = id.from(_N, "QuickAuthenticationConfigInput"),
+            target = M.QuickAuthenticationConfigInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.QuickAuthenticationConfigurationDetailCreateOutput = schema.new({
+    id = id.from(_N, "QuickAuthenticationConfigurationDetailCreateOutput"),
+    type = "union",
+    members = {
+        QuickManagedPublicAuthCode = schema.new({
+            id = id.from(_N, "QuickAuthenticationConfigurationDetailCreateOutput", "QuickManagedPublicAuthCode"),
+            type = "structure",
+            name = "QuickManagedPublicAuthCode",
+            target_id = id.from(_N, "QuickManagedPublicAuthCodeQuickAuthenticationConfig"),
+            target = M.QuickManagedPublicAuthCodeQuickAuthenticationConfig,
+        }),
+    },
+})
+
+M.QuickAuthenticationConfigCreateOutput = schema.new({
+    id = id.from(_N, "QuickAuthenticationConfigCreateOutput"),
+    type = "structure",
+    members = {
+        QuickAuthenticationType = schema.new({
+            id = id.from(_N, "QuickAuthenticationConfigCreateOutput", "QuickAuthenticationType"),
+            type = "string",
+            name = "QuickAuthenticationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QuickAuthenticationConfigurationDetailCreateOutput = schema.new({
+            id = id.from(_N, "QuickAuthenticationConfigCreateOutput", "QuickAuthenticationConfigurationDetailCreateOutput"),
+            type = "union",
+            name = "QuickAuthenticationConfigurationDetailCreateOutput",
+            target_id = id.from(_N, "QuickAuthenticationConfigurationDetailCreateOutput"),
+            target = M.QuickAuthenticationConfigurationDetailCreateOutput,
+        }),
+    },
+})
+
+M.CreateAccessControlApplicationOutput = schema.new({
+    id = id.from(_N, "CreateAccessControlApplicationResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationOutput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccessControlApplicationStatus = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationOutput", "AccessControlApplicationStatus"),
+            type = "string",
+            name = "AccessControlApplicationStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationOutput", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantUrl = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationOutput", "TenantUrl"),
+            type = "string",
+            name = "TenantUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IdcApplicationArn = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationOutput", "IdcApplicationArn"),
+            type = "string",
+            name = "IdcApplicationArn",
+            target_id = prelude.String.id,
+        }),
+        QuickAuthenticationConfiguration = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationOutput", "QuickAuthenticationConfiguration"),
+            type = "structure",
+            name = "QuickAuthenticationConfiguration",
+            target_id = id.from(_N, "QuickAuthenticationConfigCreateOutput"),
+            target = M.QuickAuthenticationConfigCreateOutput,
+        }),
+    },
+})
+
+M.CreateAccessControlApplicationSecretInput = schema.new({
+    id = id.from(_N, "CreateAccessControlApplicationSecretRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationSecretInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationSecretInput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationSecretInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ClientSecretConfiguration = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationSecretInput", "ClientSecretConfiguration"),
+            type = "structure",
+            name = "ClientSecretConfiguration",
+            target_id = id.from(_N, "ClientSecretConfiguration"),
+            target = M.ClientSecretConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateAccessControlApplicationSecretOutput = schema.new({
+    id = id.from(_N, "CreateAccessControlApplicationSecretResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationSecretOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationSecretOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientSecretId = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationSecretOutput", "ClientSecretId"),
+            type = "string",
+            name = "ClientSecretId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "CreateAccessControlApplicationSecretOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -35069,6 +36494,52 @@ M.SemanticModelConfiguration = schema.new({
     },
 })
 
+M.UnmaterializedCalculatedColumn = schema.new({
+    id = id.from(_N, "UnmaterializedCalculatedColumn"),
+    type = "structure",
+    members = {
+        ColumnId = schema.new({
+            id = id.from(_N, "UnmaterializedCalculatedColumn", "ColumnId"),
+            type = "string",
+            name = "ColumnId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ColumnName = schema.new({
+            id = id.from(_N, "UnmaterializedCalculatedColumn", "ColumnName"),
+            type = "string",
+            name = "ColumnName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Expression = schema.new({
+            id = id.from(_N, "UnmaterializedCalculatedColumn", "Expression"),
+            type = "string",
+            name = "Expression",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "UnmaterializedCalculatedColumn", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        SubType = schema.new({
+            id = id.from(_N, "UnmaterializedCalculatedColumn", "SubType"),
+            type = "string",
+            name = "SubType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CreateDataSetInput = schema.new({
     id = id.from(_N, "CreateDataSetRequest"),
     type = "structure",
@@ -35226,6 +36697,13 @@ M.CreateDataSetInput = schema.new({
             name = "SemanticModelConfiguration",
             target_id = id.from(_N, "SemanticModelConfiguration"),
             target = M.SemanticModelConfiguration,
+        }),
+        UnmaterializedCalculatedColumns = schema.new({
+            id = id.from(_N, "CreateDataSetInput", "UnmaterializedCalculatedColumns"),
+            type = "list",
+            name = "UnmaterializedCalculatedColumns",
+            target_id = prelude.Document.id,
+            list_member = M.UnmaterializedCalculatedColumn,
         }),
     },
 })
@@ -36564,6 +38042,151 @@ M.CreateIAMPolicyAssignmentOutput = schema.new({
     },
 })
 
+M.InboundConnectorConfig = schema.new({
+    id = id.from(_N, "InboundConnectorConfig"),
+    type = "structure",
+    members = {
+        InboundConnectorType = schema.new({
+            id = id.from(_N, "InboundConnectorConfig", "InboundConnectorType"),
+            type = "string",
+            name = "InboundConnectorType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateInboundConnectorInput = schema.new({
+    id = id.from(_N, "CreateInboundConnectorRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "CreateInboundConnectorInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "CreateInboundConnectorInput", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateInboundConnectorInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateInboundConnectorInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        InboundConnectorConfiguration = schema.new({
+            id = id.from(_N, "CreateInboundConnectorInput", "InboundConnectorConfiguration"),
+            type = "structure",
+            name = "InboundConnectorConfiguration",
+            target_id = id.from(_N, "InboundConnectorConfig"),
+            target = M.InboundConnectorConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateInboundConnectorInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateInboundConnectorOutput = schema.new({
+    id = id.from(_N, "CreateInboundConnectorResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "CreateInboundConnectorOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "CreateInboundConnectorOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "CreateInboundConnectorOutput", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "CreateInboundConnectorOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantUrl = schema.new({
+            id = id.from(_N, "CreateInboundConnectorOutput", "TenantUrl"),
+            type = "string",
+            name = "TenantUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InboundConnectorStatus = schema.new({
+            id = id.from(_N, "CreateInboundConnectorOutput", "InboundConnectorStatus"),
+            type = "string",
+            name = "InboundConnectorStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "CreateInboundConnectorOutput", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CreateIngestionInput = schema.new({
     id = id.from(_N, "CreateIngestionRequest"),
     type = "structure",
@@ -36874,6 +38497,147 @@ M.CreateKnowledgeBaseOutput = schema.new({
         }),
         Status = schema.new({
             id = id.from(_N, "CreateKnowledgeBaseOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+    },
+})
+
+M.KnowledgeBaseScheduleRefreshOnEntity = schema.new({
+    id = id.from(_N, "KnowledgeBaseScheduleRefreshOnEntity"),
+    type = "structure",
+    members = {
+        DayOfWeek = schema.new({
+            id = id.from(_N, "KnowledgeBaseScheduleRefreshOnEntity", "DayOfWeek"),
+            type = "string",
+            name = "DayOfWeek",
+            target_id = prelude.String.id,
+        }),
+        DayOfMonth = schema.new({
+            id = id.from(_N, "KnowledgeBaseScheduleRefreshOnEntity", "DayOfMonth"),
+            type = "string",
+            name = "DayOfMonth",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.KnowledgeBaseRefreshFrequency = schema.new({
+    id = id.from(_N, "KnowledgeBaseRefreshFrequency"),
+    type = "structure",
+    members = {
+        Interval = schema.new({
+            id = id.from(_N, "KnowledgeBaseRefreshFrequency", "Interval"),
+            type = "string",
+            name = "Interval",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RefreshOnDay = schema.new({
+            id = id.from(_N, "KnowledgeBaseRefreshFrequency", "RefreshOnDay"),
+            type = "structure",
+            name = "RefreshOnDay",
+            target_id = id.from(_N, "KnowledgeBaseScheduleRefreshOnEntity"),
+            target = M.KnowledgeBaseScheduleRefreshOnEntity,
+        }),
+    },
+})
+
+M.CreateKnowledgeBaseRefreshScheduleInput = schema.new({
+    id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        KnowledgeBaseId = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleInput", "KnowledgeBaseId"),
+            type = "string",
+            name = "KnowledgeBaseId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ScheduleId = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleInput", "ScheduleId"),
+            type = "string",
+            name = "ScheduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ScheduleFrequency = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleInput", "ScheduleFrequency"),
+            type = "structure",
+            name = "ScheduleFrequency",
+            target_id = id.from(_N, "KnowledgeBaseRefreshFrequency"),
+            target = M.KnowledgeBaseRefreshFrequency,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartTime = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleInput", "StartTime"),
+            type = "timestamp",
+            name = "StartTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleInput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateKnowledgeBaseRefreshScheduleOutput = schema.new({
+    id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleResponse"),
+    type = "structure",
+    members = {
+        ScheduleId = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleOutput", "ScheduleId"),
+            type = "string",
+            name = "ScheduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KnowledgeBaseArn = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleOutput", "KnowledgeBaseArn"),
+            type = "string",
+            name = "KnowledgeBaseArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseRefreshScheduleOutput", "Status"),
             type = "integer",
             name = "Status",
             target_id = prelude.Integer.id,
@@ -40672,6 +42436,13 @@ M.DataSet = schema.new({
             target_id = id.from(_N, "SemanticModelConfiguration"),
             target = M.SemanticModelConfiguration,
         }),
+        UnmaterializedCalculatedColumns = schema.new({
+            id = id.from(_N, "DataSet", "UnmaterializedCalculatedColumns"),
+            type = "list",
+            name = "UnmaterializedCalculatedColumns",
+            target_id = prelude.Document.id,
+            list_member = M.UnmaterializedCalculatedColumn,
+        }),
     },
 })
 
@@ -40985,6 +42756,136 @@ M.DataSourceSummary = schema.new({
             type = "timestamp",
             name = "LastUpdatedTime",
             target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.DeleteAccessControlApplicationInput = schema.new({
+    id = id.from(_N, "DeleteAccessControlApplicationRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationInput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "ApplicationId" },
+            },
+        }),
+        IdcApplicationArn = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationInput", "IdcApplicationArn"),
+            type = "string",
+            name = "IdcApplicationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "IdcApplicationArn" },
+            },
+        }),
+    },
+})
+
+M.DeleteAccessControlApplicationOutput = schema.new({
+    id = id.from(_N, "DeleteAccessControlApplicationResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationOutput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteAccessControlApplicationSecretInput = schema.new({
+    id = id.from(_N, "DeleteAccessControlApplicationSecretRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationSecretInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationSecretInput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClientSecretId = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationSecretInput", "ClientSecretId"),
+            type = "string",
+            name = "ClientSecretId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteAccessControlApplicationSecretOutput = schema.new({
+    id = id.from(_N, "DeleteAccessControlApplicationSecretResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationSecretOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "DeleteAccessControlApplicationSecretOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -42294,6 +44195,68 @@ M.DeleteIdentityPropagationConfigOutput = schema.new({
     },
 })
 
+M.DeleteInboundConnectorInput = schema.new({
+    id = id.from(_N, "DeleteInboundConnectorRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "DeleteInboundConnectorInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "DeleteInboundConnectorInput", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteInboundConnectorOutput = schema.new({
+    id = id.from(_N, "DeleteInboundConnectorResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "DeleteInboundConnectorOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "DeleteInboundConnectorOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "DeleteInboundConnectorOutput", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.DeleteKnowledgeBaseInput = schema.new({
     id = id.from(_N, "DeleteKnowledgeBaseRequest"),
     type = "structure",
@@ -42351,6 +44314,84 @@ M.DeleteKnowledgeBaseOutput = schema.new({
         }),
         Status = schema.new({
             id = id.from(_N, "DeleteKnowledgeBaseOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteKnowledgeBaseRefreshScheduleInput = schema.new({
+    id = id.from(_N, "DeleteKnowledgeBaseRefreshScheduleRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "DeleteKnowledgeBaseRefreshScheduleInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        KnowledgeBaseId = schema.new({
+            id = id.from(_N, "DeleteKnowledgeBaseRefreshScheduleInput", "KnowledgeBaseId"),
+            type = "string",
+            name = "KnowledgeBaseId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ScheduleId = schema.new({
+            id = id.from(_N, "DeleteKnowledgeBaseRefreshScheduleInput", "ScheduleId"),
+            type = "string",
+            name = "ScheduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteKnowledgeBaseRefreshScheduleOutput = schema.new({
+    id = id.from(_N, "DeleteKnowledgeBaseRefreshScheduleResponse"),
+    type = "structure",
+    members = {
+        ScheduleId = schema.new({
+            id = id.from(_N, "DeleteKnowledgeBaseRefreshScheduleOutput", "ScheduleId"),
+            type = "string",
+            name = "ScheduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KnowledgeBaseArn = schema.new({
+            id = id.from(_N, "DeleteKnowledgeBaseRefreshScheduleOutput", "KnowledgeBaseArn"),
+            type = "string",
+            name = "KnowledgeBaseArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "DeleteKnowledgeBaseRefreshScheduleOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DeleteKnowledgeBaseRefreshScheduleOutput", "Status"),
             type = "integer",
             name = "Status",
             target_id = prelude.Integer.id,
@@ -42515,6 +44556,57 @@ M.DeleteOAuthClientApplicationOutput = schema.new({
             },
         }),
     },
+})
+
+M.DeletePolicyAssignmentInput = schema.new({
+    id = id.from(_N, "DeletePolicyAssignmentRequest"),
+    type = "structure",
+    members = {
+        AccountId = schema.new({
+            id = id.from(_N, "DeletePolicyAssignmentInput", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        PolicyArn = schema.new({
+            id = id.from(_N, "DeletePolicyAssignmentInput", "PolicyArn"),
+            type = "string",
+            name = "PolicyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "PolicyArn" },
+            },
+        }),
+        PrincipalArn = schema.new({
+            id = id.from(_N, "DeletePolicyAssignmentInput", "PrincipalArn"),
+            type = "string",
+            name = "PrincipalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "PrincipalArn" },
+            },
+        }),
+        Revision = schema.new({
+            id = id.from(_N, "DeletePolicyAssignmentInput", "Revision"),
+            type = "long",
+            name = "Revision",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "Revision" },
+            },
+        }),
+    },
+})
+
+M.DeletePolicyAssignmentOutput = schema.new({
+    id = id.from(_N, "DeletePolicyAssignmentResponse"),
+    type = "structure",
 })
 
 M.DeleteRefreshScheduleInput = schema.new({
@@ -43522,6 +45614,69 @@ M.DeleteVPCConnectionOutput = schema.new({
             traits = {
                 [traits.DEFAULT] = { value = 0 },
                 [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+    },
+})
+
+M.DescribeAccessControlApplicationInput = schema.new({
+    id = id.from(_N, "DescribeAccessControlApplicationRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "DescribeAccessControlApplicationInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "DescribeAccessControlApplicationInput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DescribeAccessControlApplicationOutput = schema.new({
+    id = id.from(_N, "DescribeAccessControlApplicationResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "DescribeAccessControlApplicationOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "DescribeAccessControlApplicationOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccessControlApplication = schema.new({
+            id = id.from(_N, "DescribeAccessControlApplicationOutput", "AccessControlApplication"),
+            type = "structure",
+            name = "AccessControlApplication",
+            target_id = id.from(_N, "AccessControlApplication"),
+            target = M.AccessControlApplication,
+            traits = {
+                [traits.REQUIRED] = {},
             },
         }),
     },
@@ -46822,6 +48977,155 @@ M.DescribeIAMPolicyAssignmentOutput = schema.new({
     },
 })
 
+M.DescribeInboundConnectorInput = schema.new({
+    id = id.from(_N, "DescribeInboundConnectorRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "DescribeInboundConnectorInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "DescribeInboundConnectorInput", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.InboundConnector = schema.new({
+    id = id.from(_N, "InboundConnector"),
+    type = "structure",
+    members = {
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "InboundConnector", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "InboundConnector", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "InboundConnector", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "InboundConnector", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantUrl = schema.new({
+            id = id.from(_N, "InboundConnector", "TenantUrl"),
+            type = "string",
+            name = "TenantUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "InboundConnector", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "InboundConnector", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InboundConnectorConfiguration = schema.new({
+            id = id.from(_N, "InboundConnector", "InboundConnectorConfiguration"),
+            type = "structure",
+            name = "InboundConnectorConfiguration",
+            target_id = id.from(_N, "InboundConnectorConfig"),
+            target = M.InboundConnectorConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "InboundConnector", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeInboundConnectorOutput = schema.new({
+    id = id.from(_N, "DescribeInboundConnectorResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "DescribeInboundConnectorOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "DescribeInboundConnectorOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InboundConnector = schema.new({
+            id = id.from(_N, "DescribeInboundConnectorOutput", "InboundConnector"),
+            type = "structure",
+            name = "InboundConnector",
+            target_id = id.from(_N, "InboundConnector"),
+            target = M.InboundConnector,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.DescribeIngestionInput = schema.new({
     id = id.from(_N, "DescribeIngestionRequest"),
     type = "structure",
@@ -47565,6 +49869,123 @@ M.DescribeKnowledgeBasePermissionsOutput = schema.new({
         }),
         Status = schema.new({
             id = id.from(_N, "DescribeKnowledgeBasePermissionsOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+    },
+})
+
+M.DescribeKnowledgeBaseRefreshScheduleInput = schema.new({
+    id = id.from(_N, "DescribeKnowledgeBaseRefreshScheduleRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "DescribeKnowledgeBaseRefreshScheduleInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        KnowledgeBaseId = schema.new({
+            id = id.from(_N, "DescribeKnowledgeBaseRefreshScheduleInput", "KnowledgeBaseId"),
+            type = "string",
+            name = "KnowledgeBaseId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ScheduleId = schema.new({
+            id = id.from(_N, "DescribeKnowledgeBaseRefreshScheduleInput", "ScheduleId"),
+            type = "string",
+            name = "ScheduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.KnowledgeBaseRefreshScheduleSummary = schema.new({
+    id = id.from(_N, "KnowledgeBaseRefreshScheduleSummary"),
+    type = "structure",
+    members = {
+        ScheduleId = schema.new({
+            id = id.from(_N, "KnowledgeBaseRefreshScheduleSummary", "ScheduleId"),
+            type = "string",
+            name = "ScheduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ScheduleFrequency = schema.new({
+            id = id.from(_N, "KnowledgeBaseRefreshScheduleSummary", "ScheduleFrequency"),
+            type = "structure",
+            name = "ScheduleFrequency",
+            target_id = id.from(_N, "KnowledgeBaseRefreshFrequency"),
+            target = M.KnowledgeBaseRefreshFrequency,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartTime = schema.new({
+            id = id.from(_N, "KnowledgeBaseRefreshScheduleSummary", "StartTime"),
+            type = "timestamp",
+            name = "StartTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "KnowledgeBaseRefreshScheduleSummary", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeKnowledgeBaseRefreshScheduleOutput = schema.new({
+    id = id.from(_N, "DescribeKnowledgeBaseRefreshScheduleResponse"),
+    type = "structure",
+    members = {
+        Schedule = schema.new({
+            id = id.from(_N, "DescribeKnowledgeBaseRefreshScheduleOutput", "Schedule"),
+            type = "structure",
+            name = "Schedule",
+            target_id = id.from(_N, "KnowledgeBaseRefreshScheduleSummary"),
+            target = M.KnowledgeBaseRefreshScheduleSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KnowledgeBaseArn = schema.new({
+            id = id.from(_N, "DescribeKnowledgeBaseRefreshScheduleOutput", "KnowledgeBaseArn"),
+            type = "string",
+            name = "KnowledgeBaseArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "DescribeKnowledgeBaseRefreshScheduleOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DescribeKnowledgeBaseRefreshScheduleOutput", "Status"),
             type = "integer",
             name = "Status",
             target_id = prelude.Integer.id,
@@ -50206,6 +52627,31 @@ M.DomainNotWhitelistedException = schema.new({
     },
 })
 
+M.ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput = schema.new({
+    id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput"),
+    type = "structure",
+    members = {
+        ClientId = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IssuerUrl = schema.new({
+            id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput", "IssuerUrl"),
+            type = "string",
+            name = "IssuerUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.FailedKeyRegistrationEntry = schema.new({
     id = id.from(_N, "FailedKeyRegistrationEntry"),
     type = "structure",
@@ -51703,6 +54149,74 @@ M.GetIdentityContextOutput = schema.new({
     },
 })
 
+M.GetPolicyAssignmentInput = schema.new({
+    id = id.from(_N, "GetPolicyAssignmentRequest"),
+    type = "structure",
+    members = {
+        AccountId = schema.new({
+            id = id.from(_N, "GetPolicyAssignmentInput", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        PolicyType = schema.new({
+            id = id.from(_N, "GetPolicyAssignmentInput", "PolicyType"),
+            type = "string",
+            name = "PolicyType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "PolicyType" },
+            },
+        }),
+        PrincipalArn = schema.new({
+            id = id.from(_N, "GetPolicyAssignmentInput", "PrincipalArn"),
+            type = "string",
+            name = "PrincipalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "PrincipalArn" },
+            },
+        }),
+    },
+})
+
+M.GetPolicyAssignmentOutput = schema.new({
+    id = id.from(_N, "GetPolicyAssignmentResponse"),
+    type = "structure",
+    members = {
+        PolicyArn = schema.new({
+            id = id.from(_N, "GetPolicyAssignmentOutput", "PolicyArn"),
+            type = "string",
+            name = "PolicyArn",
+            target_id = prelude.String.id,
+        }),
+        PolicyName = schema.new({
+            id = id.from(_N, "GetPolicyAssignmentOutput", "PolicyName"),
+            type = "string",
+            name = "PolicyName",
+            target_id = prelude.String.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetPolicyAssignmentOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        Revision = schema.new({
+            id = id.from(_N, "GetPolicyAssignmentOutput", "Revision"),
+            type = "long",
+            name = "Revision",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
 M.GetSessionEmbedUrlInput = schema.new({
     id = id.from(_N, "GetSessionEmbedUrlRequest"),
     type = "structure",
@@ -51824,6 +54338,168 @@ M.IAMPolicyAssignmentSummary = schema.new({
             id = id.from(_N, "IAMPolicyAssignmentSummary", "AssignmentStatus"),
             type = "string",
             name = "AssignmentStatus",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.IdpAuthorizingConfigurationDetailUpdateInput = schema.new({
+    id = id.from(_N, "IdpAuthorizingConfigurationDetailUpdateInput"),
+    type = "union",
+    members = {
+        ExternalIdpPublicAuthCode = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigurationDetailUpdateInput", "ExternalIdpPublicAuthCode"),
+            type = "structure",
+            name = "ExternalIdpPublicAuthCode",
+            target_id = id.from(_N, "ExternalIdpPublicAuthCodeAuthorizingConfig"),
+            target = M.ExternalIdpPublicAuthCodeAuthorizingConfig,
+        }),
+        ExternalIdpConfidentialAuthCode = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigurationDetailUpdateInput", "ExternalIdpConfidentialAuthCode"),
+            type = "structure",
+            name = "ExternalIdpConfidentialAuthCode",
+            target_id = id.from(_N, "ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput"),
+            target = M.ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput,
+        }),
+    },
+})
+
+M.IdpAuthorizingConfigUpdateInput = schema.new({
+    id = id.from(_N, "IdpAuthorizingConfigUpdateInput"),
+    type = "structure",
+    members = {
+        IdpAuthorizingType = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigUpdateInput", "IdpAuthorizingType"),
+            type = "string",
+            name = "IdpAuthorizingType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IdpAuthorizingConfigurationDetailInput = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigUpdateInput", "IdpAuthorizingConfigurationDetailInput"),
+            type = "union",
+            name = "IdpAuthorizingConfigurationDetailInput",
+            target_id = id.from(_N, "IdpAuthorizingConfigurationDetailUpdateInput"),
+            target = M.IdpAuthorizingConfigurationDetailUpdateInput,
+        }),
+        IdcTrustedTokenIssuerConfiguration = schema.new({
+            id = id.from(_N, "IdpAuthorizingConfigUpdateInput", "IdcTrustedTokenIssuerConfiguration"),
+            type = "structure",
+            name = "IdcTrustedTokenIssuerConfiguration",
+            target_id = id.from(_N, "IdcTrustedTokenIssuerConfig"),
+            target = M.IdcTrustedTokenIssuerConfig,
+        }),
+    },
+})
+
+M.InboundConnectorApplicationAssociationSummary = schema.new({
+    id = id.from(_N, "InboundConnectorApplicationAssociationSummary"),
+    type = "structure",
+    members = {
+        AccessControlApplicationArn = schema.new({
+            id = id.from(_N, "InboundConnectorApplicationAssociationSummary", "AccessControlApplicationArn"),
+            type = "string",
+            name = "AccessControlApplicationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "InboundConnectorApplicationAssociationSummary", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InboundConnectorSummary = schema.new({
+    id = id.from(_N, "InboundConnectorSummary"),
+    type = "structure",
+    members = {
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "InboundConnectorSummary", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "InboundConnectorSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "InboundConnectorSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "InboundConnectorSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "InboundConnectorSummary", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "InboundConnectorSummary", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantUrl = schema.new({
+            id = id.from(_N, "InboundConnectorSummary", "TenantUrl"),
+            type = "string",
+            name = "TenantUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InboundConnectorConfiguration = schema.new({
+            id = id.from(_N, "InboundConnectorSummary", "InboundConnectorConfiguration"),
+            type = "structure",
+            name = "InboundConnectorConfiguration",
+            target_id = id.from(_N, "InboundConnectorConfig"),
+            target = M.InboundConnectorConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "InboundConnectorSummary", "Description"),
+            type = "string",
+            name = "Description",
             target_id = prelude.String.id,
         }),
     },
@@ -51983,6 +54659,93 @@ M.KnowledgeBaseSummary = schema.new({
             id = id.from(_N, "KnowledgeBaseSummary", "PrimaryOwnerUsername"),
             type = "string",
             name = "PrimaryOwnerUsername",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAccessControlApplicationsInput = schema.new({
+    id = id.from(_N, "ListAccessControlApplicationsRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "ListAccessControlApplicationsInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Namespace = schema.new({
+            id = id.from(_N, "ListAccessControlApplicationsInput", "Namespace"),
+            type = "string",
+            name = "Namespace",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "namespace" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAccessControlApplicationsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 100 },
+                [traits.HTTP_QUERY] = { name = "max-results" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAccessControlApplicationsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "next-token" },
+            },
+        }),
+    },
+})
+
+M.ListAccessControlApplicationsOutput = schema.new({
+    id = id.from(_N, "ListAccessControlApplicationsResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "ListAccessControlApplicationsOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "ListAccessControlApplicationsOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccessControlApplications = schema.new({
+            id = id.from(_N, "ListAccessControlApplicationsOutput", "AccessControlApplications"),
+            type = "list",
+            name = "AccessControlApplications",
+            target_id = prelude.Document.id,
+            list_member = M.AccessControlApplicationSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAccessControlApplicationsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
             target_id = prelude.String.id,
         }),
     },
@@ -53664,6 +56427,182 @@ M.ListIdentityPropagationConfigsOutput = schema.new({
     },
 })
 
+M.ListInboundConnectorApplicationAssociationsInput = schema.new({
+    id = id.from(_N, "ListInboundConnectorApplicationAssociationsRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "ListInboundConnectorApplicationAssociationsInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "ListInboundConnectorApplicationAssociationsInput", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListInboundConnectorApplicationAssociationsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 100 },
+                [traits.HTTP_QUERY] = { name = "max-results" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInboundConnectorApplicationAssociationsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "next-token" },
+            },
+        }),
+    },
+})
+
+M.ListInboundConnectorApplicationAssociationsOutput = schema.new({
+    id = id.from(_N, "ListInboundConnectorApplicationAssociationsResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "ListInboundConnectorApplicationAssociationsOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "ListInboundConnectorApplicationAssociationsOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ApplicationAssociations = schema.new({
+            id = id.from(_N, "ListInboundConnectorApplicationAssociationsOutput", "ApplicationAssociations"),
+            type = "list",
+            name = "ApplicationAssociations",
+            target_id = prelude.Document.id,
+            list_member = M.InboundConnectorApplicationAssociationSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInboundConnectorApplicationAssociationsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListInboundConnectorsInput = schema.new({
+    id = id.from(_N, "ListInboundConnectorsRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "ListInboundConnectorsInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListInboundConnectorsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 100 },
+                [traits.HTTP_QUERY] = { name = "max-results" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInboundConnectorsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "next-token" },
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "ListInboundConnectorsInput", "Type"),
+            type = "list",
+            name = "Type",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "type" },
+            },
+        }),
+    },
+})
+
+M.ListInboundConnectorsOutput = schema.new({
+    id = id.from(_N, "ListInboundConnectorsResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "ListInboundConnectorsOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "ListInboundConnectorsOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InboundConnectorSummaries = schema.new({
+            id = id.from(_N, "ListInboundConnectorsOutput", "InboundConnectorSummaries"),
+            type = "list",
+            name = "InboundConnectorSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.InboundConnectorSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListInboundConnectorsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListIngestionsInput = schema.new({
     id = id.from(_N, "ListIngestionsRequest"),
     type = "structure",
@@ -53739,6 +56678,99 @@ M.ListIngestionsOutput = schema.new({
             target_id = prelude.Integer.id,
             traits = {
                 [traits.DEFAULT] = { value = 0 },
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+    },
+})
+
+M.ListKnowledgeBaseRefreshSchedulesInput = schema.new({
+    id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        KnowledgeBaseId = schema.new({
+            id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesInput", "KnowledgeBaseId"),
+            type = "string",
+            name = "KnowledgeBaseId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "next-token" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "max-results" },
+            },
+        }),
+    },
+})
+
+M.ListKnowledgeBaseRefreshSchedulesOutput = schema.new({
+    id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesResponse"),
+    type = "structure",
+    members = {
+        ScheduleSummaries = schema.new({
+            id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesOutput", "ScheduleSummaries"),
+            type = "list",
+            name = "ScheduleSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.KnowledgeBaseRefreshScheduleSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KnowledgeBaseArn = schema.new({
+            id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesOutput", "KnowledgeBaseArn"),
+            type = "string",
+            name = "KnowledgeBaseArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ListKnowledgeBaseRefreshSchedulesOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
                 [traits.HTTP_RESPONSE_CODE] = {},
             },
         }),
@@ -54080,6 +57112,117 @@ M.ListOAuthClientApplicationsOutput = schema.new({
                 [traits.DEFAULT] = { value = 0 },
                 [traits.HTTP_RESPONSE_CODE] = {},
             },
+        }),
+    },
+})
+
+M.ListPrincipalsForPolicyInput = schema.new({
+    id = id.from(_N, "ListPrincipalsForPolicyRequest"),
+    type = "structure",
+    members = {
+        AccountId = schema.new({
+            id = id.from(_N, "ListPrincipalsForPolicyInput", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        PolicyArn = schema.new({
+            id = id.from(_N, "ListPrincipalsForPolicyInput", "PolicyArn"),
+            type = "string",
+            name = "PolicyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "PolicyArn" },
+            },
+        }),
+        PrincipalType = schema.new({
+            id = id.from(_N, "ListPrincipalsForPolicyInput", "PrincipalType"),
+            type = "string",
+            name = "PrincipalType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "PrincipalType" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListPrincipalsForPolicyInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListPrincipalsForPolicyInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.PolicyPrincipal = schema.new({
+    id = id.from(_N, "PolicyPrincipal"),
+    type = "structure",
+    members = {
+        PrincipalArn = schema.new({
+            id = id.from(_N, "PolicyPrincipal", "PrincipalArn"),
+            type = "string",
+            name = "PrincipalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PrincipalType = schema.new({
+            id = id.from(_N, "PolicyPrincipal", "PrincipalType"),
+            type = "string",
+            name = "PrincipalType",
+            target_id = prelude.String.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "PolicyPrincipal", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        Revision = schema.new({
+            id = id.from(_N, "PolicyPrincipal", "Revision"),
+            type = "long",
+            name = "Revision",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.ListPrincipalsForPolicyOutput = schema.new({
+    id = id.from(_N, "ListPrincipalsForPolicyResponse"),
+    type = "structure",
+    members = {
+        Principals = schema.new({
+            id = id.from(_N, "ListPrincipalsForPolicyOutput", "Principals"),
+            type = "list",
+            name = "Principals",
+            target_id = prelude.Document.id,
+            list_member = M.PolicyPrincipal,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListPrincipalsForPolicyOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -56326,6 +59469,84 @@ M.PutDataSetRefreshPropertiesOutput = schema.new({
     },
 })
 
+M.PutPolicyAssignmentInput = schema.new({
+    id = id.from(_N, "PutPolicyAssignmentRequest"),
+    type = "structure",
+    members = {
+        AccountId = schema.new({
+            id = id.from(_N, "PutPolicyAssignmentInput", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        PolicyArn = schema.new({
+            id = id.from(_N, "PutPolicyAssignmentInput", "PolicyArn"),
+            type = "string",
+            name = "PolicyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PrincipalArn = schema.new({
+            id = id.from(_N, "PutPolicyAssignmentInput", "PrincipalArn"),
+            type = "string",
+            name = "PrincipalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ExistingPolicyArn = schema.new({
+            id = id.from(_N, "PutPolicyAssignmentInput", "ExistingPolicyArn"),
+            type = "string",
+            name = "ExistingPolicyArn",
+            target_id = prelude.String.id,
+        }),
+        Revision = schema.new({
+            id = id.from(_N, "PutPolicyAssignmentInput", "Revision"),
+            type = "long",
+            name = "Revision",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.PutPolicyAssignmentOutput = schema.new({
+    id = id.from(_N, "PutPolicyAssignmentResponse"),
+    type = "structure",
+    members = {
+        PolicyArn = schema.new({
+            id = id.from(_N, "PutPolicyAssignmentOutput", "PolicyArn"),
+            type = "string",
+            name = "PolicyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReplacedPolicyArn = schema.new({
+            id = id.from(_N, "PutPolicyAssignmentOutput", "ReplacedPolicyArn"),
+            type = "string",
+            name = "ReplacedPolicyArn",
+            target_id = prelude.String.id,
+        }),
+        Revision = schema.new({
+            id = id.from(_N, "PutPolicyAssignmentOutput", "Revision"),
+            type = "long",
+            name = "Revision",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.RegisterUserInput = schema.new({
     id = id.from(_N, "RegisterUserRequest"),
     type = "structure",
@@ -58365,6 +61586,234 @@ M.UntagResourceOutput = schema.new({
     },
 })
 
+M.UpdateAccessControlApplicationInput = schema.new({
+    id = id.from(_N, "UpdateAccessControlApplicationRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationInput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        IdpAuthorizingConfiguration = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationInput", "IdpAuthorizingConfiguration"),
+            type = "structure",
+            name = "IdpAuthorizingConfiguration",
+            target_id = id.from(_N, "IdpAuthorizingConfigUpdateInput"),
+            target = M.IdpAuthorizingConfigUpdateInput,
+        }),
+        QuickAuthenticationConfiguration = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationInput", "QuickAuthenticationConfiguration"),
+            type = "structure",
+            name = "QuickAuthenticationConfiguration",
+            target_id = id.from(_N, "QuickAuthenticationConfigInput"),
+            target = M.QuickAuthenticationConfigInput,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateAccessControlApplicationOutput = schema.new({
+    id = id.from(_N, "UpdateAccessControlApplicationResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationOutput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AccessControlApplicationStatus = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationOutput", "AccessControlApplicationStatus"),
+            type = "string",
+            name = "AccessControlApplicationStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationOutput", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateAccessControlApplicationSecretInput = schema.new({
+    id = id.from(_N, "UpdateAccessControlApplicationSecretRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ApplicationId = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretInput", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClientSecretId = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretInput", "ClientSecretId"),
+            type = "string",
+            name = "ClientSecretId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        UpdateRegionalSecretManagerArns = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretInput", "UpdateRegionalSecretManagerArns"),
+            type = "map",
+            name = "UpdateRegionalSecretManagerArns",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        RemoveRegionalSecretManagerArns = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretInput", "RemoveRegionalSecretManagerArns"),
+            type = "list",
+            name = "RemoveRegionalSecretManagerArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.UpdateAccessControlApplicationSecretOutput = schema.new({
+    id = id.from(_N, "UpdateAccessControlApplicationSecretResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientSecretId = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretOutput", "ClientSecretId"),
+            type = "string",
+            name = "ClientSecretId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RegionalSecretManagerArns = schema.new({
+            id = id.from(_N, "UpdateAccessControlApplicationSecretOutput", "RegionalSecretManagerArns"),
+            type = "map",
+            name = "RegionalSecretManagerArns",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.UpdateAccountCustomizationInput = schema.new({
     id = id.from(_N, "UpdateAccountCustomizationRequest"),
     type = "structure",
@@ -60031,6 +63480,13 @@ M.UpdateDataSetInput = schema.new({
             target_id = id.from(_N, "SemanticModelConfiguration"),
             target = M.SemanticModelConfiguration,
         }),
+        UnmaterializedCalculatedColumns = schema.new({
+            id = id.from(_N, "UpdateDataSetInput", "UnmaterializedCalculatedColumns"),
+            type = "list",
+            name = "UnmaterializedCalculatedColumns",
+            target_id = prelude.Document.id,
+            list_member = M.UnmaterializedCalculatedColumn,
+        }),
     },
 })
 
@@ -61073,6 +64529,187 @@ M.UpdateIdentityPropagationConfigOutput = schema.new({
     },
 })
 
+M.UpdateInboundConnectorInput = schema.new({
+    id = id.from(_N, "UpdateInboundConnectorRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorInput", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        InboundConnectorConfiguration = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorInput", "InboundConnectorConfiguration"),
+            type = "structure",
+            name = "InboundConnectorConfiguration",
+            target_id = id.from(_N, "InboundConnectorConfig"),
+            target = M.InboundConnectorConfig,
+        }),
+        InboundConnectorStatus = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorInput", "InboundConnectorStatus"),
+            type = "string",
+            name = "InboundConnectorStatus",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateInboundConnectorOutput = schema.new({
+    id = id.from(_N, "UpdateInboundConnectorResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorOutput", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InboundConnectorStatus = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorOutput", "InboundConnectorStatus"),
+            type = "string",
+            name = "InboundConnectorStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorOutput", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateInboundConnectorApplicationAssociationsInput = schema.new({
+    id = id.from(_N, "UpdateInboundConnectorApplicationAssociationsRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorApplicationAssociationsInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        InboundConnectorId = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorApplicationAssociationsInput", "InboundConnectorId"),
+            type = "string",
+            name = "InboundConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        AssociateAccessControlApplications = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorApplicationAssociationsInput", "AssociateAccessControlApplications"),
+            type = "list",
+            name = "AssociateAccessControlApplications",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        DisassociateAccessControlApplications = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorApplicationAssociationsInput", "DisassociateAccessControlApplications"),
+            type = "list",
+            name = "DisassociateAccessControlApplications",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.UpdateInboundConnectorApplicationAssociationsOutput = schema.new({
+    id = id.from(_N, "UpdateInboundConnectorApplicationAssociationsResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorApplicationAssociationsOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "UpdateInboundConnectorApplicationAssociationsOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.UpdateIpRestrictionInput = schema.new({
     id = id.from(_N, "UpdateIpRestrictionRequest"),
     type = "structure",
@@ -61417,6 +65054,103 @@ M.UpdateKnowledgeBasePermissionsOutput = schema.new({
         }),
         Status = schema.new({
             id = id.from(_N, "UpdateKnowledgeBasePermissionsOutput", "Status"),
+            type = "integer",
+            name = "Status",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+                [traits.HTTP_RESPONSE_CODE] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateKnowledgeBaseRefreshScheduleInput = schema.new({
+    id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleRequest"),
+    type = "structure",
+    members = {
+        AwsAccountId = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleInput", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        KnowledgeBaseId = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleInput", "KnowledgeBaseId"),
+            type = "string",
+            name = "KnowledgeBaseId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ScheduleId = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleInput", "ScheduleId"),
+            type = "string",
+            name = "ScheduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ScheduleFrequency = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleInput", "ScheduleFrequency"),
+            type = "structure",
+            name = "ScheduleFrequency",
+            target_id = id.from(_N, "KnowledgeBaseRefreshFrequency"),
+            target = M.KnowledgeBaseRefreshFrequency,
+        }),
+        StartTime = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleInput", "StartTime"),
+            type = "timestamp",
+            name = "StartTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleInput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateKnowledgeBaseRefreshScheduleOutput = schema.new({
+    id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleResponse"),
+    type = "structure",
+    members = {
+        ScheduleId = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleOutput", "ScheduleId"),
+            type = "string",
+            name = "ScheduleId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KnowledgeBaseArn = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleOutput", "KnowledgeBaseArn"),
+            type = "string",
+            name = "KnowledgeBaseArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleOutput", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseRefreshScheduleOutput", "Status"),
             type = "integer",
             name = "Status",
             target_id = prelude.Integer.id,
@@ -65069,6 +68803,18 @@ M.BatchDeleteKnowledgeBase = schema.operation({
     },
 })
 
+M.BatchDeletePolicyAssignmentByPolicy = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "BatchDeletePolicyAssignmentByPolicy"),
+    input = M.BatchDeletePolicyAssignmentByPolicyInput,
+    output = M.BatchDeletePolicyAssignmentByPolicyOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/governance-policy-mgmt/accounts/{AccountId}/policy-assignments/batch-delete" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.BatchDeleteTopicReviewedAnswer = schema.operation({
     id = id.from("com.amazonaws.quicksight", "BatchDeleteTopicReviewedAnswer"),
     input = M.BatchDeleteTopicReviewedAnswerInput,
@@ -65093,12 +68839,48 @@ M.BatchDescribeUserLimits = schema.operation({
     },
 })
 
+M.BatchPutPolicyAssignmentByPolicy = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "BatchPutPolicyAssignmentByPolicy"),
+    input = M.BatchPutPolicyAssignmentByPolicyInput,
+    output = M.BatchPutPolicyAssignmentByPolicyOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/governance-policy-mgmt/accounts/{AccountId}/policy-assignments/batch-put" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CancelIngestion = schema.operation({
     id = id.from("com.amazonaws.quicksight", "CancelIngestion"),
     input = M.CancelIngestionInput,
     output = M.CancelIngestionOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/accounts/{AwsAccountId}/data-sets/{DataSetId}/ingestions/{IngestionId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateAccessControlApplication = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "CreateAccessControlApplication"),
+    input = M.CreateAccessControlApplicationInput,
+    output = M.CreateAccessControlApplicationOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/accounts/{AwsAccountId}/access-control-applications" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateAccessControlApplicationSecret = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "CreateAccessControlApplicationSecret"),
+    input = M.CreateAccessControlApplicationSecretInput,
+    output = M.CreateAccessControlApplicationSecretOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}/client-secrets" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -65321,6 +69103,18 @@ M.CreateIAMPolicyAssignment = schema.operation({
     },
 })
 
+M.CreateInboundConnector = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "CreateInboundConnector"),
+    input = M.CreateInboundConnectorInput,
+    output = M.CreateInboundConnectorOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/accounts/{AwsAccountId}/inbound-connectors" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateIngestion = schema.operation({
     id = id.from("com.amazonaws.quicksight", "CreateIngestion"),
     input = M.CreateIngestionInput,
@@ -65339,6 +69133,18 @@ M.CreateKnowledgeBase = schema.operation({
     output = M.CreateKnowledgeBaseOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/v1/accounts/{AwsAccountId}/knowledge-bases" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateKnowledgeBaseRefreshSchedule = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "CreateKnowledgeBaseRefreshSchedule"),
+    input = M.CreateKnowledgeBaseRefreshScheduleInput,
+    output = M.CreateKnowledgeBaseRefreshScheduleOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -65507,6 +69313,30 @@ M.CreateVPCConnection = schema.operation({
     output = M.CreateVPCConnectionOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/accounts/{AwsAccountId}/vpc-connections" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteAccessControlApplication = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "DeleteAccessControlApplication"),
+    input = M.DeleteAccessControlApplicationInput,
+    output = M.DeleteAccessControlApplicationOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/accounts/{AwsAccountId}/access-control-applications" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteAccessControlApplicationSecret = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "DeleteAccessControlApplicationSecret"),
+    input = M.DeleteAccessControlApplicationSecretInput,
+    output = M.DeleteAccessControlApplicationSecretOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}/client-secrets/{ClientSecretId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -65801,12 +69631,36 @@ M.DeleteIdentityPropagationConfig = schema.operation({
     },
 })
 
+M.DeleteInboundConnector = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "DeleteInboundConnector"),
+    input = M.DeleteInboundConnectorInput,
+    output = M.DeleteInboundConnectorOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteKnowledgeBase = schema.operation({
     id = id.from("com.amazonaws.quicksight", "DeleteKnowledgeBase"),
     input = M.DeleteKnowledgeBaseInput,
     output = M.DeleteKnowledgeBaseOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteKnowledgeBaseRefreshSchedule = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "DeleteKnowledgeBaseRefreshSchedule"),
+    input = M.DeleteKnowledgeBaseRefreshScheduleInput,
+    output = M.DeleteKnowledgeBaseRefreshScheduleOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules/{ScheduleId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -65843,6 +69697,18 @@ M.DeleteOAuthClientApplication = schema.operation({
     output = M.DeleteOAuthClientApplicationOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/accounts/{AwsAccountId}/oauth-client-applications/{OAuthClientApplicationId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeletePolicyAssignment = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "DeletePolicyAssignment"),
+    input = M.DeletePolicyAssignmentInput,
+    output = M.DeletePolicyAssignmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/governance-policy-mgmt/accounts/{AccountId}/policy-assignments" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -66023,6 +69889,18 @@ M.DeleteVPCConnection = schema.operation({
     output = M.DeleteVPCConnectionOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/accounts/{AwsAccountId}/vpc-connections/{VPCConnectionId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeAccessControlApplication = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "DescribeAccessControlApplication"),
+    input = M.DescribeAccessControlApplicationInput,
+    output = M.DescribeAccessControlApplicationOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -66521,6 +70399,18 @@ M.DescribeIAMPolicyAssignment = schema.operation({
     },
 })
 
+M.DescribeInboundConnector = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "DescribeInboundConnector"),
+    input = M.DescribeInboundConnectorInput,
+    output = M.DescribeInboundConnectorOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DescribeIngestion = schema.operation({
     id = id.from("com.amazonaws.quicksight", "DescribeIngestion"),
     input = M.DescribeIngestionInput,
@@ -66575,6 +70465,18 @@ M.DescribeKnowledgeBasePermissions = schema.operation({
     output = M.DescribeKnowledgeBasePermissionsOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/permissions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeKnowledgeBaseRefreshSchedule = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "DescribeKnowledgeBaseRefreshSchedule"),
+    input = M.DescribeKnowledgeBaseRefreshScheduleInput,
+    output = M.DescribeKnowledgeBaseRefreshScheduleOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules/{ScheduleId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -66977,12 +70879,36 @@ M.GetIdentityContext = schema.operation({
     },
 })
 
+M.GetPolicyAssignment = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "GetPolicyAssignment"),
+    input = M.GetPolicyAssignmentInput,
+    output = M.GetPolicyAssignmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/governance-policy-mgmt/accounts/{AccountId}/policy-assignments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetSessionEmbedUrl = schema.operation({
     id = id.from("com.amazonaws.quicksight", "GetSessionEmbedUrl"),
     input = M.GetSessionEmbedUrlInput,
     output = M.GetSessionEmbedUrlOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/accounts/{AwsAccountId}/session-embed-url" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAccessControlApplications = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "ListAccessControlApplications"),
+    input = M.ListAccessControlApplicationsInput,
+    output = M.ListAccessControlApplicationsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/accounts/{AwsAccountId}/access-control-applications" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -67265,12 +71191,48 @@ M.ListIdentityPropagationConfigs = schema.operation({
     },
 })
 
+M.ListInboundConnectorApplicationAssociations = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "ListInboundConnectorApplicationAssociations"),
+    input = M.ListInboundConnectorApplicationAssociationsInput,
+    output = M.ListInboundConnectorApplicationAssociationsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}/associations" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListInboundConnectors = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "ListInboundConnectors"),
+    input = M.ListInboundConnectorsInput,
+    output = M.ListInboundConnectorsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/accounts/{AwsAccountId}/inbound-connectors" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListIngestions = schema.operation({
     id = id.from("com.amazonaws.quicksight", "ListIngestions"),
     input = M.ListIngestionsInput,
     output = M.ListIngestionsOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/accounts/{AwsAccountId}/data-sets/{DataSetId}/ingestions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListKnowledgeBaseRefreshSchedules = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "ListKnowledgeBaseRefreshSchedules"),
+    input = M.ListKnowledgeBaseRefreshSchedulesInput,
+    output = M.ListKnowledgeBaseRefreshSchedulesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -67319,6 +71281,18 @@ M.ListOAuthClientApplications = schema.operation({
     output = M.ListOAuthClientApplicationsOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/accounts/{AwsAccountId}/oauth-client-applications" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListPrincipalsForPolicy = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "ListPrincipalsForPolicy"),
+    input = M.ListPrincipalsForPolicyInput,
+    output = M.ListPrincipalsForPolicyOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/governance-policy-mgmt/accounts/{AccountId}/policy-assignments/by-policy" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -67583,6 +71557,18 @@ M.PutDataSetRefreshProperties = schema.operation({
     output = M.PutDataSetRefreshPropertiesOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/accounts/{AwsAccountId}/data-sets/{DataSetId}/refresh-properties" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutPolicyAssignment = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "PutPolicyAssignment"),
+    input = M.PutPolicyAssignmentInput,
+    output = M.PutPolicyAssignmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/governance-policy-mgmt/accounts/{AccountId}/policy-assignments" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -67859,6 +71845,30 @@ M.UntagResource = schema.operation({
     output = M.UntagResourceOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/resources/{ResourceArn}/tags" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAccessControlApplication = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "UpdateAccessControlApplication"),
+    input = M.UpdateAccessControlApplicationInput,
+    output = M.UpdateAccessControlApplicationOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAccessControlApplicationSecret = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "UpdateAccessControlApplicationSecret"),
+    input = M.UpdateAccessControlApplicationSecretInput,
+    output = M.UpdateAccessControlApplicationSecretOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/accounts/{AwsAccountId}/access-control-applications/{ApplicationId}/client-secrets/{ClientSecretId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -68273,6 +72283,30 @@ M.UpdateIdentityPropagationConfig = schema.operation({
     },
 })
 
+M.UpdateInboundConnector = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "UpdateInboundConnector"),
+    input = M.UpdateInboundConnectorInput,
+    output = M.UpdateInboundConnectorOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateInboundConnectorApplicationAssociations = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "UpdateInboundConnectorApplicationAssociations"),
+    input = M.UpdateInboundConnectorApplicationAssociationsInput,
+    output = M.UpdateInboundConnectorApplicationAssociationsOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/accounts/{AwsAccountId}/inbound-connectors/{InboundConnectorId}/associations" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.UpdateIpRestriction = schema.operation({
     id = id.from("com.amazonaws.quicksight", "UpdateIpRestriction"),
     input = M.UpdateIpRestrictionInput,
@@ -68315,6 +72349,18 @@ M.UpdateKnowledgeBasePermissions = schema.operation({
     output = M.UpdateKnowledgeBasePermissionsOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/permissions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateKnowledgeBaseRefreshSchedule = schema.operation({
+    id = id.from("com.amazonaws.quicksight", "UpdateKnowledgeBaseRefreshSchedule"),
+    input = M.UpdateKnowledgeBaseRefreshScheduleInput,
+    output = M.UpdateKnowledgeBaseRefreshScheduleOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/v1/accounts/{AwsAccountId}/knowledge-bases/{KnowledgeBaseId}/kb-refresh-schedules/{ScheduleId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

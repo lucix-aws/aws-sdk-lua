@@ -10113,6 +10113,22 @@ M.UpdateIdNamespaceAssociationOutput = schema.new({
     },
 })
 
+M.PopulationAnalysisJobParameters = schema.new({
+    id = id.from(_N, "PopulationAnalysisJobParameters"),
+    type = "structure",
+    members = {
+        analysisTemplateArn = schema.new({
+            id = id.from(_N, "PopulationAnalysisJobParameters", "analysisTemplateArn"),
+            type = "string",
+            name = "analysisTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.PopulationAnalysisSqlParameters = schema.new({
     id = id.from(_N, "PopulationAnalysisSqlParameters"),
     type = "structure",
@@ -10142,6 +10158,13 @@ M.PopulationAnalysisConfiguration = schema.new({
             name = "sqlParameters",
             target_id = id.from(_N, "PopulationAnalysisSqlParameters"),
             target = M.PopulationAnalysisSqlParameters,
+        }),
+        jobParameters = schema.new({
+            id = id.from(_N, "PopulationAnalysisConfiguration", "jobParameters"),
+            type = "structure",
+            name = "jobParameters",
+            target_id = id.from(_N, "PopulationAnalysisJobParameters"),
+            target = M.PopulationAnalysisJobParameters,
         }),
     },
 })
@@ -11609,6 +11632,52 @@ M.WorkerComputeConfigurationProperties = schema.new({
     },
 })
 
+M.ProtectedJobWorkerComputeConfiguration = schema.new({
+    id = id.from(_N, "ProtectedJobWorkerComputeConfiguration"),
+    type = "structure",
+    members = {
+        type = schema.new({
+            id = id.from(_N, "ProtectedJobWorkerComputeConfiguration", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        number = schema.new({
+            id = id.from(_N, "ProtectedJobWorkerComputeConfiguration", "number"),
+            type = "integer",
+            name = "number",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        properties = schema.new({
+            id = id.from(_N, "ProtectedJobWorkerComputeConfiguration", "properties"),
+            type = "union",
+            name = "properties",
+            target_id = id.from(_N, "WorkerComputeConfigurationProperties"),
+            target = M.WorkerComputeConfigurationProperties,
+        }),
+    },
+})
+
+M.ProtectedJobComputeConfiguration = schema.new({
+    id = id.from(_N, "ProtectedJobComputeConfiguration"),
+    type = "union",
+    members = {
+        worker = schema.new({
+            id = id.from(_N, "ProtectedJobComputeConfiguration", "worker"),
+            type = "structure",
+            name = "worker",
+            target_id = id.from(_N, "ProtectedJobWorkerComputeConfiguration"),
+            target = M.ProtectedJobWorkerComputeConfiguration,
+        }),
+    },
+})
+
 M.WorkerComputeConfiguration = schema.new({
     id = id.from(_N, "WorkerComputeConfiguration"),
     type = "structure",
@@ -11645,6 +11714,13 @@ M.IntermediateTableComputeConfiguration = schema.new({
             name = "queryComputeConfiguration",
             target_id = id.from(_N, "WorkerComputeConfiguration"),
             target = M.WorkerComputeConfiguration,
+        }),
+        jobComputeConfiguration = schema.new({
+            id = id.from(_N, "IntermediateTableComputeConfiguration", "jobComputeConfiguration"),
+            type = "union",
+            name = "jobComputeConfiguration",
+            target_id = id.from(_N, "ProtectedJobComputeConfiguration"),
+            target = M.ProtectedJobComputeConfiguration,
         }),
     },
 })
@@ -12608,52 +12684,6 @@ M.GetProtectedJobInput = schema.new({
     },
 })
 
-M.ProtectedJobWorkerComputeConfiguration = schema.new({
-    id = id.from(_N, "ProtectedJobWorkerComputeConfiguration"),
-    type = "structure",
-    members = {
-        type = schema.new({
-            id = id.from(_N, "ProtectedJobWorkerComputeConfiguration", "type"),
-            type = "string",
-            name = "type",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        number = schema.new({
-            id = id.from(_N, "ProtectedJobWorkerComputeConfiguration", "number"),
-            type = "integer",
-            name = "number",
-            target_id = prelude.Integer.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        properties = schema.new({
-            id = id.from(_N, "ProtectedJobWorkerComputeConfiguration", "properties"),
-            type = "union",
-            name = "properties",
-            target_id = id.from(_N, "WorkerComputeConfigurationProperties"),
-            target = M.WorkerComputeConfigurationProperties,
-        }),
-    },
-})
-
-M.ProtectedJobComputeConfiguration = schema.new({
-    id = id.from(_N, "ProtectedJobComputeConfiguration"),
-    type = "union",
-    members = {
-        worker = schema.new({
-            id = id.from(_N, "ProtectedJobComputeConfiguration", "worker"),
-            type = "structure",
-            name = "worker",
-            target_id = id.from(_N, "ProtectedJobWorkerComputeConfiguration"),
-            target = M.ProtectedJobWorkerComputeConfiguration,
-        }),
-    },
-})
-
 M.RetryInfo = schema.new({
     id = id.from(_N, "RetryInfo"),
     type = "structure",
@@ -12793,6 +12823,40 @@ M.ProtectedJobResult = schema.new({
     },
 })
 
+M.IntermediateTableOutputConfiguration = schema.new({
+    id = id.from(_N, "IntermediateTableOutputConfiguration"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "IntermediateTableOutputConfiguration", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        arn = schema.new({
+            id = id.from(_N, "IntermediateTableOutputConfiguration", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "IntermediateTableOutputConfiguration", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ProtectedJobMemberOutputConfigurationOutput = schema.new({
     id = id.from(_N, "ProtectedJobMemberOutputConfigurationOutput"),
     type = "structure",
@@ -12848,6 +12912,13 @@ M.ProtectedJobOutputConfigurationOutput = schema.new({
             name = "member",
             target_id = id.from(_N, "ProtectedJobMemberOutputConfigurationOutput"),
             target = M.ProtectedJobMemberOutputConfigurationOutput,
+        }),
+        intermediateTable = schema.new({
+            id = id.from(_N, "ProtectedJobOutputConfigurationOutput", "intermediateTable"),
+            type = "structure",
+            name = "intermediateTable",
+            target_id = id.from(_N, "IntermediateTableOutputConfiguration"),
+            target = M.IntermediateTableOutputConfiguration,
         }),
     },
 })
@@ -13303,40 +13374,6 @@ M.ProtectedQueryDistributeOutputConfiguration = schema.new({
             name = "locations",
             target_id = prelude.Document.id,
             list_member = M.ProtectedQueryDistributeOutputConfigurationLocation,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.IntermediateTableOutputConfiguration = schema.new({
-    id = id.from(_N, "IntermediateTableOutputConfiguration"),
-    type = "structure",
-    members = {
-        id = schema.new({
-            id = id.from(_N, "IntermediateTableOutputConfiguration", "id"),
-            type = "string",
-            name = "id",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        arn = schema.new({
-            id = id.from(_N, "IntermediateTableOutputConfiguration", "arn"),
-            type = "string",
-            name = "arn",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        name = schema.new({
-            id = id.from(_N, "IntermediateTableOutputConfiguration", "name"),
-            type = "string",
-            name = "name",
-            target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -14184,6 +14221,13 @@ M.ProtectedJobSummary = schema.new({
             type = "string",
             name = "jobComputePayerAccountId",
             target_id = prelude.String.id,
+        }),
+        intermediateTableConfiguration = schema.new({
+            id = id.from(_N, "ProtectedJobSummary", "intermediateTableConfiguration"),
+            type = "structure",
+            name = "intermediateTableConfiguration",
+            target_id = id.from(_N, "IntermediateTableOutputConfiguration"),
+            target = M.IntermediateTableOutputConfiguration,
         }),
     },
 })

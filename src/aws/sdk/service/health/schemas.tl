@@ -10,9 +10,13 @@ local _N = "com.amazonaws.health"
 
 local M: {string:any} = {}
 
+M.ConfigureTagsRequestTagKeyList = schema.new({ type = "list", list_member = M.ConfigureTagsTagKey })
+
 M.ConfigureTagsResourceTagKeyList = schema.new({ type = "list", list_member = M.ResourceTagKey })
 
 M.ConfigureTagsForOrganizationTagKeyList = schema.new({ type = "list", list_member = M.TagKeyForOrganization })
+
+M.ConfigureTagsForOrganizationResponseTagKeyList = schema.new({ type = "list", list_member = M.OrganizationTagKey })
 
 M.affectedAccountsList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -121,8 +125,6 @@ M.AccountTagSet = schema.new({ type = "map", map_key = prelude.String, map_value
 M.DescribeAffectedEntitiesTagValueList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ResourceTagSet = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
-
-M.tagSet = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.entityMetadata = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
@@ -307,14 +309,6 @@ M.AffectedEntity = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
-        tags = schema.new({
-            id = id.from(_N, "AffectedEntity", "tags"),
-            type = "map",
-            name = "tags",
-            target_id = prelude.Document.id,
-            map_key = prelude.String,
-            map_value = prelude.String,
-        }),
         entityMetadata = schema.new({
             id = id.from(_N, "AffectedEntity", "entityMetadata"),
             type = "map",
@@ -322,6 +316,48 @@ M.AffectedEntity = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+    },
+})
+
+M.ConfigureTagsTagKey = schema.new({
+    id = id.from(_N, "ConfigureTagsTagKey"),
+    type = "structure",
+    members = {
+        key = schema.new({
+            id = id.from(_N, "ConfigureTagsTagKey", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        enabledForEventBridge = schema.new({
+            id = id.from(_N, "ConfigureTagsTagKey", "enabledForEventBridge"),
+            type = "boolean",
+            name = "enabledForEventBridge",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+    },
+})
+
+M.ConfigureTagsInput = schema.new({
+    id = id.from(_N, "ConfigureTagsRequest"),
+    type = "structure",
+    members = {
+        tagKeys = schema.new({
+            id = id.from(_N, "ConfigureTagsInput", "tagKeys"),
+            type = "list",
+            name = "tagKeys",
+            target_id = prelude.Document.id,
+            list_member = M.ConfigureTagsTagKey,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -354,23 +390,6 @@ M.ResourceTagKey = schema.new({
     },
 })
 
-M.ConfigureTagsInput = schema.new({
-    id = id.from(_N, "ConfigureTagsRequest"),
-    type = "structure",
-    members = {
-        tagKeys = schema.new({
-            id = id.from(_N, "ConfigureTagsInput", "tagKeys"),
-            type = "list",
-            name = "tagKeys",
-            target_id = prelude.Document.id,
-            list_member = M.ResourceTagKey,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
 M.ConfigureTagsOutput = schema.new({
     id = id.from(_N, "ConfigureTagsResponse"),
     type = "structure",
@@ -394,6 +413,9 @@ M.TagKeyForOrganization = schema.new({
             type = "string",
             name = "key",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         enabledForEventBridge = schema.new({
             id = id.from(_N, "TagKeyForOrganization", "enabledForEventBridge"),
@@ -424,6 +446,34 @@ M.ConfigureTagsForOrganizationInput = schema.new({
     },
 })
 
+M.OrganizationTagKey = schema.new({
+    id = id.from(_N, "OrganizationTagKey"),
+    type = "structure",
+    members = {
+        key = schema.new({
+            id = id.from(_N, "OrganizationTagKey", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+        }),
+        enabledForEventBridge = schema.new({
+            id = id.from(_N, "OrganizationTagKey", "enabledForEventBridge"),
+            type = "boolean",
+            name = "enabledForEventBridge",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "OrganizationTagKey", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ConfigureTagsForOrganizationOutput = schema.new({
     id = id.from(_N, "ConfigureTagsForOrganizationResponse"),
     type = "structure",
@@ -433,7 +483,7 @@ M.ConfigureTagsForOrganizationOutput = schema.new({
             type = "list",
             name = "configuredTagKeys",
             target_id = prelude.Document.id,
-            list_member = M.TagKeyForOrganization,
+            list_member = M.OrganizationTagKey,
         }),
     },
 })
@@ -2085,34 +2135,6 @@ M.DescribeTagKeysOutput = schema.new({
 })
 
 M.DescribeTagKeysForOrganizationInput = prelude.Unit
-
-M.OrganizationTagKey = schema.new({
-    id = id.from(_N, "OrganizationTagKey"),
-    type = "structure",
-    members = {
-        key = schema.new({
-            id = id.from(_N, "OrganizationTagKey", "key"),
-            type = "string",
-            name = "key",
-            target_id = prelude.String.id,
-        }),
-        enabledForEventBridge = schema.new({
-            id = id.from(_N, "OrganizationTagKey", "enabledForEventBridge"),
-            type = "boolean",
-            name = "enabledForEventBridge",
-            target_id = prelude.Boolean.id,
-            traits = {
-                [traits.DEFAULT] = { value = false },
-            },
-        }),
-        status = schema.new({
-            id = id.from(_N, "OrganizationTagKey", "status"),
-            type = "string",
-            name = "status",
-            target_id = prelude.String.id,
-        }),
-    },
-})
 
 M.DescribeTagKeysForOrganizationOutput = schema.new({
     id = id.from(_N, "DescribeTagKeysForOrganizationResponse"),

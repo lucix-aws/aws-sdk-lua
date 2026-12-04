@@ -26,6 +26,7 @@ local record Client
     createBackupVault: function(Client, types.CreateBackupVaultInput, ? base_client.InvokeOptions): async.Operation<types.CreateBackupVaultOutput>
     createFramework: function(Client, types.CreateFrameworkInput, ? base_client.InvokeOptions): async.Operation<types.CreateFrameworkOutput>
     createLegalHold: function(Client, types.CreateLegalHoldInput, ? base_client.InvokeOptions): async.Operation<types.CreateLegalHoldOutput>
+    createLocalBackupVault: function(Client, types.CreateLocalBackupVaultInput, ? base_client.InvokeOptions): async.Operation<types.CreateLocalBackupVaultOutput>
     createLogicallyAirGappedBackupVault: function(Client, types.CreateLogicallyAirGappedBackupVaultInput, ? base_client.InvokeOptions): async.Operation<types.CreateLogicallyAirGappedBackupVaultOutput>
     createReportPlan: function(Client, types.CreateReportPlanInput, ? base_client.InvokeOptions): async.Operation<types.CreateReportPlanOutput>
     createRestoreAccessBackupVault: function(Client, types.CreateRestoreAccessBackupVaultInput, ? base_client.InvokeOptions): async.Operation<types.CreateRestoreAccessBackupVaultOutput>
@@ -207,6 +208,10 @@ end
 
 function C:createLegalHold(input: types.CreateLegalHoldInput, options?: base_client.InvokeOptions): async.Operation<types.CreateLegalHoldOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateLegalHold as schema.OperationSchema, input, options) as async.Operation<types.CreateLegalHoldOutput>
+end
+
+function C:createLocalBackupVault(input: types.CreateLocalBackupVaultInput, options?: base_client.InvokeOptions): async.Operation<types.CreateLocalBackupVaultOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateLocalBackupVault as schema.OperationSchema, input, options) as async.Operation<types.CreateLocalBackupVaultOutput>
 end
 
 function C:createLogicallyAirGappedBackupVault(input: types.CreateLogicallyAirGappedBackupVaultInput, options?: base_client.InvokeOptions): async.Operation<types.CreateLogicallyAirGappedBackupVaultOutput>

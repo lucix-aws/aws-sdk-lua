@@ -148,9 +148,22 @@ local record M
         Attachment: Attachment
     end
 
+    enum ErrorReasonCode
+        "SCOPE_OWNER_NOT_ORGANIZATION_MEMBER"
+        "SCOPE_OWNER_NOT_NETWORK_MANAGER_DELEGATED_ADMINISTRATOR"
+        "NETWORK_MANAGER_SERVICE_ACCESS_NOT_ENABLED"
+        "NETWORK_SECURITY_ANALYSIS_SERVICE_ACCESS_NOT_ENABLED"
+        "NETWORK_SECURITY_ANALYSIS_POLICY_TYPE_NOT_ENABLED"
+        "NETWORK_SECURITY_ANALYSIS_POLICY_MANAGEMENT_NOT_DELEGATED"
+        "NOT_IN_OWNER_ORGANIZATION"
+        "NETWORK_MANAGER_SERVICE_LINKED_ROLE_NOT_ASSUMABLE"
+    end
+
     -- You do not have sufficient access to perform this action.
     record AccessDeniedException
         Message: string
+        -- A prerequisite that you must complete before you retry the request. Only the network scope operations return this value. Branch on this value rather than on Message. These are the same codes that a network scope and a network scope principal carry in StateReason, so a prerequisite that is missing when you make the request and one that is found to be missing later are reported the same way.
+        ReasonCode: string
     end
 
     -- There was a conflict processing the request. Updating or deleting the resource can
@@ -210,6 +223,8 @@ local record M
         Reason: string
         -- The fields that caused the error, if applicable.
         Fields: {ValidationExceptionField}
+        -- A prerequisite that you must complete before you retry the request. Only the network scope operations return this value. Branch on this value rather than on Message. These are the same codes that a network scope and a network scope principal carry in StateReason, so a prerequisite that is missing when you make the request and one that is found to be missing later are reported the same way.
+        ReasonCode: string
     end
 
     -- Describes the current status of an account within an Amazon Web Services Organization, including service-linked roles (SLRs).
@@ -374,6 +389,56 @@ local record M
     record AssociateLinkOutput
         -- The link association.
         LinkAssociation: LinkAssociation
+    end
+
+    record AssociateNetworkScopePrincipalInput
+        -- The ID of the network scope to associate the principal with.
+        NetworkScopeId: string
+        -- The 12-digit ID of the AWS account to associate with the network scope.
+        Principal: string
+    end
+
+    enum NetworkScopePrincipalState
+        "ASSOCIATING"
+        "ASSOCIATED"
+        "FAILED"
+        "DISASSOCIATING"
+        "DISASSOCIATED"
+        "INACTIVE"
+    end
+
+    enum NetworkScopePrincipalStateReasonCode
+        "ORGANIZATION_ACCESS_LOST"
+        "SCOPE_OWNER_NOT_ORGANIZATION_MEMBER"
+        "NETWORK_MANAGER_SERVICE_ACCESS_NOT_ENABLED"
+        "SCOPE_OWNER_NOT_NETWORK_MANAGER_DELEGATED_ADMINISTRATOR"
+        "NOT_IN_OWNER_ORGANIZATION"
+        "ORGANIZATIONAL_UNIT_DELETED"
+        "NETWORK_MANAGER_SERVICE_LINKED_ROLE_NOT_ASSUMABLE"
+        "REGION_NOT_ENABLED"
+        "NETWORK_SECURITY_ANALYSIS_POLICY_MANAGEMENT_NOT_DELEGATED"
+        "NETWORK_SECURITY_ANALYSIS_POLICY_ATTACHMENT_LIMIT_EXCEEDED"
+    end
+
+    -- Contains a code and a message that describe why a network scope principal is in its current state, for example why the account isn't covered in a Region of the network scope.
+    record NetworkScopePrincipalStateReason
+        -- A stable code that identifies why the resource is in its current state. Branch on this value rather than on Message.
+        Code: string
+        -- A human-readable description of the reason, including details such as the action that was denied, the account, or the Region. Don't parse this value to determine state.
+        Message: string
+    end
+
+    record AssociateNetworkScopePrincipalOutput
+        -- The ID of the network scope.
+        NetworkScopeId: string
+        -- The principal.
+        Principal: string
+        -- The AWS Regions of the network scope. A principal always has all of the Regions of the network scope. To see whether the account is covered in each Region, call ListNetworkScopePrincipals.
+        PrincipalRegions: {string}
+        -- The state of the principal, which is ASSOCIATING while the association is being applied.
+        State: string
+        -- The reason for the current state of the principal, if a reason applies.
+        StateReason: NetworkScopePrincipalStateReason
     end
 
     record AssociateTransitGatewayConnectPeerInput
@@ -839,6 +904,19 @@ local record M
         Tags: {Tag}
     end
 
+    enum MultipathResilienceMode
+        "best-effort"
+        "disabled"
+    end
+
+    -- Information about a change in multipath resilience.
+    record MultipathResilienceChangeValues
+        -- The mode (best-effort/disabled) of multipath resilience.
+        Mode: string
+        -- A set of two edge locations.
+        EdgeSets: {{string}}
+    end
+
     -- Information about a routing policy association.
     record RoutingPolicyAssociationDetail
         -- The names of the routing policies in the association.
@@ -946,6 +1024,8 @@ local record M
         AttachmentId: string
         -- The names of the routing policies and other association details in the core network change values.
         RoutingPolicyAssociationDetails: {RoutingPolicyAssociationDetail}
+        -- The change in multipath resilience configuration in the core network change values.
+        MultipathResilience: MultipathResilienceChangeValues
     end
 
     -- Details describing a core network change.
@@ -1015,6 +1095,13 @@ local record M
         "LATEST"
     end
 
+    enum DryRunState
+        "PENDING"
+        "AVAILABLE"
+        "STALE"
+        "FAILED"
+    end
+
     -- Provides details about an error in a core network policy.
     record CoreNetworkPolicyError
         -- The error code associated with a core network policy error.
@@ -1043,6 +1130,17 @@ local record M
         PolicyErrors: {CoreNetworkPolicyError}
         -- Describes a core network policy.
         PolicyDocument: string
+        -- The state of the dry run for the policy version.
+        -- Possible values:
+        -- PENDING - The dry run is in progress.
+        -- AVAILABLE - The dry run results are ready.
+        -- STALE - The dry run no longer reflects the current state of the core network. To get current results, start a new dry run.
+        -- FAILED - The dry run failed. For the reason, see DryRunFailureReason.
+        DryRunState: string
+        -- The timestamp when the dry run state of the policy version was last updated.
+        DryRunUpdatedAt: number
+        -- The reason that the dry run failed. The service returns this value only when DryRunState is FAILED.
+        DryRunFailureReason: string
     end
 
     -- Describes a core network policy exception.
@@ -1479,6 +1577,82 @@ local record M
         Link: Link
     end
 
+    enum NetworkScopeAccessMode
+        "ACCOUNTS"
+        "ORGANIZATIONS"
+    end
+
+    record CreateNetworkScopeInput
+        -- The name of the network scope. The name can be up to 128 characters long and can contain letters, numbers, and spaces, as well as the following characters: . _ : / + = @ -
+        Name: string
+        -- How the network scope admits principals. Each principal must be the ID of an AWS account that has the AWS Network Manager service-linked role. With ACCOUNTS, the account can be any AWS account. With ORGANIZATIONS, the account that owns the network scope must be the management account or a delegated administrator for AWS Network Manager in its organization, and each principal must be an active member account of that organization. A delegated administrator can't add the management account. You choose the access mode when you create the network scope, and you can't change it.
+        AccessMode: string
+        -- The AWS Regions that the network scope covers. Each Region must be one where AWS Ops Agent for networking is available and can appear only once.
+        NetworkScopeRegions: {string}
+        -- The tags to apply to the resource during creation.
+        Tags: {Tag}
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry within 8 hours with the same client token and the same parameters, the operation returns the network scope that the first request created. If that network scope no longer exists, the operation returns ConflictException, and you need a new client token. If you reuse a client token with different parameters, the operation returns ValidationException. If you don't specify a client token, the AWS SDK generates one.
+        ClientToken: string
+    end
+
+    enum NetworkScopeState
+        "PENDING"
+        "AVAILABLE"
+        "UPDATING"
+        "DELETING"
+        "DELETED"
+        "FAILED"
+    end
+
+    enum NetworkScopeStateReasonCode
+        "SCOPE_OWNER_NOT_ORGANIZATION_MEMBER"
+        "NETWORK_MANAGER_SERVICE_ACCESS_NOT_ENABLED"
+        "SCOPE_OWNER_NOT_NETWORK_MANAGER_DELEGATED_ADMINISTRATOR"
+        "NETWORK_SECURITY_ANALYSIS_SERVICE_ACCESS_NOT_ENABLED"
+        "NETWORK_SECURITY_ANALYSIS_POLICY_TYPE_NOT_ENABLED"
+        "NETWORK_SECURITY_ANALYSIS_POLICY_MANAGEMENT_NOT_DELEGATED"
+        "PRINCIPALS_NOT_FULLY_COVERED"
+    end
+
+    -- Contains a code and a message that describe why a network scope is in its current state.
+    record NetworkScopeStateReason
+        -- A stable code that identifies why the resource is in its current state. Branch on this value rather than on Message.
+        Code: string
+        -- A human-readable description of the reason, including details such as the action that was denied, the account, or the Region. Don't parse this value to determine state.
+        Message: string
+    end
+
+    -- Describes a network scope.
+    record NetworkScope
+        -- The ID of the network scope.
+        NetworkScopeId: string
+        -- The Amazon Resource Name (ARN) of the network scope.
+        NetworkScopeArn: string
+        -- The name of the network scope.
+        Name: string
+        -- How the network scope admits principals. Each principal must be the ID of an AWS account that has the AWS Network Manager service-linked role. With ACCOUNTS, the account can be any AWS account. With ORGANIZATIONS, the account that owns the network scope must be the management account or a delegated administrator for AWS Network Manager in its organization, and each principal must be an active member account of that organization. A delegated administrator can't add the management account. You choose the access mode when you create the network scope, and you can't change it.
+        AccessMode: string
+        -- The AWS Regions that the network scope covers.
+        NetworkScopeRegions: {string}
+        -- The state of the network scope. The possible values are the following:
+        -- PENDING: The network scope is being created.
+        -- AVAILABLE: The network scope is ready to use.
+        -- UPDATING: A change to the Regions of the network scope is being applied.
+        -- DELETING: The network scope is being deleted.
+        -- DELETED: The network scope is deleted. GetNetworkScope and ListNetworkScopes return it for 2 hours.
+        -- FAILED: A prerequisite that you must complete blocked the creation or the deletion of the network scope. The network scope isn't in use, StateReason describes what to complete, and deleting the network scope is the only way to leave this state. A change that's blocked by a prerequisite that you must complete leaves the network scope AVAILABLE with a StateReason. If a change fails for another reason, the network scope stays UPDATING while the change is retried.
+        State: string
+        -- The reason for the current state of the network scope. A FAILED network scope always has a reason. An AVAILABLE network scope has a reason when there's a prerequisite that you must complete. For an AVAILABLE network scope, the reason clears after you resolve the cause and the network scope is next checked. A FAILED network scope keeps its reason until you delete it.
+        StateReason: NetworkScopeStateReason
+        -- The date and time that the network scope was created.
+        CreatedAt: number
+    end
+
+    record CreateNetworkScopeOutput
+        -- Information about the network scope.
+        NetworkScope: NetworkScope
+    end
+
     record CreateSiteInput
         -- The ID of the global network.
         GlobalNetworkId: string
@@ -1556,6 +1730,208 @@ local record M
     record CreateSiteToSiteVpnAttachmentOutput
         -- Details about a site-to-site VPN attachment.
         SiteToSiteVpnAttachment: SiteToSiteVpnAttachment
+    end
+
+    enum SseLicenseModel
+        "BRING_YOUR_OWN_LICENSE"
+        "AWS_MARKETPLACE"
+    end
+
+    record CreateSseConnectInput
+        -- A description of the SSE connect.
+        Description: string
+        -- The Regions where the SSE connect peers with the SSE provider. You must specify at least two Regions, and the SSE provider must be available in each Region.
+        SseRegions: {string}
+        -- The SSE provider to connect to. You can't change the SSE provider after you create the SSE connect.
+        SseVendor: string
+        -- How you subscribe to the SSE provider. Valid values:
+        -- BRING_YOUR_OWN_LICENSE – You have an agreement directly with the SSE provider. This is the default.
+        -- AWS_MARKETPLACE – You subscribed to the SSE provider through Amazon Web Services Marketplace.
+        SseLicenseModel: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+        DryRun: boolean
+        -- The tags to apply to the SSE connect.
+        Tags: {Tag}
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the operation returns the result of the original request instead of creating another resource.
+        ClientToken: string
+    end
+
+    -- Describes a Region where an SSE connect has attachments.
+    record SseConnectAttachmentRegion
+        -- The name of the Region.
+        RegionName: string
+    end
+
+    enum SseConnectPartnerLinkStatus
+        "PENDING"
+        "LINKED"
+        "NOT_LINKED"
+    end
+
+    enum SseConnectPeerHealthStatus
+        "HEALTHY"
+        "UNHEALTHY"
+    end
+
+    -- Describes a Region where an SSE connect peers with the SSE provider.
+    record SseConnectSseRegion
+        -- The name of the Region.
+        RegionName: string
+        -- The health of the connection between the SSE connect and the SSE provider in the Region.
+        PeerHealthStatus: string
+    end
+
+    enum SseConnectState
+        "CREATING"
+        "AVAILABLE"
+        "UPDATING"
+        "FAILED"
+        "DELETING"
+        "DELETED"
+    end
+
+    -- Describes an SSE connect, which connects your transit gateways or core network to an SSE provider.
+    record SseConnect
+        -- The ID of the SSE connect.
+        SseConnectId: string
+        -- The ARN of the SSE connect.
+        SseConnectArn: string
+        -- The description of the SSE connect.
+        Description: string
+        -- The Regions where the SSE connect peers with the SSE provider, and the peer health in each Region.
+        SseRegions: {SseConnectSseRegion}
+        -- The Regions where the SSE connect has attachments.
+        AttachmentRegions: {SseConnectAttachmentRegion}
+        -- The SSE provider.
+        SseVendor: string
+        -- The state of the SSE connect. Valid values:
+        -- CREATING – The SSE connect is being created.
+        -- AVAILABLE – The SSE connect is available for use.
+        -- UPDATING – An update is in progress.
+        -- FAILED – The operation didn't complete.
+        -- DELETING – The SSE connect is being deleted.
+        -- DELETED – The SSE connect was deleted.
+        State: string
+        -- The status of the link between the SSE connect and your account with the SSE provider. The link status is separate from the state of the SSE connect. Link the SSE connect before you add attachments.
+        -- PENDING – Account linking is in progress.
+        -- LINKED – Account linking is complete.
+        -- NOT_LINKED – The SSE connect isn't linked to an account with the SSE provider.
+        PartnerLinkStatus: string
+        -- The timestamp when the SSE connect was created.
+        CreatedAt: number
+        -- The timestamp when the SSE connect was last updated.
+        UpdatedAt: number
+        -- The tags associated with the SSE connect.
+        Tags: {Tag}
+    end
+
+    record CreateSseConnectOutput
+        -- Information about the SSE connect.
+        SseConnect: SseConnect
+    end
+
+    -- You have the required permissions. You specified the DryRun parameter, so the request didn't run.
+    record DryRunOperation
+        Message: string
+    end
+
+    record CreateSseConnectAttachmentInput
+        -- The ID of the core network to attach to the SSE connect.
+        CoreNetworkId: string
+        -- The ARN of the SSE connect.
+        SseConnectArn: string
+        -- The tags to apply to the attachment.
+        Tags: {Tag}
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the operation returns the result of the original request instead of creating another resource.
+        ClientToken: string
+    end
+
+    -- Describes an attachment between an SSE connect and a Cloud WAN core network.
+    record SseConnectAttachment
+        -- The attachment details.
+        Attachment: Attachment
+        -- The ARN of the SSE connect.
+        SseConnectArn: string
+    end
+
+    record CreateSseConnectAttachmentOutput
+        -- Information about the SSE connect core network attachment.
+        SseConnectAttachment: SseConnectAttachment
+    end
+
+    record CreateSseConnectTransitGatewayAttachmentInput
+        -- The ID of the SSE connect.
+        SseConnectId: string
+        -- The ARN of the transit gateway to attach.
+        TransitGatewayArn: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+        DryRun: boolean
+        -- The tags to apply to the attachment.
+        Tags: {Tag}
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the operation returns the result of the original request instead of creating another resource.
+        ClientToken: string
+    end
+
+    enum SseConnectTransitGatewayAttachmentState
+        "CREATING"
+        "PENDING_ATTACHMENT_ACCEPTANCE"
+        "AVAILABLE"
+        "UPDATING"
+        "FAILED"
+        "REJECTED"
+        "DELETING"
+        "DELETED"
+    end
+
+    enum SseConnectTransitGatewayAttachmentStateReasonCode
+        "TRANSIT_GATEWAY_OWNER_REJECTED"
+    end
+
+    -- Describes the reason for the state of an SSE connect transit gateway attachment.
+    record SseConnectTransitGatewayAttachmentStateReason
+        -- The reason code. TRANSIT_GATEWAY_OWNER_REJECTED means that the transit gateway owner rejected the attachment.
+        Code: string
+        -- A message that describes the reason for the state.
+        Message: string
+    end
+
+    -- Describes an attachment between an SSE connect and a transit gateway.
+    record SseConnectTransitGatewayAttachment
+        -- The ID of the SSE connect transit gateway attachment.
+        SseConnectTransitGatewayAttachmentId: string
+        -- The ARN of the SSE connect transit gateway attachment.
+        SseConnectTransitGatewayAttachmentArn: string
+        -- The ID of the SSE connect.
+        SseConnectId: string
+        -- The ID of the account that owns the attachment.
+        OwnerAccountId: string
+        -- The ARN of the transit gateway.
+        TransitGatewayArn: string
+        -- The ID of the underlying transit gateway attachment. Use this ID to accept or reject the attachment and to configure transit gateway route table association and propagation.
+        TransitGatewayAttachmentId: string
+        -- The state of the attachment. Valid values:
+        -- CREATING – The attachment is being created.
+        -- PENDING_ATTACHMENT_ACCEPTANCE – The transit gateway owner must accept the attachment.
+        -- AVAILABLE – The attachment is available for routing.
+        -- UPDATING – An update is in progress.
+        -- FAILED – The attachment couldn't be created or updated.
+        -- REJECTED – The transit gateway owner rejected the attachment.
+        -- DELETING – The attachment is being deleted.
+        -- DELETED – The attachment was deleted.
+        State: string
+        -- The reason for the current state of the attachment, if available.
+        StateReason: SseConnectTransitGatewayAttachmentStateReason
+        -- The timestamp when the attachment was created.
+        CreatedAt: number
+        -- The timestamp when the attachment was last updated.
+        UpdatedAt: number
+        -- The tags associated with the attachment.
+        Tags: {Tag}
+    end
+
+    record CreateSseConnectTransitGatewayAttachmentOutput
+        -- Information about the SSE connect transit gateway attachment.
+        SseConnectTransitGatewayAttachment: SseConnectTransitGatewayAttachment
     end
 
     record CreateTransitGatewayPeeringInput
@@ -1841,6 +2217,16 @@ local record M
         Link: Link
     end
 
+    record DeleteNetworkScopeInput
+        -- The ID of the network scope to delete.
+        NetworkScopeId: string
+    end
+
+    record DeleteNetworkScopeOutput
+        -- Information about the network scope.
+        NetworkScope: NetworkScope
+    end
+
     record DeletePeeringInput
         -- The ID of the peering connection to delete.
         PeeringId: string
@@ -1869,6 +2255,30 @@ local record M
     record DeleteSiteOutput
         -- Information about the site.
         Site: Site
+    end
+
+    record DeleteSseConnectInput
+        -- The ID of the SSE connect to delete.
+        SseConnectId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+        DryRun: boolean
+    end
+
+    record DeleteSseConnectOutput
+        -- Information about the SSE connect.
+        SseConnect: SseConnect
+    end
+
+    record DeleteSseConnectTransitGatewayAttachmentInput
+        -- The ID of the SSE connect transit gateway attachment to delete.
+        SseConnectTransitGatewayAttachmentId: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+        DryRun: boolean
+    end
+
+    record DeleteSseConnectTransitGatewayAttachmentOutput
+        -- Information about the SSE connect transit gateway attachment.
+        SseConnectTransitGatewayAttachment: SseConnectTransitGatewayAttachment
     end
 
     record DeregisterTransitGatewayInput
@@ -1975,6 +2385,24 @@ local record M
         LinkAssociation: LinkAssociation
     end
 
+    record DisassociateNetworkScopePrincipalInput
+        -- The ID of the network scope to disassociate the principal from.
+        NetworkScopeId: string
+        -- The principal to disassociate.
+        Principal: string
+    end
+
+    record DisassociateNetworkScopePrincipalOutput
+        -- The ID of the network scope.
+        NetworkScopeId: string
+        -- The principal.
+        Principal: string
+        -- The state of the principal, which is DISASSOCIATING while the principal is being removed.
+        State: string
+        -- The reason for the current state of the principal, if a reason applies. A reason is included only when the removal has already started and is blocked by a prerequisite that you must complete.
+        StateReason: NetworkScopePrincipalStateReason
+    end
+
     record DisassociateTransitGatewayConnectPeerInput
         -- The ID of the global network.
         GlobalNetworkId: string
@@ -1985,6 +2413,25 @@ local record M
     record DisassociateTransitGatewayConnectPeerOutput
         -- The transit gateway Connect peer association.
         TransitGatewayConnectPeerAssociation: TransitGatewayConnectPeerAssociation
+    end
+
+    enum DryRunChangeState
+        "ADDED"
+        "REMOVED"
+        "UPDATED"
+        "NO_CHANGES"
+    end
+
+    enum RouteState
+        "ACTIVE"
+        "BLACKHOLE"
+        "PENDING_DEPLOYMENT"
+    end
+
+    enum RouteType
+        "PROPAGATED"
+        "STATIC"
+        "SYSTEM"
     end
 
     record ExecuteCoreNetworkChangeSetInput
@@ -2445,17 +2892,6 @@ local record M
         CoreNetworkNetworkFunctionGroup: CoreNetworkNetworkFunctionGroupIdentifier
     end
 
-    enum RouteState
-        "ACTIVE"
-        "BLACKHOLE"
-    end
-
-    enum RouteType
-        "PROPAGATED"
-        "STATIC"
-        "SYSTEM"
-    end
-
     record GetNetworkRoutesInput
         -- The ID of the global network.
         GlobalNetworkId: string
@@ -2509,10 +2945,20 @@ local record M
         Destinations: {NetworkRouteDestination}
         -- The ID of the prefix list.
         PrefixListId: string
-        -- The route state. The possible values are active and blackhole.
+        -- The route state. The possible values are ACTIVE, BLACKHOLE, and PENDING_DEPLOYMENT.
+        -- PENDING_DEPLOYMENT - The route might not be installed, because routing policies or service insertion act on an overlapping CIDR block. The route is resolved only after the policy version is deployed. Only ListCoreNetworkDryRunRoutes returns this value.
         State: string
         -- The route type. The possible values are PROPAGATED, STATIC, and SYSTEM. A SYSTEM route is installed by the core network for the NAT CIDR block of an attachment's NAT rule.
         Type: string
+        -- Indicates whether the route overlaps with another route, so that the route used to forward traffic can't be determined. Only ListCoreNetworkDryRunRoutes returns this value.
+        IsOverlappingRoute: boolean
+        -- How the route changes when the policy version is applied, compared to the current routes of the core network. Only ListCoreNetworkDryRunRoutes returns this value.
+        -- Possible values:
+        -- ADDED - The policy version adds the route.
+        -- REMOVED - The policy version removes the route.
+        -- UPDATED - The policy version changes the route.
+        -- NO_CHANGES - The policy version doesn't change the route.
+        DryRunChangeState: string
     end
 
     enum RouteTableType
@@ -2530,12 +2976,22 @@ local record M
         CoreNetworkNetworkFunctionGroup: CoreNetworkNetworkFunctionGroupIdentifier
         -- The route table type.
         RouteTableType: string
-        -- The route table creation time.
+        -- The time when Network Manager last collected the routes in the route table.
         RouteTableTimestamp: number
         -- The network routes.
         NetworkRoutes: {NetworkRoute}
         -- The token for the next page of results.
         NextToken: string
+    end
+
+    record GetNetworkScopeInput
+        -- The ID of the network scope to describe.
+        NetworkScopeId: string
+    end
+
+    record GetNetworkScopeOutput
+        -- Information about the network scope.
+        NetworkScope: NetworkScope
     end
 
     record GetNetworkTelemetryInput
@@ -2755,6 +3211,119 @@ local record M
     record GetSiteToSiteVpnAttachmentOutput
         -- Describes the site-to-site attachment.
         SiteToSiteVpnAttachment: SiteToSiteVpnAttachment
+    end
+
+    record GetSseConnectInput
+        -- The ID of the SSE connect.
+        SseConnectId: string
+    end
+
+    record GetSseConnectOutput
+        -- Information about the SSE connect.
+        SseConnect: SseConnect
+    end
+
+    record GetSseConnectAttachmentInput
+        -- The ID of the attachment.
+        AttachmentId: string
+    end
+
+    record GetSseConnectAttachmentOutput
+        -- Information about the SSE connect core network attachment.
+        SseConnectAttachment: SseConnectAttachment
+    end
+
+    record GetSseConnectRoutesInput
+        -- The ID of the SSE connect.
+        SseConnectId: string
+        -- The Region to return routes for. The Region must be one of the Regions of the SSE connect or a Region where the SSE connect has an attachment.
+        RegionName: string
+        -- The maximum number of results to return.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+        -- Filters the routes by route destination. A route matches a filter if any of its destinations has one of the filter values. If you specify more than one filter, a route must match all of them. The following filters are supported:
+        -- sse-connect-transit-gateway-attachment-id – The ID of an SSE connect transit gateway attachment.
+        -- sse-connect-core-network-attachment-id – The ID of an SSE connect core network attachment.
+        -- sse-region – The Region of the SSE provider destination.
+        -- sse-vendor – The SSE provider of the destination.
+        -- sse-route-type – The type of SSE provider route, DEFAULT or SNAT.
+        DestinationFilters: {string : {string}}
+        -- Returns only the routes whose destination CIDR block exactly matches one of these CIDR blocks.
+        ExactCidrMatches: {string}
+    end
+
+    -- Describes a core network route destination.
+    record SseRouteCoreNetworkDestination
+        -- The ID of the SSE connect core network attachment.
+        SseConnectCoreNetworkAttachmentId: string
+    end
+
+    enum SseRouteType
+        "SNAT"
+        "DEFAULT"
+    end
+
+    -- Describes an SSE provider route destination.
+    record SseRouteSseDestination
+        -- The Region of the SSE provider destination.
+        SseRegion: string
+        -- The SSE provider.
+        SseVendor: string
+        -- The type of SSE provider route. Valid values:
+        -- DEFAULT – A default route that sends traffic from your network to the SSE provider.
+        -- SNAT – A route for the source NAT (SNAT) prefixes that the SSE provider assigned to your account.
+        SseRouteType: string
+    end
+
+    -- Describes a transit gateway route destination.
+    record SseRouteTransitGatewayDestination
+        -- The ID of the SSE connect transit gateway attachment.
+        SseConnectTransitGatewayAttachmentId: string
+    end
+
+    -- Describes a destination of an SSE connect route. Exactly one of the members is set.
+    record SseConnectRouteDestination
+        -- The SSE provider destination, if the route points to the SSE provider.
+        SseDestination: SseRouteSseDestination
+        -- The transit gateway destination, if the route points to an SSE connect transit gateway attachment.
+        TransitGatewayDestination: SseRouteTransitGatewayDestination
+        -- The core network destination, if the route points to an SSE connect core network attachment.
+        CoreNetworkDestination: SseRouteCoreNetworkDestination
+    end
+
+    enum SseConnectRouteSource
+        "SSE"
+        "ATTACHED_NETWORK"
+    end
+
+    -- Describes a route of an SSE connect.
+    record SseConnectRoute
+        -- The destination CIDR block of the route.
+        DestinationCidrBlock: string
+        -- The destinations of the route.
+        Destinations: {SseConnectRouteDestination}
+        -- The source of the traffic that this route applies to. Valid values:
+        -- SSE – Traffic that the SSE connect receives from the SSE provider.
+        -- ATTACHED_NETWORK – Traffic that the SSE connect receives from an attached transit gateway or core network.
+        Source: string
+    end
+
+    record GetSseConnectRoutesOutput
+        -- The routes.
+        Routes: {SseConnectRoute}
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record GetSseConnectTransitGatewayAttachmentInput
+        -- The ID of the SSE connect transit gateway attachment.
+        SseConnectTransitGatewayAttachmentId: string
+    end
+
+    record GetSseConnectTransitGatewayAttachmentOutput
+        -- Information about the SSE connect transit gateway attachment.
+        SseConnectTransitGatewayAttachment: SseConnectTransitGatewayAttachment
     end
 
     record GetTransitGatewayConnectPeerAssociationsInput
@@ -2980,6 +3549,50 @@ local record M
         NextToken: string
     end
 
+    record ListCoreNetworkDryRunRoutesInput
+        -- The ID of the core network.
+        CoreNetworkId: string
+        -- The edge location to return routes for.
+        EdgeLocation: string
+        -- The name of the segment to return routes for. You must specify either SegmentName or NetworkFunctionGroupName, but not both.
+        SegmentName: string
+        -- The name of the network function group to return routes for. You must specify either SegmentName or NetworkFunctionGroupName, but not both.
+        NetworkFunctionGroupName: string
+        -- The ID of the policy version that the dry run was started for.
+        PolicyVersionId: number
+        -- The Classless Inter-Domain Routing (CIDR) blocks that the routes must exactly match. You can specify up to 10 values.
+        ExactCidrMatches: {string}
+        -- The CIDR blocks for which to return the most specific route (longest prefix match). You can specify up to 10 values.
+        LongestPrefixMatches: {string}
+        -- The CIDR blocks that the CIDR blocks of the routes must be subnets of. You can specify up to 10 values.
+        SubnetOfMatches: {string}
+        -- The CIDR blocks that the CIDR blocks of the routes must encompass. For example, if you specify 10.24.34.0/23, the results include 10.24.34.0/22. You can specify up to 10 values.
+        SupernetOfMatches: {string}
+        -- The IDs of the prefix lists that the routes must belong to. You can specify up to 10 values.
+        PrefixListIds: {string}
+        -- The states of the routes to return. You can specify up to 10 values.
+        States: {string}
+        -- The types of the routes to return. You can specify up to 10 values.
+        Types: {string}
+        -- Filters the routes by destination. Possible values: TRANSIT_GATEWAY_ATTACHMENT_ID, RESOURCE_ID, or RESOURCE_TYPE. You can specify up to 20 filters, with up to 20 values for each filter.
+        DestinationFilters: {string : {string}}
+        -- The change states that the routes must have. For a description of each change state, see NetworkRoute$DryRunChangeState.
+        DryRunChangeStates: {string}
+        -- Specifies whether to return only overlapping routes.
+        IsOverlappingRoute: boolean
+        -- The maximum number of results to return.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record ListCoreNetworkDryRunRoutesOutput
+        -- The routes that the policy version produces.
+        NetworkRoutes: {NetworkRoute}
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
     record ListCoreNetworkPolicyVersionsInput
         -- The ID of a core network.
         CoreNetworkId: string
@@ -3083,6 +3696,76 @@ local record M
         NextToken: string
     end
 
+    record ListNetworkScopePrincipalsInput
+        -- The ID of the network scope.
+        NetworkScopeId: string
+        -- The principals to return. Only principals that are associated with the network scope are returned, so a page can contain fewer than MaxResults principals and still include a NextToken. You can specify from 1 to 100 principals.
+        Principals: {string}
+        -- The maximum number of results to return. Valid values are from 1 to 500.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    -- Describes a principal associated with a network scope.
+    record NetworkScopePrincipal
+        -- The ID of the network scope.
+        NetworkScopeId: string
+        -- The principal.
+        Principal: string
+        -- The AWS Regions of the network scope. A principal always has all of the Regions of the network scope. If the account isn't covered in a Region for a reason that you must fix, StateReason says so.
+        PrincipalRegions: {string}
+        -- The state of the principal. The possible values are the following:
+        -- ASSOCIATING: The principal is being associated with the network scope.
+        -- ASSOCIATED: The principal is associated with the network scope.
+        -- FAILED: The principal isn't covered in any Region of the network scope. If you must fix the cause, StateReason describes it. The association is retried, and the principal becomes ASSOCIATED when it's covered in at least one Region.
+        -- DISASSOCIATING: The principal is being disassociated from the network scope.
+        -- DISASSOCIATED: The principal is disassociated from the network scope. The network scope then removes the principal, so ListNetworkScopePrincipals no longer returns it.
+        -- INACTIVE: The principal no longer qualifies for the network scope, because the account left the organization or the network scope's owner lost its standing in the organization. The network scope keeps the principal but doesn't cover it, and StateReason describes the cause. The principal returns to ASSOCIATING when the cause is resolved. This state applies only to network scopes with the ORGANIZATIONS access mode.
+        State: string
+        -- The reason for the current state of the principal. A reason is always returned for a principal in the INACTIVE state. For a principal in the FAILED state, or in the ASSOCIATED state when it covers only some of the Regions of the network scope, a reason is returned when the cause is one that you must fix. A reason is also returned for a principal in the DISASSOCIATING state when you must complete a prerequisite to finish removing it.
+        StateReason: NetworkScopePrincipalStateReason
+    end
+
+    record ListNetworkScopePrincipalsOutput
+        -- Information about the principals.
+        NetworkScopePrincipals: {NetworkScopePrincipal}
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record ListNetworkScopesInput
+        -- The maximum number of results to return. Valid values are from 1 to 500.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    -- Describes a network scope returned by ListNetworkScopes.
+    record NetworkScopeSummary
+        -- The ID of the network scope.
+        NetworkScopeId: string
+        -- The Amazon Resource Name (ARN) of the network scope.
+        NetworkScopeArn: string
+        -- The name of the network scope.
+        Name: string
+        -- How the network scope admits principals. Each principal must be the ID of an AWS account that has the AWS Network Manager service-linked role. With ACCOUNTS, the account can be any AWS account. With ORGANIZATIONS, the account that owns the network scope must be the management account or a delegated administrator for AWS Network Manager in its organization, and each principal must be an active member account of that organization. A delegated administrator can't add the management account. You choose the access mode when you create the network scope, and you can't change it.
+        AccessMode: string
+        -- The state of the network scope. To see the Regions of the network scope, call GetNetworkScope.
+        State: string
+        -- The reason for the current state of the network scope, if a reason applies.
+        StateReason: NetworkScopeStateReason
+        -- The date and time that the network scope was created.
+        CreatedAt: number
+    end
+
+    record ListNetworkScopesOutput
+        -- Information about the network scopes.
+        NetworkScopes: {NetworkScopeSummary}
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
     record ListOrganizationServiceAccessStatusInput
         -- The maximum number of results to return.
         MaxResults: number
@@ -3127,6 +3810,52 @@ local record M
     record ListPeeringsOutput
         -- Lists the transit gateway peerings for the ListPeerings request.
         Peerings: {Peering}
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record ListSseConnectsInput
+        -- The maximum number of results to return.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record ListSseConnectsOutput
+        -- The SSE connects.
+        SseConnects: {SseConnect}
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record ListSseConnectTransitGatewayAttachmentsInput
+        -- The ID of an SSE connect. If you specify this parameter, only the attachments of this SSE connect are returned.
+        SseConnectId: string
+        -- The maximum number of results to return.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record ListSseConnectTransitGatewayAttachmentsOutput
+        -- The SSE connect transit gateway attachments.
+        SseConnectTransitGatewayAttachments: {SseConnectTransitGatewayAttachment}
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record ListSSERegionsInput
+        -- The SSE provider.
+        SseVendor: string
+        -- The maximum number of results to return.
+        MaxResults: number
+        -- The token for the next page of results.
+        NextToken: string
+    end
+
+    record ListSSERegionsOutput
+        -- The Regions where the SSE provider is available.
+        Regions: {string}
         -- The token for the next page of results.
         NextToken: string
     end
@@ -3237,6 +3966,24 @@ local record M
     record RestoreCoreNetworkPolicyVersionOutput
         -- Describes the restored core network policy.
         CoreNetworkPolicy: CoreNetworkPolicy
+    end
+
+    record StartCoreNetworkPolicyDryRunInput
+        -- The ID of the core network.
+        CoreNetworkId: string
+        -- The ID of the policy version for which to start the dry run.
+        PolicyVersionId: number
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If a dry run is already in the PENDING state for the policy version, the service returns the current DryRunState of that dry run and doesn't start another dry run.
+        ClientToken: string
+    end
+
+    record StartCoreNetworkPolicyDryRunOutput
+        -- The ID of the core network.
+        CoreNetworkId: string
+        -- The ID of the policy version.
+        PolicyVersionId: number
+        -- The state of the dry run.
+        DryRunState: string
     end
 
     record StartOrganizationServiceAccessUpdateInput
@@ -3459,6 +4206,20 @@ local record M
         Metadata: {string : string}
     end
 
+    record UpdateNetworkScopeInput
+        -- The ID of the network scope to update.
+        NetworkScopeId: string
+        -- The new name of the network scope. The name can be up to 128 characters long and can contain letters, numbers, and spaces, as well as the following characters: . _ : / + = @ -. If you omit this parameter, the name is unchanged.
+        Name: string
+        -- The complete set of AWS Regions for the network scope. The Regions that you specify replace the existing Regions of the network scope. Each Region must be one where AWS Ops Agent for networking is available. If you omit this parameter, the Regions are unchanged.
+        NetworkScopeRegions: {string}
+    end
+
+    record UpdateNetworkScopeOutput
+        -- Information about the network scope.
+        NetworkScope: NetworkScope
+    end
+
     record UpdateSiteInput
         -- The ID of the global network.
         GlobalNetworkId: string
@@ -3477,6 +4238,22 @@ local record M
     record UpdateSiteOutput
         -- Information about the site.
         Site: Site
+    end
+
+    record UpdateSseConnectInput
+        -- The ID of the SSE connect to update.
+        SseConnectId: string
+        -- The complete list of Regions where the SSE connect peers with the SSE provider. This list replaces the current Regions. You must specify at least two Regions, and the SSE provider must be available in each Region. If you omit this parameter, the Regions are unchanged.
+        SseRegions: {string}
+        -- The new description of the SSE connect. If you omit this parameter, the description is unchanged.
+        Description: string
+        -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+        DryRun: boolean
+    end
+
+    record UpdateSseConnectOutput
+        -- Information about the SSE connect.
+        SseConnect: SseConnect
     end
 
     record UpdateVpcAttachmentInput

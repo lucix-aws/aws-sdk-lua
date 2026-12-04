@@ -72,10 +72,56 @@ local record M
         "FAILED"
     end
 
+    enum JwtSigningAlgorithm
+        "RS256"
+        "RS384"
+        "RS512"
+        "ES256"
+        "ES384"
+        "ES512"
+    end
+
+    enum JwtClaimFormat
+        "SINGLE_STRING"
+    end
+
+    -- An additional claim rule for an issuer.
+    record JwtAdditionalClaim
+        -- The name of the claim to check. The value cannot be empty and cannot be iss, aud, exp, nbf, iat, scope, or scp.
+        claimName: string
+        -- The format of the claim value. The only valid value is SINGLE_STRING.
+        format: string
+        -- Specifies whether the claim must be present in the token. Defaults to false. When true, the token must contain the claim.
+        required: boolean
+        -- The accepted value for the claim. The value cannot be empty. When a value is specified, the claim must match it exactly, and the match is case-sensitive. When no value is specified, the claim only has to be present.
+        expectedValues: {string}
+    end
+
+    -- A trusted issuer in the returned JWT configuration.
+    record JwtIssuer
+        -- The OpenID Connect (OIDC) issuer URL.
+        issuer: string
+        -- The audiences that the issuer can issue tokens for.
+        audiences: {string}
+        -- The additional claim rules configured for this issuer.
+        additionalClaims: {JwtAdditionalClaim}
+        -- The JSON Web Key Set (JWKS) URI that API Gateway resolved from the issuer's OpenID Connect discovery document. This value is read-only and cannot be set.
+        jwksUri: string
+    end
+
+    -- The JWT configuration returned for a JWT authorizer.
+    record JwtConfiguration
+        -- The trusted issuers configured for the authorizer.
+        issuers: {JwtIssuer}
+        -- The signing algorithms configured for the authorizer.
+        defaultAlgorithms: {string}
+    end
+
     enum AuthorizerType
         "TOKEN"
         "REQUEST"
         "COGNITO_USER_POOLS"
+        "JWT"
     end
 
     -- Represents an authorization layer for methods. If enabled on a method, API Gateway will activate the authorizer when a client calls the method.
@@ -84,13 +130,13 @@ local record M
         id: string
         -- The name of the authorizer.
         name: string
-        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined.
+        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined. This property is not supported for JWT authorizers.
         providerARNs: {string}
         -- Optional customer-defined field, used in OpenAPI imports and exports without functional impact.
         authType: string
-        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations.
+        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations. This property is not supported for JWT authorizers.
         authorizerUri: string
-        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null.
+        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null. This property is not supported for JWT authorizers.
         authorizerCredentials: string
         -- The identity source for which authorization is requested. For a TOKEN or
         -- COGNITO_USER_POOLS authorizer, this is required and specifies the request
@@ -106,12 +152,18 @@ local record M
         -- true does the authorizer invoke the authorizer Lambda function, otherwise, it returns a 401
         -- Unauthorized response without calling the Lambda function. The valid value is a string of
         -- comma-separated mapping expressions of the specified request parameters. When the
-        -- authorization caching is not enabled, this property is optional.
+        -- authorization caching is not enabled, this property is optional. For a JWT
+        -- authorizer, this is required and must be a single request-header mapping expression,
+        -- method.request.header., for example,
+        -- method.request.header.Authorization. Query string parameters are not supported,
+        -- and there is no default.
         identitySource: string
-        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST authorizer.
+        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST or JWT authorizer.
         identityValidationExpression: string
-        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour.
+        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour. This property is not supported for JWT authorizers.
         authorizerResultTtlInSeconds: number
+        -- The configuration returned for a JWT authorizer. This field is present only when type is JWT.
+        jwtConfiguration: JwtConfiguration
     end
 
     -- The submitted request is not valid, for example, the input is incomplete or incorrect. See the accompanying error message for details.
@@ -198,19 +250,37 @@ local record M
         message: string
     end
 
+    -- A trusted issuer in the JWT configuration.
+    record JwtIssuerInput
+        -- The OpenID Connect (OIDC) issuer URL. The value must be an absolute https URL that includes a host and has no user information, query, or fragment. It must exactly match the iss claim of the token, and the issuer's OIDC discovery document must name this exact issuer.
+        issuer: string
+        -- The audiences that the issuer can issue tokens for. None can be empty. The token's aud claim must contain at least one of these values.
+        audiences: {string}
+        -- The additional claim rules for this issuer. Claim names must be unique within the issuer.
+        additionalClaims: {JwtAdditionalClaim}
+    end
+
+    -- The JWT configuration supplied for a JWT authorizer.
+    record JwtConfigurationInput
+        -- The issuers that the authorizer trusts. Issuer URLs must be unique.
+        issuers: {JwtIssuerInput}
+        -- The signing algorithms that the authorizer accepts, applied to every issuer. Valid values are RS256, RS384, RS512, ES256, ES384, and ES512.
+        defaultAlgorithms: {string}
+    end
+
     -- Request to add a new Authorizer to an existing RestApi resource.
     record CreateAuthorizerInput
         -- The string identifier of the associated RestApi.
         restApiId: string
         -- The name of the authorizer.
         name: string
-        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined.
+        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined. This property is not supported for JWT authorizers.
         providerARNs: {string}
         -- Optional customer-defined field, used in OpenAPI imports and exports without functional impact.
         authType: string
-        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations.
+        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations. This property is not supported for JWT authorizers.
         authorizerUri: string
-        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null.
+        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null. This property is not supported for JWT authorizers.
         authorizerCredentials: string
         -- The identity source for which authorization is requested. For a TOKEN or
         -- COGNITO_USER_POOLS authorizer, this is required and specifies the request
@@ -228,12 +298,17 @@ local record M
         -- function, otherwise, it returns a 401 Unauthorized response without calling the Lambda
         -- function. The valid value is a string of comma-separated mapping expressions of the specified
         -- request parameters. When the authorization caching is not enabled, this property is
-        -- optional.
+        -- optional. For a JWT authorizer, this is required and must be a single
+        -- request-header mapping expression, method.request.header., for
+        -- example, method.request.header.Authorization. Query string parameters are not
+        -- supported, and there is no default.
         identitySource: string
-        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST authorizer.
+        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST or JWT authorizer.
         identityValidationExpression: string
-        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour.
+        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour. This property is not supported for JWT authorizers.
         authorizerResultTtlInSeconds: number
+        -- The configuration for a JWT authorizer. Required for JWT authorizers.
+        jwtConfiguration: JwtConfigurationInput
     end
 
     -- Represents an authorization layer for methods. If enabled on a method, API Gateway will activate the authorizer when a client calls the method.
@@ -242,13 +317,13 @@ local record M
         id: string
         -- The name of the authorizer.
         name: string
-        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined.
+        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined. This property is not supported for JWT authorizers.
         providerARNs: {string}
         -- Optional customer-defined field, used in OpenAPI imports and exports without functional impact.
         authType: string
-        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations.
+        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations. This property is not supported for JWT authorizers.
         authorizerUri: string
-        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null.
+        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null. This property is not supported for JWT authorizers.
         authorizerCredentials: string
         -- The identity source for which authorization is requested. For a TOKEN or
         -- COGNITO_USER_POOLS authorizer, this is required and specifies the request
@@ -264,12 +339,18 @@ local record M
         -- true does the authorizer invoke the authorizer Lambda function, otherwise, it returns a 401
         -- Unauthorized response without calling the Lambda function. The valid value is a string of
         -- comma-separated mapping expressions of the specified request parameters. When the
-        -- authorization caching is not enabled, this property is optional.
+        -- authorization caching is not enabled, this property is optional. For a JWT
+        -- authorizer, this is required and must be a single request-header mapping expression,
+        -- method.request.header., for example,
+        -- method.request.header.Authorization. Query string parameters are not supported,
+        -- and there is no default.
         identitySource: string
-        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST authorizer.
+        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST or JWT authorizer.
         identityValidationExpression: string
-        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour.
+        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour. This property is not supported for JWT authorizers.
         authorizerResultTtlInSeconds: number
+        -- The configuration returned for a JWT authorizer. This field is present only when type is JWT.
+        jwtConfiguration: JwtConfiguration
     end
 
     -- Requests API Gateway to create a new BasePathMapping resource.
@@ -343,7 +424,7 @@ local record M
 
     -- Represents a summary of a Method resource, given a particular date and time.
     record MethodSnapshot
-        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using AWS IAM permissions, CUSTOM for using a custom authorizer, or COGNITO_USER_POOLS for using a Cognito user pool.
+        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using Amazon Web Services IAM permissions, CUSTOM for using a custom authorizer, or COGNITO_USER_POOLS for using a Cognito user pool.
         authorizationType: string
         -- Specifies whether the method requires a valid ApiKey.
         apiKeyRequired: boolean
@@ -584,7 +665,7 @@ local record M
         certificateUploadDate: number
         -- The domain name associated with the regional endpoint for this custom domain name. You set up this association by adding a DNS record that points the custom domain name to this regional domain name. The regional domain name is returned by API Gateway when you create a regional endpoint.
         regionalDomainName: string
-        -- The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
+        -- The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and Amazon Web Services Regions and Endpoints for API Gateway.
         regionalHostedZoneId: string
         -- The name of the certificate that will be used for validating the regional domain name.
         regionalCertificateName: string
@@ -592,7 +673,7 @@ local record M
         regionalCertificateArn: string
         -- The domain name of the Amazon CloudFront distribution associated with this custom domain name for an edge-optimized endpoint. You set up this association when adding a DNS record pointing the custom domain name to this distribution name. For more information about CloudFront distributions, see the Amazon CloudFront documentation.
         distributionDomainName: string
-        -- The region-agnostic Amazon Route 53 Hosted Zone ID of the edge-optimized endpoint. The valid value is Z2FDTNDATAQYW2 for all the regions. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
+        -- The region-agnostic Amazon Route 53 Hosted Zone ID of the edge-optimized endpoint. The valid value is Z2FDTNDATAQYW2 for all the regions. For more information, see Set up a Regional Custom Domain Name and Amazon Web Services Regions and Endpoints for API Gateway.
         distributionHostedZoneId: string
         -- The endpoint configuration of this DomainName showing the endpoint types and IP address types of the domain name.
         endpointConfiguration: EndpointConfiguration
@@ -788,7 +869,7 @@ local record M
         connectionType: string
         -- The ID of the VpcLink used for the integration when connectionType=VPC_LINK and undefined, otherwise.
         connectionId: string
-        -- Specifies the credentials required for the integration, if any. For AWS integrations, three options are available. To specify an IAM Role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To require that the caller's identity be passed through from the request, specify the string arn:aws:iam::\*:user/\*. To use resource-based permissions on supported Amazon Web Services services, specify null.
+        -- Specifies the credentials required for the integration, if any. For Amazon Web Services integrations, three options are available. To specify an IAM Role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To require that the caller's identity be passed through from the request, specify the string arn:aws:iam::\*:user/\*. To use resource-based permissions on supported Amazon Web Services services, specify null.
         credentials: string
         -- A key-value map specifying request parameters that are passed from the method request to the back end. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the back end. The method request parameter value must match the pattern of method.request.{location}.{name}, where location is querystring, path, or header and name must be a valid and unique method request parameter name.
         requestParameters: {string : string}
@@ -825,7 +906,7 @@ local record M
         tlsConfig: TlsConfig
         -- The response transfer mode of the integration.
         responseTransferMode: string
-        -- The ALB or NLB listener to send the request to.
+        -- The ALB or NLB ARN to send the request to.
         integrationTarget: string
     end
 
@@ -848,7 +929,7 @@ local record M
     record Method
         -- The method's HTTP verb.
         httpMethod: string
-        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using AWS IAM permissions, CUSTOM for using a custom authorizer, or COGNITO_USER_POOLS for using a Cognito user pool.
+        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using Amazon Web Services IAM permissions, CUSTOM for using a custom authorizer, COGNITO_USER_POOLS for using a Cognito user pool, or JWT for using a JWT authorizer.
         authorizationType: string
         -- The identifier of an Authorizer to use on this method. The authorizationType must be CUSTOM.
         authorizerId: string
@@ -866,7 +947,7 @@ local record M
         methodResponses: {string : MethodResponse}
         -- Gets the method's integration responsible for passing the client-submitted request to the back end and performing necessary transformations to make the request compliant with the back end.
         methodIntegration: Integration
-        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes.
+        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes. The scopes are also used with a JWT authorizer. When scopes are configured, the scope (or scp) claim of the token must contain at least one of the configured scopes.
         authorizationScopes: {string}
     end
 
@@ -1513,7 +1594,7 @@ local record M
     record GetAccountInput
     end
 
-    -- Represents an AWS account that is associated with API Gateway.
+    -- Represents an Amazon Web Services account that is associated with API Gateway.
     record GetAccountOutput
         -- The ARN of an Amazon CloudWatch role for the current Account.
         cloudwatchRoleArn: string
@@ -1595,13 +1676,13 @@ local record M
         id: string
         -- The name of the authorizer.
         name: string
-        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined.
+        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined. This property is not supported for JWT authorizers.
         providerARNs: {string}
         -- Optional customer-defined field, used in OpenAPI imports and exports without functional impact.
         authType: string
-        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations.
+        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations. This property is not supported for JWT authorizers.
         authorizerUri: string
-        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null.
+        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null. This property is not supported for JWT authorizers.
         authorizerCredentials: string
         -- The identity source for which authorization is requested. For a TOKEN or
         -- COGNITO_USER_POOLS authorizer, this is required and specifies the request
@@ -1617,12 +1698,18 @@ local record M
         -- true does the authorizer invoke the authorizer Lambda function, otherwise, it returns a 401
         -- Unauthorized response without calling the Lambda function. The valid value is a string of
         -- comma-separated mapping expressions of the specified request parameters. When the
-        -- authorization caching is not enabled, this property is optional.
+        -- authorization caching is not enabled, this property is optional. For a JWT
+        -- authorizer, this is required and must be a single request-header mapping expression,
+        -- method.request.header., for example,
+        -- method.request.header.Authorization. Query string parameters are not supported,
+        -- and there is no default.
         identitySource: string
-        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST authorizer.
+        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST or JWT authorizer.
         identityValidationExpression: string
-        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour.
+        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour. This property is not supported for JWT authorizers.
         authorizerResultTtlInSeconds: number
+        -- The configuration returned for a JWT authorizer. This field is present only when type is JWT.
+        jwtConfiguration: JwtConfiguration
     end
 
     -- Request to describe an existing Authorizers resource.
@@ -1926,7 +2013,7 @@ local record M
         certificateUploadDate: number
         -- The domain name associated with the regional endpoint for this custom domain name. You set up this association by adding a DNS record that points the custom domain name to this regional domain name. The regional domain name is returned by API Gateway when you create a regional endpoint.
         regionalDomainName: string
-        -- The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
+        -- The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and Amazon Web Services Regions and Endpoints for API Gateway.
         regionalHostedZoneId: string
         -- The name of the certificate that will be used for validating the regional domain name.
         regionalCertificateName: string
@@ -1934,7 +2021,7 @@ local record M
         regionalCertificateArn: string
         -- The domain name of the Amazon CloudFront distribution associated with this custom domain name for an edge-optimized endpoint. You set up this association when adding a DNS record pointing the custom domain name to this distribution name. For more information about CloudFront distributions, see the Amazon CloudFront documentation.
         distributionDomainName: string
-        -- The region-agnostic Amazon Route 53 Hosted Zone ID of the edge-optimized endpoint. The valid value is Z2FDTNDATAQYW2 for all the regions. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
+        -- The region-agnostic Amazon Route 53 Hosted Zone ID of the edge-optimized endpoint. The valid value is Z2FDTNDATAQYW2 for all the regions. For more information, see Set up a Regional Custom Domain Name and Amazon Web Services Regions and Endpoints for API Gateway.
         distributionHostedZoneId: string
         -- The endpoint configuration of this DomainName showing the endpoint types and IP address types of the domain name.
         endpointConfiguration: EndpointConfiguration
@@ -1977,7 +2064,7 @@ local record M
         -- The maximum number of returned results per page. The default value is 25 and the maximum value is 500.
         limit: number
         -- The owner of the domain name access association. Use SELF to only list the domain name access associations owned by your own account.
-        -- Use OTHER_ACCOUNTS to list the domain name access associations with your private custom domain names that are owned by other AWS
+        -- Use OTHER_ACCOUNTS to list the domain name access associations with your private custom domain names that are owned by other Amazon Web Services
         -- accounts.
         resourceOwner: string
     end
@@ -2029,7 +2116,7 @@ local record M
         certificateUploadDate: number
         -- The domain name associated with the regional endpoint for this custom domain name. You set up this association by adding a DNS record that points the custom domain name to this regional domain name. The regional domain name is returned by API Gateway when you create a regional endpoint.
         regionalDomainName: string
-        -- The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
+        -- The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and Amazon Web Services Regions and Endpoints for API Gateway.
         regionalHostedZoneId: string
         -- The name of the certificate that will be used for validating the regional domain name.
         regionalCertificateName: string
@@ -2037,7 +2124,7 @@ local record M
         regionalCertificateArn: string
         -- The domain name of the Amazon CloudFront distribution associated with this custom domain name for an edge-optimized endpoint. You set up this association when adding a DNS record pointing the custom domain name to this distribution name. For more information about CloudFront distributions, see the Amazon CloudFront documentation.
         distributionDomainName: string
-        -- The region-agnostic Amazon Route 53 Hosted Zone ID of the edge-optimized endpoint. The valid value is Z2FDTNDATAQYW2 for all the regions. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
+        -- The region-agnostic Amazon Route 53 Hosted Zone ID of the edge-optimized endpoint. The valid value is Z2FDTNDATAQYW2 for all the regions. For more information, see Set up a Regional Custom Domain Name and Amazon Web Services Regions and Endpoints for API Gateway.
         distributionHostedZoneId: string
         -- The endpoint configuration of this DomainName showing the endpoint types and IP address types of the domain name.
         endpointConfiguration: EndpointConfiguration
@@ -2192,7 +2279,7 @@ local record M
         connectionType: string
         -- The ID of the VpcLink used for the integration when connectionType=VPC_LINK and undefined, otherwise.
         connectionId: string
-        -- Specifies the credentials required for the integration, if any. For AWS integrations, three options are available. To specify an IAM Role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To require that the caller's identity be passed through from the request, specify the string arn:aws:iam::\*:user/\*. To use resource-based permissions on supported Amazon Web Services services, specify null.
+        -- Specifies the credentials required for the integration, if any. For Amazon Web Services integrations, three options are available. To specify an IAM Role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To require that the caller's identity be passed through from the request, specify the string arn:aws:iam::\*:user/\*. To use resource-based permissions on supported Amazon Web Services services, specify null.
         credentials: string
         -- A key-value map specifying request parameters that are passed from the method request to the back end. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the back end. The method request parameter value must match the pattern of method.request.{location}.{name}, where location is querystring, path, or header and name must be a valid and unique method request parameter name.
         requestParameters: {string : string}
@@ -2229,7 +2316,7 @@ local record M
         tlsConfig: TlsConfig
         -- The response transfer mode of the integration.
         responseTransferMode: string
-        -- The ALB or NLB listener to send the request to.
+        -- The ALB or NLB ARN to send the request to.
         integrationTarget: string
     end
 
@@ -2280,7 +2367,7 @@ local record M
     record GetMethodOutput
         -- The method's HTTP verb.
         httpMethod: string
-        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using AWS IAM permissions, CUSTOM for using a custom authorizer, or COGNITO_USER_POOLS for using a Cognito user pool.
+        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using Amazon Web Services IAM permissions, CUSTOM for using a custom authorizer, COGNITO_USER_POOLS for using a Cognito user pool, or JWT for using a JWT authorizer.
         authorizationType: string
         -- The identifier of an Authorizer to use on this method. The authorizationType must be CUSTOM.
         authorizerId: string
@@ -2298,7 +2385,7 @@ local record M
         methodResponses: {string : MethodResponse}
         -- Gets the method's integration responsible for passing the client-submitted request to the back end and performing necessary transformations to make the request compliant with the back end.
         methodIntegration: Integration
-        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes.
+        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes. The scopes are also used with a JWT authorizer. When scopes are configured, the scope (or scp) claim of the token must contain at least one of the configured scopes.
         authorizationScopes: {string}
     end
 
@@ -2952,7 +3039,7 @@ local record M
         tags: {string : string}
     end
 
-    -- Represents a collection of usage plans for an AWS account.
+    -- Represents a collection of usage plans for an Amazon Web Services account.
     record GetUsagePlansOutput
         -- The current page of elements from this collection.
         items: {UsagePlan}
@@ -3201,7 +3288,7 @@ local record M
         tlsConfig: TlsConfig
         -- The response transfer mode of the integration.
         responseTransferMode: string
-        -- The ALB or NLB listener to send the request to.
+        -- The ALB or NLB ARN to send the request to.
         integrationTarget: string
     end
 
@@ -3229,7 +3316,7 @@ local record M
         connectionType: string
         -- The ID of the VpcLink used for the integration when connectionType=VPC_LINK and undefined, otherwise.
         connectionId: string
-        -- Specifies the credentials required for the integration, if any. For AWS integrations, three options are available. To specify an IAM Role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To require that the caller's identity be passed through from the request, specify the string arn:aws:iam::\*:user/\*. To use resource-based permissions on supported Amazon Web Services services, specify null.
+        -- Specifies the credentials required for the integration, if any. For Amazon Web Services integrations, three options are available. To specify an IAM Role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To require that the caller's identity be passed through from the request, specify the string arn:aws:iam::\*:user/\*. To use resource-based permissions on supported Amazon Web Services services, specify null.
         credentials: string
         -- A key-value map specifying request parameters that are passed from the method request to the back end. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the back end. The method request parameter value must match the pattern of method.request.{location}.{name}, where location is querystring, path, or header and name must be a valid and unique method request parameter name.
         requestParameters: {string : string}
@@ -3266,7 +3353,7 @@ local record M
         tlsConfig: TlsConfig
         -- The response transfer mode of the integration.
         responseTransferMode: string
-        -- The ALB or NLB listener to send the request to.
+        -- The ALB or NLB ARN to send the request to.
         integrationTarget: string
     end
 
@@ -3316,7 +3403,7 @@ local record M
         resourceId: string
         -- Specifies the method request's HTTP method type.
         httpMethod: string
-        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using AWS IAM permissions, CUSTOM for using a custom authorizer, or COGNITO_USER_POOLS for using a Cognito user pool.
+        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using Amazon Web Services IAM permissions, CUSTOM for using a custom authorizer, COGNITO_USER_POOLS for using a Cognito user pool, or JWT for using a JWT authorizer.
         authorizationType: string
         -- Specifies the identifier of an Authorizer to use on this Method, if the type is CUSTOM or COGNITO_USER_POOLS. The authorizer identifier is generated by API Gateway when you created the authorizer.
         authorizerId: string
@@ -3330,7 +3417,7 @@ local record M
         requestModels: {string : string}
         -- The identifier of a RequestValidator for validating the method request.
         requestValidatorId: string
-        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes.
+        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes. The scopes are also used with a JWT authorizer. When scopes are configured, the scope (or scp) claim of the token must contain at least one of the configured scopes.
         authorizationScopes: {string}
     end
 
@@ -3343,7 +3430,7 @@ local record M
     record PutMethodOutput
         -- The method's HTTP verb.
         httpMethod: string
-        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using AWS IAM permissions, CUSTOM for using a custom authorizer, or COGNITO_USER_POOLS for using a Cognito user pool.
+        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using Amazon Web Services IAM permissions, CUSTOM for using a custom authorizer, COGNITO_USER_POOLS for using a Cognito user pool, or JWT for using a JWT authorizer.
         authorizationType: string
         -- The identifier of an Authorizer to use on this method. The authorizationType must be CUSTOM.
         authorizerId: string
@@ -3361,7 +3448,7 @@ local record M
         methodResponses: {string : MethodResponse}
         -- Gets the method's integration responsible for passing the client-submitted request to the back end and performing necessary transformations to make the request compliant with the back end.
         methodIntegration: Integration
-        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes.
+        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes. The scopes are also used with a JWT authorizer. When scopes are configured, the scope (or scp) claim of the token must contain at least one of the configured scopes.
         authorizationScopes: {string}
     end
 
@@ -3401,7 +3488,7 @@ local record M
         -- A query parameter to indicate whether to rollback the API update (true) or not (false)
         -- when a warning is encountered. The default value is false.
         failOnWarnings: boolean
-        -- Custom header parameters as part of the request. For example, to exclude DocumentationParts from an imported API, set ignore=documentation as a parameters value, as in the AWS CLI command of aws apigateway import-rest-api --parameters ignore=documentation --body 'file:///path/to/imported-api-body.json'.
+        -- Custom header parameters as part of the request. For example, to exclude DocumentationParts from an imported API, set ignore=documentation as a parameters value, as in the CLI command of aws apigateway import-rest-api --parameters ignore=documentation --body 'file:///path/to/imported-api-body.json'.
         parameters: {string : string}
         -- The PUT request body containing external API definitions. Currently, only OpenAPI definition JSON/YAML files are supported. The maximum size of the API definition file is 6MB.
         body: string
@@ -3586,7 +3673,7 @@ local record M
         -- above. Each op operation can have only one path associated with it.
         path: string
         -- The new target value of the update operation. It is applicable for the add or replace
-        -- operation. When using AWS CLI to update a property of a JSON value, enclose the JSON
+        -- operation. When using CLI to update a property of a JSON value, enclose the JSON
         -- object with a pair of single quotes in a Linux shell, e.g., '{"a": ...}'.
         value: string
         -- The copy update operation's source as identified by a JSON-Pointer value referencing
@@ -3603,7 +3690,7 @@ local record M
         patchOperations: {PatchOperation}
     end
 
-    -- Represents an AWS account that is associated with API Gateway.
+    -- Represents an Amazon Web Services account that is associated with API Gateway.
     record UpdateAccountOutput
         -- The ARN of an Amazon CloudWatch role for the current Account.
         cloudwatchRoleArn: string
@@ -3663,13 +3750,13 @@ local record M
         id: string
         -- The name of the authorizer.
         name: string
-        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined.
+        -- A list of the Amazon Cognito user pool ARNs for the COGNITO_USER_POOLS authorizer. Each element is of this format: arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}. For a TOKEN or REQUEST authorizer, this is not defined. This property is not supported for JWT authorizers.
         providerARNs: {string}
         -- Optional customer-defined field, used in OpenAPI imports and exports without functional impact.
         authType: string
-        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations.
+        -- Specifies the authorizer's Uniform Resource Identifier (URI). For TOKEN or REQUEST authorizers, this must be a well-formed Lambda function URI, for example, arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:{account_id}:function:{lambda_function_name}/invocations. In general, the URI has this form arn:aws:apigateway:{region}:lambda:path/{service_api}, where {region} is the same as the region hosting the Lambda function, path indicates that the remaining substring in the URI should be treated as the path to the resource, including the initial /. For Lambda functions, this is usually of the form /2015-03-31/functions/[FunctionARN]/invocations. This property is not supported for JWT authorizers.
         authorizerUri: string
-        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null.
+        -- Specifies the required credentials as an IAM role for API Gateway to invoke the authorizer. To specify an IAM role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To use resource-based permissions on the Lambda function, specify null. This property is not supported for JWT authorizers.
         authorizerCredentials: string
         -- The identity source for which authorization is requested. For a TOKEN or
         -- COGNITO_USER_POOLS authorizer, this is required and specifies the request
@@ -3685,12 +3772,18 @@ local record M
         -- true does the authorizer invoke the authorizer Lambda function, otherwise, it returns a 401
         -- Unauthorized response without calling the Lambda function. The valid value is a string of
         -- comma-separated mapping expressions of the specified request parameters. When the
-        -- authorization caching is not enabled, this property is optional.
+        -- authorization caching is not enabled, this property is optional. For a JWT
+        -- authorizer, this is required and must be a single request-header mapping expression,
+        -- method.request.header., for example,
+        -- method.request.header.Authorization. Query string parameters are not supported,
+        -- and there is no default.
         identitySource: string
-        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST authorizer.
+        -- A validation expression for the incoming identity token. For TOKEN authorizers, this value is a regular expression. For COGNITO_USER_POOLS authorizers, API Gateway will match the aud field of the incoming token from the client against the specified regular expression. It will invoke the authorizer's Lambda function when there is a match. Otherwise, it will return a 401 Unauthorized response without calling the Lambda function. The validation expression does not apply to the REQUEST or JWT authorizer.
         identityValidationExpression: string
-        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour.
+        -- The TTL in seconds of cached authorizer results. If it equals 0, authorization caching is disabled. If it is greater than 0, API Gateway will cache authorizer responses. If this field is not set, the default value is 300. The maximum value is 3600, or 1 hour. This property is not supported for JWT authorizers.
         authorizerResultTtlInSeconds: number
+        -- The configuration returned for a JWT authorizer. This field is present only when type is JWT.
+        jwtConfiguration: JwtConfiguration
     end
 
     -- A request to change information about the BasePathMapping resource.
@@ -3828,7 +3921,7 @@ local record M
         certificateUploadDate: number
         -- The domain name associated with the regional endpoint for this custom domain name. You set up this association by adding a DNS record that points the custom domain name to this regional domain name. The regional domain name is returned by API Gateway when you create a regional endpoint.
         regionalDomainName: string
-        -- The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
+        -- The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and Amazon Web Services Regions and Endpoints for API Gateway.
         regionalHostedZoneId: string
         -- The name of the certificate that will be used for validating the regional domain name.
         regionalCertificateName: string
@@ -3836,7 +3929,7 @@ local record M
         regionalCertificateArn: string
         -- The domain name of the Amazon CloudFront distribution associated with this custom domain name for an edge-optimized endpoint. You set up this association when adding a DNS record pointing the custom domain name to this distribution name. For more information about CloudFront distributions, see the Amazon CloudFront documentation.
         distributionDomainName: string
-        -- The region-agnostic Amazon Route 53 Hosted Zone ID of the edge-optimized endpoint. The valid value is Z2FDTNDATAQYW2 for all the regions. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
+        -- The region-agnostic Amazon Route 53 Hosted Zone ID of the edge-optimized endpoint. The valid value is Z2FDTNDATAQYW2 for all the regions. For more information, see Set up a Regional Custom Domain Name and Amazon Web Services Regions and Endpoints for API Gateway.
         distributionHostedZoneId: string
         -- The endpoint configuration of this DomainName showing the endpoint types and IP address types of the domain name.
         endpointConfiguration: EndpointConfiguration
@@ -3929,7 +4022,7 @@ local record M
         connectionType: string
         -- The ID of the VpcLink used for the integration when connectionType=VPC_LINK and undefined, otherwise.
         connectionId: string
-        -- Specifies the credentials required for the integration, if any. For AWS integrations, three options are available. To specify an IAM Role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To require that the caller's identity be passed through from the request, specify the string arn:aws:iam::\*:user/\*. To use resource-based permissions on supported Amazon Web Services services, specify null.
+        -- Specifies the credentials required for the integration, if any. For Amazon Web Services integrations, three options are available. To specify an IAM Role for API Gateway to assume, use the role's Amazon Resource Name (ARN). To require that the caller's identity be passed through from the request, specify the string arn:aws:iam::\*:user/\*. To use resource-based permissions on supported Amazon Web Services services, specify null.
         credentials: string
         -- A key-value map specifying request parameters that are passed from the method request to the back end. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the back end. The method request parameter value must match the pattern of method.request.{location}.{name}, where location is querystring, path, or header and name must be a valid and unique method request parameter name.
         requestParameters: {string : string}
@@ -3966,7 +4059,7 @@ local record M
         tlsConfig: TlsConfig
         -- The response transfer mode of the integration.
         responseTransferMode: string
-        -- The ALB or NLB listener to send the request to.
+        -- The ALB or NLB ARN to send the request to.
         integrationTarget: string
     end
 
@@ -4021,7 +4114,7 @@ local record M
     record UpdateMethodOutput
         -- The method's HTTP verb.
         httpMethod: string
-        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using AWS IAM permissions, CUSTOM for using a custom authorizer, or COGNITO_USER_POOLS for using a Cognito user pool.
+        -- The method's authorization type. Valid values are NONE for open access, AWS_IAM for using Amazon Web Services IAM permissions, CUSTOM for using a custom authorizer, COGNITO_USER_POOLS for using a Cognito user pool, or JWT for using a JWT authorizer.
         authorizationType: string
         -- The identifier of an Authorizer to use on this method. The authorizationType must be CUSTOM.
         authorizerId: string
@@ -4039,7 +4132,7 @@ local record M
         methodResponses: {string : MethodResponse}
         -- Gets the method's integration responsible for passing the client-submitted request to the back end and performing necessary transformations to make the request compliant with the back end.
         methodIntegration: Integration
-        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes.
+        -- A list of authorization scopes configured on the method. The scopes are used with a COGNITO_USER_POOLS authorizer to authorize the method invocation. The authorization works by matching the method scopes against the scopes parsed from the access token in the incoming request. The method invocation is authorized if any method scopes matches a claimed scope in the access token. Otherwise, the invocation is not authorized. When the method scope is configured, the client must provide an access token instead of an identity token for authorization purposes. The scopes are also used with a JWT authorizer. When scopes are configured, the scope (or scp) claim of the token must contain at least one of the configured scopes.
         authorizationScopes: {string}
     end
 

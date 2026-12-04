@@ -131,6 +131,38 @@ local record M
         AttributeValues: {AttributeValueTarget}
     end
 
+    enum IdentityFederationValue
+        "DEFAULT"
+        "FEDERATED"
+        "FEDERATED_WITH_GROUPS"
+    end
+
+    -- The account-level identity federation setting for Amazon Redshift in the current Amazon Web Services Region, which controls how a TIP for IAM federated user's login is handled. This is the default for provisioned clusters and Redshift Serverless namespaces in the Region that don't override it.
+    record AccountIdentityFederation
+        -- The identity federation mode for the account, which determines how a TIP for IAM federated user's login is handled. This is the default mode for provisioned clusters and Redshift Serverless namespaces in the Region that don't override it.
+        -- Default: DEFAULT
+        -- Valid values are:
+        -- DEFAULT – Preserves existing IAM role-based access and records the IAM federated user's subject in STL_CONNECTION_LOG. If the IAM role has no database user, the federated user logs in as the database user with the same name, which is created if it doesn't exist. The login fails if that database user exists but is not enabled for federation. Does not associate IdP groups with database roles.
+        -- FEDERATED – Logs the IAM federated user in as the database user with the same name, or creates that user if none exists. Does not associate IdP groups with database roles.
+        -- FEDERATED_WITH_GROUPS – Everything in FEDERATED. In addition, associates each IdP group with the existing database role with the same name. Associates a group with a system-defined role only if the system roles federation setting allows it.
+        Mode: string
+    end
+
+    -- The account-level system roles federation setting for Amazon Redshift in the current Amazon Web Services Region, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant to a TIP for IAM federated user with groups. This is the default for provisioned clusters and Redshift Serverless namespaces in the Region that don't override it.
+    record AccountSystemRolesFederation
+        -- The Amazon Redshift system-defined roles that an identity provider (IdP) group can grant to a TIP for IAM federated user with groups. An empty list means no system-defined roles. For the available roles, see System-defined roles in the Amazon Redshift Database Developer Guide.
+        -- Default: no system-defined roles
+        Roles: {string}
+    end
+
+    -- The account-level identity configuration for Amazon Redshift in the current Amazon Web Services Region. These settings are the default for provisioned clusters and Redshift Serverless namespaces in the Region that don't override them.
+    record AccountIdentityConfiguration
+        -- The account-level identity federation setting, which controls how a TIP for IAM federated user's login is handled.
+        IdentityFederation: AccountIdentityFederation
+        -- The account-level system roles federation setting, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant.
+        SystemRolesFederation: AccountSystemRolesFederation
+    end
+
     -- Describes an Amazon Web Services account authorized to restore a snapshot.
     record AccountWithRestoreAccess
         -- The identifier of an Amazon Web Services account authorized to restore a
@@ -1005,6 +1037,34 @@ local record M
         ApplyStatus: string
     end
 
+    -- The identity federation setting for a cluster, which controls how a TIP for IAM federated user's login is handled, and whether it is inherited from the account.
+    record IdentityFederationSetting
+        -- The identity federation mode for the cluster, which determines how a TIP for IAM federated user's login is handled.
+        -- Valid values are:
+        -- DEFAULT – Preserves existing IAM role-based access and records the IAM federated user's subject in STL_CONNECTION_LOG. If the IAM role has no database user, the federated user logs in as the database user with the same name, which is created if it doesn't exist. The login fails if that database user exists but is not enabled for federation. Does not associate IdP groups with database roles.
+        -- FEDERATED – Logs the IAM federated user in as the database user with the same name, or creates that user if none exists. Does not associate IdP groups with database roles.
+        -- FEDERATED_WITH_GROUPS – Everything in FEDERATED. In addition, associates each IdP group with the existing database role with the same name. Associates a group with a system-defined role only if the system roles federation setting allows it.
+        Mode: string
+        -- Whether the identity federation mode is inherited from the account. If false, the account-level mode is overridden for this cluster.
+        Inherited: boolean
+    end
+
+    -- The system roles federation setting for a cluster, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant to a TIP for IAM federated user with groups, and whether it is inherited from the account.
+    record SystemRolesFederationSetting
+        -- The Amazon Redshift system-defined roles that an IdP group can grant to a TIP for IAM federated user with groups. An empty list means no system-defined roles. For the available roles, see System-defined roles in the Amazon Redshift Database Developer Guide.
+        Roles: {string}
+        -- Whether the system roles federation setting is inherited from the account. If false, the account-level setting is overridden for this cluster.
+        Inherited: boolean
+    end
+
+    -- The identity configuration of a cluster.
+    record IdentityConfiguration
+        -- The identity federation setting for the cluster, which controls how a TIP for IAM federated user's login is handled.
+        IdentityFederation: IdentityFederationSetting
+        -- The system roles federation setting for the cluster, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant.
+        SystemRolesFederation: SystemRolesFederationSetting
+    end
+
     -- Describes the status of system table publishing to S3 Tables for a cluster.
     record S3TablePublishStatus
         -- The system tables currently being published.
@@ -1148,6 +1208,8 @@ local record M
     record Cluster
         -- The unique identifier of the cluster.
         ClusterIdentifier: string
+        -- The identity configuration of the cluster.
+        IdentityConfiguration: IdentityConfiguration
         -- The node type for the nodes in the cluster.
         NodeType: string
         -- The current state of the cluster. Possible values are the following:
@@ -1805,6 +1867,8 @@ local record M
         -- If true, allocates additional compute resources for running automatic optimization operations.
         -- Default: false
         ExtraComputeForAutomaticOptimization: boolean
+        -- The identity configuration for the cluster.
+        IdentityConfiguration: IdentityConfiguration
     end
 
     record CreateClusterOutput
@@ -3411,6 +3475,8 @@ local record M
     record DescribeAccountAttributesOutput
         -- A list of attributes assigned to an account.
         AccountAttributes: {AccountAttribute}
+        -- The account-level identity configuration. Account-level settings are the default for provisioned clusters and Redshift Serverless namespaces in the Region that don't override them.
+        IdentityConfiguration: AccountIdentityConfiguration
     end
 
     record DescribeAuthenticationProfilesInput
@@ -5945,6 +6011,18 @@ local record M
         Marker: string
     end
 
+    -- The account-level settings to change.
+    record ModifyAccountAttributesInput
+        -- The identity configuration to apply to the account.
+        IdentityConfiguration: AccountIdentityConfiguration
+    end
+
+    -- The account-level settings after the change.
+    record ModifyAccountAttributesOutput
+        -- The account's identity configuration after the change.
+        IdentityConfiguration: AccountIdentityConfiguration
+    end
+
     record ModifyAquaConfigurationInput
         -- The identifier of the cluster to be modified.
         ClusterIdentifier: string
@@ -6016,6 +6094,9 @@ local record M
         -- the MasterUserPassword element exists in the
         -- PendingModifiedValues element of the operation response.
         -- You can't use MasterUserPassword if ManageMasterPassword is true.
+        -- If your admin user account is locked, this operation also unlocks your account and
+        -- resets the failed-login counter. This option is available only when account lockout
+        -- security is enabled for the cluster.
         -- Operations never return the password, so this operation provides a way to
         -- regain access to the admin user account for a cluster if the password is
         -- lost.
@@ -6149,6 +6230,8 @@ local record M
         -- If true, allocates additional compute resources for running automatic optimization operations.
         -- Default: false
         ExtraComputeForAutomaticOptimization: boolean
+        -- The identity configuration for the cluster.
+        IdentityConfiguration: IdentityConfiguration
     end
 
     record ModifyClusterOutput
@@ -6937,6 +7020,8 @@ local record M
         CatalogName: string
         -- The Amazon Resource Name (ARN) of the IAM Identity Center application used for enabling Amazon Web Services IAM Identity Center trusted identity propagation on a cluster enabled with Amazon Redshift federated permissions.
         RedshiftIdcApplicationArn: string
+        -- The identity configuration for the restored cluster.
+        IdentityConfiguration: IdentityConfiguration
     end
 
     record RestoreFromClusterSnapshotOutput

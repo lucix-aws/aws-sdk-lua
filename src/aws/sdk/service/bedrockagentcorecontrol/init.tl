@@ -79,6 +79,7 @@ local record Client
     deleteRegistryRecord: function(Client, types.DeleteRegistryRecordInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRegistryRecordOutput>
     deleteResourcePolicy: function(Client, types.DeleteResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteResourcePolicyOutput>
     deleteWorkloadIdentity: function(Client, types.DeleteWorkloadIdentityInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkloadIdentityOutput>
+    getAgentInsightStore: function(Client, types.GetAgentInsightStoreInput, ? base_client.InvokeOptions): async.Operation<types.GetAgentInsightStoreOutput>
     getAgentRuntime: function(Client, types.GetAgentRuntimeInput, ? base_client.InvokeOptions): async.Operation<types.GetAgentRuntimeOutput>
     getAgentRuntimeEndpoint: function(Client, types.GetAgentRuntimeEndpointInput, ? base_client.InvokeOptions): async.Operation<types.GetAgentRuntimeEndpointOutput>
     getApiKeyCredentialProvider: function(Client, types.GetApiKeyCredentialProviderInput, ? base_client.InvokeOptions): async.Operation<types.GetApiKeyCredentialProviderOutput>
@@ -114,6 +115,7 @@ local record Client
     getResourcePolicy: function(Client, types.GetResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetResourcePolicyOutput>
     getTokenVault: function(Client, types.GetTokenVaultInput, ? base_client.InvokeOptions): async.Operation<types.GetTokenVaultOutput>
     getWorkloadIdentity: function(Client, types.GetWorkloadIdentityInput, ? base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityOutput>
+    listAgentInsightStores: function(Client, types.ListAgentInsightStoresInput, ? base_client.InvokeOptions): async.Operation<types.ListAgentInsightStoresOutput>
     listAgentRuntimeEndpoints: function(Client, types.ListAgentRuntimeEndpointsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgentRuntimeEndpointsOutput>
     listAgentRuntimes: function(Client, types.ListAgentRuntimesInput, ? base_client.InvokeOptions): async.Operation<types.ListAgentRuntimesOutput>
     listAgentRuntimeVersions: function(Client, types.ListAgentRuntimeVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgentRuntimeVersionsOutput>
@@ -163,6 +165,7 @@ local record Client
     synchronizeGatewayTargets: function(Client, types.SynchronizeGatewayTargetsInput, ? base_client.InvokeOptions): async.Operation<types.SynchronizeGatewayTargetsOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    updateAgentInsightStore: function(Client, types.UpdateAgentInsightStoreInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAgentInsightStoreOutput>
     updateAgentRuntime: function(Client, types.UpdateAgentRuntimeInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAgentRuntimeOutput>
     updateAgentRuntimeEndpoint: function(Client, types.UpdateAgentRuntimeEndpointInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAgentRuntimeEndpointOutput>
     updateApiKeyCredentialProvider: function(Client, types.UpdateApiKeyCredentialProviderInput, ? base_client.InvokeOptions): async.Operation<types.UpdateApiKeyCredentialProviderOutput>
@@ -478,6 +481,10 @@ function C:deleteWorkloadIdentity(input: types.DeleteWorkloadIdentityInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWorkloadIdentity as schema.OperationSchema, input, options) as async.Operation<types.DeleteWorkloadIdentityOutput>
 end
 
+function C:getAgentInsightStore(input: types.GetAgentInsightStoreInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgentInsightStoreOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgentInsightStore as schema.OperationSchema, input, options) as async.Operation<types.GetAgentInsightStoreOutput>
+end
+
 function C:getAgentRuntime(input: types.GetAgentRuntimeInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgentRuntimeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgentRuntime as schema.OperationSchema, input, options) as async.Operation<types.GetAgentRuntimeOutput>
 end
@@ -616,6 +623,10 @@ end
 
 function C:getWorkloadIdentity(input: types.GetWorkloadIdentityInput, options?: base_client.InvokeOptions): async.Operation<types.GetWorkloadIdentityOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetWorkloadIdentity as schema.OperationSchema, input, options) as async.Operation<types.GetWorkloadIdentityOutput>
+end
+
+function C:listAgentInsightStores(input: types.ListAgentInsightStoresInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgentInsightStoresOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgentInsightStores as schema.OperationSchema, input, options) as async.Operation<types.ListAgentInsightStoresOutput>
 end
 
 function C:listAgentRuntimeEndpoints(input: types.ListAgentRuntimeEndpointsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgentRuntimeEndpointsOutput>
@@ -812,6 +823,10 @@ end
 
 function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
+end
+
+function C:updateAgentInsightStore(input: types.UpdateAgentInsightStoreInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAgentInsightStoreOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAgentInsightStore as schema.OperationSchema, input, options) as async.Operation<types.UpdateAgentInsightStoreOutput>
 end
 
 function C:updateAgentRuntime(input: types.UpdateAgentRuntimeInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAgentRuntimeOutput>

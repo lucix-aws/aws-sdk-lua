@@ -113,6 +113,16 @@ function M.wait_until_inbound_external_link_active(client, input, options)
         max_delay = 120,
         acceptors = {
             {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "CREATE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
                 state = "success",
                 matcher = {
                     output = {
@@ -173,6 +183,16 @@ function M.wait_until_inbound_external_link_deleted(client, input, options)
         max_delay = 120,
         acceptors = {
             {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "DELETE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
                 state = "success",
                 matcher = {
                     output = {
@@ -212,6 +232,16 @@ function M.wait_until_link_accepted(client, input, options)
         min_delay = 30,
         max_delay = 120,
         acceptors = {
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "CREATE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
             {
                 state = "success",
                 matcher = {
@@ -263,6 +293,16 @@ function M.wait_until_link_active(client, input, options)
         max_delay = 120,
         acceptors = {
             {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "CREATE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
                 state = "success",
                 matcher = {
                     output = {
@@ -313,6 +353,16 @@ function M.wait_until_link_deleted(client, input, options)
         max_delay = 120,
         acceptors = {
             {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "DELETE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
                 state = "success",
                 matcher = {
                     output = {
@@ -352,6 +402,16 @@ function M.wait_until_link_routing_rule_active(client, input, options)
         min_delay = 5,
         max_delay = 120,
         acceptors = {
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "CREATE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
             {
                 state = "success",
                 matcher = {
@@ -393,6 +453,16 @@ function M.wait_until_link_routing_rule_deleted(client, input, options)
         max_delay = 120,
         acceptors = {
             {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "DELETE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
                 state = "success",
                 matcher = {
                     output = {
@@ -428,6 +498,16 @@ function M.wait_until_outbound_external_link_active(client, input, options)
         min_delay = 30,
         max_delay = 120,
         acceptors = {
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "CREATE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
             {
                 state = "success",
                 matcher = {
@@ -489,6 +569,16 @@ function M.wait_until_outbound_external_link_deleted(client, input, options)
         max_delay = 120,
         acceptors = {
             {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "DELETE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
                 state = "success",
                 matcher = {
                     output = {
@@ -528,6 +618,16 @@ function M.wait_until_requester_gateway_active(client, input, options)
         min_delay = 30,
         max_delay = 120,
         acceptors = {
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "CREATE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
             {
                 state = "success",
                 matcher = {
@@ -569,6 +669,16 @@ function M.wait_until_requester_gateway_deleted(client, input, options)
         max_delay = 120,
         acceptors = {
             {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "DELETE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
                 state = "success",
                 matcher = {
                     output = {
@@ -604,6 +714,16 @@ function M.wait_until_responder_gateway_active(client, input, options)
         min_delay = 30,
         max_delay = 120,
         acceptors = {
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "CREATE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
             {
                 state = "success",
                 matcher = {
@@ -644,6 +764,16 @@ function M.wait_until_responder_gateway_deleted(client, input, options)
         min_delay = 30,
         max_delay = 120,
         acceptors = {
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "status",
+                        expected = "DELETE_FAILED",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
             {
                 state = "success",
                 matcher = {

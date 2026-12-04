@@ -811,7 +811,7 @@ local record M
         outputBucketOwnerId: string
         -- Per-run Amazon Web Services tags. Merged with defaultRunSetting.runTags; values in this object take precedence when keys overlap.
         runTags: {string : string}
-        -- Per-run engine-specific settings. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles). Overrides defaultRunSetting.engineSettings for this run.
+        -- Per-run engine-specific settings. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles, Nextflow runtime configuration). Overrides defaultRunSetting.engineSettings for this run.
         engineSettings: any
     end
 
@@ -1565,10 +1565,12 @@ local record M
         configurationName: string
         -- Optional inline policy json for scoping down permissions via a session policy on the IAM role provided in the roleArn parameter.
         sessionPolicy: string
-        -- Engine-specific settings for the workflow run. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles).
+        -- Engine-specific settings for the workflow run. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles, Nextflow runtime configuration).
         engineSettings: any
         -- Optional configuration for enabling scratch ephemeral storage mounted at /tmp. If not specified, this will default to SHARED. This configuration is applicable only for CPU tasks. For tasks using GPUs, scratch storage is always LOCAL.
         scratchStorageMode: string
+        -- Specifies whether each workflow run in the batch can read inputs from Amazon Simple Storage Service (Amazon S3) buckets that use Requester Pays. Your account pays the request and data transfer charges for those reads. The default is false.
+        requesterPaysEnabled: boolean
     end
 
     -- Contains detailed information about the source code repository that hosts the workflow definition files.
@@ -2400,6 +2402,10 @@ local record M
         sessionPolicy: string
         -- The service returns the value that the StartRun request specified for outputUriPrefixMode. The service returns SERVICE_DEFINED if the request did not specify a value.
         outputUriPrefixMode: string
+        -- Specifies whether this workflow run can read inputs from Amazon S3 buckets that use Requester Pays, as set in the StartRun or StartRunBatch request.
+        requesterPaysEnabled: boolean
+        -- For a run that you started with parametersUri, the service returns the location of the run parameters in this field instead of parameters. The value is one of the following values: A presigned HTTPS URL for the copy of the parameters file that Amazon Web Services HealthOmics stores for the run The S3 URI that you submitted, if Amazon Web Services HealthOmics has not stored a copy of the file yet or the run failed validation A presigned URL expires after a limited time. Call GetRun again to get a new URL. Treat the URL as a credential and do not share it. If the run failed because the parameters were not valid, check failureReason and statusMessage.
+        parametersUri: string
     end
 
     record GetRunCacheInput
@@ -3820,7 +3826,7 @@ local record M
         runGroupId: string
         -- Use the run priority (highest: 1) to establish the order of runs in a run group when you start a run. If multiple runs share the same priority, the run that was initiated first will have the higher priority. Runs that do not belong to a run group can be assigned a priority. The priorities of these runs are ranked among other runs that are not in a run group. For more information, see Run priority in the Amazon Web Services HealthOmics User Guide.
         priority: number
-        -- Parameters for the run. The run needs all required parameters and can include optional parameters. The run cannot include any parameters that are not defined in the parameter template. To retrieve parameters from the run, use the GetRun API operation.
+        -- Parameters for the run. The run needs all required parameters and can include optional parameters. The run cannot include any parameters that are not defined in the parameter template. To retrieve parameters from the run, use the GetRun API operation. To supply the parameters in a file in S3 instead, use parametersUri. Specify either parameters or parametersUri, not both.
         parameters: any
         -- The STATIC storage capacity (in gibibytes, GiB) for this run. The default run storage capacity is 1200 GiB. If your requested storage capacity is unavailable, the system rounds up the value to the nearest 1200 GiB multiple. If the requested storage capacity is still unavailable, the system rounds up the value to the nearest 2400 GiB multiple. This field is not required if the storage type is DYNAMIC (the system ignores any value that you enter).
         storageCapacity: number
@@ -3848,10 +3854,14 @@ local record M
         configurationName: string
         -- Optional inline policy json for scoping down permissions via a session policy on the IAM role provided in the roleArn parameter.
         sessionPolicy: string
-        -- Engine-specific settings for the workflow run. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles).
+        -- Engine-specific settings for the workflow run. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles, Nextflow runtime configuration).
         engineSettings: any
         -- You can control the path prefixes that the service adds beneath outputUri. If you don't specify a value, the service uses SERVICE_DEFINED, which adds a run-specific prefix.
         outputUriPrefixMode: string
+        -- Specifies whether the workflow run that this request starts can read inputs from Amazon S3 buckets that use Requester Pays. Your account pays the request and data transfer charges for those reads. The default is false.
+        requesterPaysEnabled: boolean
+        -- The S3 URI of a JSON file that contains the run parameters. Use this field instead of parameters when your parameters are too large for the request. Specify either parameters or parametersUri, not both. Amazon Web Services HealthOmics validates the file after StartRun returns. If the file isn't valid, Amazon Web Services HealthOmics fails the run with the failure reason INVALID_RUN_PARAMETERS. For more information about permissions, limits, and other requirements, see Amazon Web Services HealthOmics run inputs and Amazon Web Services HealthOmics service quotas in the Amazon Web Services HealthOmics User Guide.
+        parametersUri: string
     end
 
     record StartRunOutput

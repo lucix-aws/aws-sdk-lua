@@ -60,6 +60,17 @@ return
             documentation = "The ARN of the Kinesis data channel",
             type = "string",
         },
+        QueueARN = {
+            required = false,
+            documentation = "The ARN of the Kinesis queue",
+            type = "string",
+        },
+        ResourceType = {
+            required = true,
+            default = "",
+            documentation = "The type of Kinesis resource targeted by the operation (e.g., queue). Used for endpoint routing.",
+            type = "string",
+        },
         AccountId = {
             builtIn = "AWS::Auth::AccountId",
             required = false,
@@ -2167,8 +2178,22 @@ return
                                                                         },
                                                                     },
                                                                 },
+                                                                {
+                                                                    fn = "not",
+                                                                    argv = {
+                                                                        {
+                                                                            fn = "stringEquals",
+                                                                            argv = {
+                                                                                {
+                                                                                    ref = "arnType",
+                                                                                },
+                                                                                "queue",
+                                                                            },
+                                                                        },
+                                                                    },
+                                                                },
                                                             },
-                                                            error = "Invalid ARN: Unsupported resource type `{arnType}`. Expected: stream or channel",
+                                                            error = "Invalid ARN: Unsupported resource type `{arnType}`. Expected: stream, channel, or queue.",
                                                             type = "error",
                                                         },
                                                         {
@@ -2679,6 +2704,266 @@ return
                                                                             },
                                                                             type = "tree",
                                                                         },
+                                                                        {
+                                                                            conditions = {
+                                                                                {
+                                                                                    fn = "stringEquals",
+                                                                                    argv = {
+                                                                                        {
+                                                                                            ref = "arnType",
+                                                                                        },
+                                                                                        "queue",
+                                                                                    },
+                                                                                },
+                                                                            },
+                                                                            rules = {
+                                                                                {
+                                                                                    conditions = {
+                                                                                        {
+                                                                                            fn = "getAttr",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "arn",
+                                                                                                },
+                                                                                                "resourceId[1]",
+                                                                                            },
+                                                                                            assign = "resourceId",
+                                                                                        },
+                                                                                    },
+                                                                                    rules = {
+                                                                                        {
+                                                                                            conditions = {
+                                                                                                {
+                                                                                                    fn = "isValidHostLabel",
+                                                                                                    argv = {
+                                                                                                        {
+                                                                                                            ref = "resourceId",
+                                                                                                        },
+                                                                                                        false,
+                                                                                                    },
+                                                                                                },
+                                                                                            },
+                                                                                            rules = {
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "UseFIPS",
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "UseDualStack",
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            fn = "getAttr",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    ref = "PartitionResult",
+                                                                                                                                },
+                                                                                                                                "supportsFIPS",
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {
+                                                                                                                        {
+                                                                                                                            fn = "booleanEquals",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    fn = "getAttr",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            ref = "PartitionResult",
+                                                                                                                                        },
+                                                                                                                                        "supportsDualStack",
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                                true,
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    rules = {
+                                                                                                                        {
+                                                                                                                            conditions = {},
+                                                                                                                            endpoint = {
+                                                                                                                                url = "https://{resourceId}.{OperationType}-kinesis-queues-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                                properties = {},
+                                                                                                                                headers = {},
+                                                                                                                            },
+                                                                                                                            type = "endpoint",
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    type = "tree",
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    error = "DualStack is enabled, but this partition does not support DualStack.",
+                                                                                                                    type = "error",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            error = "FIPS is enabled, but this partition does not support FIPS.",
+                                                                                                            type = "error",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "UseFIPS",
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            fn = "getAttr",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    ref = "PartitionResult",
+                                                                                                                                },
+                                                                                                                                "supportsFIPS",
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    endpoint = {
+                                                                                                                        url = "https://{resourceId}.{OperationType}-kinesis-queues-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                                        properties = {},
+                                                                                                                        headers = {},
+                                                                                                                    },
+                                                                                                                    type = "endpoint",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            error = "FIPS is enabled but this partition does not support FIPS",
+                                                                                                            type = "error",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "UseDualStack",
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            fn = "getAttr",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    ref = "PartitionResult",
+                                                                                                                                },
+                                                                                                                                "supportsDualStack",
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    endpoint = {
+                                                                                                                        url = "https://{resourceId}.{OperationType}-kinesis-queues.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                        properties = {},
+                                                                                                                        headers = {},
+                                                                                                                    },
+                                                                                                                    type = "endpoint",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            error = "DualStack is enabled but this partition does not support DualStack",
+                                                                                                            type = "error",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {},
+                                                                                                    endpoint = {
+                                                                                                        url = "https://{resourceId}.{OperationType}-kinesis-queues.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                        properties = {},
+                                                                                                        headers = {},
+                                                                                                    },
+                                                                                                    type = "endpoint",
+                                                                                                },
+                                                                                            },
+                                                                                            type = "tree",
+                                                                                        },
+                                                                                        {
+                                                                                            conditions = {},
+                                                                                            error = "Invalid ARN: Invalid queue id.",
+                                                                                            type = "error",
+                                                                                        },
+                                                                                    },
+                                                                                    type = "tree",
+                                                                                },
+                                                                                {
+                                                                                    conditions = {},
+                                                                                    error = "Invalid ARN: Missing queue id.",
+                                                                                    type = "error",
+                                                                                },
+                                                                            },
+                                                                            type = "tree",
+                                                                        },
                                                                     },
                                                                     type = "tree",
                                                                 },
@@ -2733,6 +3018,696 @@ return
                 {
                     conditions = {},
                     error = "Invalid ARN: Failed to parse ARN.",
+                    type = "error",
+                },
+            },
+            type = "tree",
+        },
+        {
+            conditions = {
+                {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "ResourceARN",
+                        },
+                    },
+                },
+                {
+                    fn = "not",
+                    argv = {
+                        {
+                            fn = "isSet",
+                            argv = {
+                                {
+                                    ref = "Endpoint",
+                                },
+                            },
+                        },
+                    },
+                },
+                {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "Region",
+                        },
+                    },
+                },
+                {
+                    fn = "aws.partition",
+                    argv = {
+                        {
+                            ref = "Region",
+                        },
+                    },
+                    assign = "PartitionResult",
+                },
+                {
+                    fn = "aws.parseArn",
+                    argv = {
+                        {
+                            ref = "ResourceARN",
+                        },
+                    },
+                    assign = "isoArn",
+                },
+                {
+                    fn = "getAttr",
+                    argv = {
+                        {
+                            ref = "isoArn",
+                        },
+                        "resourceId[0]",
+                    },
+                    assign = "isoArnType",
+                },
+                {
+                    fn = "stringEquals",
+                    argv = {
+                        {
+                            ref = "isoArnType",
+                        },
+                        "queue",
+                    },
+                },
+            },
+            rules = {
+                {
+                    conditions = {
+                        {
+                            fn = "isValidHostLabel",
+                            argv = {
+                                {
+                                    fn = "getAttr",
+                                    argv = {
+                                        {
+                                            ref = "isoArn",
+                                        },
+                                        "accountId",
+                                    },
+                                },
+                                false,
+                            },
+                        },
+                    },
+                    rules = {
+                        {
+                            conditions = {
+                                {
+                                    fn = "isValidHostLabel",
+                                    argv = {
+                                        {
+                                            fn = "getAttr",
+                                            argv = {
+                                                {
+                                                    ref = "isoArn",
+                                                },
+                                                "region",
+                                            },
+                                        },
+                                        false,
+                                    },
+                                },
+                            },
+                            rules = {
+                                {
+                                    conditions = {
+                                        {
+                                            fn = "stringEquals",
+                                            argv = {
+                                                {
+                                                    fn = "getAttr",
+                                                    argv = {
+                                                        {
+                                                            ref = "isoArn",
+                                                        },
+                                                        "service",
+                                                    },
+                                                },
+                                                "kinesis",
+                                            },
+                                        },
+                                    },
+                                    rules = {
+                                        {
+                                            conditions = {
+                                                {
+                                                    fn = "stringEquals",
+                                                    argv = {
+                                                        {
+                                                            fn = "getAttr",
+                                                            argv = {
+                                                                {
+                                                                    ref = "PartitionResult",
+                                                                },
+                                                                "name",
+                                                            },
+                                                        },
+                                                        "{isoArn#partition}",
+                                                    },
+                                                },
+                                            },
+                                            rules = {
+                                                {
+                                                    conditions = {
+                                                        {
+                                                            fn = "isSet",
+                                                            argv = {
+                                                                {
+                                                                    ref = "OperationType",
+                                                                },
+                                                            },
+                                                        },
+                                                    },
+                                                    rules = {
+                                                        {
+                                                            conditions = {
+                                                                {
+                                                                    fn = "getAttr",
+                                                                    argv = {
+                                                                        {
+                                                                            ref = "isoArn",
+                                                                        },
+                                                                        "resourceId[1]",
+                                                                    },
+                                                                    assign = "isoResourceId",
+                                                                },
+                                                            },
+                                                            rules = {
+                                                                {
+                                                                    conditions = {
+                                                                        {
+                                                                            fn = "isValidHostLabel",
+                                                                            argv = {
+                                                                                {
+                                                                                    ref = "isoResourceId",
+                                                                                },
+                                                                                false,
+                                                                            },
+                                                                        },
+                                                                    },
+                                                                    rules = {
+                                                                        {
+                                                                            conditions = {
+                                                                                {
+                                                                                    fn = "stringEquals",
+                                                                                    argv = {
+                                                                                        {
+                                                                                            fn = "getAttr",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "PartitionResult",
+                                                                                                },
+                                                                                                "name",
+                                                                                            },
+                                                                                        },
+                                                                                        "aws-iso",
+                                                                                    },
+                                                                                },
+                                                                            },
+                                                                            rules = {
+                                                                                {
+                                                                                    conditions = {
+                                                                                        {
+                                                                                            fn = "booleanEquals",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "UseFIPS",
+                                                                                                },
+                                                                                                true,
+                                                                                            },
+                                                                                        },
+                                                                                        {
+                                                                                            fn = "booleanEquals",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "UseDualStack",
+                                                                                                },
+                                                                                                true,
+                                                                                            },
+                                                                                        },
+                                                                                    },
+                                                                                    rules = {
+                                                                                        {
+                                                                                            conditions = {
+                                                                                                {
+                                                                                                    fn = "booleanEquals",
+                                                                                                    argv = {
+                                                                                                        {
+                                                                                                            fn = "getAttr",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "PartitionResult",
+                                                                                                                },
+                                                                                                                "supportsFIPS",
+                                                                                                            },
+                                                                                                        },
+                                                                                                        true,
+                                                                                                    },
+                                                                                                },
+                                                                                            },
+                                                                                            rules = {
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    fn = "getAttr",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "PartitionResult",
+                                                                                                                        },
+                                                                                                                        "supportsDualStack",
+                                                                                                                    },
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            endpoint = {
+                                                                                                                url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                properties = {},
+                                                                                                                headers = {},
+                                                                                                            },
+                                                                                                            type = "endpoint",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {},
+                                                                                                    error = "DualStack is enabled, but this partition does not support DualStack.",
+                                                                                                    type = "error",
+                                                                                                },
+                                                                                            },
+                                                                                            type = "tree",
+                                                                                        },
+                                                                                        {
+                                                                                            conditions = {},
+                                                                                            error = "FIPS is enabled, but this partition does not support FIPS.",
+                                                                                            type = "error",
+                                                                                        },
+                                                                                    },
+                                                                                    type = "tree",
+                                                                                },
+                                                                                {
+                                                                                    conditions = {
+                                                                                        {
+                                                                                            fn = "booleanEquals",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "UseFIPS",
+                                                                                                },
+                                                                                                true,
+                                                                                            },
+                                                                                        },
+                                                                                    },
+                                                                                    rules = {
+                                                                                        {
+                                                                                            conditions = {
+                                                                                                {
+                                                                                                    fn = "booleanEquals",
+                                                                                                    argv = {
+                                                                                                        {
+                                                                                                            fn = "getAttr",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "PartitionResult",
+                                                                                                                },
+                                                                                                                "supportsFIPS",
+                                                                                                            },
+                                                                                                        },
+                                                                                                        true,
+                                                                                                    },
+                                                                                                },
+                                                                                            },
+                                                                                            rules = {
+                                                                                                {
+                                                                                                    conditions = {},
+                                                                                                    endpoint = {
+                                                                                                        url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                        properties = {},
+                                                                                                        headers = {},
+                                                                                                    },
+                                                                                                    type = "endpoint",
+                                                                                                },
+                                                                                            },
+                                                                                            type = "tree",
+                                                                                        },
+                                                                                        {
+                                                                                            conditions = {},
+                                                                                            error = "FIPS is enabled but this partition does not support FIPS",
+                                                                                            type = "error",
+                                                                                        },
+                                                                                    },
+                                                                                    type = "tree",
+                                                                                },
+                                                                                {
+                                                                                    conditions = {
+                                                                                        {
+                                                                                            fn = "booleanEquals",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "UseDualStack",
+                                                                                                },
+                                                                                                true,
+                                                                                            },
+                                                                                        },
+                                                                                    },
+                                                                                    rules = {
+                                                                                        {
+                                                                                            conditions = {
+                                                                                                {
+                                                                                                    fn = "booleanEquals",
+                                                                                                    argv = {
+                                                                                                        {
+                                                                                                            fn = "getAttr",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "PartitionResult",
+                                                                                                                },
+                                                                                                                "supportsDualStack",
+                                                                                                            },
+                                                                                                        },
+                                                                                                        true,
+                                                                                                    },
+                                                                                                },
+                                                                                            },
+                                                                                            rules = {
+                                                                                                {
+                                                                                                    conditions = {},
+                                                                                                    endpoint = {
+                                                                                                        url = "https://kinesis-queues.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                        properties = {},
+                                                                                                        headers = {},
+                                                                                                    },
+                                                                                                    type = "endpoint",
+                                                                                                },
+                                                                                            },
+                                                                                            type = "tree",
+                                                                                        },
+                                                                                        {
+                                                                                            conditions = {},
+                                                                                            error = "DualStack is enabled but this partition does not support DualStack",
+                                                                                            type = "error",
+                                                                                        },
+                                                                                    },
+                                                                                    type = "tree",
+                                                                                },
+                                                                                {
+                                                                                    conditions = {},
+                                                                                    endpoint = {
+                                                                                        url = "https://kinesis-queues.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                        properties = {},
+                                                                                        headers = {},
+                                                                                    },
+                                                                                    type = "endpoint",
+                                                                                },
+                                                                            },
+                                                                            type = "tree",
+                                                                        },
+                                                                        {
+                                                                            conditions = {
+                                                                                {
+                                                                                    fn = "stringEquals",
+                                                                                    argv = {
+                                                                                        {
+                                                                                            fn = "getAttr",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "PartitionResult",
+                                                                                                },
+                                                                                                "name",
+                                                                                            },
+                                                                                        },
+                                                                                        "aws-iso-b",
+                                                                                    },
+                                                                                },
+                                                                            },
+                                                                            rules = {
+                                                                                {
+                                                                                    conditions = {
+                                                                                        {
+                                                                                            fn = "booleanEquals",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "UseFIPS",
+                                                                                                },
+                                                                                                true,
+                                                                                            },
+                                                                                        },
+                                                                                        {
+                                                                                            fn = "booleanEquals",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "UseDualStack",
+                                                                                                },
+                                                                                                true,
+                                                                                            },
+                                                                                        },
+                                                                                    },
+                                                                                    rules = {
+                                                                                        {
+                                                                                            conditions = {
+                                                                                                {
+                                                                                                    fn = "booleanEquals",
+                                                                                                    argv = {
+                                                                                                        {
+                                                                                                            fn = "getAttr",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "PartitionResult",
+                                                                                                                },
+                                                                                                                "supportsFIPS",
+                                                                                                            },
+                                                                                                        },
+                                                                                                        true,
+                                                                                                    },
+                                                                                                },
+                                                                                            },
+                                                                                            rules = {
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    fn = "getAttr",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "PartitionResult",
+                                                                                                                        },
+                                                                                                                        "supportsDualStack",
+                                                                                                                    },
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            endpoint = {
+                                                                                                                url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                properties = {},
+                                                                                                                headers = {},
+                                                                                                            },
+                                                                                                            type = "endpoint",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {},
+                                                                                                    error = "DualStack is enabled, but this partition does not support DualStack.",
+                                                                                                    type = "error",
+                                                                                                },
+                                                                                            },
+                                                                                            type = "tree",
+                                                                                        },
+                                                                                        {
+                                                                                            conditions = {},
+                                                                                            error = "FIPS is enabled, but this partition does not support FIPS.",
+                                                                                            type = "error",
+                                                                                        },
+                                                                                    },
+                                                                                    type = "tree",
+                                                                                },
+                                                                                {
+                                                                                    conditions = {
+                                                                                        {
+                                                                                            fn = "booleanEquals",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "UseFIPS",
+                                                                                                },
+                                                                                                true,
+                                                                                            },
+                                                                                        },
+                                                                                    },
+                                                                                    rules = {
+                                                                                        {
+                                                                                            conditions = {
+                                                                                                {
+                                                                                                    fn = "booleanEquals",
+                                                                                                    argv = {
+                                                                                                        {
+                                                                                                            fn = "getAttr",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "PartitionResult",
+                                                                                                                },
+                                                                                                                "supportsFIPS",
+                                                                                                            },
+                                                                                                        },
+                                                                                                        true,
+                                                                                                    },
+                                                                                                },
+                                                                                            },
+                                                                                            rules = {
+                                                                                                {
+                                                                                                    conditions = {},
+                                                                                                    endpoint = {
+                                                                                                        url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                        properties = {},
+                                                                                                        headers = {},
+                                                                                                    },
+                                                                                                    type = "endpoint",
+                                                                                                },
+                                                                                            },
+                                                                                            type = "tree",
+                                                                                        },
+                                                                                        {
+                                                                                            conditions = {},
+                                                                                            error = "FIPS is enabled but this partition does not support FIPS",
+                                                                                            type = "error",
+                                                                                        },
+                                                                                    },
+                                                                                    type = "tree",
+                                                                                },
+                                                                                {
+                                                                                    conditions = {
+                                                                                        {
+                                                                                            fn = "booleanEquals",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "UseDualStack",
+                                                                                                },
+                                                                                                true,
+                                                                                            },
+                                                                                        },
+                                                                                    },
+                                                                                    rules = {
+                                                                                        {
+                                                                                            conditions = {
+                                                                                                {
+                                                                                                    fn = "booleanEquals",
+                                                                                                    argv = {
+                                                                                                        {
+                                                                                                            fn = "getAttr",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "PartitionResult",
+                                                                                                                },
+                                                                                                                "supportsDualStack",
+                                                                                                            },
+                                                                                                        },
+                                                                                                        true,
+                                                                                                    },
+                                                                                                },
+                                                                                            },
+                                                                                            rules = {
+                                                                                                {
+                                                                                                    conditions = {},
+                                                                                                    endpoint = {
+                                                                                                        url = "https://kinesis-queues.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                        properties = {},
+                                                                                                        headers = {},
+                                                                                                    },
+                                                                                                    type = "endpoint",
+                                                                                                },
+                                                                                            },
+                                                                                            type = "tree",
+                                                                                        },
+                                                                                        {
+                                                                                            conditions = {},
+                                                                                            error = "DualStack is enabled but this partition does not support DualStack",
+                                                                                            type = "error",
+                                                                                        },
+                                                                                    },
+                                                                                    type = "tree",
+                                                                                },
+                                                                                {
+                                                                                    conditions = {},
+                                                                                    endpoint = {
+                                                                                        url = "https://kinesis-queues.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                        properties = {},
+                                                                                        headers = {},
+                                                                                    },
+                                                                                    type = "endpoint",
+                                                                                },
+                                                                            },
+                                                                            type = "tree",
+                                                                        },
+                                                                    },
+                                                                    type = "tree",
+                                                                },
+                                                                {
+                                                                    conditions = {},
+                                                                    error = "Invalid ARN: Invalid queue id.",
+                                                                    type = "error",
+                                                                },
+                                                            },
+                                                            type = "tree",
+                                                        },
+                                                        {
+                                                            conditions = {},
+                                                            error = "Invalid ARN: Missing queue id.",
+                                                            type = "error",
+                                                        },
+                                                    },
+                                                    type = "tree",
+                                                },
+                                                {
+                                                    conditions = {},
+                                                    error = "Operation Type is not set. Please contact service team for resolution.",
+                                                    type = "error",
+                                                },
+                                            },
+                                            type = "tree",
+                                        },
+                                        {
+                                            conditions = {},
+                                            error = "Partition: {isoArn#partition} from ARN doesn't match with partition name: {PartitionResult#name}.",
+                                            type = "error",
+                                        },
+                                    },
+                                    type = "tree",
+                                },
+                                {
+                                    conditions = {},
+                                    error = "Invalid ARN: The ARN was not for the Kinesis service, found: {isoArn#service}.",
+                                    type = "error",
+                                },
+                            },
+                            type = "tree",
+                        },
+                        {
+                            conditions = {},
+                            error = "Invalid ARN: Invalid region.",
+                            type = "error",
+                        },
+                    },
+                    type = "tree",
+                },
+                {
+                    conditions = {},
+                    error = "Invalid ARN: Invalid account id.",
                     type = "error",
                 },
             },
@@ -3302,6 +4277,997 @@ return
         {
             conditions = {
                 {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "QueueARN",
+                        },
+                    },
+                },
+                {
+                    fn = "not",
+                    argv = {
+                        {
+                            fn = "isSet",
+                            argv = {
+                                {
+                                    ref = "Endpoint",
+                                },
+                            },
+                        },
+                    },
+                },
+                {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "Region",
+                        },
+                    },
+                },
+                {
+                    fn = "aws.partition",
+                    argv = {
+                        {
+                            ref = "Region",
+                        },
+                    },
+                    assign = "PartitionResult",
+                },
+                {
+                    fn = "stringEquals",
+                    argv = {
+                        {
+                            ref = "ResourceType",
+                        },
+                        "queue",
+                    },
+                },
+            },
+            rules = {
+                {
+                    conditions = {
+                        {
+                            fn = "aws.parseArn",
+                            argv = {
+                                {
+                                    ref = "QueueARN",
+                                },
+                            },
+                            assign = "arn",
+                        },
+                    },
+                    rules = {
+                        {
+                            conditions = {
+                                {
+                                    fn = "isValidHostLabel",
+                                    argv = {
+                                        {
+                                            fn = "getAttr",
+                                            argv = {
+                                                {
+                                                    ref = "arn",
+                                                },
+                                                "accountId",
+                                            },
+                                        },
+                                        false,
+                                    },
+                                },
+                            },
+                            rules = {
+                                {
+                                    conditions = {
+                                        {
+                                            fn = "isValidHostLabel",
+                                            argv = {
+                                                {
+                                                    fn = "getAttr",
+                                                    argv = {
+                                                        {
+                                                            ref = "arn",
+                                                        },
+                                                        "region",
+                                                    },
+                                                },
+                                                false,
+                                            },
+                                        },
+                                    },
+                                    rules = {
+                                        {
+                                            conditions = {
+                                                {
+                                                    fn = "stringEquals",
+                                                    argv = {
+                                                        {
+                                                            fn = "getAttr",
+                                                            argv = {
+                                                                {
+                                                                    ref = "arn",
+                                                                },
+                                                                "service",
+                                                            },
+                                                        },
+                                                        "kinesis",
+                                                    },
+                                                },
+                                            },
+                                            rules = {
+                                                {
+                                                    conditions = {
+                                                        {
+                                                            fn = "getAttr",
+                                                            argv = {
+                                                                {
+                                                                    ref = "arn",
+                                                                },
+                                                                "resourceId[0]",
+                                                            },
+                                                            assign = "arnType",
+                                                        },
+                                                        {
+                                                            fn = "not",
+                                                            argv = {
+                                                                {
+                                                                    fn = "stringEquals",
+                                                                    argv = {
+                                                                        {
+                                                                            ref = "arnType",
+                                                                        },
+                                                                        "",
+                                                                    },
+                                                                },
+                                                            },
+                                                        },
+                                                    },
+                                                    rules = {
+                                                        {
+                                                            conditions = {
+                                                                {
+                                                                    fn = "stringEquals",
+                                                                    argv = {
+                                                                        {
+                                                                            ref = "arnType",
+                                                                        },
+                                                                        "queue",
+                                                                    },
+                                                                },
+                                                            },
+                                                            rules = {
+                                                                {
+                                                                    conditions = {
+                                                                        {
+                                                                            fn = "stringEquals",
+                                                                            argv = {
+                                                                                {
+                                                                                    fn = "getAttr",
+                                                                                    argv = {
+                                                                                        {
+                                                                                            ref = "PartitionResult",
+                                                                                        },
+                                                                                        "name",
+                                                                                    },
+                                                                                },
+                                                                                "{arn#partition}",
+                                                                            },
+                                                                        },
+                                                                    },
+                                                                    rules = {
+                                                                        {
+                                                                            conditions = {
+                                                                                {
+                                                                                    fn = "isSet",
+                                                                                    argv = {
+                                                                                        {
+                                                                                            ref = "OperationType",
+                                                                                        },
+                                                                                    },
+                                                                                },
+                                                                            },
+                                                                            rules = {
+                                                                                {
+                                                                                    conditions = {
+                                                                                        {
+                                                                                            fn = "getAttr",
+                                                                                            argv = {
+                                                                                                {
+                                                                                                    ref = "arn",
+                                                                                                },
+                                                                                                "resourceId[1]",
+                                                                                            },
+                                                                                            assign = "queueId",
+                                                                                        },
+                                                                                    },
+                                                                                    rules = {
+                                                                                        {
+                                                                                            conditions = {
+                                                                                                {
+                                                                                                    fn = "isValidHostLabel",
+                                                                                                    argv = {
+                                                                                                        {
+                                                                                                            ref = "queueId",
+                                                                                                        },
+                                                                                                        false,
+                                                                                                    },
+                                                                                                },
+                                                                                            },
+                                                                                            rules = {
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "stringEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    fn = "getAttr",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "PartitionResult",
+                                                                                                                        },
+                                                                                                                        "name",
+                                                                                                                    },
+                                                                                                                },
+                                                                                                                "aws-iso",
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "UseFIPS",
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "UseDualStack",
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {
+                                                                                                                        {
+                                                                                                                            fn = "booleanEquals",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    fn = "getAttr",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            ref = "PartitionResult",
+                                                                                                                                        },
+                                                                                                                                        "supportsFIPS",
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                                true,
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    rules = {
+                                                                                                                        {
+                                                                                                                            conditions = {
+                                                                                                                                {
+                                                                                                                                    fn = "booleanEquals",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            fn = "getAttr",
+                                                                                                                                            argv = {
+                                                                                                                                                {
+                                                                                                                                                    ref = "PartitionResult",
+                                                                                                                                                },
+                                                                                                                                                "supportsDualStack",
+                                                                                                                                            },
+                                                                                                                                        },
+                                                                                                                                        true,
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                            },
+                                                                                                                            rules = {
+                                                                                                                                {
+                                                                                                                                    conditions = {},
+                                                                                                                                    endpoint = {
+                                                                                                                                        url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                                        properties = {},
+                                                                                                                                        headers = {},
+                                                                                                                                    },
+                                                                                                                                    type = "endpoint",
+                                                                                                                                },
+                                                                                                                            },
+                                                                                                                            type = "tree",
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            conditions = {},
+                                                                                                                            error = "DualStack is enabled, but this partition does not support DualStack.",
+                                                                                                                            type = "error",
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    type = "tree",
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    error = "FIPS is enabled, but this partition does not support FIPS.",
+                                                                                                                    type = "error",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "UseFIPS",
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {
+                                                                                                                        {
+                                                                                                                            fn = "booleanEquals",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    fn = "getAttr",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            ref = "PartitionResult",
+                                                                                                                                        },
+                                                                                                                                        "supportsFIPS",
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                                true,
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    rules = {
+                                                                                                                        {
+                                                                                                                            conditions = {},
+                                                                                                                            endpoint = {
+                                                                                                                                url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                                                properties = {},
+                                                                                                                                headers = {},
+                                                                                                                            },
+                                                                                                                            type = "endpoint",
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    type = "tree",
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    error = "FIPS is enabled but this partition does not support FIPS",
+                                                                                                                    type = "error",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "UseDualStack",
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {
+                                                                                                                        {
+                                                                                                                            fn = "booleanEquals",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    fn = "getAttr",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            ref = "PartitionResult",
+                                                                                                                                        },
+                                                                                                                                        "supportsDualStack",
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                                true,
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    rules = {
+                                                                                                                        {
+                                                                                                                            conditions = {},
+                                                                                                                            endpoint = {
+                                                                                                                                url = "https://kinesis-queues.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                                properties = {},
+                                                                                                                                headers = {},
+                                                                                                                            },
+                                                                                                                            type = "endpoint",
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    type = "tree",
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    error = "DualStack is enabled but this partition does not support DualStack",
+                                                                                                                    type = "error",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            endpoint = {
+                                                                                                                url = "https://kinesis-queues.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                                properties = {},
+                                                                                                                headers = {},
+                                                                                                            },
+                                                                                                            type = "endpoint",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "stringEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    fn = "getAttr",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "PartitionResult",
+                                                                                                                        },
+                                                                                                                        "name",
+                                                                                                                    },
+                                                                                                                },
+                                                                                                                "aws-iso-b",
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "UseFIPS",
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "UseDualStack",
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {
+                                                                                                                        {
+                                                                                                                            fn = "booleanEquals",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    fn = "getAttr",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            ref = "PartitionResult",
+                                                                                                                                        },
+                                                                                                                                        "supportsFIPS",
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                                true,
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    rules = {
+                                                                                                                        {
+                                                                                                                            conditions = {
+                                                                                                                                {
+                                                                                                                                    fn = "booleanEquals",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            fn = "getAttr",
+                                                                                                                                            argv = {
+                                                                                                                                                {
+                                                                                                                                                    ref = "PartitionResult",
+                                                                                                                                                },
+                                                                                                                                                "supportsDualStack",
+                                                                                                                                            },
+                                                                                                                                        },
+                                                                                                                                        true,
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                            },
+                                                                                                                            rules = {
+                                                                                                                                {
+                                                                                                                                    conditions = {},
+                                                                                                                                    endpoint = {
+                                                                                                                                        url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                                        properties = {},
+                                                                                                                                        headers = {},
+                                                                                                                                    },
+                                                                                                                                    type = "endpoint",
+                                                                                                                                },
+                                                                                                                            },
+                                                                                                                            type = "tree",
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            conditions = {},
+                                                                                                                            error = "DualStack is enabled, but this partition does not support DualStack.",
+                                                                                                                            type = "error",
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    type = "tree",
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    error = "FIPS is enabled, but this partition does not support FIPS.",
+                                                                                                                    type = "error",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "UseFIPS",
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {
+                                                                                                                        {
+                                                                                                                            fn = "booleanEquals",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    fn = "getAttr",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            ref = "PartitionResult",
+                                                                                                                                        },
+                                                                                                                                        "supportsFIPS",
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                                true,
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    rules = {
+                                                                                                                        {
+                                                                                                                            conditions = {},
+                                                                                                                            endpoint = {
+                                                                                                                                url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                                                properties = {},
+                                                                                                                                headers = {},
+                                                                                                                            },
+                                                                                                                            type = "endpoint",
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    type = "tree",
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    error = "FIPS is enabled but this partition does not support FIPS",
+                                                                                                                    type = "error",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            ref = "UseDualStack",
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {
+                                                                                                                        {
+                                                                                                                            fn = "booleanEquals",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    fn = "getAttr",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            ref = "PartitionResult",
+                                                                                                                                        },
+                                                                                                                                        "supportsDualStack",
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                                true,
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    rules = {
+                                                                                                                        {
+                                                                                                                            conditions = {},
+                                                                                                                            endpoint = {
+                                                                                                                                url = "https://kinesis-queues.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                                properties = {},
+                                                                                                                                headers = {},
+                                                                                                                            },
+                                                                                                                            type = "endpoint",
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    type = "tree",
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    error = "DualStack is enabled but this partition does not support DualStack",
+                                                                                                                    type = "error",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            endpoint = {
+                                                                                                                url = "https://kinesis-queues.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                                properties = {},
+                                                                                                                headers = {},
+                                                                                                            },
+                                                                                                            type = "endpoint",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "UseFIPS",
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "UseDualStack",
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            fn = "getAttr",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    ref = "PartitionResult",
+                                                                                                                                },
+                                                                                                                                "supportsFIPS",
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {
+                                                                                                                        {
+                                                                                                                            fn = "booleanEquals",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    fn = "getAttr",
+                                                                                                                                    argv = {
+                                                                                                                                        {
+                                                                                                                                            ref = "PartitionResult",
+                                                                                                                                        },
+                                                                                                                                        "supportsDualStack",
+                                                                                                                                    },
+                                                                                                                                },
+                                                                                                                                true,
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    rules = {
+                                                                                                                        {
+                                                                                                                            conditions = {},
+                                                                                                                            endpoint = {
+                                                                                                                                url = "https://{queueId}.{OperationType}-kinesis-queues-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                                properties = {},
+                                                                                                                                headers = {},
+                                                                                                                            },
+                                                                                                                            type = "endpoint",
+                                                                                                                        },
+                                                                                                                    },
+                                                                                                                    type = "tree",
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    error = "DualStack is enabled, but this partition does not support DualStack.",
+                                                                                                                    type = "error",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            error = "FIPS is enabled, but this partition does not support FIPS.",
+                                                                                                            type = "error",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "UseFIPS",
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            fn = "getAttr",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    ref = "PartitionResult",
+                                                                                                                                },
+                                                                                                                                "supportsFIPS",
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    endpoint = {
+                                                                                                                        url = "https://{queueId}.{OperationType}-kinesis-queues-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                                        properties = {},
+                                                                                                                        headers = {},
+                                                                                                                    },
+                                                                                                                    type = "endpoint",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            error = "FIPS is enabled but this partition does not support FIPS",
+                                                                                                            type = "error",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {
+                                                                                                        {
+                                                                                                            fn = "booleanEquals",
+                                                                                                            argv = {
+                                                                                                                {
+                                                                                                                    ref = "UseDualStack",
+                                                                                                                },
+                                                                                                                true,
+                                                                                                            },
+                                                                                                        },
+                                                                                                    },
+                                                                                                    rules = {
+                                                                                                        {
+                                                                                                            conditions = {
+                                                                                                                {
+                                                                                                                    fn = "booleanEquals",
+                                                                                                                    argv = {
+                                                                                                                        {
+                                                                                                                            fn = "getAttr",
+                                                                                                                            argv = {
+                                                                                                                                {
+                                                                                                                                    ref = "PartitionResult",
+                                                                                                                                },
+                                                                                                                                "supportsDualStack",
+                                                                                                                            },
+                                                                                                                        },
+                                                                                                                        true,
+                                                                                                                    },
+                                                                                                                },
+                                                                                                            },
+                                                                                                            rules = {
+                                                                                                                {
+                                                                                                                    conditions = {},
+                                                                                                                    endpoint = {
+                                                                                                                        url = "https://{queueId}.{OperationType}-kinesis-queues.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                                                                        properties = {},
+                                                                                                                        headers = {},
+                                                                                                                    },
+                                                                                                                    type = "endpoint",
+                                                                                                                },
+                                                                                                            },
+                                                                                                            type = "tree",
+                                                                                                        },
+                                                                                                        {
+                                                                                                            conditions = {},
+                                                                                                            error = "DualStack is enabled but this partition does not support DualStack",
+                                                                                                            type = "error",
+                                                                                                        },
+                                                                                                    },
+                                                                                                    type = "tree",
+                                                                                                },
+                                                                                                {
+                                                                                                    conditions = {},
+                                                                                                    endpoint = {
+                                                                                                        url = "https://{queueId}.{OperationType}-kinesis-queues.{Region}.{PartitionResult#dnsSuffix}",
+                                                                                                        properties = {},
+                                                                                                        headers = {},
+                                                                                                    },
+                                                                                                    type = "endpoint",
+                                                                                                },
+                                                                                            },
+                                                                                            type = "tree",
+                                                                                        },
+                                                                                        {
+                                                                                            conditions = {},
+                                                                                            error = "Invalid ARN: Invalid queue id.",
+                                                                                            type = "error",
+                                                                                        },
+                                                                                    },
+                                                                                    type = "tree",
+                                                                                },
+                                                                                {
+                                                                                    conditions = {},
+                                                                                    error = "Invalid ARN: Missing queue id.",
+                                                                                    type = "error",
+                                                                                },
+                                                                            },
+                                                                            type = "tree",
+                                                                        },
+                                                                        {
+                                                                            conditions = {},
+                                                                            error = "Operation Type is not set. Please contact service team for resolution.",
+                                                                            type = "error",
+                                                                        },
+                                                                    },
+                                                                    type = "tree",
+                                                                },
+                                                                {
+                                                                    conditions = {},
+                                                                    error = "Partition: {arn#partition} from ARN doesn't match with partition name: {PartitionResult#name}.",
+                                                                    type = "error",
+                                                                },
+                                                            },
+                                                            type = "tree",
+                                                        },
+                                                        {
+                                                            conditions = {},
+                                                            error = "Invalid ARN: QueueARN only supports `queue` ARN types, found: `{arnType}`.",
+                                                            type = "error",
+                                                        },
+                                                    },
+                                                    type = "tree",
+                                                },
+                                                {
+                                                    conditions = {},
+                                                    error = "Invalid ARN: No ARN type specified",
+                                                    type = "error",
+                                                },
+                                            },
+                                            type = "tree",
+                                        },
+                                        {
+                                            conditions = {},
+                                            error = "Invalid ARN: The ARN was not for the Kinesis service, found: {arn#service}.",
+                                            type = "error",
+                                        },
+                                    },
+                                    type = "tree",
+                                },
+                                {
+                                    conditions = {},
+                                    error = "Invalid ARN: Invalid region.",
+                                    type = "error",
+                                },
+                            },
+                            type = "tree",
+                        },
+                        {
+                            conditions = {},
+                            error = "Invalid ARN: Invalid account id.",
+                            type = "error",
+                        },
+                    },
+                    type = "tree",
+                },
+                {
+                    conditions = {},
+                    error = "Invalid ARN: Failed to parse ARN.",
+                    type = "error",
+                },
+            },
+            type = "tree",
+        },
+        {
+            conditions = {
+                {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "QueueARN",
+                        },
+                    },
+                },
+                {
+                    fn = "not",
+                    argv = {
+                        {
+                            fn = "isSet",
+                            argv = {
+                                {
+                                    ref = "Endpoint",
+                                },
+                            },
+                        },
+                    },
+                },
+                {
+                    fn = "not",
+                    argv = {
+                        {
+                            fn = "stringEquals",
+                            argv = {
+                                {
+                                    ref = "ResourceType",
+                                },
+                                "queue",
+                            },
+                        },
+                    },
+                },
+            },
+            error = "Invalid Configuration: ResourceType must be \"queue\" when QueueARN is set.",
+            type = "error",
+        },
+        {
+            conditions = {
+                {
                     fn = "not",
                     argv = {
                         {
@@ -3431,21 +5397,12 @@ return
                                 {
                                     conditions = {
                                         {
-                                            fn = "booleanEquals",
+                                            fn = "stringEquals",
                                             argv = {
                                                 {
-                                                    ref = "UseFIPS",
+                                                    ref = "ResourceType",
                                                 },
-                                                true,
-                                            },
-                                        },
-                                        {
-                                            fn = "booleanEquals",
-                                            argv = {
-                                                {
-                                                    ref = "UseDualStack",
-                                                },
-                                                true,
+                                                "queue",
                                             },
                                         },
                                     },
@@ -3456,13 +5413,155 @@ return
                                                     fn = "booleanEquals",
                                                     argv = {
                                                         {
-                                                            fn = "getAttr",
+                                                            ref = "UseFIPS",
+                                                        },
+                                                        true,
+                                                    },
+                                                },
+                                                {
+                                                    fn = "booleanEquals",
+                                                    argv = {
+                                                        {
+                                                            ref = "UseDualStack",
+                                                        },
+                                                        true,
+                                                    },
+                                                },
+                                            },
+                                            rules = {
+                                                {
+                                                    conditions = {
+                                                        {
+                                                            fn = "booleanEquals",
                                                             argv = {
                                                                 {
-                                                                    ref = "PartitionResult",
+                                                                    fn = "getAttr",
+                                                                    argv = {
+                                                                        {
+                                                                            ref = "PartitionResult",
+                                                                        },
+                                                                        "supportsFIPS",
+                                                                    },
                                                                 },
-                                                                "supportsFIPS",
+                                                                true,
                                                             },
+                                                        },
+                                                    },
+                                                    rules = {
+                                                        {
+                                                            conditions = {
+                                                                {
+                                                                    fn = "booleanEquals",
+                                                                    argv = {
+                                                                        {
+                                                                            fn = "getAttr",
+                                                                            argv = {
+                                                                                {
+                                                                                    ref = "PartitionResult",
+                                                                                },
+                                                                                "supportsDualStack",
+                                                                            },
+                                                                        },
+                                                                        true,
+                                                                    },
+                                                                },
+                                                            },
+                                                            rules = {
+                                                                {
+                                                                    conditions = {},
+                                                                    endpoint = {
+                                                                        url = "https://{AccountId}.{OperationType}-kinesis-queues-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                        properties = {
+                                                                            metricValues = {
+                                                                                "O",
+                                                                            },
+                                                                        },
+                                                                        headers = {},
+                                                                    },
+                                                                    type = "endpoint",
+                                                                },
+                                                            },
+                                                            type = "tree",
+                                                        },
+                                                        {
+                                                            conditions = {},
+                                                            error = "DualStack is enabled, but this partition does not support DualStack.",
+                                                            type = "error",
+                                                        },
+                                                    },
+                                                    type = "tree",
+                                                },
+                                                {
+                                                    conditions = {},
+                                                    error = "FIPS is enabled, but this partition does not support FIPS.",
+                                                    type = "error",
+                                                },
+                                            },
+                                            type = "tree",
+                                        },
+                                        {
+                                            conditions = {
+                                                {
+                                                    fn = "booleanEquals",
+                                                    argv = {
+                                                        {
+                                                            ref = "UseFIPS",
+                                                        },
+                                                        true,
+                                                    },
+                                                },
+                                            },
+                                            rules = {
+                                                {
+                                                    conditions = {
+                                                        {
+                                                            fn = "booleanEquals",
+                                                            argv = {
+                                                                {
+                                                                    fn = "getAttr",
+                                                                    argv = {
+                                                                        {
+                                                                            ref = "PartitionResult",
+                                                                        },
+                                                                        "supportsFIPS",
+                                                                    },
+                                                                },
+                                                                true,
+                                                            },
+                                                        },
+                                                    },
+                                                    rules = {
+                                                        {
+                                                            conditions = {},
+                                                            endpoint = {
+                                                                url = "https://{AccountId}.{OperationType}-kinesis-queues-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                                properties = {
+                                                                    metricValues = {
+                                                                        "O",
+                                                                    },
+                                                                },
+                                                                headers = {},
+                                                            },
+                                                            type = "endpoint",
+                                                        },
+                                                    },
+                                                    type = "tree",
+                                                },
+                                                {
+                                                    conditions = {},
+                                                    error = "FIPS is enabled but this partition does not support FIPS",
+                                                    type = "error",
+                                                },
+                                            },
+                                            type = "tree",
+                                        },
+                                        {
+                                            conditions = {
+                                                {
+                                                    fn = "booleanEquals",
+                                                    argv = {
+                                                        {
+                                                            ref = "UseDualStack",
                                                         },
                                                         true,
                                                     },
@@ -3491,7 +5590,7 @@ return
                                                         {
                                                             conditions = {},
                                                             endpoint = {
-                                                                url = "https://{AccountId}.{OperationType}-kinesis-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                url = "https://{AccountId}.{OperationType}-kinesis-queues.{Region}.{PartitionResult#dualStackDnsSuffix}",
                                                                 properties = {
                                                                     metricValues = {
                                                                         "O",
@@ -3506,7 +5605,7 @@ return
                                                 },
                                                 {
                                                     conditions = {},
-                                                    error = "DualStack is enabled, but this partition does not support DualStack.",
+                                                    error = "DualStack is enabled but this partition does not support DualStack",
                                                     type = "error",
                                                 },
                                             },
@@ -3514,8 +5613,16 @@ return
                                         },
                                         {
                                             conditions = {},
-                                            error = "FIPS is enabled, but this partition does not support FIPS.",
-                                            type = "error",
+                                            endpoint = {
+                                                url = "https://{AccountId}.{OperationType}-kinesis-queues.{Region}.{PartitionResult#dnsSuffix}",
+                                                properties = {
+                                                    metricValues = {
+                                                        "O",
+                                                    },
+                                                },
+                                                headers = {},
+                                            },
+                                            type = "endpoint",
                                         },
                                     },
                                     type = "tree",
@@ -3523,12 +5630,17 @@ return
                                 {
                                     conditions = {
                                         {
-                                            fn = "booleanEquals",
+                                            fn = "not",
                                             argv = {
                                                 {
-                                                    ref = "UseFIPS",
+                                                    fn = "stringEquals",
+                                                    argv = {
+                                                        {
+                                                            ref = "ResourceType",
+                                                        },
+                                                        "queue",
+                                                    },
                                                 },
-                                                true,
                                             },
                                         },
                                     },
@@ -3539,13 +5651,16 @@ return
                                                     fn = "booleanEquals",
                                                     argv = {
                                                         {
-                                                            fn = "getAttr",
-                                                            argv = {
-                                                                {
-                                                                    ref = "PartitionResult",
-                                                                },
-                                                                "supportsFIPS",
-                                                            },
+                                                            ref = "UseFIPS",
+                                                        },
+                                                        true,
+                                                    },
+                                                },
+                                                {
+                                                    fn = "booleanEquals",
+                                                    argv = {
+                                                        {
+                                                            ref = "UseDualStack",
                                                         },
                                                         true,
                                                     },
@@ -3553,55 +5668,82 @@ return
                                             },
                                             rules = {
                                                 {
-                                                    conditions = {},
-                                                    endpoint = {
-                                                        url = "https://{AccountId}.{OperationType}-kinesis-fips.{Region}.{PartitionResult#dnsSuffix}",
-                                                        properties = {
-                                                            metricValues = {
-                                                                "O",
+                                                    conditions = {
+                                                        {
+                                                            fn = "booleanEquals",
+                                                            argv = {
+                                                                {
+                                                                    fn = "getAttr",
+                                                                    argv = {
+                                                                        {
+                                                                            ref = "PartitionResult",
+                                                                        },
+                                                                        "supportsFIPS",
+                                                                    },
+                                                                },
+                                                                true,
                                                             },
                                                         },
-                                                        headers = {},
                                                     },
-                                                    type = "endpoint",
+                                                    rules = {
+                                                        {
+                                                            conditions = {
+                                                                {
+                                                                    fn = "booleanEquals",
+                                                                    argv = {
+                                                                        {
+                                                                            fn = "getAttr",
+                                                                            argv = {
+                                                                                {
+                                                                                    ref = "PartitionResult",
+                                                                                },
+                                                                                "supportsDualStack",
+                                                                            },
+                                                                        },
+                                                                        true,
+                                                                    },
+                                                                },
+                                                            },
+                                                            rules = {
+                                                                {
+                                                                    conditions = {},
+                                                                    endpoint = {
+                                                                        url = "https://{AccountId}.{OperationType}-kinesis-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                        properties = {
+                                                                            metricValues = {
+                                                                                "O",
+                                                                            },
+                                                                        },
+                                                                        headers = {},
+                                                                    },
+                                                                    type = "endpoint",
+                                                                },
+                                                            },
+                                                            type = "tree",
+                                                        },
+                                                        {
+                                                            conditions = {},
+                                                            error = "DualStack is enabled, but this partition does not support DualStack.",
+                                                            type = "error",
+                                                        },
+                                                    },
+                                                    type = "tree",
+                                                },
+                                                {
+                                                    conditions = {},
+                                                    error = "FIPS is enabled, but this partition does not support FIPS.",
+                                                    type = "error",
                                                 },
                                             },
                                             type = "tree",
                                         },
-                                        {
-                                            conditions = {},
-                                            error = "FIPS is enabled but this partition does not support FIPS",
-                                            type = "error",
-                                        },
-                                    },
-                                    type = "tree",
-                                },
-                                {
-                                    conditions = {
-                                        {
-                                            fn = "booleanEquals",
-                                            argv = {
-                                                {
-                                                    ref = "UseDualStack",
-                                                },
-                                                true,
-                                            },
-                                        },
-                                    },
-                                    rules = {
                                         {
                                             conditions = {
                                                 {
                                                     fn = "booleanEquals",
                                                     argv = {
                                                         {
-                                                            fn = "getAttr",
-                                                            argv = {
-                                                                {
-                                                                    ref = "PartitionResult",
-                                                                },
-                                                                "supportsDualStack",
-                                                            },
+                                                            ref = "UseFIPS",
                                                         },
                                                         true,
                                                     },
@@ -3609,41 +5751,119 @@ return
                                             },
                                             rules = {
                                                 {
-                                                    conditions = {},
-                                                    endpoint = {
-                                                        url = "https://{AccountId}.{OperationType}-kinesis.{Region}.{PartitionResult#dualStackDnsSuffix}",
-                                                        properties = {
-                                                            metricValues = {
-                                                                "O",
+                                                    conditions = {
+                                                        {
+                                                            fn = "booleanEquals",
+                                                            argv = {
+                                                                {
+                                                                    fn = "getAttr",
+                                                                    argv = {
+                                                                        {
+                                                                            ref = "PartitionResult",
+                                                                        },
+                                                                        "supportsFIPS",
+                                                                    },
+                                                                },
+                                                                true,
                                                             },
                                                         },
-                                                        headers = {},
                                                     },
-                                                    type = "endpoint",
+                                                    rules = {
+                                                        {
+                                                            conditions = {},
+                                                            endpoint = {
+                                                                url = "https://{AccountId}.{OperationType}-kinesis-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                                properties = {
+                                                                    metricValues = {
+                                                                        "O",
+                                                                    },
+                                                                },
+                                                                headers = {},
+                                                            },
+                                                            type = "endpoint",
+                                                        },
+                                                    },
+                                                    type = "tree",
+                                                },
+                                                {
+                                                    conditions = {},
+                                                    error = "FIPS is enabled but this partition does not support FIPS",
+                                                    type = "error",
+                                                },
+                                            },
+                                            type = "tree",
+                                        },
+                                        {
+                                            conditions = {
+                                                {
+                                                    fn = "booleanEquals",
+                                                    argv = {
+                                                        {
+                                                            ref = "UseDualStack",
+                                                        },
+                                                        true,
+                                                    },
+                                                },
+                                            },
+                                            rules = {
+                                                {
+                                                    conditions = {
+                                                        {
+                                                            fn = "booleanEquals",
+                                                            argv = {
+                                                                {
+                                                                    fn = "getAttr",
+                                                                    argv = {
+                                                                        {
+                                                                            ref = "PartitionResult",
+                                                                        },
+                                                                        "supportsDualStack",
+                                                                    },
+                                                                },
+                                                                true,
+                                                            },
+                                                        },
+                                                    },
+                                                    rules = {
+                                                        {
+                                                            conditions = {},
+                                                            endpoint = {
+                                                                url = "https://{AccountId}.{OperationType}-kinesis.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                                properties = {
+                                                                    metricValues = {
+                                                                        "O",
+                                                                    },
+                                                                },
+                                                                headers = {},
+                                                            },
+                                                            type = "endpoint",
+                                                        },
+                                                    },
+                                                    type = "tree",
+                                                },
+                                                {
+                                                    conditions = {},
+                                                    error = "DualStack is enabled but this partition does not support DualStack",
+                                                    type = "error",
                                                 },
                                             },
                                             type = "tree",
                                         },
                                         {
                                             conditions = {},
-                                            error = "DualStack is enabled but this partition does not support DualStack",
-                                            type = "error",
+                                            endpoint = {
+                                                url = "https://{AccountId}.{OperationType}-kinesis.{Region}.{PartitionResult#dnsSuffix}",
+                                                properties = {
+                                                    metricValues = {
+                                                        "O",
+                                                    },
+                                                },
+                                                headers = {},
+                                            },
+                                            type = "endpoint",
                                         },
                                     },
                                     type = "tree",
-                                },
-                                {
-                                    conditions = {},
-                                    endpoint = {
-                                        url = "https://{AccountId}.{OperationType}-kinesis.{Region}.{PartitionResult#dnsSuffix}",
-                                        properties = {
-                                            metricValues = {
-                                                "O",
-                                            },
-                                        },
-                                        headers = {},
-                                    },
-                                    type = "endpoint",
                                 },
                             },
                             type = "tree",
@@ -3771,6 +5991,253 @@ return
                     conditions = {},
                     error = "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this partition",
                     type = "error",
+                },
+            },
+            type = "tree",
+        },
+        {
+            conditions = {
+                {
+                    fn = "not",
+                    argv = {
+                        {
+                            fn = "isSet",
+                            argv = {
+                                {
+                                    ref = "Endpoint",
+                                },
+                            },
+                        },
+                    },
+                },
+                {
+                    fn = "stringEquals",
+                    argv = {
+                        {
+                            ref = "ResourceType",
+                        },
+                        "queue",
+                    },
+                },
+                {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "Region",
+                        },
+                    },
+                },
+                {
+                    fn = "aws.partition",
+                    argv = {
+                        {
+                            ref = "Region",
+                        },
+                    },
+                    assign = "PartitionResult",
+                },
+            },
+            rules = {
+                {
+                    conditions = {
+                        {
+                            fn = "booleanEquals",
+                            argv = {
+                                {
+                                    ref = "UseFIPS",
+                                },
+                                true,
+                            },
+                        },
+                        {
+                            fn = "booleanEquals",
+                            argv = {
+                                {
+                                    ref = "UseDualStack",
+                                },
+                                true,
+                            },
+                        },
+                    },
+                    rules = {
+                        {
+                            conditions = {
+                                {
+                                    fn = "booleanEquals",
+                                    argv = {
+                                        {
+                                            fn = "getAttr",
+                                            argv = {
+                                                {
+                                                    ref = "PartitionResult",
+                                                },
+                                                "supportsFIPS",
+                                            },
+                                        },
+                                        true,
+                                    },
+                                },
+                            },
+                            rules = {
+                                {
+                                    conditions = {
+                                        {
+                                            fn = "booleanEquals",
+                                            argv = {
+                                                {
+                                                    fn = "getAttr",
+                                                    argv = {
+                                                        {
+                                                            ref = "PartitionResult",
+                                                        },
+                                                        "supportsDualStack",
+                                                    },
+                                                },
+                                                true,
+                                            },
+                                        },
+                                    },
+                                    rules = {
+                                        {
+                                            conditions = {},
+                                            endpoint = {
+                                                url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                properties = {},
+                                                headers = {},
+                                            },
+                                            type = "endpoint",
+                                        },
+                                    },
+                                    type = "tree",
+                                },
+                                {
+                                    conditions = {},
+                                    error = "DualStack is enabled, but this partition does not support DualStack.",
+                                    type = "error",
+                                },
+                            },
+                            type = "tree",
+                        },
+                        {
+                            conditions = {},
+                            error = "FIPS is enabled, but this partition does not support FIPS.",
+                            type = "error",
+                        },
+                    },
+                    type = "tree",
+                },
+                {
+                    conditions = {
+                        {
+                            fn = "booleanEquals",
+                            argv = {
+                                {
+                                    ref = "UseFIPS",
+                                },
+                                true,
+                            },
+                        },
+                    },
+                    rules = {
+                        {
+                            conditions = {
+                                {
+                                    fn = "booleanEquals",
+                                    argv = {
+                                        {
+                                            fn = "getAttr",
+                                            argv = {
+                                                {
+                                                    ref = "PartitionResult",
+                                                },
+                                                "supportsFIPS",
+                                            },
+                                        },
+                                        true,
+                                    },
+                                },
+                            },
+                            rules = {
+                                {
+                                    conditions = {},
+                                    endpoint = {
+                                        url = "https://kinesis-queues-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                        properties = {},
+                                        headers = {},
+                                    },
+                                    type = "endpoint",
+                                },
+                            },
+                            type = "tree",
+                        },
+                        {
+                            conditions = {},
+                            error = "FIPS is enabled but this partition does not support FIPS",
+                            type = "error",
+                        },
+                    },
+                    type = "tree",
+                },
+                {
+                    conditions = {
+                        {
+                            fn = "booleanEquals",
+                            argv = {
+                                {
+                                    ref = "UseDualStack",
+                                },
+                                true,
+                            },
+                        },
+                    },
+                    rules = {
+                        {
+                            conditions = {
+                                {
+                                    fn = "booleanEquals",
+                                    argv = {
+                                        {
+                                            fn = "getAttr",
+                                            argv = {
+                                                {
+                                                    ref = "PartitionResult",
+                                                },
+                                                "supportsDualStack",
+                                            },
+                                        },
+                                        true,
+                                    },
+                                },
+                            },
+                            rules = {
+                                {
+                                    conditions = {},
+                                    endpoint = {
+                                        url = "https://kinesis-queues.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                        properties = {},
+                                        headers = {},
+                                    },
+                                    type = "endpoint",
+                                },
+                            },
+                            type = "tree",
+                        },
+                        {
+                            conditions = {},
+                            error = "DualStack is enabled but this partition does not support DualStack",
+                            type = "error",
+                        },
+                    },
+                    type = "tree",
+                },
+                {
+                    conditions = {},
+                    endpoint = {
+                        url = "https://kinesis-queues.{Region}.{PartitionResult#dnsSuffix}",
+                        properties = {},
+                        headers = {},
+                    },
+                    type = "endpoint",
                 },
             },
             type = "tree",

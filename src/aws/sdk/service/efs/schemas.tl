@@ -12,6 +12,8 @@ local M: {string:any} = {}
 
 M.Tags = schema.new({ type = "list", list_member = M.Tag })
 
+M.MountSessionEndpoints = schema.new({ type = "list", list_member = M.MountSessionEndpoint })
+
 M.SecurityGroups = schema.new({ type = "list", list_member = prelude.String })
 
 M.DestinationsToCreate = schema.new({ type = "list", list_member = M.DestinationToCreate })
@@ -998,6 +1000,107 @@ M.UnsupportedAvailabilityZone = schema.new({
     },
 })
 
+M.CreateMountSessionInput = schema.new({
+    id = id.from(_N, "CreateMountSessionRequest"),
+    type = "structure",
+    members = {
+        FileSystemId = schema.new({
+            id = id.from(_N, "CreateMountSessionInput", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        PreferredAvailabilityZoneId = schema.new({
+            id = id.from(_N, "CreateMountSessionInput", "PreferredAvailabilityZoneId"),
+            type = "string",
+            name = "PreferredAvailabilityZoneId",
+            target_id = prelude.String.id,
+        }),
+        NetworkOrigin = schema.new({
+            id = id.from(_N, "CreateMountSessionInput", "NetworkOrigin"),
+            type = "string",
+            name = "NetworkOrigin",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.MountSessionEndpoint = schema.new({
+    id = id.from(_N, "MountSessionEndpoint"),
+    type = "structure",
+    members = {
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "MountSessionEndpoint", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+        }),
+        Ipv4Address = schema.new({
+            id = id.from(_N, "MountSessionEndpoint", "Ipv4Address"),
+            type = "string",
+            name = "Ipv4Address",
+            target_id = prelude.String.id,
+        }),
+        Ipv6Address = schema.new({
+            id = id.from(_N, "MountSessionEndpoint", "Ipv6Address"),
+            type = "string",
+            name = "Ipv6Address",
+            target_id = prelude.String.id,
+        }),
+        Port = schema.new({
+            id = id.from(_N, "MountSessionEndpoint", "Port"),
+            type = "integer",
+            name = "Port",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        MountToken = schema.new({
+            id = id.from(_N, "MountSessionEndpoint", "MountToken"),
+            type = "string",
+            name = "MountToken",
+            target_id = prelude.String.id,
+        }),
+        IssuedAt = schema.new({
+            id = id.from(_N, "MountSessionEndpoint", "IssuedAt"),
+            type = "timestamp",
+            name = "IssuedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.CreateMountSessionOutput = schema.new({
+    id = id.from(_N, "CreateMountSessionResponse"),
+    type = "structure",
+    members = {
+        FileSystemId = schema.new({
+            id = id.from(_N, "CreateMountSessionOutput", "FileSystemId"),
+            type = "string",
+            name = "FileSystemId",
+            target_id = prelude.String.id,
+        }),
+        PreferredAvailabilityZoneId = schema.new({
+            id = id.from(_N, "CreateMountSessionOutput", "PreferredAvailabilityZoneId"),
+            type = "string",
+            name = "PreferredAvailabilityZoneId",
+            target_id = prelude.String.id,
+        }),
+        Endpoints = schema.new({
+            id = id.from(_N, "CreateMountSessionOutput", "Endpoints"),
+            type = "list",
+            name = "Endpoints",
+            target_id = prelude.Document.id,
+            list_member = M.MountSessionEndpoint,
+        }),
+    },
+})
+
 M.CreateMountTargetInput = schema.new({
     id = id.from(_N, "CreateMountTargetRequest"),
     type = "structure",
@@ -1128,6 +1231,12 @@ M.CreateMountTargetOutput = schema.new({
             id = id.from(_N, "CreateMountTargetOutput", "VpcId"),
             type = "string",
             name = "VpcId",
+            target_id = prelude.String.id,
+        }),
+        StatusMessage = schema.new({
+            id = id.from(_N, "CreateMountTargetOutput", "StatusMessage"),
+            type = "string",
+            name = "StatusMessage",
             target_id = prelude.String.id,
         }),
     },
@@ -1854,12 +1963,18 @@ M.DescribeAccountPreferencesInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
         }),
         MaxResults = schema.new({
             id = id.from(_N, "DescribeAccountPreferencesInput", "MaxResults"),
             type = "integer",
             name = "MaxResults",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
         }),
     },
 })
@@ -2396,6 +2511,12 @@ M.MountTargetDescription = schema.new({
             id = id.from(_N, "MountTargetDescription", "VpcId"),
             type = "string",
             name = "VpcId",
+            target_id = prelude.String.id,
+        }),
+        StatusMessage = schema.new({
+            id = id.from(_N, "MountTargetDescription", "StatusMessage"),
+            type = "string",
+            name = "StatusMessage",
             target_id = prelude.String.id,
         }),
     },
@@ -3301,6 +3422,18 @@ M.CreateFileSystem = schema.operation({
     output = M.CreateFileSystemOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/2015-02-01/file-systems" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateMountSession = schema.operation({
+    id = id.from("com.amazonaws.efs", "CreateMountSession"),
+    input = M.CreateMountSessionInput,
+    output = M.CreateMountSessionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2015-02-01/file-systems/{FileSystemId}/mount-sessions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

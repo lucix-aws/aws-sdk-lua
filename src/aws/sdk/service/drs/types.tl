@@ -516,6 +516,10 @@ local record M
         lastLaunch: LifeCycleLastLaunch
     end
 
+    enum MultiAzEnabledType
+        "MULTI_AZ_ENABLED_VOLUME"
+    end
+
     enum ReplicationDirection
         "FAILOVER"
         "FAILBACK"
@@ -645,6 +649,8 @@ local record M
         sourceNetworkID: string
         -- The version of the DRS agent installed on the source server
         agentVersion: string
+        -- Specifies whether Multi-AZ is enabled for the source server.
+        multiAzEnabledType: string
     end
 
     record CreateExtendedSourceServerOutput
@@ -1696,6 +1702,8 @@ local record M
         sourceNetworkID: string
         -- The version of the DRS agent installed on the source server
         agentVersion: string
+        -- Specifies whether Multi-AZ is enabled for the source server.
+        multiAzEnabledType: string
     end
 
     record GetRecoveryPlanInput
@@ -2339,6 +2347,7 @@ local record M
         "GP2"
         "GP3"
         "IO1"
+        "IO2"
         "SC1"
         "ST1"
         "STANDARD"
@@ -2433,6 +2442,8 @@ local record M
         sourceNetworkID: string
         -- The version of the DRS agent installed on the source server
         agentVersion: string
+        -- Specifies whether Multi-AZ is enabled for the source server.
+        multiAzEnabledType: string
     end
 
     -- An object representing the Source Server to recover.

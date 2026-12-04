@@ -84,6 +84,42 @@ function M.pages_describe_budget_performance_history(client, input)
     })
 end
 
+--- Returns a page iterator for describeBudgetSpend.
+function M.pages_describe_budget_spend(client, input)
+    return paginator.pages(client, "describeBudgetSpend", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SpendByGroup",
+    })
+end
+
+--- Returns an item iterator for describeBudgetSpend.
+function M.items_describe_budget_spend(client, input)
+    return paginator.items(client, "describeBudgetSpend", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SpendByGroup",
+    })
+end
+
+--- Returns a page iterator for describeBudgetSpendForPrincipal.
+function M.pages_describe_budget_spend_for_principal(client, input)
+    return paginator.pages(client, "describeBudgetSpendForPrincipal", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SpendByBudget",
+    })
+end
+
+--- Returns an item iterator for describeBudgetSpendForPrincipal.
+function M.items_describe_budget_spend_for_principal(client, input)
+    return paginator.items(client, "describeBudgetSpendForPrincipal", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "SpendByBudget",
+    })
+end
+
 --- Returns a page iterator for describeBudgets.
 function M.pages_describe_budgets(client, input)
     return paginator.pages(client, "describeBudgets", input, {

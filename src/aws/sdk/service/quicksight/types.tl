@@ -2,6 +2,188 @@
 
 local record M
 
+    enum AccessControlApplicationAuthenticationType
+        "OIDC"
+    end
+
+    -- A trusted token issuer configuration. When you provide it, Quick Sight authenticates the user with the external IdP and then exchanges the token with IAM Identity Center through the specified trusted token issuer.
+    record IdcTrustedTokenIssuerConfig
+        -- The ARN of the trusted token issuer in IAM Identity Center.
+        IdcTrustedTokenIssuerArn: string
+    end
+
+    -- A client secret of a confidential external IdP client. Secret values are never included.
+    record ExternalIdpConfidentialClientSecret
+        -- The ID of the client secret.
+        ClientSecretId: string
+        -- The ARN of the Amazon Web Services Secrets Manager secret that holds the client secret, for each Region.
+        RegionalSecretManagerArns: {string : string}
+        -- The time when the client secret was created.
+        CreatedAt: number
+        -- The time when the secret's Region ARNs were last updated. This value is present only after you call UpdateAccessControlApplicationSecret.
+        UpdatedAt: number
+        -- The description of the client secret.
+        Description: string
+    end
+
+    -- The configuration for an external OpenID Connect IdP that uses the authorization code flow with a confidential client. Client secret values are never included.
+    record ExternalIdpConfidentialAuthCodeAuthorizingConfig
+        -- The OAuth 2.0 client ID.
+        ClientId: string
+        -- The issuer URL of the external OpenID Connect IdP.
+        IssuerUrl: string
+        -- The client secrets of the confidential client, with the Amazon Web Services Secrets Manager ARN for each Region. Secret values are never included.
+        ClientSecrets: {ExternalIdpConfidentialClientSecret}
+    end
+
+    -- The configuration for an external OpenID Connect IdP that uses the authorization code flow with PKCE and a public client.
+    record ExternalIdpPublicAuthCodeAuthorizingConfig
+        -- The OAuth 2.0 client ID.
+        ClientId: string
+        -- The issuer URL of the external OpenID Connect IdP.
+        IssuerUrl: string
+    end
+
+    -- The details of the identity provider configuration.
+    record IdpAuthorizingConfigurationDetail
+        -- The configuration for an external IdP with a public client.
+        ExternalIdpPublicAuthCode: ExternalIdpPublicAuthCodeAuthorizingConfig
+        -- The configuration for an external IdP with a confidential client.
+        ExternalIdpConfidentialAuthCode: ExternalIdpConfidentialAuthCodeAuthorizingConfig
+    end
+
+    enum IdpAuthorizingType
+        "EXTERNAL_IDP_PUBLIC_AUTH_CODE"
+        "EXTERNAL_IDP_CONFIDENTIAL_AUTH_CODE"
+        "QUICK_MANAGED_AUTH_CODE"
+        "IDC_AUTH_CODE"
+    end
+
+    -- The identity provider configuration of an access control application.
+    record IdpAuthorizingConfig
+        -- How users of the access control application are authenticated.
+        IdpAuthorizingType: string
+        -- The details of the external IdP configuration. This is present when the IdpAuthorizingType is EXTERNAL_IDP_PUBLIC_AUTH_CODE or EXTERNAL_IDP_CONFIDENTIAL_AUTH_CODE.
+        IdpAuthorizingConfigurationDetail: IdpAuthorizingConfigurationDetail
+        -- A trusted token issuer configuration. When you provide it, Quick Sight authenticates the user with the external IdP and then exchanges the token with IAM Identity Center through the specified trusted token issuer. You can't change it after the application is created.
+        IdcTrustedTokenIssuerConfiguration: IdcTrustedTokenIssuerConfig
+    end
+
+    -- The configuration of a Quick Sight-managed public client that uses PKCE.
+    record QuickManagedPublicAuthCodeQuickAuthenticationConfig
+        -- The OAuth 2.0 redirect URIs of the client.
+        RedirectUris: {string}
+        -- The OAuth 2.0 client ID.
+        ClientId: string
+    end
+
+    -- The details of the Quick Sight authentication configuration.
+    record QuickAuthenticationConfigurationDetail
+        -- The configuration of a Quick Sight-managed public client.
+        QuickManagedPublicAuthCode: QuickManagedPublicAuthCodeQuickAuthenticationConfig
+    end
+
+    enum QuickAuthenticationType
+        "QUICK_MANAGED_PUBLIC_AUTH_CODE"
+    end
+
+    -- The Quick Sight authentication configuration of an access control application.
+    record QuickAuthenticationConfig
+        -- How the external client authenticates to Quick Sight.
+        QuickAuthenticationType: string
+        -- The details of the Quick Sight authentication configuration.
+        QuickAuthenticationConfigurationDetail: QuickAuthenticationConfigurationDetail
+    end
+
+    enum AccessControlApplicationStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- An access control application. It defines how an external client signs in to Quick Sight with OAuth 2.0. Client secret values are never included.
+    record AccessControlApplication
+        -- The ID of the access control application.
+        ApplicationId: string
+        -- The ARN of the access control application.
+        Arn: string
+        -- The name of the access control application.
+        Name: string
+        -- The Quick Sight namespace that the access control application belongs to.
+        Namespace: string
+        -- The authentication protocol that the access control application uses.
+        AuthenticationType: string
+        -- The status of the access control application.
+        Status: string
+        -- The time when the access control application was created.
+        CreatedTime: number
+        -- The time when the access control application was last updated.
+        LastUpdatedTime: number
+        -- The tenant URL of the access control application. This URL hosts the OAuth 2.0 and OpenID Connect endpoints for the application, such as /authorize, /token, /.well-known/openid-configuration, and /jwks.
+        TenantUrl: string
+        -- The description of the access control application.
+        Description: string
+        -- The ARN of the Amazon Web Services IAM Identity Center application that Quick Sight manages for this access control application. This value is present when the IdpAuthorizingType is IDC_AUTH_CODE, or when a trusted token issuer is configured.
+        IdcApplicationArn: string
+        -- The identity provider configuration of the access control application. Client secret values are never included.
+        IdpAuthorizingConfiguration: IdpAuthorizingConfig
+        -- The Quick Sight authentication configuration of the access control application. Client secret values are never included.
+        QuickAuthenticationConfiguration: QuickAuthenticationConfig
+    end
+
+    -- A summary of the configuration for an external OpenID Connect IdP that uses a confidential client.
+    record ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary
+        -- The OAuth 2.0 client ID.
+        ClientId: string
+        -- The issuer URL of the external OpenID Connect IdP.
+        IssuerUrl: string
+    end
+
+    -- A summary of the identity provider configuration details.
+    record IdpAuthorizingConfigurationSummaryDetail
+        -- The configuration for an external IdP with a public client.
+        ExternalIdpPublicAuthCode: ExternalIdpPublicAuthCodeAuthorizingConfig
+        -- The configuration for an external IdP with a confidential client.
+        ExternalIdpConfidentialAuthCode: ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary
+    end
+
+    -- A summary of the identity provider configuration of an access control application.
+    record IdpAuthorizingConfigSummary
+        -- How users of the access control application are authenticated.
+        IdpAuthorizingType: string
+        -- The details of the external IdP configuration. This is present when the IdpAuthorizingType is EXTERNAL_IDP_PUBLIC_AUTH_CODE or EXTERNAL_IDP_CONFIDENTIAL_AUTH_CODE.
+        IdpAuthorizingConfigurationSummaryDetail: IdpAuthorizingConfigurationSummaryDetail
+        -- A trusted token issuer configuration. When you provide it, Quick Sight authenticates the user with the external IdP and then exchanges the token with IAM Identity Center through the specified trusted token issuer. You can't change it after the application is created.
+        IdcTrustedTokenIssuerConfiguration: IdcTrustedTokenIssuerConfig
+    end
+
+    -- A summary of an access control application, including its ID, ARN, name, namespace, authentication type, status, and timestamps.
+    record AccessControlApplicationSummary
+        -- The ID of the access control application.
+        ApplicationId: string
+        -- The ARN of the access control application.
+        Arn: string
+        -- The name of the access control application.
+        Name: string
+        -- The Quick Sight namespace that the access control application belongs to.
+        Namespace: string
+        -- The authentication protocol that the access control application uses.
+        AuthenticationType: string
+        -- The status of the access control application.
+        Status: string
+        -- The time when the access control application was created.
+        CreatedTime: number
+        -- The time when the access control application was last updated.
+        LastUpdatedTime: number
+        -- The tenant URL of the access control application. This URL hosts the OAuth 2.0 and OpenID Connect endpoints for the application, such as /authorize, /token, /.well-known/openid-configuration, and /jwks.
+        TenantUrl: string
+        -- A summary of the identity provider configuration of the access control application, without client secret information.
+        IdpAuthorizingConfiguration: IdpAuthorizingConfigSummary
+        -- The Quick Sight authentication configuration of the access control application. Client secret values are never included.
+        QuickAuthenticationConfiguration: QuickAuthenticationConfig
+        -- The description of the access control application.
+        Description: string
+    end
+
     -- The access control settings for a knowledge base. Use this structure to enable or disable document-level access control lists (ACLs) that filter query results based on the permissions from the source data connector.
     record AccessControlConfiguration
         -- Specifies whether ACLs are enabled for the knowledge base.
@@ -8581,12 +8763,14 @@ local record M
 
     enum GovernedAction
         "SHARE"
+        "PUBLISH"
     end
 
     enum AssetType
         "AGENT"
         "SPACE"
         "KNOWLEDGE_BASE"
+        "FLOW"
     end
 
     -- A governance approval policy that specifies which principals and governed actions require
@@ -9339,6 +9523,13 @@ local record M
         Port: number
         -- Database.
         Database: string
+        -- The federated database to use for table and schema discovery. Specify the exact database
+        -- name returned by SHOW DATABASES, such as
+        -- producer_database@catalog_name. This value must differ from Database,
+        -- which specifies the database used for the connection.
+        -- For UpdateDataSource, omit this parameter to keep the current catalog, or
+        -- specify an empty string to clear the configured catalog.
+        FederatedCatalog: string
         -- Cluster ID. This field can be blank if the Host and Port are
         -- provided.
         ClusterId: string
@@ -10091,6 +10282,7 @@ local record M
         "QBUSINESS"
         "ATHENA"
         "GLUE_DATA_CATALOG"
+        "KIRO"
     end
 
     -- The authorized targets that are associated with a service.
@@ -10601,6 +10793,69 @@ local record M
         RequestId: string
     end
 
+    record BatchDeletePolicyAssignmentByPolicyInput
+        -- The ID of the Amazon Web Services account that contains the policy and the principals.
+        AccountId: string
+        -- The ARN of the policy to remove. For each principal, the operation removes the assignment only if the
+        -- principal currently has this policy.
+        PolicyArn: string
+        -- A list of 1–50 principal ARNs to remove the policy from. Each ARN must be unique within the
+        -- request.
+        PrincipalArns: {string}
+    end
+
+    -- A principal that a BatchDeletePolicyAssignmentByPolicy request couldn't remove the
+    -- policy from.
+    record BatchDeletePolicyAssignmentError
+        -- The ARN of the principal.
+        PrincipalArn: string
+        -- The reason the entry failed. Possible values:
+        -- ValidationException – The entry is not valid.
+        -- ResourceNotFoundException – The principal doesn't exist.
+        -- ConflictException – The principal has a different policy of the same
+        -- type, or the assignment changed while this request was being processed.
+        -- ThrottlingException – The entry was throttled. You can retry this
+        -- entry.
+        -- InternalFailureException – An internal error occurred.
+        ErrorCode: string
+        -- A description of the error.
+        ErrorMessage: string
+    end
+
+    -- A principal that no longer has the policy after a BatchDeletePolicyAssignmentByPolicy
+    -- request, including a principal that didn't have the policy.
+    record BatchDeletePolicyAssignmentSuccess
+        -- The ARN of the principal.
+        PrincipalArn: string
+    end
+
+    record BatchDeletePolicyAssignmentByPolicyOutput
+        -- The ARN of the policy from the request.
+        PolicyArn: string
+        -- A list of principals that no longer have the policy.
+        Success: {BatchDeletePolicyAssignmentSuccess}
+        -- A list of principals that the operation couldn't remove the policy from, with the reason for each
+        -- failure.
+        Errors: {BatchDeletePolicyAssignmentError}
+    end
+
+    -- A request field that failed validation.
+    record ValidationExceptionField
+        -- The name of the field that failed validation.
+        Name: string
+        -- A message that describes why the field failed validation.
+        Message: string
+    end
+
+    -- The input fails to satisfy the constraints specified by the service.
+    record ValidationException
+        Message: string
+        -- The Amazon Web Services request ID for this request.
+        RequestId: string
+        -- A list of the request fields that failed validation.
+        FieldList: {ValidationExceptionField}
+    end
+
     record BatchDeleteTopicReviewedAnswerInput
         -- The ID of the Amazon Web Services account that you want to delete a reviewed answers in.
         AwsAccountId: string
@@ -10717,6 +10972,69 @@ local record M
         userLimits: {UserLimits}
         -- A list of errors for users whose limits could not be described.
         errors: {BatchDescribeUserLimitsError}
+    end
+
+    -- A principal to assign a policy to in a BatchPutPolicyAssignmentByPolicy request.
+    record PutAssignmentEntry
+        -- The ARN of the user, group, or account to assign the policy to.
+        PrincipalArn: string
+        -- The ARN of the policy that you expect the principal to have before this request. If the principal has
+        -- a different policy of the same type, or no policy of that type, this entry fails with a
+        -- ConflictException error code and makes no change.
+        ExistingPolicyArn: string
+        -- The revision of the assignment from your most recent read. If the assignment has changed since that
+        -- revision, this entry fails with a ConflictException error code.
+        Revision: number
+    end
+
+    record BatchPutPolicyAssignmentByPolicyInput
+        -- The ID of the Amazon Web Services account that contains the policy and the principals.
+        AccountId: string
+        -- The ARN of the policy to assign.
+        PolicyArn: string
+        -- A list of 1–50 principals to assign the policy to. Each principal ARN must be unique within the
+        -- request.
+        Assignments: {PutAssignmentEntry}
+    end
+
+    -- A principal that a BatchPutPolicyAssignmentByPolicy request couldn't assign the policy
+    -- to.
+    record BatchPutPolicyAssignmentError
+        -- The ARN of the principal.
+        PrincipalArn: string
+        -- The reason the entry failed. Possible values:
+        -- ValidationException – The entry is not valid.
+        -- ResourceNotFoundException – The principal doesn't exist, or the policy was
+        -- deleted while the request was being processed.
+        -- ConflictException – The principal doesn't have the existing policy that you
+        -- specified, or the assignment changed since the revision that you specified.
+        -- ThrottlingException – The entry was throttled. You can retry this
+        -- entry.
+        -- InternalFailureException – An internal error occurred.
+        ErrorCode: string
+        -- A description of the error.
+        ErrorMessage: string
+    end
+
+    -- A principal that a BatchPutPolicyAssignmentByPolicy request assigned the policy
+    -- to.
+    record BatchPutPolicyAssignmentSuccess
+        -- The ARN of the principal.
+        PrincipalArn: string
+        -- The ARN of the policy that this assignment replaced. This value is absent if the principal had no
+        -- policy of this type before the request.
+        ReplacedPolicyArn: string
+        -- The revision of the assignment after this request.
+        Revision: number
+    end
+
+    record BatchPutPolicyAssignmentByPolicyOutput
+        -- The ARN of the policy from the request.
+        PolicyArn: string
+        -- A list of principals that the policy was assigned to.
+        Success: {BatchPutPolicyAssignmentSuccess}
+        -- A list of principals that the policy couldn't be assigned to, with the reason for each failure.
+        Errors: {BatchPutPolicyAssignmentError}
     end
 
     -- The bookmarks configuration of an embedded dashboard.
@@ -11273,6 +11591,12 @@ local record M
         ShareMCPAction: string
         -- The ability to use Model Context Protocol actions.
         UseMCPAction: string
+        -- The ability to create, update, and use local Model Context Protocol (MCP) actions. This capability includes CreateAndUpdateLocalMCPAction and UseLocalMCPAction.
+        LocalMCPAction: string
+        -- The ability to create and update local Model Context Protocol (MCP) server configurations. Denying this capability does not by itself deny use of previously configured local MCP servers.
+        CreateAndUpdateLocalMCPAction: string
+        -- The ability to start local Model Context Protocol (MCP) servers and use their actions, including actions from previously configured local MCP servers.
+        UseLocalMCPAction: string
         -- The ability to perform actions using OpenAPI Specification connectors.
         OpenAPIAction: string
         -- The ability to create and update OpenAPI Specification actions.
@@ -12094,6 +12418,30 @@ local record M
         Synonyms: {string}
     end
 
+    -- An IdP-provided client secret that you store in Amazon Web Services Secrets Manager.
+    record IdpClientSecretInput
+        -- The ARN of the Amazon Web Services Secrets Manager secret that holds the client secret, for each Region.
+        RegionalSecretManagerArns: {string : string}
+    end
+
+    -- The details of an IdP-provided client secret. Required when ClientSecretSourceType is IDP_PROVIDED.
+    record ClientSecretConfigurationDetail
+        -- An IdP-provided client secret, with the Amazon Web Services Secrets Manager secret ARN for each Region.
+        Idp: IdpClientSecretInput
+    end
+
+    enum ClientSecretSourceType
+        "IDP_PROVIDED"
+    end
+
+    -- The configuration of a new client secret that your IdP provides.
+    record ClientSecretConfiguration
+        -- The source of the client secret. The only valid value is IDP_PROVIDED: your IdP issued the secret value.
+        ClientSecretSourceType: string
+        -- The details of the client secret. This is required when the ClientSecretSourceType is IDP_PROVIDED.
+        ClientSecretConfigurationDetail: ClientSecretConfigurationDetail
+    end
+
     -- A structure that represents a collective constant.
     record CollectiveConstant
         -- A list of values for the collective constant.
@@ -12255,6 +12603,134 @@ local record M
         FontConfiguration: FontConfiguration
         -- Determines the alignment of the control title.
         TextAlignment: string
+    end
+
+    -- The configuration for an external OpenID Connect IdP that uses a confidential client. Provide the first client secret here. To add or remove client secrets later, use CreateAccessControlApplicationSecret and DeleteAccessControlApplicationSecret.
+    record ExternalIdpConfidentialAuthCodeAuthorizingConfigInput
+        -- The OAuth 2.0 client ID.
+        ClientId: string
+        -- The issuer URL of the external OpenID Connect IdP.
+        IssuerUrl: string
+        -- The first client secret of the confidential client.
+        ClientSecret: IdpClientSecretInput
+    end
+
+    -- The details of the identity provider configuration.
+    record IdpAuthorizingConfigurationDetailInput
+        -- The configuration for an external IdP with a public client.
+        ExternalIdpPublicAuthCode: ExternalIdpPublicAuthCodeAuthorizingConfig
+        -- The configuration for an external IdP with a confidential client.
+        ExternalIdpConfidentialAuthCode: ExternalIdpConfidentialAuthCodeAuthorizingConfigInput
+    end
+
+    -- The identity provider configuration for a new access control application.
+    record IdpAuthorizingConfigInput
+        -- How users of the access control application are authenticated.
+        IdpAuthorizingType: string
+        -- The details of the external IdP configuration. This is present when the IdpAuthorizingType is EXTERNAL_IDP_PUBLIC_AUTH_CODE or EXTERNAL_IDP_CONFIDENTIAL_AUTH_CODE.
+        IdpAuthorizingConfigurationDetailInput: IdpAuthorizingConfigurationDetailInput
+        -- A trusted token issuer configuration. When you provide it, Quick Sight authenticates the user with the external IdP and then exchanges the token with IAM Identity Center through the specified trusted token issuer. You can't change it after the application is created.
+        -- This is required when the application uses an external IdP and its namespace uses IAM Identity Center.
+        IdcTrustedTokenIssuerConfiguration: IdcTrustedTokenIssuerConfig
+    end
+
+    -- The configuration for a Quick Sight-managed client. You provide the redirect URIs, and Quick Sight generates the client ID.
+    record QuickManagedAuthCodeQuickAuthenticationConfigInput
+        -- The OAuth 2.0 redirect URIs of the client.
+        RedirectUris: {string}
+    end
+
+    -- The details of the Quick Sight authentication configuration. Provide redirect URIs.
+    record QuickAuthenticationConfigurationDetailInput
+        -- The configuration of a Quick Sight-managed public client.
+        QuickManagedPublicAuthCode: QuickManagedAuthCodeQuickAuthenticationConfigInput
+    end
+
+    -- The Quick Sight authentication configuration for an access control application.
+    record QuickAuthenticationConfigInput
+        -- How the external client authenticates to Quick Sight.
+        QuickAuthenticationType: string
+        -- The details of the Quick Sight authentication configuration.
+        QuickAuthenticationConfigurationDetailInput: QuickAuthenticationConfigurationDetailInput
+    end
+
+    record CreateAccessControlApplicationInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID for the access control application. This ID is unique per Amazon Web Services Region for each Amazon Web Services account.
+        -- Quick Sight reserves IDs that start with quick-aca- for the access control application of the Quick Sight desktop application. To create one, the ID must be quick-aca- followed by your Amazon Web Services account ID and the namespace, separated by a hyphen. For example, quick-aca-111122223333-default. In addition, QuickAuthenticationType must be QUICK_MANAGED_PUBLIC_AUTH_CODE with http://localhost:18080 as the only redirect URI, and IdpAuthorizingType must be IDC_AUTH_CODE or QUICK_MANAGED_AUTH_CODE.
+        ApplicationId: string
+        -- The name of the access control application.
+        Name: string
+        -- The description of the access control application.
+        Description: string
+        -- The Quick Sight namespace for the access control application.
+        Namespace: string
+        -- The authentication protocol that the access control application uses.
+        AuthenticationType: string
+        -- The identity provider configuration of the access control application.
+        IdpAuthorizingConfiguration: IdpAuthorizingConfigInput
+        -- The Quick Sight authentication configuration of the access control application. You provide redirect URIs, and Quick Sight generates the client ID.
+        QuickAuthenticationConfiguration: QuickAuthenticationConfigInput
+        -- The tags to assign to the access control application.
+        Tags: {Tag}
+    end
+
+    -- The details of the Quick Sight authentication configuration that is returned when an access control application is created.
+    record QuickAuthenticationConfigurationDetailCreateOutput
+        -- The configuration of a Quick Sight-managed public client.
+        QuickManagedPublicAuthCode: QuickManagedPublicAuthCodeQuickAuthenticationConfig
+    end
+
+    -- The Quick Sight authentication configuration that is returned when an access control application is created.
+    record QuickAuthenticationConfigCreateOutput
+        -- How the external client authenticates to Quick Sight.
+        QuickAuthenticationType: string
+        -- The details of the Quick Sight authentication configuration.
+        QuickAuthenticationConfigurationDetailCreateOutput: QuickAuthenticationConfigurationDetailCreateOutput
+    end
+
+    record CreateAccessControlApplicationOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The ID of the access control application.
+        ApplicationId: string
+        -- The ARN of the access control application.
+        Arn: string
+        -- The status of the access control application. A new application is always ENABLED.
+        AccessControlApplicationStatus: string
+        -- The time when the access control application was created.
+        CreatedTime: number
+        -- The tenant URL of the access control application.
+        TenantUrl: string
+        -- The ARN of the Amazon Web Services IAM Identity Center application that Quick Sight manages for this access control application. This value is present when the IdpAuthorizingType is IDC_AUTH_CODE, or when a trusted token issuer is configured.
+        IdcApplicationArn: string
+        -- The generated Quick Sight authentication configuration. It contains the generated client ID.
+        QuickAuthenticationConfiguration: QuickAuthenticationConfigCreateOutput
+    end
+
+    record CreateAccessControlApplicationSecretInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the access control application.
+        ApplicationId: string
+        -- A description of the client secret, for example rotation-june-2026. If you don't provide a description, the client secret has no description.
+        Description: string
+        -- The source of the client secret, which is your IdP, and the Amazon Web Services Secrets Manager ARNs of the secret.
+        ClientSecretConfiguration: ClientSecretConfiguration
+    end
+
+    record CreateAccessControlApplicationSecretOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The ID of the client secret.
+        ClientSecretId: string
+        -- The time when the client secret was created.
+        CreatedAt: number
     end
 
     record CreateAccountCustomizationInput
@@ -13727,6 +14203,21 @@ local record M
         SemanticMetadata: {DataSetSemanticMetadata}
     end
 
+    -- A calculated column that is not materialized in the prepared data. The column is computed
+    -- at analysis time and can use aggregate expressions.
+    record UnmaterializedCalculatedColumn
+        -- A unique ID to identify the unmaterialized calculated column.
+        ColumnId: string
+        -- The name of the unmaterialized calculated column.
+        ColumnName: string
+        -- An expression that defines the unmaterialized calculated column.
+        Expression: string
+        -- The data type of the unmaterialized calculated column.
+        Type: string
+        -- The sub data type of the unmaterialized calculated column.
+        SubType: string
+    end
+
     enum DataSetUseAs
         "RLS_RULES"
     end
@@ -13786,6 +14277,10 @@ local record M
         -- data is structured for an analysis, including table mappings and row-level security configurations.
         -- Required when using the new data preparation experience.
         SemanticModelConfiguration: SemanticModelConfiguration
+        -- A list of unmaterialized calculated columns for the dataset. These columns are computed
+        -- at analysis time and are not stored in the prepared data.
+        -- You can only use this with the new data preparation experience.
+        UnmaterializedCalculatedColumns: {UnmaterializedCalculatedColumn}
     end
 
     record CreateDataSetOutput
@@ -14115,7 +14610,7 @@ local record M
         -- quicksight:GetFlowStages
         Actions: {string}
         -- The Amazon Resource Name (ARN) of the principal.
-        -- This can be an Amazon Quick user, group or namespace associated with the flow.
+        -- This can be an Quick user, group or namespace associated with the flow.
         -- Namespace principal can only be set as a viewer and will grant everyone in the same namespace viewer permissions.
         Principal: string
     end
@@ -14345,6 +14840,54 @@ local record M
         Status: number
     end
 
+    enum InboundConnectorType
+        "QUICK_DESKTOP"
+    end
+
+    -- The configuration of an inbound connector, including its type.
+    record InboundConnectorConfig
+        -- The type of the inbound connector. You can't change the type after the connector is created.
+        InboundConnectorType: string
+    end
+
+    record CreateInboundConnectorInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID for the inbound connector. This ID is unique per Amazon Web Services Region for each Amazon Web Services account.
+        -- For a QUICK_DESKTOP inbound connector, the ID must be ibc-desktop- followed by your Amazon Web Services account ID and the Region that you call, separated by a hyphen. For example, ibc-desktop-111122223333-us-east-1. Quick Sight reserves IDs that start with ibc-desktop- for QUICK_DESKTOP inbound connectors.
+        InboundConnectorId: string
+        -- The name of the inbound connector.
+        Name: string
+        -- The description of the inbound connector.
+        Description: string
+        -- The configuration of the inbound connector.
+        InboundConnectorConfiguration: InboundConnectorConfig
+        -- The tags to assign to the inbound connector.
+        Tags: {Tag}
+    end
+
+    enum InboundConnectorStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    record CreateInboundConnectorOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The ID of the inbound connector.
+        InboundConnectorId: string
+        -- The ARN of the inbound connector.
+        Arn: string
+        -- The endpoint URL that clients use to reach Quick Sight through the inbound connector.
+        TenantUrl: string
+        -- The status of the inbound connector. A new connector is always ENABLED.
+        InboundConnectorStatus: string
+        -- The time when the inbound connector was created.
+        CreatedTime: number
+    end
+
     enum IngestionType
         "INCREMENTAL_REFRESH"
         "FULL_REFRESH"
@@ -14501,6 +15044,79 @@ local record M
         KnowledgeBaseId: string
         -- The creation status of the knowledge base.
         CreationStatus: string
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The HTTP status of the request.
+        Status: number
+    end
+
+    enum KbRefreshInterval
+        "DAILY"
+        "WEEKLY"
+        "MONTHLY"
+        "HOURLY"
+    end
+
+    enum KbDayOfWeek
+        "SUNDAY"
+        "MONDAY"
+        "TUESDAY"
+        "WEDNESDAY"
+        "THURSDAY"
+        "FRIDAY"
+        "SATURDAY"
+    end
+
+    -- The day on which the refresh runs. Specify one of the following:
+    -- DayOfWeek – For a weekly schedule.
+    -- DayOfMonth – For a monthly schedule.
+    record KnowledgeBaseScheduleRefreshOnEntity
+        -- The day of the week on which a weekly refresh runs.
+        DayOfWeek: string
+        -- The day of the month on which a monthly refresh runs. Valid values include:
+        -- 1 through 28 – The refresh runs on that day of each month.
+        -- LAST_DAY_OF_MONTH – The refresh runs on the last day of each month.
+        DayOfMonth: string
+    end
+
+    -- Specifies how often a knowledge base refresh schedule runs and, for weekly or monthly schedules, which day the refresh runs.
+    record KnowledgeBaseRefreshFrequency
+        -- The interval at which the schedule refreshes the knowledge base. Valid values include:
+        -- DAILY – The schedule refreshes the knowledge base once each day.
+        -- WEEKLY – The schedule refreshes the knowledge base once each week, on the day that you specify in RefreshOnDay.DayOfWeek.
+        -- MONTHLY – The schedule refreshes the knowledge base once each month, on the day that you specify in RefreshOnDay.DayOfMonth.
+        -- HOURLY – The schedule refreshes the knowledge base once each hour. Available only if your account is enabled for hourly refresh. Otherwise, the request fails with an InvalidParameterValueException.
+        -- For DAILY, WEEKLY, and MONTHLY intervals, the service chooses the time of day at which the refresh runs. You can't specify the time of day.
+        Interval: string
+        -- The day on which the refresh runs. This parameter is required for a WEEKLY or MONTHLY interval: specify the day of the week for WEEKLY or the day of the month for MONTHLY. If you don't specify it for one of these intervals, the request fails. This parameter isn't used for a DAILY or HOURLY interval.
+        RefreshOnDay: KnowledgeBaseScheduleRefreshOnEntity
+    end
+
+    enum ScheduleState
+        "ENABLED"
+        "DISABLED"
+    end
+
+    record CreateKnowledgeBaseRefreshScheduleInput
+        -- The ID of the Amazon Web Services account that contains the knowledge base.
+        AwsAccountId: string
+        -- The unique identifier for the knowledge base.
+        KnowledgeBaseId: string
+        -- A unique identifier for the knowledge base refresh schedule.
+        ScheduleId: string
+        -- The frequency configuration for the refresh schedule. The frequency configuration specifies how often the schedule runs and, for weekly or monthly schedules, the day on which it runs.
+        ScheduleFrequency: KnowledgeBaseRefreshFrequency
+        -- The date and time, in ISO 8601 format, after which the schedule can start refreshing the knowledge base. The first refresh runs at the next scheduled time after this date and time. If you don't specify a value, the schedule becomes active immediately, and the first refresh runs at the next scheduled time.
+        StartTime: number
+        -- The state that you want the refresh schedule to have when you create it. If you don't specify a state, the schedule is created in the ENABLED state. A schedule that isn't ENABLED doesn't run refreshes.
+        State: string
+    end
+
+    record CreateKnowledgeBaseRefreshScheduleOutput
+        -- The unique identifier for the refresh schedule.
+        ScheduleId: string
+        -- The Amazon Resource Name (ARN) of the knowledge base that the schedule applies to.
+        KnowledgeBaseArn: string
         -- The Amazon Web Services request ID for this operation.
         RequestId: string
         -- The HTTP status of the request.
@@ -16055,6 +16671,9 @@ local record M
         DataPrepConfiguration: DataPrepConfiguration
         -- The semantic model configuration associated with this dataset.
         SemanticModelConfiguration: SemanticModelConfiguration
+        -- The unmaterialized calculated columns associated with this dataset.
+        -- You can only use this with the new data preparation experience.
+        UnmaterializedCalculatedColumns: {UnmaterializedCalculatedColumn}
     end
 
     enum DataSetFilterAttribute
@@ -16225,6 +16844,40 @@ local record M
         CreatedTime: number
         -- The date and time the data source was last updated. This value is expressed in MM-DD-YYYY HH:MM:SS format.
         LastUpdatedTime: number
+    end
+
+    record DeleteAccessControlApplicationInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the access control application to delete.
+        ApplicationId: string
+        -- The ARN of an IAM Identity Center application that Quick Sight created for an access control application that has already been deleted. Provide this ARN to clean up the IAM Identity Center application.
+        IdcApplicationArn: string
+    end
+
+    record DeleteAccessControlApplicationOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The ID of the deleted access control application.
+        ApplicationId: string
+    end
+
+    record DeleteAccessControlApplicationSecretInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the access control application.
+        ApplicationId: string
+        -- The ID of the client secret.
+        ClientSecretId: string
+    end
+
+    record DeleteAccessControlApplicationSecretOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
     end
 
     record DeleteAccountCustomizationInput
@@ -16611,6 +17264,22 @@ local record M
         Status: number
     end
 
+    record DeleteInboundConnectorInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the inbound connector.
+        InboundConnectorId: string
+    end
+
+    record DeleteInboundConnectorOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The ID of the deleted inbound connector.
+        InboundConnectorId: string
+    end
+
     record DeleteKnowledgeBaseInput
         -- The ID of the Amazon Web Services account that contains the knowledge base.
         AwsAccountId: string
@@ -16623,6 +17292,26 @@ local record M
         KnowledgeBaseArn: string
         -- The ID of the deleted knowledge base.
         KnowledgeBaseId: string
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The HTTP status of the request.
+        Status: number
+    end
+
+    record DeleteKnowledgeBaseRefreshScheduleInput
+        -- The ID of the Amazon Web Services account that contains the knowledge base.
+        AwsAccountId: string
+        -- The unique identifier for the knowledge base.
+        KnowledgeBaseId: string
+        -- The unique identifier for the refresh schedule to delete.
+        ScheduleId: string
+    end
+
+    record DeleteKnowledgeBaseRefreshScheduleOutput
+        -- The unique identifier for the deleted refresh schedule.
+        ScheduleId: string
+        -- The Amazon Resource Name (ARN) of the knowledge base that the schedule applied to.
+        KnowledgeBaseArn: string
         -- The Amazon Web Services request ID for this operation.
         RequestId: string
         -- The HTTP status of the request.
@@ -16671,6 +17360,23 @@ local record M
         RequestId: string
         -- The HTTP status of the request.
         Status: number
+    end
+
+    record DeletePolicyAssignmentInput
+        -- The ID of the Amazon Web Services account that contains the principal.
+        AccountId: string
+        -- The ARN of the policy to remove. The operation removes the assignment only if the principal currently
+        -- has this policy.
+        PolicyArn: string
+        -- The ARN of the user, group, or account to remove the policy from.
+        PrincipalArn: string
+        -- The revision of the assignment from your most recent read. If the assignment has changed since that
+        -- revision, the request fails with a ConflictException. If you don't specify a value, the
+        -- operation doesn't check the revision.
+        Revision: number
+    end
+
+    record DeletePolicyAssignmentOutput
     end
 
     record DeleteRefreshScheduleInput
@@ -16968,6 +17674,22 @@ local record M
         RequestId: string
         -- The HTTP status of the request.
         Status: number
+    end
+
+    record DescribeAccessControlApplicationInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the access control application.
+        ApplicationId: string
+    end
+
+    record DescribeAccessControlApplicationOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The access control application.
+        AccessControlApplication: AccessControlApplication
     end
 
     record DescribeAccountCustomizationInput
@@ -18032,6 +18754,44 @@ local record M
         Status: number
     end
 
+    record DescribeInboundConnectorInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the inbound connector.
+        InboundConnectorId: string
+    end
+
+    -- An inbound connector. To read or change the access control applications that are associated with the connector, use ListInboundConnectorApplicationAssociations and UpdateInboundConnectorApplicationAssociations.
+    record InboundConnector
+        -- The ID of the inbound connector.
+        InboundConnectorId: string
+        -- The ARN of the inbound connector.
+        Arn: string
+        -- The name of the inbound connector.
+        Name: string
+        -- The status of the inbound connector.
+        Status: string
+        -- The endpoint URL that clients use to reach Quick Sight through the inbound connector.
+        TenantUrl: string
+        -- The time when the inbound connector was created.
+        CreatedTime: number
+        -- The time when the inbound connector was last updated.
+        LastUpdatedTime: number
+        -- The configuration of the inbound connector.
+        InboundConnectorConfiguration: InboundConnectorConfig
+        -- The description of the inbound connector.
+        Description: string
+    end
+
+    record DescribeInboundConnectorOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The inbound connector.
+        InboundConnector: InboundConnector
+    end
+
     record DescribeIngestionInput
         -- The Amazon Web Services account ID.
         AwsAccountId: string
@@ -18323,6 +19083,38 @@ local record M
         KnowledgeBaseId: string
         -- The resource permissions for the knowledge base.
         Permissions: {ResourcePermission}
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The HTTP status of the request.
+        Status: number
+    end
+
+    record DescribeKnowledgeBaseRefreshScheduleInput
+        -- The ID of the Amazon Web Services account that contains the knowledge base.
+        AwsAccountId: string
+        -- The unique identifier for the knowledge base.
+        KnowledgeBaseId: string
+        -- The unique identifier for the refresh schedule.
+        ScheduleId: string
+    end
+
+    -- A summary of a knowledge base refresh schedule, including its identifier, frequency, start time, and state. The DescribeKnowledgeBaseRefreshSchedule and ListKnowledgeBaseRefreshSchedules operations return this summary.
+    record KnowledgeBaseRefreshScheduleSummary
+        -- The unique identifier for the refresh schedule.
+        ScheduleId: string
+        -- The frequency configuration for the refresh schedule. The frequency configuration specifies how often the schedule runs and, for weekly or monthly schedules, the day on which it runs.
+        ScheduleFrequency: KnowledgeBaseRefreshFrequency
+        -- The date and time, in ISO 8601 format, after which the schedule can start refreshing the knowledge base.
+        StartTime: number
+        -- The current state of the refresh schedule. A schedule that isn't ENABLED doesn't run refreshes.
+        State: string
+    end
+
+    record DescribeKnowledgeBaseRefreshScheduleOutput
+        -- The refresh schedule for the knowledge base.
+        Schedule: KnowledgeBaseRefreshScheduleSummary
+        -- The Amazon Resource Name (ARN) of the knowledge base that the schedule applies to.
+        KnowledgeBaseArn: string
         -- The Amazon Web Services request ID for this operation.
         RequestId: string
         -- The HTTP status of the request.
@@ -19292,6 +20084,14 @@ local record M
         "ANONYMOUS"
     end
 
+    -- The external IdP settings to update for a confidential client.
+    record ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput
+        -- The OAuth 2.0 client ID.
+        ClientId: string
+        -- The issuer URL of the external OpenID Connect IdP.
+        IssuerUrl: string
+    end
+
     -- An entry that appears when a KeyRegistration update to Quick Sight fails.
     record FailedKeyRegistrationEntry
         -- The ARN of the KMS key that failed to update.
@@ -19462,7 +20262,7 @@ local record M
         -- minutes range.
         SessionLifetimeInMinutes: number
         -- The Amazon Quick Sight namespace that the anonymous user virtually belongs to. If you
-        -- are not using an Amazon Quick custom namespace, set this to
+        -- are not using an Quick custom namespace, set this to
         -- default.
         Namespace: string
         -- Session tags are user-specified strings that identify a session in your application. You can use these tags to implement row-level security (RLS) controls.
@@ -19475,7 +20275,7 @@ local record M
         -- Review your architecture. If downstream customers or partners are allowed to call the GenerateEmbedUrlForAnonymousUser API directly,
         -- evaluate whether those parties could specify sessionTag values for tenants they should not access.
         -- Besides, these are not the tags used for the Amazon Web Services resource tagging feature.
-        -- For more information, see Using Row-Level Security (RLS) with Tags in the Amazon Quick User Guide.
+        -- For more information, see Using Row-Level Security (RLS) with Tags in the Quick User Guide.
         SessionTags: {SessionTag}
         -- The Amazon Resource Names (ARNs) for the Quick Sight resources that the user is authorized to
         -- access during the lifetime of the session.
@@ -19505,7 +20305,7 @@ local record M
         Status: number
         -- The Amazon Web Services request ID for this operation.
         RequestId: string
-        -- The Amazon Resource Name (ARN) to use for the anonymous Amazon Quick
+        -- The Amazon Resource Name (ARN) to use for the anonymous Quick
         -- user.
         AnonymousUserArn: string
     end
@@ -19678,7 +20478,7 @@ local record M
         -- The configuration details for providing each Amazon Quick Sight console embedding
         -- experience. This can be used along with custom permissions to restrict access to certain
         -- features. For more information, see Customizing Access to the Amazon Quick Sight Console in the
-        -- Amazon Quick User Guide.
+        -- Quick User Guide.
         -- Use
         -- GenerateEmbedUrlForRegisteredUser
         -- where you want to provide an
@@ -19691,12 +20491,12 @@ local record M
         -- RegisterUser
         -- API operation to add a new user with a custom
         -- permission profile attached. For more information, see the following sections in the
-        -- Amazon Quick User Guide:
+        -- Quick User Guide:
         -- Embedding the Full Functionality of the Amazon Quick Sight Console for
         -- Authenticated Users
-        -- Customizing Access to the Amazon Quick Console
+        -- Customizing Access to the Quick Console
         -- For more information about the high-level steps for embedding and for an interactive
-        -- demo of the ways you can customize embedding, visit the Amazon Quick
+        -- demo of the ways you can customize embedding, visit the Quick
         -- Developer Portal.
         QuickSightConsole: RegisteredUserQuickSightConsoleEmbeddingConfiguration
         -- The configuration details for embedding the Q search bar.
@@ -19799,8 +20599,8 @@ local record M
         -- cookie. If this is set to FALSE, the state of the user session is not persisted. The
         -- default is FALSE.
         StatePersistenceEnabled: boolean
-        -- The Amazon Quick user's Amazon Resource Name (ARN), for use with
-        -- QUICKSIGHT identity type. You can use this for any Amazon Quick users in your account (readers, authors, or admins) authenticated as one of the
+        -- The Quick user's Amazon Resource Name (ARN), for use with
+        -- QUICKSIGHT identity type. You can use this for any Quick users in your account (readers, authors, or admins) authenticated as one of the
         -- following:
         -- Active Directory (AD) users or group members
         -- Invited nonfederated users
@@ -19905,8 +20705,6 @@ local record M
         UserArn: string
     end
 
-    -- /////////////////////////
-    -- /////////////////////////
     record GetIdentityContextInput
         -- The ID for the Amazon Web Services account that the user whose identity context you want to retrieve is in. Currently, you use the ID for the Amazon Web Services account that contains your Quick Sight account.
         AwsAccountId: string
@@ -19934,6 +20732,38 @@ local record M
         Context: string
     end
 
+    enum PolicyType
+        "LIMITS_PROFILE"
+        "CUSTOM_PERMISSIONS"
+    end
+
+    record GetPolicyAssignmentInput
+        -- The ID of the Amazon Web Services account that contains the principal.
+        AccountId: string
+        -- The type of policy to describe. Choose one of the following values:
+        -- LIMITS_PROFILE – A limits profile that sets resource usage
+        -- limits.
+        -- CUSTOM_PERMISSIONS – A custom permissions profile that restricts the
+        -- capabilities available to a principal.
+        PolicyType: string
+        -- The ARN of the user, group, or account.
+        PrincipalArn: string
+    end
+
+    record GetPolicyAssignmentOutput
+        -- The ARN of the policy that the principal has. The response doesn't include this value if the
+        -- principal has no policy of the requested type.
+        PolicyArn: string
+        -- The display name of the assigned policy. This value is absent if the policy has no name or the name
+        -- can't be retrieved.
+        PolicyName: string
+        -- The date and time that the assignment was last updated.
+        UpdatedAt: number
+        -- The current revision of the assignment. Pass this value in a later PutPolicyAssignment or
+        -- DeletePolicyAssignment request to make sure that the assignment hasn't changed.
+        Revision: number
+    end
+
     record GetSessionEmbedUrlInput
         -- The ID for the Amazon Web Services account associated with your Amazon Quick Sight
         -- subscription.
@@ -19956,8 +20786,8 @@ local record M
         -- How many minutes the session is valid. The session lifetime must be 15-600
         -- minutes.
         SessionLifetimeInMinutes: number
-        -- The Amazon Quick user's Amazon Resource Name (ARN), for use with
-        -- QUICKSIGHT identity type. You can use this for any type of Amazon Quick users in your account (readers, authors, or admins). They need to be
+        -- The Quick user's Amazon Resource Name (ARN), for use with
+        -- QUICKSIGHT identity type. You can use this for any type of Quick users in your account (readers, authors, or admins). They need to be
         -- authenticated as one of the following:
         -- Active Directory (AD) users or group members
         -- Invited nonfederated users
@@ -20007,6 +20837,54 @@ local record M
         AssignmentName: string
         -- Assignment status.
         AssignmentStatus: string
+    end
+
+    -- The identity provider details to update.
+    record IdpAuthorizingConfigurationDetailUpdateInput
+        -- The configuration for an external IdP with a public client.
+        ExternalIdpPublicAuthCode: ExternalIdpPublicAuthCodeAuthorizingConfig
+        -- The configuration for an external IdP with a confidential client.
+        ExternalIdpConfidentialAuthCode: ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput
+    end
+
+    -- The identity provider settings to update. To manage client secrets, use the client secret operations instead.
+    record IdpAuthorizingConfigUpdateInput
+        -- How users of the access control application are authenticated.
+        IdpAuthorizingType: string
+        -- The details of the external IdP configuration. This is present when the IdpAuthorizingType is EXTERNAL_IDP_PUBLIC_AUTH_CODE or EXTERNAL_IDP_CONFIDENTIAL_AUTH_CODE.
+        IdpAuthorizingConfigurationDetailInput: IdpAuthorizingConfigurationDetailUpdateInput
+        -- A trusted token issuer configuration. When you provide it, Quick Sight authenticates the user with the external IdP and then exchanges the token with IAM Identity Center through the specified trusted token issuer. You can't change it after the application is created.
+        IdcTrustedTokenIssuerConfiguration: IdcTrustedTokenIssuerConfig
+    end
+
+    -- An association between an inbound connector and an access control application.
+    record InboundConnectorApplicationAssociationSummary
+        -- The ARN of the associated access control application.
+        AccessControlApplicationArn: string
+        -- The time when the association was created.
+        CreatedTime: number
+    end
+
+    -- A summary of an inbound connector, including its ID, ARN, name, status, tenant URL, configuration, and timestamps.
+    record InboundConnectorSummary
+        -- The ID of the inbound connector.
+        InboundConnectorId: string
+        -- The ARN of the inbound connector.
+        Arn: string
+        -- The name of the inbound connector.
+        Name: string
+        -- The status of the inbound connector.
+        Status: string
+        -- The time when the inbound connector was created.
+        CreatedTime: number
+        -- The time when the inbound connector was last updated.
+        LastUpdatedTime: number
+        -- The endpoint URL that clients use to reach Quick Sight through the inbound connector.
+        TenantUrl: string
+        -- The configuration of the inbound connector.
+        InboundConnectorConfiguration: InboundConnectorConfig
+        -- The description of the inbound connector.
+        Description: string
     end
 
     enum IncludeGeneratedAnswer
@@ -20091,6 +20969,28 @@ local record M
         PrimaryOwnerArn: string
         -- The username of the primary owner of the knowledge base.
         PrimaryOwnerUsername: string
+    end
+
+    record ListAccessControlApplicationsInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The namespace to filter by. If you don't specify a namespace, access control applications in all namespaces are returned.
+        Namespace: string
+        -- The maximum number of results to return. The default is 100.
+        MaxResults: number
+        -- The token for the next set of results, or null if there are no more results.
+        NextToken: string
+    end
+
+    record ListAccessControlApplicationsOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- A list of access control application summaries.
+        AccessControlApplications: {AccessControlApplicationSummary}
+        -- The token for the next set of results, or null if there are no more results.
+        NextToken: string
     end
 
     record ListActionConnectorsInput
@@ -20567,6 +21467,50 @@ local record M
         RequestId: string
     end
 
+    record ListInboundConnectorApplicationAssociationsInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the inbound connector.
+        InboundConnectorId: string
+        -- The maximum number of results to return. The default is 100.
+        MaxResults: number
+        -- The token for the next set of results, or null if there are no more results.
+        NextToken: string
+    end
+
+    record ListInboundConnectorApplicationAssociationsOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- A list of the access control applications that are associated with the inbound connector.
+        ApplicationAssociations: {InboundConnectorApplicationAssociationSummary}
+        -- The token for the next set of results, or null if there are no more results.
+        NextToken: string
+    end
+
+    record ListInboundConnectorsInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The maximum number of results to return. The default is 100.
+        MaxResults: number
+        -- The token for the next set of results, or null if there are no more results.
+        NextToken: string
+        -- The inbound connector type to filter by.
+        Type: {string}
+    end
+
+    record ListInboundConnectorsOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- A list of inbound connector summaries.
+        InboundConnectorSummaries: {InboundConnectorSummary}
+        -- The token for the next set of results, or null if there are no more results.
+        NextToken: string
+    end
+
     record ListIngestionsInput
         -- The ID of the dataset used in the ingestion.
         DataSetId: string
@@ -20581,6 +21525,30 @@ local record M
     record ListIngestionsOutput
         -- A list of the ingestions.
         Ingestions: {Ingestion}
+        -- The token for the next set of results, or null if there are no more results.
+        NextToken: string
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The HTTP status of the request.
+        Status: number
+    end
+
+    record ListKnowledgeBaseRefreshSchedulesInput
+        -- The ID of the Amazon Web Services account that contains the knowledge base.
+        AwsAccountId: string
+        -- The unique identifier for the knowledge base.
+        KnowledgeBaseId: string
+        -- The token for the next set of results. If you don't specify a value, the request returns the first page of results.
+        NextToken: string
+        -- The maximum number of results to return in a single page. Valid values are 1 through 100. If you don't specify a value, the default is 25.
+        MaxResults: number
+    end
+
+    record ListKnowledgeBaseRefreshSchedulesOutput
+        -- A list of refresh schedules for the knowledge base.
+        ScheduleSummaries: {KnowledgeBaseRefreshScheduleSummary}
+        -- The Amazon Resource Name (ARN) of the knowledge base that the schedules apply to.
+        KnowledgeBaseArn: string
         -- The token for the next set of results, or null if there are no more results.
         NextToken: string
         -- The Amazon Web Services request ID for this operation.
@@ -20686,6 +21654,50 @@ local record M
         RequestId: string
         -- The HTTP status of the request.
         Status: number
+    end
+
+    enum PrincipalType
+        "USER"
+        "GROUP"
+        "ACCOUNT"
+    end
+
+    record ListPrincipalsForPolicyInput
+        -- The ID of the Amazon Web Services account that contains the policy.
+        AccountId: string
+        -- The ARN of the policy.
+        PolicyArn: string
+        -- An optional filter that limits the results to principals of the specified type. If you don't specify
+        -- a value, the operation returns principals of all types. You can specify one of the following
+        -- values:
+        -- USER – An Amazon Quick Sight user.
+        -- GROUP – An Amazon Quick Sight group.
+        -- ACCOUNT – The Amazon Quick Sight account.
+        PrincipalType: string
+        -- The maximum number of results to return in a single call. Valid range is 1–100. If you don't specify
+        -- a value, the operation returns up to 100 results.
+        MaxResults: number
+        -- The token returned by a previous call. Use it to get the next page of results.
+        NextToken: string
+    end
+
+    -- A principal that a governance policy is assigned to.
+    record PolicyPrincipal
+        -- The ARN of the user, group, or account.
+        PrincipalArn: string
+        -- The type of the principal.
+        PrincipalType: string
+        -- The date and time that the assignment was last updated.
+        UpdatedAt: number
+        -- The current revision of the assignment.
+        Revision: number
+    end
+
+    record ListPrincipalsForPolicyOutput
+        -- A list of principals that the policy is assigned to.
+        Principals: {PolicyPrincipal}
+        -- The token for the next page of results. This value is absent if there are no more results.
+        NextToken: string
     end
 
     record ListRefreshSchedulesInput
@@ -21406,6 +22418,35 @@ local record M
         Status: number
     end
 
+    record PutPolicyAssignmentInput
+        -- The ID of the Amazon Web Services account that contains the policy and the principal.
+        AccountId: string
+        -- The Amazon Resource Name (ARN) of the policy to assign.
+        PolicyArn: string
+        -- The ARN of the user, group, or account to assign the policy to.
+        PrincipalArn: string
+        -- The ARN of the policy that you expect the principal to have before this request. If the principal has
+        -- a different policy of the same type, or no policy of that type, the request fails with a
+        -- ConflictException and makes no change. If you don't specify a value, the operation doesn't
+        -- check the existing assignment.
+        ExistingPolicyArn: string
+        -- The revision of the assignment from your most recent read. If the assignment has changed since that
+        -- revision, the request fails with a ConflictException. If you don't specify a value, the
+        -- operation doesn't check the revision.
+        Revision: number
+    end
+
+    record PutPolicyAssignmentOutput
+        -- The ARN of the policy that is now assigned to the principal.
+        PolicyArn: string
+        -- The ARN of the policy that this request replaced. This value is absent if the principal had no policy
+        -- of this type before the request.
+        ReplacedPolicyArn: string
+        -- The revision of the assignment after this request. Use this value in later requests to detect
+        -- concurrent changes.
+        Revision: number
+    end
+
     record RegisterUserInput
         -- The identity type that your Quick Sight account uses to manage the identity of users.
         IdentityType: string
@@ -22056,7 +23097,7 @@ local record M
     -- A structure that contains information on the anonymous user configuration.
     record SnapshotAnonymousUser
         -- The tags to be used for row-level security (RLS). Make sure that the relevant datasets have RLS tags configured before you start a snapshot export job. You can configure the RLS tags of a dataset with a DataSet$RowLevelPermissionTagConfiguration API call.
-        -- These are not the tags that are used for Amazon Web Services resource tagging. For more information on row level security in Amazon Quick Sight, see Using Row-Level Security (RLS) with Tagsin the Amazon Quick User Guide.
+        -- These are not the tags that are used for Amazon Web Services resource tagging. For more information on row level security in Amazon Quick Sight, see Using Row-Level Security (RLS) with Tagsin the Quick User Guide.
         RowLevelPermissionTags: {SessionTag}
     end
 
@@ -22136,6 +23177,64 @@ local record M
         RequestId: string
         -- The HTTP status of the request.
         Status: number
+    end
+
+    record UpdateAccessControlApplicationInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the access control application.
+        ApplicationId: string
+        -- The new name of the access control application.
+        Name: string
+        -- The new description of the access control application.
+        Description: string
+        -- The identity provider settings to update, such as the client ID and issuer URL. You can't change the IdpAuthorizingType or the trusted token issuer. To manage client secrets, use the client secret operations.
+        IdpAuthorizingConfiguration: IdpAuthorizingConfigUpdateInput
+        -- The Quick Sight authentication settings to update, such as redirect URIs. You can't change the QuickAuthenticationType.
+        QuickAuthenticationConfiguration: QuickAuthenticationConfigInput
+        -- The new status of the access control application.
+        Status: string
+    end
+
+    record UpdateAccessControlApplicationOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The ID of the access control application.
+        ApplicationId: string
+        -- The ARN of the access control application.
+        Arn: string
+        -- The status of the access control application.
+        AccessControlApplicationStatus: string
+        -- The time when the access control application was last updated.
+        LastUpdatedTime: number
+    end
+
+    record UpdateAccessControlApplicationSecretInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the access control application.
+        ApplicationId: string
+        -- The ID of the client secret.
+        ClientSecretId: string
+        -- The Region ARNs to add or replace. The Region in each ARN must match its key.
+        UpdateRegionalSecretManagerArns: {string : string}
+        -- The Regions whose ARNs to remove. You can't remove the last remaining Region. To remove it, delete the client secret instead.
+        RemoveRegionalSecretManagerArns: {string}
+    end
+
+    record UpdateAccessControlApplicationSecretOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The ID of the client secret.
+        ClientSecretId: string
+        -- The time when the client secret was updated.
+        UpdatedAt: number
+        -- The Region ARNs of the client secret after the update.
+        RegionalSecretManagerArns: {string : string}
     end
 
     record UpdateAccountCustomizationInput
@@ -22641,6 +23740,10 @@ local record M
         -- data is structured for an analysis, including table mappings and row-level security configurations.
         -- Required when using the new data preparation experience.
         SemanticModelConfiguration: SemanticModelConfiguration
+        -- A list of unmaterialized calculated columns for the dataset. These columns are computed
+        -- at analysis time and are not stored in the prepared data.
+        -- You can only use this with the new data preparation experience.
+        UnmaterializedCalculatedColumns: {UnmaterializedCalculatedColumn}
     end
 
     record UpdateDataSetOutput
@@ -22970,6 +24073,54 @@ local record M
         Status: number
     end
 
+    record UpdateInboundConnectorInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the inbound connector.
+        InboundConnectorId: string
+        -- The new name of the inbound connector.
+        Name: string
+        -- The new description of the inbound connector.
+        Description: string
+        -- The new configuration of the inbound connector. You can't change the InboundConnectorType.
+        InboundConnectorConfiguration: InboundConnectorConfig
+        -- The new status of the inbound connector.
+        InboundConnectorStatus: string
+    end
+
+    record UpdateInboundConnectorOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The ID of the inbound connector.
+        InboundConnectorId: string
+        -- The ARN of the inbound connector.
+        Arn: string
+        -- The status of the inbound connector.
+        InboundConnectorStatus: string
+        -- The time when the inbound connector was last updated.
+        LastUpdatedTime: number
+    end
+
+    record UpdateInboundConnectorApplicationAssociationsInput
+        -- The ID of the Amazon Web Services account that contains the Quick Sight account.
+        AwsAccountId: string
+        -- The ID of the inbound connector.
+        InboundConnectorId: string
+        -- The ARNs of up to 20 access control applications to associate with the inbound connector. ARNs that are already associated are ignored.
+        AssociateAccessControlApplications: {string}
+        -- The ARNs of up to 20 access control applications to disassociate from the inbound connector. ARNs that aren't associated are ignored.
+        DisassociateAccessControlApplications: {string}
+    end
+
+    record UpdateInboundConnectorApplicationAssociationsOutput
+        -- The HTTP status of the request.
+        Status: number
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+    end
+
     record UpdateIpRestrictionInput
         -- The ID of the Amazon Web Services account that contains the IP rules.
         AwsAccountId: string
@@ -23062,6 +24213,32 @@ local record M
         KnowledgeBaseId: string
         -- The resource permissions for the knowledge base.
         Permissions: {ResourcePermission}
+        -- The Amazon Web Services request ID for this operation.
+        RequestId: string
+        -- The HTTP status of the request.
+        Status: number
+    end
+
+    record UpdateKnowledgeBaseRefreshScheduleInput
+        -- The ID of the Amazon Web Services account that contains the knowledge base.
+        AwsAccountId: string
+        -- The unique identifier for the knowledge base.
+        KnowledgeBaseId: string
+        -- The unique identifier for the refresh schedule to update.
+        ScheduleId: string
+        -- The frequency configuration for the refresh schedule. The frequency configuration specifies how often the schedule runs and, for weekly or monthly schedules, the day on which it runs. If you don't specify this parameter, the schedule keeps its existing frequency.
+        ScheduleFrequency: KnowledgeBaseRefreshFrequency
+        -- The date and time, in ISO 8601 format, after which the schedule can start refreshing the knowledge base. The first refresh runs at the next scheduled time after this date and time. If you don't specify this parameter, the schedule keeps its existing start time.
+        StartTime: number
+        -- The state of the refresh schedule. A schedule that isn't ENABLED doesn't run refreshes. If you don't specify this parameter, the schedule keeps its existing state.
+        State: string
+    end
+
+    record UpdateKnowledgeBaseRefreshScheduleOutput
+        -- The unique identifier for the refresh schedule.
+        ScheduleId: string
+        -- The Amazon Resource Name (ARN) of the knowledge base that the schedule applies to.
+        KnowledgeBaseArn: string
         -- The Amazon Web Services request ID for this operation.
         RequestId: string
         -- The HTTP status of the request.

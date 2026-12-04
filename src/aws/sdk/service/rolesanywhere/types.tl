@@ -35,6 +35,31 @@ local record M
         value: string
     end
 
+    enum TipStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    enum TipSubjectSource
+        "x509SAN/URI"
+        "x509Subject/CN"
+    end
+
+    enum TipSubjectType
+        "user"
+        "workload"
+    end
+
+    -- The trusted identity propagation (TIP) settings of a profile. When you enable TIP, sessions from the profile include the identity from the certificate in aws:OriginIdentity condition keys, which callers can't set.
+    record TipConfiguration
+        -- Specifies whether you use trusted identity propagation (TIP) for the profile. This field supports the following values: ENABLED – Sessions from the profile include the aws:OriginIdentity condition keys. DISABLED – Sessions from the profile don't include these keys.
+        status: string
+        -- Specifies whether the certificates for the profile identify workloads or people. This field supports the following values: workload – The certificates identify workloads. user – The certificates identify people. Sessions include the value in aws:OriginIdentity/SubjectType. If you omit this field, sessions don't include that key.
+        subjectType: string
+        -- The certificate field whose value becomes the subject, aws:OriginIdentity/Subject. This field supports the following values: x509Subject/CN (default) – The common name (CN) in the certificate's Subject. x509SAN/URI – The first URI in the certificate's Subject Alternative Name (SAN) extension. The profile's attribute mappings must include a rule for this field, and the default attribute mappings include one for each value. If the certificate has no value for the field, CreateSession denies the request.
+        subjectSource: string
+    end
+
     record CreateProfileInput
         -- The name of the profile.
         name: string
@@ -56,6 +81,8 @@ local record M
         acceptRoleSessionName: boolean
         -- An alias for the profile. When you set an alias, the response includes the alias ARN of the profile in aliasArn. An alias name contains 1 to 256 characters. It must begin with a letter (A-Z or a-z). It can contain only letters (A-Z and a-z), numbers (0-9), underscores (_), hyphens (-), and forward slashes (/). A forward slash can appear only between two other characters, so an alias name can't end with a forward slash or contain two in a row. Alias names that begin with aws/, in any combination of uppercase and lowercase letters, are reserved. Alias names are case sensitive. The alias name must be unique among resources of the same type in your account and Region. If another resource of the same type already has the alias, the request fails with a ValidationException. An invalid or reserved alias name also causes a ValidationException. If you omit this parameter or specify an empty string, the resource is created without an alias.
         aliasName: string
+        -- The trusted identity propagation (TIP) settings for the profile. When you enable TIP, sessions from the profile include the identity from the certificate in aws:OriginIdentity condition keys. If you omit this parameter, the profile doesn't use TIP.
+        tipConfiguration: TipConfiguration
     end
 
     -- The state of the profile after a read or write operation.
@@ -92,6 +119,8 @@ local record M
         aliasName: string
         -- The alias ARN of the profile, in the form arn:partition:rolesanywhere:region:account:alias/profile/alias-name . Present only if the profile has an alias. You can use the alias ARN in place of the resource ID or ARN in the request parameters whose descriptions say that they accept an alias ARN. Don't use the alias ARN in Identity and Access Management (IAM) policies. A policy statement that names an alias ARN doesn't apply to the resource that holds the alias. Write policies with the ARN that contains the resource ID instead.
         aliasArn: string
+        -- The trusted identity propagation (TIP) settings of the profile.
+        tipConfiguration: TipConfiguration
         -- The alias that the resource had before the update request. IAM Roles Anywhere returns this value only in the response to an update request that changed or removed an existing alias. It isn't returned when the alias was unchanged, when the resource had no alias before the request, or by other operations.
         previousAliasName: string
     end
@@ -603,6 +632,8 @@ local record M
         acceptRoleSessionName: boolean
         -- The alias for the profile. You can use this parameter in the following ways: To set or change the alias, specify the new alias name. After the change, the previous alias ARN no longer identifies the resource. You can then assign the previous alias to another resource of the same type. A change can take a short time to take effect for requests that use an alias ARN. To remove the alias, specify an empty string. To keep the current alias, omit this parameter. An alias name contains 1 to 256 characters. It must begin with a letter (A-Z or a-z). It can contain only letters (A-Z and a-z), numbers (0-9), underscores (_), hyphens (-), and forward slashes (/). A forward slash can appear only between two other characters, so an alias name can't end with a forward slash or contain two in a row. Alias names that begin with aws/, in any combination of uppercase and lowercase letters, are reserved. Alias names are case sensitive. The alias name must be unique among resources of the same type in your account and Region. If another resource of the same type already has the alias, the request fails with a ValidationException. An invalid or reserved alias name also causes a ValidationException.
         aliasName: string
+        -- The trusted identity propagation (TIP) settings for the profile. The settings that you specify replace the current settings, and a field that you omit returns to its default. If you omit this parameter, the TIP settings don't change.
+        tipConfiguration: TipConfiguration
     end
 
     record UpdateProfileOutput

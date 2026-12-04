@@ -40,6 +40,24 @@ function M.items_list_actors(client, input)
     })
 end
 
+--- Returns a page iterator for listAgentInsights.
+function M.pages_list_agent_insights(client, input)
+    return paginator.pages(client, "listAgentInsights", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "agentInsights",
+    })
+end
+
+--- Returns an item iterator for listAgentInsights.
+function M.items_list_agent_insights(client, input)
+    return paginator.items(client, "listAgentInsights", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "agentInsights",
+    })
+end
+
 --- Returns a page iterator for listBatchEvaluations.
 function M.pages_list_batch_evaluations(client, input)
     return paginator.pages(client, "listBatchEvaluations", input, {
@@ -55,6 +73,24 @@ function M.items_list_batch_evaluations(client, input)
         input_token = "nextToken",
         output_token = "nextToken",
         items = "batchEvaluations",
+    })
+end
+
+--- Returns a page iterator for listDatasetGenerations.
+function M.pages_list_dataset_generations(client, input)
+    return paginator.pages(client, "listDatasetGenerations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "datasetGenerations",
+    })
+end
+
+--- Returns an item iterator for listDatasetGenerations.
+function M.items_list_dataset_generations(client, input)
+    return paginator.items(client, "listDatasetGenerations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "datasetGenerations",
     })
 end
 

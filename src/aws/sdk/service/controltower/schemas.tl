@@ -883,6 +883,19 @@ M.EnabledBaselineInheritanceDrift = schema.new({
     },
 })
 
+M.EnabledBaselineSourceDrift = schema.new({
+    id = id.from(_N, "EnabledBaselineSourceDrift"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "EnabledBaselineSourceDrift", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.EnabledBaselineDriftTypes = schema.new({
     id = id.from(_N, "EnabledBaselineDriftTypes"),
     type = "structure",
@@ -893,6 +906,13 @@ M.EnabledBaselineDriftTypes = schema.new({
             name = "inheritance",
             target_id = id.from(_N, "EnabledBaselineInheritanceDrift"),
             target = M.EnabledBaselineInheritanceDrift,
+        }),
+        source = schema.new({
+            id = id.from(_N, "EnabledBaselineDriftTypes", "source"),
+            type = "structure",
+            name = "source",
+            target_id = id.from(_N, "EnabledBaselineSourceDrift"),
+            target = M.EnabledBaselineSourceDrift,
         }),
     },
 })
@@ -1075,6 +1095,13 @@ M.EnabledBaselineFilter = schema.new({
             id = id.from(_N, "EnabledBaselineFilter", "inheritanceDriftStatuses"),
             type = "list",
             name = "inheritanceDriftStatuses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        sourceDriftStatuses = schema.new({
+            id = id.from(_N, "EnabledBaselineFilter", "sourceDriftStatuses"),
+            type = "list",
+            name = "sourceDriftStatuses",
             target_id = prelude.Document.id,
             list_member = prelude.String,
         }),

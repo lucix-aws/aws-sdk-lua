@@ -36,6 +36,7 @@ local record Client
     getBillEstimate: function(Client, types.GetBillEstimateInput, ? base_client.InvokeOptions): async.Operation<types.GetBillEstimateOutput>
     getBillScenario: function(Client, types.GetBillScenarioInput, ? base_client.InvokeOptions): async.Operation<types.GetBillScenarioOutput>
     getPreferences: function(Client, types.GetPreferencesInput, ? base_client.InvokeOptions): async.Operation<types.GetPreferencesOutput>
+    getUsageLinesEstimatedCost: function(Client, types.GetUsageLinesEstimatedCostOperationInput, ? base_client.InvokeOptions): async.Operation<types.GetUsageLinesEstimatedCostOutput>
     getWorkloadEstimate: function(Client, types.GetWorkloadEstimateInput, ? base_client.InvokeOptions): async.Operation<types.GetWorkloadEstimateOutput>
     listBillEstimateCommitments: function(Client, types.ListBillEstimateCommitmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListBillEstimateCommitmentsOutput>
     listBillEstimateInputCommitmentModifications: function(Client, types.ListBillEstimateInputCommitmentModificationsInput, ? base_client.InvokeOptions): async.Operation<types.ListBillEstimateInputCommitmentModificationsOutput>
@@ -168,6 +169,10 @@ end
 
 function C:getPreferences(input: types.GetPreferencesInput, options?: base_client.InvokeOptions): async.Operation<types.GetPreferencesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPreferences as schema.OperationSchema, input, options) as async.Operation<types.GetPreferencesOutput>
+end
+
+function C:getUsageLinesEstimatedCost(input: types.GetUsageLinesEstimatedCostOperationInput, options?: base_client.InvokeOptions): async.Operation<types.GetUsageLinesEstimatedCostOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetUsageLinesEstimatedCost as schema.OperationSchema, input, options) as async.Operation<types.GetUsageLinesEstimatedCostOutput>
 end
 
 function C:getWorkloadEstimate(input: types.GetWorkloadEstimateInput, options?: base_client.InvokeOptions): async.Operation<types.GetWorkloadEstimateOutput>

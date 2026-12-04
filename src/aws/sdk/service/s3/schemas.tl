@@ -100,6 +100,8 @@ M.EncryptionTypeList = schema.new({ type = "list", list_member = prelude.String 
 
 M.FilterRuleList = schema.new({ type = "list", list_member = M.FilterRule })
 
+M.ReplicationPrefixList = schema.new({ type = "list", list_member = prelude.String })
+
 M.AbacStatus = schema.new({
     id = id.from(_N, "AbacStatus"),
     type = "structure",
@@ -205,6 +207,15 @@ M.AbortMultipartUploadOutput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.HTTP_HEADER] = { name = "x-amz-request-charged" },
+            },
+        }),
+        VersionId = schema.new({
+            id = id.from(_N, "AbortMultipartUploadOutput", "VersionId"),
+            type = "string",
+            name = "VersionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-version-id" },
             },
         }),
     },
@@ -2476,6 +2487,15 @@ M.CreateMultipartUploadOutput = schema.new({
                 [traits.HTTP_HEADER] = { name = "x-amz-checksum-type" },
             },
         }),
+        VersionId = schema.new({
+            id = id.from(_N, "CreateMultipartUploadOutput", "VersionId"),
+            type = "string",
+            name = "VersionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-version-id" },
+            },
+        }),
     },
 })
 
@@ -4183,6 +4203,68 @@ M.GetBucketCorsOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "CORSRule" },
                 [traits.XML_FLATTENED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBucketDefaultStorageClassInput = schema.new({
+    id = id.from(_N, "GetBucketDefaultStorageClassRequest"),
+    type = "structure",
+    members = {
+        Bucket = schema.new({
+            id = id.from(_N, "GetBucketDefaultStorageClassInput", "Bucket"),
+            type = "string",
+            name = "Bucket",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ExpectedBucketOwner = schema.new({
+            id = id.from(_N, "GetBucketDefaultStorageClassInput", "ExpectedBucketOwner"),
+            type = "string",
+            name = "ExpectedBucketOwner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-expected-bucket-owner" },
+            },
+        }),
+    },
+})
+
+M.DefaultStorageClassConfiguration = schema.new({
+    id = id.from(_N, "DefaultStorageClassConfiguration"),
+    type = "structure",
+    traits = {
+        [traits.XML_NAME] = { name = "DefaultStorageClassConfiguration" },
+    },
+    members = {
+        DefaultStorageClass = schema.new({
+            id = id.from(_N, "DefaultStorageClassConfiguration", "DefaultStorageClass"),
+            type = "string",
+            name = "DefaultStorageClass",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBucketDefaultStorageClassOutput = schema.new({
+    id = id.from(_N, "GetBucketDefaultStorageClassOutput"),
+    type = "structure",
+    members = {
+        DefaultStorageClassConfiguration = schema.new({
+            id = id.from(_N, "GetBucketDefaultStorageClassOutput", "DefaultStorageClassConfiguration"),
+            type = "structure",
+            name = "DefaultStorageClassConfiguration",
+            target_id = id.from(_N, "DefaultStorageClassConfiguration"),
+            target = M.DefaultStorageClassConfiguration,
+            traits = {
+                [traits.HTTP_PAYLOAD] = {},
             },
         }),
     },
@@ -6293,6 +6375,22 @@ M.DeleteMarkerReplication = schema.new({
     },
 })
 
+M.UseSourceMultiRegionKey = schema.new({
+    id = id.from(_N, "UseSourceMultiRegionKey"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "UseSourceMultiRegionKey", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.EncryptionConfiguration = schema.new({
     id = id.from(_N, "EncryptionConfiguration"),
     type = "structure",
@@ -6302,6 +6400,13 @@ M.EncryptionConfiguration = schema.new({
             type = "string",
             name = "ReplicaKmsKeyID",
             target_id = prelude.String.id,
+        }),
+        UseSourceMultiRegionKey = schema.new({
+            id = id.from(_N, "EncryptionConfiguration", "UseSourceMultiRegionKey"),
+            type = "structure",
+            name = "UseSourceMultiRegionKey",
+            target_id = id.from(_N, "UseSourceMultiRegionKey"),
+            target = M.UseSourceMultiRegionKey,
         }),
     },
 })
@@ -6440,6 +6545,62 @@ M.ExistingObjectReplication = schema.new({
     },
 })
 
+M.ReplicationRuleOrOperator = schema.new({
+    id = id.from(_N, "ReplicationRuleOrOperator"),
+    type = "structure",
+    members = {
+        Prefixes = schema.new({
+            id = id.from(_N, "ReplicationRuleOrOperator", "Prefixes"),
+            type = "list",
+            name = "Prefixes",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "Prefix" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Prefix" },
+                [traits.XML_FLATTENED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "ReplicationRuleOrOperator", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Tag" },
+                [traits.XML_FLATTENED] = {},
+            },
+        }),
+    },
+})
+
+M.ReplicationRuleNotOperator = schema.new({
+    id = id.from(_N, "ReplicationRuleNotOperator"),
+    type = "structure",
+    members = {
+        Prefix = schema.new({
+            id = id.from(_N, "ReplicationRuleNotOperator", "Prefix"),
+            type = "string",
+            name = "Prefix",
+            target_id = prelude.String.id,
+        }),
+        Tag = schema.new({
+            id = id.from(_N, "ReplicationRuleNotOperator", "Tag"),
+            type = "structure",
+            name = "Tag",
+            target_id = id.from(_N, "Tag"),
+            target = M.Tag,
+        }),
+        Or = schema.new({
+            id = id.from(_N, "ReplicationRuleNotOperator", "Or"),
+            type = "structure",
+            name = "Or",
+            target_id = id.from(_N, "ReplicationRuleOrOperator"),
+            target = M.ReplicationRuleOrOperator,
+        }),
+    },
+})
+
 M.ReplicationRuleAndOperator = schema.new({
     id = id.from(_N, "ReplicationRuleAndOperator"),
     type = "structure",
@@ -6460,6 +6621,13 @@ M.ReplicationRuleAndOperator = schema.new({
                 [traits.XML_NAME] = { name = "Tag" },
                 [traits.XML_FLATTENED] = {},
             },
+        }),
+        Not = schema.new({
+            id = id.from(_N, "ReplicationRuleAndOperator", "Not"),
+            type = "structure",
+            name = "Not",
+            target_id = id.from(_N, "ReplicationRuleNotOperator"),
+            target = M.ReplicationRuleNotOperator,
         }),
     },
 })
@@ -6487,6 +6655,13 @@ M.ReplicationRuleFilter = schema.new({
             name = "And",
             target_id = id.from(_N, "ReplicationRuleAndOperator"),
             target = M.ReplicationRuleAndOperator,
+        }),
+        Not = schema.new({
+            id = id.from(_N, "ReplicationRuleFilter", "Not"),
+            type = "structure",
+            name = "Not",
+            target_id = id.from(_N, "ReplicationRuleNotOperator"),
+            target = M.ReplicationRuleNotOperator,
         }),
     },
 })
@@ -8880,6 +9055,308 @@ M.GetObjectTorrentOutput = schema.new({
     },
 })
 
+M.GetPartInput = schema.new({
+    id = id.from(_N, "GetPartRequest"),
+    type = "structure",
+    members = {
+        Bucket = schema.new({
+            id = id.from(_N, "GetPartInput", "Bucket"),
+            type = "string",
+            name = "Bucket",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Key = schema.new({
+            id = id.from(_N, "GetPartInput", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Range = schema.new({
+            id = id.from(_N, "GetPartInput", "Range"),
+            type = "string",
+            name = "Range",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "Range" },
+            },
+        }),
+        RequestPayer = schema.new({
+            id = id.from(_N, "GetPartInput", "RequestPayer"),
+            type = "string",
+            name = "RequestPayer",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-request-payer" },
+            },
+        }),
+        UploadId = schema.new({
+            id = id.from(_N, "GetPartInput", "UploadId"),
+            type = "string",
+            name = "UploadId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "uploadId" },
+            },
+        }),
+        PartNumber = schema.new({
+            id = id.from(_N, "GetPartInput", "PartNumber"),
+            type = "integer",
+            name = "PartNumber",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "partNumber" },
+            },
+        }),
+        ExpectedBucketOwner = schema.new({
+            id = id.from(_N, "GetPartInput", "ExpectedBucketOwner"),
+            type = "string",
+            name = "ExpectedBucketOwner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-expected-bucket-owner" },
+            },
+        }),
+        ChecksumMode = schema.new({
+            id = id.from(_N, "GetPartInput", "ChecksumMode"),
+            type = "string",
+            name = "ChecksumMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-mode" },
+            },
+        }),
+    },
+})
+
+M.GetPartOutput = schema.new({
+    id = id.from(_N, "GetPartOutput"),
+    type = "structure",
+    members = {
+        Body = schema.new({
+            id = id.from(_N, "GetPartOutput", "Body"),
+            type = "blob",
+            name = "Body",
+            target_id = prelude.Blob.id,
+            traits = {
+                [traits.DEFAULT] = { value = "" },
+                [traits.HTTP_PAYLOAD] = {},
+                [traits.STREAMING] = {},
+            },
+            direct_traits = {
+                [traits.DEFAULT] = { value = "" },
+                [traits.HTTP_PAYLOAD] = {},
+            },
+        }),
+        AcceptRanges = schema.new({
+            id = id.from(_N, "GetPartOutput", "AcceptRanges"),
+            type = "string",
+            name = "AcceptRanges",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "accept-ranges" },
+            },
+        }),
+        ContentLength = schema.new({
+            id = id.from(_N, "GetPartOutput", "ContentLength"),
+            type = "long",
+            name = "ContentLength",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "Content-Length" },
+            },
+        }),
+        ETag = schema.new({
+            id = id.from(_N, "GetPartOutput", "ETag"),
+            type = "string",
+            name = "ETag",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "ETag" },
+            },
+        }),
+        MultipartUploadStatus = schema.new({
+            id = id.from(_N, "GetPartOutput", "MultipartUploadStatus"),
+            type = "string",
+            name = "MultipartUploadStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-multipart-upload-status" },
+            },
+        }),
+        ChecksumCRC32 = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumCRC32"),
+            type = "string",
+            name = "ChecksumCRC32",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-crc32" },
+            },
+        }),
+        ChecksumCRC32C = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumCRC32C"),
+            type = "string",
+            name = "ChecksumCRC32C",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-crc32c" },
+            },
+        }),
+        ChecksumCRC64NVME = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumCRC64NVME"),
+            type = "string",
+            name = "ChecksumCRC64NVME",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-crc64nvme" },
+            },
+        }),
+        ChecksumSHA1 = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumSHA1"),
+            type = "string",
+            name = "ChecksumSHA1",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-sha1" },
+            },
+        }),
+        ChecksumSHA256 = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumSHA256"),
+            type = "string",
+            name = "ChecksumSHA256",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-sha256" },
+            },
+        }),
+        ChecksumSHA512 = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumSHA512"),
+            type = "string",
+            name = "ChecksumSHA512",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-sha512" },
+            },
+        }),
+        ChecksumMD5 = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumMD5"),
+            type = "string",
+            name = "ChecksumMD5",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-md5" },
+            },
+        }),
+        ChecksumXXHASH64 = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumXXHASH64"),
+            type = "string",
+            name = "ChecksumXXHASH64",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-xxhash64" },
+            },
+        }),
+        ChecksumXXHASH3 = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumXXHASH3"),
+            type = "string",
+            name = "ChecksumXXHASH3",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-xxhash3" },
+            },
+        }),
+        ChecksumXXHASH128 = schema.new({
+            id = id.from(_N, "GetPartOutput", "ChecksumXXHASH128"),
+            type = "string",
+            name = "ChecksumXXHASH128",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-checksum-xxhash128" },
+            },
+        }),
+        VersionId = schema.new({
+            id = id.from(_N, "GetPartOutput", "VersionId"),
+            type = "string",
+            name = "VersionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-version-id" },
+            },
+        }),
+        ContentRange = schema.new({
+            id = id.from(_N, "GetPartOutput", "ContentRange"),
+            type = "string",
+            name = "ContentRange",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "Content-Range" },
+            },
+        }),
+        ServerSideEncryption = schema.new({
+            id = id.from(_N, "GetPartOutput", "ServerSideEncryption"),
+            type = "string",
+            name = "ServerSideEncryption",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-server-side-encryption" },
+            },
+        }),
+        SSEKMSKeyId = schema.new({
+            id = id.from(_N, "GetPartOutput", "SSEKMSKeyId"),
+            type = "string",
+            name = "SSEKMSKeyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-server-side-encryption-aws-kms-key-id" },
+            },
+        }),
+        BucketKeyEnabled = schema.new({
+            id = id.from(_N, "GetPartOutput", "BucketKeyEnabled"),
+            type = "boolean",
+            name = "BucketKeyEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-server-side-encryption-bucket-key-enabled" },
+            },
+        }),
+        StorageClass = schema.new({
+            id = id.from(_N, "GetPartOutput", "StorageClass"),
+            type = "string",
+            name = "StorageClass",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-storage-class" },
+            },
+        }),
+        RequestCharged = schema.new({
+            id = id.from(_N, "GetPartOutput", "RequestCharged"),
+            type = "string",
+            name = "RequestCharged",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-request-charged" },
+            },
+        }),
+    },
+})
+
+M.NoSuchPart = schema.new({
+    id = id.from(_N, "NoSuchPart"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+})
+
 M.GetPublicAccessBlockInput = schema.new({
     id = id.from(_N, "GetPublicAccessBlockRequest"),
     type = "structure",
@@ -10305,6 +10782,12 @@ M.MultipartUpload = schema.new({
             id = id.from(_N, "MultipartUpload", "ChecksumType"),
             type = "string",
             name = "ChecksumType",
+            target_id = prelude.String.id,
+        }),
+        VersionId = schema.new({
+            id = id.from(_N, "MultipartUpload", "VersionId"),
+            type = "string",
+            name = "VersionId",
             target_id = prelude.String.id,
         }),
     },
@@ -11736,6 +12219,15 @@ M.ListPartsOutput = schema.new({
             name = "ChecksumType",
             target_id = prelude.String.id,
         }),
+        VersionId = schema.new({
+            id = id.from(_N, "ListPartsOutput", "VersionId"),
+            type = "string",
+            name = "VersionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-version-id" },
+            },
+        }),
     },
 })
 
@@ -12083,6 +12575,64 @@ M.PutBucketCorsInput = schema.new({
 })
 
 M.PutBucketCorsOutput = prelude.Unit
+
+M.PutBucketDefaultStorageClassInput = schema.new({
+    id = id.from(_N, "PutBucketDefaultStorageClassRequest"),
+    type = "structure",
+    members = {
+        Bucket = schema.new({
+            id = id.from(_N, "PutBucketDefaultStorageClassInput", "Bucket"),
+            type = "string",
+            name = "Bucket",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ContentMD5 = schema.new({
+            id = id.from(_N, "PutBucketDefaultStorageClassInput", "ContentMD5"),
+            type = "string",
+            name = "ContentMD5",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "Content-MD5" },
+            },
+        }),
+        ChecksumAlgorithm = schema.new({
+            id = id.from(_N, "PutBucketDefaultStorageClassInput", "ChecksumAlgorithm"),
+            type = "string",
+            name = "ChecksumAlgorithm",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-sdk-checksum-algorithm" },
+            },
+        }),
+        ExpectedBucketOwner = schema.new({
+            id = id.from(_N, "PutBucketDefaultStorageClassInput", "ExpectedBucketOwner"),
+            type = "string",
+            name = "ExpectedBucketOwner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-expected-bucket-owner" },
+            },
+        }),
+        DefaultStorageClassConfiguration = schema.new({
+            id = id.from(_N, "PutBucketDefaultStorageClassInput", "DefaultStorageClassConfiguration"),
+            type = "structure",
+            name = "DefaultStorageClassConfiguration",
+            target_id = id.from(_N, "DefaultStorageClassConfiguration"),
+            target = M.DefaultStorageClassConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_PAYLOAD] = {},
+                [traits.XML_NAME] = { name = "DefaultStorageClassConfiguration" },
+            },
+        }),
+    },
+})
+
+M.PutBucketDefaultStorageClassOutput = prelude.Unit
 
 M.PutBucketEncryptionInput = schema.new({
     id = id.from(_N, "PutBucketEncryptionRequest"),
@@ -16502,6 +17052,15 @@ M.UploadPartOutput = schema.new({
                 [traits.HTTP_HEADER] = { name = "x-amz-request-charged" },
             },
         }),
+        VersionId = schema.new({
+            id = id.from(_N, "UploadPartOutput", "VersionId"),
+            type = "string",
+            name = "VersionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-version-id" },
+            },
+        }),
     },
 })
 
@@ -16842,6 +17401,15 @@ M.UploadPartCopyOutput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.HTTP_HEADER] = { name = "x-amz-request-charged" },
+            },
+        }),
+        VersionId = schema.new({
+            id = id.from(_N, "UploadPartCopyOutput", "VersionId"),
+            type = "string",
+            name = "VersionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "x-amz-version-id" },
             },
         }),
     },
@@ -17886,6 +18454,24 @@ M.GetBucketCors = schema.operation({
     },
 })
 
+M.GetBucketDefaultStorageClass = schema.operation({
+    id = id.from("com.amazonaws.s3", "GetBucketDefaultStorageClass"),
+    input = M.GetBucketDefaultStorageClassInput,
+    output = M.GetBucketDefaultStorageClassOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/?default-storage-class" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            Bucket = "Bucket",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            UseS3ExpressControlEndpoint = { value = true },
+        },
+    },
+})
+
 M.GetBucketEncryption = schema.operation({
     id = id.from("com.amazonaws.s3", "GetBucketEncryption"),
     input = M.GetBucketEncryptionInput,
@@ -18348,6 +18934,22 @@ M.GetObjectTorrent = schema.operation({
     },
 })
 
+M.GetPart = schema.operation({
+    id = id.from("com.amazonaws.s3", "GetPart"),
+    input = M.GetPartInput,
+    output = M.GetPartOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/{Key+}?part" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            Bucket = "Bucket",
+            Key = "Key",
+        },
+    },
+})
+
 M.GetPublicAccessBlock = schema.operation({
     id = id.from("com.amazonaws.s3", "GetPublicAccessBlock"),
     input = M.GetPublicAccessBlockInput,
@@ -18666,6 +19268,24 @@ M.PutBucketCors = schema.operation({
     output = M.PutBucketCorsOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/?cors" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+        [traits.CONTEXT_PARAMS] = {
+            Bucket = "Bucket",
+        },
+        [traits.STATIC_CONTEXT_PARAMS] = {
+            UseS3ExpressControlEndpoint = { value = true },
+        },
+    },
+})
+
+M.PutBucketDefaultStorageClass = schema.operation({
+    id = id.from("com.amazonaws.s3", "PutBucketDefaultStorageClass"),
+    input = M.PutBucketDefaultStorageClassInput,
+    output = M.PutBucketDefaultStorageClassOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/?default-storage-class" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -587,6 +587,56 @@ M.GetQueryOutput = schema.new({
     },
 })
 
+M.GraphSessionConfiguration = schema.new({
+    id = id.from(_N, "GraphSessionConfiguration"),
+    type = "structure",
+    members = {
+        minMemory = schema.new({
+            id = id.from(_N, "GraphSessionConfiguration", "minMemory"),
+            type = "integer",
+            name = "minMemory",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ProvisionedGraphConfiguration = schema.new({
+    id = id.from(_N, "ProvisionedGraphConfiguration"),
+    type = "structure",
+    members = {
+        memory = schema.new({
+            id = id.from(_N, "ProvisionedGraphConfiguration", "memory"),
+            type = "integer",
+            name = "memory",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ComputeConfiguration = schema.new({
+    id = id.from(_N, "ComputeConfiguration"),
+    type = "union",
+    members = {
+        provisionedGraph = schema.new({
+            id = id.from(_N, "ComputeConfiguration", "provisionedGraph"),
+            type = "structure",
+            name = "provisionedGraph",
+            target_id = id.from(_N, "ProvisionedGraphConfiguration"),
+            target = M.ProvisionedGraphConfiguration,
+        }),
+        graphSession = schema.new({
+            id = id.from(_N, "ComputeConfiguration", "graphSession"),
+            type = "structure",
+            name = "graphSession",
+            target_id = id.from(_N, "GraphSessionConfiguration"),
+            target = M.GraphSessionConfiguration,
+        }),
+    },
+})
+
 M.VectorSearchConfiguration = schema.new({
     id = id.from(_N, "VectorSearchConfiguration"),
     type = "structure",
@@ -660,9 +710,13 @@ M.CreateGraphInput = schema.new({
             type = "integer",
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
+        }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "CreateGraphInput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
         }),
     },
 })
@@ -721,6 +775,13 @@ M.CreateGraphOutput = schema.new({
             type = "integer",
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
+        }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "CreateGraphOutput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
         }),
         endpoint = schema.new({
             id = id.from(_N, "CreateGraphOutput", "endpoint"),
@@ -899,6 +960,13 @@ M.DeleteGraphOutput = schema.new({
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
         }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "DeleteGraphOutput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
+        }),
         endpoint = schema.new({
             id = id.from(_N, "DeleteGraphOutput", "endpoint"),
             type = "string",
@@ -1022,6 +1090,13 @@ M.GetGraphOutput = schema.new({
             type = "integer",
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
+        }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "GetGraphOutput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
         }),
         endpoint = schema.new({
             id = id.from(_N, "GetGraphOutput", "endpoint"),
@@ -1173,6 +1248,13 @@ M.GraphSummary = schema.new({
             name = "deletionProtection",
             target_id = prelude.Boolean.id,
         }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "GraphSummary", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
+        }),
     },
 })
 
@@ -1280,6 +1362,13 @@ M.ResetGraphOutput = schema.new({
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
         }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "ResetGraphOutput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
+        }),
         endpoint = schema.new({
             id = id.from(_N, "ResetGraphOutput", "endpoint"),
             type = "string",
@@ -1360,6 +1449,13 @@ M.RestoreGraphFromSnapshotInput = schema.new({
             type = "integer",
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
+        }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "RestoreGraphFromSnapshotInput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
         }),
         deletionProtection = schema.new({
             id = id.from(_N, "RestoreGraphFromSnapshotInput", "deletionProtection"),
@@ -1444,6 +1540,13 @@ M.RestoreGraphFromSnapshotOutput = schema.new({
             type = "integer",
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
+        }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "RestoreGraphFromSnapshotOutput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
         }),
         endpoint = schema.new({
             id = id.from(_N, "RestoreGraphFromSnapshotOutput", "endpoint"),
@@ -1569,6 +1672,13 @@ M.StartGraphOutput = schema.new({
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
         }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "StartGraphOutput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
+        }),
         endpoint = schema.new({
             id = id.from(_N, "StartGraphOutput", "endpoint"),
             type = "string",
@@ -1693,6 +1803,13 @@ M.StopGraphOutput = schema.new({
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
         }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "StopGraphOutput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
+        }),
         endpoint = schema.new({
             id = id.from(_N, "StopGraphOutput", "endpoint"),
             type = "string",
@@ -1771,6 +1888,13 @@ M.UpdateGraphInput = schema.new({
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
         }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "UpdateGraphInput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
+        }),
         deletionProtection = schema.new({
             id = id.from(_N, "UpdateGraphInput", "deletionProtection"),
             type = "boolean",
@@ -1834,6 +1958,13 @@ M.UpdateGraphOutput = schema.new({
             type = "integer",
             name = "provisionedMemory",
             target_id = prelude.Integer.id,
+        }),
+        computeConfiguration = schema.new({
+            id = id.from(_N, "UpdateGraphOutput", "computeConfiguration"),
+            type = "union",
+            name = "computeConfiguration",
+            target_id = id.from(_N, "ComputeConfiguration"),
+            target = M.ComputeConfiguration,
         }),
         endpoint = schema.new({
             id = id.from(_N, "UpdateGraphOutput", "endpoint"),

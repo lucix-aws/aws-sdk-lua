@@ -22,6 +22,24 @@ function M.items_describe_blue_green_deployments(client, input)
     })
 end
 
+--- Returns a page iterator for describeBranches.
+function M.pages_describe_branches(client, input)
+    return paginator.pages(client, "describeBranches", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "Branches",
+    })
+end
+
+--- Returns an item iterator for describeBranches.
+function M.items_describe_branches(client, input)
+    return paginator.items(client, "describeBranches", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "Branches",
+    })
+end
+
 --- Returns a page iterator for describeCertificates.
 function M.pages_describe_certificates(client, input)
     return paginator.pages(client, "describeCertificates", input, {
@@ -112,6 +130,78 @@ function M.items_describe_d_b_cluster_endpoints(client, input)
     })
 end
 
+--- Returns a page iterator for describeDBClusterGroupAutomatedBackupMembers.
+function M.pages_describe_d_b_cluster_group_automated_backup_members(client, input)
+    return paginator.pages(client, "describeDBClusterGroupAutomatedBackupMembers", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterGroupAutomatedBackupMembers",
+    })
+end
+
+--- Returns an item iterator for describeDBClusterGroupAutomatedBackupMembers.
+function M.items_describe_d_b_cluster_group_automated_backup_members(client, input)
+    return paginator.items(client, "describeDBClusterGroupAutomatedBackupMembers", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterGroupAutomatedBackupMembers",
+    })
+end
+
+--- Returns a page iterator for describeDBClusterGroupAutomatedBackups.
+function M.pages_describe_d_b_cluster_group_automated_backups(client, input)
+    return paginator.pages(client, "describeDBClusterGroupAutomatedBackups", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterGroupAutomatedBackups",
+    })
+end
+
+--- Returns an item iterator for describeDBClusterGroupAutomatedBackups.
+function M.items_describe_d_b_cluster_group_automated_backups(client, input)
+    return paginator.items(client, "describeDBClusterGroupAutomatedBackups", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterGroupAutomatedBackups",
+    })
+end
+
+--- Returns a page iterator for describeDBClusterGroupSnapshots.
+function M.pages_describe_d_b_cluster_group_snapshots(client, input)
+    return paginator.pages(client, "describeDBClusterGroupSnapshots", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterGroupSnapshots",
+    })
+end
+
+--- Returns an item iterator for describeDBClusterGroupSnapshots.
+function M.items_describe_d_b_cluster_group_snapshots(client, input)
+    return paginator.items(client, "describeDBClusterGroupSnapshots", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterGroupSnapshots",
+    })
+end
+
+--- Returns a page iterator for describeDBClusterGroups.
+function M.pages_describe_d_b_cluster_groups(client, input)
+    return paginator.pages(client, "describeDBClusterGroups", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterGroups",
+    })
+end
+
+--- Returns an item iterator for describeDBClusterGroups.
+function M.items_describe_d_b_cluster_groups(client, input)
+    return paginator.items(client, "describeDBClusterGroups", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterGroups",
+    })
+end
+
 --- Returns a page iterator for describeDBClusterParameterGroups.
 function M.pages_describe_d_b_cluster_parameter_groups(client, input)
     return paginator.pages(client, "describeDBClusterParameterGroups", input, {
@@ -145,6 +235,24 @@ function M.items_describe_d_b_cluster_parameters(client, input)
         input_token = "Marker",
         output_token = "Marker",
         items = "Parameters",
+    })
+end
+
+--- Returns a page iterator for describeDBClusterSnapshotDataGroups.
+function M.pages_describe_d_b_cluster_snapshot_data_groups(client, input)
+    return paginator.pages(client, "describeDBClusterSnapshotDataGroups", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterSnapshotDataGroups",
+    })
+end
+
+--- Returns an item iterator for describeDBClusterSnapshotDataGroups.
+function M.items_describe_d_b_cluster_snapshot_data_groups(client, input)
+    return paginator.items(client, "describeDBClusterSnapshotDataGroups", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DBClusterSnapshotDataGroups",
     })
 end
 
@@ -469,6 +577,42 @@ function M.items_describe_d_b_subnet_groups(client, input)
         input_token = "Marker",
         output_token = "Marker",
         items = "DBSubnetGroups",
+    })
+end
+
+--- Returns a page iterator for describeDataGroupRestoreWindows.
+function M.pages_describe_data_group_restore_windows(client, input)
+    return paginator.pages(client, "describeDataGroupRestoreWindows", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DataGroupRestoreWindows",
+    })
+end
+
+--- Returns an item iterator for describeDataGroupRestoreWindows.
+function M.items_describe_data_group_restore_windows(client, input)
+    return paginator.items(client, "describeDataGroupRestoreWindows", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DataGroupRestoreWindows",
+    })
+end
+
+--- Returns a page iterator for describeDataGroups.
+function M.pages_describe_data_groups(client, input)
+    return paginator.pages(client, "describeDataGroups", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DataGroups",
+    })
+end
+
+--- Returns an item iterator for describeDataGroups.
+function M.items_describe_data_groups(client, input)
+    return paginator.items(client, "describeDataGroups", input, {
+        input_token = "Marker",
+        output_token = "Marker",
+        items = "DataGroups",
     })
 end
 

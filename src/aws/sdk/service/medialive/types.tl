@@ -951,6 +951,12 @@ local record M
         DefaultLineHeight: number
     end
 
+    enum EmbeddedModeType
+        "EMBEDDED_608_AND_708"
+        "EMBEDDED_608_ONLY"
+        "EMBEDDED_708_ONLY"
+    end
+
     -- Embedded Caption Position Settings
     record EmbeddedCaptionPositionSettings
         -- Specifies the vertical position of the caption as a row counted from the top of the output. Row 1 is the topmost row. Acceptable values are 1 through 15.
@@ -970,6 +976,18 @@ local record M
         -- - "passthrough": Carry the caption position and style from the source captions. When the source captions are embedded, SCTE-20, or ancillary, the position and style are preserved exactly. When the source captions are another format, the position and any supported style are carried over.
         -- - "manual": Applies the specified styling and positioning. All other styling and positioning is given default values.
         StyleControl: string
+        -- CC Channel / Service number for 608/708 encode mode. Serves as both the 608 CC channel
+        -- and the 708 service number (e.g., 1 = CC1 + Service 1). Only takes effect when the source
+        -- is non-embedded (teletext, smart captions, etc.) — ignored in passthrough mode.
+        -- Range 1-4: valid for embedded608Only, embedded708Only, or embedded608And708.
+        -- Range 5-63: valid for embedded708Only.
+        CaptionServiceChannel: number
+        -- Controls what the encoder generates when in encode mode (non-embedded source → embedded destination).
+        -- Ignored in passthrough mode (embedded source → embedded destination).
+        -- - "embedded608Only": Generate CEA-608 CC pairs only (channel must be 1-4)
+        -- - "embedded708Only": Generate CEA-708 service blocks only (channel 1-63)
+        -- - "embedded608And708": Generate both 608 CC pairs and 708 service blocks (channel 1-4 gets both, 5-63 gets 708 only)
+        EmbeddedMode: string
     end
 
     -- Embedded Plus Scte20 Destination Settings
@@ -1024,7 +1042,7 @@ local record M
 
     -- Webvtt Destination Settings
     record WebvttDestinationSettings
-        -- Controls whether the color and position of the source captions is passed through to the WebVTT output captions. PASSTHROUGH - Valid only if the source captions are EMBEDDED, TELETEXT, or SMART SUBTITLES. NO_STYLE_DATA - Don't pass through the style. The output captions will not contain any font styling information. MANUAL - Applies the specified styling and positioning. All other styling and positioning is given default values.
+        -- Controls whether the color and position of the source captions is passed through to the WebVTT output captions. PASSTHROUGH - Valid only if the source captions are EMBEDDED, TELETEXT, SMART SUBTITLES, or WEBVTT. NO_STYLE_DATA - Don't pass through the style. The output captions will not contain any font styling information. MANUAL - Applies the specified styling and positioning. All other styling and positioning is given default values.
         StyleControl: string
         -- Specifies the position of the output captions. Applies only when styleControl is set to manual.
         Position: TextCaptionPositionSettings
@@ -1204,6 +1222,22 @@ local record M
         PageNumber: string
     end
 
+    -- Webvtt Source Settings
+    record WebvttSourceSettings
+        -- Optional. The "GROUP-ID" attribute of the #EXT-X-MEDIA subtitle rendition to use from the HLS source. Specify it
+        -- together with name; the pair must exactly match one rendition, otherwise this caption selector produces no
+        -- captions. If neither groupId nor name is specified, MediaLive selects the rendition whose LANGUAGE matches the
+        -- caption selector's language code (case-insensitive), then the DEFAULT=YES rendition, then the first subtitle
+        -- rendition listed in the master playlist.
+        GroupId: string
+        -- Optional. The "NAME" attribute of the #EXT-X-MEDIA subtitle rendition to use from the HLS source. Specify it
+        -- together with groupId; the pair must exactly match one rendition, otherwise this caption selector produces no
+        -- captions. If neither groupId nor name is specified, MediaLive selects the rendition whose LANGUAGE matches the
+        -- caption selector's language code (case-insensitive), then the DEFAULT=YES rendition, then the first subtitle
+        -- rendition listed in the master playlist.
+        Name: string
+    end
+
     -- Caption Selector Settings
     record CaptionSelectorSettings
         AncillarySourceSettings: AncillarySourceSettings
@@ -1214,6 +1248,7 @@ local record M
         Scte27SourceSettings: Scte27SourceSettings
         TeletextSourceSettings: TeletextSourceSettings
         SmartSubtitleSourceSettings: SmartSubtitleSourceSettings
+        WebvttSourceSettings: WebvttSourceSettings
     end
 
     -- Caption Selector
@@ -1625,6 +1660,7 @@ local record M
         "MPEG2"
         "AVC"
         "HEVC"
+        "JPEGXS"
     end
 
     enum InputMaximumBitrate
@@ -1646,6 +1682,24 @@ local record M
         -- Maximum input bitrate, categorized coarsely
         MaximumBitrate: string
         -- Input resolution, categorized coarsely
+        Resolution: string
+    end
+
+    enum JpegXsInputMaximumBitrate
+        "MAX_500_MBPS"
+    end
+
+    enum JpegXsInputResolution
+        "HD"
+    end
+
+    -- Specification of the JPEG XS input for this channel. Use instead of inputSpecification when the input codec is JPEG XS.
+    record JpegXsInputSpecification
+        -- Input codec. Must be JPEGXS.
+        Codec: string
+        -- Maximum JPEG XS input bitrate
+        MaximumBitrate: string
+        -- Maximum JPEG XS input resolution
         Resolution: string
     end
 
@@ -1782,6 +1836,8 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
+        -- Specification of JPEG XS inputs for this channel
+        JpegXsInputSpecification: JpegXsInputSpecification
     end
 
     -- Placeholder documentation for CloudWatchAlarmTemplateGroupSummary
@@ -2922,12 +2978,14 @@ local record M
         "AUDIO"
         "LINK"
         "AV1"
+        "JPEGXS"
     end
 
     enum ReservationMaximumBitrate
         "MAX_10_MBPS"
         "MAX_20_MBPS"
         "MAX_50_MBPS"
+        "MAX_500_MBPS"
     end
 
     enum ReservationMaximumFramerate
@@ -6668,6 +6726,8 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
+        -- Specification of JPEG XS inputs for this channel
+        JpegXsInputSpecification: JpegXsInputSpecification
     end
 
     -- Placeholder documentation for ChannelEngineVersionRequest
@@ -6798,6 +6858,8 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: InferenceSettings
+        -- Specification of JPEG XS inputs for this channel
+        JpegXsInputSpecification: JpegXsInputSpecification
     end
 
     -- Placeholder documentation for CreateChannelResponse
@@ -7560,6 +7622,8 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
+        -- Specification of JPEG XS inputs for this channel
+        JpegXsInputSpecification: JpegXsInputSpecification
     end
 
     -- Placeholder documentation for DeleteChannelPlacementGroupRequest
@@ -7930,6 +7994,8 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
+        -- Specification of JPEG XS inputs for this channel
+        JpegXsInputSpecification: JpegXsInputSpecification
     end
 
     -- Placeholder documentation for DescribeChannelPlacementGroupRequest
@@ -9060,6 +9126,8 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
+        -- Specification of JPEG XS inputs for this channel
+        JpegXsInputSpecification: JpegXsInputSpecification
     end
 
     -- Placeholder documentation for StartChannelRequest
@@ -9116,6 +9184,8 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
+        -- Specification of JPEG XS inputs for this channel
+        JpegXsInputSpecification: JpegXsInputSpecification
     end
 
     -- Placeholder documentation for StartDeleteMonitorDeploymentRequest
@@ -9338,6 +9408,8 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
+        -- Specification of JPEG XS inputs for this channel
+        JpegXsInputSpecification: JpegXsInputSpecification
     end
 
     -- Placeholder documentation for StopInputDeviceRequest
@@ -9450,6 +9522,8 @@ local record M
         -- is created. This group of settings is set on your behalf by the MediaConnect Router service using this set of settings. This
         -- setting object can only by used by that service.
         SpecialRouterSettings: SpecialRouterSettings
+        -- Specification of JPEG XS inputs for this channel
+        JpegXsInputSpecification: JpegXsInputSpecification
     end
 
     -- Placeholder documentation for UpdateChannelResponse

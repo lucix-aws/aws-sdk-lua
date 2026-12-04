@@ -51,11 +51,13 @@ local record Client
     adminUpdateUserAttributes: function(Client, types.AdminUpdateUserAttributesInput, ? base_client.InvokeOptions): async.Operation<types.AdminUpdateUserAttributesOutput>
     adminUserGlobalSignOut: function(Client, types.AdminUserGlobalSignOutInput, ? base_client.InvokeOptions): async.Operation<types.AdminUserGlobalSignOutOutput>
     associateSoftwareToken: function(Client, types.AssociateSoftwareTokenInput, ? base_client.InvokeOptions): async.Operation<types.AssociateSoftwareTokenOutput>
+    cancelPointInTimeRecovery: function(Client, types.CancelPointInTimeRecoveryInput, ? base_client.InvokeOptions): async.Operation<types.CancelPointInTimeRecoveryOutput>
     changePassword: function(Client, types.ChangePasswordInput, ? base_client.InvokeOptions): async.Operation<types.ChangePasswordOutput>
     completeWebAuthnRegistration: function(Client, types.CompleteWebAuthnRegistrationInput, ? base_client.InvokeOptions): async.Operation<types.CompleteWebAuthnRegistrationOutput>
     confirmDevice: function(Client, types.ConfirmDeviceInput, ? base_client.InvokeOptions): async.Operation<types.ConfirmDeviceOutput>
     confirmForgotPassword: function(Client, types.ConfirmForgotPasswordInput, ? base_client.InvokeOptions): async.Operation<types.ConfirmForgotPasswordOutput>
     confirmSignUp: function(Client, types.ConfirmSignUpInput, ? base_client.InvokeOptions): async.Operation<types.ConfirmSignUpOutput>
+    createCIMDPolicy: function(Client, types.CreateCIMDPolicyInput, ? base_client.InvokeOptions): async.Operation<types.CreateCIMDPolicyOutput>
     createGroup: function(Client, types.CreateGroupInput, ? base_client.InvokeOptions): async.Operation<types.CreateGroupOutput>
     createIdentityProvider: function(Client, types.CreateIdentityProviderInput, ? base_client.InvokeOptions): async.Operation<types.CreateIdentityProviderOutput>
     createManagedLoginBranding: function(Client, types.CreateManagedLoginBrandingInput, ? base_client.InvokeOptions): async.Operation<types.CreateManagedLoginBrandingOutput>
@@ -66,6 +68,7 @@ local record Client
     createUserPoolClient: function(Client, types.CreateUserPoolClientInput, ? base_client.InvokeOptions): async.Operation<types.CreateUserPoolClientOutput>
     createUserPoolDomain: function(Client, types.CreateUserPoolDomainInput, ? base_client.InvokeOptions): async.Operation<types.CreateUserPoolDomainOutput>
     createUserPoolReplica: function(Client, types.CreateUserPoolReplicaInput, ? base_client.InvokeOptions): async.Operation<types.CreateUserPoolReplicaOutput>
+    deleteCIMDPolicy: function(Client, types.DeleteCIMDPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCIMDPolicyOutput>
     deleteGroup: function(Client, types.DeleteGroupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteGroupOutput>
     deleteIdentityProvider: function(Client, types.DeleteIdentityProviderInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIdentityProviderOutput>
     deleteManagedLoginBranding: function(Client, types.DeleteManagedLoginBrandingInput, ? base_client.InvokeOptions): async.Operation<types.DeleteManagedLoginBrandingOutput>
@@ -79,9 +82,11 @@ local record Client
     deleteUserPoolDomain: function(Client, types.DeleteUserPoolDomainInput, ? base_client.InvokeOptions): async.Operation<types.DeleteUserPoolDomainOutput>
     deleteUserPoolReplica: function(Client, types.DeleteUserPoolReplicaInput, ? base_client.InvokeOptions): async.Operation<types.DeleteUserPoolReplicaOutput>
     deleteWebAuthnCredential: function(Client, types.DeleteWebAuthnCredentialInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWebAuthnCredentialOutput>
+    describeCIMDPolicy: function(Client, types.DescribeCIMDPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DescribeCIMDPolicyOutput>
     describeIdentityProvider: function(Client, types.DescribeIdentityProviderInput, ? base_client.InvokeOptions): async.Operation<types.DescribeIdentityProviderOutput>
     describeManagedLoginBranding: function(Client, types.DescribeManagedLoginBrandingInput, ? base_client.InvokeOptions): async.Operation<types.DescribeManagedLoginBrandingOutput>
     describeManagedLoginBrandingByClient: function(Client, types.DescribeManagedLoginBrandingByClientInput, ? base_client.InvokeOptions): async.Operation<types.DescribeManagedLoginBrandingByClientOutput>
+    describePointInTimeRecovery: function(Client, types.DescribePointInTimeRecoveryInput, ? base_client.InvokeOptions): async.Operation<types.DescribePointInTimeRecoveryOutput>
     describeResourceServer: function(Client, types.DescribeResourceServerInput, ? base_client.InvokeOptions): async.Operation<types.DescribeResourceServerOutput>
     describeRiskConfiguration: function(Client, types.DescribeRiskConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeRiskConfigurationOutput>
     describeTerms: function(Client, types.DescribeTermsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeTermsOutput>
@@ -111,9 +116,13 @@ local record Client
     getUserPoolSessionConfiguration: function(Client, types.GetUserPoolSessionConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetUserPoolSessionConfigurationOutput>
     globalSignOut: function(Client, types.GlobalSignOutInput, ? base_client.InvokeOptions): async.Operation<types.GlobalSignOutOutput>
     initiateAuth: function(Client, types.InitiateAuthInput, ? base_client.InvokeOptions): async.Operation<types.InitiateAuthOutput>
+    initiatePointInTimeRecovery: function(Client, types.InitiatePointInTimeRecoveryInput, ? base_client.InvokeOptions): async.Operation<types.InitiatePointInTimeRecoveryOutput>
+    listCIMDPolicies: function(Client, types.ListCIMDPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.ListCIMDPoliciesOutput>
+    listClientMetadataURLs: function(Client, types.ListClientMetadataURLsInput, ? base_client.InvokeOptions): async.Operation<types.ListClientMetadataURLsOutput>
     listDevices: function(Client, types.ListDevicesInput, ? base_client.InvokeOptions): async.Operation<types.ListDevicesOutput>
     listGroups: function(Client, types.ListGroupsInput, ? base_client.InvokeOptions): async.Operation<types.ListGroupsOutput>
     listIdentityProviders: function(Client, types.ListIdentityProvidersInput, ? base_client.InvokeOptions): async.Operation<types.ListIdentityProvidersOutput>
+    listPointInTimeRecoveries: function(Client, types.ListPointInTimeRecoveriesInput, ? base_client.InvokeOptions): async.Operation<types.ListPointInTimeRecoveriesOutput>
     listResourceServers: function(Client, types.ListResourceServersInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceServersOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     listTerms: function(Client, types.ListTermsInput, ? base_client.InvokeOptions): async.Operation<types.ListTermsOutput>
@@ -139,12 +148,15 @@ local record Client
     setUserPoolSessionConfiguration: function(Client, types.SetUserPoolSessionConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.SetUserPoolSessionConfigurationOutput>
     setUserSettings: function(Client, types.SetUserSettingsInput, ? base_client.InvokeOptions): async.Operation<types.SetUserSettingsOutput>
     signUp: function(Client, types.SignUpInput, ? base_client.InvokeOptions): async.Operation<types.SignUpOutput>
+    startPointInTimeRecovery: function(Client, types.StartPointInTimeRecoveryInput, ? base_client.InvokeOptions): async.Operation<types.StartPointInTimeRecoveryOutput>
     startUserImportJob: function(Client, types.StartUserImportJobInput, ? base_client.InvokeOptions): async.Operation<types.StartUserImportJobOutput>
     startWebAuthnRegistration: function(Client, types.StartWebAuthnRegistrationInput, ? base_client.InvokeOptions): async.Operation<types.StartWebAuthnRegistrationOutput>
     stopUserImportJob: function(Client, types.StopUserImportJobInput, ? base_client.InvokeOptions): async.Operation<types.StopUserImportJobOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateAuthEventFeedback: function(Client, types.UpdateAuthEventFeedbackInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAuthEventFeedbackOutput>
+    updateCIMDPolicy: function(Client, types.UpdateCIMDPolicyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCIMDPolicyOutput>
+    updateClientMetadataURLState: function(Client, types.UpdateClientMetadataURLStateInput, ? base_client.InvokeOptions): async.Operation<types.UpdateClientMetadataURLStateOutput>
     updateDeviceStatus: function(Client, types.UpdateDeviceStatusInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDeviceStatusOutput>
     updateGroup: function(Client, types.UpdateGroupInput, ? base_client.InvokeOptions): async.Operation<types.UpdateGroupOutput>
     updateIdentityProvider: function(Client, types.UpdateIdentityProviderInput, ? base_client.InvokeOptions): async.Operation<types.UpdateIdentityProviderOutput>
@@ -335,6 +347,10 @@ function C:associateSoftwareToken(input: types.AssociateSoftwareTokenInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateSoftwareToken as schema.OperationSchema, input, options) as async.Operation<types.AssociateSoftwareTokenOutput>
 end
 
+function C:cancelPointInTimeRecovery(input: types.CancelPointInTimeRecoveryInput, options?: base_client.InvokeOptions): async.Operation<types.CancelPointInTimeRecoveryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelPointInTimeRecovery as schema.OperationSchema, input, options) as async.Operation<types.CancelPointInTimeRecoveryOutput>
+end
+
 function C:changePassword(input: types.ChangePasswordInput, options?: base_client.InvokeOptions): async.Operation<types.ChangePasswordOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ChangePassword as schema.OperationSchema, input, options) as async.Operation<types.ChangePasswordOutput>
 end
@@ -353,6 +369,10 @@ end
 
 function C:confirmSignUp(input: types.ConfirmSignUpInput, options?: base_client.InvokeOptions): async.Operation<types.ConfirmSignUpOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ConfirmSignUp as schema.OperationSchema, input, options) as async.Operation<types.ConfirmSignUpOutput>
+end
+
+function C:createCIMDPolicy(input: types.CreateCIMDPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.CreateCIMDPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCIMDPolicy as schema.OperationSchema, input, options) as async.Operation<types.CreateCIMDPolicyOutput>
 end
 
 function C:createGroup(input: types.CreateGroupInput, options?: base_client.InvokeOptions): async.Operation<types.CreateGroupOutput>
@@ -393,6 +413,10 @@ end
 
 function C:createUserPoolReplica(input: types.CreateUserPoolReplicaInput, options?: base_client.InvokeOptions): async.Operation<types.CreateUserPoolReplicaOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateUserPoolReplica as schema.OperationSchema, input, options) as async.Operation<types.CreateUserPoolReplicaOutput>
+end
+
+function C:deleteCIMDPolicy(input: types.DeleteCIMDPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCIMDPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCIMDPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteCIMDPolicyOutput>
 end
 
 function C:deleteGroup(input: types.DeleteGroupInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteGroupOutput>
@@ -447,6 +471,10 @@ function C:deleteWebAuthnCredential(input: types.DeleteWebAuthnCredentialInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWebAuthnCredential as schema.OperationSchema, input, options) as async.Operation<types.DeleteWebAuthnCredentialOutput>
 end
 
+function C:describeCIMDPolicy(input: types.DescribeCIMDPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeCIMDPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeCIMDPolicy as schema.OperationSchema, input, options) as async.Operation<types.DescribeCIMDPolicyOutput>
+end
+
 function C:describeIdentityProvider(input: types.DescribeIdentityProviderInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeIdentityProviderOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeIdentityProvider as schema.OperationSchema, input, options) as async.Operation<types.DescribeIdentityProviderOutput>
 end
@@ -457,6 +485,10 @@ end
 
 function C:describeManagedLoginBrandingByClient(input: types.DescribeManagedLoginBrandingByClientInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeManagedLoginBrandingByClientOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeManagedLoginBrandingByClient as schema.OperationSchema, input, options) as async.Operation<types.DescribeManagedLoginBrandingByClientOutput>
+end
+
+function C:describePointInTimeRecovery(input: types.DescribePointInTimeRecoveryInput, options?: base_client.InvokeOptions): async.Operation<types.DescribePointInTimeRecoveryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribePointInTimeRecovery as schema.OperationSchema, input, options) as async.Operation<types.DescribePointInTimeRecoveryOutput>
 end
 
 function C:describeResourceServer(input: types.DescribeResourceServerInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeResourceServerOutput>
@@ -575,6 +607,18 @@ function C:initiateAuth(input: types.InitiateAuthInput, options?: base_client.In
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.InitiateAuth as schema.OperationSchema, input, options) as async.Operation<types.InitiateAuthOutput>
 end
 
+function C:initiatePointInTimeRecovery(input: types.InitiatePointInTimeRecoveryInput, options?: base_client.InvokeOptions): async.Operation<types.InitiatePointInTimeRecoveryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.InitiatePointInTimeRecovery as schema.OperationSchema, input, options) as async.Operation<types.InitiatePointInTimeRecoveryOutput>
+end
+
+function C:listCIMDPolicies(input: types.ListCIMDPoliciesInput, options?: base_client.InvokeOptions): async.Operation<types.ListCIMDPoliciesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCIMDPolicies as schema.OperationSchema, input, options) as async.Operation<types.ListCIMDPoliciesOutput>
+end
+
+function C:listClientMetadataURLs(input: types.ListClientMetadataURLsInput, options?: base_client.InvokeOptions): async.Operation<types.ListClientMetadataURLsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListClientMetadataURLs as schema.OperationSchema, input, options) as async.Operation<types.ListClientMetadataURLsOutput>
+end
+
 function C:listDevices(input: types.ListDevicesInput, options?: base_client.InvokeOptions): async.Operation<types.ListDevicesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDevices as schema.OperationSchema, input, options) as async.Operation<types.ListDevicesOutput>
 end
@@ -585,6 +629,10 @@ end
 
 function C:listIdentityProviders(input: types.ListIdentityProvidersInput, options?: base_client.InvokeOptions): async.Operation<types.ListIdentityProvidersOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIdentityProviders as schema.OperationSchema, input, options) as async.Operation<types.ListIdentityProvidersOutput>
+end
+
+function C:listPointInTimeRecoveries(input: types.ListPointInTimeRecoveriesInput, options?: base_client.InvokeOptions): async.Operation<types.ListPointInTimeRecoveriesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPointInTimeRecoveries as schema.OperationSchema, input, options) as async.Operation<types.ListPointInTimeRecoveriesOutput>
 end
 
 function C:listResourceServers(input: types.ListResourceServersInput, options?: base_client.InvokeOptions): async.Operation<types.ListResourceServersOutput>
@@ -687,6 +735,10 @@ function C:signUp(input: types.SignUpInput, options?: base_client.InvokeOptions)
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SignUp as schema.OperationSchema, input, options) as async.Operation<types.SignUpOutput>
 end
 
+function C:startPointInTimeRecovery(input: types.StartPointInTimeRecoveryInput, options?: base_client.InvokeOptions): async.Operation<types.StartPointInTimeRecoveryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartPointInTimeRecovery as schema.OperationSchema, input, options) as async.Operation<types.StartPointInTimeRecoveryOutput>
+end
+
 function C:startUserImportJob(input: types.StartUserImportJobInput, options?: base_client.InvokeOptions): async.Operation<types.StartUserImportJobOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartUserImportJob as schema.OperationSchema, input, options) as async.Operation<types.StartUserImportJobOutput>
 end
@@ -709,6 +761,14 @@ end
 
 function C:updateAuthEventFeedback(input: types.UpdateAuthEventFeedbackInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAuthEventFeedbackOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAuthEventFeedback as schema.OperationSchema, input, options) as async.Operation<types.UpdateAuthEventFeedbackOutput>
+end
+
+function C:updateCIMDPolicy(input: types.UpdateCIMDPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateCIMDPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateCIMDPolicy as schema.OperationSchema, input, options) as async.Operation<types.UpdateCIMDPolicyOutput>
+end
+
+function C:updateClientMetadataURLState(input: types.UpdateClientMetadataURLStateInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateClientMetadataURLStateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateClientMetadataURLState as schema.OperationSchema, input, options) as async.Operation<types.UpdateClientMetadataURLStateOutput>
 end
 
 function C:updateDeviceStatus(input: types.UpdateDeviceStatusInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateDeviceStatusOutput>

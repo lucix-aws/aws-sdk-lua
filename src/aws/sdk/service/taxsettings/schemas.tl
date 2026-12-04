@@ -612,6 +612,38 @@ M.MonacoAdditionalInfo = schema.new({
     },
 })
 
+M.NewZealandAdditionalInfo = schema.new({
+    id = id.from(_N, "NewZealandAdditionalInfo"),
+    type = "structure",
+    members = {
+        peppolId = schema.new({
+            id = id.from(_N, "NewZealandAdditionalInfo", "peppolId"),
+            type = "string",
+            name = "peppolId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.NorwayAdditionalInfo = schema.new({
+    id = id.from(_N, "NorwayAdditionalInfo"),
+    type = "structure",
+    members = {
+        taxRegistrationNumberType = schema.new({
+            id = id.from(_N, "NorwayAdditionalInfo", "taxRegistrationNumberType"),
+            type = "string",
+            name = "taxRegistrationNumberType",
+            target_id = prelude.String.id,
+        }),
+        peppolId = schema.new({
+            id = id.from(_N, "NorwayAdditionalInfo", "peppolId"),
+            type = "string",
+            name = "peppolId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.PhilippinesAdditionalInfo = schema.new({
     id = id.from(_N, "PhilippinesAdditionalInfo"),
     type = "structure",
@@ -776,6 +808,37 @@ M.UkraineAdditionalInfo = schema.new({
     },
 })
 
+M.UnitedArabEmiratesAdditionalInfo = schema.new({
+    id = id.from(_N, "UnitedArabEmiratesAdditionalInfo"),
+    type = "structure",
+    members = {
+        taxRegistrationNumberType = schema.new({
+            id = id.from(_N, "UnitedArabEmiratesAdditionalInfo", "taxRegistrationNumberType"),
+            type = "string",
+            name = "taxRegistrationNumberType",
+            target_id = prelude.String.id,
+        }),
+        peppolId = schema.new({
+            id = id.from(_N, "UnitedArabEmiratesAdditionalInfo", "peppolId"),
+            type = "string",
+            name = "peppolId",
+            target_id = prelude.String.id,
+        }),
+        tradeLicenseNumber = schema.new({
+            id = id.from(_N, "UnitedArabEmiratesAdditionalInfo", "tradeLicenseNumber"),
+            type = "string",
+            name = "tradeLicenseNumber",
+            target_id = prelude.String.id,
+        }),
+        emiratesId = schema.new({
+            id = id.from(_N, "UnitedArabEmiratesAdditionalInfo", "emiratesId"),
+            type = "string",
+            name = "emiratesId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.UzbekistanAdditionalInfo = schema.new({
     id = id.from(_N, "UzbekistanAdditionalInfo"),
     type = "structure",
@@ -822,6 +885,12 @@ M.VietnamAdditionalInfo = schema.new({
             type = "string",
             name = "paymentVoucherNumberDate",
             target_id = prelude.String.id,
+        }),
+        vatCreditMethod = schema.new({
+            id = id.from(_N, "VietnamAdditionalInfo", "vatCreditMethod"),
+            type = "boolean",
+            name = "vatCreditMethod",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -1032,6 +1101,27 @@ M.AdditionalInfoResponse = schema.new({
             name = "colombiaAdditionalInfo",
             target_id = id.from(_N, "ColombiaAdditionalInfo"),
             target = M.ColombiaAdditionalInfo,
+        }),
+        unitedArabEmiratesAdditionalInfo = schema.new({
+            id = id.from(_N, "AdditionalInfoResponse", "unitedArabEmiratesAdditionalInfo"),
+            type = "structure",
+            name = "unitedArabEmiratesAdditionalInfo",
+            target_id = id.from(_N, "UnitedArabEmiratesAdditionalInfo"),
+            target = M.UnitedArabEmiratesAdditionalInfo,
+        }),
+        norwayAdditionalInfo = schema.new({
+            id = id.from(_N, "AdditionalInfoResponse", "norwayAdditionalInfo"),
+            type = "structure",
+            name = "norwayAdditionalInfo",
+            target_id = id.from(_N, "NorwayAdditionalInfo"),
+            target = M.NorwayAdditionalInfo,
+        }),
+        newZealandAdditionalInfo = schema.new({
+            id = id.from(_N, "AdditionalInfoResponse", "newZealandAdditionalInfo"),
+            type = "structure",
+            name = "newZealandAdditionalInfo",
+            target_id = id.from(_N, "NewZealandAdditionalInfo"),
+            target = M.NewZealandAdditionalInfo,
         }),
     },
 })
@@ -1385,6 +1475,27 @@ M.AdditionalInfoRequest = schema.new({
             name = "mexicoAdditionalInfo",
             target_id = id.from(_N, "MexicoAdditionalInfo"),
             target = M.MexicoAdditionalInfo,
+        }),
+        unitedArabEmiratesAdditionalInfo = schema.new({
+            id = id.from(_N, "AdditionalInfoRequest", "unitedArabEmiratesAdditionalInfo"),
+            type = "structure",
+            name = "unitedArabEmiratesAdditionalInfo",
+            target_id = id.from(_N, "UnitedArabEmiratesAdditionalInfo"),
+            target = M.UnitedArabEmiratesAdditionalInfo,
+        }),
+        norwayAdditionalInfo = schema.new({
+            id = id.from(_N, "AdditionalInfoRequest", "norwayAdditionalInfo"),
+            type = "structure",
+            name = "norwayAdditionalInfo",
+            target_id = id.from(_N, "NorwayAdditionalInfo"),
+            target = M.NorwayAdditionalInfo,
+        }),
+        newZealandAdditionalInfo = schema.new({
+            id = id.from(_N, "AdditionalInfoRequest", "newZealandAdditionalInfo"),
+            type = "structure",
+            name = "newZealandAdditionalInfo",
+            target_id = id.from(_N, "NewZealandAdditionalInfo"),
+            target = M.NewZealandAdditionalInfo,
         }),
     },
 })

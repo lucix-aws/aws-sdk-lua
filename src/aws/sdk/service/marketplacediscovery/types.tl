@@ -2,7 +2,7 @@
 
 local record M
 
-    -- You don't have sufficient access to perform this action.
+    -- You don't have sufficient access to perform this action. Verify that you have the required permissions.
     record AccessDeniedException
         message: string
     end
@@ -11,7 +11,7 @@ local record M
     record AmazonMachineImageEbsVolume
         -- The supported Amazon EBS volume types.
         volumeTypes: {string}
-        -- The total number of provisioned IOPS supported.
+        -- The total number of provisioned input/output operations per second (IOPS) that the volume supports.
         iops: number
     end
 
@@ -30,7 +30,7 @@ local record M
         "SAGEMAKER_MODEL"
     end
 
-    -- Describes an operating system supported by an AMI fulfillment option.
+    -- Describes an operating system that an AMI fulfillment option supports.
     record AmazonMachineImageOperatingSystem
         -- The operating system family, such as Linux or Windows.
         operatingSystemFamilyName: string
@@ -48,13 +48,13 @@ local record M
         fromPort: number
         -- The end of the port range.
         toPort: number
-        -- The IP address ranges in CIDR format.
+        -- The IP address ranges in Classless Inter-Domain Routing (CIDR) format.
         cidrIpAddresses: {string}
     end
 
-    -- Recommended instance types for running an AMI fulfillment option.
+    -- The recommended instance types for running an AMI fulfillment option.
     record AmazonMachineImageRecommendation
-        -- The recommended EC2 instance type for this AMI.
+        -- The recommended Amazon Elastic Compute Cloud (Amazon EC2) instance type for this AMI.
         instanceType: string
         -- The recommended security group configurations for this AMI.
         securityGroups: {AmazonMachineImageSecurityGroup}
@@ -74,9 +74,9 @@ local record M
         fulfillmentOptionDisplayName: string
         -- The operating systems supported by this AMI.
         operatingSystems: {AmazonMachineImageOperatingSystem}
-        -- Recommended instance types for running this AMI.
+        -- The recommended instance types for running this AMI.
         recommendation: AmazonMachineImageRecommendation
-        -- Release notes describing changes in this version of the fulfillment option.
+        -- Release notes that describe the changes in this version of the fulfillment option.
         releaseNotes: string
         -- Instructions on how to deploy and use this fulfillment option.
         usageInstructions: string
@@ -88,7 +88,7 @@ local record M
         architecture: string
         -- The alias of the AMI associated with this fulfillment option.
         amiAlias: string
-        -- The supported Amazon EBS volume configuration for the AMI.
+        -- The supported Amazon Elastic Block Store (Amazon EBS) volume configuration for the AMI.
         ebsVolume: AmazonMachineImageEbsVolume
         -- A short description of the fulfillment option.
         shortDescription: string
@@ -104,7 +104,7 @@ local record M
         description: string
     end
 
-    -- Describes an API-based fulfillment option, where the product is accessed through an API integration.
+    -- Describes an API-based fulfillment option, where you access the product through an API integration.
     record ApiFulfillmentOption
         -- The unique identifier of the fulfillment option.
         fulfillmentOptionId: string
@@ -119,7 +119,7 @@ local record M
     end
 
     record GetListingInput
-        -- A BCP 47 language tag or comma-separated priority list specifying the preferred locale for response content. See Locale for supported values, constraints, fallback behavior, and the default locale. If omitted, the service returns content in the default locale.
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
         -- The unique identifier of the listing to retrieve.
         listingId: string
@@ -173,11 +173,11 @@ local record M
     record ListingBadge
         -- The human-readable name of the badge.
         displayName: string
-        -- The machine-readable type of the badge.
+        -- The machine-readable type of the badge. See ListingBadgeType for the values.
         badgeType: string
     end
 
-    -- A category used to classify a listing or product into a logical group.
+    -- A category that classifies a listing or product into a logical group.
     record Category
         -- The machine-readable identifier of the category.
         categoryId: string
@@ -200,9 +200,9 @@ local record M
         "FREE"
     end
 
-    -- A pricing model that determines how buyers are charged for a listing, such as usage-based, contract, BYOL, or free.
+    -- A pricing model that determines how you are charged for a listing, such as usage-based, contract, Bring Your Own License (BYOL), or free.
     record PricingModel
-        -- The machine-readable type of the pricing model.
+        -- The machine-readable type of the pricing model. See PricingModelType for the values.
         pricingModelType: string
         -- The human-readable name of the pricing model.
         displayName: string
@@ -256,6 +256,17 @@ local record M
         embeddedVideo: PromotionalEmbeddedVideo
     end
 
+    enum PurchaseIndicatorType
+        "NOT_AVAILABLE_FOR_SUBSCRIPTION"
+        "AVAILABLE_FOR_USE_WITHOUT_SUBSCRIPTION"
+    end
+
+    -- An indicator describing a purchase characteristic, such as availability for use without a subscription.
+    record PurchaseIndicator
+        -- The type of purchase indicator.
+        indicatorType: string
+    end
+
     enum ResourceContentType
         "EMAIL"
         "PHONE_NUMBER"
@@ -270,9 +281,9 @@ local record M
 
     -- A resource that provides supplementary information about a product, such as documentation links, support contacts, or usage instructions.
     record Resource
-        -- The category of the resource, such as manufacturer support or usage instructions.
+        -- The category of the resource, such as manufacturer support or usage instructions. This field has one of the following values: MANUFACTURER_INSTRUCTIONS Usage instructions from the seller. MANUFACTURER_SUPPORT Support information from the seller.
         resourceType: string
-        -- The format of the resource content, such as a URL, email address, or text.
+        -- The format of the resource content, such as a URL, email address, or text. This field has one of the following values: EMAIL An email address. LINK A URL. OTHER Text in another format. PHONE_NUMBER A phone number.
         contentType: string
         -- The resource content. Interpretation depends on the content type.
         value: string
@@ -290,9 +301,9 @@ local record M
     record ReviewSourceSummary
         -- The name of the review source. This field has one of the following values: AWS Marketplace G2 PeerSpot
         sourceName: string
-        -- The machine-readable identifier of the review source. This field has one of the following values: AWS_MARKETPLACE – The reviews come from AWS Marketplace. G2 – The reviews come from G2. PEERSPOT – The reviews come from PeerSpot.
+        -- The machine-readable identifier of the review source. This field has one of the following values: AWS_MARKETPLACE The reviews come from AWS Marketplace. G2 The reviews come from G2. PEERSPOT The reviews come from PeerSpot.
         sourceId: string
-        -- The URL where the reviews can be accessed at the source.
+        -- The URL where you can read the reviews at their source.
         sourceUrl: string
         -- The average rating across all reviews from this source.
         averageRating: string
@@ -313,11 +324,14 @@ local record M
     enum SellerEngagementType
         "REQUEST_FOR_PRIVATE_OFFER"
         "REQUEST_FOR_DEMO"
+        "EXPRESS_PRIVATE_OFFER"
+        "BUY_NOW"
+        "TRY_FOR_FREE"
     end
 
-    -- An engagement option available to potential buyers of a product, such as requesting a private offer or a demo.
+    -- A way you can engage with the seller of a product, such as requesting a private offer or a demo.
     record SellerEngagement
-        -- The type of engagement, such as REQUEST_FOR_PRIVATE_OFFER or REQUEST_FOR_DEMO.
+        -- The type of engagement. This field has one of the following values: BUY_NOW The product is available for immediate purchase. EXPRESS_PRIVATE_OFFER You can request an express private offer and accept it immediately. REQUEST_FOR_DEMO You can request a demo from the seller. REQUEST_FOR_PRIVATE_OFFER You can request a private offer from the seller. TRY_FOR_FREE The product offers a free trial.
         engagementType: string
         -- The format of the engagement value, such as a URL.
         contentType: string
@@ -342,7 +356,7 @@ local record M
     end
 
     record GetListingOutput
-        -- The locale of the returned content. Indicates whether the response contains content in the requested locale, or fell back to the default locale. See Locale for details.
+        -- The locale of the returned content. This value indicates whether the response contains content in the requested locale or fell back to the default locale. See Locale for details.
         locale: string
         -- The products and offers associated with this listing. Each entity contains product and offer information.
         associatedEntities: {ListingAssociatedEntity}
@@ -350,9 +364,9 @@ local record M
         badges: {ListingBadge}
         -- The name of the catalog that the listing belongs to.
         catalog: string
-        -- The categories used to classify this listing into logical groups.
+        -- The categories that classify this listing into logical groups.
         categories: {Category}
-        -- A summary of fulfillment options available for deploying or accessing the listing, such as AMI, SaaS, or Container.
+        -- A summary of fulfillment options available for deploying or accessing the listing, such as Amazon Machine Image (AMI), Software as a Service (SaaS), or Container.
         fulfillmentOptionSummaries: {FulfillmentOptionSummary}
         -- A list of key features that the listing offers to customers.
         highlights: {string}
@@ -366,7 +380,7 @@ local record M
         logoThumbnailUrl: string
         -- A detailed description of what the listing offers, in paragraph format.
         longDescription: string
-        -- The pricing models for offers associated with this listing, such as usage-based, contract, BYOL, or free.
+        -- The pricing models for offers associated with this listing, such as usage-based, contract, Bring Your Own License (BYOL), or free.
         pricingModels: {PricingModel}
         -- The pricing units that define the billing dimensions for offers associated with this listing, such as users, hosts, or data.
         pricingUnits: {PricingUnit}
@@ -378,12 +392,14 @@ local record M
         resources: {Resource}
         -- A summary of customer reviews available for the listing, including average rating and total review count by source.
         reviewSummary: ReviewSummary
-        -- Engagement options available to potential buyers, such as requesting a private offer or requesting a demo.
+        -- The engagement options available to you, such as buying now, requesting a private offer, or requesting a demo.
         sellerEngagements: {SellerEngagement}
         -- A 1–3 sentence summary describing the key aspects of the listing.
         shortDescription: string
-        -- Use cases associated with the listing, describing scenarios where the product can be applied.
+        -- Use cases associated with the listing, describing scenarios where you can apply the product.
         useCases: {UseCaseEntry}
+        -- Indicators describing purchase characteristics of this listing, such as whether you can subscribe to it or use it without a subscription. The list is empty when no special purchase conditions apply.
+        purchaseIndicators: {PurchaseIndicator}
     end
 
     -- Unexpected error during processing of the request.
@@ -391,12 +407,12 @@ local record M
         message: string
     end
 
-    -- The specified resource doesn't exist.
+    -- The specified resource doesn't exist. Verify that the identifier is correct.
     record ResourceNotFoundException
         message: string
     end
 
-    -- The request was denied due to request throttling.
+    -- The request was denied due to request throttling. Reduce the frequency of your requests and retry.
     record ThrottlingException
         message: string
     end
@@ -407,15 +423,15 @@ local record M
         "PAGINATION_LIMIT_EXCEEDED"
     end
 
-    -- The input fails to satisfy the constraints specified by the service.
+    -- The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
     record ValidationException
         message: string
-        -- The reason that the input fails to satisfy the constraints specified by the service.
+        -- The reason that the input fails to satisfy the constraints that the Discovery API specifies. This field has one of the following values: INVALID_PAGINATION_TOKEN The nextToken value is malformed, expired, or belongs to a different request. Start the pagination again from the first page. MALFORMED_REQUEST_PARAMETERS One or more request parameters have an invalid value. Correct the parameters that you specified, and then resubmit your request. PAGINATION_LIMIT_EXCEEDED The request asks for results beyond the deepest page that the operation returns. Narrow your request with filters or a more specific search.
         reason: string
     end
 
     record GetOfferInput
-        -- A BCP 47 language tag or comma-separated priority list specifying the preferred locale for response content. See Locale for supported values, constraints, fallback behavior, and the default locale. If omitted, the service returns content in the default locale.
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
         -- The unique identifier of the offer to retrieve.
         offerId: string
@@ -444,43 +460,43 @@ local record M
         "AUTO_RENEW"
     end
 
-    -- A badge indicating a special attribute of a purchase option, such as private pricing or future dated.
+    -- A badge indicating a special attribute of a purchase option, such as private pricing or future-dated.
     record PurchaseOptionBadge
         -- The human-readable name of the badge.
         displayName: string
-        -- The machine-readable type of the badge.
+        -- The machine-readable type of the badge. See PurchaseOptionBadgeType for the values.
         badgeType: string
     end
 
     record GetOfferOutput
-        -- The locale of the returned content. Indicates whether the response contains content in the requested locale, or fell back to the default locale. See Locale for details.
+        -- The locale of the returned content. This value indicates whether the response contains content in the requested locale or fell back to the default locale. See Locale for details.
         locale: string
         -- The unique identifier of the offer.
         offerId: string
         -- The name of the catalog that the offer belongs to.
         catalog: string
-        -- The display name of the offer. This is free-form text provided by the seller.
+        -- The display name of the offer. The seller provides this free-form text.
         offerName: string
-        -- The date and time until when the offer can be procured. This value is null for offers that never expire.
+        -- The date and time until which you can procure the offer. This value is null for offers that never expire.
         expirationTime: number
-        -- The date and time when the offer became available to the buyer.
+        -- The date and time when the offer became available to you.
         availableFromTime: number
         -- The entity responsible for selling the product under this offer.
         sellerOfRecord: SellerInformation
         -- The products and offer sets associated with this offer.
         associatedEntities: {OfferAssociatedEntity}
-        -- An encoded string to be passed by the acceptor of the terms when creating an agreement.
+        -- An encoded string that you pass when you accept the terms and create an agreement.
         agreementProposalId: string
-        -- The identifier of the existing agreement that this offer would replace. Enables agreement-based offer functionality.
+        -- The identifier of the existing agreement that this offer would replace.
         replacementAgreementId: string
-        -- The pricing model that determines how buyers are charged, such as usage-based, contract, BYOL, or free.
+        -- The pricing model that determines how you are charged, such as usage-based, contract, Bring Your Own License (BYOL), or free.
         pricingModel: PricingModel
-        -- Badges indicating special attributes of the offer, such as private pricing, future dated, or replacement offer.
+        -- Badges indicating special attributes of the offer, such as private pricing, future-dated, or replacement offer.
         badges: {PurchaseOptionBadge}
     end
 
     record GetOfferSetInput
-        -- A BCP 47 language tag or comma-separated priority list specifying the preferred locale for response content. See Locale for supported values, constraints, fallback behavior, and the default locale. If omitted, the service returns content in the default locale.
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
         -- The unique identifier of the offer set to retrieve.
         offerSetId: string
@@ -495,7 +511,7 @@ local record M
     end
 
     record GetOfferSetOutput
-        -- The locale of the returned content. Indicates whether the response contains content in the requested locale, or fell back to the default locale. See Locale for details.
+        -- The locale of the returned content. This value indicates whether the response contains content in the requested locale or fell back to the default locale. See Locale for details.
         locale: string
         -- The unique identifier of the offer set.
         offerSetId: string
@@ -503,28 +519,28 @@ local record M
         catalog: string
         -- The display name of the offer set.
         offerSetName: string
-        -- The date and time when the offer set became available to the buyer.
+        -- The date and time when the offer set became available to you.
         availableFromTime: number
         -- The date and time when the offer set expires and is no longer available for procurement.
         expirationTime: number
-        -- Detailed information about the offer set that helps buyers understand its purpose and contents.
+        -- Detailed information about the offer set that helps you understand its purpose and contents.
         buyerNotes: string
         -- The entity responsible for selling the products under this offer set.
         sellerOfRecord: SellerInformation
-        -- Badges indicating special attributes of the offer set, such as private pricing or future dated.
+        -- Badges indicating special attributes of the offer set, such as private pricing or future-dated.
         badges: {PurchaseOptionBadge}
         -- The products and offers included in this offer set.
         associatedEntities: {OfferSetAssociatedEntity}
     end
 
     record GetOfferTermsInput
-        -- A BCP 47 language tag or comma-separated priority list specifying the preferred locale for response content. See Locale for supported values, constraints, fallback behavior, and the default locale. If omitted, the service returns content in the default locale.
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
         -- The unique identifier of the offer whose terms to retrieve.
         offerId: string
-        -- The maximum number of results that are returned per call. You can use nextToken to get more results.
+        -- The maximum number of terms to return in each call. If you omit this field, the default is 10. Use nextToken to retrieve the next page.
         maxResults: number
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 
@@ -544,7 +560,7 @@ local record M
         "NetPaymentTerm"
     end
 
-    -- Defines a Bring Your Own License (BYOL) pricing term, where buyers use their existing license for the product.
+    -- Describes a Bring Your Own License (BYOL) pricing term. With this term, you use your existing license for the product.
     record ByolPricingTerm
         -- The unique identifier of the term.
         id: string
@@ -555,11 +571,11 @@ local record M
         "Disallowed"
     end
 
-    -- Constraints that control how a buyer can configure a rate card.
+    -- Constraints that control how you can configure a rate card.
     record Constraints
-        -- Whether the buyer can select multiple dimensions. Values are Allowed or Disallowed.
+        -- Specifies whether you can select multiple dimensions. This field has one of the following values: Allowed You can select more than one dimension. Disallowed You can select only one dimension.
         multipleDimensionSelection: string
-        -- Whether the buyer can configure quantities. Values are Allowed or Disallowed.
+        -- Specifies whether you can configure quantities. This field has one of the following values: Allowed You can set the quantity of each dimension. Disallowed You cannot change the quantity.
         quantityConfiguration: string
     end
 
@@ -568,14 +584,24 @@ local record M
         "SagemakerOption"
     end
 
-    -- A label used to group or categorize pricing dimensions, such as by region or SageMaker option.
+    -- A label that groups or categorizes pricing dimensions, such as by region or SageMaker option.
     record DimensionLabel
-        -- The type of the dimension label, such as Region or SagemakerOption.
+        -- The type of the dimension label. This field has one of the following values: Region The label groups dimensions by AWS Region. SagemakerOption The label groups dimensions by Amazon SageMaker option.
         labelType: string
         -- The value used to group dimensions together.
         labelValue: string
         -- The human-readable display name of the label.
         displayName: string
+    end
+
+    -- A price override for a pricing dimension in one AWS Region.
+    record RegionalPrice
+        -- The AWS Region the override applies to.
+        region: string
+        -- The human-readable display name of the Region.
+        displayName: string
+        -- The per-unit price for the dimension in this Region.
+        price: string
     end
 
     -- A per-unit rate within a rate card, defining the price for a specific dimension.
@@ -586,12 +612,14 @@ local record M
         displayName: string
         -- A description of the dimension being priced.
         description: string
-        -- Labels used to categorize this dimension, such as by region.
+        -- Labels that categorize this dimension, such as by region.
         dimensionLabels: {DimensionLabel}
         -- The unit of measurement for the dimension.
         unit: string
         -- The price per unit for the dimension.
         price: string
+        -- The price overrides for the dimension in individual AWS Regions. When a Regional price is present for an AWS Region, it replaces the default price.
+        regionalPrices: {RegionalPrice}
     end
 
     enum SelectorType
@@ -608,13 +636,13 @@ local record M
     record ConfigurableUpfrontRateCardItem
         -- The selector criteria for this rate card, such as duration.
         selector: Selector
-        -- Constraints on how the buyer can configure this rate card, such as whether multiple dimensions can be selected.
+        -- Constraints on how you can configure this rate card, such as whether you can select multiple dimensions.
         constraints: Constraints
         -- The per-unit rates for this configuration.
         rateCard: {RateCardItem}
     end
 
-    -- Defines a configurable upfront pricing term with selectable rate cards, where buyers choose from predefined pricing configurations.
+    -- Describes a configurable upfront pricing term with selectable rate cards. You choose from predefined pricing configurations.
     record ConfigurableUpfrontPricingTerm
         -- The unique identifier of the term.
         id: string
@@ -624,7 +652,7 @@ local record M
         rateCards: {ConfigurableUpfrontRateCardItem}
     end
 
-    -- An entitlement granted to the buyer as part of a pricing term.
+    -- An entitlement that you receive as part of a pricing term.
     record GrantItem
         -- The machine-readable key identifying the entitlement dimension.
         dimensionKey: string
@@ -632,15 +660,15 @@ local record M
         displayName: string
         -- A description of the entitlement.
         description: string
-        -- Labels used to categorize this entitlement, such as by region.
+        -- Labels that categorize this entitlement, such as by region.
         dimensionLabels: {DimensionLabel}
         -- The unit of measurement for the entitlement.
         unit: string
-        -- The maximum quantity of the entitlement that can be granted.
+        -- The maximum quantity of the entitlement that you can receive.
         maxQuantity: number
     end
 
-    -- Defines a fixed upfront pricing term with a pre-paid amount and granted entitlements.
+    -- Describes a fixed upfront pricing term with a pre-paid amount and granted entitlements.
     record FixedUpfrontPricingTerm
         -- The unique identifier of the term.
         id: string
@@ -650,17 +678,17 @@ local record M
         duration: string
         -- The price charged upfront for this term.
         price: string
-        -- The entitlements granted to the buyer as part of this term.
+        -- The entitlements that you receive as part of this term.
         grants: {GrantItem}
     end
 
-    -- Defines a free trial pricing term that enables customers to try the product before purchasing.
+    -- Describes a free trial pricing term. With this term, you can try the product before you purchase it.
     record FreeTrialPricingTerm
         -- The unique identifier of the term.
         id: string
         -- The duration of the free trial period.
         duration: string
-        -- The entitlements granted to the buyer during the free trial.
+        -- The entitlements that you receive during the free trial.
         grants: {GrantItem}
     end
 
@@ -672,7 +700,7 @@ local record M
         "StandardDsa"
     end
 
-    -- A legal document associated with a legal term, such as a EULA or data subscription agreement.
+    -- A legal document associated with a legal term, such as an End User License Agreement (EULA) or a data subscription agreement.
     record DocumentItem
         -- The URL where the legal document can be accessed.
         url: string
@@ -680,15 +708,15 @@ local record M
         version: string
     end
 
-    -- Defines a legal term containing documents proposed to buyers, such as EULAs and data subscription agreements.
+    -- Describes a legal term containing documents proposed to you, such as End User License Agreements (EULAs) and data subscription agreements.
     record LegalTerm
         -- The unique identifier of the term.
         id: string
-        -- The legal documents proposed to the buyer as part of this term.
+        -- The legal documents proposed to you as part of this term.
         documents: {DocumentItem}
     end
 
-    -- Defines a net payment term that sets how many days after the invoice date the payment is due.
+    -- Describes a net payment term that sets how many days after the invoice date the payment is due.
     record NetPaymentTerm
         -- The unique identifier of the term.
         id: string
@@ -704,7 +732,7 @@ local record M
         chargeAmount: string
     end
 
-    -- Defines a payment schedule term with installment payments at specified dates.
+    -- Describes a payment schedule term with installment payments at specified dates.
     record PaymentScheduleTerm
         -- The unique identifier of the term.
         id: string
@@ -718,7 +746,7 @@ local record M
         "Monthly"
     end
 
-    -- Defines a recurring payment term with fixed charges at regular billing intervals.
+    -- Describes a recurring payment term with fixed charges at regular billing intervals.
     record RecurringPaymentTerm
         -- The unique identifier of the term.
         id: string
@@ -746,7 +774,7 @@ local record M
         defaultValue: string
     end
 
-    -- The pricing adjustment that applies at each renewal cycle, expressed as either a fixed percentage or a percentage range. Exactly one variant is present.
+    -- The pricing adjustment that applies at each renewal cycle, expressed as either a fixed percentage or a percentage range. Exactly one of the following members is present: fixedPercentage A single fixed percentage applied uniformly at every renewal cycle. percentageRange A percentage range with minimum, maximum, and default values that bound the price increase at each renewal cycle.
     record PriceIncrease
         -- A single fixed percentage applied uniformly at every renewal cycle.
         fixedPercentage: FixedPercentage
@@ -776,7 +804,7 @@ local record M
         paymentScheduleTermTemplate: PaymentScheduleTermTemplate
     end
 
-    -- Defines a renewal term that enables automatic agreement renewal.
+    -- Describes a renewal term that renews the agreement automatically.
     record RenewalTerm
         -- The unique identifier of the term.
         id: string
@@ -784,7 +812,7 @@ local record M
         maxRenewals: number
         -- The duration before the agreement end date when the lockout window begins, in ISO 8601 format (for example, P30D). Absent means no lockout.
         lockoutPeriod: string
-        -- The duration before the agreement end date by which the renewal price is finalized, represented in ISO 8601 format (for example, P30D). Only applicable with PercentageRange.
+        -- The duration before the agreement end date by which the renewal price is finalized, represented in ISO 8601 format (for example, P30D). This field applies only with PercentageRange.
         adjustmentDeadline: string
         -- The price increase applied at each renewal cycle. Absent means identical pricing on renewal.
         priceIncrease: PriceIncrease
@@ -792,7 +820,7 @@ local record M
         termTemplates: {TermTemplate}
     end
 
-    -- Defines a support term that includes the refund policy for the offer.
+    -- Describes a support term that includes the refund policy for the offer.
     record SupportTerm
         -- The unique identifier of the term.
         id: string
@@ -806,7 +834,7 @@ local record M
         rateCard: {RateCardItem}
     end
 
-    -- Defines a usage-based pricing term (typically pay-as-you-go), where buyers are charged based on product usage.
+    -- Describes a usage-based pricing term, typically pay-as-you-go. You are charged based on your use of the product.
     record UsageBasedPricingTerm
         -- The unique identifier of the term.
         id: string
@@ -816,7 +844,7 @@ local record M
         rateCards: {UsageBasedRateCardItem}
     end
 
-    -- Defines a validity term that specifies the duration or date range of an agreement.
+    -- Describes a validity term that specifies the duration or date range of an agreement.
     record ValidityTerm
         -- The unique identifier of the term.
         id: string
@@ -828,7 +856,7 @@ local record M
         agreementStartDate: number
     end
 
-    -- Defines a variable payment term with a maximum total charge amount.
+    -- Describes a variable payment term with a maximum total charge amount.
     record VariablePaymentTerm
         -- The unique identifier of the term.
         id: string
@@ -857,16 +885,16 @@ local record M
     end
 
     record GetOfferTermsOutput
-        -- The locale of the returned content. Indicates whether the response contains content in the requested locale, or fell back to the default locale. See Locale for details.
+        -- The locale of the returned content. This value indicates whether the response contains content in the requested locale or fell back to the default locale. See Locale for details.
         locale: string
         -- The terms attached to the offer. Each element contains exactly one term type.
         offerTerms: {OfferTerm}
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 
     record GetProductInput
-        -- A BCP 47 language tag or comma-separated priority list specifying the preferred locale for response content. See Locale for supported values, constraints, fallback behavior, and the default locale. If omitted, the service returns content in the default locale.
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
         -- The unique identifier of the product to retrieve.
         productId: string
@@ -879,7 +907,7 @@ local record M
     end
 
     record GetProductOutput
-        -- The locale of the returned content. Indicates whether the response contains content in the requested locale, or fell back to the default locale. See Locale for details.
+        -- The locale of the returned content. This value indicates whether the response contains content in the requested locale or fell back to the default locale. See Locale for details.
         locale: string
         -- The unique identifier of the product.
         productId: string
@@ -889,7 +917,7 @@ local record M
         productName: string
         -- The entity who manufactured the product.
         manufacturer: SellerInformation
-        -- Indicates whether the product is deployed on AWS infrastructure.
+        -- Specifies whether the product is deployed on AWS infrastructure.
         deployedOnAws: string
         -- A 1–3 sentence summary describing the key aspects of the product.
         shortDescription: string
@@ -897,9 +925,9 @@ local record M
         longDescription: string
         -- The URL of the logo thumbnail image for the product.
         logoThumbnailUrl: string
-        -- A summary of fulfillment options available for deploying or accessing the product, such as AMI, SaaS, or Container.
+        -- A summary of fulfillment options available for deploying or accessing the product, such as Amazon Machine Image (AMI), Software as a Service (SaaS), or Container.
         fulfillmentOptionSummaries: {FulfillmentOptionSummary}
-        -- The categories used to classify this product into logical groups.
+        -- The categories that classify this product into logical groups.
         categories: {Category}
         -- A list of key features that the product offers to customers.
         highlights: {string}
@@ -907,20 +935,22 @@ local record M
         promotionalMedia: {PromotionalMedia}
         -- Resources that provide further information about using the product or requesting support, such as documentation links, support contacts, and usage instructions.
         resources: {Resource}
-        -- Engagement options available to potential buyers, such as requesting a private offer or requesting a demo.
+        -- The engagement options available to you, such as buying now, requesting a private offer, or requesting a demo.
         sellerEngagements: {SellerEngagement}
         -- The default listing identifier associated with the product.
         listingId: string
+        -- Indicators describing purchase characteristics of this product, such as whether you can subscribe to it or use it without a subscription. The list is empty when no special purchase conditions apply.
+        purchaseIndicators: {PurchaseIndicator}
     end
 
     record ListFulfillmentOptionsInput
-        -- A BCP 47 language tag or comma-separated priority list specifying the preferred locale for response content. See Locale for supported values, constraints, fallback behavior, and the default locale. If omitted, the service returns content in the default locale.
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
         -- The unique identifier of the product for which to list fulfillment options.
         productId: string
-        -- The maximum number of results that are returned per call. You can use nextToken to get more results.
+        -- The maximum number of fulfillment options to return in each call. If you omit this field, the default is 25. Use nextToken to retrieve the next page.
         maxResults: number
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 
@@ -936,19 +966,23 @@ local record M
         fulfillmentOptionDisplayName: string
         -- The version identifier of the fulfillment option.
         fulfillmentOptionVersion: string
-        -- Release notes describing changes in this version of the fulfillment option.
+        -- Release notes that describe the changes in this version of the fulfillment option.
         releaseNotes: string
         -- Instructions on how to deploy and use this CloudFormation template.
         usageInstructions: string
         -- The date and time when the CloudFormation fulfillment option became available for fulfillment.
         availableFromTime: number
+        -- The URL of the architecture diagram for the CloudFormation template.
+        architectureDiagramUrl: string
+        -- The URL of the CloudFormation template.
+        deploymentTemplateUrl: string
         -- A short description of the fulfillment option.
         shortDescription: string
         -- A detailed description of the fulfillment option.
         longDescription: string
     end
 
-    -- Describes an operating system supported by a container fulfillment option.
+    -- Describes an operating system that a container fulfillment option supports.
     record ContainerOperatingSystem
         -- The operating system family, such as Linux.
         operatingSystemFamilyName: string
@@ -972,7 +1006,7 @@ local record M
         operatingSystems: {ContainerOperatingSystem}
         -- The AWS services supported by this container deployment.
         awsSupportedServices: {AwsSupportedService}
-        -- Release notes describing changes in this version of the fulfillment option.
+        -- Release notes that describe the changes in this version of the fulfillment option.
         releaseNotes: string
         -- Instructions on how to deploy and use this container image.
         usageInstructions: string
@@ -1002,7 +1036,7 @@ local record M
         dataArtifacts: {DataArtifact}
     end
 
-    -- Describes an EC2 Image Builder component fulfillment option.
+    -- Describes an Amazon Elastic Compute Cloud (Amazon EC2) Image Builder component fulfillment option.
     record Ec2ImageBuilderComponentFulfillmentOption
         -- The unique identifier of the fulfillment option.
         fulfillmentOptionId: string
@@ -1016,15 +1050,15 @@ local record M
         fulfillmentOptionVersion: string
         -- The operating systems supported by this EC2 Image Builder component.
         operatingSystems: {ContainerOperatingSystem}
-        -- The AWS services supported by this EC2 Image Builder component.
+        -- The AWS services that this EC2 Image Builder component supports.
         awsSupportedServices: {AwsSupportedService}
-        -- Release notes describing changes in this version of the fulfillment option.
+        -- Release notes that describe the changes in this version of the fulfillment option.
         releaseNotes: string
         -- Instructions on how to deploy and use this EC2 Image Builder component.
         usageInstructions: string
     end
 
-    -- Describes an operating system supported by an EKS add-on fulfillment option.
+    -- Describes an operating system that an Amazon EKS add-on fulfillment option supports.
     record EksAddOnOperatingSystem
         -- The operating system family, such as Linux.
         operatingSystemFamilyName: string
@@ -1032,7 +1066,7 @@ local record M
         operatingSystemName: string
     end
 
-    -- Describes an Amazon EKS add-on fulfillment option.
+    -- Describes an Amazon Elastic Kubernetes Service (Amazon EKS) add-on fulfillment option.
     record EksAddOnFulfillmentOption
         -- The unique identifier of the fulfillment option.
         fulfillmentOptionId: string
@@ -1046,7 +1080,7 @@ local record M
         fulfillmentOptionVersion: string
         -- The operating systems supported by this EKS add-on.
         operatingSystems: {EksAddOnOperatingSystem}
-        -- Release notes describing changes in this version of the fulfillment option.
+        -- Release notes that describe the changes in this version of the fulfillment option.
         releaseNotes: string
         -- Instructions on how to deploy and use this EKS add-on.
         usageInstructions: string
@@ -1054,7 +1088,7 @@ local record M
         awsSupportedServices: {AwsSupportedService}
     end
 
-    -- Describes an operating system supported by a Helm chart fulfillment option.
+    -- Describes an operating system that a Helm chart fulfillment option supports.
     record HelmOperatingSystem
         -- The operating system family, such as Linux.
         operatingSystemFamilyName: string
@@ -1076,7 +1110,7 @@ local record M
         fulfillmentOptionVersion: string
         -- The operating systems supported by this Helm chart.
         operatingSystems: {HelmOperatingSystem}
-        -- Release notes describing changes in this version of the fulfillment option.
+        -- Release notes that describe the changes in this version of the fulfillment option.
         releaseNotes: string
         -- The AWS services supported by this Helm chart deployment.
         awsSupportedServices: {AwsSupportedService}
@@ -1094,6 +1128,26 @@ local record M
         fulfillmentOptionDisplayName: string
     end
 
+    -- Contains a single AWS CloudFormation deployment template for a Software as a Service (SaaS) product.
+    record SaasCloudFormationDeploymentTemplate
+        -- The display name of the deployment template.
+        templateName: string
+        -- A description of the deployment template.
+        description: string
+        -- The default CloudFormation stack name used when deploying this template.
+        defaultStackName: string
+        -- The URL of the CloudFormation deployment template.
+        templateUrl: string
+        -- The AWS Identity and Access Management (IAM) policy that you need to deploy this template.
+        iamPolicy: string
+    end
+
+    -- Contains a deployment template for a SaaS product. Exactly one member is set, indicating the deployment template type.
+    record SaasDeploymentTemplate
+        -- An AWS CloudFormation deployment template.
+        cloudFormationDeploymentTemplate: SaasCloudFormationDeploymentTemplate
+    end
+
     enum SaasQuickLaunchStatus
         "ENABLED"
         "DISABLED"
@@ -1109,21 +1163,23 @@ local record M
         fulfillmentOptionDisplayName: string
         -- The URL of the seller's software registration landing page.
         fulfillmentUrl: string
-        -- Instructions on how to access and use this SaaS product.
+        -- Instructions on how you access and use this SaaS product.
         usageInstructions: string
         -- The date and time when the SaaS product became available for fulfillment.
         availableFromTime: number
-        -- The URL that a buyer uses to launch the seller's SaaS product. This URL is distinct from fulfillmentUrl, which is the seller's software registration landing page.
+        -- The URL that you use to launch the seller's SaaS product. This URL is distinct from fulfillmentUrl, which is the seller's software registration landing page.
         launchUrl: string
-        -- Specifies whether the SaaS product supports quick-launch deployment.
+        -- Specifies whether the SaaS product supports Quick Launch deployment. This field has one of the following values: DISABLED The product does not support Quick Launch. ENABLED The product supports Quick Launch.
         quickLaunch: string
+        -- The AWS CloudFormation deployment templates available for this SaaS product. The list is empty when no deployment templates are available.
+        deploymentTemplates: {SaasDeploymentTemplate}
     end
 
-    -- Recommended instance types for training and inference with a SageMaker algorithm.
+    -- The recommended instance types for training and inference with a SageMaker algorithm.
     record SageMakerAlgorithmRecommendation
-        -- The recommended instance type for batch inference.
+        -- The instance type that the seller recommends for batch transform jobs with this algorithm.
         recommendedBatchTransformInstanceType: string
-        -- The recommended instance type for real-time inference.
+        -- The instance type that the seller recommends for real-time inference endpoints with this algorithm.
         recommendedRealtimeInferenceInstanceType: string
         -- The recommended instance type for training.
         recommendedTrainingInstanceType: string
@@ -1139,19 +1195,19 @@ local record M
         fulfillmentOptionDisplayName: string
         -- The version identifier of the fulfillment option.
         fulfillmentOptionVersion: string
-        -- Release notes describing changes in this version of the fulfillment option.
+        -- Release notes that describe the changes in this version of the fulfillment option.
         releaseNotes: string
         -- Instructions on how to use this SageMaker algorithm.
         usageInstructions: string
-        -- Recommended instance types for training and inference with this algorithm.
+        -- The recommended instance types for training and inference with this algorithm.
         recommendation: SageMakerAlgorithmRecommendation
     end
 
-    -- Recommended instance types for inference with a SageMaker model.
+    -- The recommended instance types for inference with a SageMaker model.
     record SageMakerModelRecommendation
-        -- The recommended instance type for batch inference.
+        -- The instance type that the seller recommends for batch transform jobs with this model package.
         recommendedBatchTransformInstanceType: string
-        -- The recommended instance type for real-time inference.
+        -- The instance type that the seller recommends for real-time inference endpoints with this model package.
         recommendedRealtimeInferenceInstanceType: string
     end
 
@@ -1165,13 +1221,13 @@ local record M
         fulfillmentOptionDisplayName: string
         -- The version identifier of the fulfillment option.
         fulfillmentOptionVersion: string
-        -- Release notes describing changes in this version of the fulfillment option.
+        -- Release notes that describe the changes in this version of the fulfillment option.
         releaseNotes: string
         -- Instructions on how to use this SageMaker model.
         usageInstructions: string
-        -- Recommended instance types for inference with this model.
+        -- The recommended instance types for inference with this model.
         recommendation: SageMakerModelRecommendation
-        -- The MIME types that this model accepts as input.
+        -- The Multipurpose Internet Mail Extensions (MIME) types that this model accepts as input.
         supportedContentTypes: {string}
         -- The MIME types that this model returns as output.
         supportedResponseMimeTypes: {string}
@@ -1179,7 +1235,7 @@ local record M
 
     -- Describes a fulfillment option for a product. Each element contains exactly one fulfillment option type.
     record FulfillmentOption
-        -- An Amazon Machine Image (AMI) fulfillment option for EC2 deployment.
+        -- An Amazon Machine Image (AMI) fulfillment option for Amazon Elastic Compute Cloud (Amazon EC2) deployment.
         amazonMachineImageFulfillmentOption: AmazonMachineImageFulfillmentOption
         -- An API-based fulfillment option for programmatic integration.
         apiFulfillmentOption: ApiFulfillmentOption
@@ -1191,7 +1247,7 @@ local record M
         helmFulfillmentOption: HelmFulfillmentOption
         -- An Amazon EKS add-on fulfillment option.
         eksAddOnFulfillmentOption: EksAddOnFulfillmentOption
-        -- An EC2 Image Builder component fulfillment option.
+        -- An Amazon Elastic Compute Cloud (Amazon EC2) Image Builder component fulfillment option.
         ec2ImageBuilderComponentFulfillmentOption: Ec2ImageBuilderComponentFulfillmentOption
         -- An AWS Data Exchange fulfillment option for data set delivery.
         dataExchangeFulfillmentOption: DataExchangeFulfillmentOption
@@ -1207,9 +1263,240 @@ local record M
 
     record ListFulfillmentOptionsOutput
         locale: string
-        -- The fulfillment options available for the product. Each option describes how the buyer can deploy or access the product.
+        -- The fulfillment options available for the product. Each option describes how you can deploy or access the product.
         fulfillmentOptions: {FulfillmentOption}
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
+        nextToken: string
+    end
+
+    enum ListingAttributeType
+        "CASE_STUDY"
+        "SPECIALIZATION_DETAIL"
+        "TRUST_CENTER_SOURCE"
+        "TRUST_CENTER_CERTIFICATION"
+        "TRUST_CENTER_DOCUMENT"
+        "TRUST_CENTER_CONTROL"
+        "TRUST_CENTER_FAQ"
+        "TRUST_CENTER_UPDATE"
+    end
+
+    -- Contains the listing and attribute types to retrieve.
+    record ListListingAttributesInput
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
+        locale: string
+        -- The unique identifier of the listing whose attributes are requested.
+        listingId: string
+        -- The attribute types to retrieve. Specify one or more of the following values: CASE_STUDY Case studies associated with the listing. SPECIALIZATION_DETAIL Specializations earned for the listing. TRUST_CENTER_CERTIFICATION Trust center certifications associated with the listing. TRUST_CENTER_CONTROL Trust center controls associated with the listing. TRUST_CENTER_DOCUMENT Trust center documents associated with the listing. TRUST_CENTER_FAQ The trust center FAQ associated with the listing. TRUST_CENTER_SOURCE Trust center sources associated with the listing. TRUST_CENTER_UPDATE Trust center updates associated with the listing.
+        attributeTypes: {string}
+        -- The maximum number of attributes to return in each call. If you omit this field, the default is 25. Use nextToken to retrieve the next page.
+        maxResults: number
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
+        nextToken: string
+    end
+
+    -- Key implementation dates for a case study.
+    record EngagementDates
+        -- The implementation start date.
+        startDate: number
+        -- The implementation completion date. The service omits this field for an engagement in progress.
+        completionDate: number
+    end
+
+    enum CaseStudyResourceType
+        "CASE_STUDY_WEBSITE"
+    end
+
+    -- A resource that a case study cites, such as supporting documentation or a web page.
+    record CaseStudyResource
+        -- The format of the resource value.
+        contentType: string
+        -- The resource value, such as a URL.
+        value: string
+        -- The resource name displayed to you.
+        displayName: string
+        -- The type of case study resource.
+        resourceType: string
+    end
+
+    -- A case study associated with a listing.
+    record CaseStudy
+        -- The unique identifier of the case study.
+        caseStudyId: string
+        -- The case study name displayed to you.
+        caseStudyName: string
+        -- A brief value proposition for the case study.
+        shortDescription: string
+        -- The key implementation dates for the engagement.
+        engagementDates: EngagementDates
+        -- The business challenge that the engagement addresses.
+        challenge: string
+        -- How the partner resolved the challenge.
+        resolution: string
+        -- The implementation approach used for the engagement.
+        implementationApproach: string
+        -- The results and outcomes achieved by the engagement.
+        outcome: string
+        -- Resources related to the case study.
+        resources: {CaseStudyResource}
+    end
+
+    enum SpecializationType
+        "USE_CASE"
+        "INDUSTRY"
+        "SERVICES"
+    end
+
+    -- Describes a specialization type with its display information.
+    record SpecializationTypeDetail
+        -- The specialization type.
+        specializationType: string
+        -- The name of the specialization type displayed to you.
+        displayName: string
+    end
+
+    -- A specialization earned for the listing, such as an AWS Competency.
+    record Specialization
+        -- The unique identifier of the specialization.
+        specializationId: string
+        -- The name of the specialization displayed to you.
+        specializationName: string
+        -- A description of the specialization displayed to you.
+        description: string
+        -- The types that categorize this specialization.
+        specializationTypes: {SpecializationTypeDetail}
+        -- The identifiers of the case studies that this specialization cites. Retrieve the case studies with the CASE_STUDY attribute type.
+        caseStudyIds: {string}
+    end
+
+    -- A category under a specialization that the listing earned.
+    record SpecializationCategory
+        -- The unique identifier of the category.
+        specializationCategoryId: string
+        -- The name of the category displayed to you.
+        specializationCategoryName: string
+        -- The identifier of the parent specialization.
+        parentSpecializationId: string
+    end
+
+    -- A specialization result for a listing. Exactly one member is set: a specialization or a category under one.
+    record SpecializationDetail
+        -- A specialization earned for the listing.
+        specialization: Specialization
+        -- A category under a specialization that the listing earned.
+        specializationCategory: SpecializationCategory
+    end
+
+    -- A trust center certification associated with a listing.
+    record TrustCenterCertificationAttribute
+        -- The certification type. The set of values is open and can include provider-defined certifications.
+        certificationType: string
+        -- The authoritative certification name displayed to you.
+        displayName: string
+        -- The URL of the certification logo.
+        logoUrl: string
+    end
+
+    enum TrustCenterControlDomain
+        "SECURITY"
+        "AI_GOVERNANCE"
+        "RESILIENCE"
+    end
+
+    -- A control that a trust center publishes.
+    record TrustCenterControl
+        -- The name of the control.
+        name: string
+        -- A description of the control.
+        description: string
+        -- The trust center domains to which the control applies.
+        domains: {string}
+    end
+
+    enum TrustCenterDocumentAccessType
+        "DOWNLOAD"
+        "VIEW"
+        "REQUEST_ACCESS"
+    end
+
+    -- A trust center document associated with a listing.
+    record TrustCenterDocumentAttribute
+        -- The format of the document resource value.
+        contentType: string
+        -- The URL used to download, view, or request access to the document.
+        value: string
+        -- The document name displayed to you.
+        displayName: string
+        -- The subject area of the document.
+        subjectArea: string
+        -- How the document can be accessed.
+        accessType: string
+    end
+
+    -- A frequently asked question that a trust center publishes.
+    record TrustCenterFaqAttribute
+        -- The question.
+        question: string
+        -- The answer.
+        answer: string
+        -- The subject area of the question.
+        subjectArea: string
+    end
+
+    enum TrustCenterProvider
+        "DRATA"
+        "VANTA"
+        "OTHER"
+    end
+
+    -- A source of trust center information.
+    record TrustCenterSource
+        -- The format of the trust center source value.
+        contentType: string
+        -- The URL of the trust center.
+        value: string
+        -- The trust center provider name displayed to you.
+        displayName: string
+        -- The provider hosting the trust center.
+        provider: string
+    end
+
+    -- An update that a trust center publishes.
+    record TrustCenterUpdateAttribute
+        -- The update title.
+        title: string
+        -- The update description.
+        description: string
+        -- The time when the update was published.
+        publishedTime: number
+    end
+
+    -- An attribute associated with a listing. Each entry contains one attribute type.
+    record ListingAttributeResults
+        -- A case study associated with the listing.
+        caseStudy: CaseStudy
+        -- A specialization earned for the listing. Each result is either a specialization or a category under a specialization.
+        specializationDetail: SpecializationDetail
+        -- A trust center source associated with the listing.
+        trustCenterSource: TrustCenterSource
+        -- A trust center certification associated with the listing.
+        trustCenterCertification: TrustCenterCertificationAttribute
+        -- A trust center document associated with the listing.
+        trustCenterDocument: TrustCenterDocumentAttribute
+        -- A trust center control associated with the listing.
+        trustCenterControl: TrustCenterControl
+        -- A trust center frequently asked question associated with the listing.
+        trustCenterFaq: TrustCenterFaqAttribute
+        -- A trust center update associated with the listing.
+        trustCenterUpdate: TrustCenterUpdateAttribute
+    end
+
+    -- Contains the requested listing attributes and pagination information.
+    record ListListingAttributesOutput
+        -- The locale of the returned content. See Locale for details.
+        locale: string
+        -- The requested attributes. Each entry contains one attribute type.
+        listingAttributes: {ListingAttributeResults}
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 
@@ -1223,20 +1510,20 @@ local record M
 
     -- A filter used to narrow purchase option results by product, seller, type, visibility, or availability.
     record PurchaseOptionFilter
-        -- The type of filter to apply, such as PRODUCT_ID, VISIBILITY_SCOPE, or PURCHASE_OPTION_TYPE.
+        -- The type of filter to apply. This field has one of the following values: AVAILABILITY_STATUS Filters by whether the purchase option is available or expired. PRODUCT_ID Filters by product. PURCHASE_OPTION_TYPE Filters by offer or offer set. SELLER_OF_RECORD_PROFILE_ID Filters by seller. VISIBILITY_SCOPE Filters by visibility. See filterValues for the values that each type accepts.
         filterType: string
-        -- The values to filter by. Supported values depend on filterType: PRODUCT_ID – One or more product identifiers to filter by. SELLER_OF_RECORD_PROFILE_ID – One or more seller profile identifiers to filter by. PURCHASE_OPTION_TYPE – One or more purchase option types to filter by: OFFER or OFFERSET. VISIBILITY_SCOPE – The visibility scope to filter by: PRIVATE. AVAILABILITY_STATUS – One or more availability statuses to filter by: AVAILABLE or EXPIRED. To retrieve private offers and offer sets visible to you, use VISIBILITY_SCOPE with PRIVATE. OR logic combines multiple values within the same filter.
+        -- The values to filter by. Supported values depend on filterType: AVAILABILITY_STATUS One or more availability statuses to filter by: AVAILABLE or EXPIRED. PRODUCT_ID One or more product identifiers to filter by. PURCHASE_OPTION_TYPE One or more purchase option types to filter by: OFFER or OFFERSET. SELLER_OF_RECORD_PROFILE_ID One or more seller profile identifiers to filter by. VISIBILITY_SCOPE The visibility scope to filter by: PRIVATE. To retrieve private offers and offer sets visible to you, use VISIBILITY_SCOPE with PRIVATE. Within one filter, a result matches if it has any of the values.
         filterValues: {string}
     end
 
     record ListPurchaseOptionsInput
-        -- A BCP 47 language tag or comma-separated priority list specifying the preferred locale for response content. See Locale for supported values, constraints, fallback behavior, and the default locale. If omitted, the service returns content in the default locale.
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
-        -- Filters to narrow the results. Multiple filters are combined with AND logic. Multiple values within the same filter are combined with OR logic.
+        -- Filters to narrow the results. A result must match every filter. Within one filter, a result matches if it has any of the values.
         filters: {PurchaseOptionFilter}
-        -- The maximum number of results that are returned per call. You can use nextToken to get more results.
+        -- The maximum number of purchase options to return in each call. If you omit this field, the default is 25. Use nextToken to retrieve the next page.
         maxResults: number
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 
@@ -1255,32 +1542,32 @@ local record M
         "OFFERSET"
     end
 
-    -- Summary information about a purchase option (offer or offer set) available to the buyer, including the seller, badges, and associated products.
+    -- Summary information about a purchase option (offer or offer set) available to you, including the seller, badges, and associated products.
     record PurchaseOptionSummary
         -- The unique identifier of the purchase option.
         purchaseOptionId: string
         -- The name of the catalog that the purchase option belongs to.
         catalog: string
-        -- The type of purchase option. Values are OFFER for a single-product offer or OFFERSET for a bundled offer set.
+        -- The type of purchase option. This field has one of the following values: OFFER An offer for a single product. OFFERSET An offer set that bundles offers for several products.
         purchaseOptionType: string
         -- The display name of the purchase option.
         purchaseOptionName: string
-        -- The date and time when the purchase option became available to the buyer.
+        -- The date and time when the purchase option became available to you.
         availableFromTime: number
         -- The date and time when the purchase option expires and is no longer available for procurement.
         expirationTime: number
         -- The entity responsible for selling the product under this purchase option.
         sellerOfRecord: SellerInformation
-        -- Badges indicating special attributes of the purchase option, such as private pricing or future dated.
+        -- Badges indicating special attributes of the purchase option, such as private pricing or future-dated.
         badges: {PurchaseOptionBadge}
         -- The products, offers, and offer sets associated with this purchase option.
         associatedEntities: {PurchaseOptionAssociatedEntity}
     end
 
     record ListPurchaseOptionsOutput
-        -- The purchase options available to the buyer. Each option is either an offer for a single product or an offer set spanning multiple products.
+        -- The purchase options available to you. Each option is either an offer for a single product or an offer set spanning multiple products.
         purchaseOptions: {PurchaseOptionSummary}
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 
@@ -1293,6 +1580,11 @@ local record M
         "PRICING_UNIT"
         "DEPLOYED_ON_AWS"
         "NUMBER_OF_PRODUCTS"
+        "CERTIFICATES"
+        "SPECIALIZATION"
+        "SPECIALIZATION_CATEGORY"
+        "SELLER_ENGAGEMENT"
+        "TRUST_CENTER"
     end
 
     enum SearchFilterType
@@ -1305,26 +1597,32 @@ local record M
         "PRICING_UNIT"
         "DEPLOYED_ON_AWS"
         "NUMBER_OF_PRODUCTS"
+        "CERTIFICATES"
+        "PRODUCT_ID"
+        "SPECIALIZATION"
+        "SPECIALIZATION_CATEGORY"
+        "SELLER_ENGAGEMENT"
+        "TRUST_CENTER"
     end
 
     -- A filter used to narrow search results by attribute, such as category, pricing model, or fulfillment type.
     record SearchFilter
-        -- The type of filter to apply.
+        -- The type of filter to apply. See filterValues for the supported types and their values.
         filterType: string
-        -- The values to filter by. Term filters accept multiple values (OR logic). Range filters (MIN/MAX_AVERAGE_CUSTOMER_RATING) accept a single value between 0.0 and 5.0.
+        -- The values to filter by. Term filters accept multiple values, and a result matches if it has any of them. Range filters accept a single value. The supported values for each filterType are as follows: CATEGORY One or more category identifiers. Matches listings in those categories. CERTIFICATES One or more certification identifiers, such as ISO_27001 or SOC2_TYPE_2. Matches listings that hold those certifications. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS. Matches listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE One or more fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. Matches listings that you can deploy or access in those ways. MAX_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or below that value. MIN_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or above that value. NUMBER_OF_PRODUCTS SINGLE_PRODUCT or MULTI_PRODUCT. Matches single-product listings or multi-product solutions. PRICING_MODEL One or more of BYOL, CONTRACT, FREE, and USAGE. Matches listings with offers that use those pricing models. PRICING_UNIT One or more pricing units, such as USERS, HOSTS, or REQUESTS. Matches listings that bill by those units. PRODUCT_ID One or more product identifiers. Matches listings that contain those products. PUBLISHER One or more publisher identifiers. Matches listings from those sellers. SELLER_ENGAGEMENT One or more SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. Matches listings that offer those ways to engage with the seller. SPECIALIZATION One or more specialization identifiers. Matches listings that earned those specializations. SPECIALIZATION_CATEGORY One or more specialization category identifiers. Matches listings that earned a category under a specialization. TRUST_CENTER The single value HAS_TRUST_CENTER. Matches listings that have a trust center. Use SearchFacets to retrieve the values available for CATEGORY, PUBLISHER, CERTIFICATES, SPECIALIZATION, and SPECIALIZATION_CATEGORY.
         filterValues: {string}
     end
 
     record SearchFacetsInput
-        -- A BCP 47 language tag or comma-separated priority list specifying the preferred locale for response content. See Locale for supported values, constraints, fallback behavior, and the default locale. If omitted, the service returns content in the default locale.
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
         -- The search query text to filter listings before retrieving facets.
         searchText: string
-        -- Filters to apply before retrieving facets. Multiple filters are combined with AND logic. Multiple values within the same filter are combined with OR logic.
+        -- Filters to apply before retrieving facets. A result must match every filter. Within one filter, a result matches if it has any of the values.
         filters: {SearchFilter}
-        -- A list of specific facet types to retrieve. If empty or null, all available facets are returned.
+        -- The facet types to retrieve. If you omit this field or leave it empty, the service returns all available facets.
         facetTypes: {string}
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 
@@ -1345,7 +1643,7 @@ local record M
         totalResults: number
         -- A map of facet types to their corresponding facet values. Each facet value includes a display name, internal value, and count of matching listings.
         listingFacets: {string : {ListingFacet}}
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 
@@ -1360,19 +1658,19 @@ local record M
     end
 
     record SearchListingsInput
-        -- A BCP 47 language tag or comma-separated priority list specifying the preferred locale for response content. See Locale for supported values, constraints, fallback behavior, and the default locale. If omitted, the service returns content in the default locale.
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
         -- The search query text to find relevant listings.
         searchText: string
-        -- Filters to narrow search results. Multiple filters are combined with AND logic. Multiple values within the same filter are combined with OR logic.
+        -- Filters to narrow search results. A result must match every filter. Within one filter, a result matches if it has any of the values.
         filters: {SearchFilter}
-        -- The maximum number of results that are returned per call. You can use nextToken to get more results.
+        -- The maximum number of listings to return in each call. If you omit this field, the default is 25. Use nextToken to retrieve the next page.
         maxResults: number
-        -- The field to sort results by. Valid values are RELEVANCE and AVERAGE_CUSTOMER_RATING.
+        -- The field to sort results by. If you do not specify a value, the service sorts by RELEVANCE. This field has one of the following values: AVERAGE_CUSTOMER_RATING Sorts by average customer rating. RELEVANCE Sorts by relevance to the search query.
         sortBy: string
-        -- The sort direction. Valid values are DESCENDING and ASCENDING.
+        -- The sort direction. If you do not specify a value, the service sorts in DESCENDING order. This field has one of the following values: ASCENDING Sorts from lowest to highest. DESCENDING Sorts from highest to lowest.
         sortOrder: string
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 
@@ -1380,6 +1678,64 @@ local record M
     record ListingSummaryAssociatedEntity
         -- Information about the associated product.
         product: ProductInformation
+    end
+
+    -- A summary of the case studies associated with a listing.
+    record CaseStudiesSummary
+        -- The total number of case studies associated with the listing.
+        caseStudyCount: number
+    end
+
+    -- Summary information for a certification associated with a listing.
+    record TrustCenterCertificationSummary
+        -- The certification type. The set of values is open and can include provider-defined certifications.
+        certificationType: string
+        -- The certification name displayed to you.
+        displayName: string
+        -- The URL of the certification logo.
+        logoUrl: string
+    end
+
+    -- Summary information for a source of trust center information.
+    record TrustCenterSourceSummary
+        -- The format of the trust center source value.
+        contentType: string
+        -- The URL of the trust center.
+        value: string
+        -- The trust center provider name displayed to you.
+        displayName: string
+        -- The provider hosting the trust center.
+        provider: string
+    end
+
+    -- A summary of trust center information associated with a listing.
+    record TrustCenterSummary
+        -- Trust center source summaries associated with the listing.
+        sourceSummaries: {TrustCenterSourceSummary}
+        -- A subset of certifications associated with the listing, selected by importance.
+        certificationSummaries: {TrustCenterCertificationSummary}
+        -- The total number of distinct certifications associated with the listing, including certifications omitted from certificationSummaries.
+        totalCertificationCount: number
+    end
+
+    -- The name and identifier of a use case.
+    record UseCaseInformation
+        -- The human-readable name of the use case.
+        displayName: string
+        -- The machine-readable identifier of the use case.
+        value: string
+    end
+
+    -- A use case entry, as in GetListing without the description.
+    record UseCaseSummaryEntry
+        -- The name and identifier of the use case.
+        useCase: UseCaseInformation
+    end
+
+    -- The use cases of a listing, in summary form.
+    record UseCaseSummary
+        -- The use cases, in the order the seller defined them.
+        useCases: {UseCaseSummaryEntry}
     end
 
     -- Summary information about a listing returned by search operations, including the listing name, description, badges, categories, pricing models, reviews, and associated products.
@@ -1398,7 +1754,7 @@ local record M
         shortDescription: string
         -- The URL of the logo thumbnail image for the listing.
         logoThumbnailUrl: string
-        -- The categories used to classify this listing into logical groups.
+        -- The categories that classify this listing into logical groups.
         categories: {Category}
         -- Badges indicating special attributes of the listing.
         badges: {ListingBadge}
@@ -1410,6 +1766,14 @@ local record M
         pricingUnits: {PricingUnit}
         -- The products associated with this listing.
         associatedEntities: {ListingSummaryAssociatedEntity}
+        -- A summary of trust center sources and certifications associated with the listing.
+        trustCenterSummary: TrustCenterSummary
+        -- A summary of the case studies associated with the listing. Retrieve the case studies with ListListingAttributes.
+        caseStudiesSummary: CaseStudiesSummary
+        -- A summary of the use cases the listing is written for: the name and identifier of each, without descriptions. The summary is empty when the listing has none.
+        useCaseSummary: UseCaseSummary
+        -- The seller engagement options available for this listing, such as buying now, requesting a private offer, or requesting a demo.
+        sellerEngagements: {SellerEngagement}
     end
 
     record SearchListingsOutput
@@ -1417,7 +1781,7 @@ local record M
         totalResults: number
         -- The listing summaries matching the search criteria. Each summary includes the listing name, description, badges, categories, pricing models, reviews, and associated products.
         listingSummaries: {ListingSummary}
-        -- If nextToken is returned, there are more results available. Make the call again using the returned token to retrieve the next page.
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
     end
 

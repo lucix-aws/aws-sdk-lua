@@ -21,6 +21,7 @@ local record Client
     associateAccounts: function(Client, types.AssociateAccountsInput, ? base_client.InvokeOptions): async.Operation<types.AssociateAccountsOutput>
     createAutomationRule: function(Client, types.CreateAutomationRuleInput, ? base_client.InvokeOptions): async.Operation<types.CreateAutomationRuleOutput>
     deleteAutomationRule: function(Client, types.DeleteAutomationRuleInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAutomationRuleOutput>
+    deleteOrganizationEnrollmentConfiguration: function(Client, types.DeleteOrganizationEnrollmentConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteOrganizationEnrollmentConfigurationOutput>
     disassociateAccounts: function(Client, types.DisassociateAccountsInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateAccountsOutput>
     getAutomationEvent: function(Client, types.GetAutomationEventInput, ? base_client.InvokeOptions): async.Operation<types.GetAutomationEventOutput>
     getAutomationRule: function(Client, types.GetAutomationRuleInput, ? base_client.InvokeOptions): async.Operation<types.GetAutomationRuleOutput>
@@ -32,9 +33,12 @@ local record Client
     listAutomationRulePreview: function(Client, types.ListAutomationRulePreviewInput, ? base_client.InvokeOptions): async.Operation<types.ListAutomationRulePreviewOutput>
     listAutomationRulePreviewSummaries: function(Client, types.ListAutomationRulePreviewSummariesInput, ? base_client.InvokeOptions): async.Operation<types.ListAutomationRulePreviewSummariesOutput>
     listAutomationRules: function(Client, types.ListAutomationRulesInput, ? base_client.InvokeOptions): async.Operation<types.ListAutomationRulesOutput>
+    listOrganizationalUnits: function(Client, types.ListOrganizationalUnitsInput, ? base_client.InvokeOptions): async.Operation<types.ListOrganizationalUnitsOutput>
+    listOrganizationEnrollmentConfigurations: function(Client, types.ListOrganizationEnrollmentConfigurationsInput, ? base_client.InvokeOptions): async.Operation<types.ListOrganizationEnrollmentConfigurationsOutput>
     listRecommendedActions: function(Client, types.ListRecommendedActionsInput, ? base_client.InvokeOptions): async.Operation<types.ListRecommendedActionsOutput>
     listRecommendedActionSummaries: function(Client, types.ListRecommendedActionSummariesInput, ? base_client.InvokeOptions): async.Operation<types.ListRecommendedActionSummariesOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    putOrganizationEnrollmentConfiguration: function(Client, types.PutOrganizationEnrollmentConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutOrganizationEnrollmentConfigurationOutput>
     rollbackAutomationEvent: function(Client, types.RollbackAutomationEventInput, ? base_client.InvokeOptions): async.Operation<types.RollbackAutomationEventOutput>
     startAutomationEvent: function(Client, types.StartAutomationEventInput, ? base_client.InvokeOptions): async.Operation<types.StartAutomationEventOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
@@ -97,6 +101,10 @@ function C:deleteAutomationRule(input: types.DeleteAutomationRuleInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAutomationRule as schema.OperationSchema, input, options) as async.Operation<types.DeleteAutomationRuleOutput>
 end
 
+function C:deleteOrganizationEnrollmentConfiguration(input: types.DeleteOrganizationEnrollmentConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteOrganizationEnrollmentConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteOrganizationEnrollmentConfiguration as schema.OperationSchema, input, options) as async.Operation<types.DeleteOrganizationEnrollmentConfigurationOutput>
+end
+
 function C:disassociateAccounts(input: types.DisassociateAccountsInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateAccountsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateAccounts as schema.OperationSchema, input, options) as async.Operation<types.DisassociateAccountsOutput>
 end
@@ -141,6 +149,14 @@ function C:listAutomationRules(input: types.ListAutomationRulesInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAutomationRules as schema.OperationSchema, input, options) as async.Operation<types.ListAutomationRulesOutput>
 end
 
+function C:listOrganizationalUnits(input: types.ListOrganizationalUnitsInput, options?: base_client.InvokeOptions): async.Operation<types.ListOrganizationalUnitsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOrganizationalUnits as schema.OperationSchema, input, options) as async.Operation<types.ListOrganizationalUnitsOutput>
+end
+
+function C:listOrganizationEnrollmentConfigurations(input: types.ListOrganizationEnrollmentConfigurationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListOrganizationEnrollmentConfigurationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOrganizationEnrollmentConfigurations as schema.OperationSchema, input, options) as async.Operation<types.ListOrganizationEnrollmentConfigurationsOutput>
+end
+
 function C:listRecommendedActions(input: types.ListRecommendedActionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListRecommendedActionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListRecommendedActions as schema.OperationSchema, input, options) as async.Operation<types.ListRecommendedActionsOutput>
 end
@@ -151,6 +167,10 @@ end
 
 function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
+end
+
+function C:putOrganizationEnrollmentConfiguration(input: types.PutOrganizationEnrollmentConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutOrganizationEnrollmentConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutOrganizationEnrollmentConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutOrganizationEnrollmentConfigurationOutput>
 end
 
 function C:rollbackAutomationEvent(input: types.RollbackAutomationEventInput, options?: base_client.InvokeOptions): async.Operation<types.RollbackAutomationEventOutput>

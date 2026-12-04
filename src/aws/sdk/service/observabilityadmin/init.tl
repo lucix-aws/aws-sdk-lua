@@ -19,18 +19,23 @@ local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     createCentralizationRuleForOrganization: function(Client, types.CreateCentralizationRuleForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.CreateCentralizationRuleForOrganizationOutput>
+    createConnector: function(Client, types.CreateConnectorInput, ? base_client.InvokeOptions): async.Operation<types.CreateConnectorOutput>
     createDatasetIntegration: function(Client, types.CreateDatasetIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.CreateDatasetIntegrationOutput>
     createS3TableIntegration: function(Client, types.CreateS3TableIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.CreateS3TableIntegrationOutput>
     createTelemetryPipeline: function(Client, types.CreateTelemetryPipelineInput, ? base_client.InvokeOptions): async.Operation<types.CreateTelemetryPipelineOutput>
     createTelemetryRule: function(Client, types.CreateTelemetryRuleInput, ? base_client.InvokeOptions): async.Operation<types.CreateTelemetryRuleOutput>
     createTelemetryRuleForOrganization: function(Client, types.CreateTelemetryRuleForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.CreateTelemetryRuleForOrganizationOutput>
     deleteCentralizationRuleForOrganization: function(Client, types.DeleteCentralizationRuleForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCentralizationRuleForOrganizationOutput>
+    deleteConnector: function(Client, types.DeleteConnectorInput, ? base_client.InvokeOptions): async.Operation<types.DeleteConnectorOutput>
     deleteDatasetIntegration: function(Client, types.DeleteDatasetIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDatasetIntegrationOutput>
     deleteS3TableIntegration: function(Client, types.DeleteS3TableIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteS3TableIntegrationOutput>
     deleteTelemetryPipeline: function(Client, types.DeleteTelemetryPipelineInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTelemetryPipelineOutput>
     deleteTelemetryRule: function(Client, types.DeleteTelemetryRuleInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTelemetryRuleOutput>
     deleteTelemetryRuleForOrganization: function(Client, types.DeleteTelemetryRuleForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTelemetryRuleForOrganizationOutput>
     getCentralizationRuleForOrganization: function(Client, types.GetCentralizationRuleForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.GetCentralizationRuleForOrganizationOutput>
+    getConnector: function(Client, types.GetConnectorInput, ? base_client.InvokeOptions): async.Operation<types.GetConnectorOutput>
+    getConnectorTelemetryManifest: function(Client, types.GetConnectorTelemetryManifestInput, ? base_client.InvokeOptions): async.Operation<types.GetConnectorTelemetryManifestOutput>
+    getConnectorTelemetrySetup: function(Client, types.GetConnectorTelemetrySetupInput, ? base_client.InvokeOptions): async.Operation<types.GetConnectorTelemetrySetupOutput>
     getDatasetIntegration: function(Client, types.GetDatasetIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.GetDatasetIntegrationOutput>
     getS3TableIntegration: function(Client, types.GetS3TableIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.GetS3TableIntegrationOutput>
     getTelemetryEnrichmentStatus: function(Client, types.GetTelemetryEnrichmentStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetTelemetryEnrichmentStatusOutput>
@@ -39,8 +44,11 @@ local record Client
     getTelemetryPipeline: function(Client, types.GetTelemetryPipelineInput, ? base_client.InvokeOptions): async.Operation<types.GetTelemetryPipelineOutput>
     getTelemetryRule: function(Client, types.GetTelemetryRuleInput, ? base_client.InvokeOptions): async.Operation<types.GetTelemetryRuleOutput>
     getTelemetryRuleForOrganization: function(Client, types.GetTelemetryRuleForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.GetTelemetryRuleForOrganizationOutput>
+    getThirdPartyTelemetryEnrichment: function(Client, types.GetThirdPartyTelemetryEnrichmentInput, ? base_client.InvokeOptions): async.Operation<types.GetThirdPartyTelemetryEnrichmentOutput>
     listCentralizationRulesForOrganization: function(Client, types.ListCentralizationRulesForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.ListCentralizationRulesForOrganizationOutput>
+    listConnectors: function(Client, types.ListConnectorsInput, ? base_client.InvokeOptions): async.Operation<types.ListConnectorsOutput>
     listDatasetIntegrations: function(Client, types.ListDatasetIntegrationsInput, ? base_client.InvokeOptions): async.Operation<types.ListDatasetIntegrationsOutput>
+    listResourcesByConnector: function(Client, types.ListResourcesByConnectorInput, ? base_client.InvokeOptions): async.Operation<types.ListResourcesByConnectorOutput>
     listResourceTelemetry: function(Client, types.ListResourceTelemetryInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceTelemetryOutput>
     listResourceTelemetryForOrganization: function(Client, types.ListResourceTelemetryForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceTelemetryForOrganizationOutput>
     listS3TableIntegrations: function(Client, types.ListS3TableIntegrationsInput, ? base_client.InvokeOptions): async.Operation<types.ListS3TableIntegrationsOutput>
@@ -48,12 +56,17 @@ local record Client
     listTelemetryPipelines: function(Client, types.ListTelemetryPipelinesInput, ? base_client.InvokeOptions): async.Operation<types.ListTelemetryPipelinesOutput>
     listTelemetryRules: function(Client, types.ListTelemetryRulesInput, ? base_client.InvokeOptions): async.Operation<types.ListTelemetryRulesOutput>
     listTelemetryRulesForOrganization: function(Client, types.ListTelemetryRulesForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.ListTelemetryRulesForOrganizationOutput>
+    listThirdPartyTelemetryEnrichments: function(Client, types.ListThirdPartyTelemetryEnrichmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListThirdPartyTelemetryEnrichmentsOutput>
+    putConnectorTelemetryManifest: function(Client, types.PutConnectorTelemetryManifestInput, ? base_client.InvokeOptions): async.Operation<types.PutConnectorTelemetryManifestOutput>
     startTelemetryEnrichment: function(Client, types.StartTelemetryEnrichmentInput, ? base_client.InvokeOptions): async.Operation<types.StartTelemetryEnrichmentOutput>
     startTelemetryEvaluation: function(Client, types.StartTelemetryEvaluationInput, ? base_client.InvokeOptions): async.Operation<types.StartTelemetryEvaluationOutput>
     startTelemetryEvaluationForOrganization: function(Client, types.StartTelemetryEvaluationForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.StartTelemetryEvaluationForOrganizationOutput>
+    startTelemetryPipelineRefresh: function(Client, types.StartTelemetryPipelineRefreshInput, ? base_client.InvokeOptions): async.Operation<types.StartTelemetryPipelineRefreshOutput>
+    startThirdPartyTelemetryEnrichment: function(Client, types.StartThirdPartyTelemetryEnrichmentInput, ? base_client.InvokeOptions): async.Operation<types.StartThirdPartyTelemetryEnrichmentOutput>
     stopTelemetryEnrichment: function(Client, types.StopTelemetryEnrichmentInput, ? base_client.InvokeOptions): async.Operation<types.StopTelemetryEnrichmentOutput>
     stopTelemetryEvaluation: function(Client, types.StopTelemetryEvaluationInput, ? base_client.InvokeOptions): async.Operation<types.StopTelemetryEvaluationOutput>
     stopTelemetryEvaluationForOrganization: function(Client, types.StopTelemetryEvaluationForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.StopTelemetryEvaluationForOrganizationOutput>
+    stopThirdPartyTelemetryEnrichment: function(Client, types.StopThirdPartyTelemetryEnrichmentInput, ? base_client.InvokeOptions): async.Operation<types.StopThirdPartyTelemetryEnrichmentOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     testTelemetryPipeline: function(Client, types.TestTelemetryPipelineInput, ? base_client.InvokeOptions): async.Operation<types.TestTelemetryPipelineOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
@@ -111,6 +124,10 @@ function C:createCentralizationRuleForOrganization(input: types.CreateCentraliza
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCentralizationRuleForOrganization as schema.OperationSchema, input, options) as async.Operation<types.CreateCentralizationRuleForOrganizationOutput>
 end
 
+function C:createConnector(input: types.CreateConnectorInput, options?: base_client.InvokeOptions): async.Operation<types.CreateConnectorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateConnector as schema.OperationSchema, input, options) as async.Operation<types.CreateConnectorOutput>
+end
+
 function C:createDatasetIntegration(input: types.CreateDatasetIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDatasetIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDatasetIntegration as schema.OperationSchema, input, options) as async.Operation<types.CreateDatasetIntegrationOutput>
 end
@@ -135,6 +152,10 @@ function C:deleteCentralizationRuleForOrganization(input: types.DeleteCentraliza
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCentralizationRuleForOrganization as schema.OperationSchema, input, options) as async.Operation<types.DeleteCentralizationRuleForOrganizationOutput>
 end
 
+function C:deleteConnector(input: types.DeleteConnectorInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteConnectorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteConnector as schema.OperationSchema, input, options) as async.Operation<types.DeleteConnectorOutput>
+end
+
 function C:deleteDatasetIntegration(input: types.DeleteDatasetIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDatasetIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDatasetIntegration as schema.OperationSchema, input, options) as async.Operation<types.DeleteDatasetIntegrationOutput>
 end
@@ -157,6 +178,18 @@ end
 
 function C:getCentralizationRuleForOrganization(input: types.GetCentralizationRuleForOrganizationInput, options?: base_client.InvokeOptions): async.Operation<types.GetCentralizationRuleForOrganizationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCentralizationRuleForOrganization as schema.OperationSchema, input, options) as async.Operation<types.GetCentralizationRuleForOrganizationOutput>
+end
+
+function C:getConnector(input: types.GetConnectorInput, options?: base_client.InvokeOptions): async.Operation<types.GetConnectorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetConnector as schema.OperationSchema, input, options) as async.Operation<types.GetConnectorOutput>
+end
+
+function C:getConnectorTelemetryManifest(input: types.GetConnectorTelemetryManifestInput, options?: base_client.InvokeOptions): async.Operation<types.GetConnectorTelemetryManifestOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetConnectorTelemetryManifest as schema.OperationSchema, input, options) as async.Operation<types.GetConnectorTelemetryManifestOutput>
+end
+
+function C:getConnectorTelemetrySetup(input: types.GetConnectorTelemetrySetupInput, options?: base_client.InvokeOptions): async.Operation<types.GetConnectorTelemetrySetupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetConnectorTelemetrySetup as schema.OperationSchema, input, options) as async.Operation<types.GetConnectorTelemetrySetupOutput>
 end
 
 function C:getDatasetIntegration(input: types.GetDatasetIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.GetDatasetIntegrationOutput>
@@ -191,12 +224,24 @@ function C:getTelemetryRuleForOrganization(input: types.GetTelemetryRuleForOrgan
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetTelemetryRuleForOrganization as schema.OperationSchema, input, options) as async.Operation<types.GetTelemetryRuleForOrganizationOutput>
 end
 
+function C:getThirdPartyTelemetryEnrichment(input: types.GetThirdPartyTelemetryEnrichmentInput, options?: base_client.InvokeOptions): async.Operation<types.GetThirdPartyTelemetryEnrichmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetThirdPartyTelemetryEnrichment as schema.OperationSchema, input, options) as async.Operation<types.GetThirdPartyTelemetryEnrichmentOutput>
+end
+
 function C:listCentralizationRulesForOrganization(input: types.ListCentralizationRulesForOrganizationInput, options?: base_client.InvokeOptions): async.Operation<types.ListCentralizationRulesForOrganizationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCentralizationRulesForOrganization as schema.OperationSchema, input, options) as async.Operation<types.ListCentralizationRulesForOrganizationOutput>
 end
 
+function C:listConnectors(input: types.ListConnectorsInput, options?: base_client.InvokeOptions): async.Operation<types.ListConnectorsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListConnectors as schema.OperationSchema, input, options) as async.Operation<types.ListConnectorsOutput>
+end
+
 function C:listDatasetIntegrations(input: types.ListDatasetIntegrationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListDatasetIntegrationsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDatasetIntegrations as schema.OperationSchema, input, options) as async.Operation<types.ListDatasetIntegrationsOutput>
+end
+
+function C:listResourcesByConnector(input: types.ListResourcesByConnectorInput, options?: base_client.InvokeOptions): async.Operation<types.ListResourcesByConnectorOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListResourcesByConnector as schema.OperationSchema, input, options) as async.Operation<types.ListResourcesByConnectorOutput>
 end
 
 function C:listResourceTelemetry(input: types.ListResourceTelemetryInput, options?: base_client.InvokeOptions): async.Operation<types.ListResourceTelemetryOutput>
@@ -227,6 +272,14 @@ function C:listTelemetryRulesForOrganization(input: types.ListTelemetryRulesForO
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTelemetryRulesForOrganization as schema.OperationSchema, input, options) as async.Operation<types.ListTelemetryRulesForOrganizationOutput>
 end
 
+function C:listThirdPartyTelemetryEnrichments(input: types.ListThirdPartyTelemetryEnrichmentsInput, options?: base_client.InvokeOptions): async.Operation<types.ListThirdPartyTelemetryEnrichmentsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListThirdPartyTelemetryEnrichments as schema.OperationSchema, input, options) as async.Operation<types.ListThirdPartyTelemetryEnrichmentsOutput>
+end
+
+function C:putConnectorTelemetryManifest(input: types.PutConnectorTelemetryManifestInput, options?: base_client.InvokeOptions): async.Operation<types.PutConnectorTelemetryManifestOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutConnectorTelemetryManifest as schema.OperationSchema, input, options) as async.Operation<types.PutConnectorTelemetryManifestOutput>
+end
+
 function C:startTelemetryEnrichment(input: types.StartTelemetryEnrichmentInput, options?: base_client.InvokeOptions): async.Operation<types.StartTelemetryEnrichmentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartTelemetryEnrichment as schema.OperationSchema, input, options) as async.Operation<types.StartTelemetryEnrichmentOutput>
 end
@@ -239,6 +292,14 @@ function C:startTelemetryEvaluationForOrganization(input: types.StartTelemetryEv
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartTelemetryEvaluationForOrganization as schema.OperationSchema, input, options) as async.Operation<types.StartTelemetryEvaluationForOrganizationOutput>
 end
 
+function C:startTelemetryPipelineRefresh(input: types.StartTelemetryPipelineRefreshInput, options?: base_client.InvokeOptions): async.Operation<types.StartTelemetryPipelineRefreshOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartTelemetryPipelineRefresh as schema.OperationSchema, input, options) as async.Operation<types.StartTelemetryPipelineRefreshOutput>
+end
+
+function C:startThirdPartyTelemetryEnrichment(input: types.StartThirdPartyTelemetryEnrichmentInput, options?: base_client.InvokeOptions): async.Operation<types.StartThirdPartyTelemetryEnrichmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartThirdPartyTelemetryEnrichment as schema.OperationSchema, input, options) as async.Operation<types.StartThirdPartyTelemetryEnrichmentOutput>
+end
+
 function C:stopTelemetryEnrichment(input: types.StopTelemetryEnrichmentInput, options?: base_client.InvokeOptions): async.Operation<types.StopTelemetryEnrichmentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopTelemetryEnrichment as schema.OperationSchema, input, options) as async.Operation<types.StopTelemetryEnrichmentOutput>
 end
@@ -249,6 +310,10 @@ end
 
 function C:stopTelemetryEvaluationForOrganization(input: types.StopTelemetryEvaluationForOrganizationInput, options?: base_client.InvokeOptions): async.Operation<types.StopTelemetryEvaluationForOrganizationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopTelemetryEvaluationForOrganization as schema.OperationSchema, input, options) as async.Operation<types.StopTelemetryEvaluationForOrganizationOutput>
+end
+
+function C:stopThirdPartyTelemetryEnrichment(input: types.StopThirdPartyTelemetryEnrichmentInput, options?: base_client.InvokeOptions): async.Operation<types.StopThirdPartyTelemetryEnrichmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopThirdPartyTelemetryEnrichment as schema.OperationSchema, input, options) as async.Operation<types.StopThirdPartyTelemetryEnrichmentOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>

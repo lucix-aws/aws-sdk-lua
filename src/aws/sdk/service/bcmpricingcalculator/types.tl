@@ -2,7 +2,7 @@
 
 local record M
 
-    -- You do not have sufficient access to perform this action.
+    -- The request is denied because you don't have sufficient permissions to perform this operation. Verify that you have the required permissions and try again.
     record AccessDeniedException
         message: string
     end
@@ -19,7 +19,7 @@ local record M
     record AddSavingsPlanAction
         -- The ID of the Savings Plan offering to add. For more information, see DescribeSavingsPlansOfferings.
         savingsPlanOfferingId: string
-        -- The hourly commitment, in the same currency of the savingsPlanOfferingId. This is a value between 0.001 and 1 million. You cannot specify more than five digits after the decimal point.
+        -- The hourly commitment, in the same currency of the savingsPlanOfferingId. This is a value between 0.001 and 1 million. You can't specify more than five digits after the decimal point.
         commitment: number
     end
 
@@ -90,12 +90,12 @@ local record M
         nextToken: string
     end
 
-    -- The specified resource was not found.
+    -- The specified resource wasn't found.
     record ResourceNotFoundException
         message: string
-        -- The identifier of the resource that was not found.
+        -- The identifier of the resource that wasn't found.
         resourceId: string
-        -- The type of the resource that was not found.
+        -- The type of the resource that wasn't found.
         resourceType: string
     end
 
@@ -356,12 +356,12 @@ local record M
         "FAILED"
     end
 
-    -- The request could not be processed because of conflict in the current state of the resource.
+    -- The request couldn't be processed because the resource is in a conflicting state. Verify the resource's current state and retry the request.
     record ConflictException
         message: string
-        -- The identifier of the resource that was not found.
+        -- The identifier of the resource that is in a conflicting state.
         resourceId: string
-        -- The type of the resource that was not found.
+        -- The type of the resource that is in a conflicting state.
         resourceType: string
     end
 
@@ -399,7 +399,7 @@ local record M
         createdAt: number
         -- The timestamp of when the Bill estimate will expire. A Bill estimate becomes inaccessible after expiration.
         expiresAt: number
-        -- The setting for the reserved instance and savings plan group sharing used in this estimate.
+        -- The setting for the reserved instance and savings plans group sharing used in this estimate.
         groupSharingPreference: string
         -- The arn of the cost category used in the reserved and prioritized group sharing.
         costCategoryGroupSharingPreferenceArn: string
@@ -437,7 +437,7 @@ local record M
         createdAt: number
         -- The timestamp when the bill estimate will expire.
         expiresAt: number
-        -- The setting for the reserved instance and savings plan group sharing used in this estimate.
+        -- The setting for the reserved instance and savings plans group sharing used in this estimate.
         groupSharingPreference: string
         -- The arn of the cost category used in the reserved and prioritized group sharing.
         costCategoryGroupSharingPreferenceArn: string
@@ -530,7 +530,7 @@ local record M
         createdAt: number
         -- The updated expiration timestamp for the bill estimate.
         expiresAt: number
-        -- The setting for the reserved instance and savings plan group sharing used in this estimate.
+        -- The setting for the reserved instance and savings plans group sharing used in this estimate.
         groupSharingPreference: string
         -- The arn of the cost category used in the reserved and prioritized group sharing.
         costCategoryGroupSharingPreferenceArn: string
@@ -592,7 +592,7 @@ local record M
     record BatchCreateBillScenarioCommitmentModificationOutput
         -- Returns the list of successful commitment line items that were created for the Bill Scenario.
         items: {BatchCreateBillScenarioCommitmentModificationItem}
-        -- Returns the list of errors reason and the commitment item keys that cannot be created in the Bill Scenario.
+        -- Returns the list of errors reason and the commitment item keys that can't be created in the Bill Scenario.
         errors: {BatchCreateBillScenarioCommitmentModificationError}
     end
 
@@ -620,7 +620,7 @@ local record M
     end
 
     record BatchDeleteBillScenarioCommitmentModificationOutput
-        -- Returns the list of errors reason and the commitment item keys that cannot be deleted from the Bill Scenario.
+        -- Returns the list of errors reason and the commitment item keys that can't be deleted from the Bill Scenario.
         errors: {BatchDeleteBillScenarioCommitmentModificationError}
     end
 
@@ -671,7 +671,7 @@ local record M
     record BatchUpdateBillScenarioCommitmentModificationOutput
         -- Returns the list of successful commitment line items that were updated for a Bill Scenario.
         items: {BillScenarioCommitmentModificationItem}
-        -- Returns the list of error reasons and commitment line item IDs that could not be updated for the Bill Scenario.
+        -- Returns the list of error reasons and commitment line item IDs that couldn't be updated for the Bill Scenario.
         errors: {BatchUpdateBillScenarioCommitmentModificationError}
     end
 
@@ -760,7 +760,7 @@ local record M
     end
 
     record BatchDeleteBillScenarioUsageModificationOutput
-        -- Returns the list of errors reason and the usage item keys that cannot be deleted from the Bill Scenario.
+        -- Returns the list of errors reason and the usage item keys that can't be deleted from the Bill Scenario.
         errors: {BatchDeleteBillScenarioUsageModificationError}
     end
 
@@ -816,7 +816,7 @@ local record M
         clientToken: string
         -- The tags to apply to the bill scenario.
         tags: {string : string}
-        -- The setting for the reserved instance and savings plan group sharing used in this estimate.
+        -- The setting for the reserved instance and savings plans group sharing used in this estimate.
         groupSharingPreference: string
         -- The arn of the cost category used in the reserved and prioritized group sharing.
         costCategoryGroupSharingPreferenceArn: string
@@ -837,7 +837,7 @@ local record M
         expiresAt: number
         -- An error message if the bill scenario creation failed.
         failureMessage: string
-        -- The setting for the reserved instance and savings plan group sharing used in this estimate.
+        -- The setting for the reserved instance and savings plans group sharing used in this estimate.
         groupSharingPreference: string
         -- The arn of the cost category used in the reserved and prioritized group sharing.
         costCategoryGroupSharingPreferenceArn: string
@@ -871,7 +871,7 @@ local record M
         expiresAt: number
         -- An error message if the bill scenario retrieval failed.
         failureMessage: string
-        -- The setting for the reserved instance and savings plan group sharing used in this estimate.
+        -- The setting for the reserved instance and savings plans group sharing used in this estimate.
         groupSharingPreference: string
         -- The arn of the cost category used in the reserved and prioritized group sharing.
         costCategoryGroupSharingPreferenceArn: string
@@ -943,7 +943,7 @@ local record M
         name: string
         -- The new expiration date for the bill scenario.
         expiresAt: number
-        -- The setting for the reserved instance and savings plan group sharing used in this estimate.
+        -- The setting for the reserved instance and savings plans group sharing used in this estimate.
         groupSharingPreference: string
         -- The arn of the cost category used in the reserved and prioritized group sharing.
         costCategoryGroupSharingPreferenceArn: string
@@ -964,7 +964,7 @@ local record M
         expiresAt: number
         -- An error message if the bill scenario update failed.
         failureMessage: string
-        -- The setting for the reserved instance and savings plan group sharing used in this estimate.
+        -- The setting for the reserved instance and savings plans group sharing used in this estimate.
         groupSharingPreference: string
         -- The arn of the cost category used in the reserved and prioritized group sharing.
         costCategoryGroupSharingPreferenceArn: string
@@ -986,6 +986,89 @@ local record M
         memberAccountRateTypeSelections: {string}
         -- The preferred rate types for a standalone account.
         standaloneAccountRateTypeSelections: {string}
+    end
+
+    -- Represents a usage line that you want to estimate.
+    record GetUsageLinesEstimatedCostInput
+        -- The Amazon Web Services service code of the usage line, for example AmazonEC2.
+        serviceCode: string
+        -- The usage type of the usage line, for example BoxUsage:t3.micro.
+        usageType: string
+        -- The operation of the usage line, for example RunInstances.
+        operation: string
+        -- A unique identifier for the usage line in the request. Use the key to match the usage line with its result in lineItems or errors in the response.
+        key: string
+        -- The usage amount to price for the usage line in the usage type's pricing unit. This value must be 0 or greater.
+        amount: number
+    end
+
+    record GetUsageLinesEstimatedCostOperationInput
+        -- The usage lines that you want to estimate. You can include up to 500 usage lines in a request.
+        usage: {GetUsageLinesEstimatedCostInput}
+        -- The type of pricing rates to use to estimate the cost of the usage lines. You can only use a rate type that your Pricing Calculator rate preferences allow. If you use billing transfer as a bill source account, you can only use BEFORE_DISCOUNTS
+        rateType: string
+    end
+
+    enum GetUsageLinesEstimatedCostErrorCode
+        "BAD_REQUEST"
+        "NOT_FOUND"
+        "CONFLICT"
+        "INTERNAL_SERVER_ERROR"
+    end
+
+    -- Represents a usage line that couldn't be priced.
+    record GetUsageLinesEstimatedCostError
+        -- The key of the usage line in the request that couldn't be priced.
+        key: string
+        -- The Amazon Web Services service code of the usage line that couldn't be priced.
+        serviceCode: string
+        -- The usage type of the usage line that couldn't be priced.
+        usageType: string
+        -- The operation of the usage line that couldn't be priced.
+        operation: string
+        -- The code associated with the error.
+        errorCode: string
+        -- The message that describes the error.
+        errorMessage: string
+    end
+
+    -- Represents the estimated cost of the usage amount for a usage line.
+    record GetUsageLinesEstimatedCostEstimatedCost
+        -- The usage amount that was priced.
+        usageAmount: number
+        -- The unit of the usage amount, for example Hrs or GB-Mo.
+        usageUnit: string
+        -- The estimated cost for the given usage amount.
+        cost: number
+        -- The currency of the estimated cost.
+        currency: string
+    end
+
+    -- Represents the estimated cost of a usage line that was priced.
+    record GetUsageLinesEstimatedCostLineItem
+        -- The key of the usage line in the request.
+        key: string
+        -- The Amazon Web Services service code of the usage line.
+        serviceCode: string
+        -- The usage type of the usage line.
+        usageType: string
+        -- The operation of the usage line.
+        operation: string
+        -- The estimated cost of the usage amount in the request.
+        estimatedCost: GetUsageLinesEstimatedCostEstimatedCost
+    end
+
+    record GetUsageLinesEstimatedCostOutput
+        -- The type of pricing rates used to estimate the cost of the usage lines.
+        rateType: string
+        -- The sum of the estimated costs of all usage lines that were priced. Usage lines returned in errors aren't included.
+        totalCost: number
+        -- The currency of the costs in the response.
+        currency: string
+        -- The estimated cost of each usage line that was priced.
+        lineItems: {GetUsageLinesEstimatedCostLineItem}
+        -- The usage lines that couldn't be priced, and the reason that each one couldn't be priced.
+        errors: {GetUsageLinesEstimatedCostError}
     end
 
     record ListTagsForResourceInput
@@ -1047,7 +1130,7 @@ local record M
         name: string
         -- A unique, case-sensitive identifier to ensure idempotency of the request.
         clientToken: string
-        -- The type of pricing rates to use for the estimate.
+        -- The type of pricing rates for the estimate. You can only use a rate type that your Pricing Calculator rate preferences allow. If you use billing transfer as a bill source account, you can only use BEFORE_DISCOUNTS.
         rateType: string
         -- The tags to apply to the workload estimate.
         tags: {string : string}
@@ -1269,7 +1352,7 @@ local record M
     end
 
     record BatchDeleteWorkloadEstimateUsageOutput
-        -- Returns the list of errors reason and the usage item keys that cannot be deleted from the Workload estimate.
+        -- Returns the list of errors reason and the usage item keys that can't be deleted from the Workload estimate.
         errors: {BatchDeleteWorkloadEstimateUsageError}
     end
 
@@ -1525,7 +1608,7 @@ local record M
     record BatchCreateBillScenarioUsageModificationOutput
         -- Returns the list of successful usage line items that were created for the Bill Scenario.
         items: {BatchCreateBillScenarioUsageModificationItem}
-        -- Returns the list of errors reason and the usage item keys that cannot be created in the Bill Scenario.
+        -- Returns the list of errors reason and the usage item keys that can't be created in the Bill Scenario.
         errors: {BatchCreateBillScenarioUsageModificationError}
     end
 
@@ -1541,21 +1624,21 @@ local record M
     record BatchCreateWorkloadEstimateUsageOutput
         -- Returns the list of successful usage line items that were created for the Workload estimate.
         items: {BatchCreateWorkloadEstimateUsageItem}
-        -- Returns the list of errors reason and the usage item keys that cannot be created in the Workload estimate.
+        -- Returns the list of errors reason and the usage item keys that can't be created in the Workload estimate.
         errors: {BatchCreateWorkloadEstimateUsageError}
     end
 
     record BatchUpdateBillScenarioUsageModificationOutput
         -- Returns the list of successful usage line items that were updated for a Bill Scenario.
         items: {BillScenarioUsageModificationItem}
-        -- Returns the list of error reasons and usage line item IDs that could not be updated for the Bill Scenario.
+        -- Returns the list of error reasons and usage line item IDs that couldn't be updated for the Bill Scenario.
         errors: {BatchUpdateBillScenarioUsageModificationError}
     end
 
     record BatchUpdateWorkloadEstimateUsageOutput
         -- Returns the list of successful usage line items that were updated for a Workload estimate.
         items: {WorkloadEstimateUsageItem}
-        -- Returns the list of error reasons and usage line item IDs that could not be updated for the Workload estimate.
+        -- Returns the list of error reasons and usage line item IDs that couldn't be updated for the Workload estimate.
         errors: {BatchUpdateWorkloadEstimateUsageError}
     end
 

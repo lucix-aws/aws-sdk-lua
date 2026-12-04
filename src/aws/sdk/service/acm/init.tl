@@ -26,6 +26,8 @@ local record Client
     deleteAcmeEndpoint: function(Client, types.DeleteAcmeEndpointInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAcmeEndpointOutput>
     deleteAcmeExternalAccountBinding: function(Client, types.DeleteAcmeExternalAccountBindingInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAcmeExternalAccountBindingOutput>
     deleteCertificate: function(Client, types.DeleteCertificateInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCertificateOutput>
+    deleteMemberCertificate: function(Client, types.DeleteMemberCertificateInput, ? base_client.InvokeOptions): async.Operation<types.DeleteMemberCertificateOutput>
+    deleteMemberCertificateAuthority: function(Client, types.DeleteMemberCertificateAuthorityInput, ? base_client.InvokeOptions): async.Operation<types.DeleteMemberCertificateAuthorityOutput>
     describeAcmeAccount: function(Client, types.DescribeAcmeAccountInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAcmeAccountOutput>
     describeAcmeDomainValidation: function(Client, types.DescribeAcmeDomainValidationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAcmeDomainValidationOutput>
     describeAcmeEndpoint: function(Client, types.DescribeAcmeEndpointInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAcmeEndpointOutput>
@@ -35,6 +37,8 @@ local record Client
     getAccountConfiguration: function(Client, types.GetAccountConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetAccountConfigurationOutput>
     getAcmeExternalAccountBindingCredentials: function(Client, types.GetAcmeExternalAccountBindingCredentialsInput, ? base_client.InvokeOptions): async.Operation<types.GetAcmeExternalAccountBindingCredentialsOutput>
     getCertificate: function(Client, types.GetCertificateInput, ? base_client.InvokeOptions): async.Operation<types.GetCertificateOutput>
+    getInventoryConfiguration: function(Client, types.GetInventoryConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetInventoryConfigurationOutput>
+    getInventoryInsights: function(Client, types.GetInventoryInsightsInput, ? base_client.InvokeOptions): async.Operation<types.GetInventoryInsightsOutput>
     importCertificate: function(Client, types.ImportCertificateInput, ? base_client.InvokeOptions): async.Operation<types.ImportCertificateOutput>
     listAcmeAccounts: function(Client, types.ListAcmeAccountsInput, ? base_client.InvokeOptions): async.Operation<types.ListAcmeAccountsOutput>
     listAcmeDomainValidations: function(Client, types.ListAcmeDomainValidationsInput, ? base_client.InvokeOptions): async.Operation<types.ListAcmeDomainValidationsOutput>
@@ -42,22 +46,33 @@ local record Client
     listAcmeExternalAccountBindings: function(Client, types.ListAcmeExternalAccountBindingsInput, ? base_client.InvokeOptions): async.Operation<types.ListAcmeExternalAccountBindingsOutput>
     listCertificateDomainValidations: function(Client, types.ListCertificateDomainValidationsInput, ? base_client.InvokeOptions): async.Operation<types.ListCertificateDomainValidationsOutput>
     listCertificates: function(Client, types.ListCertificatesInput, ? base_client.InvokeOptions): async.Operation<types.ListCertificatesOutput>
+    listInventoryFindings: function(Client, types.ListInventoryFindingsInput, ? base_client.InvokeOptions): async.Operation<types.ListInventoryFindingsOutput>
+    listInventoryRelatedResources: function(Client, types.ListInventoryRelatedResourcesInput, ? base_client.InvokeOptions): async.Operation<types.ListInventoryRelatedResourcesOutput>
+    listInventoryUsages: function(Client, types.ListInventoryUsagesInput, ? base_client.InvokeOptions): async.Operation<types.ListInventoryUsagesOutput>
     listTagsForCertificate: function(Client, types.ListTagsForCertificateInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForCertificateOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     putAccountConfiguration: function(Client, types.PutAccountConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountConfigurationOutput>
+    putInventoryConfiguration: function(Client, types.PutInventoryConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutInventoryConfigurationOutput>
     removeTagsFromCertificate: function(Client, types.RemoveTagsFromCertificateInput, ? base_client.InvokeOptions): async.Operation<types.RemoveTagsFromCertificateOutput>
     renewCertificate: function(Client, types.RenewCertificateInput, ? base_client.InvokeOptions): async.Operation<types.RenewCertificateOutput>
+    renewMemberCertificate: function(Client, types.RenewMemberCertificateInput, ? base_client.InvokeOptions): async.Operation<types.RenewMemberCertificateOutput>
     requestCertificate: function(Client, types.RequestCertificateInput, ? base_client.InvokeOptions): async.Operation<types.RequestCertificateOutput>
     resendValidationEmail: function(Client, types.ResendValidationEmailInput, ? base_client.InvokeOptions): async.Operation<types.ResendValidationEmailOutput>
+    restoreMemberCertificateAuthority: function(Client, types.RestoreMemberCertificateAuthorityInput, ? base_client.InvokeOptions): async.Operation<types.RestoreMemberCertificateAuthorityOutput>
     revokeAcmeAccount: function(Client, types.RevokeAcmeAccountInput, ? base_client.InvokeOptions): async.Operation<types.RevokeAcmeAccountOutput>
     revokeAcmeExternalAccountBinding: function(Client, types.RevokeAcmeExternalAccountBindingInput, ? base_client.InvokeOptions): async.Operation<types.RevokeAcmeExternalAccountBindingOutput>
     revokeCertificate: function(Client, types.RevokeCertificateInput, ? base_client.InvokeOptions): async.Operation<types.RevokeCertificateOutput>
+    revokeMemberCertificate: function(Client, types.RevokeMemberCertificateInput, ? base_client.InvokeOptions): async.Operation<types.RevokeMemberCertificateOutput>
+    revokeMemberIssuedCertificate: function(Client, types.RevokeMemberIssuedCertificateInput, ? base_client.InvokeOptions): async.Operation<types.RevokeMemberIssuedCertificateOutput>
     searchCertificates: function(Client, types.SearchCertificatesInput, ? base_client.InvokeOptions): async.Operation<types.SearchCertificatesOutput>
+    searchInventory: function(Client, types.SearchInventoryInput, ? base_client.InvokeOptions): async.Operation<types.SearchInventoryOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateAcmeDomainValidation: function(Client, types.UpdateAcmeDomainValidationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAcmeDomainValidationOutput>
     updateAcmeEndpoint: function(Client, types.UpdateAcmeEndpointInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAcmeEndpointOutput>
     updateCertificateOptions: function(Client, types.UpdateCertificateOptionsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCertificateOptionsOutput>
+    updateMemberCertificateAuthority: function(Client, types.UpdateMemberCertificateAuthorityInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMemberCertificateAuthorityOutput>
+    updateMemberCertificateOptions: function(Client, types.UpdateMemberCertificateOptionsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMemberCertificateOptionsOutput>
 end
 
 local record M
@@ -134,6 +149,14 @@ function C:deleteCertificate(input: types.DeleteCertificateInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCertificate as schema.OperationSchema, input, options) as async.Operation<types.DeleteCertificateOutput>
 end
 
+function C:deleteMemberCertificate(input: types.DeleteMemberCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteMemberCertificateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteMemberCertificate as schema.OperationSchema, input, options) as async.Operation<types.DeleteMemberCertificateOutput>
+end
+
+function C:deleteMemberCertificateAuthority(input: types.DeleteMemberCertificateAuthorityInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteMemberCertificateAuthorityOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteMemberCertificateAuthority as schema.OperationSchema, input, options) as async.Operation<types.DeleteMemberCertificateAuthorityOutput>
+end
+
 function C:describeAcmeAccount(input: types.DescribeAcmeAccountInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeAcmeAccountOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeAcmeAccount as schema.OperationSchema, input, options) as async.Operation<types.DescribeAcmeAccountOutput>
 end
@@ -170,6 +193,14 @@ function C:getCertificate(input: types.GetCertificateInput, options?: base_clien
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCertificate as schema.OperationSchema, input, options) as async.Operation<types.GetCertificateOutput>
 end
 
+function C:getInventoryConfiguration(input: types.GetInventoryConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetInventoryConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetInventoryConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetInventoryConfigurationOutput>
+end
+
+function C:getInventoryInsights(input: types.GetInventoryInsightsInput, options?: base_client.InvokeOptions): async.Operation<types.GetInventoryInsightsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetInventoryInsights as schema.OperationSchema, input, options) as async.Operation<types.GetInventoryInsightsOutput>
+end
+
 function C:importCertificate(input: types.ImportCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.ImportCertificateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ImportCertificate as schema.OperationSchema, input, options) as async.Operation<types.ImportCertificateOutput>
 end
@@ -198,6 +229,18 @@ function C:listCertificates(input: types.ListCertificatesInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCertificates as schema.OperationSchema, input, options) as async.Operation<types.ListCertificatesOutput>
 end
 
+function C:listInventoryFindings(input: types.ListInventoryFindingsInput, options?: base_client.InvokeOptions): async.Operation<types.ListInventoryFindingsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListInventoryFindings as schema.OperationSchema, input, options) as async.Operation<types.ListInventoryFindingsOutput>
+end
+
+function C:listInventoryRelatedResources(input: types.ListInventoryRelatedResourcesInput, options?: base_client.InvokeOptions): async.Operation<types.ListInventoryRelatedResourcesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListInventoryRelatedResources as schema.OperationSchema, input, options) as async.Operation<types.ListInventoryRelatedResourcesOutput>
+end
+
+function C:listInventoryUsages(input: types.ListInventoryUsagesInput, options?: base_client.InvokeOptions): async.Operation<types.ListInventoryUsagesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListInventoryUsages as schema.OperationSchema, input, options) as async.Operation<types.ListInventoryUsagesOutput>
+end
+
 function C:listTagsForCertificate(input: types.ListTagsForCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForCertificateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForCertificate as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForCertificateOutput>
 end
@@ -210,6 +253,10 @@ function C:putAccountConfiguration(input: types.PutAccountConfigurationInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAccountConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutAccountConfigurationOutput>
 end
 
+function C:putInventoryConfiguration(input: types.PutInventoryConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutInventoryConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutInventoryConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutInventoryConfigurationOutput>
+end
+
 function C:removeTagsFromCertificate(input: types.RemoveTagsFromCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.RemoveTagsFromCertificateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RemoveTagsFromCertificate as schema.OperationSchema, input, options) as async.Operation<types.RemoveTagsFromCertificateOutput>
 end
@@ -218,12 +265,20 @@ function C:renewCertificate(input: types.RenewCertificateInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RenewCertificate as schema.OperationSchema, input, options) as async.Operation<types.RenewCertificateOutput>
 end
 
+function C:renewMemberCertificate(input: types.RenewMemberCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.RenewMemberCertificateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RenewMemberCertificate as schema.OperationSchema, input, options) as async.Operation<types.RenewMemberCertificateOutput>
+end
+
 function C:requestCertificate(input: types.RequestCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.RequestCertificateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RequestCertificate as schema.OperationSchema, input, options) as async.Operation<types.RequestCertificateOutput>
 end
 
 function C:resendValidationEmail(input: types.ResendValidationEmailInput, options?: base_client.InvokeOptions): async.Operation<types.ResendValidationEmailOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ResendValidationEmail as schema.OperationSchema, input, options) as async.Operation<types.ResendValidationEmailOutput>
+end
+
+function C:restoreMemberCertificateAuthority(input: types.RestoreMemberCertificateAuthorityInput, options?: base_client.InvokeOptions): async.Operation<types.RestoreMemberCertificateAuthorityOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RestoreMemberCertificateAuthority as schema.OperationSchema, input, options) as async.Operation<types.RestoreMemberCertificateAuthorityOutput>
 end
 
 function C:revokeAcmeAccount(input: types.RevokeAcmeAccountInput, options?: base_client.InvokeOptions): async.Operation<types.RevokeAcmeAccountOutput>
@@ -238,8 +293,20 @@ function C:revokeCertificate(input: types.RevokeCertificateInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RevokeCertificate as schema.OperationSchema, input, options) as async.Operation<types.RevokeCertificateOutput>
 end
 
+function C:revokeMemberCertificate(input: types.RevokeMemberCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.RevokeMemberCertificateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RevokeMemberCertificate as schema.OperationSchema, input, options) as async.Operation<types.RevokeMemberCertificateOutput>
+end
+
+function C:revokeMemberIssuedCertificate(input: types.RevokeMemberIssuedCertificateInput, options?: base_client.InvokeOptions): async.Operation<types.RevokeMemberIssuedCertificateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RevokeMemberIssuedCertificate as schema.OperationSchema, input, options) as async.Operation<types.RevokeMemberIssuedCertificateOutput>
+end
+
 function C:searchCertificates(input: types.SearchCertificatesInput, options?: base_client.InvokeOptions): async.Operation<types.SearchCertificatesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchCertificates as schema.OperationSchema, input, options) as async.Operation<types.SearchCertificatesOutput>
+end
+
+function C:searchInventory(input: types.SearchInventoryInput, options?: base_client.InvokeOptions): async.Operation<types.SearchInventoryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchInventory as schema.OperationSchema, input, options) as async.Operation<types.SearchInventoryOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
@@ -260,6 +327,14 @@ end
 
 function C:updateCertificateOptions(input: types.UpdateCertificateOptionsInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateCertificateOptionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateCertificateOptions as schema.OperationSchema, input, options) as async.Operation<types.UpdateCertificateOptionsOutput>
+end
+
+function C:updateMemberCertificateAuthority(input: types.UpdateMemberCertificateAuthorityInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateMemberCertificateAuthorityOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateMemberCertificateAuthority as schema.OperationSchema, input, options) as async.Operation<types.UpdateMemberCertificateAuthorityOutput>
+end
+
+function C:updateMemberCertificateOptions(input: types.UpdateMemberCertificateOptionsInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateMemberCertificateOptionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateMemberCertificateOptions as schema.OperationSchema, input, options) as async.Operation<types.UpdateMemberCertificateOptionsOutput>
 end
 
 return M

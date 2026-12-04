@@ -18,10 +18,14 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    batchCreateCertificateAuthorityReplica: function(Client, types.BatchCreateCertificateAuthorityReplicaInput, ? base_client.InvokeOptions): async.Operation<types.BatchCreateCertificateAuthorityReplicaOutput>
     createCertificateAuthority: function(Client, types.CreateCertificateAuthorityInput, ? base_client.InvokeOptions): async.Operation<types.CreateCertificateAuthorityOutput>
+    createCertificateAuthorityAssociation: function(Client, types.CreateCertificateAuthorityAssociationInput, ? base_client.InvokeOptions): async.Operation<types.CreateCertificateAuthorityAssociationOutput>
     createCertificateAuthorityAuditReport: function(Client, types.CreateCertificateAuthorityAuditReportInput, ? base_client.InvokeOptions): async.Operation<types.CreateCertificateAuthorityAuditReportOutput>
+    createCertificateAuthorityReplica: function(Client, types.CreateCertificateAuthorityReplicaInput, ? base_client.InvokeOptions): async.Operation<types.CreateCertificateAuthorityReplicaOutput>
     createPermission: function(Client, types.CreatePermissionInput, ? base_client.InvokeOptions): async.Operation<types.CreatePermissionOutput>
     deleteCertificateAuthority: function(Client, types.DeleteCertificateAuthorityInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCertificateAuthorityOutput>
+    deleteCertificateAuthorityAssociation: function(Client, types.DeleteCertificateAuthorityAssociationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCertificateAuthorityAssociationOutput>
     deletePermission: function(Client, types.DeletePermissionInput, ? base_client.InvokeOptions): async.Operation<types.DeletePermissionOutput>
     deletePolicy: function(Client, types.DeletePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeletePolicyOutput>
     describeCertificateAuthority: function(Client, types.DescribeCertificateAuthorityInput, ? base_client.InvokeOptions): async.Operation<types.DescribeCertificateAuthorityOutput>
@@ -33,6 +37,8 @@ local record Client
     importCertificateAuthorityCertificate: function(Client, types.ImportCertificateAuthorityCertificateInput, ? base_client.InvokeOptions): async.Operation<types.ImportCertificateAuthorityCertificateOutput>
     issueCertificate: function(Client, types.IssueCertificateInput, ? base_client.InvokeOptions): async.Operation<types.IssueCertificateOutput>
     listCertificateAuthorities: function(Client, types.ListCertificateAuthoritiesInput, ? base_client.InvokeOptions): async.Operation<types.ListCertificateAuthoritiesOutput>
+    listCertificateAuthorityAssociations: function(Client, types.ListCertificateAuthorityAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListCertificateAuthorityAssociationsOutput>
+    listCertificateAuthorityReplicas: function(Client, types.ListCertificateAuthorityReplicasInput, ? base_client.InvokeOptions): async.Operation<types.ListCertificateAuthorityReplicasOutput>
     listPermissions: function(Client, types.ListPermissionsInput, ? base_client.InvokeOptions): async.Operation<types.ListPermissionsOutput>
     listTags: function(Client, types.ListTagsInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsOutput>
     putPolicy: function(Client, types.PutPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutPolicyOutput>
@@ -85,12 +91,24 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:batchCreateCertificateAuthorityReplica(input: types.BatchCreateCertificateAuthorityReplicaInput, options?: base_client.InvokeOptions): async.Operation<types.BatchCreateCertificateAuthorityReplicaOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchCreateCertificateAuthorityReplica as schema.OperationSchema, input, options) as async.Operation<types.BatchCreateCertificateAuthorityReplicaOutput>
+end
+
 function C:createCertificateAuthority(input: types.CreateCertificateAuthorityInput, options?: base_client.InvokeOptions): async.Operation<types.CreateCertificateAuthorityOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCertificateAuthority as schema.OperationSchema, input, options) as async.Operation<types.CreateCertificateAuthorityOutput>
 end
 
+function C:createCertificateAuthorityAssociation(input: types.CreateCertificateAuthorityAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateCertificateAuthorityAssociationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCertificateAuthorityAssociation as schema.OperationSchema, input, options) as async.Operation<types.CreateCertificateAuthorityAssociationOutput>
+end
+
 function C:createCertificateAuthorityAuditReport(input: types.CreateCertificateAuthorityAuditReportInput, options?: base_client.InvokeOptions): async.Operation<types.CreateCertificateAuthorityAuditReportOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCertificateAuthorityAuditReport as schema.OperationSchema, input, options) as async.Operation<types.CreateCertificateAuthorityAuditReportOutput>
+end
+
+function C:createCertificateAuthorityReplica(input: types.CreateCertificateAuthorityReplicaInput, options?: base_client.InvokeOptions): async.Operation<types.CreateCertificateAuthorityReplicaOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCertificateAuthorityReplica as schema.OperationSchema, input, options) as async.Operation<types.CreateCertificateAuthorityReplicaOutput>
 end
 
 function C:createPermission(input: types.CreatePermissionInput, options?: base_client.InvokeOptions): async.Operation<types.CreatePermissionOutput>
@@ -99,6 +117,10 @@ end
 
 function C:deleteCertificateAuthority(input: types.DeleteCertificateAuthorityInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCertificateAuthorityOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCertificateAuthority as schema.OperationSchema, input, options) as async.Operation<types.DeleteCertificateAuthorityOutput>
+end
+
+function C:deleteCertificateAuthorityAssociation(input: types.DeleteCertificateAuthorityAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCertificateAuthorityAssociationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteCertificateAuthorityAssociation as schema.OperationSchema, input, options) as async.Operation<types.DeleteCertificateAuthorityAssociationOutput>
 end
 
 function C:deletePermission(input: types.DeletePermissionInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePermissionOutput>
@@ -143,6 +165,14 @@ end
 
 function C:listCertificateAuthorities(input: types.ListCertificateAuthoritiesInput, options?: base_client.InvokeOptions): async.Operation<types.ListCertificateAuthoritiesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCertificateAuthorities as schema.OperationSchema, input, options) as async.Operation<types.ListCertificateAuthoritiesOutput>
+end
+
+function C:listCertificateAuthorityAssociations(input: types.ListCertificateAuthorityAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListCertificateAuthorityAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCertificateAuthorityAssociations as schema.OperationSchema, input, options) as async.Operation<types.ListCertificateAuthorityAssociationsOutput>
+end
+
+function C:listCertificateAuthorityReplicas(input: types.ListCertificateAuthorityReplicasInput, options?: base_client.InvokeOptions): async.Operation<types.ListCertificateAuthorityReplicasOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCertificateAuthorityReplicas as schema.OperationSchema, input, options) as async.Operation<types.ListCertificateAuthorityReplicasOutput>
 end
 
 function C:listPermissions(input: types.ListPermissionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPermissionsOutput>

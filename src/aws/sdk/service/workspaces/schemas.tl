@@ -10,11 +10,67 @@ local _N = "com.amazonaws.workspaces"
 
 local M: {string:any} = {}
 
+M.AccountModelIdList = schema.new({ type = "list", list_member = prelude.String })
+
 M.IpGroupIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.WorkspaceAgenticConnectorIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.WorkspaceAgenticContextIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.WorkspaceModelIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.IpRuleList = schema.new({ type = "list", list_member = M.IpRuleItem })
 
+M.AgentEnforcedPolicyLookupIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AgentEnforcedPolicyList = schema.new({ type = "list", list_member = M.AgentEnforcedPolicy })
+
+M.AgentEnforcedPolicyErrorList = schema.new({ type = "list", list_member = M.AgentEnforcedPolicyError })
+
+M.AgenticConnectorLookupIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AgenticConnectorDetailList = schema.new({ type = "list", list_member = M.AgenticConnector })
+
+M.AgenticConnectorErrorList = schema.new({ type = "list", list_member = M.AgenticConnectorError })
+
+M.AgenticContextLookupIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AgenticContextMetadataList = schema.new({ type = "list", list_member = M.AgenticContextMetadata })
+
+M.AgenticContextErrorList = schema.new({ type = "list", list_member = M.AgenticContextError })
+
+M.AgenticPersonaConfigurationLookupIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AgenticPersonaConfigurationList = schema.new({ type = "list", list_member = M.AgenticPersonaConfiguration })
+
+M.AgenticPersonaConfigurationErrorList = schema.new({ type = "list", list_member = M.AgenticPersonaConfigurationError })
+
+M.AgentRuntimeLookupIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AgentRuntimeList = schema.new({ type = "list", list_member = M.AgentRuntime })
+
+M.AgentRuntimeErrorList = schema.new({ type = "list", list_member = M.AgentRuntimeError })
+
+M.ModelLookupIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ModelList = schema.new({ type = "list", list_member = M.Model })
+
+M.ModelErrorList = schema.new({ type = "list", list_member = M.ModelError })
+
+M.WorkspaceEnforcedPolicyLookupIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.WorkspaceEnforcedPolicyList = schema.new({ type = "list", list_member = M.WorkspaceEnforcedPolicy })
+
+M.WorkspaceEnforcedPolicyErrorList = schema.new({ type = "list", list_member = M.WorkspaceEnforcedPolicyError })
+
 M.TagList = schema.new({ type = "list", list_member = M.Tag })
+
+M.AgenticModelIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AgenticConnectorIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AgenticContextIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.StandbyWorkspacesList = schema.new({ type = "list", list_member = M.StandbyWorkspace })
 
@@ -112,7 +168,21 @@ M.LinkStatusFilterList = schema.new({ type = "list", list_member = prelude.Strin
 
 M.AccountLinkList = schema.new({ type = "list", list_member = M.AccountLink })
 
+M.AccountModelList = schema.new({ type = "list", list_member = M.AccountModel })
+
+M.AgentEnforcedPolicyListSummaryPage = schema.new({ type = "list", list_member = M.AgentEnforcedPolicyListSummary })
+
+M.AgenticConnectorSummaryPage = schema.new({ type = "list", list_member = M.AgenticConnectorSummary })
+
+M.AgenticContextSummaryPage = schema.new({ type = "list", list_member = M.AgenticContextSummary })
+
+M.AgenticPersonaConfigurationSummaryPage = schema.new({ type = "list", list_member = M.AgenticPersonaConfigurationSummary })
+
 M.DedicatedTenancyCidrRangeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ModelSummaryList = schema.new({ type = "list", list_member = M.ModelSummary })
+
+M.WorkspaceEnforcedPolicyListSummaryPage = schema.new({ type = "list", list_member = M.WorkspaceEnforcedPolicyListSummary })
 
 M.DeletableCertificateBasedAuthPropertiesList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -146,11 +216,21 @@ M.WorkspacesPoolErrors = schema.new({ type = "list", list_member = M.WorkspacesP
 
 M.LoginMessage = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.WorkspaceModelList = schema.new({ type = "list", list_member = M.WorkspaceModel })
+
+M.WorkspaceAgenticConnectorList = schema.new({ type = "list", list_member = M.WorkspaceAgenticConnector })
+
+M.WorkspaceAgenticContextList = schema.new({ type = "list", list_member = M.WorkspaceAgenticContext })
+
 M.UserSettings = schema.new({ type = "list", list_member = M.UserSetting })
 
 M.StorageConnectors = schema.new({ type = "list", list_member = M.StorageConnector })
 
 M.ProtocolList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AgenticConnectorArguments = schema.new({ type = "list", list_member = prelude.String })
+
+M.AgenticConnectorToolNames = schema.new({ type = "list", list_member = prelude.String })
 
 M.ModificationStateList = schema.new({ type = "list", list_member = M.ModificationState })
 
@@ -173,6 +253,8 @@ M.DescribeWorkspacesPoolsFilterValues = schema.new({ type = "list", list_member 
 M.AccessEndpointList = schema.new({ type = "list", list_member = M.AccessEndpoint })
 
 M.InternetFallbackProtocolList = schema.new({ type = "list", list_member = prelude.String })
+
+M.OAuthScopes = schema.new({ type = "list", list_member = prelude.String })
 
 M.AcceptAccountLinkInvitationInput = schema.new({
     id = id.from(_N, "AcceptAccountLinkInvitationRequest"),
@@ -270,6 +352,12 @@ M.ConflictException = schema.new({
             name = "message",
             target_id = prelude.String.id,
         }),
+        ResourceId = schema.new({
+            id = id.from(_N, "ConflictException", "ResourceId"),
+            type = "string",
+            name = "ResourceId",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -306,6 +394,12 @@ M.ResourceNotFoundException = schema.new({
             id = id.from(_N, "ResourceNotFoundException", "ResourceId"),
             type = "string",
             name = "ResourceId",
+            target_id = prelude.String.id,
+        }),
+        ResourceType = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
             target_id = prelude.String.id,
         }),
     },
@@ -370,6 +464,37 @@ M.AccessEndpointConfig = schema.new({
     },
 })
 
+M.AccountModel = schema.new({
+    id = id.from(_N, "AccountModel"),
+    type = "structure",
+    members = {
+        ModelId = schema.new({
+            id = id.from(_N, "AccountModel", "ModelId"),
+            type = "string",
+            name = "ModelId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AccountModel", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AccountModel", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.AccountModification = schema.new({
     id = id.from(_N, "AccountModification"),
     type = "structure",
@@ -430,6 +555,1154 @@ M.ActiveDirectoryConfig = schema.new({
             id = id.from(_N, "ActiveDirectoryConfig", "ServiceAccountSecretArn"),
             type = "string",
             name = "ServiceAccountSecretArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgentEnforcedPolicy = schema.new({
+    id = id.from(_N, "AgentEnforcedPolicy"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicy", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicy", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyBody = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicy", "PolicyBody"),
+            type = "string",
+            name = "PolicyBody",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicy", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicy", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgentEnforcedPolicyAssociation = schema.new({
+    id = id.from(_N, "AgentEnforcedPolicyAssociation"),
+    type = "structure",
+    members = {
+        PolicyId = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyAssociation", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SyncStatus = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyAssociation", "SyncStatus"),
+            type = "string",
+            name = "SyncStatus",
+            target_id = prelude.String.id,
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyAssociation", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyAssociation", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgentEnforcedPolicyError = schema.new({
+    id = id.from(_N, "AgentEnforcedPolicyError"),
+    type = "structure",
+    members = {
+        PolicyId = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyError", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyError", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgentEnforcedPolicyListSummary = schema.new({
+    id = id.from(_N, "AgentEnforcedPolicyListSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyListSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyListSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicyListSummary", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgentEnforcedPolicySummary = schema.new({
+    id = id.from(_N, "AgentEnforcedPolicySummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicySummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicySummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicySummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "AgentEnforcedPolicySummary", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgenticAccountSetup = schema.new({
+    id = id.from(_N, "AgenticAccountSetup"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "AgenticAccountSetup", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AgenticAccountSetup", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "AgenticAccountSetup", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgenticConnectorOAuthConfig = schema.new({
+    id = id.from(_N, "AgenticConnectorOAuthConfig"),
+    type = "structure",
+    members = {
+        ClientId = schema.new({
+            id = id.from(_N, "AgenticConnectorOAuthConfig", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+        }),
+        ClientSecretArn = schema.new({
+            id = id.from(_N, "AgenticConnectorOAuthConfig", "ClientSecretArn"),
+            type = "string",
+            name = "ClientSecretArn",
+            target_id = prelude.String.id,
+        }),
+        Scopes = schema.new({
+            id = id.from(_N, "AgenticConnectorOAuthConfig", "Scopes"),
+            type = "list",
+            name = "Scopes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        AuthorizationUrl = schema.new({
+            id = id.from(_N, "AgenticConnectorOAuthConfig", "AuthorizationUrl"),
+            type = "string",
+            name = "AuthorizationUrl",
+            target_id = prelude.String.id,
+        }),
+        TokenUrl = schema.new({
+            id = id.from(_N, "AgenticConnectorOAuthConfig", "TokenUrl"),
+            type = "string",
+            name = "TokenUrl",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgenticConnector = schema.new({
+    id = id.from(_N, "AgenticConnector"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgenticConnector", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgenticConnector", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AgenticConnector", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ServerType = schema.new({
+            id = id.from(_N, "AgenticConnector", "ServerType"),
+            type = "string",
+            name = "ServerType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Url = schema.new({
+            id = id.from(_N, "AgenticConnector", "Url"),
+            type = "string",
+            name = "Url",
+            target_id = prelude.String.id,
+        }),
+        Command = schema.new({
+            id = id.from(_N, "AgenticConnector", "Command"),
+            type = "string",
+            name = "Command",
+            target_id = prelude.String.id,
+        }),
+        Args = schema.new({
+            id = id.from(_N, "AgenticConnector", "Args"),
+            type = "list",
+            name = "Args",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        AuthType = schema.new({
+            id = id.from(_N, "AgenticConnector", "AuthType"),
+            type = "string",
+            name = "AuthType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OAuthConfig = schema.new({
+            id = id.from(_N, "AgenticConnector", "OAuthConfig"),
+            type = "structure",
+            name = "OAuthConfig",
+            target_id = id.from(_N, "AgenticConnectorOAuthConfig"),
+            target = M.AgenticConnectorOAuthConfig,
+        }),
+        ApiKeySecretArn = schema.new({
+            id = id.from(_N, "AgenticConnector", "ApiKeySecretArn"),
+            type = "string",
+            name = "ApiKeySecretArn",
+            target_id = prelude.String.id,
+        }),
+        AllowedTools = schema.new({
+            id = id.from(_N, "AgenticConnector", "AllowedTools"),
+            type = "list",
+            name = "AllowedTools",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        BlockedTools = schema.new({
+            id = id.from(_N, "AgenticConnector", "BlockedTools"),
+            type = "list",
+            name = "BlockedTools",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "AgenticConnector", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "AgenticConnector", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        ActivationStatus = schema.new({
+            id = id.from(_N, "AgenticConnector", "ActivationStatus"),
+            type = "string",
+            name = "ActivationStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgenticConnectorError = schema.new({
+    id = id.from(_N, "AgenticConnectorError"),
+    type = "structure",
+    members = {
+        AgenticConnectorId = schema.new({
+            id = id.from(_N, "AgenticConnectorError", "AgenticConnectorId"),
+            type = "string",
+            name = "AgenticConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AgenticConnectorError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "AgenticConnectorError", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgenticConnectorSummary = schema.new({
+    id = id.from(_N, "AgenticConnectorSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgenticConnectorSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgenticConnectorSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AgenticConnectorSummary", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ServerType = schema.new({
+            id = id.from(_N, "AgenticConnectorSummary", "ServerType"),
+            type = "string",
+            name = "ServerType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AuthType = schema.new({
+            id = id.from(_N, "AgenticConnectorSummary", "AuthType"),
+            type = "string",
+            name = "AuthType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ActivationStatus = schema.new({
+            id = id.from(_N, "AgenticConnectorSummary", "ActivationStatus"),
+            type = "string",
+            name = "ActivationStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgenticContext = schema.new({
+    id = id.from(_N, "AgenticContext"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgenticContext", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgenticContext", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AgenticContext", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ContextType = schema.new({
+            id = id.from(_N, "AgenticContext", "ContextType"),
+            type = "string",
+            name = "ContextType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetFilePath = schema.new({
+            id = id.from(_N, "AgenticContext", "TargetFilePath"),
+            type = "string",
+            name = "TargetFilePath",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ContextBody = schema.new({
+            id = id.from(_N, "AgenticContext", "ContextBody"),
+            type = "string",
+            name = "ContextBody",
+            target_id = prelude.String.id,
+        }),
+        ContextBodySizeBytes = schema.new({
+            id = id.from(_N, "AgenticContext", "ContextBodySizeBytes"),
+            type = "integer",
+            name = "ContextBodySizeBytes",
+            target_id = prelude.Integer.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "AgenticContext", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "AgenticContext", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgenticContextError = schema.new({
+    id = id.from(_N, "AgenticContextError"),
+    type = "structure",
+    members = {
+        AgenticContextId = schema.new({
+            id = id.from(_N, "AgenticContextError", "AgenticContextId"),
+            type = "string",
+            name = "AgenticContextId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AgenticContextError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "AgenticContextError", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgenticContextMetadata = schema.new({
+    id = id.from(_N, "AgenticContextMetadata"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgenticContextMetadata", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgenticContextMetadata", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AgenticContextMetadata", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ContextType = schema.new({
+            id = id.from(_N, "AgenticContextMetadata", "ContextType"),
+            type = "string",
+            name = "ContextType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetFilePath = schema.new({
+            id = id.from(_N, "AgenticContextMetadata", "TargetFilePath"),
+            type = "string",
+            name = "TargetFilePath",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ContextBodySizeBytes = schema.new({
+            id = id.from(_N, "AgenticContextMetadata", "ContextBodySizeBytes"),
+            type = "integer",
+            name = "ContextBodySizeBytes",
+            target_id = prelude.Integer.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "AgenticContextMetadata", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "AgenticContextMetadata", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgenticContextSummary = schema.new({
+    id = id.from(_N, "AgenticContextSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgenticContextSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgenticContextSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AgenticContextSummary", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ContextType = schema.new({
+            id = id.from(_N, "AgenticContextSummary", "ContextType"),
+            type = "string",
+            name = "ContextType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgenticPersonaConfiguration = schema.new({
+    id = id.from(_N, "AgenticPersonaConfiguration"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        AgentRuntimeId = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "AgentRuntimeId"),
+            type = "string",
+            name = "AgentRuntimeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ModelIds = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "ModelIds"),
+            type = "list",
+            name = "ModelIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AgenticConnectorIds = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "AgenticConnectorIds"),
+            type = "list",
+            name = "AgenticConnectorIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        AgenticContextIds = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "AgenticContextIds"),
+            type = "list",
+            name = "AgenticContextIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WorkspaceEnforcedPolicyId = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "WorkspaceEnforcedPolicyId"),
+            type = "string",
+            name = "WorkspaceEnforcedPolicyId",
+            target_id = prelude.String.id,
+        }),
+        AgentEnforcedPolicyId = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "AgentEnforcedPolicyId"),
+            type = "string",
+            name = "AgentEnforcedPolicyId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgenticPersonaConfigurationError = schema.new({
+    id = id.from(_N, "AgenticPersonaConfigurationError"),
+    type = "structure",
+    members = {
+        AgenticPersonaConfigurationId = schema.new({
+            id = id.from(_N, "AgenticPersonaConfigurationError", "AgenticPersonaConfigurationId"),
+            type = "string",
+            name = "AgenticPersonaConfigurationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AgenticPersonaConfigurationError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "AgenticPersonaConfigurationError", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgenticPersonaConfigurationSummary = schema.new({
+    id = id.from(_N, "AgenticPersonaConfigurationSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgenticPersonaConfigurationSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgenticPersonaConfigurationSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AgenticPersonaConfigurationSummary", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgenticRuntimeState = schema.new({
+    id = id.from(_N, "AgenticRuntimeState"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "AgenticRuntimeState", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AgenticRuntimeState", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "AgenticRuntimeState", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.WorkspaceAgentRuntime = schema.new({
+    id = id.from(_N, "WorkspaceAgentRuntime"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "WorkspaceAgentRuntime", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "WorkspaceAgentRuntime", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkspaceAgenticConnector = schema.new({
+    id = id.from(_N, "WorkspaceAgenticConnector"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "WorkspaceAgenticConnector", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "WorkspaceAgenticConnector", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkspaceAgenticContext = schema.new({
+    id = id.from(_N, "WorkspaceAgenticContext"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "WorkspaceAgenticContext", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "WorkspaceAgenticContext", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ContextType = schema.new({
+            id = id.from(_N, "WorkspaceAgenticContext", "ContextType"),
+            type = "string",
+            name = "ContextType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "WorkspaceAgenticContext", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkspaceModel = schema.new({
+    id = id.from(_N, "WorkspaceModel"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "WorkspaceModel", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "WorkspaceModel", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkspaceEnforcedPolicyAssociation = schema.new({
+    id = id.from(_N, "WorkspaceEnforcedPolicyAssociation"),
+    type = "structure",
+    members = {
+        PolicyId = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyAssociation", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SyncStatus = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyAssociation", "SyncStatus"),
+            type = "string",
+            name = "SyncStatus",
+            target_id = prelude.String.id,
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyAssociation", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyAssociation", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgenticWorkspaceConfiguration = schema.new({
+    id = id.from(_N, "AgenticWorkspaceConfiguration"),
+    type = "structure",
+    members = {
+        Models = schema.new({
+            id = id.from(_N, "AgenticWorkspaceConfiguration", "Models"),
+            type = "list",
+            name = "Models",
+            target_id = prelude.Document.id,
+            list_member = M.WorkspaceModel,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AgentRuntime = schema.new({
+            id = id.from(_N, "AgenticWorkspaceConfiguration", "AgentRuntime"),
+            type = "structure",
+            name = "AgentRuntime",
+            target_id = id.from(_N, "WorkspaceAgentRuntime"),
+            target = M.WorkspaceAgentRuntime,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Connectors = schema.new({
+            id = id.from(_N, "AgenticWorkspaceConfiguration", "Connectors"),
+            type = "list",
+            name = "Connectors",
+            target_id = prelude.Document.id,
+            list_member = M.WorkspaceAgenticConnector,
+        }),
+        Contexts = schema.new({
+            id = id.from(_N, "AgenticWorkspaceConfiguration", "Contexts"),
+            type = "list",
+            name = "Contexts",
+            target_id = prelude.Document.id,
+            list_member = M.WorkspaceAgenticContext,
+        }),
+        WorkspaceEnforcedPolicy = schema.new({
+            id = id.from(_N, "AgenticWorkspaceConfiguration", "WorkspaceEnforcedPolicy"),
+            type = "structure",
+            name = "WorkspaceEnforcedPolicy",
+            target_id = id.from(_N, "WorkspaceEnforcedPolicyAssociation"),
+            target = M.WorkspaceEnforcedPolicyAssociation,
+        }),
+        AgentEnforcedPolicy = schema.new({
+            id = id.from(_N, "AgenticWorkspaceConfiguration", "AgentEnforcedPolicy"),
+            type = "structure",
+            name = "AgentEnforcedPolicy",
+            target_id = id.from(_N, "AgentEnforcedPolicyAssociation"),
+            target = M.AgentEnforcedPolicyAssociation,
+        }),
+        AgenticRuntimeState = schema.new({
+            id = id.from(_N, "AgenticWorkspaceConfiguration", "AgenticRuntimeState"),
+            type = "structure",
+            name = "AgenticRuntimeState",
+            target_id = id.from(_N, "AgenticRuntimeState"),
+            target = M.AgenticRuntimeState,
+        }),
+    },
+})
+
+M.AgentRuntime = schema.new({
+    id = id.from(_N, "AgentRuntime"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AgentRuntime", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AgentRuntime", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgentRuntimeError = schema.new({
+    id = id.from(_N, "AgentRuntimeError"),
+    type = "structure",
+    members = {
+        AgentRuntimeId = schema.new({
+            id = id.from(_N, "AgentRuntimeError", "AgentRuntimeId"),
+            type = "string",
+            name = "AgentRuntimeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "AgentRuntimeError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "AgentRuntimeError", "Message"),
+            type = "string",
+            name = "Message",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -560,6 +1833,133 @@ M.ApplicationSettingsResponse = schema.new({
             id = id.from(_N, "ApplicationSettingsResponse", "S3BucketName"),
             type = "string",
             name = "S3BucketName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssociateAccountModelsInput = schema.new({
+    id = id.from(_N, "AssociateAccountModelsRequest"),
+    type = "structure",
+    members = {
+        ModelIds = schema.new({
+            id = id.from(_N, "AssociateAccountModelsInput", "ModelIds"),
+            type = "list",
+            name = "ModelIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateAccountModelsOutput = schema.new({
+    id = id.from(_N, "AssociateAccountModelsResult"),
+    type = "structure",
+})
+
+M.ServiceQuotaExceededException = schema.new({
+    id = id.from(_N, "ServiceQuotaExceededException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceId = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "ResourceId"),
+            type = "string",
+            name = "ResourceId",
+            target_id = prelude.String.id,
+        }),
+        ResourceType = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+        }),
+        ServiceCode = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "ServiceCode"),
+            type = "string",
+            name = "ServiceCode",
+            target_id = prelude.String.id,
+        }),
+        QuotaCode = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "QuotaCode"),
+            type = "string",
+            name = "QuotaCode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ThrottlingException = schema.new({
+    id = id.from(_N, "ThrottlingException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ThrottlingException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssociateAgentEnforcedPolicyInput = schema.new({
+    id = id.from(_N, "AssociateAgentEnforcedPolicyRequest"),
+    type = "structure",
+    members = {
+        WorkspaceId = schema.new({
+            id = id.from(_N, "AssociateAgentEnforcedPolicyInput", "WorkspaceId"),
+            type = "string",
+            name = "WorkspaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyId = schema.new({
+            id = id.from(_N, "AssociateAgentEnforcedPolicyInput", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateAgentEnforcedPolicyOutput = schema.new({
+    id = id.from(_N, "AssociateAgentEnforcedPolicyResult"),
+    type = "structure",
+})
+
+M.PolicyApplyFailedException = schema.new({
+    id = id.from(_N, "PolicyApplyFailedException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "PolicyApplyFailedException", "message"),
+            type = "string",
+            name = "message",
             target_id = prelude.String.id,
         }),
     },
@@ -720,6 +2120,68 @@ M.ResourceLimitExceededException = schema.new({
     },
 })
 
+M.AssociateWorkspaceAgenticConnectorsInput = schema.new({
+    id = id.from(_N, "AssociateWorkspaceAgenticConnectorsRequest"),
+    type = "structure",
+    members = {
+        WorkspaceId = schema.new({
+            id = id.from(_N, "AssociateWorkspaceAgenticConnectorsInput", "WorkspaceId"),
+            type = "string",
+            name = "WorkspaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AgenticConnectorIds = schema.new({
+            id = id.from(_N, "AssociateWorkspaceAgenticConnectorsInput", "AgenticConnectorIds"),
+            type = "list",
+            name = "AgenticConnectorIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateWorkspaceAgenticConnectorsOutput = schema.new({
+    id = id.from(_N, "AssociateWorkspaceAgenticConnectorsResult"),
+    type = "structure",
+})
+
+M.AssociateWorkspaceAgenticContextsInput = schema.new({
+    id = id.from(_N, "AssociateWorkspaceAgenticContextsRequest"),
+    type = "structure",
+    members = {
+        WorkspaceId = schema.new({
+            id = id.from(_N, "AssociateWorkspaceAgenticContextsInput", "WorkspaceId"),
+            type = "string",
+            name = "WorkspaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AgenticContextIds = schema.new({
+            id = id.from(_N, "AssociateWorkspaceAgenticContextsInput", "AgenticContextIds"),
+            type = "list",
+            name = "AgenticContextIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateWorkspaceAgenticContextsOutput = schema.new({
+    id = id.from(_N, "AssociateWorkspaceAgenticContextsResult"),
+    type = "structure",
+})
+
 M.AssociateWorkspaceApplicationInput = schema.new({
     id = id.from(_N, "AssociateWorkspaceApplicationRequest"),
     type = "structure",
@@ -871,6 +2333,67 @@ M.ResourceInUseException = schema.new({
     },
 })
 
+M.AssociateWorkspaceEnforcedPolicyInput = schema.new({
+    id = id.from(_N, "AssociateWorkspaceEnforcedPolicyRequest"),
+    type = "structure",
+    members = {
+        WorkspaceId = schema.new({
+            id = id.from(_N, "AssociateWorkspaceEnforcedPolicyInput", "WorkspaceId"),
+            type = "string",
+            name = "WorkspaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyId = schema.new({
+            id = id.from(_N, "AssociateWorkspaceEnforcedPolicyInput", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateWorkspaceEnforcedPolicyOutput = schema.new({
+    id = id.from(_N, "AssociateWorkspaceEnforcedPolicyResult"),
+    type = "structure",
+})
+
+M.AssociateWorkspaceModelsInput = schema.new({
+    id = id.from(_N, "AssociateWorkspaceModelsRequest"),
+    type = "structure",
+    members = {
+        WorkspaceId = schema.new({
+            id = id.from(_N, "AssociateWorkspaceModelsInput", "WorkspaceId"),
+            type = "string",
+            name = "WorkspaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ModelIds = schema.new({
+            id = id.from(_N, "AssociateWorkspaceModelsInput", "ModelIds"),
+            type = "list",
+            name = "ModelIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateWorkspaceModelsOutput = schema.new({
+    id = id.from(_N, "AssociateWorkspaceModelsResult"),
+    type = "structure",
+})
+
 M.IpRuleItem = schema.new({
     id = id.from(_N, "IpRuleItem"),
     type = "structure",
@@ -919,6 +2442,459 @@ M.AuthorizeIpRulesInput = schema.new({
 M.AuthorizeIpRulesOutput = schema.new({
     id = id.from(_N, "AuthorizeIpRulesResult"),
     type = "structure",
+})
+
+M.BatchGetAgentEnforcedPolicyInput = schema.new({
+    id = id.from(_N, "BatchGetAgentEnforcedPolicyRequest"),
+    type = "structure",
+    members = {
+        PolicyIds = schema.new({
+            id = id.from(_N, "BatchGetAgentEnforcedPolicyInput", "PolicyIds"),
+            type = "list",
+            name = "PolicyIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetAgentEnforcedPolicyOutput = schema.new({
+    id = id.from(_N, "BatchGetAgentEnforcedPolicyResult"),
+    type = "structure",
+    members = {
+        Policies = schema.new({
+            id = id.from(_N, "BatchGetAgentEnforcedPolicyOutput", "Policies"),
+            type = "list",
+            name = "Policies",
+            target_id = prelude.Document.id,
+            list_member = M.AgentEnforcedPolicy,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchGetAgentEnforcedPolicyOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.AgentEnforcedPolicyError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetAgenticConnectorInput = schema.new({
+    id = id.from(_N, "BatchGetAgenticConnectorRequest"),
+    type = "structure",
+    members = {
+        AgenticConnectorIds = schema.new({
+            id = id.from(_N, "BatchGetAgenticConnectorInput", "AgenticConnectorIds"),
+            type = "list",
+            name = "AgenticConnectorIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetAgenticConnectorOutput = schema.new({
+    id = id.from(_N, "BatchGetAgenticConnectorResult"),
+    type = "structure",
+    members = {
+        Connectors = schema.new({
+            id = id.from(_N, "BatchGetAgenticConnectorOutput", "Connectors"),
+            type = "list",
+            name = "Connectors",
+            target_id = prelude.Document.id,
+            list_member = M.AgenticConnector,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchGetAgenticConnectorOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.AgenticConnectorError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetAgenticContextMetadataInput = schema.new({
+    id = id.from(_N, "BatchGetAgenticContextMetadataRequest"),
+    type = "structure",
+    members = {
+        AgenticContextIds = schema.new({
+            id = id.from(_N, "BatchGetAgenticContextMetadataInput", "AgenticContextIds"),
+            type = "list",
+            name = "AgenticContextIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetAgenticContextMetadataOutput = schema.new({
+    id = id.from(_N, "BatchGetAgenticContextMetadataResult"),
+    type = "structure",
+    members = {
+        AgenticContextMetadata = schema.new({
+            id = id.from(_N, "BatchGetAgenticContextMetadataOutput", "AgenticContextMetadata"),
+            type = "list",
+            name = "AgenticContextMetadata",
+            target_id = prelude.Document.id,
+            list_member = M.AgenticContextMetadata,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchGetAgenticContextMetadataOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.AgenticContextError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetAgenticPersonaConfigurationInput = schema.new({
+    id = id.from(_N, "BatchGetAgenticPersonaConfigurationRequest"),
+    type = "structure",
+    members = {
+        AgenticPersonaConfigurationIds = schema.new({
+            id = id.from(_N, "BatchGetAgenticPersonaConfigurationInput", "AgenticPersonaConfigurationIds"),
+            type = "list",
+            name = "AgenticPersonaConfigurationIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetAgenticPersonaConfigurationOutput = schema.new({
+    id = id.from(_N, "BatchGetAgenticPersonaConfigurationResult"),
+    type = "structure",
+    members = {
+        AgenticPersonaConfigurations = schema.new({
+            id = id.from(_N, "BatchGetAgenticPersonaConfigurationOutput", "AgenticPersonaConfigurations"),
+            type = "list",
+            name = "AgenticPersonaConfigurations",
+            target_id = prelude.Document.id,
+            list_member = M.AgenticPersonaConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchGetAgenticPersonaConfigurationOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.AgenticPersonaConfigurationError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetAgentRuntimeInput = schema.new({
+    id = id.from(_N, "BatchGetAgentRuntimeRequest"),
+    type = "structure",
+    members = {
+        AgentRuntimeIds = schema.new({
+            id = id.from(_N, "BatchGetAgentRuntimeInput", "AgentRuntimeIds"),
+            type = "list",
+            name = "AgentRuntimeIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetAgentRuntimeOutput = schema.new({
+    id = id.from(_N, "BatchGetAgentRuntimeResult"),
+    type = "structure",
+    members = {
+        AgentRuntimes = schema.new({
+            id = id.from(_N, "BatchGetAgentRuntimeOutput", "AgentRuntimes"),
+            type = "list",
+            name = "AgentRuntimes",
+            target_id = prelude.Document.id,
+            list_member = M.AgentRuntime,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchGetAgentRuntimeOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.AgentRuntimeError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetModelInput = schema.new({
+    id = id.from(_N, "BatchGetModelRequest"),
+    type = "structure",
+    members = {
+        ModelIds = schema.new({
+            id = id.from(_N, "BatchGetModelInput", "ModelIds"),
+            type = "list",
+            name = "ModelIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ModelError = schema.new({
+    id = id.from(_N, "ModelError"),
+    type = "structure",
+    members = {
+        ModelId = schema.new({
+            id = id.from(_N, "ModelError", "ModelId"),
+            type = "string",
+            name = "ModelId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "ModelError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "ModelError", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Model = schema.new({
+    id = id.from(_N, "Model"),
+    type = "structure",
+    members = {
+        ModelId = schema.new({
+            id = id.from(_N, "Model", "ModelId"),
+            type = "string",
+            name = "ModelId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "Model", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetModelOutput = schema.new({
+    id = id.from(_N, "BatchGetModelResult"),
+    type = "structure",
+    members = {
+        Models = schema.new({
+            id = id.from(_N, "BatchGetModelOutput", "Models"),
+            type = "list",
+            name = "Models",
+            target_id = prelude.Document.id,
+            list_member = M.Model,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchGetModelOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.ModelError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetWorkspaceEnforcedPolicyInput = schema.new({
+    id = id.from(_N, "BatchGetWorkspaceEnforcedPolicyRequest"),
+    type = "structure",
+    members = {
+        PolicyIds = schema.new({
+            id = id.from(_N, "BatchGetWorkspaceEnforcedPolicyInput", "PolicyIds"),
+            type = "list",
+            name = "PolicyIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkspaceEnforcedPolicyError = schema.new({
+    id = id.from(_N, "WorkspaceEnforcedPolicyError"),
+    type = "structure",
+    members = {
+        PolicyId = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyError", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyError", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyError", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.WorkspaceEnforcedPolicy = schema.new({
+    id = id.from(_N, "WorkspaceEnforcedPolicy"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicy", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicy", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyBody = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicy", "PolicyBody"),
+            type = "string",
+            name = "PolicyBody",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicy", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicy", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetWorkspaceEnforcedPolicyOutput = schema.new({
+    id = id.from(_N, "BatchGetWorkspaceEnforcedPolicyResult"),
+    type = "structure",
+    members = {
+        Policies = schema.new({
+            id = id.from(_N, "BatchGetWorkspaceEnforcedPolicyOutput", "Policies"),
+            type = "list",
+            name = "Policies",
+            target_id = prelude.Document.id,
+            list_member = M.WorkspaceEnforcedPolicy,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Errors = schema.new({
+            id = id.from(_N, "BatchGetWorkspaceEnforcedPolicyOutput", "Errors"),
+            type = "list",
+            name = "Errors",
+            target_id = prelude.Document.id,
+            list_member = M.WorkspaceEnforcedPolicyError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
 })
 
 M.ComputeType = schema.new({
@@ -1486,6 +3462,232 @@ M.CreateAccountLinkInvitationOutput = schema.new({
     },
 })
 
+M.CreateAgentEnforcedPolicyInput = schema.new({
+    id = id.from(_N, "CreateAgentEnforcedPolicyRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateAgentEnforcedPolicyInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateAgentEnforcedPolicyInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyBody = schema.new({
+            id = id.from(_N, "CreateAgentEnforcedPolicyInput", "PolicyBody"),
+            type = "string",
+            name = "PolicyBody",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateAgentEnforcedPolicyInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateAgentEnforcedPolicyOutput = schema.new({
+    id = id.from(_N, "CreateAgentEnforcedPolicyResult"),
+    type = "structure",
+    members = {
+        PolicySummary = schema.new({
+            id = id.from(_N, "CreateAgentEnforcedPolicyOutput", "PolicySummary"),
+            type = "structure",
+            name = "PolicySummary",
+            target_id = id.from(_N, "AgentEnforcedPolicySummary"),
+            target = M.AgentEnforcedPolicySummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateAgenticContextInput = schema.new({
+    id = id.from(_N, "CreateAgenticContextRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateAgenticContextInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateAgenticContextInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateAgenticContextInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ContextType = schema.new({
+            id = id.from(_N, "CreateAgenticContextInput", "ContextType"),
+            type = "string",
+            name = "ContextType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetFilePath = schema.new({
+            id = id.from(_N, "CreateAgenticContextInput", "TargetFilePath"),
+            type = "string",
+            name = "TargetFilePath",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ContextBody = schema.new({
+            id = id.from(_N, "CreateAgenticContextInput", "ContextBody"),
+            type = "string",
+            name = "ContextBody",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateAgenticContextInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateAgenticContextOutput = schema.new({
+    id = id.from(_N, "CreateAgenticContextResult"),
+    type = "structure",
+    members = {
+        AgenticContextId = schema.new({
+            id = id.from(_N, "CreateAgenticContextOutput", "AgenticContextId"),
+            type = "string",
+            name = "AgenticContextId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateAgenticPersonaConfigurationInput = schema.new({
+    id = id.from(_N, "CreateAgenticPersonaConfigurationRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        ModelIds = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "ModelIds"),
+            type = "list",
+            name = "ModelIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AgenticConnectorIds = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "AgenticConnectorIds"),
+            type = "list",
+            name = "AgenticConnectorIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        AgenticContextIds = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "AgenticContextIds"),
+            type = "list",
+            name = "AgenticContextIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        WorkspaceEnforcedPolicyId = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "WorkspaceEnforcedPolicyId"),
+            type = "string",
+            name = "WorkspaceEnforcedPolicyId",
+            target_id = prelude.String.id,
+        }),
+        AgentEnforcedPolicyId = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "AgentEnforcedPolicyId"),
+            type = "string",
+            name = "AgentEnforcedPolicyId",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateAgenticPersonaConfigurationOutput = schema.new({
+    id = id.from(_N, "CreateAgenticPersonaConfigurationResult"),
+    type = "structure",
+    members = {
+        AgenticPersonaConfigurationId = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationOutput", "AgenticPersonaConfigurationId"),
+            type = "string",
+            name = "AgenticPersonaConfigurationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CreateConnectClientAddInInput = schema.new({
     id = id.from(_N, "CreateConnectClientAddInRequest"),
     type = "structure",
@@ -1949,6 +4151,107 @@ M.CreateWorkspaceBundleOutput = schema.new({
     },
 })
 
+M.CreateWorkspaceEnforcedPolicyInput = schema.new({
+    id = id.from(_N, "CreateWorkspaceEnforcedPolicyRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateWorkspaceEnforcedPolicyInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateWorkspaceEnforcedPolicyInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyBody = schema.new({
+            id = id.from(_N, "CreateWorkspaceEnforcedPolicyInput", "PolicyBody"),
+            type = "string",
+            name = "PolicyBody",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateWorkspaceEnforcedPolicyInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.WorkspaceEnforcedPolicySummary = schema.new({
+    id = id.from(_N, "WorkspaceEnforcedPolicySummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicySummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicySummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicySummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicySummary", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateWorkspaceEnforcedPolicyOutput = schema.new({
+    id = id.from(_N, "CreateWorkspaceEnforcedPolicyResult"),
+    type = "structure",
+    members = {
+        PolicySummary = schema.new({
+            id = id.from(_N, "CreateWorkspaceEnforcedPolicyOutput", "PolicySummary"),
+            type = "structure",
+            name = "PolicySummary",
+            target_id = id.from(_N, "WorkspaceEnforcedPolicySummary"),
+            target = M.WorkspaceEnforcedPolicySummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CreateWorkspaceImageInput = schema.new({
     id = id.from(_N, "CreateWorkspaceImageRequest"),
     type = "structure",
@@ -2219,6 +4522,12 @@ M.WorkspaceRequest = schema.new({
             name = "Ipv6Address",
             target_id = prelude.String.id,
         }),
+        AgenticPersonaConfigurationId = schema.new({
+            id = id.from(_N, "WorkspaceRequest", "AgenticPersonaConfigurationId"),
+            type = "string",
+            name = "AgenticPersonaConfigurationId",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -2487,6 +4796,15 @@ M.Workspace = schema.new({
             name = "StandbyWorkspacesProperties",
             target_id = prelude.Document.id,
             list_member = M.StandbyWorkspacesProperties,
+        }),
+        WorkspaceCategory = schema.new({
+            id = id.from(_N, "Workspace", "WorkspaceCategory"),
+            type = "string",
+            name = "WorkspaceCategory",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.DEFAULT] = { value = "PERSONAL" },
+            },
         }),
     },
 })
@@ -2943,6 +5261,69 @@ M.DeleteAccountLinkInvitationOutput = schema.new({
     },
 })
 
+M.DeleteAgentEnforcedPolicyInput = schema.new({
+    id = id.from(_N, "DeleteAgentEnforcedPolicyRequest"),
+    type = "structure",
+    members = {
+        PolicyId = schema.new({
+            id = id.from(_N, "DeleteAgentEnforcedPolicyInput", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteAgentEnforcedPolicyOutput = schema.new({
+    id = id.from(_N, "DeleteAgentEnforcedPolicyResult"),
+    type = "structure",
+})
+
+M.DeleteAgenticContextInput = schema.new({
+    id = id.from(_N, "DeleteAgenticContextRequest"),
+    type = "structure",
+    members = {
+        AgenticContextId = schema.new({
+            id = id.from(_N, "DeleteAgenticContextInput", "AgenticContextId"),
+            type = "string",
+            name = "AgenticContextId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteAgenticContextOutput = schema.new({
+    id = id.from(_N, "DeleteAgenticContextResult"),
+    type = "structure",
+})
+
+M.DeleteAgenticPersonaConfigurationInput = schema.new({
+    id = id.from(_N, "DeleteAgenticPersonaConfigurationRequest"),
+    type = "structure",
+    members = {
+        AgenticPersonaConfigurationId = schema.new({
+            id = id.from(_N, "DeleteAgenticPersonaConfigurationInput", "AgenticPersonaConfigurationId"),
+            type = "string",
+            name = "AgenticPersonaConfigurationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteAgenticPersonaConfigurationOutput = schema.new({
+    id = id.from(_N, "DeleteAgenticPersonaConfigurationResult"),
+    type = "structure",
+})
+
 M.DeleteClientBrandingInput = schema.new({
     id = id.from(_N, "DeleteClientBrandingRequest"),
     type = "structure",
@@ -3092,6 +5473,27 @@ M.DeleteWorkspaceBundleInput = schema.new({
 
 M.DeleteWorkspaceBundleOutput = schema.new({
     id = id.from(_N, "DeleteWorkspaceBundleResult"),
+    type = "structure",
+})
+
+M.DeleteWorkspaceEnforcedPolicyInput = schema.new({
+    id = id.from(_N, "DeleteWorkspaceEnforcedPolicyRequest"),
+    type = "structure",
+    members = {
+        PolicyId = schema.new({
+            id = id.from(_N, "DeleteWorkspaceEnforcedPolicyInput", "PolicyId"),
+            type = "string",
+            name = "PolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteWorkspaceEnforcedPolicyOutput = schema.new({
+    id = id.from(_N, "DeleteWorkspaceEnforcedPolicyResult"),
     type = "structure",
 })
 
@@ -4347,6 +6749,18 @@ M.SelfservicePermissions = schema.new({
             name = "RebuildWorkspace",
             target_id = prelude.String.id,
         }),
+        NestedVirtualization = schema.new({
+            id = id.from(_N, "SelfservicePermissions", "NestedVirtualization"),
+            type = "string",
+            name = "NestedVirtualization",
+            target_id = prelude.String.id,
+        }),
+        EnableEndUserAdvisor = schema.new({
+            id = id.from(_N, "SelfservicePermissions", "EnableEndUserAdvisor"),
+            type = "string",
+            name = "EnableEndUserAdvisor",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5412,6 +7826,28 @@ M.DescribeWorkspacesPoolSessionsOutput = schema.new({
     },
 })
 
+M.DisassociateAccountModelsInput = schema.new({
+    id = id.from(_N, "DisassociateAccountModelsRequest"),
+    type = "structure",
+    members = {
+        ModelIds = schema.new({
+            id = id.from(_N, "DisassociateAccountModelsInput", "ModelIds"),
+            type = "list",
+            name = "ModelIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociateAccountModelsOutput = schema.new({
+    id = id.from(_N, "DisassociateAccountModelsResult"),
+    type = "structure",
+})
+
 M.DisassociateConnectionAliasInput = schema.new({
     id = id.from(_N, "DisassociateConnectionAliasRequest"),
     type = "structure",
@@ -5464,6 +7900,68 @@ M.DisassociateIpGroupsOutput = schema.new({
     type = "structure",
 })
 
+M.DisassociateWorkspaceAgenticConnectorsInput = schema.new({
+    id = id.from(_N, "DisassociateWorkspaceAgenticConnectorsRequest"),
+    type = "structure",
+    members = {
+        WorkspaceId = schema.new({
+            id = id.from(_N, "DisassociateWorkspaceAgenticConnectorsInput", "WorkspaceId"),
+            type = "string",
+            name = "WorkspaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AgenticConnectorIds = schema.new({
+            id = id.from(_N, "DisassociateWorkspaceAgenticConnectorsInput", "AgenticConnectorIds"),
+            type = "list",
+            name = "AgenticConnectorIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociateWorkspaceAgenticConnectorsOutput = schema.new({
+    id = id.from(_N, "DisassociateWorkspaceAgenticConnectorsResult"),
+    type = "structure",
+})
+
+M.DisassociateWorkspaceAgenticContextsInput = schema.new({
+    id = id.from(_N, "DisassociateWorkspaceAgenticContextsRequest"),
+    type = "structure",
+    members = {
+        WorkspaceId = schema.new({
+            id = id.from(_N, "DisassociateWorkspaceAgenticContextsInput", "WorkspaceId"),
+            type = "string",
+            name = "WorkspaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AgenticContextIds = schema.new({
+            id = id.from(_N, "DisassociateWorkspaceAgenticContextsInput", "AgenticContextIds"),
+            type = "list",
+            name = "AgenticContextIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociateWorkspaceAgenticContextsOutput = schema.new({
+    id = id.from(_N, "DisassociateWorkspaceAgenticContextsResult"),
+    type = "structure",
+})
+
 M.DisassociateWorkspaceApplicationInput = schema.new({
     id = id.from(_N, "DisassociateWorkspaceApplicationRequest"),
     type = "structure",
@@ -5501,6 +7999,37 @@ M.DisassociateWorkspaceApplicationOutput = schema.new({
             target = M.WorkspaceResourceAssociation,
         }),
     },
+})
+
+M.DisassociateWorkspaceModelsInput = schema.new({
+    id = id.from(_N, "DisassociateWorkspaceModelsRequest"),
+    type = "structure",
+    members = {
+        WorkspaceId = schema.new({
+            id = id.from(_N, "DisassociateWorkspaceModelsInput", "WorkspaceId"),
+            type = "string",
+            name = "WorkspaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ModelIds = schema.new({
+            id = id.from(_N, "DisassociateWorkspaceModelsInput", "ModelIds"),
+            type = "list",
+            name = "ModelIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociateWorkspaceModelsOutput = schema.new({
+    id = id.from(_N, "DisassociateWorkspaceModelsResult"),
+    type = "structure",
 })
 
 M.FailedWorkspaceChangeRequest = schema.new({
@@ -5557,6 +8086,94 @@ M.GetAccountLinkOutput = schema.new({
             name = "AccountLink",
             target_id = id.from(_N, "AccountLink"),
             target = M.AccountLink,
+        }),
+    },
+})
+
+M.GetAgenticAccountSetupInput = schema.new({
+    id = id.from(_N, "GetAgenticAccountSetupRequest"),
+    type = "structure",
+})
+
+M.GetAgenticAccountSetupOutput = schema.new({
+    id = id.from(_N, "GetAgenticAccountSetupResult"),
+    type = "structure",
+    members = {
+        AgenticAccountSetup = schema.new({
+            id = id.from(_N, "GetAgenticAccountSetupOutput", "AgenticAccountSetup"),
+            type = "structure",
+            name = "AgenticAccountSetup",
+            target_id = id.from(_N, "AgenticAccountSetup"),
+            target = M.AgenticAccountSetup,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetAgenticContextInput = schema.new({
+    id = id.from(_N, "GetAgenticContextRequest"),
+    type = "structure",
+    members = {
+        AgenticContextId = schema.new({
+            id = id.from(_N, "GetAgenticContextInput", "AgenticContextId"),
+            type = "string",
+            name = "AgenticContextId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetAgenticContextOutput = schema.new({
+    id = id.from(_N, "GetAgenticContextResult"),
+    type = "structure",
+    members = {
+        AgenticContext = schema.new({
+            id = id.from(_N, "GetAgenticContextOutput", "AgenticContext"),
+            type = "structure",
+            name = "AgenticContext",
+            target_id = id.from(_N, "AgenticContext"),
+            target = M.AgenticContext,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetAgenticWorkspaceConfigurationInput = schema.new({
+    id = id.from(_N, "GetAgenticWorkspaceConfigurationRequest"),
+    type = "structure",
+    members = {
+        WorkspaceId = schema.new({
+            id = id.from(_N, "GetAgenticWorkspaceConfigurationInput", "WorkspaceId"),
+            type = "string",
+            name = "WorkspaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetAgenticWorkspaceConfigurationOutput = schema.new({
+    id = id.from(_N, "GetAgenticWorkspaceConfigurationResult"),
+    type = "structure",
+    members = {
+        AgenticWorkspaceConfiguration = schema.new({
+            id = id.from(_N, "GetAgenticWorkspaceConfigurationOutput", "AgenticWorkspaceConfiguration"),
+            type = "structure",
+            name = "AgenticWorkspaceConfiguration",
+            target_id = id.from(_N, "AgenticWorkspaceConfiguration"),
+            target = M.AgenticWorkspaceConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -5963,6 +8580,234 @@ M.ListAccountLinksOutput = schema.new({
     },
 })
 
+M.ListAccountModelsInput = schema.new({
+    id = id.from(_N, "ListAccountModelsRequest"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAccountModelsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAccountModelsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAccountModelsOutput = schema.new({
+    id = id.from(_N, "ListAccountModelsResult"),
+    type = "structure",
+    members = {
+        Models = schema.new({
+            id = id.from(_N, "ListAccountModelsOutput", "Models"),
+            type = "list",
+            name = "Models",
+            target_id = prelude.Document.id,
+            list_member = M.AccountModel,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAccountModelsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgentEnforcedPoliciesInput = schema.new({
+    id = id.from(_N, "ListAgentEnforcedPoliciesRequest"),
+    type = "structure",
+    members = {
+        Owner = schema.new({
+            id = id.from(_N, "ListAgentEnforcedPoliciesInput", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAgentEnforcedPoliciesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAgentEnforcedPoliciesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgentEnforcedPoliciesOutput = schema.new({
+    id = id.from(_N, "ListAgentEnforcedPoliciesResult"),
+    type = "structure",
+    members = {
+        PolicySummaries = schema.new({
+            id = id.from(_N, "ListAgentEnforcedPoliciesOutput", "PolicySummaries"),
+            type = "list",
+            name = "PolicySummaries",
+            target_id = prelude.Document.id,
+            list_member = M.AgentEnforcedPolicyListSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAgentEnforcedPoliciesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgenticConnectorsInput = schema.new({
+    id = id.from(_N, "ListAgenticConnectorsRequest"),
+    type = "structure",
+    members = {
+        ActivationStatus = schema.new({
+            id = id.from(_N, "ListAgenticConnectorsInput", "ActivationStatus"),
+            type = "string",
+            name = "ActivationStatus",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAgenticConnectorsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAgenticConnectorsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgenticConnectorsOutput = schema.new({
+    id = id.from(_N, "ListAgenticConnectorsResult"),
+    type = "structure",
+    members = {
+        AgenticConnectorSummaries = schema.new({
+            id = id.from(_N, "ListAgenticConnectorsOutput", "AgenticConnectorSummaries"),
+            type = "list",
+            name = "AgenticConnectorSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.AgenticConnectorSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAgenticConnectorsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgenticContextsInput = schema.new({
+    id = id.from(_N, "ListAgenticContextsRequest"),
+    type = "structure",
+    members = {
+        ContextType = schema.new({
+            id = id.from(_N, "ListAgenticContextsInput", "ContextType"),
+            type = "string",
+            name = "ContextType",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAgenticContextsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAgenticContextsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgenticContextsOutput = schema.new({
+    id = id.from(_N, "ListAgenticContextsResult"),
+    type = "structure",
+    members = {
+        AgenticContextSummaries = schema.new({
+            id = id.from(_N, "ListAgenticContextsOutput", "AgenticContextSummaries"),
+            type = "list",
+            name = "AgenticContextSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.AgenticContextSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAgenticContextsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgenticPersonaConfigurationsInput = schema.new({
+    id = id.from(_N, "ListAgenticPersonaConfigurationsRequest"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAgenticPersonaConfigurationsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAgenticPersonaConfigurationsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgenticPersonaConfigurationsOutput = schema.new({
+    id = id.from(_N, "ListAgenticPersonaConfigurationsResult"),
+    type = "structure",
+    members = {
+        AgenticPersonaConfigurationSummaries = schema.new({
+            id = id.from(_N, "ListAgenticPersonaConfigurationsOutput", "AgenticPersonaConfigurationSummaries"),
+            type = "list",
+            name = "AgenticPersonaConfigurationSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.AgenticPersonaConfigurationSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAgenticPersonaConfigurationsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListAvailableManagementCidrRangesInput = schema.new({
     id = id.from(_N, "ListAvailableManagementCidrRangesRequest"),
     type = "structure",
@@ -6004,6 +8849,155 @@ M.ListAvailableManagementCidrRangesOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListAvailableManagementCidrRangesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListSupportedModelsInput = schema.new({
+    id = id.from(_N, "ListSupportedModelsRequest"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListSupportedModelsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListSupportedModelsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ModelSummary = schema.new({
+    id = id.from(_N, "ModelSummary"),
+    type = "structure",
+    members = {
+        ModelId = schema.new({
+            id = id.from(_N, "ModelSummary", "ModelId"),
+            type = "string",
+            name = "ModelId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "ModelSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListSupportedModelsOutput = schema.new({
+    id = id.from(_N, "ListSupportedModelsResult"),
+    type = "structure",
+    members = {
+        ModelSummaries = schema.new({
+            id = id.from(_N, "ListSupportedModelsOutput", "ModelSummaries"),
+            type = "list",
+            name = "ModelSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.ModelSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListSupportedModelsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListWorkspaceEnforcedPoliciesInput = schema.new({
+    id = id.from(_N, "ListWorkspaceEnforcedPoliciesRequest"),
+    type = "structure",
+    members = {
+        Owner = schema.new({
+            id = id.from(_N, "ListWorkspaceEnforcedPoliciesInput", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListWorkspaceEnforcedPoliciesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListWorkspaceEnforcedPoliciesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.WorkspaceEnforcedPolicyListSummary = schema.new({
+    id = id.from(_N, "WorkspaceEnforcedPolicyListSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyListSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyListSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "WorkspaceEnforcedPolicyListSummary", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListWorkspaceEnforcedPoliciesOutput = schema.new({
+    id = id.from(_N, "ListWorkspaceEnforcedPoliciesResult"),
+    type = "structure",
+    members = {
+        PolicySummaries = schema.new({
+            id = id.from(_N, "ListWorkspaceEnforcedPoliciesOutput", "PolicySummaries"),
+            type = "list",
+            name = "PolicySummaries",
+            target_id = prelude.Document.id,
+            list_member = M.WorkspaceEnforcedPolicyListSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListWorkspaceEnforcedPoliciesOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -6800,6 +9794,39 @@ M.RevokeIpRulesOutput = schema.new({
     type = "structure",
 })
 
+M.StartAgenticAccountSetupInput = schema.new({
+    id = id.from(_N, "StartAgenticAccountSetupRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "StartAgenticAccountSetupInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.StartAgenticAccountSetupOutput = schema.new({
+    id = id.from(_N, "StartAgenticAccountSetupResult"),
+    type = "structure",
+    members = {
+        AgenticAccountSetup = schema.new({
+            id = id.from(_N, "StartAgenticAccountSetupOutput", "AgenticAccountSetup"),
+            type = "structure",
+            name = "AgenticAccountSetup",
+            target_id = id.from(_N, "AgenticAccountSetup"),
+            target = M.AgenticAccountSetup,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.StartRequest = schema.new({
     id = id.from(_N, "StartRequest"),
     type = "structure",
@@ -7017,6 +10044,48 @@ M.TerminateWorkspacesPoolSessionInput = schema.new({
 M.TerminateWorkspacesPoolSessionOutput = schema.new({
     id = id.from(_N, "TerminateWorkspacesPoolSessionResult"),
     type = "structure",
+})
+
+M.UpdateAgenticConnectorActivationStatusInput = schema.new({
+    id = id.from(_N, "UpdateAgenticConnectorActivationStatusRequest"),
+    type = "structure",
+    members = {
+        AgenticConnectorId = schema.new({
+            id = id.from(_N, "UpdateAgenticConnectorActivationStatusInput", "AgenticConnectorId"),
+            type = "string",
+            name = "AgenticConnectorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ActivationStatus = schema.new({
+            id = id.from(_N, "UpdateAgenticConnectorActivationStatusInput", "ActivationStatus"),
+            type = "string",
+            name = "ActivationStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateAgenticConnectorActivationStatusOutput = schema.new({
+    id = id.from(_N, "UpdateAgenticConnectorActivationStatusResult"),
+    type = "structure",
+    members = {
+        AgenticConnector = schema.new({
+            id = id.from(_N, "UpdateAgenticConnectorActivationStatusOutput", "AgenticConnector"),
+            type = "structure",
+            name = "AgenticConnector",
+            target_id = id.from(_N, "AgenticConnector"),
+            target = M.AgenticConnector,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
 })
 
 M.UpdateConnectClientAddInInput = schema.new({
@@ -7297,6 +10366,28 @@ M.AcceptAccountLinkInvitation = schema.operation({
     },
 })
 
+M.AssociateAccountModels = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "AssociateAccountModels"),
+    input = M.AssociateAccountModelsInput,
+    output = M.AssociateAccountModelsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.AssociateAgentEnforcedPolicy = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "AssociateAgentEnforcedPolicy"),
+    input = M.AssociateAgentEnforcedPolicyInput,
+    output = M.AssociateAgentEnforcedPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.AssociateConnectionAlias = schema.operation({
     id = id.from("com.amazonaws.workspaces", "AssociateConnectionAlias"),
     input = M.AssociateConnectionAliasInput,
@@ -7319,6 +10410,28 @@ M.AssociateIpGroups = schema.operation({
     },
 })
 
+M.AssociateWorkspaceAgenticConnectors = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "AssociateWorkspaceAgenticConnectors"),
+    input = M.AssociateWorkspaceAgenticConnectorsInput,
+    output = M.AssociateWorkspaceAgenticConnectorsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.AssociateWorkspaceAgenticContexts = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "AssociateWorkspaceAgenticContexts"),
+    input = M.AssociateWorkspaceAgenticContextsInput,
+    output = M.AssociateWorkspaceAgenticContextsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.AssociateWorkspaceApplication = schema.operation({
     id = id.from("com.amazonaws.workspaces", "AssociateWorkspaceApplication"),
     input = M.AssociateWorkspaceApplicationInput,
@@ -7330,10 +10443,109 @@ M.AssociateWorkspaceApplication = schema.operation({
     },
 })
 
+M.AssociateWorkspaceEnforcedPolicy = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "AssociateWorkspaceEnforcedPolicy"),
+    input = M.AssociateWorkspaceEnforcedPolicyInput,
+    output = M.AssociateWorkspaceEnforcedPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.AssociateWorkspaceModels = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "AssociateWorkspaceModels"),
+    input = M.AssociateWorkspaceModelsInput,
+    output = M.AssociateWorkspaceModelsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.AuthorizeIpRules = schema.operation({
     id = id.from("com.amazonaws.workspaces", "AuthorizeIpRules"),
     input = M.AuthorizeIpRulesInput,
     output = M.AuthorizeIpRulesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.BatchGetAgentEnforcedPolicy = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "BatchGetAgentEnforcedPolicy"),
+    input = M.BatchGetAgentEnforcedPolicyInput,
+    output = M.BatchGetAgentEnforcedPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.BatchGetAgenticConnector = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "BatchGetAgenticConnector"),
+    input = M.BatchGetAgenticConnectorInput,
+    output = M.BatchGetAgenticConnectorOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.BatchGetAgenticContextMetadata = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "BatchGetAgenticContextMetadata"),
+    input = M.BatchGetAgenticContextMetadataInput,
+    output = M.BatchGetAgenticContextMetadataOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.BatchGetAgenticPersonaConfiguration = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "BatchGetAgenticPersonaConfiguration"),
+    input = M.BatchGetAgenticPersonaConfigurationInput,
+    output = M.BatchGetAgenticPersonaConfigurationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.BatchGetAgentRuntime = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "BatchGetAgentRuntime"),
+    input = M.BatchGetAgentRuntimeInput,
+    output = M.BatchGetAgentRuntimeOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.BatchGetModel = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "BatchGetModel"),
+    input = M.BatchGetModelInput,
+    output = M.BatchGetModelOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.BatchGetWorkspaceEnforcedPolicy = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "BatchGetWorkspaceEnforcedPolicy"),
+    input = M.BatchGetWorkspaceEnforcedPolicyInput,
+    output = M.BatchGetWorkspaceEnforcedPolicyOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -7356,6 +10568,39 @@ M.CreateAccountLinkInvitation = schema.operation({
     id = id.from("com.amazonaws.workspaces", "CreateAccountLinkInvitation"),
     input = M.CreateAccountLinkInvitationInput,
     output = M.CreateAccountLinkInvitationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateAgentEnforcedPolicy = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "CreateAgentEnforcedPolicy"),
+    input = M.CreateAgentEnforcedPolicyInput,
+    output = M.CreateAgentEnforcedPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateAgenticContext = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "CreateAgenticContext"),
+    input = M.CreateAgenticContextInput,
+    output = M.CreateAgenticContextOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateAgenticPersonaConfiguration = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "CreateAgenticPersonaConfiguration"),
+    input = M.CreateAgenticPersonaConfigurationInput,
+    output = M.CreateAgenticPersonaConfigurationOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -7440,6 +10685,17 @@ M.CreateWorkspaceBundle = schema.operation({
     },
 })
 
+M.CreateWorkspaceEnforcedPolicy = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "CreateWorkspaceEnforcedPolicy"),
+    input = M.CreateWorkspaceEnforcedPolicyInput,
+    output = M.CreateWorkspaceEnforcedPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateWorkspaceImage = schema.operation({
     id = id.from("com.amazonaws.workspaces", "CreateWorkspaceImage"),
     input = M.CreateWorkspaceImageInput,
@@ -7477,6 +10733,39 @@ M.DeleteAccountLinkInvitation = schema.operation({
     id = id.from("com.amazonaws.workspaces", "DeleteAccountLinkInvitation"),
     input = M.DeleteAccountLinkInvitationInput,
     output = M.DeleteAccountLinkInvitationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteAgentEnforcedPolicy = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "DeleteAgentEnforcedPolicy"),
+    input = M.DeleteAgentEnforcedPolicyInput,
+    output = M.DeleteAgentEnforcedPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteAgenticContext = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "DeleteAgenticContext"),
+    input = M.DeleteAgenticContextInput,
+    output = M.DeleteAgenticContextOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteAgenticPersonaConfiguration = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "DeleteAgenticPersonaConfiguration"),
+    input = M.DeleteAgenticPersonaConfigurationInput,
+    output = M.DeleteAgenticPersonaConfigurationOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -7543,6 +10832,17 @@ M.DeleteWorkspaceBundle = schema.operation({
     id = id.from("com.amazonaws.workspaces", "DeleteWorkspaceBundle"),
     input = M.DeleteWorkspaceBundleInput,
     output = M.DeleteWorkspaceBundleOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteWorkspaceEnforcedPolicy = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "DeleteWorkspaceEnforcedPolicy"),
+    input = M.DeleteWorkspaceEnforcedPolicyInput,
+    output = M.DeleteWorkspaceEnforcedPolicyOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -7847,6 +11147,17 @@ M.DescribeWorkspacesPoolSessions = schema.operation({
     },
 })
 
+M.DisassociateAccountModels = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "DisassociateAccountModels"),
+    input = M.DisassociateAccountModelsInput,
+    output = M.DisassociateAccountModelsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DisassociateConnectionAlias = schema.operation({
     id = id.from("com.amazonaws.workspaces", "DisassociateConnectionAlias"),
     input = M.DisassociateConnectionAliasInput,
@@ -7869,6 +11180,28 @@ M.DisassociateIpGroups = schema.operation({
     },
 })
 
+M.DisassociateWorkspaceAgenticConnectors = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "DisassociateWorkspaceAgenticConnectors"),
+    input = M.DisassociateWorkspaceAgenticConnectorsInput,
+    output = M.DisassociateWorkspaceAgenticConnectorsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DisassociateWorkspaceAgenticContexts = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "DisassociateWorkspaceAgenticContexts"),
+    input = M.DisassociateWorkspaceAgenticContextsInput,
+    output = M.DisassociateWorkspaceAgenticContextsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DisassociateWorkspaceApplication = schema.operation({
     id = id.from("com.amazonaws.workspaces", "DisassociateWorkspaceApplication"),
     input = M.DisassociateWorkspaceApplicationInput,
@@ -7880,10 +11213,54 @@ M.DisassociateWorkspaceApplication = schema.operation({
     },
 })
 
+M.DisassociateWorkspaceModels = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "DisassociateWorkspaceModels"),
+    input = M.DisassociateWorkspaceModelsInput,
+    output = M.DisassociateWorkspaceModelsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetAccountLink = schema.operation({
     id = id.from("com.amazonaws.workspaces", "GetAccountLink"),
     input = M.GetAccountLinkInput,
     output = M.GetAccountLinkOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAgenticAccountSetup = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "GetAgenticAccountSetup"),
+    input = M.GetAgenticAccountSetupInput,
+    output = M.GetAgenticAccountSetupOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAgenticContext = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "GetAgenticContext"),
+    input = M.GetAgenticContextInput,
+    output = M.GetAgenticContextOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAgenticWorkspaceConfiguration = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "GetAgenticWorkspaceConfiguration"),
+    input = M.GetAgenticWorkspaceConfigurationInput,
+    output = M.GetAgenticWorkspaceConfigurationOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -7935,10 +11312,87 @@ M.ListAccountLinks = schema.operation({
     },
 })
 
+M.ListAccountModels = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "ListAccountModels"),
+    input = M.ListAccountModelsInput,
+    output = M.ListAccountModelsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAgentEnforcedPolicies = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "ListAgentEnforcedPolicies"),
+    input = M.ListAgentEnforcedPoliciesInput,
+    output = M.ListAgentEnforcedPoliciesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAgenticConnectors = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "ListAgenticConnectors"),
+    input = M.ListAgenticConnectorsInput,
+    output = M.ListAgenticConnectorsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAgenticContexts = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "ListAgenticContexts"),
+    input = M.ListAgenticContextsInput,
+    output = M.ListAgenticContextsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAgenticPersonaConfigurations = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "ListAgenticPersonaConfigurations"),
+    input = M.ListAgenticPersonaConfigurationsInput,
+    output = M.ListAgenticPersonaConfigurationsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListAvailableManagementCidrRanges = schema.operation({
     id = id.from("com.amazonaws.workspaces", "ListAvailableManagementCidrRanges"),
     input = M.ListAvailableManagementCidrRangesInput,
     output = M.ListAvailableManagementCidrRangesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListSupportedModels = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "ListSupportedModels"),
+    input = M.ListSupportedModelsInput,
+    output = M.ListSupportedModelsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListWorkspaceEnforcedPolicies = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "ListWorkspaceEnforcedPolicies"),
+    input = M.ListWorkspaceEnforcedPoliciesInput,
+    output = M.ListWorkspaceEnforcedPoliciesOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -8144,6 +11598,17 @@ M.RevokeIpRules = schema.operation({
     },
 })
 
+M.StartAgenticAccountSetup = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "StartAgenticAccountSetup"),
+    input = M.StartAgenticAccountSetupInput,
+    output = M.StartAgenticAccountSetupOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.StartWorkspaces = schema.operation({
     id = id.from("com.amazonaws.workspaces", "StartWorkspaces"),
     input = M.StartWorkspacesInput,
@@ -8214,6 +11679,17 @@ M.TerminateWorkspacesPoolSession = schema.operation({
     id = id.from("com.amazonaws.workspaces", "TerminateWorkspacesPoolSession"),
     input = M.TerminateWorkspacesPoolSessionInput,
     output = M.TerminateWorkspacesPoolSessionOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAgenticConnectorActivationStatus = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "UpdateAgenticConnectorActivationStatus"),
+    input = M.UpdateAgenticConnectorActivationStatusInput,
+    output = M.UpdateAgenticConnectorActivationStatusOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

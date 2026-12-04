@@ -21,10 +21,16 @@ local record Client
     associateFeed: function(Client, types.AssociateFeedInput, ? base_client.InvokeOptions): async.Operation<types.AssociateFeedOutput>
     createDictionary: function(Client, types.CreateDictionaryInput, ? base_client.InvokeOptions): async.Operation<types.CreateDictionaryOutput>
     createFeed: function(Client, types.CreateFeedInput, ? base_client.InvokeOptions): async.Operation<types.CreateFeedOutput>
+    createFunction: function(Client, types.CreateFunctionInput, ? base_client.InvokeOptions): async.Operation<types.CreateFunctionOutput>
+    createQuestionSet: function(Client, types.CreateQuestionSetInput, ? base_client.InvokeOptions): async.Operation<types.CreateQuestionSetOutput>
+    createQuestionSetVersion: function(Client, types.CreateQuestionSetVersionInput, ? base_client.InvokeOptions): async.Operation<types.CreateQuestionSetVersionOutput>
     createScheduleAction: function(Client, types.CreateScheduleActionInput, ? base_client.InvokeOptions): async.Operation<types.CreateScheduleActionOutput>
     deleteDictionary: function(Client, types.DeleteDictionaryInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDictionaryOutput>
     deleteFeed: function(Client, types.DeleteFeedInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFeedOutput>
     deleteFeedPolicy: function(Client, types.DeleteFeedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFeedPolicyOutput>
+    deleteFunction: function(Client, types.DeleteFunctionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFunctionOutput>
+    deleteQuestionSet: function(Client, types.DeleteQuestionSetInput, ? base_client.InvokeOptions): async.Operation<types.DeleteQuestionSetOutput>
+    deleteQuestionSetVersion: function(Client, types.DeleteQuestionSetVersionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteQuestionSetVersionOutput>
     deleteScheduleAction: function(Client, types.DeleteScheduleActionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteScheduleActionOutput>
     disassociateFeed: function(Client, types.DisassociateFeedInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateFeedOutput>
     exportDictionaryEntries: function(Client, types.ExportDictionaryEntriesInput, ? base_client.InvokeOptions): async.Operation<types.ExportDictionaryEntriesOutput>
@@ -32,8 +38,13 @@ local record Client
     getFeed: function(Client, types.GetFeedInput, ? base_client.InvokeOptions): async.Operation<types.GetFeedOutput>
     getFeedPolicy: function(Client, types.GetFeedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetFeedPolicyOutput>
     getFixture: function(Client, types.GetFixtureInput, ? base_client.InvokeOptions): async.Operation<types.GetFixtureOutput>
+    getFunction: function(Client, types.GetFunctionInput, ? base_client.InvokeOptions): async.Operation<types.GetFunctionOutput>
+    getQuestionSet: function(Client, types.GetQuestionSetInput, ? base_client.InvokeOptions): async.Operation<types.GetQuestionSetOutput>
     listDictionaries: function(Client, types.ListDictionariesInput, ? base_client.InvokeOptions): async.Operation<types.ListDictionariesOutput>
     listFeeds: function(Client, types.ListFeedsInput, ? base_client.InvokeOptions): async.Operation<types.ListFeedsOutput>
+    listFunctions: function(Client, types.ListFunctionsInput, ? base_client.InvokeOptions): async.Operation<types.ListFunctionsOutput>
+    listQuestionSets: function(Client, types.ListQuestionSetsInput, ? base_client.InvokeOptions): async.Operation<types.ListQuestionSetsOutput>
+    listQuestionSetVersions: function(Client, types.ListQuestionSetVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListQuestionSetVersionsOutput>
     listScheduleActions: function(Client, types.ListScheduleActionsInput, ? base_client.InvokeOptions): async.Operation<types.ListScheduleActionsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     putFeedPolicy: function(Client, types.PutFeedPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutFeedPolicyOutput>
@@ -42,6 +53,8 @@ local record Client
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateDictionary: function(Client, types.UpdateDictionaryInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDictionaryOutput>
     updateFeed: function(Client, types.UpdateFeedInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFeedOutput>
+    updateFunction: function(Client, types.UpdateFunctionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFunctionOutput>
+    updateQuestionSet: function(Client, types.UpdateQuestionSetInput, ? base_client.InvokeOptions): async.Operation<types.UpdateQuestionSetOutput>
 end
 
 local record M
@@ -98,6 +111,18 @@ function C:createFeed(input: types.CreateFeedInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateFeed as schema.OperationSchema, input, options) as async.Operation<types.CreateFeedOutput>
 end
 
+function C:createFunction(input: types.CreateFunctionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateFunctionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateFunction as schema.OperationSchema, input, options) as async.Operation<types.CreateFunctionOutput>
+end
+
+function C:createQuestionSet(input: types.CreateQuestionSetInput, options?: base_client.InvokeOptions): async.Operation<types.CreateQuestionSetOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateQuestionSet as schema.OperationSchema, input, options) as async.Operation<types.CreateQuestionSetOutput>
+end
+
+function C:createQuestionSetVersion(input: types.CreateQuestionSetVersionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateQuestionSetVersionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateQuestionSetVersion as schema.OperationSchema, input, options) as async.Operation<types.CreateQuestionSetVersionOutput>
+end
+
 function C:createScheduleAction(input: types.CreateScheduleActionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateScheduleActionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateScheduleAction as schema.OperationSchema, input, options) as async.Operation<types.CreateScheduleActionOutput>
 end
@@ -112,6 +137,18 @@ end
 
 function C:deleteFeedPolicy(input: types.DeleteFeedPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteFeedPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteFeedPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteFeedPolicyOutput>
+end
+
+function C:deleteFunction(input: types.DeleteFunctionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteFunctionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteFunction as schema.OperationSchema, input, options) as async.Operation<types.DeleteFunctionOutput>
+end
+
+function C:deleteQuestionSet(input: types.DeleteQuestionSetInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteQuestionSetOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteQuestionSet as schema.OperationSchema, input, options) as async.Operation<types.DeleteQuestionSetOutput>
+end
+
+function C:deleteQuestionSetVersion(input: types.DeleteQuestionSetVersionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteQuestionSetVersionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteQuestionSetVersion as schema.OperationSchema, input, options) as async.Operation<types.DeleteQuestionSetVersionOutput>
 end
 
 function C:deleteScheduleAction(input: types.DeleteScheduleActionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteScheduleActionOutput>
@@ -142,12 +179,32 @@ function C:getFixture(input: types.GetFixtureInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetFixture as schema.OperationSchema, input, options) as async.Operation<types.GetFixtureOutput>
 end
 
+function C:getFunction(input: types.GetFunctionInput, options?: base_client.InvokeOptions): async.Operation<types.GetFunctionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetFunction as schema.OperationSchema, input, options) as async.Operation<types.GetFunctionOutput>
+end
+
+function C:getQuestionSet(input: types.GetQuestionSetInput, options?: base_client.InvokeOptions): async.Operation<types.GetQuestionSetOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetQuestionSet as schema.OperationSchema, input, options) as async.Operation<types.GetQuestionSetOutput>
+end
+
 function C:listDictionaries(input: types.ListDictionariesInput, options?: base_client.InvokeOptions): async.Operation<types.ListDictionariesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDictionaries as schema.OperationSchema, input, options) as async.Operation<types.ListDictionariesOutput>
 end
 
 function C:listFeeds(input: types.ListFeedsInput, options?: base_client.InvokeOptions): async.Operation<types.ListFeedsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListFeeds as schema.OperationSchema, input, options) as async.Operation<types.ListFeedsOutput>
+end
+
+function C:listFunctions(input: types.ListFunctionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListFunctionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListFunctions as schema.OperationSchema, input, options) as async.Operation<types.ListFunctionsOutput>
+end
+
+function C:listQuestionSets(input: types.ListQuestionSetsInput, options?: base_client.InvokeOptions): async.Operation<types.ListQuestionSetsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListQuestionSets as schema.OperationSchema, input, options) as async.Operation<types.ListQuestionSetsOutput>
+end
+
+function C:listQuestionSetVersions(input: types.ListQuestionSetVersionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListQuestionSetVersionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListQuestionSetVersions as schema.OperationSchema, input, options) as async.Operation<types.ListQuestionSetVersionsOutput>
 end
 
 function C:listScheduleActions(input: types.ListScheduleActionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListScheduleActionsOutput>
@@ -180,6 +237,14 @@ end
 
 function C:updateFeed(input: types.UpdateFeedInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateFeedOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateFeed as schema.OperationSchema, input, options) as async.Operation<types.UpdateFeedOutput>
+end
+
+function C:updateFunction(input: types.UpdateFunctionInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateFunctionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateFunction as schema.OperationSchema, input, options) as async.Operation<types.UpdateFunctionOutput>
+end
+
+function C:updateQuestionSet(input: types.UpdateQuestionSetInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateQuestionSetOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateQuestionSet as schema.OperationSchema, input, options) as async.Operation<types.UpdateQuestionSetOutput>
 end
 
 return M

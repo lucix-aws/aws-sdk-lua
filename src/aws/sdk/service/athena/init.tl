@@ -7,7 +7,7 @@ local base_client = require("smithy.client")
 local defaults = require("smithy.defaults")
 local endpoint = require("smithy.endpoint")
 local endpoint_rules = require("aws.sdk.service.athena.endpoint_rules")
-local awsjson_protocol = require("smithy.protocol.awsjson")
+local restjson_protocol = require("smithy.protocol.restjson")
 local schema = require("smithy.schema")
 local schemas = require("aws.sdk.service.athena.schemas")
 local traits = require("smithy.traits")
@@ -50,6 +50,7 @@ local record Client
     getPreparedStatement: function(Client, types.GetPreparedStatementInput, ? base_client.InvokeOptions): async.Operation<types.GetPreparedStatementOutput>
     getQueryExecution: function(Client, types.GetQueryExecutionInput, ? base_client.InvokeOptions): async.Operation<types.GetQueryExecutionOutput>
     getQueryResults: function(Client, types.GetQueryResultsInput, ? base_client.InvokeOptions): async.Operation<types.GetQueryResultsOutput>
+    getQueryResultStream: function(Client, types.GetQueryResultStreamInput, ? base_client.InvokeOptions): async.Operation<types.GetQueryResultStreamOutput>
     getQueryRuntimeStatistics: function(Client, types.GetQueryRuntimeStatisticsInput, ? base_client.InvokeOptions): async.Operation<types.GetQueryRuntimeStatisticsOutput>
     getResourceDashboard: function(Client, types.GetResourceDashboardInput, ? base_client.InvokeOptions): async.Operation<types.GetResourceDashboardOutput>
     getSession: function(Client, types.GetSessionInput, ? base_client.InvokeOptions): async.Operation<types.GetSessionOutput>
@@ -106,7 +107,7 @@ C.invokeOperation = base_client.invokeOperation as function(Client, schema.Servi
 function M.new(cfg?: base_client.ClientConfig): Client
     local c = cfg or {} as base_client.ClientConfig
     c.service_id = "AmazonAthena"
-    if not c.protocol then c.protocol = awsjson_protocol.new({ version = "1.1", service_id = c.service_id }) as protocol_mod.ClientProtocol end
+    if not c.protocol then c.protocol = restjson_protocol.new() as protocol_mod.ClientProtocol end
     if not c.endpoint_provider then
         c.endpoint_provider = function(params: {string:any}): endpoint.Endpoint, string
             return endpoint.resolve(endpoint_rules, params)
@@ -263,6 +264,10 @@ end
 
 function C:getQueryResults(input: types.GetQueryResultsInput, options?: base_client.InvokeOptions): async.Operation<types.GetQueryResultsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetQueryResults as schema.OperationSchema, input, options) as async.Operation<types.GetQueryResultsOutput>
+end
+
+function C:getQueryResultStream(input: types.GetQueryResultStreamInput, options?: base_client.InvokeOptions): async.Operation<types.GetQueryResultStreamOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetQueryResultStream as schema.OperationSchema, input, options) as async.Operation<types.GetQueryResultStreamOutput>
 end
 
 function C:getQueryRuntimeStatistics(input: types.GetQueryRuntimeStatisticsInput, options?: base_client.InvokeOptions): async.Operation<types.GetQueryRuntimeStatisticsOutput>

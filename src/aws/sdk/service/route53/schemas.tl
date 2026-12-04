@@ -18,6 +18,8 @@ M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.ChangeGuardrails = schema.new({ type = "list", list_member = M.ChangeGuardrail })
+
 M.ResourceRecordSetProtectionConfigBatch = schema.new({ type = "list", list_member = M.ResourceRecordSetProtectionConfig })
 
 M.ProtectionErrors = schema.new({ type = "list", list_member = M.ProtectionError })
@@ -42,11 +44,17 @@ M.GeoLocationDetailsList = schema.new({ type = "list", list_member = M.GeoLocati
 
 M.HealthChecks = schema.new({ type = "list", list_member = M.HealthCheck })
 
+M.HealthCheckSources = schema.new({ type = "list", list_member = M.HealthCheckSource })
+
+M.ChangeBatchSummaries = schema.new({ type = "list", list_member = M.ChangeBatchSummary })
+
 M.HostedZones = schema.new({ type = "list", list_member = M.HostedZone })
 
 M.HostedZoneSummaries = schema.new({ type = "list", list_member = M.HostedZoneSummary })
 
 M.QueryLoggingConfigs = schema.new({ type = "list", list_member = M.QueryLoggingConfig })
+
+M.ResourceRecordSetChanges = schema.new({ type = "list", list_member = M.ResourceRecordSetChange })
 
 M.ResourceRecordSetProtections = schema.new({ type = "list", list_member = M.ResourceRecordSetProtection })
 
@@ -74,6 +82,8 @@ M.ResettableElementNameList = schema.new({ type = "list", list_member = prelude.
 
 M.Changes = schema.new({ type = "list", list_member = M.Change })
 
+M.SubnetConfigurationList = schema.new({ type = "list", list_member = M.SubnetConfiguration })
+
 M.DelegationSetNameServers = schema.new({ type = "list", list_member = prelude.String })
 
 M.CidrList = schema.new({ type = "list", list_member = prelude.String })
@@ -81,6 +91,8 @@ M.CidrList = schema.new({ type = "list", list_member = prelude.String })
 M.DimensionList = schema.new({ type = "list", list_member = M.Dimension })
 
 M.ResourceRecords = schema.new({ type = "list", list_member = M.ResourceRecord })
+
+M.SecurityGroupIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AccountLimit = schema.new({
     id = id.from(_N, "AccountLimit"),
@@ -660,6 +672,25 @@ M.NoSuchCidrCollectionException = schema.new({
     },
 })
 
+M.AZAffinity = schema.new({
+    id = id.from(_N, "AZAffinity"),
+    type = "structure",
+    members = {
+        LocationType = schema.new({
+            id = id.from(_N, "AZAffinity", "LocationType"),
+            type = "string",
+            name = "LocationType",
+            target_id = prelude.String.id,
+        }),
+        LocationId = schema.new({
+            id = id.from(_N, "AZAffinity", "LocationId"),
+            type = "string",
+            name = "LocationId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CidrRoutingConfig = schema.new({
     id = id.from(_N, "CidrRoutingConfig"),
     type = "structure",
@@ -888,6 +919,13 @@ M.ResourceRecordSet = schema.new({
             target_id = id.from(_N, "GeoProximityLocation"),
             target = M.GeoProximityLocation,
         }),
+        AZAffinity = schema.new({
+            id = id.from(_N, "ResourceRecordSet", "AZAffinity"),
+            type = "structure",
+            name = "AZAffinity",
+            target_id = id.from(_N, "AZAffinity"),
+            target = M.AZAffinity,
+        }),
     },
 })
 
@@ -1086,6 +1124,22 @@ M.ChangeTagsForResourceInput = schema.new({
 M.ChangeTagsForResourceOutput = schema.new({
     id = id.from(_N, "ChangeTagsForResourceResponse"),
     type = "structure",
+})
+
+M.NoSuchHealthCheckSource = schema.new({
+    id = id.from(_N, "NoSuchHealthCheckSource"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "NoSuchHealthCheckSource", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
 })
 
 M.ThrottlingException = schema.new({
@@ -1315,6 +1369,18 @@ M.HealthCheckConfig = schema.new({
             id = id.from(_N, "HealthCheckConfig", "RoutingControlArn"),
             type = "string",
             name = "RoutingControlArn",
+            target_id = prelude.String.id,
+        }),
+        EndpointType = schema.new({
+            id = id.from(_N, "HealthCheckConfig", "EndpointType"),
+            type = "string",
+            name = "EndpointType",
+            target_id = prelude.String.id,
+        }),
+        HealthCheckSourceId = schema.new({
+            id = id.from(_N, "HealthCheckConfig", "HealthCheckSourceId"),
+            type = "string",
+            name = "HealthCheckSourceId",
             target_id = prelude.String.id,
         }),
     },
@@ -1584,6 +1650,192 @@ M.TooManyHealthChecks = schema.new({
     },
 })
 
+M.SubnetConfiguration = schema.new({
+    id = id.from(_N, "SubnetConfiguration"),
+    type = "structure",
+    members = {
+        SubnetId = schema.new({
+            id = id.from(_N, "SubnetConfiguration", "SubnetId"),
+            type = "string",
+            name = "SubnetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "SubnetConfiguration", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SecurityGroupIdList = schema.new({
+            id = id.from(_N, "SubnetConfiguration", "SecurityGroupIdList"),
+            type = "list",
+            name = "SecurityGroupIdList",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "SecurityGroupId" } } }),
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.HealthCheckSourceConfig = schema.new({
+    id = id.from(_N, "HealthCheckSourceConfig"),
+    type = "structure",
+    members = {
+        VpcId = schema.new({
+            id = id.from(_N, "HealthCheckSourceConfig", "VpcId"),
+            type = "string",
+            name = "VpcId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SubnetConfigurationList = schema.new({
+            id = id.from(_N, "HealthCheckSourceConfig", "SubnetConfigurationList"),
+            type = "list",
+            name = "SubnetConfigurationList",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SubnetConfiguration, traits = { [traits.XML_NAME] = { name = "SubnetConfiguration" } } }),
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateHealthCheckSourceInput = schema.new({
+    id = id.from(_N, "CreateHealthCheckSourceRequest"),
+    type = "structure",
+    members = {
+        CallerReference = schema.new({
+            id = id.from(_N, "CreateHealthCheckSourceInput", "CallerReference"),
+            type = "string",
+            name = "CallerReference",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        HealthCheckSourceConfig = schema.new({
+            id = id.from(_N, "CreateHealthCheckSourceInput", "HealthCheckSourceConfig"),
+            type = "structure",
+            name = "HealthCheckSourceConfig",
+            target_id = id.from(_N, "HealthCheckSourceConfig"),
+            target = M.HealthCheckSourceConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateHealthCheckSourceInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "Tag" } } }),
+        }),
+    },
+})
+
+M.CreateHealthCheckSourceOutput = schema.new({
+    id = id.from(_N, "CreateHealthCheckSourceResponse"),
+    type = "structure",
+    members = {
+        HealthCheckSourceId = schema.new({
+            id = id.from(_N, "CreateHealthCheckSourceOutput", "HealthCheckSourceId"),
+            type = "string",
+            name = "HealthCheckSourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        HealthCheckSourceStatus = schema.new({
+            id = id.from(_N, "CreateHealthCheckSourceOutput", "HealthCheckSourceStatus"),
+            type = "string",
+            name = "HealthCheckSourceStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "CreateHealthCheckSourceOutput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_HEADER] = { name = "Location" },
+            },
+        }),
+    },
+})
+
+M.HealthCheckSourceAlreadyExists = schema.new({
+    id = id.from(_N, "HealthCheckSourceAlreadyExists"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "HealthCheckSourceAlreadyExists", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.TooManyHealthCheckSources = schema.new({
+    id = id.from(_N, "TooManyHealthCheckSources"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "TooManyHealthCheckSources", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ChangeGuardrail = schema.new({
+    id = id.from(_N, "ChangeGuardrail"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "ChangeGuardrail", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ChangeGuardrail", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.HostedZoneConfig = schema.new({
     id = id.from(_N, "HostedZoneConfig"),
     type = "structure",
@@ -1602,6 +1854,12 @@ M.HostedZoneConfig = schema.new({
             traits = {
                 [traits.DEFAULT] = { value = false },
             },
+        }),
+        HostedZoneTier = schema.new({
+            id = id.from(_N, "HostedZoneConfig", "HostedZoneTier"),
+            type = "string",
+            name = "HostedZoneTier",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1648,6 +1906,19 @@ M.CreateHostedZoneInput = schema.new({
             name = "DelegationSetId",
             target_id = prelude.String.id,
         }),
+        EnablePublicDNSFallback = schema.new({
+            id = id.from(_N, "CreateHostedZoneInput", "EnablePublicDNSFallback"),
+            type = "boolean",
+            name = "EnablePublicDNSFallback",
+            target_id = prelude.Boolean.id,
+        }),
+        ChangeGuardrails = schema.new({
+            id = id.from(_N, "CreateHostedZoneInput", "ChangeGuardrails"),
+            type = "list",
+            name = "ChangeGuardrails",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.ChangeGuardrail, traits = { [traits.XML_NAME] = { name = "ChangeGuardrail" } } }),
+        }),
     },
 })
 
@@ -1680,6 +1951,25 @@ M.DelegationSet = schema.new({
     },
 })
 
+M.ChangeHistoryFeature = schema.new({
+    id = id.from(_N, "ChangeHistoryFeature"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "ChangeHistoryFeature", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        RetentionStartsAt = schema.new({
+            id = id.from(_N, "ChangeHistoryFeature", "RetentionStartsAt"),
+            type = "timestamp",
+            name = "RetentionStartsAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
 M.HostedZoneFailureReasons = schema.new({
     id = id.from(_N, "HostedZoneFailureReasons"),
     type = "structure",
@@ -1703,12 +1993,32 @@ M.HostedZoneFeatures = schema.new({
             name = "AcceleratedRecoveryStatus",
             target_id = prelude.String.id,
         }),
+        PublicDNSFallbackStatus = schema.new({
+            id = id.from(_N, "HostedZoneFeatures", "PublicDNSFallbackStatus"),
+            type = "string",
+            name = "PublicDNSFallbackStatus",
+            target_id = prelude.String.id,
+        }),
+        ChangeHistory = schema.new({
+            id = id.from(_N, "HostedZoneFeatures", "ChangeHistory"),
+            type = "structure",
+            name = "ChangeHistory",
+            target_id = id.from(_N, "ChangeHistoryFeature"),
+            target = M.ChangeHistoryFeature,
+        }),
         FailureReasons = schema.new({
             id = id.from(_N, "HostedZoneFeatures", "FailureReasons"),
             type = "structure",
             name = "FailureReasons",
             target_id = id.from(_N, "HostedZoneFailureReasons"),
             target = M.HostedZoneFailureReasons,
+        }),
+        ChangeGuardrails = schema.new({
+            id = id.from(_N, "HostedZoneFeatures", "ChangeGuardrails"),
+            type = "list",
+            name = "ChangeGuardrails",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.ChangeGuardrail, traits = { [traits.XML_NAME] = { name = "ChangeGuardrail" } } }),
         }),
     },
 })
@@ -3258,6 +3568,48 @@ M.HealthCheckInUse = schema.new({
     },
 })
 
+M.DeleteHealthCheckSourceInput = schema.new({
+    id = id.from(_N, "DeleteHealthCheckSourceRequest"),
+    type = "structure",
+    members = {
+        HealthCheckSourceId = schema.new({
+            id = id.from(_N, "DeleteHealthCheckSourceInput", "HealthCheckSourceId"),
+            type = "string",
+            name = "HealthCheckSourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteHealthCheckSourceOutput = schema.new({
+    id = id.from(_N, "DeleteHealthCheckSourceResponse"),
+    type = "structure",
+    members = {
+        HealthCheckSourceId = schema.new({
+            id = id.from(_N, "DeleteHealthCheckSourceOutput", "HealthCheckSourceId"),
+            type = "string",
+            name = "HealthCheckSourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        HealthCheckSourceStatus = schema.new({
+            id = id.from(_N, "DeleteHealthCheckSourceOutput", "HealthCheckSourceStatus"),
+            type = "string",
+            name = "HealthCheckSourceStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.DeleteHostedZoneInput = schema.new({
     id = id.from(_N, "DeleteHostedZoneRequest"),
     type = "structure",
@@ -4256,6 +4608,87 @@ M.GetHealthCheckLastFailureReasonOutput = schema.new({
     },
 })
 
+M.GetHealthCheckSourceInput = schema.new({
+    id = id.from(_N, "GetHealthCheckSourceRequest"),
+    type = "structure",
+    members = {
+        HealthCheckSourceId = schema.new({
+            id = id.from(_N, "GetHealthCheckSourceInput", "HealthCheckSourceId"),
+            type = "string",
+            name = "HealthCheckSourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.HealthCheckSource = schema.new({
+    id = id.from(_N, "HealthCheckSource"),
+    type = "structure",
+    members = {
+        HealthCheckSourceId = schema.new({
+            id = id.from(_N, "HealthCheckSource", "HealthCheckSourceId"),
+            type = "string",
+            name = "HealthCheckSourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        HealthCheckSourceStatus = schema.new({
+            id = id.from(_N, "HealthCheckSource", "HealthCheckSourceStatus"),
+            type = "string",
+            name = "HealthCheckSourceStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        HealthCheckSourceConfig = schema.new({
+            id = id.from(_N, "HealthCheckSource", "HealthCheckSourceConfig"),
+            type = "structure",
+            name = "HealthCheckSourceConfig",
+            target_id = id.from(_N, "HealthCheckSourceConfig"),
+            target = M.HealthCheckSourceConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StatusReasonCode = schema.new({
+            id = id.from(_N, "HealthCheckSource", "StatusReasonCode"),
+            type = "string",
+            name = "StatusReasonCode",
+            target_id = prelude.String.id,
+        }),
+        StatusReason = schema.new({
+            id = id.from(_N, "HealthCheckSource", "StatusReason"),
+            type = "string",
+            name = "StatusReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetHealthCheckSourceOutput = schema.new({
+    id = id.from(_N, "GetHealthCheckSourceResponse"),
+    type = "structure",
+    members = {
+        HealthCheckSource = schema.new({
+            id = id.from(_N, "GetHealthCheckSourceOutput", "HealthCheckSource"),
+            type = "structure",
+            name = "HealthCheckSource",
+            target_id = id.from(_N, "HealthCheckSource"),
+            target = M.HealthCheckSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetHealthCheckStatusInput = schema.new({
     id = id.from(_N, "GetHealthCheckStatusRequest"),
     type = "structure",
@@ -4334,6 +4767,137 @@ M.GetHostedZoneOutput = schema.new({
             name = "VPCs",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.VPC, traits = { [traits.XML_NAME] = { name = "VPC" } } }),
+        }),
+    },
+})
+
+M.FeatureNotEnabled = schema.new({
+    id = id.from(_N, "FeatureNotEnabled"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "FeatureNotEnabled", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetHostedZoneChangeBatchInput = schema.new({
+    id = id.from(_N, "GetHostedZoneChangeBatchRequest"),
+    type = "structure",
+    members = {
+        HostedZoneId = schema.new({
+            id = id.from(_N, "GetHostedZoneChangeBatchInput", "HostedZoneId"),
+            type = "string",
+            name = "HostedZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ChangeId = schema.new({
+            id = id.from(_N, "GetHostedZoneChangeBatchInput", "ChangeId"),
+            type = "string",
+            name = "ChangeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.ChangeBatchSummary = schema.new({
+    id = id.from(_N, "ChangeBatchSummary"),
+    type = "structure",
+    members = {
+        ChangeId = schema.new({
+            id = id.from(_N, "ChangeBatchSummary", "ChangeId"),
+            type = "string",
+            name = "ChangeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Operation = schema.new({
+            id = id.from(_N, "ChangeBatchSummary", "Operation"),
+            type = "string",
+            name = "Operation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SubmittedAt = schema.new({
+            id = id.from(_N, "ChangeBatchSummary", "SubmittedAt"),
+            type = "timestamp",
+            name = "SubmittedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SubmittedBy = schema.new({
+            id = id.from(_N, "ChangeBatchSummary", "SubmittedBy"),
+            type = "string",
+            name = "SubmittedBy",
+            target_id = prelude.String.id,
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "ChangeBatchSummary", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+        }),
+        Comment = schema.new({
+            id = id.from(_N, "ChangeBatchSummary", "Comment"),
+            type = "string",
+            name = "Comment",
+            target_id = prelude.String.id,
+        }),
+        ChangeCount = schema.new({
+            id = id.from(_N, "ChangeBatchSummary", "ChangeCount"),
+            type = "long",
+            name = "ChangeCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetHostedZoneChangeBatchOutput = schema.new({
+    id = id.from(_N, "GetHostedZoneChangeBatchResponse"),
+    type = "structure",
+    members = {
+        ChangeBatchSummary = schema.new({
+            id = id.from(_N, "GetHostedZoneChangeBatchOutput", "ChangeBatchSummary"),
+            type = "structure",
+            name = "ChangeBatchSummary",
+            target_id = id.from(_N, "ChangeBatchSummary"),
+            target = M.ChangeBatchSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ChangeBatch = schema.new({
+            id = id.from(_N, "GetHostedZoneChangeBatchOutput", "ChangeBatch"),
+            type = "structure",
+            name = "ChangeBatch",
+            target_id = id.from(_N, "ChangeBatch"),
+            target = M.ChangeBatch,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -5116,6 +5680,247 @@ M.ListHealthChecksOutput = schema.new({
     },
 })
 
+M.ListHealthChecksBySourceInput = schema.new({
+    id = id.from(_N, "ListHealthChecksBySourceRequest"),
+    type = "structure",
+    members = {
+        HealthCheckSourceId = schema.new({
+            id = id.from(_N, "ListHealthChecksBySourceInput", "HealthCheckSourceId"),
+            type = "string",
+            name = "HealthCheckSourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListHealthChecksBySourceInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "marker" },
+            },
+        }),
+        MaxItems = schema.new({
+            id = id.from(_N, "ListHealthChecksBySourceInput", "MaxItems"),
+            type = "integer",
+            name = "MaxItems",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxitems" },
+            },
+        }),
+    },
+})
+
+M.ListHealthChecksBySourceOutput = schema.new({
+    id = id.from(_N, "ListHealthChecksBySourceResponse"),
+    type = "structure",
+    members = {
+        HealthChecks = schema.new({
+            id = id.from(_N, "ListHealthChecksBySourceOutput", "HealthChecks"),
+            type = "list",
+            name = "HealthChecks",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.HealthCheck, traits = { [traits.XML_NAME] = { name = "HealthCheck" } } }),
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListHealthChecksBySourceOutput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+        }),
+        IsTruncated = schema.new({
+            id = id.from(_N, "ListHealthChecksBySourceOutput", "IsTruncated"),
+            type = "boolean",
+            name = "IsTruncated",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        NextMarker = schema.new({
+            id = id.from(_N, "ListHealthChecksBySourceOutput", "NextMarker"),
+            type = "string",
+            name = "NextMarker",
+            target_id = prelude.String.id,
+        }),
+        MaxItems = schema.new({
+            id = id.from(_N, "ListHealthChecksBySourceOutput", "MaxItems"),
+            type = "integer",
+            name = "MaxItems",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListHealthCheckSourcesInput = schema.new({
+    id = id.from(_N, "ListHealthCheckSourcesRequest"),
+    type = "structure",
+    members = {
+        NextToken = schema.new({
+            id = id.from(_N, "ListHealthCheckSourcesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nexttoken" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListHealthCheckSourcesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxresults" },
+            },
+        }),
+    },
+})
+
+M.ListHealthCheckSourcesOutput = schema.new({
+    id = id.from(_N, "ListHealthCheckSourcesResponse"),
+    type = "structure",
+    members = {
+        HealthCheckSources = schema.new({
+            id = id.from(_N, "ListHealthCheckSourcesOutput", "HealthCheckSources"),
+            type = "list",
+            name = "HealthCheckSources",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.HealthCheckSource, traits = { [traits.XML_NAME] = { name = "HealthCheckSource" } } }),
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListHealthCheckSourcesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidPaginationToken = schema.new({
+    id = id.from(_N, "InvalidPaginationToken"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidPaginationToken", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListHostedZoneChangeBatchesInput = schema.new({
+    id = id.from(_N, "ListHostedZoneChangeBatchesRequest"),
+    type = "structure",
+    members = {
+        HostedZoneId = schema.new({
+            id = id.from(_N, "ListHostedZoneChangeBatchesInput", "HostedZoneId"),
+            type = "string",
+            name = "HostedZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        SubmittedAfter = schema.new({
+            id = id.from(_N, "ListHostedZoneChangeBatchesInput", "SubmittedAfter"),
+            type = "string",
+            name = "SubmittedAfter",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "submittedafter" },
+            },
+        }),
+        SubmittedBefore = schema.new({
+            id = id.from(_N, "ListHostedZoneChangeBatchesInput", "SubmittedBefore"),
+            type = "string",
+            name = "SubmittedBefore",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "submittedbefore" },
+            },
+        }),
+        StartAfterChangeId = schema.new({
+            id = id.from(_N, "ListHostedZoneChangeBatchesInput", "StartAfterChangeId"),
+            type = "string",
+            name = "StartAfterChangeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "startafterchangeid" },
+            },
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "ListHostedZoneChangeBatchesInput", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "sortorder" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListHostedZoneChangeBatchesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxresults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListHostedZoneChangeBatchesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nexttoken" },
+            },
+        }),
+    },
+})
+
+M.ListHostedZoneChangeBatchesOutput = schema.new({
+    id = id.from(_N, "ListHostedZoneChangeBatchesResponse"),
+    type = "structure",
+    members = {
+        ChangeBatchSummaries = schema.new({
+            id = id.from(_N, "ListHostedZoneChangeBatchesOutput", "ChangeBatchSummaries"),
+            type = "list",
+            name = "ChangeBatchSummaries",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.ChangeBatchSummary, traits = { [traits.XML_NAME] = { name = "ChangeBatchSummary" } } }),
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListHostedZoneChangeBatchesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListHostedZonesInput = schema.new({
     id = id.from(_N, "ListHostedZonesRequest"),
     type = "structure",
@@ -5304,22 +6109,6 @@ M.ListHostedZonesByNameOutput = schema.new({
     },
 })
 
-M.InvalidPaginationToken = schema.new({
-    id = id.from(_N, "InvalidPaginationToken"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InvalidPaginationToken", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.ListHostedZonesByVPCInput = schema.new({
     id = id.from(_N, "ListHostedZonesByVPCRequest"),
     type = "structure",
@@ -5501,6 +6290,174 @@ M.ListQueryLoggingConfigsOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListQueryLoggingConfigsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListResourceRecordSetChangesInput = schema.new({
+    id = id.from(_N, "ListResourceRecordSetChangesRequest"),
+    type = "structure",
+    members = {
+        HostedZoneId = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesInput", "HostedZoneId"),
+            type = "string",
+            name = "HostedZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        RecordName = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesInput", "RecordName"),
+            type = "string",
+            name = "RecordName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "recordname" },
+            },
+        }),
+        RecordType = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesInput", "RecordType"),
+            type = "string",
+            name = "RecordType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "recordtype" },
+            },
+        }),
+        SubmittedAfter = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesInput", "SubmittedAfter"),
+            type = "string",
+            name = "SubmittedAfter",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "submittedafter" },
+            },
+        }),
+        SubmittedBefore = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesInput", "SubmittedBefore"),
+            type = "string",
+            name = "SubmittedBefore",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "submittedbefore" },
+            },
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesInput", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "sortorder" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxresults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nexttoken" },
+            },
+        }),
+    },
+})
+
+M.ResourceRecordSetChange = schema.new({
+    id = id.from(_N, "ResourceRecordSetChange"),
+    type = "structure",
+    members = {
+        ChangeId = schema.new({
+            id = id.from(_N, "ResourceRecordSetChange", "ChangeId"),
+            type = "string",
+            name = "ChangeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Operation = schema.new({
+            id = id.from(_N, "ResourceRecordSetChange", "Operation"),
+            type = "string",
+            name = "Operation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SubmittedAt = schema.new({
+            id = id.from(_N, "ResourceRecordSetChange", "SubmittedAt"),
+            type = "timestamp",
+            name = "SubmittedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SubmittedBy = schema.new({
+            id = id.from(_N, "ResourceRecordSetChange", "SubmittedBy"),
+            type = "string",
+            name = "SubmittedBy",
+            target_id = prelude.String.id,
+        }),
+        RequestId = schema.new({
+            id = id.from(_N, "ResourceRecordSetChange", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+        }),
+        Action = schema.new({
+            id = id.from(_N, "ResourceRecordSetChange", "Action"),
+            type = "string",
+            name = "Action",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceRecordSet = schema.new({
+            id = id.from(_N, "ResourceRecordSetChange", "ResourceRecordSet"),
+            type = "structure",
+            name = "ResourceRecordSet",
+            target_id = id.from(_N, "ResourceRecordSet"),
+            target = M.ResourceRecordSet,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListResourceRecordSetChangesOutput = schema.new({
+    id = id.from(_N, "ListResourceRecordSetChangesResponse"),
+    type = "structure",
+    members = {
+        ResourceRecordSetChanges = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesOutput", "ResourceRecordSetChanges"),
+            type = "list",
+            name = "ResourceRecordSetChanges",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.ResourceRecordSetChange, traits = { [traits.XML_NAME] = { name = "ResourceRecordSetChange" } } }),
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListResourceRecordSetChangesOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -6743,6 +7700,12 @@ M.UpdateHealthCheckInput = schema.new({
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "ResettableElementName" } } }),
         }),
+        HealthCheckSourceId = schema.new({
+            id = id.from(_N, "UpdateHealthCheckInput", "HealthCheckSourceId"),
+            type = "string",
+            name = "HealthCheckSourceId",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -6823,11 +7786,73 @@ M.UpdateHostedZoneFeaturesInput = schema.new({
             name = "EnableAcceleratedRecovery",
             target_id = prelude.Boolean.id,
         }),
+        EnablePublicDNSFallback = schema.new({
+            id = id.from(_N, "UpdateHostedZoneFeaturesInput", "EnablePublicDNSFallback"),
+            type = "boolean",
+            name = "EnablePublicDNSFallback",
+            target_id = prelude.Boolean.id,
+        }),
+        ChangeGuardrails = schema.new({
+            id = id.from(_N, "UpdateHostedZoneFeaturesInput", "ChangeGuardrails"),
+            type = "list",
+            name = "ChangeGuardrails",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.ChangeGuardrail, traits = { [traits.XML_NAME] = { name = "ChangeGuardrail" } } }),
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "UpdateHostedZoneFeaturesInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
     },
 })
 
 M.UpdateHostedZoneFeaturesOutput = schema.new({
     id = id.from(_N, "UpdateHostedZoneFeaturesResponse"),
+    type = "structure",
+})
+
+M.UpdateHostedZoneTierInput = schema.new({
+    id = id.from(_N, "UpdateHostedZoneTierRequest"),
+    type = "structure",
+    members = {
+        HostedZoneId = schema.new({
+            id = id.from(_N, "UpdateHostedZoneTierInput", "HostedZoneId"),
+            type = "string",
+            name = "HostedZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        HostedZoneTier = schema.new({
+            id = id.from(_N, "UpdateHostedZoneTierInput", "HostedZoneTier"),
+            type = "string",
+            name = "HostedZoneTier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "UpdateHostedZoneTierInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+    },
+})
+
+M.UpdateHostedZoneTierOutput = schema.new({
+    id = id.from(_N, "UpdateHostedZoneTierResponse"),
     type = "structure",
 })
 
@@ -7070,6 +8095,18 @@ M.CreateHealthCheck = schema.operation({
     },
 })
 
+M.CreateHealthCheckSource = schema.operation({
+    id = id.from("com.amazonaws.route53", "CreateHealthCheckSource"),
+    input = M.CreateHealthCheckSourceInput,
+    output = M.CreateHealthCheckSourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2013-04-01/healthchecksource" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateHostedZone = schema.operation({
     id = id.from("com.amazonaws.route53", "CreateHostedZone"),
     input = M.CreateHostedZoneInput,
@@ -7208,6 +8245,18 @@ M.DeleteHealthCheck = schema.operation({
     output = M.DeleteHealthCheckOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/2013-04-01/healthcheck/{HealthCheckId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteHealthCheckSource = schema.operation({
+    id = id.from("com.amazonaws.route53", "DeleteHealthCheckSource"),
+    input = M.DeleteHealthCheckSourceInput,
+    output = M.DeleteHealthCheckSourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/2013-04-01/healthchecksource/{HealthCheckSourceId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -7442,6 +8491,18 @@ M.GetHealthCheckLastFailureReason = schema.operation({
     },
 })
 
+M.GetHealthCheckSource = schema.operation({
+    id = id.from("com.amazonaws.route53", "GetHealthCheckSource"),
+    input = M.GetHealthCheckSourceInput,
+    output = M.GetHealthCheckSourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2013-04-01/healthchecksource/{HealthCheckSourceId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetHealthCheckStatus = schema.operation({
     id = id.from("com.amazonaws.route53", "GetHealthCheckStatus"),
     input = M.GetHealthCheckStatusInput,
@@ -7460,6 +8521,18 @@ M.GetHostedZone = schema.operation({
     output = M.GetHostedZoneOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/2013-04-01/hostedzone/{Id}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetHostedZoneChangeBatch = schema.operation({
+    id = id.from("com.amazonaws.route53", "GetHostedZoneChangeBatch"),
+    input = M.GetHostedZoneChangeBatchInput,
+    output = M.GetHostedZoneChangeBatchOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2013-04-01/hostedzone/{HostedZoneId}/changebatches/{ChangeId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -7622,6 +8695,42 @@ M.ListHealthChecks = schema.operation({
     },
 })
 
+M.ListHealthChecksBySource = schema.operation({
+    id = id.from("com.amazonaws.route53", "ListHealthChecksBySource"),
+    input = M.ListHealthChecksBySourceInput,
+    output = M.ListHealthChecksBySourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2013-04-01/healthchecks/source/{HealthCheckSourceId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListHealthCheckSources = schema.operation({
+    id = id.from("com.amazonaws.route53", "ListHealthCheckSources"),
+    input = M.ListHealthCheckSourcesInput,
+    output = M.ListHealthCheckSourcesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2013-04-01/healthchecksource" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListHostedZoneChangeBatches = schema.operation({
+    id = id.from("com.amazonaws.route53", "ListHostedZoneChangeBatches"),
+    input = M.ListHostedZoneChangeBatchesInput,
+    output = M.ListHostedZoneChangeBatchesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2013-04-01/hostedzone/{HostedZoneId}/changebatches" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListHostedZones = schema.operation({
     id = id.from("com.amazonaws.route53", "ListHostedZones"),
     input = M.ListHostedZonesInput,
@@ -7664,6 +8773,18 @@ M.ListQueryLoggingConfigs = schema.operation({
     output = M.ListQueryLoggingConfigsOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/2013-04-01/queryloggingconfig" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListResourceRecordSetChanges = schema.operation({
+    id = id.from("com.amazonaws.route53", "ListResourceRecordSetChanges"),
+    input = M.ListResourceRecordSetChangesInput,
+    output = M.ListResourceRecordSetChangesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2013-04-01/hostedzone/{HostedZoneId}/rrsetchanges" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -7844,6 +8965,18 @@ M.UpdateHostedZoneFeatures = schema.operation({
     output = M.UpdateHostedZoneFeaturesOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/2013-04-01/hostedzone/{HostedZoneId}/features" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateHostedZoneTier = schema.operation({
+    id = id.from("com.amazonaws.route53", "UpdateHostedZoneTier"),
+    input = M.UpdateHostedZoneTierInput,
+    output = M.UpdateHostedZoneTierOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2013-04-01/hostedzone/{HostedZoneId}/tier" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

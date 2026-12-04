@@ -696,7 +696,7 @@ local record M
         "CHAINED_INVOKE"
     end
 
-    -- Specifies how long to pause the durable execution.
+    -- Specifies how long the durable execution waits.
     record WaitOptions
         -- The duration to wait, in seconds.
         WaitSeconds: number
@@ -874,6 +874,16 @@ local record M
         Message: string
     end
 
+    record DeleteDurableExecutionInput
+        -- The Amazon Resource Name (ARN) of the durable execution.
+        DurableExecutionArn: string
+    end
+
+    record DeleteDurableExecutionOutput
+        -- The timestamp when Lambda accepted the deletion request (ISO 8601 format).
+        DeletionRequestTimestamp: number
+    end
+
     record GetDurableExecutionInput
         -- The Amazon Resource Name (ARN) of the durable execution.
         DurableExecutionArn: string
@@ -891,12 +901,25 @@ local record M
         ExecutionTimeout: number
     end
 
+    -- Details about a durable execution that is pausing or paused.
+    record PauseDetails
+        -- The date and time when you requested the pause, in ISO-8601 format (YYYY-MM-DDThh:mm:ss.sTZD).
+        PauseRequestTimestamp: number
+        -- The reason that you provided when you paused the execution. This field is only present if you set IncludeExecutionData to true in the request.
+        Reason: string
+        -- Specifies whether the pause also pauses the execution timeout.
+        ExecutionTimeoutPaused: boolean
+    end
+
     enum ExecutionStatus
         "RUNNING"
         "SUCCEEDED"
         "FAILED"
         "TIMED_OUT"
         "STOPPED"
+        "DELETING"
+        "PAUSING"
+        "PAUSED"
     end
 
     -- Contains trace headers for the Lambda durable execution.
@@ -921,7 +944,7 @@ local record M
         Error: ErrorObject
         -- The date and time when the durable execution started, in Unix timestamp format.
         StartTimestamp: number
-        -- The current status of the durable execution. Valid values are RUNNING, SUCCEEDED, FAILED, TIMED_OUT, and STOPPED.
+        -- The durable execution has one of the following statuses: RUNNING – The execution is running or waiting for pending operations to complete. PAUSING – The execution is waiting for an in-progress invocation to reach its next checkpoint before it pauses. PAUSED – The execution is paused, and Lambda doesn't invoke your function. SUCCEEDED – The execution completed successfully. FAILED – The execution completed with an error. TIMED_OUT – The execution exceeded its execution timeout. STOPPED – A StopDurableExecution request stopped the execution. DELETING – A DeleteDurableExecution request is deleting the execution and its data.
         Status: string
         -- The date and time when the durable execution ended, in Unix timestamp format. This field is only present if the execution has completed (status is SUCCEEDED, FAILED, TIMED_OUT, or STOPPED).
         EndTimestamp: number
@@ -933,6 +956,10 @@ local record M
         ExecutionDataIncluded: boolean
         -- Configuration settings for the durable execution, including execution timeout, retention period for execution history, and an optional ARN of the Key Management Service (KMS) customer managed key that is used to encrypt your durable execution's payload data, including input, output, and error payloads.
         DurableConfig: DurableConfig
+        -- The details of the pause, including when you requested it and whether it pauses the execution timeout. This field is only present when the execution status is PAUSING or PAUSED.
+        PauseDetails: PauseDetails
+        -- The date and time when the durable execution will time out, in Unix timestamp format. This value includes any extension from time the execution spent paused. While the execution is paused with its execution timeout paused, this value is 366 days after the start time. This field isn't present for completed executions.
+        ExpectedExecutionTimeoutTimestamp: number
     end
 
     record GetDurableExecutionHistoryInput
@@ -1079,12 +1106,48 @@ local record M
         "CallbackFailed"
         "CallbackTimedOut"
         "InvocationCompleted"
+        "ExecutionPaused"
+        "ExecutionResumed"
     end
 
     -- Details about a failed durable execution.
     record ExecutionFailedDetails
         -- Details about the execution failure.
         Error: EventError
+    end
+
+    -- The reason for pausing a durable execution, as recorded in the execution history.
+    record EventPauseReason
+        -- The reason that you provided when you paused the execution. This field is only present if you set IncludeExecutionData to true in the request.
+        Payload: string
+        -- Specifies whether Lambda omitted the reason from the response because IncludeExecutionData is false.
+        Truncated: boolean
+    end
+
+    -- Details about a durable execution that paused. The event timestamp is when the execution paused.
+    record ExecutionPausedDetails
+        -- The date and time when you requested the pause, in ISO-8601 format (YYYY-MM-DDThh:mm:ss.sTZD).
+        PauseRequestTimestamp: number
+        -- The reason that you provided when you paused the execution.
+        Reason: EventPauseReason
+        -- Specifies whether the pause also paused the execution timeout.
+        ExecutionTimeoutPaused: boolean
+    end
+
+    -- The reason for resuming a durable execution, as recorded in the execution history.
+    record EventResumeReason
+        -- The reason that you provided when you resumed the execution. This field is only present if you set IncludeExecutionData to true in the request.
+        Payload: string
+        -- Specifies whether Lambda omitted the reason from the response because IncludeExecutionData is false.
+        Truncated: boolean
+    end
+
+    -- Details about a durable execution that resumed. The event timestamp is when the execution resumed.
+    record ExecutionResumedDetails
+        -- The date and time when you requested the resume, in ISO-8601 format (YYYY-MM-DDThh:mm:ss.sTZD).
+        ResumeRequestTimestamp: number
+        -- The reason that you provided when you resumed the execution.
+        Reason: EventResumeReason
     end
 
     -- Details about a durable execution that started.
@@ -1231,6 +1294,10 @@ local record M
         CallbackTimedOutDetails: CallbackTimedOutDetails
         -- Details about a function invocation that completed.
         InvocationCompletedDetails: InvocationCompletedDetails
+        -- The details of an ExecutionPaused event.
+        ExecutionPausedDetails: ExecutionPausedDetails
+        -- The details of an ExecutionResumed event.
+        ExecutionResumedDetails: ExecutionResumedDetails
     end
 
     -- The response from the GetDurableExecutionHistory operation, containing the execution history and events.
@@ -1258,6 +1325,32 @@ local record M
         Operations: {Operation}
         -- If present, indicates that more operations are available. Use this value as the Marker parameter in a subsequent request to retrieve the next page of results.
         NextMarker: string
+    end
+
+    record PauseDurableExecutionInput
+        -- The Amazon Resource Name (ARN) of the durable execution.
+        DurableExecutionArn: string
+        -- A unique, case-sensitive identifier that you provide so that the request completes no more than one time. If you repeat a request with the same client token and parameters within 15 minutes, Lambda doesn't pause the execution again and returns a successful response instead of an error.
+        ClientToken: string
+        -- A description of why you're pausing the execution. Lambda records the reason in the execution history.
+        Reason: string
+        -- Specifies whether to pause the execution timeout while the execution is paused. If true, Lambda extends the execution timeout by the time the execution spends paused. An execution with a paused timeout still times out 366 days after it started. The default value is true.
+        ExecutionTimeoutPaused: boolean
+    end
+
+    record PauseDurableExecutionOutput
+    end
+
+    record ResumeDurableExecutionInput
+        -- The Amazon Resource Name (ARN) of the durable execution.
+        DurableExecutionArn: string
+        -- A unique, case-sensitive identifier that you provide so that the request completes no more than one time. If you repeat a request with the same client token and parameters within 15 minutes, Lambda doesn't resume the execution again and returns a successful response instead of an error.
+        ClientToken: string
+        -- A description of why you're resuming the execution. Lambda records the reason in the execution history.
+        Reason: string
+    end
+
+    record ResumeDurableExecutionOutput
     end
 
     record StopDurableExecutionInput
@@ -2167,7 +2260,7 @@ local record M
         Code: FunctionCode
         -- A description of the function.
         Description: string
-        -- The amount of time (in seconds) that Lambda allows a function to run before stopping it. The default is 3 seconds, and the maximum allowed value is 900 seconds. For functions using Lambda Managed Instances, asynchronous invocations and event source mapping invocations (except Amazon MQ and Amazon DocumentDB) support a maximum allowed value of 5,400 seconds (90 minutes). For more information, see Lambda execution environment.
+        -- The amount of time (in seconds) that Lambda allows a function to run before stopping it. The default is 3 seconds, and the maximum allowed value is 1,800 seconds. For functions using Lambda Managed Instances, asynchronous invocations and event source mapping invocations (except Amazon MQ and Amazon DocumentDB) support a maximum allowed value of 5,400 seconds (90 minutes). For more information, see Lambda execution environment.
         Timeout: number
         -- The amount of memory available to the function at runtime. Increasing the function memory also increases its CPU allocation. The default value is 128 MB. The value can be any multiple of 1 MB.
         MemorySize: number
@@ -3085,7 +3178,7 @@ local record M
         InvocationType: string
         -- Set to Tail to include the execution log in the response. Applies to synchronously invoked functions only.
         LogType: string
-        -- Up to 3,583 bytes of base64-encoded data about the invoking client to pass to the function in the context object. Lambda passes the ClientContext object to your function for synchronous invocations only.
+        -- Up to 3,583 bytes of base64-encoded data about the invoking client to pass to the function in the context object. Lambda passes the ClientContext object to your function for synchronous invocations only. ClientContext is logged to CloudTrail if you turn on data events.
         ClientContext: string
         -- A unique name for the durable execution. If you invoke a durable function using a name that already exists with the same payload, Lambda returns the existing execution instead of creating a duplicate. If the payload differs, Lambda returns a DurableExecutionAlreadyStartedException error. If not specified, Lambda generates a unique identifier automatically. For more information, see Execution names.
         DurableExecutionName: string
@@ -3263,7 +3356,7 @@ local record M
         FunctionName: string
         -- Set to Tail to include the execution log in the response. Applies to synchronously invoked functions only.
         LogType: string
-        -- Up to 3,583 bytes of base64-encoded data about the invoking client to pass to the function in the context object.
+        -- Up to 3,583 bytes of base64-encoded data about the invoking client to pass to the function in the context object. ClientContext is logged to CloudTrail if you turn on data events.
         ClientContext: string
         -- The alias name.
         Qualifier: string
@@ -3317,7 +3410,7 @@ local record M
         Qualifier: string
         -- Filter executions by name. Only executions with names that matches this string are returned.
         DurableExecutionName: string
-        -- Filter executions by status. Valid values: RUNNING, SUCCEEDED, FAILED, TIMED_OUT, STOPPED.
+        -- Filters the executions by status. Specify one of the following values: RUNNING – The execution is running or waiting for pending operations to complete. PAUSING – The execution is waiting for an in-progress invocation to reach its next checkpoint before it pauses. PAUSED – The execution is paused, and Lambda doesn't invoke your function. SUCCEEDED – The execution completed successfully. FAILED – The execution completed with an error. TIMED_OUT – The execution exceeded its execution timeout. STOPPED – A StopDurableExecution request stopped the execution. DELETING – A DeleteDurableExecution request is deleting the execution and its data.
         Statuses: {string}
         -- Filter executions that started after this timestamp (ISO 8601 format).
         StartedAfter: number
@@ -3652,7 +3745,7 @@ local record M
         Handler: string
         -- A description of the function.
         Description: string
-        -- The amount of time (in seconds) that Lambda allows a function to run before stopping it. The default is 3 seconds, and the maximum allowed value is 900 seconds. For functions using Lambda Managed Instances, asynchronous invocations and event source mapping invocations (except Amazon MQ and Amazon DocumentDB) support a maximum allowed value of 5,400 seconds (90 minutes). For more information, see Lambda execution environment.
+        -- The amount of time (in seconds) that Lambda allows a function to run before stopping it. The default is 3 seconds, and the maximum allowed value is 1,800 seconds. For functions using Lambda Managed Instances, asynchronous invocations and event source mapping invocations (except Amazon MQ and Amazon DocumentDB) support a maximum allowed value of 5,400 seconds (90 minutes). For more information, see Lambda execution environment.
         Timeout: number
         -- The amount of memory available to the function at runtime. Increasing the function memory also increases its CPU allocation. The default value is 128 MB. The value can be any multiple of 1 MB.
         MemorySize: number

@@ -76,6 +76,24 @@ function M.items_list_autonomous_database_peers(client, input)
     })
 end
 
+--- Returns a page iterator for listAutonomousDatabaseRefreshableClones.
+function M.pages_list_autonomous_database_refreshable_clones(client, input)
+    return paginator.pages(client, "listAutonomousDatabaseRefreshableClones", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "autonomousDatabaseRefreshableClones",
+    })
+end
+
+--- Returns an item iterator for listAutonomousDatabaseRefreshableClones.
+function M.items_list_autonomous_database_refreshable_clones(client, input)
+    return paginator.items(client, "listAutonomousDatabaseRefreshableClones", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "autonomousDatabaseRefreshableClones",
+    })
+end
+
 --- Returns a page iterator for listAutonomousDatabaseVersions.
 function M.pages_list_autonomous_database_versions(client, input)
     return paginator.pages(client, "listAutonomousDatabaseVersions", input, {

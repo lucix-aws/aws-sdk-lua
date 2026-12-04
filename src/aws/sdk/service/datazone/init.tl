@@ -192,6 +192,7 @@ local record Client
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateAccountPool: function(Client, types.UpdateAccountPoolInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccountPoolOutput>
     updateAssetFilter: function(Client, types.UpdateAssetFilterInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAssetFilterOutput>
+    updateAssetOwner: function(Client, types.UpdateAssetOwnerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAssetOwnerOutput>
     updateConnection: function(Client, types.UpdateConnectionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateConnectionOutput>
     updateDataSource: function(Client, types.UpdateDataSourceInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDataSourceOutput>
     updateDesignation: function(Client, types.UpdateDesignationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDesignationOutput>
@@ -951,6 +952,10 @@ end
 
 function C:updateAssetFilter(input: types.UpdateAssetFilterInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAssetFilterOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAssetFilter as schema.OperationSchema, input, options) as async.Operation<types.UpdateAssetFilterOutput>
+end
+
+function C:updateAssetOwner(input: types.UpdateAssetOwnerInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAssetOwnerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAssetOwner as schema.OperationSchema, input, options) as async.Operation<types.UpdateAssetOwnerOutput>
 end
 
 function C:updateConnection(input: types.UpdateConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateConnectionOutput>

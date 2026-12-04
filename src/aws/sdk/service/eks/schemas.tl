@@ -4863,6 +4863,31 @@ M.CreateNodegroupOutput = schema.new({
     },
 })
 
+M.WorkloadIdentityConfigRequest = schema.new({
+    id = id.from(_N, "WorkloadIdentityConfigRequest"),
+    type = "structure",
+    members = {
+        enabled = schema.new({
+            id = id.from(_N, "WorkloadIdentityConfigRequest", "enabled"),
+            type = "boolean",
+            name = "enabled",
+            target_id = prelude.Boolean.id,
+        }),
+        templateArn = schema.new({
+            id = id.from(_N, "WorkloadIdentityConfigRequest", "templateArn"),
+            type = "string",
+            name = "templateArn",
+            target_id = prelude.String.id,
+        }),
+        providerArn = schema.new({
+            id = id.from(_N, "WorkloadIdentityConfigRequest", "providerArn"),
+            type = "string",
+            name = "providerArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CreatePodIdentityAssociationInput = schema.new({
     id = id.from(_N, "CreatePodIdentityAssociationRequest"),
     type = "structure",
@@ -4937,6 +4962,38 @@ M.CreatePodIdentityAssociationInput = schema.new({
             id = id.from(_N, "CreatePodIdentityAssociationInput", "policy"),
             type = "string",
             name = "policy",
+            target_id = prelude.String.id,
+        }),
+        workloadIdentityConfig = schema.new({
+            id = id.from(_N, "CreatePodIdentityAssociationInput", "workloadIdentityConfig"),
+            type = "structure",
+            name = "workloadIdentityConfig",
+            target_id = id.from(_N, "WorkloadIdentityConfigRequest"),
+            target = M.WorkloadIdentityConfigRequest,
+        }),
+    },
+})
+
+M.WorkloadIdentityConfigResponse = schema.new({
+    id = id.from(_N, "WorkloadIdentityConfigResponse"),
+    type = "structure",
+    members = {
+        enabled = schema.new({
+            id = id.from(_N, "WorkloadIdentityConfigResponse", "enabled"),
+            type = "boolean",
+            name = "enabled",
+            target_id = prelude.Boolean.id,
+        }),
+        templateArn = schema.new({
+            id = id.from(_N, "WorkloadIdentityConfigResponse", "templateArn"),
+            type = "string",
+            name = "templateArn",
+            target_id = prelude.String.id,
+        }),
+        providerArn = schema.new({
+            id = id.from(_N, "WorkloadIdentityConfigResponse", "providerArn"),
+            type = "string",
+            name = "providerArn",
             target_id = prelude.String.id,
         }),
     },
@@ -5031,6 +5088,13 @@ M.PodIdentityAssociation = schema.new({
             type = "string",
             name = "policy",
             target_id = prelude.String.id,
+        }),
+        workloadIdentityConfig = schema.new({
+            id = id.from(_N, "PodIdentityAssociation", "workloadIdentityConfig"),
+            type = "structure",
+            name = "workloadIdentityConfig",
+            target_id = id.from(_N, "WorkloadIdentityConfigResponse"),
+            target = M.WorkloadIdentityConfigResponse,
         }),
     },
 })
@@ -9359,6 +9423,13 @@ M.UpdatePodIdentityAssociationInput = schema.new({
             type = "string",
             name = "policy",
             target_id = prelude.String.id,
+        }),
+        workloadIdentityConfig = schema.new({
+            id = id.from(_N, "UpdatePodIdentityAssociationInput", "workloadIdentityConfig"),
+            type = "structure",
+            name = "workloadIdentityConfig",
+            target_id = id.from(_N, "WorkloadIdentityConfigRequest"),
+            target = M.WorkloadIdentityConfigRequest,
         }),
     },
 })

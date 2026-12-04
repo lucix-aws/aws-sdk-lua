@@ -188,6 +188,8 @@ M.NetworkInterfaceList = schema.new({ type = "list", list_member = M.NetworkInte
 
 M.S3TableLastIngestionTimeMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.SystemRoleNameList = schema.new({ type = "list", list_member = prelude.String })
+
 M.VpcEndpointsList = schema.new({ type = "list", list_member = M.VpcEndpoint })
 
 M.AuthorizedAudienceList = schema.new({ type = "list", list_member = prelude.String })
@@ -548,6 +550,57 @@ M.AccountAttribute = schema.new({
             name = "AttributeValues",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.AttributeValueTarget, traits = { [traits.XML_NAME] = { name = "AttributeValueTarget" } } }),
+        }),
+    },
+})
+
+M.AccountIdentityFederation = schema.new({
+    id = id.from(_N, "AccountIdentityFederation"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "AccountIdentityFederation", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AccountSystemRolesFederation = schema.new({
+    id = id.from(_N, "AccountSystemRolesFederation"),
+    type = "structure",
+    members = {
+        Roles = schema.new({
+            id = id.from(_N, "AccountSystemRolesFederation", "Roles"),
+            type = "list",
+            name = "Roles",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "SystemRoleName" } } }),
+        }),
+    },
+})
+
+M.AccountIdentityConfiguration = schema.new({
+    id = id.from(_N, "AccountIdentityConfiguration"),
+    type = "structure",
+    members = {
+        IdentityFederation = schema.new({
+            id = id.from(_N, "AccountIdentityConfiguration", "IdentityFederation"),
+            type = "structure",
+            name = "IdentityFederation",
+            target_id = id.from(_N, "AccountIdentityFederation"),
+            target = M.AccountIdentityFederation,
+        }),
+        SystemRolesFederation = schema.new({
+            id = id.from(_N, "AccountIdentityConfiguration", "SystemRolesFederation"),
+            type = "structure",
+            name = "SystemRolesFederation",
+            target_id = id.from(_N, "AccountSystemRolesFederation"),
+            target = M.AccountSystemRolesFederation,
         }),
     },
 })
@@ -2583,6 +2636,66 @@ M.ClusterIamRole = schema.new({
     },
 })
 
+M.IdentityFederationSetting = schema.new({
+    id = id.from(_N, "IdentityFederationSetting"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "IdentityFederationSetting", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+        }),
+        Inherited = schema.new({
+            id = id.from(_N, "IdentityFederationSetting", "Inherited"),
+            type = "boolean",
+            name = "Inherited",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.SystemRolesFederationSetting = schema.new({
+    id = id.from(_N, "SystemRolesFederationSetting"),
+    type = "structure",
+    members = {
+        Roles = schema.new({
+            id = id.from(_N, "SystemRolesFederationSetting", "Roles"),
+            type = "list",
+            name = "Roles",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "SystemRoleName" } } }),
+        }),
+        Inherited = schema.new({
+            id = id.from(_N, "SystemRolesFederationSetting", "Inherited"),
+            type = "boolean",
+            name = "Inherited",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.IdentityConfiguration = schema.new({
+    id = id.from(_N, "IdentityConfiguration"),
+    type = "structure",
+    members = {
+        IdentityFederation = schema.new({
+            id = id.from(_N, "IdentityConfiguration", "IdentityFederation"),
+            type = "structure",
+            name = "IdentityFederation",
+            target_id = id.from(_N, "IdentityFederationSetting"),
+            target = M.IdentityFederationSetting,
+        }),
+        SystemRolesFederation = schema.new({
+            id = id.from(_N, "IdentityConfiguration", "SystemRolesFederation"),
+            type = "structure",
+            name = "SystemRolesFederation",
+            target_id = id.from(_N, "SystemRolesFederationSetting"),
+            target = M.SystemRolesFederationSetting,
+        }),
+    },
+})
+
 M.S3TablePublishStatus = schema.new({
     id = id.from(_N, "S3TablePublishStatus"),
     type = "structure",
@@ -2881,6 +2994,13 @@ M.Cluster = schema.new({
             type = "string",
             name = "ClusterIdentifier",
             target_id = prelude.String.id,
+        }),
+        IdentityConfiguration = schema.new({
+            id = id.from(_N, "Cluster", "IdentityConfiguration"),
+            type = "structure",
+            name = "IdentityConfiguration",
+            target_id = id.from(_N, "IdentityConfiguration"),
+            target = M.IdentityConfiguration,
         }),
         NodeType = schema.new({
             id = id.from(_N, "Cluster", "NodeType"),
@@ -4137,6 +4257,13 @@ M.CreateClusterInput = schema.new({
             type = "boolean",
             name = "ExtraComputeForAutomaticOptimization",
             target_id = prelude.Boolean.id,
+        }),
+        IdentityConfiguration = schema.new({
+            id = id.from(_N, "CreateClusterInput", "IdentityConfiguration"),
+            type = "structure",
+            name = "IdentityConfiguration",
+            target_id = id.from(_N, "IdentityConfiguration"),
+            target = M.IdentityConfiguration,
         }),
     },
 })
@@ -8180,6 +8307,13 @@ M.DescribeAccountAttributesOutput = schema.new({
             name = "AccountAttributes",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.AccountAttribute, traits = { [traits.XML_NAME] = { name = "AccountAttribute" } } }),
+        }),
+        IdentityConfiguration = schema.new({
+            id = id.from(_N, "DescribeAccountAttributesOutput", "IdentityConfiguration"),
+            type = "structure",
+            name = "IdentityConfiguration",
+            target_id = id.from(_N, "AccountIdentityConfiguration"),
+            target = M.AccountIdentityConfiguration,
         }),
     },
 })
@@ -12689,6 +12823,34 @@ M.ListRecommendationsOutput = schema.new({
     },
 })
 
+M.ModifyAccountAttributesInput = schema.new({
+    id = id.from(_N, "ModifyAccountAttributesMessage"),
+    type = "structure",
+    members = {
+        IdentityConfiguration = schema.new({
+            id = id.from(_N, "ModifyAccountAttributesInput", "IdentityConfiguration"),
+            type = "structure",
+            name = "IdentityConfiguration",
+            target_id = id.from(_N, "AccountIdentityConfiguration"),
+            target = M.AccountIdentityConfiguration,
+        }),
+    },
+})
+
+M.ModifyAccountAttributesOutput = schema.new({
+    id = id.from(_N, "ModifyAccountAttributesResult"),
+    type = "structure",
+    members = {
+        IdentityConfiguration = schema.new({
+            id = id.from(_N, "ModifyAccountAttributesOutput", "IdentityConfiguration"),
+            type = "structure",
+            name = "IdentityConfiguration",
+            target_id = id.from(_N, "AccountIdentityConfiguration"),
+            target = M.AccountIdentityConfiguration,
+        }),
+    },
+})
+
 M.ModifyAquaConfigurationInput = schema.new({
     id = id.from(_N, "ModifyAquaInputMessage"),
     type = "structure",
@@ -12957,6 +13119,13 @@ M.ModifyClusterInput = schema.new({
             type = "boolean",
             name = "ExtraComputeForAutomaticOptimization",
             target_id = prelude.Boolean.id,
+        }),
+        IdentityConfiguration = schema.new({
+            id = id.from(_N, "ModifyClusterInput", "IdentityConfiguration"),
+            type = "structure",
+            name = "IdentityConfiguration",
+            target_id = id.from(_N, "IdentityConfiguration"),
+            target = M.IdentityConfiguration,
         }),
     },
 })
@@ -14817,6 +14986,13 @@ M.RestoreFromClusterSnapshotInput = schema.new({
             name = "RedshiftIdcApplicationArn",
             target_id = prelude.String.id,
         }),
+        IdentityConfiguration = schema.new({
+            id = id.from(_N, "RestoreFromClusterSnapshotInput", "IdentityConfiguration"),
+            type = "structure",
+            name = "IdentityConfiguration",
+            target_id = id.from(_N, "IdentityConfiguration"),
+            target = M.IdentityConfiguration,
+        }),
     },
 })
 
@@ -16457,6 +16633,17 @@ M.ListRecommendations = schema.operation({
     id = id.from("com.amazonaws.redshift", "ListRecommendations"),
     input = M.ListRecommendationsInput,
     output = M.ListRecommendationsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ModifyAccountAttributes = schema.operation({
+    id = id.from("com.amazonaws.redshift", "ModifyAccountAttributes"),
+    input = M.ModifyAccountAttributesInput,
+    output = M.ModifyAccountAttributesOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

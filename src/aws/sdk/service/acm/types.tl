@@ -7,10 +7,66 @@ local record M
         Message: string
     end
 
+    enum AccountScopeMode
+        "ALL_ACCOUNTS"
+        "INCLUDE"
+        "EXCLUDE"
+    end
+
+    -- The accounts to collect from, selected by account ID, by organizational unit, or both. When Mode is INCLUDE or
+    -- EXCLUDE, AccountIds or OrganizationalUnitIds must list at least one ID. An empty list counts as absent.
+    record AccountScope
+        -- How AccountIds and OrganizationalUnitIds are applied.
+        Mode: string
+        -- The organizational units to include or exclude.
+        OrganizationalUnitIds: {string}
+        -- The accounts to include or exclude.
+        AccountIds: {string}
+    end
+
+    enum AcmCertificateArnMatch
+        "CURRENT"
+        "ANY"
+    end
+
+    -- An ACM certificate ARN, and which of its certificates to match. An ACM certificate holds one certificate at a time,
+    -- and a renewal or reimport replaces it.
+    -- - CURRENT matches the certificate it holds now. This is the one ListInventoryRelatedResources reports with
+    -- AssociationStatus CURRENT.
+    -- - ANY matches every certificate it has held, including the current one.
+    -- Both reflect the inventory as of its last update of each certificate. An ARN the inventory has not collected matches
+    -- nothing.
+    record AcmCertificateArnPredicate
+        -- The ARN of the ACM certificate.
+        Value: string
+        -- Which of the ACM certificate's certificates to match.
+        Match: string
+    end
+
+    enum AcmCertificateExport
+        "ENABLED"
+        "DISABLED"
+    end
+
+    enum AcmCertificateKeyPairOrigin
+        "AWS_MANAGED"
+        "ACME"
+        "CUSTOMER_PROVIDED"
+    end
+
+    enum AcmCertificateManagedBy
+        "CLOUDFRONT"
+    end
+
     enum CertificateKeyPairOrigin
         "AWS_MANAGED"
         "ACME"
         "CUSTOMER_PROVIDED"
+    end
+
+    enum CertificateUsage
+        "CLIENT_AND_SERVER_AUTH"
+        "CLIENT_AUTH_ONLY"
     end
 
     enum CertificateExport
@@ -32,6 +88,11 @@ local record M
         "PENDING_VALIDATION"
         "SUCCESS"
         "FAILED"
+    end
+
+    enum RootHierarchyType
+        "N2_AMAZON_MANAGED"
+        "N2_SFG2_AMAZON_MANAGED"
     end
 
     enum CertificateStatus
@@ -90,6 +151,10 @@ local record M
         AcmeEndpointArn: string
         -- The ACME account identifier associated with the certificate.
         AcmeAccountId: string
+        -- The Extended Key Usage profile of the certificate. This value exists only for Amazon N2 certificates. If CertificateUsage was omitted from the request, this value is CLIENT_AND_SERVER_AUTH.
+        CertificateUsage: string
+        -- The root hierarchy from which the certificate was issued. This value exists only for Amazon N2 certificates, which have a Type of AMAZON_ISSUED.
+        RootHierarchyType: string
     end
 
     -- Filters certificates by ACM metadata.
@@ -116,6 +181,41 @@ local record M
         AcmeEndpointArn: string
         -- Filter by ACME account identifier.
         AcmeAccountId: string
+        -- Filter by root hierarchy type. Specify N2_AMAZON_MANAGED or N2_SFG2_AMAZON_MANAGED to return Amazon N2 certificates.
+        RootHierarchyType: string
+    end
+
+    enum AcmValidationMethod
+        "EMAIL"
+        "DNS"
+        "HTTP"
+    end
+
+    -- The certificate options a member operation can set: the Export and ValidationMethod options of the ACM
+    -- CertificateOptions type. The ACM certificate transparency logging preference is not included. For details, see
+    -- CertificateOptions in the AWS Certificate Manager API Reference.
+    record AcmCertificateOptions
+        -- Whether the certificate can be exported. ACM decides whether this value can change. For details, see
+        -- CertificateOptions in the AWS Certificate Manager API Reference.
+        Export: string
+        -- How ACM validates that the certificate's owner controls its domains.
+        ValidationMethod: string
+    end
+
+    enum AcmCertificateStatus
+        "PENDING_VALIDATION"
+        "ISSUED"
+        "INACTIVE"
+        "EXPIRED"
+        "VALIDATION_TIMED_OUT"
+        "REVOKED"
+        "FAILED"
+    end
+
+    enum AcmCertificateType
+        "IMPORTED"
+        "AMAZON_ISSUED"
+        "PRIVATE"
     end
 
     enum AcmeAccountStatus
@@ -406,6 +506,174 @@ local record M
         UpdatedAt: number
     end
 
+    enum AcmFailureReason
+        "NO_AVAILABLE_CONTACTS"
+        "ADDITIONAL_VERIFICATION_REQUIRED"
+        "DOMAIN_NOT_ALLOWED"
+        "INVALID_PUBLIC_DOMAIN"
+        "DOMAIN_VALIDATION_DENIED"
+        "CAA_ERROR"
+        "PCA_LIMIT_EXCEEDED"
+        "PCA_INVALID_ARN"
+        "PCA_INVALID_STATE"
+        "PCA_REQUEST_FAILED"
+        "PCA_NAME_CONSTRAINTS_VALIDATION"
+        "PCA_RESOURCE_NOT_FOUND"
+        "PCA_INVALID_ARGS"
+        "PCA_INVALID_DURATION"
+        "PCA_ACCESS_DENIED"
+        "SLR_NOT_FOUND"
+        "OTHER"
+    end
+
+    enum AcmMetadataCertificateExport
+        "ENABLED"
+        "DISABLED"
+    end
+
+    enum AcmMetadataValidationMethod
+        "EMAIL"
+        "DNS"
+        "HTTP"
+    end
+
+    -- ACM Options: the certificate's export and validation options.
+    record AcmMetadataCertificateOptions
+        -- ACM Export: whether the certificate can be exported.
+        Export: string
+        -- ACM ValidationMethod: how domain ownership is validated.
+        ValidationMethod: string
+    end
+
+    enum AcmRenewalEligibility
+        "ELIGIBLE"
+        "INELIGIBLE"
+    end
+
+    enum AcmRenewalStatus
+        "PENDING_AUTO_RENEWAL"
+        "PENDING_VALIDATION"
+        "SUCCESS"
+        "FAILED"
+    end
+
+    -- ACM RenewalSummary, without its domain validation details.
+    record AcmRenewalSummary
+        -- ACM RenewalStatus: where the renewal is.
+        RenewalStatus: string
+        -- ACM RenewalStatusReason: why the renewal failed. Present only when ACM reports one.
+        RenewalStatusReason: string
+        -- ACM UpdatedAt: when the renewal status last changed, as ACM reports it. This is the time ACM reports, not when
+        -- the inventory read it.
+        UpdatedAt: number
+    end
+
+    enum AcmMetadataRevocationReason
+        "UNSPECIFIED"
+        "KEY_COMPROMISE"
+        "CA_COMPROMISE"
+        "AFFILIATION_CHANGED"
+        "SUPERCEDED"
+        "SUPERSEDED"
+        "CESSATION_OF_OPERATION"
+        "CERTIFICATE_HOLD"
+        "REMOVE_FROM_CRL"
+        "PRIVILEGE_WITHDRAWN"
+        "A_A_COMPROMISE"
+    end
+
+    enum AcmUpdateStatus
+        "PENDING_DOMAIN_VALIDATION"
+        "SUCCESS"
+        "FAILED"
+    end
+
+    enum AcmUpdateType
+        "DOMAIN_VALIDATION_METHOD"
+    end
+
+    -- ACM UpdateSummary, without its domain validation details.
+    record AcmUpdateSummary
+        -- ACM Status: where the update is.
+        Status: string
+        -- ACM Type: what the update changes.
+        Type: string
+        -- ACM RequestedAt: when the update was requested.
+        RequestedAt: number
+        -- ACM UpdatedAt: when the update's status last changed, as ACM reports it. This is the time ACM reports, not when
+        -- the inventory read it.
+        UpdatedAt: number
+    end
+
+    -- What DescribeCertificate in AWS Certificate Manager (ACM) reported for an ACM certificate when the inventory read
+    -- it. Members keep the names ACM uses in CertificateDetail. A member is absent when ACM did not report it in that
+    -- read.
+    -- Three members are named UpdatedAt. This structure's UpdatedAt is when the inventory read it.
+    -- RenewalSummary.UpdatedAt and UpdateSummary.UpdatedAt are the times ACM reports for the renewal and the update.
+    record AcmMetadataCertificate
+        -- When the inventory last read this from ACM, in UTC. This is the inventory's time, not a time ACM reports. The
+        -- UpdatedAt members of RenewalSummary and UpdateSummary are times ACM reports.
+        UpdatedAt: number
+        -- ACM DomainName: the certificate's primary domain name.
+        DomainName: string
+        -- ACM Serial: the serial number of the certificate the ACM certificate holds.
+        Serial: string
+        -- ACM NotAfter: the end of the validity period of the certificate the ACM certificate holds.
+        NotAfter: number
+        -- ACM Status: where the certificate is in its lifecycle. Some values might never appear here, because the
+        -- inventory records only the certificates it tracks.
+        Status: string
+        -- ACM Type: how ACM holds the certificate.
+        Type: string
+        -- The number of AWS resources in the InUseBy list in ACM for this certificate, when the inventory last read it
+        -- (see UpdatedAt). For the resources the inventory observed, use ListInventoryUsages. The two can differ.
+        InUseByCount: number
+        -- ACM RenewalEligibility: whether ACM can renew the certificate.
+        RenewalEligibility: string
+        -- ACM RenewalSummary, without its domain validation details. Present only when ACM reports a renewal.
+        RenewalSummary: AcmRenewalSummary
+        -- ACM Options: the export and validation options.
+        Options: AcmMetadataCertificateOptions
+        -- ACM UpdateSummary, without its domain validation details. It is the last requested change to the certificate,
+        -- such as a new validation method. Present only when ACM reports one.
+        UpdateSummary: AcmUpdateSummary
+        -- ACM CertificateKeyPairOrigin: where the certificate's key pair came from.
+        CertificateKeyPairOrigin: string
+        -- ACM ManagedBy: the service that manages the certificate. Absent when no service manages it.
+        ManagedBy: string
+        -- ACM CreatedAt: when the certificate was requested from ACM. Absent when ACM did not return it.
+        CreatedAt: number
+        -- ACM IssuedAt: when ACM issued the certificate. Present only when Type is AMAZON_ISSUED.
+        IssuedAt: number
+        -- ACM ImportedAt: when the certificate was imported. Present only when Type is IMPORTED.
+        ImportedAt: number
+        -- ACM RevokedAt: when the certificate was revoked. Present only when Status is REVOKED.
+        RevokedAt: number
+        -- ACM RevocationReason. Present only when Status is REVOKED.
+        RevocationReason: string
+        -- ACM CertificateAuthorityArn: the AWS Private Certificate Authority (AWS Private CA) certificate authority that
+        -- issued the certificate. Present only when Type is PRIVATE.
+        CertificateAuthorityArn: string
+        -- The ACME endpoint ARN the certificate was issued through, when ACM issued it through ACME. Absent otherwise.
+        AcmeEndpointArn: string
+        -- The ACME account that requested the certificate, when ACM issued it through ACME. Absent otherwise.
+        AcmeAccountId: string
+    end
+
+    enum AcmRevocationReason
+        "UNSPECIFIED"
+        "KEY_COMPROMISE"
+        "CA_COMPROMISE"
+        "AFFILIATION_CHANGED"
+        "SUPERCEDED"
+        "SUPERSEDED"
+        "CESSATION_OF_OPERATION"
+        "CERTIFICATE_HOLD"
+        "REMOVE_FROM_CRL"
+        "PRIVILEGE_WITHDRAWN"
+        "A_A_COMPROMISE"
+    end
+
     record AddTagsToCertificateInput
         -- String that contains the ARN of the ACM certificate to which the tag is to be applied. This must be of the form: arn:aws:acm:region:123456789012:certificate/12345678-1234-1234-1234-123456789012 For more information about ARNs, see Amazon Resource Names (ARNs).
         CertificateArn: string
@@ -464,6 +732,28 @@ local record M
     -- The supplied input failed to satisfy constraints of an Amazon Web Services service.
     record ValidationException
         message: string
+    end
+
+    -- What a provider reported about a certificate it keeps renewed.
+    record AgentAutomationDetail
+        -- The ACM certificate ARN the provider keeps renewed.
+        CertificateArn: string
+    end
+
+    -- What a provider's discovery scan observed about a served certificate.
+    record AgentDiscoveryDetail
+        -- The TCP or UDP port the certificate was observed on.
+        Port: number
+        -- The Server Name Indication (SNI) server name the certificate was served for, when the provider reported one.
+        ServerName: string
+    end
+
+    -- Detail about a usage that a provider reported. Exactly one member is set.
+    record AgentUsageDetail
+        -- A usage the provider observed while it scanned a host for served certificates.
+        Discovery: AgentDiscoveryDetail
+        -- A usage the provider reported while it renewed one configured certificate.
+        Automation: AgentAutomationDetail
     end
 
     -- Contains information for HTTP-based domain validation of certificates requested through Amazon CloudFront and issued by ACM. This field exists only when the certificate type is AMAZON_ISSUED and the validation method is HTTP.
@@ -576,9 +866,9 @@ local record M
         "DISABLED"
     end
 
-    -- Structure that contains options for your certificate. You can use this structure to change the domain validation method or specify whether to export your certificate. All public certificates are recorded in a certificate transparency log. For general information, see Certificate Transparency Logging. You can export public ACM certificates to use with Amazon Web Services services as well as outside Amazon Web Services Cloud. For more information, see Certificate Manager exportable public certificate.
+    -- Structure that contains options for your certificate. You can use this structure to change the domain validation method or specify whether to export your certificate. ACM records all public certificates other than Amazon N2 certificates in a certificate transparency log. For general information, see Certificate Transparency Logging. You can export public ACM certificates to use with Amazon Web Services services as well as outside Amazon Web Services Cloud. For more information, see Certificate Manager exportable public certificate.
     record CertificateOptions
-        -- This parameter has been deprecated. Certificate transparency logging opt-out is no longer available. All public certificates are recorded in a certificate transparency log.
+        -- This parameter has been deprecated. Certificate transparency logging opt-out is no longer available. ACM records all public certificates other than Amazon N2 certificates in a certificate transparency log.
         CertificateTransparencyLoggingPreference: string
         -- You can opt in to allow the export of your certificates by specifying ENABLED. You cannot update the value of Export after the the certificate is created.
         Export: string
@@ -698,7 +988,7 @@ local record M
         CertificateAuthorityArn: string
         -- Specifies whether the certificate is eligible for renewal. At this time, only exported private certificates can be renewed with the RenewCertificate command.
         RenewalEligibility: string
-        -- Contains the certificate options. Certificate transparency logging opt-out is no longer available. All public certificates are recorded in a certificate transparency log.
+        -- Contains the certificate options. Certificate transparency logging opt-out is no longer available. ACM records all public certificates other than Amazon N2 certificates in a certificate transparency log.
         Options: CertificateOptions
         -- Contains information about the most recent update to the certificate. This field exists only when the certificate type is AMAZON_ISSUED and a certificate update has been requested.
         UpdateSummary: UpdateSummary
@@ -708,6 +998,10 @@ local record M
         AcmeEndpointArn: string
         -- The ACME account identifier associated with the certificate.
         AcmeAccountId: string
+        -- The Extended Key Usage profile of the certificate. This value exists only for Amazon N2 certificates. If CertificateUsage was omitted from the request, this value is CLIENT_AND_SERVER_AUTH.
+        CertificateUsage: string
+        -- The root hierarchy from which the certificate was issued. This value exists only for Amazon N2 certificates, which have a Type of AMAZON_ISSUED.
+        RootHierarchyType: string
     end
 
     -- Specifies a time range for filtering certificates.
@@ -779,6 +1073,17 @@ local record M
         X509AttributeFilter: X509AttributeFilter
         -- Filter by ACM certificate metadata.
         AcmCertificateMetadataFilter: AcmCertificateMetadataFilter
+    end
+
+    enum CertificateHealthSeverity
+        "CRITICAL"
+        "HIGH"
+        "MEDIUM"
+        "LOW"
+        "INFORMATIONAL"
+        "HEALTHY"
+        "NOT_APPLICABLE"
+        "NOT_EVALUATED"
     end
 
     -- You are trying to update a resource or configuration that is already being created or updated. Wait for the previous operation to finish and try again.
@@ -917,6 +1222,26 @@ local record M
         message: string
     end
 
+    record DeleteMemberCertificateInput
+        -- The ARN of the certificate to delete.
+        CertificateArn: string
+    end
+
+    record DeleteMemberCertificateOutput
+    end
+
+    record DeleteMemberCertificateAuthorityInput
+        -- The ARN of the certificate authority to delete.
+        CertificateAuthorityArn: string
+        -- How many days the deleted certificate authority can be restored, 7 to 30. If you omit it, AWS Private
+        -- Certificate Authority (AWS Private CA) applies its default; see DeleteCertificateAuthority in the AWS Private CA
+        -- API Reference.
+        PermanentDeletionTimeInDays: number
+    end
+
+    record DeleteMemberCertificateAuthorityOutput
+    end
+
     record DescribeAcmeAccountInput
         -- The Amazon Resource Name (ARN) of the ACME endpoint.
         AcmeEndpointArn: string
@@ -1026,6 +1351,345 @@ local record M
         Certificate: string
         -- Certificates forming the requested certificate's chain of trust. The chain consists of the certificate of the issuing CA and the intermediate certificates of any other subordinate CAs.
         CertificateChain: string
+    end
+
+    record GetInventoryConfigurationInput
+    end
+
+    enum InventoryNotificationChannel
+        "SNS"
+    end
+
+    enum InventoryNotificationFrequency
+        "ONCE"
+        "DAILY"
+        "WEEKLY"
+    end
+
+    -- Certificate expiry notifications for the organization. A notification is sent at the chosen Frequency for each
+    -- certificate that is not expired or revoked and whose NotAfter is within LeadTimeDays.
+    -- With Enabled true, the topic must be a standard (non-FIFO) Amazon SNS topic in the management account and the home
+    -- Region. It must also be in the partition of the endpoint you call. PutInventoryConfiguration checks only the ARN.
+    -- Each save with Enabled true verifies the topic again after the call returns. Nothing is delivered until
+    -- LastDeliveryStatus is VERIFIED.
+    -- Notifications are sent only while inventory Status is ENABLED. The setting is returned as saved.
+    record InventoryExpiryNotification
+        -- Whether notifications are sent. Defaults to false. When true, Channel and TopicArn are required.
+        Enabled: boolean
+        -- Where notifications are delivered. Set together with TopicArn.
+        Channel: string
+        -- The Amazon SNS topic to publish to. Set together with Channel.
+        TopicArn: string
+        -- Days before NotAfter that notifications start: 7, 30, 60, or 90. Defaults to 7.
+        LeadTimeDays: number
+        -- How often a notification is sent for a certificate within LeadTimeDays. Defaults to ONCE.
+        Frequency: string
+    end
+
+    enum InventoryTier
+        "ESSENTIALS"
+        "PRO"
+    end
+
+    -- A scheduled change to the ACM plan: a move to a lower plan, or the end of the plan. A move to a higher plan takes
+    -- effect immediately, so it is never scheduled.
+    record InventoryTierScheduledChange
+        -- The lower plan that takes effect. Absent when the plan ends with no plan to follow.
+        Tier: string
+        -- When the change takes effect.
+        EffectiveAt: number
+    end
+
+    enum InventoryTierStatus
+        "PENDING"
+        "ACTIVE"
+    end
+
+    -- The organization's ACM plan, whether it is in effect yet, and any scheduled change to it.
+    record InventoryTierConfiguration
+        -- The plan in effect, or, while Status is PENDING, the plan being applied.
+        Tier: string
+        -- PENDING while a requested plan is not yet in effect, usually for a few seconds after PutInventoryConfiguration.
+        -- ACTIVE after the plan takes effect. A scheduled downgrade or end of the plan shows as ACTIVE with a
+        -- ScheduledChange.
+        Status: string
+        -- A change that is scheduled but not yet in effect: a move to a lower plan, or the end of the plan. Absent when
+        -- no change is scheduled.
+        ScheduledChange: InventoryTierScheduledChange
+    end
+
+    enum InventoryNotificationDeliveryStatusCode
+        "PENDING_VERIFICATION"
+        "VERIFIED"
+        "VERIFICATION_FAILED"
+        "DELIVERED"
+        "DELIVERY_FAILED"
+    end
+
+    -- The latest verification or delivery outcome for the configured topic.
+    record InventoryNotificationDeliveryStatus
+        -- The latest outcome.
+        Status: string
+        -- When Status last changed. Can be absent while PENDING_VERIFICATION.
+        UpdatedAt: number
+        -- Why verification or delivery failed. Present only for VERIFICATION_FAILED and DELIVERY_FAILED.
+        Message: string
+    end
+
+    enum ProvisioningStatus
+        "ENABLING"
+        "ENABLED"
+        "DISABLING"
+        "DISABLED"
+        "FAILED"
+    end
+
+    enum ProvisioningStatusReasonCode
+        "TRUSTED_ACCESS_DISABLED"
+        "INTERNAL_FAILURE"
+    end
+
+    -- Why provisioning failed.
+    record ProvisioningStatusReason
+        -- The cause, as a code.
+        Code: string
+        -- The cause and what to do about it, for a person to read.
+        Message: string
+    end
+
+    enum LifecycleManagementStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- Whether Certificate actions for organizations are on, and how far their setup has progressed. Certificate actions
+    -- are the operations that act on certificates and certificate authorities in the organization's member accounts, such
+    -- as RenewMemberCertificate.
+    record LifecycleManagementConfiguration
+        -- Whether Certificate actions for organizations are on. Certificate actions are the operations that act on
+        -- certificates and certificate authorities in the organization's member accounts, such as RenewMemberCertificate.
+        -- DISABLED until they are first turned on.
+        Status: string
+        -- How far setup of Certificate actions for organizations has progressed in the organization's member accounts.
+        ProvisioningStatus: string
+        -- Why setup failed. Present only when ProvisioningStatus is FAILED.
+        ProvisioningStatusReason: ProvisioningStatusReason
+    end
+
+    enum RegionalScopeMode
+        "ALL_REGIONS"
+        "INCLUDE"
+        "EXCLUDE"
+    end
+
+    -- The Regions to collect from.
+    record RegionalScope
+        -- How the Regions list is applied.
+        Mode: string
+        -- The Regions to include or exclude. Required when Mode is INCLUDE or EXCLUDE, and not allowed
+        -- when Mode is ALL_REGIONS.
+        Regions: {string}
+    end
+
+    enum InventoryStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- The organization's inventory configuration.
+    record InventoryConfiguration
+        -- The Regions collected from.
+        RegionalScope: RegionalScope
+        -- The accounts collected from.
+        AccountScope: AccountScope
+        -- How many days inventory data is kept.
+        DataRetentionDays: number
+        -- Whether collection is on. After a DISABLED request while the organization has an ACM plan, Status stays ENABLED
+        -- until the plan ends at the end of the billing period.
+        Status: string
+        -- How far setup of the current configuration has progressed in the organization's accounts.
+        ProvisioningStatus: string
+        -- Why setup failed. Present only when ProvisioningStatus is FAILED.
+        ProvisioningStatusReason: ProvisioningStatusReason
+        -- The home Region: the Region where the configuration is managed. It is the Region of the first
+        -- PutInventoryConfiguration call.
+        HomeRegion: string
+        -- The state of Certificate actions for organizations. Certificate actions are the operations that act on
+        -- certificates and certificate authorities in the organization's member accounts, such as RenewMemberCertificate.
+        -- Status is DISABLED until certificate actions are first turned on.
+        LifecycleManagement: LifecycleManagementConfiguration
+        -- Certificate expiry notifications as stored. Until they are configured, Enabled is false, LeadTimeDays is 7, and
+        -- Frequency is ONCE.
+        ExpiryNotification: InventoryExpiryNotification
+        -- The latest verification or delivery outcome for ExpiryNotification. Absent while inventory Status is DISABLED or
+        -- notifications are off.
+        LastDeliveryStatus: InventoryNotificationDeliveryStatus
+        -- The organization's ACM plan. Present while the organization has a plan or one is being applied, and while a
+        -- scheduled change is pending. Absent when the organization has no plan. Only GetInventoryConfiguration returns
+        -- it. PutInventoryConfiguration never does.
+        InventoryTierConfiguration: InventoryTierConfiguration
+    end
+
+    record GetInventoryConfigurationOutput
+        -- The organization's inventory configuration.
+        Configuration: InventoryConfiguration
+    end
+
+    -- Options for the EXPIRY_WINDOW aggregate. This aggregate has no options.
+    record InventoryExpiryWindowOptions
+    end
+
+    enum InventoryHighestFindingSeverityGroupBy
+        "CERTIFICATE_TYPE"
+    end
+
+    -- Options for the HIGHEST_FINDING_SEVERITY aggregate.
+    record InventoryHighestFindingSeverityOptions
+        -- Adds a second breakdown to the result. CERTIFICATE_TYPE returns the severity groups of each certificate type, in
+        -- CertificateTypeGroups. These come from the same precomputed counts as Groups. The result is FAILED until the
+        -- organization's per-type counts have first been computed. If you omit it, the result has only the severity
+        -- groups.
+        GroupBy: string
+    end
+
+    -- Options for the IN_USE aggregate. This aggregate has no options.
+    record InventoryInUseOptions
+    end
+
+    -- Options for the ISSUANCE_TYPE aggregate. This aggregate has no options.
+    record InventoryIssuanceTypeOptions
+    end
+
+    -- Options for the KEY_ALGORITHM aggregate. This aggregate has no options.
+    record InventoryKeyAlgorithmOptions
+    end
+
+    -- Options for the REGION aggregate. This aggregate has no options.
+    record InventoryRegionOptions
+    end
+
+    -- Selects one aggregate and carries its options. Only HighestFindingSeverity takes options. Each member returns the
+    -- InventoryAggregateResult with the matching Aggregate:
+    -- - ExpiryWindow: EXPIRY_WINDOW
+    -- - IssuanceType: ISSUANCE_TYPE
+    -- - Region: REGION
+    -- - InUse: IN_USE
+    -- - KeyAlgorithm: KEY_ALGORITHM
+    -- - HighestFindingSeverity: HIGHEST_FINDING_SEVERITY
+    record InventoryAggregateRequest
+        -- Requests expiry-window groups.
+        ExpiryWindow: InventoryExpiryWindowOptions
+        -- Requests issuance-type groups.
+        IssuanceType: InventoryIssuanceTypeOptions
+        -- Requests Region groups.
+        Region: InventoryRegionOptions
+        -- Requests usage-presence groups.
+        InUse: InventoryInUseOptions
+        -- Requests key-algorithm groups.
+        KeyAlgorithm: InventoryKeyAlgorithmOptions
+        -- Requests groups by the highest severity among each certificate's open findings. Certificates whose findings have
+        -- not been evaluated are counted in a NOT_EVALUATED group, so the groups sum to CertificateCount.
+        HighestFindingSeverity: InventoryHighestFindingSeverityOptions
+    end
+
+    record GetInventoryInsightsInput
+        -- The aggregates to return, 0 to 25 entries. CertificateCount is always returned and needs no entry, so an empty
+        -- list returns CertificateCount with an empty Aggregates list. Each aggregate can appear at most once. A repeated
+        -- aggregate, or an aggregate the service does not support, returns ValidationException.
+        RequestedAggregates: {InventoryAggregateRequest}
+    end
+
+    enum InventoryAggregate
+        "EXPIRY_WINDOW"
+        "ISSUANCE_TYPE"
+        "REGION"
+        "IN_USE"
+        "KEY_ALGORITHM"
+        "HIGHEST_FINDING_SEVERITY"
+    end
+
+    enum InventoryCertificateType
+        "PUBLIC_TLS"
+        "PRIVATE_TLS"
+        "ACME"
+        "IMPORTED"
+        "OTHER"
+    end
+
+    -- A group in an aggregate result. For EXPIRY_WINDOW, Value is absent, and MinDays and MaxDays bound the window. The
+    -- expired group has MaxDays -1 and no MinDays. The 91 or more group has MinDays 91 and no MaxDays. For ranked
+    -- aggregates, MinDays and MaxDays are absent.
+    record InventoryAggregateGroup
+        -- The group key for a ranked aggregate:
+        -- - ISSUANCE_TYPE: the IssuanceType value.
+        -- - REGION: the Region code.
+        -- - IN_USE: "true" or "false".
+        -- - KEY_ALGORITHM: the InventoryKeyAlgorithm value.
+        -- - HIGHEST_FINDING_SEVERITY: the CertificateHealthSeverity value.
+        -- Absent for EXPIRY_WINDOW. Clients must accept values they do not know. 1 to 256 characters.
+        Value: string
+        -- The number of certificates in the group.
+        Count: number
+        -- Inclusive lower bound, in whole days remaining. Absent on the expired EXPIRY_WINDOW group, which has MaxDays -1.
+        MinDays: number
+        -- Inclusive upper bound, in whole days remaining. On the expired EXPIRY_WINDOW group, it is -1. This means the
+        -- certificate had already expired: its NotAfter is before the result's UpdatedAt. That group has no MinDays. -1 is
+        -- the only negative value. Absent on the 91 or more group.
+        MaxDays: number
+    end
+
+    -- The HIGHEST_FINDING_SEVERITY groups of one certificate type. They are ranked like the aggregate's own groups. Groups
+    -- with a count of 0 are omitted, and the rest are ordered by Count, descending, and then by Value, ascending. The
+    -- NOT_EVALUATED group counts this type's certificates whose findings have not been evaluated yet. This is
+    -- CertificateCount minus the type's evaluated groups, so the groups sum to CertificateCount.
+    record InventoryCertificateTypeGroup
+        -- The certificate type these groups count.
+        CertificateType: string
+        -- The number of certificates of this type in the organization's inventory, evaluated or not. It comes from the
+        -- same precomputed counts as GetInventoryInsightsOutput.CertificateCount.
+        CertificateCount: number
+        -- The severity groups of this certificate type, with the CertificateHealthSeverity value as each group's Value.
+        Groups: {InventoryAggregateGroup}
+    end
+
+    enum InventoryAggregateStatus
+        "COMPLETE"
+        "FAILED"
+    end
+
+    -- One requested aggregate and its groups.
+    -- EXPIRY_WINDOW always returns its six fixed groups, including groups with a count of 0. They are ordered from expired
+    -- to 91 or more days.
+    -- ISSUANCE_TYPE, REGION, IN_USE, KEY_ALGORITHM, and HIGHEST_FINDING_SEVERITY are ranked aggregates. A ranked aggregate
+    -- omits groups with a count of 0. It orders groups by Count, descending, and then by Value, ascending. It returns at
+    -- most 100 groups, and OtherCount carries the remainder.
+    record InventoryAggregateResult
+        -- The aggregate this result reports.
+        Aggregate: string
+        -- COMPLETE results include Groups; FAILED results omit them.
+        Status: string
+        -- When this aggregate's counts were last recomputed, in UTC. EXPIRY_WINDOW measures days remaining from this time.
+        -- Absent when Status is FAILED, or when the organization's counts have not been computed yet.
+        UpdatedAt: number
+        -- Present only when Status is COMPLETE. Can be empty for a ranked aggregate.
+        Groups: {InventoryAggregateGroup}
+        -- The total count of certificates in ranked groups beyond the 100 returned. Absent when every group was
+        -- returned.
+        OtherCount: number
+        -- The severity groups of each certificate type. Present only on a COMPLETE HIGHEST_FINDING_SEVERITY result
+        -- requested with GroupBy CERTIFICATE_TYPE. Groups still holds the severity groups of all certificate types. A
+        -- certificate type with no certificates is omitted. The rest are ordered alphabetically by CertificateType value.
+        CertificateTypeGroups: {InventoryCertificateTypeGroup}
+    end
+
+    record GetInventoryInsightsOutput
+        -- The number of certificates in the organization's inventory.
+        CertificateCount: number
+        -- When CertificateCount was last recomputed, in UTC. Absent when the organization's counts have not been
+        -- computed yet.
+        UpdatedAt: number
+        -- One result for each requested aggregate, in request order.
+        Aggregates: {InventoryAggregateResult}
     end
 
     record ImportCertificateInput
@@ -1202,6 +1866,8 @@ local record M
         CertificateStatuses: {string}
         -- Filter the certificate list by certificate key pair origin. Specify one or more CertificateKeyPairOrigin values. Default filtering returns only certificates with key pair origin of AWS_MANAGED and CUSTOMER_PROVIDED.
         CertificateKeyPairOrigins: {string}
+        -- Filter the certificate list by root hierarchy type. Specify one or more RootHierarchyType values. By default, this action does not return certificates with a RootHierarchyType of N2_AMAZON_MANAGED or N2_SFG2_AMAZON_MANAGED. To list only Amazon N2 certificates, specify one or both of these values in the RootHierarchyTypes filter.
+        RootHierarchyTypes: {string}
         -- Filter the certificate list. For more information, see the Filters structure.
         Includes: Filters
         -- Use this parameter only when paginating results and only in a subsequent request after you receive a response with truncated results. Set it to the value of NextToken from the response you just received.
@@ -1258,6 +1924,10 @@ local record M
         ManagedBy: string
         -- The origin of the certificate's key pair.
         CertificateKeyPairOrigin: string
+        -- The Extended Key Usage profile of the certificate. This value exists only for Amazon N2 certificates. If CertificateUsage was omitted from the request, this value is CLIENT_AND_SERVER_AUTH.
+        CertificateUsage: string
+        -- The root hierarchy from which the certificate was issued. This value exists only for Amazon N2 certificates, which have a Type of AMAZON_ISSUED.
+        RootHierarchyType: string
     end
 
     record ListCertificatesOutput
@@ -1265,6 +1935,301 @@ local record M
         NextToken: string
         -- A list of ACM certificates.
         CertificateSummaryList: {CertificateSummary}
+    end
+
+    enum FindingSeverity
+        "CRITICAL"
+        "HIGH"
+        "MEDIUM"
+        "LOW"
+        "INFORMATIONAL"
+    end
+
+    record ListInventoryFindingsInput
+        -- The identifier of the certificate whose findings to list, as SearchInventory returns it.
+        CertificateIdentifier: string
+        -- Return only findings of this severity. Omit it to return findings of every severity.
+        Severity: string
+        -- The maximum number of findings to return, 1 to 100. Defaults to 25.
+        MaxResults: number
+        -- The NextToken from the previous response, to read the next page.
+        NextToken: string
+    end
+
+    enum FindingReason
+        "USAGE_NOT_OBSERVABLE"
+        "EXPIRED_NOT_IN_USE"
+        "NOT_IN_USE"
+    end
+
+    enum FindingRuleId
+        "NO_VALID_CERTIFICATE"
+        "ACM_RENEWAL_OVERDUE"
+        "EXPIRING_SOON"
+        "NO_USAGE_EVIDENCE"
+        "EXPIRED_CERTIFICATE_IN_USE"
+    end
+
+    -- The ACM certificate a finding was evaluated on.
+    record SeriesFindingContext
+        -- The ARN of the ACM certificate.
+        CertificateArn: string
+        -- The account that holds the ACM certificate.
+        AccountId: string
+        -- The Region of the ACM certificate.
+        Region: string
+    end
+
+    -- What a rule evaluated. Exactly one member is set. Members can be added; clients must accept members they do
+    -- not know.
+    record FindingScope
+        -- The ACM certificate ARN, account, and Region of the series the rule evaluated. A series is the set of
+        -- certificates that one ACM certificate holds across renewals and reimports.
+        Series: SeriesFindingContext
+    end
+
+    -- One open finding: a problem a rule found in what it evaluated. Only open findings are returned, so a finding has
+    -- no status.
+    record InventoryFinding
+        -- Identifies the finding. It stays the same for the same rule and the same evaluated subject, across evaluations
+        -- and pages. Use it to recognize a finding that is returned again. It is opaque: do not parse it or build one.
+        FindingId: string
+        -- The identifier of the certificate whose findings were requested.
+        CertificateIdentifier: string
+        -- The rule that produced the finding.
+        RuleId: string
+        -- How severe the finding is.
+        Severity: string
+        -- What the rule evaluated.
+        Scope: FindingScope
+        -- Why the rule fired, for a rule with more than one cause. FindingReason lists which rules return which
+        -- reasons. Absent for a rule with one cause.
+        Reason: string
+        -- What the rule requires, up to 1,024 characters. Absent when the rule does not describe it.
+        Expected: string
+        -- What the rule found, up to 1,024 characters. Absent when the rule does not describe it.
+        Actual: string
+        -- How to resolve the finding, up to 1,024 characters. Absent when the rule does not describe it.
+        Remediation: string
+        -- When the finding was opened or its content last changed, to the second. A change in severity counts as a change
+        -- in content. Evaluating an unchanged finding again does not change this time.
+        EvaluatedAt: number
+    end
+
+    enum TotalCountRelation
+        "EXACT"
+        "AT_LEAST"
+    end
+
+    record ListInventoryFindingsOutput
+        -- The findings on this page. They are sorted by severity, highest first, then by RuleId in alphabetical order,
+        -- then in an order unique to each finding. A later page can start with findings that changed since the first page
+        -- was returned. A changed finding that sorts before the position the NextToken records is returned again once,
+        -- with its new values.
+        Findings: {InventoryFinding}
+        -- The certificate's health, as SearchInventory reports it. It is the highest severity among the certificate's open
+        -- findings, HEALTHY, or NOT_APPLICABLE. It is NOT_EVALUATED when the certificate's findings have not been
+        -- evaluated yet.
+        HighestFindingSeverity: string
+        -- Pass this value as NextToken to read the next page. Absent on the last page. The token is opaque; do not parse
+        -- or build one. A later page also returns any finding that changed after the first page was returned.
+        NextToken: string
+        -- How many findings match in total, not only on this page.
+        -- Counted when each page is read, so it can change between pages if the inventory changes.
+        TotalCount: number
+        -- Whether TotalCount is exact or a lower bound.
+        TotalCountRelation: string
+    end
+
+    record ListInventoryRelatedResourcesInput
+        -- The identifier of the certificate whose related resources to list, as SearchInventory returns it.
+        CertificateIdentifier: string
+        -- The maximum number of related resources to return, 1 to 100. Defaults to 25.
+        MaxResults: number
+        -- The NextToken from the previous response, to read the next page.
+        NextToken: string
+    end
+
+    enum InventoryAssociationStatus
+        "CURRENT"
+        "REPLACED"
+    end
+
+    enum IssuanceType
+        "AMAZON_ISSUED"
+        "PRIVATE_CA_ISSUED"
+        "IMPORTED"
+        "EXTERNAL"
+        "PRIVATE_CA_DIRECT"
+    end
+
+    enum PrivateCaKeyStorageSecurityStandard
+        "FIPS_140_2_LEVEL_2_OR_HIGHER"
+        "FIPS_140_2_LEVEL_3_OR_HIGHER"
+        "CCPC_LEVEL_1_OR_HIGHER"
+    end
+
+    enum PrivateCaMetadataCertificateAuthorityStatus
+        "CREATING"
+        "PENDING_CERTIFICATE"
+        "ACTIVE"
+        "DELETED"
+        "DISABLED"
+        "EXPIRED"
+        "FAILED"
+    end
+
+    enum PrivateCaCertificateAuthorityType
+        "ROOT"
+        "SUBORDINATE"
+    end
+
+    enum PrivateCaCertificateAuthorityUsageMode
+        "GENERAL_PURPOSE"
+        "SHORT_LIVED_CERTIFICATE"
+    end
+
+    -- What AWS Private Certificate Authority (AWS Private CA) DescribeCertificateAuthority reported for a certificate
+    -- authority when the inventory read it. Members keep the names AWS Private CA uses in CertificateAuthority. A member
+    -- is absent when AWS Private CA did not report it in that read.
+    record PrivateCaMetadataCertificateAuthority
+        -- When the inventory last read this from AWS Private CA, in UTC. This is the inventory's time, not a time AWS
+        -- Private CA reports.
+        UpdatedAt: number
+        -- AWS Private CA Status: where the certificate authority is in its lifecycle. Some values might never appear here,
+        -- because the inventory records only the certificate authorities it tracks.
+        Status: string
+        -- AWS Private CA Type: root or subordinate.
+        Type: string
+        -- AWS Private CA UsageMode: what certificates the certificate authority issues.
+        UsageMode: string
+        -- AWS Private CA KeyStorageSecurityStandard: how the certificate authority's private key is stored.
+        KeyStorageSecurityStandard: string
+        -- AWS Private CA Serial: the serial number of the certificate authority's certificate, as AWS Private CA
+        -- reports it.
+        Serial: string
+        -- AWS Private CA NotBefore: the start of the validity period of the certificate authority's certificate.
+        NotBefore: number
+        -- AWS Private CA NotAfter: the end of the validity period of the certificate authority's certificate.
+        NotAfter: number
+        -- AWS Private CA CreatedAt: when the certificate authority was created.
+        CreatedAt: number
+        -- AWS Private CA LastStateChangeAt: when the certificate authority's Status last changed.
+        LastStateChangeAt: number
+        -- AWS Private CA RestorableUntil: until when a deleted certificate authority can be restored. Present only when
+        -- Status is DELETED.
+        RestorableUntil: number
+    end
+
+    -- Metadata for a related resource. Exactly one member is set. The service sets the member that matches the resource's
+    -- ResourceType:
+    -- - AcmCertificate for ACM_CERTIFICATE.
+    -- - PcaCertificateAuthority for PCA_CERTIFICATE_AUTHORITY.
+    -- Members can be added; clients must accept members they do not know.
+    record InventoryRelatedResourceMetadata
+        -- Metadata of an ACM_CERTIFICATE, from ACM DescribeCertificate.
+        AcmCertificate: AcmMetadataCertificate
+        -- Metadata of a PCA_CERTIFICATE_AUTHORITY, from AWS Private Certificate Authority (AWS Private CA)
+        -- DescribeCertificateAuthority.
+        PcaCertificateAuthority: PrivateCaMetadataCertificateAuthority
+    end
+
+    enum RelatedResourceType
+        "ACM_CERTIFICATE"
+        "PCA_CERTIFICATE"
+        "PCA_CERTIFICATE_AUTHORITY"
+    end
+
+    -- An AWS Certificate Manager or AWS Private Certificate Authority (AWS Private CA) resource that a certificate maps
+    -- to.
+    record InventoryRelatedResource
+        -- The type of the resource.
+        ResourceType: string
+        -- The resource's ARN.
+        ResourceArn: string
+        -- How AWS Certificate Manager holds the certificate. Present only for ACM_CERTIFICATE.
+        IssuanceType: string
+        -- Whether the ACM certificate still holds this certificate. Present only for ACM_CERTIFICATE.
+        AssociationStatus: string
+        -- What AWS Certificate Manager (ACM) or AWS Private Certificate Authority (AWS Private CA) reported for the
+        -- resource named by ResourceArn, when the inventory last read it. The metadata's UpdatedAt says when.
+        -- It describes that resource, not necessarily this certificate. After a renewal or reimport (AssociationStatus
+        -- REPLACED), an ACM certificate's metadata describes the certificate it holds now.
+        -- It is a stored copy, not a live read, and can be as old as the inventory's last read of the resource. Before you
+        -- act on it, read ACM or AWS Private CA in the owning account. Absent when the inventory holds no read of the
+        -- resource. Always absent for PCA_CERTIFICATE.
+        Metadata: InventoryRelatedResourceMetadata
+    end
+
+    record ListInventoryRelatedResourcesOutput
+        -- The related resources on this page, sorted by ResourceArn in ascending order.
+        RelatedResources: {InventoryRelatedResource}
+        -- Pass this value as NextToken to read the next page. Absent on the last page.
+        NextToken: string
+        -- How many related resources the certificate has in total, not only on this page.
+        -- Counted when each page is read, so it can change between pages if the inventory changes.
+        TotalCount: number
+        -- Whether TotalCount is exact or a lower bound.
+        TotalCountRelation: string
+    end
+
+    record ListInventoryUsagesInput
+        -- The identifier of the certificate whose usages to list, as SearchInventory returns it.
+        CertificateIdentifier: string
+        -- The maximum number of usages to return, 1 to 100. Defaults to 25.
+        MaxResults: number
+        -- The NextToken from the previous response, to read the next page.
+        NextToken: string
+    end
+
+    enum UsageTargetResourceType
+        "HOST"
+        "EKS_POD"
+    end
+
+    -- A target without an ARN, named by its type and identifier.
+    record ResourceIdentifier
+        -- The type of the target.
+        ResourceType: string
+        -- The target's identifier, such as a host name.
+        Value: string
+    end
+
+    -- Where a certificate is used. Exactly one member is set.
+    record UsageTarget
+        -- The ARN of the resource the certificate is attached to, such as a load balancer.
+        Arn: string
+        -- The type and identifier of a target that has no ARN.
+        ResourceIdentifier: ResourceIdentifier
+    end
+
+    -- One place where a certificate was observed in use. This is a record of what was observed, not an AWS resource.
+    record InventoryUsage
+        -- The identifier of the certificate in use.
+        CertificateIdentifier: string
+        -- Where the certificate is used.
+        Target: UsageTarget
+        -- When the certificate was last observed at the target, to the second.
+        LastObservedAt: number
+        -- The account that holds the target. Absent when it is not known.
+        AccountId: string
+        -- The Region of the target. Absent for a global resource, such as an Amazon CloudFront distribution, and when
+        -- it is not known.
+        Region: string
+        -- Detail about a usage that a provider reported. Absent for a usage that AWS Certificate Manager (ACM) reports.
+        AgentReported: AgentUsageDetail
+    end
+
+    record ListInventoryUsagesOutput
+        -- The usages on this page, sorted by target in ascending order.
+        Usages: {InventoryUsage}
+        -- Pass this value as NextToken to read the next page. Absent on the last page.
+        NextToken: string
+        -- How many usages the certificate has in total, not only on this page.
+        -- Counted when each page is read, so it can change between pages if the inventory changes.
+        TotalCount: number
+        -- Whether TotalCount is exact or a lower bound.
+        TotalCountRelation: string
     end
 
     record ListTagsForCertificateInput
@@ -1297,6 +2262,55 @@ local record M
     record PutAccountConfigurationOutput
     end
 
+    -- Turns Certificate actions for organizations on or off. Certificate actions are the operations that act on
+    -- certificates and certificate authorities in the organization's member accounts. To turn them on, inventory Status
+    -- must be ENABLED. Turning them on starts setting up the access the service needs in every member account. Setup
+    -- requires AWS Organizations trusted access; if it is off, setup fails and LifecycleManagement.ProvisioningStatus is
+    -- FAILED.
+    record LifecycleManagement
+        -- ENABLED turns Certificate actions for organizations on. DISABLED turns them off.
+        Status: string
+    end
+
+    record PutInventoryConfigurationInput
+        -- The Regions to collect from.
+        RegionalScope: RegionalScope
+        -- The accounts to collect from.
+        AccountScope: AccountScope
+        -- How many days inventory data is kept, 90 to 365. When omitted, retention is set to 90 days, even if a
+        -- different value is stored.
+        DataRetentionDays: number
+        -- ENABLED turns collection on. DISABLED turns collection off and keeps an existing configuration.
+        -- If the organization has an ACM plan, DISABLED instead ends the plan at the end of the billing period. Collection
+        -- stays on until then, and the configuration's Status stays ENABLED. To see when the plan ends, read
+        -- InventoryTierConfiguration.ScheduledChange with GetInventoryConfiguration. Certificate actions for organizations
+        -- still turn off immediately. Without a plan, DISABLED turns collection off immediately.
+        -- DISABLED cannot create the organization's first configuration.
+        Status: string
+        -- Turns Certificate actions for organizations on or off. Certificate actions are the operations that act on
+        -- certificates and certificate authorities in the organization's member accounts, such as RenewMemberCertificate.
+        -- Omit it to keep the stored value.
+        LifecycleManagement: LifecycleManagement
+        -- Certificate expiry notifications. Omit it to keep the stored setting. Set Enabled to false to turn notifications
+        -- off. Members you leave out of ExpiryNotification take their defaults.
+        ExpiryNotification: InventoryExpiryNotification
+        -- The organization's ACM plan: Essentials or Pro. This API calls the ACM plan the inventory tier. Omit it to keep
+        -- the current plan. With Status ENABLED, this is the plan to subscribe to. While the organization has no plan,
+        -- such as on the first call, a call with Status ENABLED must name one. Otherwise, it returns ValidationException.
+        -- With Status DISABLED, it is ignored, and the plan ends at the end of the billing period.
+        -- Only the organization's management account can start, change, or end the plan. A delegated administrator call
+        -- that would do so returns AccessDeniedException, even when its IAM policy allows the action.
+        -- PutInventoryConfiguration never returns the plan.
+        -- A template or script that always sends the same plan undoes a plan set another way. For example, it changes an
+        -- upgrade made in the console back to the plan it sends. To leave the plan as it is, omit InventoryTier.
+        InventoryTier: string
+    end
+
+    record PutInventoryConfigurationOutput
+        -- The configuration as stored.
+        Configuration: InventoryConfiguration
+    end
+
     record RemoveTagsFromCertificateInput
         -- String that contains the ARN of the ACM Certificate with one or more tags that you want to remove. This must be of the form: arn:aws:acm:region:123456789012:certificate/12345678-1234-1234-1234-123456789012 For more information about ARNs, see Amazon Resource Names (ARNs).
         CertificateArn: string
@@ -1313,6 +2327,14 @@ local record M
     end
 
     record RenewCertificateOutput
+    end
+
+    record RenewMemberCertificateInput
+        -- The ARN of the certificate to renew.
+        CertificateArn: string
+    end
+
+    record RenewMemberCertificateOutput
     end
 
     -- One or more values in the DomainValidationOption structure is incorrect.
@@ -1339,7 +2361,7 @@ local record M
         IdempotencyToken: string
         -- The domain name that you want ACM to use to send you emails so that you can validate domain ownership.
         DomainValidationOptions: {DomainValidationOption}
-        -- You can use this parameter to specify whether to export your certificate. Certificate transparency logging opt-out is no longer available. All public certificates are recorded in a certificate transparency log. For more information, see Certificate Transparency Logging. You can export public ACM certificates to use with Amazon Web Services services as well as outside the Amazon Web Services Cloud. For more information, see Certificate Manager exportable public certificate.
+        -- You can use this parameter to specify whether to export your certificate. Certificate transparency logging opt-out is no longer available. ACM records all public certificates other than Amazon N2 certificates in a certificate transparency log. For more information, see Certificate Transparency Logging. You can export public ACM certificates to use with Amazon Web Services services as well as outside the Amazon Web Services Cloud. For more information, see Certificate Manager exportable public certificate.
         Options: CertificateOptions
         -- The Amazon Resource Name (ARN) of the private certificate authority (CA) that will be used to issue the certificate. If you do not provide an ARN and you are trying to request a private certificate, ACM will attempt to issue a public certificate. For more information about private CAs, see the Amazon Web Services Private Certificate Authority user guide. The ARN must have the following form: arn:aws:acm-pca:region:account:certificate-authority/12345678-1234-1234-1234-123456789012
         CertificateAuthorityArn: string
@@ -1349,6 +2371,10 @@ local record M
         KeyAlgorithm: string
         -- Identifies the Amazon Web Services service that manages the certificate issued by ACM.
         ManagedBy: string
+        -- The Extended Key Usage profile of the certificate. You can specify this parameter only when RootHierarchyType is N2_AMAZON_MANAGED or N2_SFG2_AMAZON_MANAGED. If you specify CertificateUsage with any other root hierarchy type, or without RootHierarchyType, the request fails with a ValidationException. CLIENT_AND_SERVER_AUTH authenticates both the client and the server. Valid for both N2 root hierarchy types. CLIENT_AUTH_ONLY authenticates only the client. Valid only for N2_AMAZON_MANAGED. Default: CLIENT_AND_SERVER_AUTH
+        CertificateUsage: string
+        -- The root hierarchy from which ACM issues the certificate. Specify one of the following values to request an Amazon N2 certificate: N2_AMAZON_MANAGED – An Amazon N2 certificate that chains to an Amazon N2 root. The maximum validity period, which is also the default, is 395 days. N2_SFG2_AMAZON_MANAGED – An Amazon N2 certificate that chains to an Amazon N2 root cross-signed by Starfield G2. The maximum validity period, which is also the default, is 98 days. You cannot specify RootHierarchyType together with CertificateAuthorityArn. If you omit this parameter, ACM issues a standard public certificate. A request that specifies any value other than N2_AMAZON_MANAGED or N2_SFG2_AMAZON_MANAGED fails with a ValidationException. An Amazon N2 certificate request must specify a ValidationMethod of DNS. Amazon N2 certificates are not recorded in a certificate transparency log. A request for a validity period longer than the maximum fails with a ValidationException. Algorithms supported for an N2 certificate request include: RSA_2048 EC_prime256v1 EC_secp384r1
+        RootHierarchyType: string
     end
 
     record RequestCertificateOutput
@@ -1371,6 +2397,14 @@ local record M
     end
 
     record ResendValidationEmailOutput
+    end
+
+    record RestoreMemberCertificateAuthorityInput
+        -- The ARN of the certificate authority to restore.
+        CertificateAuthorityArn: string
+    end
+
+    record RestoreMemberCertificateAuthorityOutput
     end
 
     record RevokeAcmeAccountInput
@@ -1401,6 +2435,41 @@ local record M
     record RevokeCertificateOutput
         -- The Amazon Resource Name (ARN) of the public or private certificate that was revoked.
         CertificateArn: string
+    end
+
+    record RevokeMemberCertificateInput
+        -- The ARN of the certificate to revoke.
+        CertificateArn: string
+        -- Why the certificate is revoked.
+        RevocationReason: string
+    end
+
+    record RevokeMemberCertificateOutput
+        -- The ARN of the revoked certificate, as ACM returns it.
+        CertificateArn: string
+    end
+
+    enum PrivateCaRevocationReason
+        "UNSPECIFIED"
+        "KEY_COMPROMISE"
+        "CERTIFICATE_AUTHORITY_COMPROMISE"
+        "AFFILIATION_CHANGED"
+        "SUPERSEDED"
+        "CESSATION_OF_OPERATION"
+        "PRIVILEGE_WITHDRAWN"
+        "A_A_COMPROMISE"
+    end
+
+    record RevokeMemberIssuedCertificateInput
+        -- The ARN of the certificate authority that issued the certificate.
+        CertificateAuthorityArn: string
+        -- The serial number of the certificate to revoke.
+        CertificateSerial: string
+        -- Why the certificate is revoked.
+        RevocationReason: string
+    end
+
+    record RevokeMemberIssuedCertificateOutput
     end
 
     enum SearchCertificatesSortBy
@@ -1547,6 +2616,251 @@ local record M
         NextToken: string
     end
 
+    enum DomainMatch
+        "EQUALS"
+        "IN_DOMAIN"
+        "CONTAINS"
+    end
+
+    -- A domain name and how to match it.
+    -- - EQUALS matches the name exactly.
+    -- - IN_DOMAIN matches the name and every name under it, at label boundaries. For example, example.com matches
+    -- www.example.com but not notexample.com.
+    -- - CONTAINS matches every name that contains the value anywhere. For example, example matches www.example.com and
+    -- notexample.org.
+    -- An asterisk is always matched literally. For example, *.example.com does not match www.example.com.
+    record DomainPredicate
+        -- The domain name, 1 to 253 characters. For CONTAINS, part of a name, 3 to 253 characters: letters, digits,
+        -- hyphens, and dots, optionally after a leading `*.`.
+        Value: string
+        -- How to match the domain name.
+        Match: string
+    end
+
+    enum InventoryKeyAlgorithm
+        "RSA_1024"
+        "RSA_2048"
+        "RSA_3072"
+        "RSA_4096"
+        "EC_prime256v1"
+        "EC_secp384r1"
+        "EC_secp521r1"
+        "ED25519"
+        "ED448"
+        "OTHER"
+    end
+
+    enum MaterialType
+        "X509_CERTIFICATE"
+    end
+
+    -- A time range that includes After and excludes Before. Set at least one of them.
+    record InventoryTimeRange
+        -- The start of the range, included.
+        After: number
+        -- The end of the range, excluded. Must be later than After.
+        Before: number
+    end
+
+    enum PrivateCaCertificateAuthorityRelationship
+        "ISSUED_BY"
+        "CA_CERTIFICATE"
+    end
+
+    -- An AWS Private Certificate Authority (AWS Private CA) certificate authority ARN and how certificates relate to it.
+    -- ISSUED_BY matches the certificates the certificate authority issued. CA_CERTIFICATE matches the certificate
+    -- authority's own certificate. Both reflect the inventory as of its last update of each certificate. An ARN the
+    -- inventory has not collected matches nothing.
+    record PrivateCaCertificateAuthorityArnPredicate
+        -- The ARN of the AWS Private CA certificate authority.
+        Value: string
+        -- How a matching certificate relates to the certificate authority.
+        Relationship: string
+    end
+
+    enum InventoryUsageStatus
+        "IN_USE"
+        "NOT_IN_USE"
+    end
+
+    -- One condition on a certificate. Set exactly one member.
+    record InventoryFilterPredicate
+        -- Matches one certificate by its identifier. Used alone, it looks up a single certificate.
+        Identifier: string
+        -- Matches the certificate's material type.
+        MaterialType: string
+        -- Matches certificates with a related resource in this account. An account outside the organization matches
+        -- nothing. When you combine it with Region, the account and the Region can come from different related resources.
+        AccountId: string
+        -- Matches certificates with a related resource in this Region. When you combine it with AccountId, the account and
+        -- the Region can come from different related resources.
+        Region: string
+        -- Matches the certificate's X509Details.IssuanceType, not the issuance type of a related resource.
+        IssuanceType: string
+        -- Matches the certificate's key algorithm.
+        KeyAlgorithm: string
+        -- IN_USE matches certificates observed in use; NOT_IN_USE matches certificates with no observed usages.
+        UsageStatus: string
+        -- Matches the certificate's X509Details.Issuer distinguished name exactly, including case. It does not
+        -- match a certificate authority ARN. To match part of the name, use IssuerWords.
+        Issuer: string
+        -- Matches the certificate's DNS subject alternative names and subject common name, without regard to case.
+        Domain: DomainPredicate
+        -- Matches certificates whose NotAfter falls in the range.
+        NotAfter: InventoryTimeRange
+        -- Matches certificates with a related resource of this type. Usage targets, such as load balancers, are
+        -- not related resources.
+        RelatedResourceType: string
+        -- Matches the certificate's HighestFindingSeverity. NOT_EVALUATED matches exactly the certificates whose
+        -- findings have not been evaluated yet.
+        HighestFindingSeverity: string
+        -- Matches certificates by the ARN of a related ACM certificate. It can match the certificate the ACM certificate
+        -- holds now, or every certificate it has held. The ARN is compared exactly, case included, as ACM reports it.
+        AcmCertificateArn: AcmCertificateArnPredicate
+        -- Matches the certificate that AWS Private Certificate Authority (AWS Private CA) issued with this certificate
+        -- ARN. The ARN is compared exactly, case included, as AWS Private CA reports it.
+        PcaCertificateArn: string
+        -- Matches certificates by the ARN of a related AWS Private CA certificate authority. It can match the certificates
+        -- the certificate authority issued, or its own certificate. The ARN is compared exactly, case included, as AWS
+        -- Private CA reports it.
+        PcaCertificateAuthorityArn: PrivateCaCertificateAuthorityArnPredicate
+        -- Matches certificates whose X509Details.Issuer distinguished name contains every word of the value. Words can be
+        -- in any order, and case does not matter.
+        -- Words are split the same way the inventory splits the issuer name: at spaces and at punctuation, such as commas,
+        -- equals signs, and hyphens. Letters joined by a period, a colon, or an apostrophe stay one word, such as
+        -- example.com, x:y, or l'exemple. Each Chinese, Japanese, or Korean (CJK) ideograph is a separate word.
+        -- Each word must match a whole word of the name. For example, amazon rsa and O=Amazon both match CN=Amazon RSA
+        -- 2048 M03,O=Amazon,C=US, but amaz does not.
+        -- The value must hold at least one letter or digit, and at most 64 words. The IssuerWords values of one filter can
+        -- hold at most 512 words in total. Some characters, such as emoji, symbols, and ideographs, each count as one word
+        -- toward these limits. IssuerWords does not match a certificate authority ARN.
+        IssuerWords: string
+        -- Matches the certificate's X509Details.SignatureAlgorithm, such as SHA256WITHRSA. The value is a free string, not
+        -- a closed list. It is compared in uppercase as a whole value, so sha256WithRSA matches SHA256WITHRSA, but SHA256
+        -- matches nothing. Leading and trailing whitespace is ignored. A certificate with no recorded signature algorithm
+        -- matches no value.
+        SignatureAlgorithm: string
+    end
+
+    enum SortField
+        "NOT_AFTER"
+        "NOT_BEFORE"
+        "USAGE_COUNT"
+        "SUBJECT"
+        "HIGHEST_FINDING_SEVERITY"
+    end
+
+    enum InventorySortOrder
+        "ASCENDING"
+        "DESCENDING"
+    end
+
+    -- Counts of a certificate's open findings by severity.
+    record FindingCounts
+        -- Open findings of critical severity.
+        Critical: number
+        -- Open findings of high severity.
+        High: number
+        -- Open findings of medium severity.
+        Medium: number
+        -- Open findings of low severity.
+        Low: number
+        -- Open findings of informational severity.
+        Informational: number
+    end
+
+    -- Who or what a certificate identifies.
+    record InventoryCertificateIdentity
+        -- The subject distinguished name. Absent for a certificate without a subject.
+        Subject: string
+        -- The names the certificate identifies, such as its DNS subject alternative names. Holds at most the first 100
+        -- names. HasAdditionalIdentifiers says whether there are more. For every name, see SubjectAlternativeNames in the
+        -- certificate's X509Details.
+        Identifiers: {string}
+        -- Whether the certificate has more identifiers than are returned in Identifiers. If true, only the first 100
+        -- are returned. If false, Identifiers holds them all.
+        HasAdditionalIdentifiers: boolean
+    end
+
+    -- When a certificate is valid.
+    record ValidityWindow
+        -- The start of the validity period.
+        NotBefore: number
+        -- The end of the validity period.
+        NotAfter: number
+    end
+
+    -- Details of an X.509 certificate.
+    record InventoryX509Details
+        -- The issuer distinguished name, exactly as in the certificate.
+        Issuer: string
+        -- The serial number. Its format is not guaranteed: compare it, but do not parse it. Its format can differ from the
+        -- format ACM or AWS Private CA reports for the same certificate.
+        SerialNumber: string
+        -- The start of the validity period.
+        NotBefore: number
+        -- The end of the validity period.
+        NotAfter: number
+        -- The subject alternative names.
+        SubjectAlternativeNames: {string}
+        -- The algorithm of the certificate's public key.
+        KeyAlgorithm: string
+        -- How the certificate was issued or brought into AWS.
+        IssuanceType: string
+        -- The algorithm the issuer used to sign the certificate, as read from the certificate, such as SHA256WITHRSA or
+        -- SHA384WITHECDSA. The values are not a closed list. Certificates from any issuer can use any signature algorithm,
+        -- and new algorithms are added over time. Absent when the algorithm was not recorded.
+        SignatureAlgorithm: string
+        -- The size of the public key in bits.
+        KeySizeBits: number
+    end
+
+    -- One certificate observed in the organization's accounts. This is a record of what was observed, not an AWS
+    -- resource.
+    record InventoryCertificate
+        -- The certificate's identifier in the inventory.
+        Identifier: string
+        -- The kind of certificate.
+        MaterialType: string
+        -- When the certificate is valid.
+        Validity: ValidityWindow
+        -- Who or what the certificate identifies.
+        Identity: InventoryCertificateIdentity
+        -- How many places the certificate was observed in use, counted when the certificate was last collected. It can lag
+        -- the TotalCount of ListInventoryUsages. It can also differ from InUseByCount in a related ACM certificate's
+        -- metadata. InUseByCount is the length of the InUseBy list in ACM when the inventory last read it, not what the
+        -- inventory observed.
+        UsageCount: number
+        -- Counts of open findings by severity. Absent until findings have been evaluated for this certificate.
+        FindingCounts: FindingCounts
+        -- Details of an X.509 certificate. Present when MaterialType is X509_CERTIFICATE.
+        X509Details: InventoryX509Details
+        -- The certificate's health. CRITICAL to INFORMATIONAL is the highest severity among the open findings of the
+        -- series in which the certificate is a current certificate. HEALTHY means rules apply and none has an open
+        -- finding. NOT_APPLICABLE means no rule applies to the certificate. NOT_EVALUATED means its findings have not been
+        -- evaluated yet. SearchInventory returns it for every certificate.
+        HighestFindingSeverity: string
+        -- How many related resources the certificate has. These are the ACM certificates, AWS Private Certificate
+        -- Authority (AWS Private CA) certificates, and AWS Private CA certificate authorities that
+        -- ListInventoryRelatedResources lists for it. It is a whole number, 0 or more, with no upper bound. 0 means the
+        -- certificate has none. It is counted each time the inventory updates the certificate, so it can lag the
+        -- TotalCount of ListInventoryRelatedResources until the next update. Absent when it has not been counted for this
+        -- certificate.
+        RelatedResourceCount: number
+    end
+
+    record SearchInventoryOutput
+        -- The certificates on this page, in the requested order.
+        Certificates: {InventoryCertificate}
+        -- Pass this value as NextToken to read the next page. Absent on the last page.
+        NextToken: string
+        -- How many certificates match the filter in total, not only on this page.
+        -- Counted when each page is read, so it can change between pages if the inventory changes.
+        TotalCount: number
+        -- Whether TotalCount is exact or a lower bound.
+        TotalCountRelation: string
+    end
+
     record TagResourceInput
         -- The ARN of the ACM resource to which the tag is to be applied.
         ResourceArn: string
@@ -1601,6 +2915,97 @@ local record M
     record UpdateCertificateOptionsOutput
     end
 
+    -- Whether issued certificates name the CRL distribution point, as in the CrlDistributionPointExtensionConfiguration
+    -- type of AWS Private Certificate Authority (AWS Private CA).
+    record PrivateCaCrlDistributionPointExtensionConfiguration
+        -- When true, certificates the certificate authority issues leave out the CRL distribution point extension.
+        OmitExtension: boolean
+    end
+
+    enum PrivateCaCrlType
+        "COMPLETE"
+        "PARTITIONED"
+    end
+
+    enum PrivateCaS3ObjectAcl
+        "PUBLIC_READ"
+        "BUCKET_OWNER_FULL_CONTROL"
+    end
+
+    -- A certificate authority's certificate revocation list (CRL), as in the CrlConfiguration type of AWS Private
+    -- Certificate Authority (AWS Private CA). For details, see CrlConfiguration in the AWS Private CA API Reference. AWS
+    -- Private CA writes CRLs to the Amazon S3 bucket named by S3BucketName in its own CrlConfiguration, which you set with
+    -- AWS Private CA in the member account.
+    record PrivateCaCrlConfiguration
+        -- Whether the certificate authority publishes a CRL.
+        Enabled: boolean
+        -- How many days a published CRL is valid, 1 to 5,000.
+        ExpirationInDays: number
+        -- A DNS name that certificates name as the CRL distribution point in place of the Amazon S3 bucket's name.
+        CustomCname: string
+        -- Who can read the CRL object in the Amazon S3 bucket.
+        S3ObjectAcl: string
+        -- Whether certificates the certificate authority issues name the CRL distribution point.
+        CrlDistributionPointExtensionConfiguration: PrivateCaCrlDistributionPointExtensionConfiguration
+        -- Whether the certificate authority publishes one complete CRL or partitioned CRLs.
+        CrlType: string
+        -- The path of the CRL in the Amazon S3 bucket.
+        CustomPath: string
+    end
+
+    -- A certificate authority's Online Certificate Status Protocol (OCSP) support, as in the OcspConfiguration type of AWS
+    -- Private Certificate Authority (AWS Private CA). For details, see OcspConfiguration in the AWS Private CA API
+    -- Reference.
+    record PrivateCaOcspConfiguration
+        -- Whether the certificate authority answers OCSP requests.
+        Enabled: boolean
+        -- A DNS name that certificates name as the OCSP responder in place of the AWS Private CA endpoint.
+        OcspCustomCname: string
+    end
+
+    -- How a certificate authority publishes revocation information, as in the RevocationConfiguration type of AWS
+    -- Private Certificate Authority (AWS Private CA). For details, see RevocationConfiguration in the AWS Private CA API
+    -- Reference.
+    record PrivateCaRevocationConfiguration
+        -- The certificate revocation list (CRL) the certificate authority maintains, if any.
+        CrlConfiguration: PrivateCaCrlConfiguration
+        -- The Online Certificate Status Protocol (OCSP) support the certificate authority provides, if any.
+        OcspConfiguration: PrivateCaOcspConfiguration
+    end
+
+    enum PrivateCaCertificateAuthorityStatus
+        "CREATING"
+        "PENDING_CERTIFICATE"
+        "ACTIVE"
+        "DELETED"
+        "DISABLED"
+        "EXPIRED"
+        "FAILED"
+    end
+
+    record UpdateMemberCertificateAuthorityInput
+        -- The ARN of the certificate authority to update.
+        CertificateAuthorityArn: string
+        -- The status to set. If you omit it, the status is unchanged. AWS Private Certificate Authority (AWS Private CA)
+        -- decides which values it accepts; see UpdateCertificateAuthority in the AWS Private CA API Reference.
+        Status: string
+        -- The revocation configuration to set. If you omit it, the configuration is unchanged.
+        RevocationConfiguration: PrivateCaRevocationConfiguration
+    end
+
+    record UpdateMemberCertificateAuthorityOutput
+    end
+
+    record UpdateMemberCertificateOptionsInput
+        -- The ARN of the certificate to update.
+        CertificateArn: string
+        -- The options to set. Set at least one. An option you omit is not sent to ACM, so it is unchanged.
+        Options: AcmCertificateOptions
+    end
+
+    record UpdateMemberCertificateOptionsOutput
+    end
+
     -- A filter statement used to search for certificates. Can contain AND, OR, NOT logical operators or a single filter.
     record CertificateFilterStatement
         -- A list of filter statements that must all be true.
@@ -1611,6 +3016,21 @@ local record M
         Not: CertificateFilterStatement
         -- A single certificate filter.
         Filter: CertificateFilter
+    end
+
+    -- A filter: one predicate, or And, Or, or Not over other statements. Set exactly one member. An And or Or list holds 1
+    -- to 15 statements. Statements nest at most 3 levels deep, and a filter holds at most 20 predicates in total. The
+    -- request's Filter is level 1. Each statement inside an And, Or, or Not is one level deeper. For example, an And of
+    -- Not statements that each hold a predicate is 3 levels deep.
+    record InventoryFilterStatement
+        -- Matches certificates that match every statement.
+        And: {InventoryFilterStatement}
+        -- Matches certificates that match at least one statement.
+        Or: {InventoryFilterStatement}
+        -- Matches certificates that do not match the statement.
+        Not: InventoryFilterStatement
+        -- Matches certificates that match the predicate.
+        Filter: InventoryFilterPredicate
     end
 
     record SearchCertificatesInput
@@ -1624,6 +3044,19 @@ local record M
         SortBy: string
         -- Specifies the order of sorted results. Valid values are ASCENDING or DESCENDING.
         SortOrder: string
+    end
+
+    record SearchInventoryInput
+        -- Which certificates to return. Omit it to return every certificate.
+        Filter: InventoryFilterStatement
+        -- The field to sort by. Defaults to NOT_AFTER.
+        SortBy: string
+        -- The sort direction. Defaults to DESCENDING.
+        SortOrder: string
+        -- The maximum number of certificates to return, 1 to 100. Defaults to 25.
+        MaxResults: number
+        -- The NextToken from the previous response, to read the next page.
+        NextToken: string
     end
 
 end

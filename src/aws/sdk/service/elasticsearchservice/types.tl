@@ -480,6 +480,34 @@ local record M
         MaintenanceSchedules: {AutoTuneMaintenanceSchedule}
     end
 
+    -- Specifies the encryption settings for the tables in a service-managed Amazon S3 Tables catalog.
+    record S3TablesEncryptionConfiguration
+        -- Whether to encrypt the tables with the AWS KMS key specified in KmsKeyArn. Accepted values true or false
+        Enabled: boolean
+        -- The ARN of the AWS KMS key to encrypt the tables with. Takes the form arn:aws:kms:region:account-id:key/key-id.
+        KmsKeyArn: string
+    end
+
+    -- Specifies the configuration for an Amazon S3 Tables catalog that the service creates and manages for the domain.
+    record ServiceManagedS3TablesCatalog
+        -- Encryption settings for the tables in the catalog.
+        EncryptionConfiguration: S3TablesEncryptionConfiguration
+    end
+
+    -- The catalog that a domain publishes to. Specify exactly one catalog type.
+    record CatalogConfiguration
+        -- An Amazon S3 Tables catalog that the service creates and manages for the domain.
+        ServiceManagedS3Tables: ServiceManagedS3TablesCatalog
+    end
+
+    -- Specifies the configuration for integrating the domain with a data catalog, so that the domain can publish its data as tables. The only supported catalog is an Amazon S3 Tables catalog that the service creates and manages for the domain.
+    record CatalogOptions
+        -- Whether the domain publishes data to the catalog. Accepted values true or false
+        Enabled: boolean
+        -- The catalog that the domain publishes to.
+        Catalog: CatalogConfiguration
+    end
+
     -- Options to specify the Cognito user and identity pools for Kibana authentication. For more information, see Amazon Cognito Authentication for Kibana.
     record CognitoOptions
         -- Specifies the option to enable Cognito for Kibana authentication.
@@ -738,6 +766,8 @@ local record M
         AdvancedOptions: {string : string}
         -- Map of LogType and LogPublishingOption, each containing options to publish a given type of Elasticsearch log.
         LogPublishingOptions: {string : LogPublishingOption}
+        -- Options for publishing the domain's data to a data catalog, such as a service-managed Amazon S3 Tables catalog.
+        CatalogOptions: CatalogOptions
         -- Options to specify configuration that will be applied to the domain endpoint.
         DomainEndpointOptions: DomainEndpointOptions
         -- Specifies advanced security options.
@@ -913,6 +943,8 @@ local record M
         AdvancedOptions: {string : string}
         -- Log publishing options for the given domain.
         LogPublishingOptions: {string : LogPublishingOption}
+        -- The catalog options for the given domain.
+        CatalogOptions: CatalogOptions
         -- The current status of the Elasticsearch domain's service software.
         ServiceSoftwareOptions: ServiceSoftwareOptions
         -- The current status of the Elasticsearch domain's endpoint options.
@@ -1424,6 +1456,14 @@ local record M
         Status: AutoTuneStatus
     end
 
+    -- The configured catalog options for the domain and their current status.
+    record CatalogOptionsStatus
+        -- The catalog options configured for the domain.
+        Options: CatalogOptions
+        -- The status of the catalog options for the domain.
+        Status: OptionStatus
+    end
+
     -- Status of the Cognito options for the specified Elasticsearch domain.
     record CognitoOptionsStatus
         -- Specifies the Cognito options for the specified Elasticsearch domain.
@@ -1552,6 +1592,8 @@ local record M
         AdvancedOptions: AdvancedOptionsStatus
         -- Log publishing options for the given domain.
         LogPublishingOptions: LogPublishingOptionsStatus
+        -- The catalog options configured for the given domain and their current status.
+        CatalogOptions: CatalogOptionsStatus
         -- Specifies the DomainEndpointOptions for the Elasticsearch domain.
         DomainEndpointOptions: DomainEndpointOptionsStatus
         -- Specifies AdvancedSecurityOptions for the domain.
@@ -2456,6 +2498,8 @@ local record M
         AccessPolicies: string
         -- Map of LogType and LogPublishingOption, each containing options to publish a given type of Elasticsearch log.
         LogPublishingOptions: {string : LogPublishingOption}
+        -- Options for publishing the domain's data to a data catalog, such as a service-managed Amazon S3 Tables catalog.
+        CatalogOptions: CatalogOptions
         -- Options to specify configuration that will be applied to the domain endpoint.
         DomainEndpointOptions: DomainEndpointOptions
         -- Specifies advanced security options.

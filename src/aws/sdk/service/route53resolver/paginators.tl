@@ -58,6 +58,24 @@ function M.items_list_firewall_domains(client, input)
     })
 end
 
+--- Returns a page iterator for listFirewallRuleDomains.
+function M.pages_list_firewall_rule_domains(client, input)
+    return paginator.pages(client, "listFirewallRuleDomains", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Domains",
+    })
+end
+
+--- Returns an item iterator for listFirewallRuleDomains.
+function M.items_list_firewall_rule_domains(client, input)
+    return paginator.items(client, "listFirewallRuleDomains", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Domains",
+    })
+end
+
 --- Returns a page iterator for listFirewallRuleGroupAssociations.
 function M.pages_list_firewall_rule_group_associations(client, input)
     return paginator.pages(client, "listFirewallRuleGroupAssociations", input, {

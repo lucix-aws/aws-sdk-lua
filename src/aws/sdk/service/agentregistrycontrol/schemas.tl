@@ -18,6 +18,14 @@ M.TagsMap = schema.new({ type = "map", map_key = prelude.String, map_value = pre
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.PublisherAssociationList = schema.new({ type = "list", list_member = M.PublisherAssociation })
+
+M.CategoryList = schema.new({ type = "list", list_member = prelude.String })
+
+M.PublisherSummaryList = schema.new({ type = "list", list_member = M.PublisherSummary })
+
+M.TagMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.RegistryRecordFilterList = schema.new({ type = "list", list_member = M.RegistryRecordFilter })
 
 M.RegistryRecordSummaryList = schema.new({ type = "list", list_member = M.RegistryRecordSummary })
@@ -116,6 +124,12 @@ M.RegistryRecordOAuthCredentialProvider = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+        returnUrl = schema.new({
+            id = id.from(_N, "RegistryRecordOAuthCredentialProvider", "returnUrl"),
+            type = "string",
+            name = "returnUrl",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -561,6 +575,12 @@ M.AgentCoreGatewaySourceDetails = schema.new({
             target_id = id.from(_N, "WorkloadIdentityDetails"),
             target = M.WorkloadIdentityDetails,
         }),
+        workloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "AgentCoreGatewaySourceDetails", "workloadIdentityTemplateArn"),
+            type = "string",
+            name = "workloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -602,6 +622,140 @@ M.AgentCoreRuntimeSourceDetails = schema.new({
             target_id = id.from(_N, "WorkloadIdentityDetails"),
             target = M.WorkloadIdentityDetails,
         }),
+        workloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "AgentCoreRuntimeSourceDetails", "workloadIdentityTemplateArn"),
+            type = "string",
+            name = "workloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssociatePublisherInput = schema.new({
+    id = id.from(_N, "AssociatePublisherRequest"),
+    type = "structure",
+    members = {
+        recordArn = schema.new({
+            id = id.from(_N, "AssociatePublisherInput", "recordArn"),
+            type = "string",
+            name = "recordArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publisherArn = schema.new({
+            id = id.from(_N, "AssociatePublisherInput", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        subdomain = schema.new({
+            id = id.from(_N, "AssociatePublisherInput", "subdomain"),
+            type = "string",
+            name = "subdomain",
+            target_id = prelude.String.id,
+        }),
+        categories = schema.new({
+            id = id.from(_N, "AssociatePublisherInput", "categories"),
+            type = "list",
+            name = "categories",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "AssociatePublisherInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.AssociatePublisherOutput = schema.new({
+    id = id.from(_N, "AssociatePublisherResponse"),
+    type = "structure",
+    members = {
+        recordArn = schema.new({
+            id = id.from(_N, "AssociatePublisherOutput", "recordArn"),
+            type = "string",
+            name = "recordArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publicIdentifier = schema.new({
+            id = id.from(_N, "AssociatePublisherOutput", "publicIdentifier"),
+            type = "string",
+            name = "publicIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publisher = schema.new({
+            id = id.from(_N, "AssociatePublisherOutput", "publisher"),
+            type = "string",
+            name = "publisher",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "AssociatePublisherOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "AssociatePublisherOutput", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConflictException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DependencyException = schema.new({
+    id = id.from(_N, "DependencyException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "server" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DependencyException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -621,47 +775,15 @@ M.InternalServerException = schema.new({
     },
 })
 
-M.ListTagsForResourceInput = schema.new({
-    id = id.from(_N, "ListTagsForResourceRequest"),
-    type = "structure",
-    members = {
-        resourceArn = schema.new({
-            id = id.from(_N, "ListTagsForResourceInput", "resourceArn"),
-            type = "string",
-            name = "resourceArn",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-    },
-})
-
-M.ListTagsForResourceOutput = schema.new({
-    id = id.from(_N, "ListTagsForResourceResponse"),
-    type = "structure",
-    members = {
-        tags = schema.new({
-            id = id.from(_N, "ListTagsForResourceOutput", "tags"),
-            type = "map",
-            name = "tags",
-            target_id = prelude.Document.id,
-            map_key = prelude.String,
-            map_value = prelude.String,
-        }),
-    },
-})
-
-M.ResourceNotFoundException = schema.new({
-    id = id.from(_N, "ResourceNotFoundException"),
+M.ServiceQuotaExceededException = schema.new({
+    id = id.from(_N, "ServiceQuotaExceededException"),
     type = "structure",
     traits = {
         [traits.ERROR] = { value = "client" },
     },
     members = {
         message = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "message"),
+            id = id.from(_N, "ServiceQuotaExceededException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -746,17 +868,723 @@ M.ValidationException = schema.new({
     },
 })
 
-M.ConflictException = schema.new({
-    id = id.from(_N, "ConflictException"),
+M.DisassociatePublisherInput = schema.new({
+    id = id.from(_N, "DisassociatePublisherRequest"),
+    type = "structure",
+    members = {
+        recordArn = schema.new({
+            id = id.from(_N, "DisassociatePublisherInput", "recordArn"),
+            type = "string",
+            name = "recordArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociatePublisherOutput = prelude.Unit
+
+M.ListPublisherAssociationsInput = schema.new({
+    id = id.from(_N, "ListPublisherAssociationsRequest"),
+    type = "structure",
+    members = {
+        publisherArn = schema.new({
+            id = id.from(_N, "ListPublisherAssociationsInput", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "publisherArn" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListPublisherAssociationsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListPublisherAssociationsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.PublisherAssociation = schema.new({
+    id = id.from(_N, "PublisherAssociation"),
+    type = "structure",
+    members = {
+        recordArn = schema.new({
+            id = id.from(_N, "PublisherAssociation", "recordArn"),
+            type = "string",
+            name = "recordArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publicIdentifier = schema.new({
+            id = id.from(_N, "PublisherAssociation", "publicIdentifier"),
+            type = "string",
+            name = "publicIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publisher = schema.new({
+            id = id.from(_N, "PublisherAssociation", "publisher"),
+            type = "string",
+            name = "publisher",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "PublisherAssociation", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "PublisherAssociation", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListPublisherAssociationsOutput = schema.new({
+    id = id.from(_N, "ListPublisherAssociationsResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListPublisherAssociationsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.PublisherAssociation,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListPublisherAssociationsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdatePublisherAssociationApprovalStatusInput = schema.new({
+    id = id.from(_N, "UpdatePublisherAssociationApprovalStatusRequest"),
+    type = "structure",
+    members = {
+        recordArn = schema.new({
+            id = id.from(_N, "UpdatePublisherAssociationApprovalStatusInput", "recordArn"),
+            type = "string",
+            name = "recordArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        approvalStatus = schema.new({
+            id = id.from(_N, "UpdatePublisherAssociationApprovalStatusInput", "approvalStatus"),
+            type = "string",
+            name = "approvalStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        approvalStatusReason = schema.new({
+            id = id.from(_N, "UpdatePublisherAssociationApprovalStatusInput", "approvalStatusReason"),
+            type = "string",
+            name = "approvalStatusReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdatePublisherAssociationApprovalStatusOutput = schema.new({
+    id = id.from(_N, "UpdatePublisherAssociationApprovalStatusResponse"),
+    type = "structure",
+})
+
+M.ListTagsForResourceInput = schema.new({
+    id = id.from(_N, "ListTagsForResourceRequest"),
+    type = "structure",
+    members = {
+        resourceArn = schema.new({
+            id = id.from(_N, "ListTagsForResourceInput", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.ListTagsForResourceOutput = schema.new({
+    id = id.from(_N, "ListTagsForResourceResponse"),
+    type = "structure",
+    members = {
+        tags = schema.new({
+            id = id.from(_N, "ListTagsForResourceOutput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
     type = "structure",
     traits = {
         [traits.ERROR] = { value = "client" },
     },
     members = {
         message = schema.new({
-            id = id.from(_N, "ConflictException", "message"),
+            id = id.from(_N, "ResourceNotFoundException", "message"),
             type = "string",
             name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.Identifier = schema.new({
+    id = id.from(_N, "Identifier"),
+    type = "union",
+    members = {
+        domain = schema.new({
+            id = id.from(_N, "Identifier", "domain"),
+            type = "string",
+            name = "domain",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreatePublisherInput = schema.new({
+    id = id.from(_N, "CreatePublisherRequest"),
+    type = "structure",
+    members = {
+        value = schema.new({
+            id = id.from(_N, "CreatePublisherInput", "value"),
+            type = "union",
+            name = "value",
+            target_id = id.from(_N, "Identifier"),
+            target = M.Identifier,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreatePublisherInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CreatePublisherInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.DomainChallenge = schema.new({
+    id = id.from(_N, "DomainChallenge"),
+    type = "structure",
+    members = {
+        recordName = schema.new({
+            id = id.from(_N, "DomainChallenge", "recordName"),
+            type = "string",
+            name = "recordName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        recordValue = schema.new({
+            id = id.from(_N, "DomainChallenge", "recordValue"),
+            type = "string",
+            name = "recordValue",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreatePublisherOutput = schema.new({
+    id = id.from(_N, "CreatePublisherResponse"),
+    type = "structure",
+    members = {
+        value = schema.new({
+            id = id.from(_N, "CreatePublisherOutput", "value"),
+            type = "union",
+            name = "value",
+            target_id = id.from(_N, "Identifier"),
+            target = M.Identifier,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "CreatePublisherOutput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.DEFAULT] = { value = "DOMAIN" },
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "CreatePublisherOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "CreatePublisherOutput", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+        domainChallenge = schema.new({
+            id = id.from(_N, "CreatePublisherOutput", "domainChallenge"),
+            type = "structure",
+            name = "domainChallenge",
+            target_id = id.from(_N, "DomainChallenge"),
+            target = M.DomainChallenge,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreatePublisherOutput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "CreatePublisherOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "CreatePublisherOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publisherArn = schema.new({
+            id = id.from(_N, "CreatePublisherOutput", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeletePublisherInput = schema.new({
+    id = id.from(_N, "DeletePublisherRequest"),
+    type = "structure",
+    members = {
+        publisherArn = schema.new({
+            id = id.from(_N, "DeletePublisherInput", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeletePublisherOutput = prelude.Unit
+
+M.GetPublisherInput = schema.new({
+    id = id.from(_N, "GetPublisherRequest"),
+    type = "structure",
+    members = {
+        publisherArn = schema.new({
+            id = id.from(_N, "GetPublisherInput", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetPublisherOutput = schema.new({
+    id = id.from(_N, "Publisher"),
+    type = "structure",
+    members = {
+        value = schema.new({
+            id = id.from(_N, "GetPublisherOutput", "value"),
+            type = "union",
+            name = "value",
+            target_id = id.from(_N, "Identifier"),
+            target = M.Identifier,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "GetPublisherOutput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.DEFAULT] = { value = "DOMAIN" },
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetPublisherOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "GetPublisherOutput", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+        domainChallenge = schema.new({
+            id = id.from(_N, "GetPublisherOutput", "domainChallenge"),
+            type = "structure",
+            name = "domainChallenge",
+            target_id = id.from(_N, "DomainChallenge"),
+            target = M.DomainChallenge,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "GetPublisherOutput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetPublisherOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetPublisherOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publisherArn = schema.new({
+            id = id.from(_N, "GetPublisherOutput", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListPublishersInput = schema.new({
+    id = id.from(_N, "ListPublishersRequest"),
+    type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListPublishersInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListPublishersInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.PublisherSummary = schema.new({
+    id = id.from(_N, "PublisherSummary"),
+    type = "structure",
+    members = {
+        value = schema.new({
+            id = id.from(_N, "PublisherSummary", "value"),
+            type = "union",
+            name = "value",
+            target_id = id.from(_N, "Identifier"),
+            target = M.Identifier,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "PublisherSummary", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.DEFAULT] = { value = "DOMAIN" },
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "PublisherSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "PublisherSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publisherArn = schema.new({
+            id = id.from(_N, "PublisherSummary", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        associationCount = schema.new({
+            id = id.from(_N, "PublisherSummary", "associationCount"),
+            type = "integer",
+            name = "associationCount",
+            target_id = prelude.Integer.id,
+        }),
+        pendingAssociationApprovalCount = schema.new({
+            id = id.from(_N, "PublisherSummary", "pendingAssociationApprovalCount"),
+            type = "integer",
+            name = "pendingAssociationApprovalCount",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ListPublishersOutput = schema.new({
+    id = id.from(_N, "ListPublishersResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListPublishersOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.PublisherSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListPublishersOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ValidatePublisherInput = schema.new({
+    id = id.from(_N, "ValidatePublisherRequest"),
+    type = "structure",
+    members = {
+        publisherArn = schema.new({
+            id = id.from(_N, "ValidatePublisherInput", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.ValidatePublisherOutput = schema.new({
+    id = id.from(_N, "ValidatePublisherResponse"),
+    type = "structure",
+    members = {
+        value = schema.new({
+            id = id.from(_N, "ValidatePublisherOutput", "value"),
+            type = "union",
+            name = "value",
+            target_id = id.from(_N, "Identifier"),
+            target = M.Identifier,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "ValidatePublisherOutput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.DEFAULT] = { value = "DOMAIN" },
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "ValidatePublisherOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "ValidatePublisherOutput", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+        domainChallenge = schema.new({
+            id = id.from(_N, "ValidatePublisherOutput", "domainChallenge"),
+            type = "structure",
+            name = "domainChallenge",
+            target_id = id.from(_N, "DomainChallenge"),
+            target = M.DomainChallenge,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "ValidatePublisherOutput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "ValidatePublisherOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "ValidatePublisherOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publisherArn = schema.new({
+            id = id.from(_N, "ValidatePublisherOutput", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RegistryRecordArtifactUpload = schema.new({
+    id = id.from(_N, "RegistryRecordArtifactUpload"),
+    type = "structure",
+    members = {
+        content = schema.new({
+            id = id.from(_N, "RegistryRecordArtifactUpload", "content"),
+            type = "blob",
+            name = "content",
+            target_id = prelude.Blob.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        sha256 = schema.new({
+            id = id.from(_N, "RegistryRecordArtifactUpload", "sha256"),
+            type = "string",
+            name = "sha256",
             target_id = prelude.String.id,
         }),
     },
@@ -788,6 +1616,47 @@ M.AgentSkillsMdDescriptor = schema.new({
     },
 })
 
+M.AgentSkillsPackageDescriptor = schema.new({
+    id = id.from(_N, "AgentSkillsPackageDescriptor"),
+    type = "structure",
+    members = {
+        source = schema.new({
+            id = id.from(_N, "AgentSkillsPackageDescriptor", "source"),
+            type = "structure",
+            name = "source",
+            target_id = id.from(_N, "DescriptorSource"),
+            target = M.DescriptorSource,
+        }),
+    },
+})
+
+M.S3SourceConfiguration = schema.new({
+    id = id.from(_N, "S3SourceConfiguration"),
+    type = "structure",
+    members = {
+        bucketOwnerAccountId = schema.new({
+            id = id.from(_N, "S3SourceConfiguration", "bucketOwnerAccountId"),
+            type = "string",
+            name = "bucketOwnerAccountId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgentSkillsSourceConfiguration = schema.new({
+    id = id.from(_N, "AgentSkillsSourceConfiguration"),
+    type = "union",
+    members = {
+        s3 = schema.new({
+            id = id.from(_N, "AgentSkillsSourceConfiguration", "s3"),
+            type = "structure",
+            name = "s3",
+            target_id = id.from(_N, "S3SourceConfiguration"),
+            target = M.S3SourceConfiguration,
+        }),
+    },
+})
+
 M.AgentSkillsAdditionalData = schema.new({
     id = id.from(_N, "AgentSkillsAdditionalData"),
     type = "structure",
@@ -798,6 +1667,26 @@ M.AgentSkillsAdditionalData = schema.new({
             name = "skillMd",
             target_id = id.from(_N, "AgentSkillsMdDescriptor"),
             target = M.AgentSkillsMdDescriptor,
+        }),
+        skillPackage = schema.new({
+            id = id.from(_N, "AgentSkillsAdditionalData", "skillPackage"),
+            type = "structure",
+            name = "skillPackage",
+            target_id = id.from(_N, "AgentSkillsPackageDescriptor"),
+            target = M.AgentSkillsPackageDescriptor,
+        }),
+        repositoryProvider = schema.new({
+            id = id.from(_N, "AgentSkillsAdditionalData", "repositoryProvider"),
+            type = "string",
+            name = "repositoryProvider",
+            target_id = prelude.String.id,
+        }),
+        sourceConfiguration = schema.new({
+            id = id.from(_N, "AgentSkillsAdditionalData", "sourceConfiguration"),
+            type = "union",
+            name = "sourceConfiguration",
+            target_id = id.from(_N, "AgentSkillsSourceConfiguration"),
+            target = M.AgentSkillsSourceConfiguration,
         }),
     },
 })
@@ -935,6 +1824,52 @@ M.McpServerDescriptor = schema.new({
     },
 })
 
+M.SignatureAgentCardAdditionalData = schema.new({
+    id = id.from(_N, "SignatureAgentCardAdditionalData"),
+    type = "structure",
+    members = {
+        category = schema.new({
+            id = id.from(_N, "SignatureAgentCardAdditionalData", "category"),
+            type = "string",
+            name = "category",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SignatureAgentCardDescriptor = schema.new({
+    id = id.from(_N, "SignatureAgentCardDescriptor"),
+    type = "structure",
+    members = {
+        data = schema.new({
+            id = id.from(_N, "SignatureAgentCardDescriptor", "data"),
+            type = "string",
+            name = "data",
+            target_id = prelude.String.id,
+        }),
+        dataSchemaVersion = schema.new({
+            id = id.from(_N, "SignatureAgentCardDescriptor", "dataSchemaVersion"),
+            type = "string",
+            name = "dataSchemaVersion",
+            target_id = prelude.String.id,
+        }),
+        source = schema.new({
+            id = id.from(_N, "SignatureAgentCardDescriptor", "source"),
+            type = "structure",
+            name = "source",
+            target_id = id.from(_N, "DescriptorSource"),
+            target = M.DescriptorSource,
+        }),
+        additionalData = schema.new({
+            id = id.from(_N, "SignatureAgentCardDescriptor", "additionalData"),
+            type = "structure",
+            name = "additionalData",
+            target_id = id.from(_N, "SignatureAgentCardAdditionalData"),
+            target = M.SignatureAgentCardAdditionalData,
+        }),
+    },
+})
+
 M.Descriptors = schema.new({
     id = id.from(_N, "Descriptors"),
     type = "structure",
@@ -981,6 +1916,118 @@ M.Descriptors = schema.new({
             target_id = id.from(_N, "AgUiDescriptor"),
             target = M.AgUiDescriptor,
         }),
+        signatureAgentCard = schema.new({
+            id = id.from(_N, "Descriptors", "signatureAgentCard"),
+            type = "structure",
+            name = "signatureAgentCard",
+            target_id = id.from(_N, "SignatureAgentCardDescriptor"),
+            target = M.SignatureAgentCardDescriptor,
+        }),
+    },
+})
+
+M.DevOpsAgentAgentSpaceSourceDetails = schema.new({
+    id = id.from(_N, "DevOpsAgentAgentSpaceSourceDetails"),
+    type = "structure",
+    members = {
+        createdAt = schema.new({
+            id = id.from(_N, "DevOpsAgentAgentSpaceSourceDetails", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "DevOpsAgentAgentSpaceSourceDetails", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.EksDeploymentSourceDetails = schema.new({
+    id = id.from(_N, "EksDeploymentSourceDetails"),
+    type = "structure",
+    members = {
+        clusterArn = schema.new({
+            id = id.from(_N, "EksDeploymentSourceDetails", "clusterArn"),
+            type = "string",
+            name = "clusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        namespace = schema.new({
+            id = id.from(_N, "EksDeploymentSourceDetails", "namespace"),
+            type = "string",
+            name = "namespace",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        deploymentName = schema.new({
+            id = id.from(_N, "EksDeploymentSourceDetails", "deploymentName"),
+            type = "string",
+            name = "deploymentName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        serviceAccountName = schema.new({
+            id = id.from(_N, "EksDeploymentSourceDetails", "serviceAccountName"),
+            type = "string",
+            name = "serviceAccountName",
+            target_id = prelude.String.id,
+        }),
+        workloadType = schema.new({
+            id = id.from(_N, "EksDeploymentSourceDetails", "workloadType"),
+            type = "string",
+            name = "workloadType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        workloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "EksDeploymentSourceDetails", "workloadIdentityTemplateArn"),
+            type = "string",
+            name = "workloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.QuickAgentSourceDetails = schema.new({
+    id = id.from(_N, "QuickAgentSourceDetails"),
+    type = "structure",
+    members = {
+        createdAt = schema.new({
+            id = id.from(_N, "QuickAgentSourceDetails", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "QuickAgentSourceDetails", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
     },
 })
 
@@ -1001,6 +2048,27 @@ M.SourceDetails = schema.new({
             name = "agentcoreGateway",
             target_id = id.from(_N, "AgentCoreGatewaySourceDetails"),
             target = M.AgentCoreGatewaySourceDetails,
+        }),
+        quickAgent = schema.new({
+            id = id.from(_N, "SourceDetails", "quickAgent"),
+            type = "structure",
+            name = "quickAgent",
+            target_id = id.from(_N, "QuickAgentSourceDetails"),
+            target = M.QuickAgentSourceDetails,
+        }),
+        devopsAgentAgentSpace = schema.new({
+            id = id.from(_N, "SourceDetails", "devopsAgentAgentSpace"),
+            type = "structure",
+            name = "devopsAgentAgentSpace",
+            target_id = id.from(_N, "DevOpsAgentAgentSpaceSourceDetails"),
+            target = M.DevOpsAgentAgentSpaceSourceDetails,
+        }),
+        eksDeployment = schema.new({
+            id = id.from(_N, "SourceDetails", "eksDeployment"),
+            type = "structure",
+            name = "eksDeployment",
+            target_id = id.from(_N, "EksDeploymentSourceDetails"),
+            target = M.EksDeploymentSourceDetails,
         }),
     },
 })
@@ -1093,9 +2161,13 @@ M.CreateRegistryRecordInput = schema.new({
             name = "descriptors",
             target_id = id.from(_N, "Descriptors"),
             target = M.Descriptors,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
+        }),
+        artifact = schema.new({
+            id = id.from(_N, "CreateRegistryRecordInput", "artifact"),
+            type = "structure",
+            name = "artifact",
+            target_id = id.from(_N, "RegistryRecordArtifactUpload"),
+            target = M.RegistryRecordArtifactUpload,
         }),
         recordVersion = schema.new({
             id = id.from(_N, "CreateRegistryRecordInput", "recordVersion"),
@@ -1136,6 +2208,57 @@ M.CreateRegistryRecordInput = schema.new({
     },
 })
 
+M.OAuth2AuthorizationData = schema.new({
+    id = id.from(_N, "OAuth2AuthorizationData"),
+    type = "structure",
+    members = {
+        authorizationUrl = schema.new({
+            id = id.from(_N, "OAuth2AuthorizationData", "authorizationUrl"),
+            type = "string",
+            name = "authorizationUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        userId = schema.new({
+            id = id.from(_N, "OAuth2AuthorizationData", "userId"),
+            type = "string",
+            name = "userId",
+            target_id = prelude.String.id,
+        }),
+        authorizationAttemptId = schema.new({
+            id = id.from(_N, "OAuth2AuthorizationData", "authorizationAttemptId"),
+            type = "string",
+            name = "authorizationAttemptId",
+            target_id = prelude.String.id,
+        }),
+        expiresAt = schema.new({
+            id = id.from(_N, "OAuth2AuthorizationData", "expiresAt"),
+            type = "timestamp",
+            name = "expiresAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.AuthorizationData = schema.new({
+    id = id.from(_N, "AuthorizationData"),
+    type = "union",
+    members = {
+        oauth2 = schema.new({
+            id = id.from(_N, "AuthorizationData", "oauth2"),
+            type = "structure",
+            name = "oauth2",
+            target_id = id.from(_N, "OAuth2AuthorizationData"),
+            target = M.OAuth2AuthorizationData,
+        }),
+    },
+})
+
 M.CreateRegistryRecordOutput = schema.new({
     id = id.from(_N, "CreateRegistryRecordResponse"),
     type = "structure",
@@ -1158,21 +2281,12 @@ M.CreateRegistryRecordOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-    },
-})
-
-M.ServiceQuotaExceededException = schema.new({
-    id = id.from(_N, "ServiceQuotaExceededException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
+        authorizationData = schema.new({
+            id = id.from(_N, "CreateRegistryRecordOutput", "authorizationData"),
+            type = "union",
+            name = "authorizationData",
+            target_id = id.from(_N, "AuthorizationData"),
+            target = M.AuthorizationData,
         }),
     },
 })
@@ -1232,6 +2346,165 @@ M.GetRegistryRecordInput = schema.new({
                 [traits.REQUIRED] = {},
                 [traits.HTTP_LABEL] = {},
             },
+        }),
+    },
+})
+
+M.RegistryRecordArtifactDownload = schema.new({
+    id = id.from(_N, "RegistryRecordArtifactDownload"),
+    type = "structure",
+    members = {
+        sha256 = schema.new({
+            id = id.from(_N, "RegistryRecordArtifactDownload", "sha256"),
+            type = "string",
+            name = "sha256",
+            target_id = prelude.String.id,
+        }),
+        downloadUrl = schema.new({
+            id = id.from(_N, "RegistryRecordArtifactDownload", "downloadUrl"),
+            type = "string",
+            name = "downloadUrl",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RegistryRecordPublisherAssociation = schema.new({
+    id = id.from(_N, "RegistryRecordPublisherAssociation"),
+    type = "structure",
+    members = {
+        publicIdentifier = schema.new({
+            id = id.from(_N, "RegistryRecordPublisherAssociation", "publicIdentifier"),
+            type = "string",
+            name = "publicIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publisherArn = schema.new({
+            id = id.from(_N, "RegistryRecordPublisherAssociation", "publisherArn"),
+            type = "string",
+            name = "publisherArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "RegistryRecordPublisherAssociation", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "RegistryRecordPublisherAssociation", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GitHubSynchronizedSource = schema.new({
+    id = id.from(_N, "GitHubSynchronizedSource"),
+    type = "structure",
+    members = {
+        url = schema.new({
+            id = id.from(_N, "GitHubSynchronizedSource", "url"),
+            type = "string",
+            name = "url",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        synchronizedAt = schema.new({
+            id = id.from(_N, "GitHubSynchronizedSource", "synchronizedAt"),
+            type = "timestamp",
+            name = "synchronizedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        commitId = schema.new({
+            id = id.from(_N, "GitHubSynchronizedSource", "commitId"),
+            type = "string",
+            name = "commitId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.S3SynchronizedSource = schema.new({
+    id = id.from(_N, "S3SynchronizedSource"),
+    type = "structure",
+    members = {
+        url = schema.new({
+            id = id.from(_N, "S3SynchronizedSource", "url"),
+            type = "string",
+            name = "url",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        synchronizedAt = schema.new({
+            id = id.from(_N, "S3SynchronizedSource", "synchronizedAt"),
+            type = "timestamp",
+            name = "synchronizedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        versionId = schema.new({
+            id = id.from(_N, "S3SynchronizedSource", "versionId"),
+            type = "string",
+            name = "versionId",
+            target_id = prelude.String.id,
+        }),
+        eTag = schema.new({
+            id = id.from(_N, "S3SynchronizedSource", "eTag"),
+            type = "string",
+            name = "eTag",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RegistryRecordSynchronizedSource = schema.new({
+    id = id.from(_N, "RegistryRecordSynchronizedSource"),
+    type = "union",
+    members = {
+        s3 = schema.new({
+            id = id.from(_N, "RegistryRecordSynchronizedSource", "s3"),
+            type = "structure",
+            name = "s3",
+            target_id = id.from(_N, "S3SynchronizedSource"),
+            target = M.S3SynchronizedSource,
+        }),
+        gitHub = schema.new({
+            id = id.from(_N, "RegistryRecordSynchronizedSource", "gitHub"),
+            type = "structure",
+            name = "gitHub",
+            target_id = id.from(_N, "GitHubSynchronizedSource"),
+            target = M.GitHubSynchronizedSource,
         }),
     },
 })
@@ -1381,6 +2654,54 @@ M.GetRegistryRecordOutput = schema.new({
             type = "string",
             name = "customMetadataSchemaComplianceStatus",
             target_id = prelude.String.id,
+        }),
+        quarantineStatus = schema.new({
+            id = id.from(_N, "GetRegistryRecordOutput", "quarantineStatus"),
+            type = "string",
+            name = "quarantineStatus",
+            target_id = prelude.String.id,
+        }),
+        quarantinedBy = schema.new({
+            id = id.from(_N, "GetRegistryRecordOutput", "quarantinedBy"),
+            type = "string",
+            name = "quarantinedBy",
+            target_id = prelude.String.id,
+        }),
+        quarantinedAt = schema.new({
+            id = id.from(_N, "GetRegistryRecordOutput", "quarantinedAt"),
+            type = "timestamp",
+            name = "quarantinedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        quarantineReason = schema.new({
+            id = id.from(_N, "GetRegistryRecordOutput", "quarantineReason"),
+            type = "string",
+            name = "quarantineReason",
+            target_id = prelude.String.id,
+        }),
+        publisherAssociation = schema.new({
+            id = id.from(_N, "GetRegistryRecordOutput", "publisherAssociation"),
+            type = "structure",
+            name = "publisherAssociation",
+            target_id = id.from(_N, "RegistryRecordPublisherAssociation"),
+            target = M.RegistryRecordPublisherAssociation,
+        }),
+        artifact = schema.new({
+            id = id.from(_N, "GetRegistryRecordOutput", "artifact"),
+            type = "structure",
+            name = "artifact",
+            target_id = id.from(_N, "RegistryRecordArtifactDownload"),
+            target = M.RegistryRecordArtifactDownload,
+        }),
+        synchronizedSource = schema.new({
+            id = id.from(_N, "GetRegistryRecordOutput", "synchronizedSource"),
+            type = "union",
+            name = "synchronizedSource",
+            target_id = id.from(_N, "RegistryRecordSynchronizedSource"),
+            target = M.RegistryRecordSynchronizedSource,
         }),
     },
 })
@@ -1602,10 +2923,23 @@ M.RegistryRecordSummary = schema.new({
             target_id = prelude.Document.id,
             list_member = M.ProvenanceSummary,
         }),
+        publisherAssociation = schema.new({
+            id = id.from(_N, "RegistryRecordSummary", "publisherAssociation"),
+            type = "structure",
+            name = "publisherAssociation",
+            target_id = id.from(_N, "RegistryRecordPublisherAssociation"),
+            target = M.RegistryRecordPublisherAssociation,
+        }),
         customMetadataSchemaComplianceStatus = schema.new({
             id = id.from(_N, "RegistryRecordSummary", "customMetadataSchemaComplianceStatus"),
             type = "string",
             name = "customMetadataSchemaComplianceStatus",
+            target_id = prelude.String.id,
+        }),
+        quarantineStatus = schema.new({
+            id = id.from(_N, "RegistryRecordSummary", "quarantineStatus"),
+            type = "string",
+            name = "quarantineStatus",
             target_id = prelude.String.id,
         }),
     },
@@ -1630,6 +2964,107 @@ M.ListRegistryRecordsOutput = schema.new({
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.QuarantineRegisteredWorkloadInput = schema.new({
+    id = id.from(_N, "QuarantineRegisteredWorkloadRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "QuarantineRegisteredWorkloadInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        recordId = schema.new({
+            id = id.from(_N, "QuarantineRegisteredWorkloadInput", "recordId"),
+            type = "string",
+            name = "recordId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        reason = schema.new({
+            id = id.from(_N, "QuarantineRegisteredWorkloadInput", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.QuarantineRegisteredWorkloadOutput = schema.new({
+    id = id.from(_N, "QuarantineRegisteredWorkloadResponse"),
+    type = "structure",
+    members = {
+        registryArn = schema.new({
+            id = id.from(_N, "QuarantineRegisteredWorkloadOutput", "registryArn"),
+            type = "string",
+            name = "registryArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        recordArn = schema.new({
+            id = id.from(_N, "QuarantineRegisteredWorkloadOutput", "recordArn"),
+            type = "string",
+            name = "recordArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        recordId = schema.new({
+            id = id.from(_N, "QuarantineRegisteredWorkloadOutput", "recordId"),
+            type = "string",
+            name = "recordId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        quarantineStatus = schema.new({
+            id = id.from(_N, "QuarantineRegisteredWorkloadOutput", "quarantineStatus"),
+            type = "string",
+            name = "quarantineStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        reason = schema.new({
+            id = id.from(_N, "QuarantineRegisteredWorkloadOutput", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        quarantineRequestedAt = schema.new({
+            id = id.from(_N, "QuarantineRegisteredWorkloadOutput", "quarantineRequestedAt"),
+            type = "timestamp",
+            name = "quarantineRequestedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1713,6 +3148,90 @@ M.SubmitRegistryRecordForApprovalOutput = schema.new({
             direct_traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.UnquarantineRegisteredWorkloadInput = schema.new({
+    id = id.from(_N, "UnquarantineRegisteredWorkloadRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "UnquarantineRegisteredWorkloadInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        recordId = schema.new({
+            id = id.from(_N, "UnquarantineRegisteredWorkloadInput", "recordId"),
+            type = "string",
+            name = "recordId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.UnquarantineRegisteredWorkloadOutput = schema.new({
+    id = id.from(_N, "UnquarantineRegisteredWorkloadResponse"),
+    type = "structure",
+    members = {
+        registryArn = schema.new({
+            id = id.from(_N, "UnquarantineRegisteredWorkloadOutput", "registryArn"),
+            type = "string",
+            name = "registryArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        recordArn = schema.new({
+            id = id.from(_N, "UnquarantineRegisteredWorkloadOutput", "recordArn"),
+            type = "string",
+            name = "recordArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        recordId = schema.new({
+            id = id.from(_N, "UnquarantineRegisteredWorkloadOutput", "recordId"),
+            type = "string",
+            name = "recordId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        quarantineStatus = schema.new({
+            id = id.from(_N, "UnquarantineRegisteredWorkloadOutput", "quarantineStatus"),
+            type = "string",
+            name = "quarantineStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdatedRegistryRecordArtifact = schema.new({
+    id = id.from(_N, "UpdatedRegistryRecordArtifact"),
+    type = "structure",
+    members = {
+        optionalValue = schema.new({
+            id = id.from(_N, "UpdatedRegistryRecordArtifact", "optionalValue"),
+            type = "structure",
+            name = "optionalValue",
+            target_id = id.from(_N, "RegistryRecordArtifactUpload"),
+            target = M.RegistryRecordArtifactUpload,
         }),
     },
 })
@@ -1825,6 +3344,19 @@ M.UpdatedA2aAgentCardDescriptor = schema.new({
     },
 })
 
+M.UpdatedAgentSkillsRepositoryProvider = schema.new({
+    id = id.from(_N, "UpdatedAgentSkillsRepositoryProvider"),
+    type = "structure",
+    members = {
+        optionalValue = schema.new({
+            id = id.from(_N, "UpdatedAgentSkillsRepositoryProvider", "optionalValue"),
+            type = "string",
+            name = "optionalValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.UpdatedAgentSkillsMdDescriptorFields = schema.new({
     id = id.from(_N, "UpdatedAgentSkillsMdDescriptorFields"),
     type = "structure",
@@ -1867,6 +3399,34 @@ M.UpdatedAgentSkillsMdDescriptor = schema.new({
     },
 })
 
+M.UpdatedAgentSkillsPackageDescriptor = schema.new({
+    id = id.from(_N, "UpdatedAgentSkillsPackageDescriptor"),
+    type = "structure",
+    members = {
+        optionalValue = schema.new({
+            id = id.from(_N, "UpdatedAgentSkillsPackageDescriptor", "optionalValue"),
+            type = "structure",
+            name = "optionalValue",
+            target_id = id.from(_N, "AgentSkillsPackageDescriptor"),
+            target = M.AgentSkillsPackageDescriptor,
+        }),
+    },
+})
+
+M.UpdatedAgentSkillsSourceConfiguration = schema.new({
+    id = id.from(_N, "UpdatedAgentSkillsSourceConfiguration"),
+    type = "structure",
+    members = {
+        optionalValue = schema.new({
+            id = id.from(_N, "UpdatedAgentSkillsSourceConfiguration", "optionalValue"),
+            type = "union",
+            name = "optionalValue",
+            target_id = id.from(_N, "AgentSkillsSourceConfiguration"),
+            target = M.AgentSkillsSourceConfiguration,
+        }),
+    },
+})
+
 M.UpdatedAgentSkillsAdditionalDataFields = schema.new({
     id = id.from(_N, "UpdatedAgentSkillsAdditionalDataFields"),
     type = "structure",
@@ -1877,6 +3437,27 @@ M.UpdatedAgentSkillsAdditionalDataFields = schema.new({
             name = "skillMd",
             target_id = id.from(_N, "UpdatedAgentSkillsMdDescriptor"),
             target = M.UpdatedAgentSkillsMdDescriptor,
+        }),
+        skillPackage = schema.new({
+            id = id.from(_N, "UpdatedAgentSkillsAdditionalDataFields", "skillPackage"),
+            type = "structure",
+            name = "skillPackage",
+            target_id = id.from(_N, "UpdatedAgentSkillsPackageDescriptor"),
+            target = M.UpdatedAgentSkillsPackageDescriptor,
+        }),
+        repositoryProvider = schema.new({
+            id = id.from(_N, "UpdatedAgentSkillsAdditionalDataFields", "repositoryProvider"),
+            type = "structure",
+            name = "repositoryProvider",
+            target_id = id.from(_N, "UpdatedAgentSkillsRepositoryProvider"),
+            target = M.UpdatedAgentSkillsRepositoryProvider,
+        }),
+        sourceConfiguration = schema.new({
+            id = id.from(_N, "UpdatedAgentSkillsAdditionalDataFields", "sourceConfiguration"),
+            type = "structure",
+            name = "sourceConfiguration",
+            target_id = id.from(_N, "UpdatedAgentSkillsSourceConfiguration"),
+            target = M.UpdatedAgentSkillsSourceConfiguration,
         }),
     },
 })
@@ -2133,6 +3714,96 @@ M.UpdatedMcpServerDescriptor = schema.new({
     },
 })
 
+M.UpdatedBotCategory = schema.new({
+    id = id.from(_N, "UpdatedBotCategory"),
+    type = "structure",
+    members = {
+        optionalValue = schema.new({
+            id = id.from(_N, "UpdatedBotCategory", "optionalValue"),
+            type = "string",
+            name = "optionalValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdatedSignatureAgentCardAdditionalDataFields = schema.new({
+    id = id.from(_N, "UpdatedSignatureAgentCardAdditionalDataFields"),
+    type = "structure",
+    members = {
+        category = schema.new({
+            id = id.from(_N, "UpdatedSignatureAgentCardAdditionalDataFields", "category"),
+            type = "structure",
+            name = "category",
+            target_id = id.from(_N, "UpdatedBotCategory"),
+            target = M.UpdatedBotCategory,
+        }),
+    },
+})
+
+M.UpdatedSignatureAgentCardAdditionalData = schema.new({
+    id = id.from(_N, "UpdatedSignatureAgentCardAdditionalData"),
+    type = "structure",
+    members = {
+        optionalValue = schema.new({
+            id = id.from(_N, "UpdatedSignatureAgentCardAdditionalData", "optionalValue"),
+            type = "structure",
+            name = "optionalValue",
+            target_id = id.from(_N, "UpdatedSignatureAgentCardAdditionalDataFields"),
+            target = M.UpdatedSignatureAgentCardAdditionalDataFields,
+        }),
+    },
+})
+
+M.UpdatedSignatureAgentCardDescriptorFields = schema.new({
+    id = id.from(_N, "UpdatedSignatureAgentCardDescriptorFields"),
+    type = "structure",
+    members = {
+        data = schema.new({
+            id = id.from(_N, "UpdatedSignatureAgentCardDescriptorFields", "data"),
+            type = "structure",
+            name = "data",
+            target_id = id.from(_N, "UpdatedDescriptorData"),
+            target = M.UpdatedDescriptorData,
+        }),
+        dataSchemaVersion = schema.new({
+            id = id.from(_N, "UpdatedSignatureAgentCardDescriptorFields", "dataSchemaVersion"),
+            type = "structure",
+            name = "dataSchemaVersion",
+            target_id = id.from(_N, "UpdatedDataSchemaVersion"),
+            target = M.UpdatedDataSchemaVersion,
+        }),
+        source = schema.new({
+            id = id.from(_N, "UpdatedSignatureAgentCardDescriptorFields", "source"),
+            type = "structure",
+            name = "source",
+            target_id = id.from(_N, "UpdatedDescriptorSource"),
+            target = M.UpdatedDescriptorSource,
+        }),
+        additionalData = schema.new({
+            id = id.from(_N, "UpdatedSignatureAgentCardDescriptorFields", "additionalData"),
+            type = "structure",
+            name = "additionalData",
+            target_id = id.from(_N, "UpdatedSignatureAgentCardAdditionalData"),
+            target = M.UpdatedSignatureAgentCardAdditionalData,
+        }),
+    },
+})
+
+M.UpdatedSignatureAgentCardDescriptor = schema.new({
+    id = id.from(_N, "UpdatedSignatureAgentCardDescriptor"),
+    type = "structure",
+    members = {
+        optionalValue = schema.new({
+            id = id.from(_N, "UpdatedSignatureAgentCardDescriptor", "optionalValue"),
+            type = "structure",
+            name = "optionalValue",
+            target_id = id.from(_N, "UpdatedSignatureAgentCardDescriptorFields"),
+            target = M.UpdatedSignatureAgentCardDescriptorFields,
+        }),
+    },
+})
+
 M.UpdatedDescriptorsFields = schema.new({
     id = id.from(_N, "UpdatedDescriptorsFields"),
     type = "structure",
@@ -2178,6 +3849,13 @@ M.UpdatedDescriptorsFields = schema.new({
             name = "agui",
             target_id = id.from(_N, "UpdatedAgUiDescriptor"),
             target = M.UpdatedAgUiDescriptor,
+        }),
+        signatureAgentCard = schema.new({
+            id = id.from(_N, "UpdatedDescriptorsFields", "signatureAgentCard"),
+            type = "structure",
+            name = "signatureAgentCard",
+            target_id = id.from(_N, "UpdatedSignatureAgentCardDescriptor"),
+            target = M.UpdatedSignatureAgentCardDescriptor,
         }),
     },
 })
@@ -2266,6 +3944,13 @@ M.UpdateRegistryRecordInput = schema.new({
             target_id = id.from(_N, "UpdatedDescriptors"),
             target = M.UpdatedDescriptors,
         }),
+        artifact = schema.new({
+            id = id.from(_N, "UpdateRegistryRecordInput", "artifact"),
+            type = "structure",
+            name = "artifact",
+            target_id = id.from(_N, "UpdatedRegistryRecordArtifact"),
+            target = M.UpdatedRegistryRecordArtifact,
+        }),
         recordVersion = schema.new({
             id = id.from(_N, "UpdateRegistryRecordInput", "recordVersion"),
             type = "string",
@@ -2283,6 +3968,12 @@ M.UpdateRegistryRecordInput = schema.new({
             id = id.from(_N, "UpdateRegistryRecordInput", "triggerSynchronization"),
             type = "boolean",
             name = "triggerSynchronization",
+            target_id = prelude.Boolean.id,
+        }),
+        forceAuthentication = schema.new({
+            id = id.from(_N, "UpdateRegistryRecordInput", "forceAuthentication"),
+            type = "boolean",
+            name = "forceAuthentication",
             target_id = prelude.Boolean.id,
         }),
         provenance = schema.new({
@@ -2440,6 +4131,40 @@ M.UpdateRegistryRecordOutput = schema.new({
             type = "string",
             name = "customMetadataSchemaComplianceStatus",
             target_id = prelude.String.id,
+        }),
+        quarantineStatus = schema.new({
+            id = id.from(_N, "UpdateRegistryRecordOutput", "quarantineStatus"),
+            type = "string",
+            name = "quarantineStatus",
+            target_id = prelude.String.id,
+        }),
+        quarantinedBy = schema.new({
+            id = id.from(_N, "UpdateRegistryRecordOutput", "quarantinedBy"),
+            type = "string",
+            name = "quarantinedBy",
+            target_id = prelude.String.id,
+        }),
+        quarantinedAt = schema.new({
+            id = id.from(_N, "UpdateRegistryRecordOutput", "quarantinedAt"),
+            type = "timestamp",
+            name = "quarantinedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        quarantineReason = schema.new({
+            id = id.from(_N, "UpdateRegistryRecordOutput", "quarantineReason"),
+            type = "string",
+            name = "quarantineReason",
+            target_id = prelude.String.id,
+        }),
+        authorizationData = schema.new({
+            id = id.from(_N, "UpdateRegistryRecordOutput", "authorizationData"),
+            type = "union",
+            name = "authorizationData",
+            target_id = id.from(_N, "AuthorizationData"),
+            target = M.AuthorizationData,
         }),
     },
 })
@@ -2745,6 +4470,12 @@ M.CreateRegistryInput = schema.new({
             target_id = id.from(_N, "AutoDetectionConfiguration"),
             target = M.AutoDetectionConfiguration,
         }),
+        recordVisibilityConfiguration = schema.new({
+            id = id.from(_N, "CreateRegistryInput", "recordVisibilityConfiguration"),
+            type = "string",
+            name = "recordVisibilityConfiguration",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -2846,6 +4577,74 @@ M.AutoDetection = schema.new({
     },
 })
 
+M.CurrentRecordVisibilityConfiguration = schema.new({
+    id = id.from(_N, "CurrentRecordVisibilityConfiguration"),
+    type = "structure",
+    members = {
+        document = schema.new({
+            id = id.from(_N, "CurrentRecordVisibilityConfiguration", "document"),
+            type = "string",
+            name = "document",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        revision = schema.new({
+            id = id.from(_N, "CurrentRecordVisibilityConfiguration", "revision"),
+            type = "string",
+            name = "revision",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PendingRecordVisibilityConfiguration = schema.new({
+    id = id.from(_N, "PendingRecordVisibilityConfiguration"),
+    type = "structure",
+    members = {
+        change = schema.new({
+            id = id.from(_N, "PendingRecordVisibilityConfiguration", "change"),
+            type = "string",
+            name = "change",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        document = schema.new({
+            id = id.from(_N, "PendingRecordVisibilityConfiguration", "document"),
+            type = "string",
+            name = "document",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RecordVisibilityConfigurationState = schema.new({
+    id = id.from(_N, "RecordVisibilityConfigurationState"),
+    type = "structure",
+    members = {
+        current = schema.new({
+            id = id.from(_N, "RecordVisibilityConfigurationState", "current"),
+            type = "structure",
+            name = "current",
+            target_id = id.from(_N, "CurrentRecordVisibilityConfiguration"),
+            target = M.CurrentRecordVisibilityConfiguration,
+        }),
+        pending = schema.new({
+            id = id.from(_N, "RecordVisibilityConfigurationState", "pending"),
+            type = "structure",
+            name = "pending",
+            target_id = id.from(_N, "PendingRecordVisibilityConfiguration"),
+            target = M.PendingRecordVisibilityConfiguration,
+        }),
+    },
+})
+
 M.GetRegistryOutput = schema.new({
     id = id.from(_N, "GetRegistryResponse"),
     type = "structure",
@@ -2932,6 +4731,13 @@ M.GetRegistryOutput = schema.new({
             name = "autoDetection",
             target_id = id.from(_N, "AutoDetection"),
             target = M.AutoDetection,
+        }),
+        recordVisibilityConfigurationState = schema.new({
+            id = id.from(_N, "GetRegistryOutput", "recordVisibilityConfigurationState"),
+            type = "structure",
+            name = "recordVisibilityConfigurationState",
+            target_id = id.from(_N, "RecordVisibilityConfigurationState"),
+            target = M.RecordVisibilityConfigurationState,
         }),
         createdAt = schema.new({
             id = id.from(_N, "GetRegistryOutput", "createdAt"),
@@ -3202,6 +5008,62 @@ M.UpdatedDiscoveryConfiguration = schema.new({
     },
 })
 
+M.RecordVisibilityConfigurationDelete = schema.new({
+    id = id.from(_N, "RecordVisibilityConfigurationDelete"),
+    type = "structure",
+    members = {
+        revision = schema.new({
+            id = id.from(_N, "RecordVisibilityConfigurationDelete", "revision"),
+            type = "string",
+            name = "revision",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RecordVisibilityConfigurationPut = schema.new({
+    id = id.from(_N, "RecordVisibilityConfigurationPut"),
+    type = "structure",
+    members = {
+        document = schema.new({
+            id = id.from(_N, "RecordVisibilityConfigurationPut", "document"),
+            type = "string",
+            name = "document",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        revision = schema.new({
+            id = id.from(_N, "RecordVisibilityConfigurationPut", "revision"),
+            type = "string",
+            name = "revision",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RecordVisibilityConfigurationUpdate = schema.new({
+    id = id.from(_N, "RecordVisibilityConfigurationUpdate"),
+    type = "union",
+    members = {
+        put = schema.new({
+            id = id.from(_N, "RecordVisibilityConfigurationUpdate", "put"),
+            type = "structure",
+            name = "put",
+            target_id = id.from(_N, "RecordVisibilityConfigurationPut"),
+            target = M.RecordVisibilityConfigurationPut,
+        }),
+        delete = schema.new({
+            id = id.from(_N, "RecordVisibilityConfigurationUpdate", "delete"),
+            type = "structure",
+            name = "delete",
+            target_id = id.from(_N, "RecordVisibilityConfigurationDelete"),
+            target = M.RecordVisibilityConfigurationDelete,
+        }),
+    },
+})
+
 M.UpdateRegistryInput = schema.new({
     id = id.from(_N, "UpdateRegistryRequest"),
     type = "structure",
@@ -3256,6 +5118,13 @@ M.UpdateRegistryInput = schema.new({
             name = "autoDetectionConfiguration",
             target_id = id.from(_N, "UpdatedAutoDetectionConfiguration"),
             target = M.UpdatedAutoDetectionConfiguration,
+        }),
+        recordVisibilityConfiguration = schema.new({
+            id = id.from(_N, "UpdateRegistryInput", "recordVisibilityConfiguration"),
+            type = "union",
+            name = "recordVisibilityConfiguration",
+            target_id = id.from(_N, "RecordVisibilityConfigurationUpdate"),
+            target = M.RecordVisibilityConfigurationUpdate,
         }),
     },
 })
@@ -3346,6 +5215,13 @@ M.UpdateRegistryOutput = schema.new({
             name = "autoDetection",
             target_id = id.from(_N, "AutoDetection"),
             target = M.AutoDetection,
+        }),
+        recordVisibilityConfigurationState = schema.new({
+            id = id.from(_N, "UpdateRegistryOutput", "recordVisibilityConfigurationState"),
+            type = "structure",
+            name = "recordVisibilityConfigurationState",
+            target_id = id.from(_N, "RecordVisibilityConfigurationState"),
+            target = M.RecordVisibilityConfigurationState,
         }),
         createdAt = schema.new({
             id = id.from(_N, "UpdateRegistryOutput", "createdAt"),
@@ -3467,6 +5343,30 @@ M.Service = schema.service({
     },
 })
 
+M.AssociatePublisher = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "AssociatePublisher"),
+    input = M.AssociatePublisherInput,
+    output = M.AssociatePublisherOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/associations" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreatePublisher = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "CreatePublisher"),
+    input = M.CreatePublisherInput,
+    output = M.CreatePublisherOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/publishers" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateRegistry = schema.operation({
     id = id.from("com.amazonaws.agentregistrycontrol", "CreateRegistry"),
     input = M.CreateRegistryInput,
@@ -3485,6 +5385,18 @@ M.CreateRegistryRecord = schema.operation({
     output = M.CreateRegistryRecordOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/registries/{registryId}/records" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeletePublisher = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "DeletePublisher"),
+    input = M.DeletePublisherInput,
+    output = M.DeletePublisherOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/publishers/{publisherArn}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -3515,6 +5427,30 @@ M.DeleteRegistryRecord = schema.operation({
     },
 })
 
+M.DisassociatePublisher = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "DisassociatePublisher"),
+    input = M.DisassociatePublisherInput,
+    output = M.DisassociatePublisherOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/associations/{recordArn+}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetPublisher = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "GetPublisher"),
+    input = M.GetPublisherInput,
+    output = M.GetPublisherOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/publishers/{publisherArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetRegistry = schema.operation({
     id = id.from("com.amazonaws.agentregistrycontrol", "GetRegistry"),
     input = M.GetRegistryInput,
@@ -3533,6 +5469,30 @@ M.GetRegistryRecord = schema.operation({
     output = M.GetRegistryRecordOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/registries/{registryId}/records/{recordId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListPublisherAssociations = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "ListPublisherAssociations"),
+    input = M.ListPublisherAssociationsInput,
+    output = M.ListPublisherAssociationsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/associations" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListPublishers = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "ListPublishers"),
+    input = M.ListPublishersInput,
+    output = M.ListPublishersOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/publishers" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -3575,6 +5535,18 @@ M.ListTagsForResource = schema.operation({
     },
 })
 
+M.QuarantineRegisteredWorkload = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "QuarantineRegisteredWorkload"),
+    input = M.QuarantineRegisteredWorkloadInput,
+    output = M.QuarantineRegisteredWorkloadOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/registries/{registryId}/records/{recordId}/quarantine" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.SubmitRegistryRecordForApproval = schema.operation({
     id = id.from("com.amazonaws.agentregistrycontrol", "SubmitRegistryRecordForApproval"),
     input = M.SubmitRegistryRecordForApprovalInput,
@@ -3599,12 +5571,36 @@ M.TagResource = schema.operation({
     },
 })
 
+M.UnquarantineRegisteredWorkload = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "UnquarantineRegisteredWorkload"),
+    input = M.UnquarantineRegisteredWorkloadInput,
+    output = M.UnquarantineRegisteredWorkloadOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/registries/{registryId}/records/{recordId}/unquarantine" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.UntagResource = schema.operation({
     id = id.from("com.amazonaws.agentregistrycontrol", "UntagResource"),
     input = M.UntagResourceInput,
     output = M.UntagResourceOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/tags/{resourceArn+}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdatePublisherAssociationApprovalStatus = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "UpdatePublisherAssociationApprovalStatus"),
+    input = M.UpdatePublisherAssociationApprovalStatusInput,
+    output = M.UpdatePublisherAssociationApprovalStatusOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/associations/{recordArn+}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -3641,6 +5637,18 @@ M.UpdateRegistryRecordStatus = schema.operation({
     output = M.UpdateRegistryRecordStatusOutput,
     traits = {
         [traits.HTTP] = { method = "PATCH", path = "/registries/{registryId}/records/{recordId}/status" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ValidatePublisher = schema.operation({
+    id = id.from("com.amazonaws.agentregistrycontrol", "ValidatePublisher"),
+    input = M.ValidatePublisherInput,
+    output = M.ValidatePublisherOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/publishers/{publisherArn}/verification" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

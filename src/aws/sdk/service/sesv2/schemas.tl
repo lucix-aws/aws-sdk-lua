@@ -1206,6 +1206,12 @@ M.DeliveryOptions = schema.new({
             name = "MaxDeliverySeconds",
             target_id = prelude.Long.id,
         }),
+        SharedPoolDeliveryMode = schema.new({
+            id = id.from(_N, "DeliveryOptions", "SharedPoolDeliveryMode"),
+            type = "string",
+            name = "SharedPoolDeliveryMode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -3587,6 +3593,19 @@ M.DeliverabilityTestReport = schema.new({
     },
 })
 
+M.DeliveryAttributes = schema.new({
+    id = id.from(_N, "DeliveryAttributes"),
+    type = "structure",
+    members = {
+        SharedPoolDeliveryMode = schema.new({
+            id = id.from(_N, "DeliveryAttributes", "SharedPoolDeliveryMode"),
+            type = "string",
+            name = "SharedPoolDeliveryMode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DisassociateEmailIdentityCertificateInput = schema.new({
     id = id.from(_N, "DisassociateEmailIdentityCertificateRequest"),
     type = "structure",
@@ -4265,6 +4284,13 @@ M.GetAccountOutput = schema.new({
             name = "PricingAttributes",
             target_id = id.from(_N, "PricingAttributes"),
             target = M.PricingAttributes,
+        }),
+        DeliveryAttributes = schema.new({
+            id = id.from(_N, "GetAccountOutput", "DeliveryAttributes"),
+            type = "structure",
+            name = "DeliveryAttributes",
+            target_id = id.from(_N, "DeliveryAttributes"),
+            target = M.DeliveryAttributes,
         }),
     },
 })
@@ -7414,6 +7440,27 @@ M.PutAccountDedicatedIpWarmupAttributesOutput = schema.new({
     type = "structure",
 })
 
+M.PutAccountDeliveryAttributesInput = schema.new({
+    id = id.from(_N, "PutAccountDeliveryAttributesRequest"),
+    type = "structure",
+    members = {
+        SharedPoolDeliveryMode = schema.new({
+            id = id.from(_N, "PutAccountDeliveryAttributesInput", "SharedPoolDeliveryMode"),
+            type = "string",
+            name = "SharedPoolDeliveryMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutAccountDeliveryAttributesOutput = schema.new({
+    id = id.from(_N, "PutAccountDeliveryAttributesResponse"),
+    type = "structure",
+})
+
 M.PutAccountDetailsInput = schema.new({
     id = id.from(_N, "PutAccountDetailsRequest"),
     type = "structure",
@@ -7618,6 +7665,12 @@ M.PutConfigurationSetDeliveryOptionsInput = schema.new({
             type = "long",
             name = "MaxDeliverySeconds",
             target_id = prelude.Long.id,
+        }),
+        SharedPoolDeliveryMode = schema.new({
+            id = id.from(_N, "PutConfigurationSetDeliveryOptionsInput", "SharedPoolDeliveryMode"),
+            type = "string",
+            name = "SharedPoolDeliveryMode",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -9869,6 +9922,18 @@ M.PutAccountDedicatedIpWarmupAttributes = schema.operation({
     output = M.PutAccountDedicatedIpWarmupAttributesOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/v2/email/account/dedicated-ips/warmup" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutAccountDeliveryAttributes = schema.operation({
+    id = id.from("com.amazonaws.sesv2", "PutAccountDeliveryAttributes"),
+    input = M.PutAccountDeliveryAttributesInput,
+    output = M.PutAccountDeliveryAttributesOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v2/email/account/delivery" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

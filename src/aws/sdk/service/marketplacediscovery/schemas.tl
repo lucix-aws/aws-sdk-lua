@@ -32,6 +32,8 @@ M.SellerEngagementList = schema.new({ type = "list", list_member = M.SellerEngag
 
 M.UseCaseList = schema.new({ type = "list", list_member = M.UseCaseEntry })
 
+M.PurchaseIndicatorList = schema.new({ type = "list", list_member = M.PurchaseIndicator })
+
 M.OfferAssociatedEntityList = schema.new({ type = "list", list_member = M.OfferAssociatedEntity })
 
 M.PurchaseOptionBadgeList = schema.new({ type = "list", list_member = M.PurchaseOptionBadge })
@@ -41,6 +43,10 @@ M.OfferSetAssociatedEntityList = schema.new({ type = "list", list_member = M.Off
 M.OfferTermsList = schema.new({ type = "list", list_member = M.OfferTerm })
 
 M.FulfillmentOptionsList = schema.new({ type = "list", list_member = M.FulfillmentOption })
+
+M.ListingAttributeTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ListingAttributeResultsList = schema.new({ type = "list", list_member = M.ListingAttributeResults })
 
 M.PurchaseOptionFilterList = schema.new({ type = "list", list_member = M.PurchaseOptionFilter })
 
@@ -90,13 +96,29 @@ M.EksAddOnOperatingSystemList = schema.new({ type = "list", list_member = M.EksA
 
 M.DataArtifactList = schema.new({ type = "list", list_member = M.DataArtifact })
 
+M.SaasDeploymentTemplateList = schema.new({ type = "list", list_member = M.SaasDeploymentTemplate })
+
 M.SageMakerModelContentTypeList = schema.new({ type = "list", list_member = prelude.String })
 
 M.SageMakerModelResponseMimeTypeList = schema.new({ type = "list", list_member = prelude.String })
 
+M.CaseStudyResourceList = schema.new({ type = "list", list_member = M.CaseStudyResource })
+
+M.TrustCenterControlDomainList = schema.new({ type = "list", list_member = prelude.String })
+
+M.TrustCenterSourceSummaryList = schema.new({ type = "list", list_member = M.TrustCenterSourceSummary })
+
+M.TrustCenterCertificationSummaryList = schema.new({ type = "list", list_member = M.TrustCenterCertificationSummary })
+
+M.UseCaseSummaryList = schema.new({ type = "list", list_member = M.UseCaseSummaryEntry })
+
 M.AmazonMachineImageSecurityGroupList = schema.new({ type = "list", list_member = M.AmazonMachineImageSecurityGroup })
 
 M.AmazonMachineImageEbsVolumeTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SpecializationTypeList = schema.new({ type = "list", list_member = M.SpecializationTypeDetail })
+
+M.CaseStudyIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.RateCardList = schema.new({ type = "list", list_member = M.RateCardItem })
 
@@ -105,6 +127,8 @@ M.DimensionLabelList = schema.new({ type = "list", list_member = M.DimensionLabe
 M.PaymentScheduleEntryList = schema.new({ type = "list", list_member = M.PaymentScheduleEntry })
 
 M.AmazonMachineImageCidrIpAddressList = schema.new({ type = "list", list_member = prelude.String })
+
+M.RegionalPriceList = schema.new({ type = "list", list_member = M.RegionalPrice })
 
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
@@ -806,6 +830,22 @@ M.PromotionalMedia = schema.new({
     },
 })
 
+M.PurchaseIndicator = schema.new({
+    id = id.from(_N, "PurchaseIndicator"),
+    type = "structure",
+    members = {
+        indicatorType = schema.new({
+            id = id.from(_N, "PurchaseIndicator", "indicatorType"),
+            type = "string",
+            name = "indicatorType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.Resource = schema.new({
     id = id.from(_N, "Resource"),
     type = "structure",
@@ -1192,6 +1232,17 @@ M.GetListingOutput = schema.new({
             list_member = M.UseCaseEntry,
             traits = {
                 [traits.REQUIRED] = {},
+            },
+        }),
+        purchaseIndicators = schema.new({
+            id = id.from(_N, "GetListingOutput", "purchaseIndicators"),
+            type = "list",
+            name = "purchaseIndicators",
+            target_id = prelude.Document.id,
+            list_member = M.PurchaseIndicator,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
             },
         }),
     },
@@ -1720,6 +1771,40 @@ M.DimensionLabel = schema.new({
     },
 })
 
+M.RegionalPrice = schema.new({
+    id = id.from(_N, "RegionalPrice"),
+    type = "structure",
+    members = {
+        region = schema.new({
+            id = id.from(_N, "RegionalPrice", "region"),
+            type = "string",
+            name = "region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "RegionalPrice", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        price = schema.new({
+            id = id.from(_N, "RegionalPrice", "price"),
+            type = "string",
+            name = "price",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.RateCardItem = schema.new({
     id = id.from(_N, "RateCardItem"),
     type = "structure",
@@ -1771,6 +1856,17 @@ M.RateCardItem = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+            },
+        }),
+        regionalPrices = schema.new({
+            id = id.from(_N, "RateCardItem", "regionalPrices"),
+            type = "list",
+            name = "regionalPrices",
+            target_id = prelude.Document.id,
+            list_member = M.RegionalPrice,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
             },
         }),
     },
@@ -2925,6 +3021,17 @@ M.GetProductOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        purchaseIndicators = schema.new({
+            id = id.from(_N, "GetProductOutput", "purchaseIndicators"),
+            type = "list",
+            name = "purchaseIndicators",
+            target_id = prelude.Document.id,
+            list_member = M.PurchaseIndicator,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
+            },
+        }),
     },
 })
 
@@ -3028,6 +3135,18 @@ M.CloudFormationFulfillmentOption = schema.new({
             type = "timestamp",
             name = "availableFromTime",
             target_id = prelude.Timestamp.id,
+        }),
+        architectureDiagramUrl = schema.new({
+            id = id.from(_N, "CloudFormationFulfillmentOption", "architectureDiagramUrl"),
+            type = "string",
+            name = "architectureDiagramUrl",
+            target_id = prelude.String.id,
+        }),
+        deploymentTemplateUrl = schema.new({
+            id = id.from(_N, "CloudFormationFulfillmentOption", "deploymentTemplateUrl"),
+            type = "string",
+            name = "deploymentTemplateUrl",
+            target_id = prelude.String.id,
         }),
         shortDescription = schema.new({
             id = id.from(_N, "CloudFormationFulfillmentOption", "shortDescription"),
@@ -3531,6 +3650,69 @@ M.ProfessionalServicesFulfillmentOption = schema.new({
     },
 })
 
+M.SaasCloudFormationDeploymentTemplate = schema.new({
+    id = id.from(_N, "SaasCloudFormationDeploymentTemplate"),
+    type = "structure",
+    members = {
+        templateName = schema.new({
+            id = id.from(_N, "SaasCloudFormationDeploymentTemplate", "templateName"),
+            type = "string",
+            name = "templateName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "SaasCloudFormationDeploymentTemplate", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        defaultStackName = schema.new({
+            id = id.from(_N, "SaasCloudFormationDeploymentTemplate", "defaultStackName"),
+            type = "string",
+            name = "defaultStackName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        templateUrl = schema.new({
+            id = id.from(_N, "SaasCloudFormationDeploymentTemplate", "templateUrl"),
+            type = "string",
+            name = "templateUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        iamPolicy = schema.new({
+            id = id.from(_N, "SaasCloudFormationDeploymentTemplate", "iamPolicy"),
+            type = "string",
+            name = "iamPolicy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SaasDeploymentTemplate = schema.new({
+    id = id.from(_N, "SaasDeploymentTemplate"),
+    type = "union",
+    members = {
+        cloudFormationDeploymentTemplate = schema.new({
+            id = id.from(_N, "SaasDeploymentTemplate", "cloudFormationDeploymentTemplate"),
+            type = "structure",
+            name = "cloudFormationDeploymentTemplate",
+            target_id = id.from(_N, "SaasCloudFormationDeploymentTemplate"),
+            target = M.SaasCloudFormationDeploymentTemplate,
+        }),
+    },
+})
+
 M.SaasFulfillmentOption = schema.new({
     id = id.from(_N, "SaasFulfillmentOption"),
     type = "structure",
@@ -3593,6 +3775,17 @@ M.SaasFulfillmentOption = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+            },
+        }),
+        deploymentTemplates = schema.new({
+            id = id.from(_N, "SaasFulfillmentOption", "deploymentTemplates"),
+            type = "list",
+            name = "deploymentTemplates",
+            target_id = prelude.Document.id,
+            list_member = M.SaasDeploymentTemplate,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
             },
         }),
     },
@@ -3896,6 +4089,624 @@ M.ListFulfillmentOptionsOutput = schema.new({
         }),
         nextToken = schema.new({
             id = id.from(_N, "ListFulfillmentOptionsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListListingAttributesInput = schema.new({
+    id = id.from(_N, "ListListingAttributesInput"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "ListListingAttributesInput", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        listingId = schema.new({
+            id = id.from(_N, "ListListingAttributesInput", "listingId"),
+            type = "string",
+            name = "listingId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        attributeTypes = schema.new({
+            id = id.from(_N, "ListListingAttributesInput", "attributeTypes"),
+            type = "list",
+            name = "attributeTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListListingAttributesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 25 },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListListingAttributesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.EngagementDates = schema.new({
+    id = id.from(_N, "EngagementDates"),
+    type = "structure",
+    members = {
+        startDate = schema.new({
+            id = id.from(_N, "EngagementDates", "startDate"),
+            type = "timestamp",
+            name = "startDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        completionDate = schema.new({
+            id = id.from(_N, "EngagementDates", "completionDate"),
+            type = "timestamp",
+            name = "completionDate",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.CaseStudyResource = schema.new({
+    id = id.from(_N, "CaseStudyResource"),
+    type = "structure",
+    members = {
+        contentType = schema.new({
+            id = id.from(_N, "CaseStudyResource", "contentType"),
+            type = "string",
+            name = "contentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "CaseStudyResource", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "CaseStudyResource", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "CaseStudyResource", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CaseStudy = schema.new({
+    id = id.from(_N, "CaseStudy"),
+    type = "structure",
+    members = {
+        caseStudyId = schema.new({
+            id = id.from(_N, "CaseStudy", "caseStudyId"),
+            type = "string",
+            name = "caseStudyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        caseStudyName = schema.new({
+            id = id.from(_N, "CaseStudy", "caseStudyName"),
+            type = "string",
+            name = "caseStudyName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        shortDescription = schema.new({
+            id = id.from(_N, "CaseStudy", "shortDescription"),
+            type = "string",
+            name = "shortDescription",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        engagementDates = schema.new({
+            id = id.from(_N, "CaseStudy", "engagementDates"),
+            type = "structure",
+            name = "engagementDates",
+            target_id = id.from(_N, "EngagementDates"),
+            target = M.EngagementDates,
+        }),
+        challenge = schema.new({
+            id = id.from(_N, "CaseStudy", "challenge"),
+            type = "string",
+            name = "challenge",
+            target_id = prelude.String.id,
+        }),
+        resolution = schema.new({
+            id = id.from(_N, "CaseStudy", "resolution"),
+            type = "string",
+            name = "resolution",
+            target_id = prelude.String.id,
+        }),
+        implementationApproach = schema.new({
+            id = id.from(_N, "CaseStudy", "implementationApproach"),
+            type = "string",
+            name = "implementationApproach",
+            target_id = prelude.String.id,
+        }),
+        outcome = schema.new({
+            id = id.from(_N, "CaseStudy", "outcome"),
+            type = "string",
+            name = "outcome",
+            target_id = prelude.String.id,
+        }),
+        resources = schema.new({
+            id = id.from(_N, "CaseStudy", "resources"),
+            type = "list",
+            name = "resources",
+            target_id = prelude.Document.id,
+            list_member = M.CaseStudyResource,
+        }),
+    },
+})
+
+M.SpecializationTypeDetail = schema.new({
+    id = id.from(_N, "SpecializationTypeDetail"),
+    type = "structure",
+    members = {
+        specializationType = schema.new({
+            id = id.from(_N, "SpecializationTypeDetail", "specializationType"),
+            type = "string",
+            name = "specializationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "SpecializationTypeDetail", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Specialization = schema.new({
+    id = id.from(_N, "Specialization"),
+    type = "structure",
+    members = {
+        specializationId = schema.new({
+            id = id.from(_N, "Specialization", "specializationId"),
+            type = "string",
+            name = "specializationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        specializationName = schema.new({
+            id = id.from(_N, "Specialization", "specializationName"),
+            type = "string",
+            name = "specializationName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "Specialization", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        specializationTypes = schema.new({
+            id = id.from(_N, "Specialization", "specializationTypes"),
+            type = "list",
+            name = "specializationTypes",
+            target_id = prelude.Document.id,
+            list_member = M.SpecializationTypeDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        caseStudyIds = schema.new({
+            id = id.from(_N, "Specialization", "caseStudyIds"),
+            type = "list",
+            name = "caseStudyIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.SpecializationCategory = schema.new({
+    id = id.from(_N, "SpecializationCategory"),
+    type = "structure",
+    members = {
+        specializationCategoryId = schema.new({
+            id = id.from(_N, "SpecializationCategory", "specializationCategoryId"),
+            type = "string",
+            name = "specializationCategoryId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        specializationCategoryName = schema.new({
+            id = id.from(_N, "SpecializationCategory", "specializationCategoryName"),
+            type = "string",
+            name = "specializationCategoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        parentSpecializationId = schema.new({
+            id = id.from(_N, "SpecializationCategory", "parentSpecializationId"),
+            type = "string",
+            name = "parentSpecializationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SpecializationDetail = schema.new({
+    id = id.from(_N, "SpecializationDetail"),
+    type = "union",
+    members = {
+        specialization = schema.new({
+            id = id.from(_N, "SpecializationDetail", "specialization"),
+            type = "structure",
+            name = "specialization",
+            target_id = id.from(_N, "Specialization"),
+            target = M.Specialization,
+        }),
+        specializationCategory = schema.new({
+            id = id.from(_N, "SpecializationDetail", "specializationCategory"),
+            type = "structure",
+            name = "specializationCategory",
+            target_id = id.from(_N, "SpecializationCategory"),
+            target = M.SpecializationCategory,
+        }),
+    },
+})
+
+M.TrustCenterCertificationAttribute = schema.new({
+    id = id.from(_N, "TrustCenterCertificationAttribute"),
+    type = "structure",
+    members = {
+        certificationType = schema.new({
+            id = id.from(_N, "TrustCenterCertificationAttribute", "certificationType"),
+            type = "string",
+            name = "certificationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "TrustCenterCertificationAttribute", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        logoUrl = schema.new({
+            id = id.from(_N, "TrustCenterCertificationAttribute", "logoUrl"),
+            type = "string",
+            name = "logoUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TrustCenterControl = schema.new({
+    id = id.from(_N, "TrustCenterControl"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "TrustCenterControl", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "TrustCenterControl", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        domains = schema.new({
+            id = id.from(_N, "TrustCenterControl", "domains"),
+            type = "list",
+            name = "domains",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TrustCenterDocumentAttribute = schema.new({
+    id = id.from(_N, "TrustCenterDocumentAttribute"),
+    type = "structure",
+    members = {
+        contentType = schema.new({
+            id = id.from(_N, "TrustCenterDocumentAttribute", "contentType"),
+            type = "string",
+            name = "contentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "TrustCenterDocumentAttribute", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "TrustCenterDocumentAttribute", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+        }),
+        subjectArea = schema.new({
+            id = id.from(_N, "TrustCenterDocumentAttribute", "subjectArea"),
+            type = "string",
+            name = "subjectArea",
+            target_id = prelude.String.id,
+        }),
+        accessType = schema.new({
+            id = id.from(_N, "TrustCenterDocumentAttribute", "accessType"),
+            type = "string",
+            name = "accessType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TrustCenterFaqAttribute = schema.new({
+    id = id.from(_N, "TrustCenterFaqAttribute"),
+    type = "structure",
+    members = {
+        question = schema.new({
+            id = id.from(_N, "TrustCenterFaqAttribute", "question"),
+            type = "string",
+            name = "question",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        answer = schema.new({
+            id = id.from(_N, "TrustCenterFaqAttribute", "answer"),
+            type = "string",
+            name = "answer",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        subjectArea = schema.new({
+            id = id.from(_N, "TrustCenterFaqAttribute", "subjectArea"),
+            type = "string",
+            name = "subjectArea",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.TrustCenterSource = schema.new({
+    id = id.from(_N, "TrustCenterSource"),
+    type = "structure",
+    members = {
+        contentType = schema.new({
+            id = id.from(_N, "TrustCenterSource", "contentType"),
+            type = "string",
+            name = "contentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "TrustCenterSource", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "TrustCenterSource", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+        }),
+        provider = schema.new({
+            id = id.from(_N, "TrustCenterSource", "provider"),
+            type = "string",
+            name = "provider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TrustCenterUpdateAttribute = schema.new({
+    id = id.from(_N, "TrustCenterUpdateAttribute"),
+    type = "structure",
+    members = {
+        title = schema.new({
+            id = id.from(_N, "TrustCenterUpdateAttribute", "title"),
+            type = "string",
+            name = "title",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "TrustCenterUpdateAttribute", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publishedTime = schema.new({
+            id = id.from(_N, "TrustCenterUpdateAttribute", "publishedTime"),
+            type = "timestamp",
+            name = "publishedTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListingAttributeResults = schema.new({
+    id = id.from(_N, "ListingAttributeResults"),
+    type = "union",
+    members = {
+        caseStudy = schema.new({
+            id = id.from(_N, "ListingAttributeResults", "caseStudy"),
+            type = "structure",
+            name = "caseStudy",
+            target_id = id.from(_N, "CaseStudy"),
+            target = M.CaseStudy,
+        }),
+        specializationDetail = schema.new({
+            id = id.from(_N, "ListingAttributeResults", "specializationDetail"),
+            type = "union",
+            name = "specializationDetail",
+            target_id = id.from(_N, "SpecializationDetail"),
+            target = M.SpecializationDetail,
+        }),
+        trustCenterSource = schema.new({
+            id = id.from(_N, "ListingAttributeResults", "trustCenterSource"),
+            type = "structure",
+            name = "trustCenterSource",
+            target_id = id.from(_N, "TrustCenterSource"),
+            target = M.TrustCenterSource,
+        }),
+        trustCenterCertification = schema.new({
+            id = id.from(_N, "ListingAttributeResults", "trustCenterCertification"),
+            type = "structure",
+            name = "trustCenterCertification",
+            target_id = id.from(_N, "TrustCenterCertificationAttribute"),
+            target = M.TrustCenterCertificationAttribute,
+        }),
+        trustCenterDocument = schema.new({
+            id = id.from(_N, "ListingAttributeResults", "trustCenterDocument"),
+            type = "structure",
+            name = "trustCenterDocument",
+            target_id = id.from(_N, "TrustCenterDocumentAttribute"),
+            target = M.TrustCenterDocumentAttribute,
+        }),
+        trustCenterControl = schema.new({
+            id = id.from(_N, "ListingAttributeResults", "trustCenterControl"),
+            type = "structure",
+            name = "trustCenterControl",
+            target_id = id.from(_N, "TrustCenterControl"),
+            target = M.TrustCenterControl,
+        }),
+        trustCenterFaq = schema.new({
+            id = id.from(_N, "ListingAttributeResults", "trustCenterFaq"),
+            type = "structure",
+            name = "trustCenterFaq",
+            target_id = id.from(_N, "TrustCenterFaqAttribute"),
+            target = M.TrustCenterFaqAttribute,
+        }),
+        trustCenterUpdate = schema.new({
+            id = id.from(_N, "ListingAttributeResults", "trustCenterUpdate"),
+            type = "structure",
+            name = "trustCenterUpdate",
+            target_id = id.from(_N, "TrustCenterUpdateAttribute"),
+            target = M.TrustCenterUpdateAttribute,
+        }),
+    },
+})
+
+M.ListListingAttributesOutput = schema.new({
+    id = id.from(_N, "ListListingAttributesOutput"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "ListListingAttributesOutput", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        listingAttributes = schema.new({
+            id = id.from(_N, "ListListingAttributesOutput", "listingAttributes"),
+            type = "list",
+            name = "listingAttributes",
+            target_id = prelude.Document.id,
+            list_member = M.ListingAttributeResults,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListListingAttributesOutput", "nextToken"),
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
@@ -4308,6 +5119,191 @@ M.ListingSummaryAssociatedEntity = schema.new({
     },
 })
 
+M.CaseStudiesSummary = schema.new({
+    id = id.from(_N, "CaseStudiesSummary"),
+    type = "structure",
+    members = {
+        caseStudyCount = schema.new({
+            id = id.from(_N, "CaseStudiesSummary", "caseStudyCount"),
+            type = "long",
+            name = "caseStudyCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TrustCenterCertificationSummary = schema.new({
+    id = id.from(_N, "TrustCenterCertificationSummary"),
+    type = "structure",
+    members = {
+        certificationType = schema.new({
+            id = id.from(_N, "TrustCenterCertificationSummary", "certificationType"),
+            type = "string",
+            name = "certificationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "TrustCenterCertificationSummary", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        logoUrl = schema.new({
+            id = id.from(_N, "TrustCenterCertificationSummary", "logoUrl"),
+            type = "string",
+            name = "logoUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TrustCenterSourceSummary = schema.new({
+    id = id.from(_N, "TrustCenterSourceSummary"),
+    type = "structure",
+    members = {
+        contentType = schema.new({
+            id = id.from(_N, "TrustCenterSourceSummary", "contentType"),
+            type = "string",
+            name = "contentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "TrustCenterSourceSummary", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "TrustCenterSourceSummary", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+        }),
+        provider = schema.new({
+            id = id.from(_N, "TrustCenterSourceSummary", "provider"),
+            type = "string",
+            name = "provider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TrustCenterSummary = schema.new({
+    id = id.from(_N, "TrustCenterSummary"),
+    type = "structure",
+    members = {
+        sourceSummaries = schema.new({
+            id = id.from(_N, "TrustCenterSummary", "sourceSummaries"),
+            type = "list",
+            name = "sourceSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.TrustCenterSourceSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        certificationSummaries = schema.new({
+            id = id.from(_N, "TrustCenterSummary", "certificationSummaries"),
+            type = "list",
+            name = "certificationSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.TrustCenterCertificationSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        totalCertificationCount = schema.new({
+            id = id.from(_N, "TrustCenterSummary", "totalCertificationCount"),
+            type = "long",
+            name = "totalCertificationCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UseCaseInformation = schema.new({
+    id = id.from(_N, "UseCaseInformation"),
+    type = "structure",
+    members = {
+        displayName = schema.new({
+            id = id.from(_N, "UseCaseInformation", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "UseCaseInformation", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UseCaseSummaryEntry = schema.new({
+    id = id.from(_N, "UseCaseSummaryEntry"),
+    type = "structure",
+    members = {
+        useCase = schema.new({
+            id = id.from(_N, "UseCaseSummaryEntry", "useCase"),
+            type = "structure",
+            name = "useCase",
+            target_id = id.from(_N, "UseCaseInformation"),
+            target = M.UseCaseInformation,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UseCaseSummary = schema.new({
+    id = id.from(_N, "UseCaseSummary"),
+    type = "structure",
+    members = {
+        useCases = schema.new({
+            id = id.from(_N, "UseCaseSummary", "useCases"),
+            type = "list",
+            name = "useCases",
+            target_id = prelude.Document.id,
+            list_member = M.UseCaseSummaryEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ListingSummary = schema.new({
     id = id.from(_N, "ListingSummary"),
     type = "structure",
@@ -4436,6 +5432,34 @@ M.ListingSummary = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        trustCenterSummary = schema.new({
+            id = id.from(_N, "ListingSummary", "trustCenterSummary"),
+            type = "structure",
+            name = "trustCenterSummary",
+            target_id = id.from(_N, "TrustCenterSummary"),
+            target = M.TrustCenterSummary,
+        }),
+        caseStudiesSummary = schema.new({
+            id = id.from(_N, "ListingSummary", "caseStudiesSummary"),
+            type = "structure",
+            name = "caseStudiesSummary",
+            target_id = id.from(_N, "CaseStudiesSummary"),
+            target = M.CaseStudiesSummary,
+        }),
+        useCaseSummary = schema.new({
+            id = id.from(_N, "ListingSummary", "useCaseSummary"),
+            type = "structure",
+            name = "useCaseSummary",
+            target_id = id.from(_N, "UseCaseSummary"),
+            target = M.UseCaseSummary,
+        }),
+        sellerEngagements = schema.new({
+            id = id.from(_N, "ListingSummary", "sellerEngagements"),
+            type = "list",
+            name = "sellerEngagements",
+            target_id = prelude.Document.id,
+            list_member = M.SellerEngagement,
         }),
     },
 })
@@ -4569,6 +5593,19 @@ M.ListFulfillmentOptions = schema.operation({
     output = M.ListFulfillmentOptionsOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/2026-02-05/listFulfillmentOptions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "aws.auth#sigv4a" },
+        },
+    },
+})
+
+M.ListListingAttributes = schema.operation({
+    id = id.from("com.amazonaws.marketplacediscovery", "ListListingAttributes"),
+    input = M.ListListingAttributesInput,
+    output = M.ListListingAttributesOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2026-02-05/listListingAttributes" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
             { scheme_id = "aws.auth#sigv4a" },

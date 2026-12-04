@@ -22,6 +22,24 @@ function M.items_list_centralization_rules_for_organization(client, input)
     })
 end
 
+--- Returns a page iterator for listConnectors.
+function M.pages_list_connectors(client, input)
+    return paginator.pages(client, "listConnectors", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ConnectorSummaries",
+    })
+end
+
+--- Returns an item iterator for listConnectors.
+function M.items_list_connectors(client, input)
+    return paginator.items(client, "listConnectors", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ConnectorSummaries",
+    })
+end
+
 --- Returns a page iterator for listDatasetIntegrations.
 function M.pages_list_dataset_integrations(client, input)
     return paginator.pages(client, "listDatasetIntegrations", input, {
@@ -145,6 +163,24 @@ function M.items_list_telemetry_rules_for_organization(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "TelemetryRuleSummaries",
+    })
+end
+
+--- Returns a page iterator for listThirdPartyTelemetryEnrichments.
+function M.pages_list_third_party_telemetry_enrichments(client, input)
+    return paginator.pages(client, "listThirdPartyTelemetryEnrichments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "TelemetryEnrichments",
+    })
+end
+
+--- Returns an item iterator for listThirdPartyTelemetryEnrichments.
+function M.items_list_third_party_telemetry_enrichments(client, input)
+    return paginator.items(client, "listThirdPartyTelemetryEnrichments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "TelemetryEnrichments",
     })
 end
 

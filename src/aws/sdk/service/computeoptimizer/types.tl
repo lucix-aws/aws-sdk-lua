@@ -1116,6 +1116,7 @@ local record M
         "RecommendationOptionsEstimatedMonthlySavingsCurrencyAfterDiscounts"
         "RecommendationOptionsEstimatedMonthlySavingsValueAfterDiscounts"
         "EffectiveRecommendationPreferencesLookBackPeriod"
+        "UtilizationMetricsVolumeConsumedBytesMaximum"
     end
 
     enum EBSFilterName
@@ -1475,6 +1476,7 @@ local record M
         "Finding"
         "FindingDescription"
         "Tags"
+        "UtilizationMetricsVolumeConsumedBytesMaximum"
     end
 
     enum IdleRecommendationFilterName
@@ -2010,8 +2012,8 @@ local record M
     record VolumeConfiguration
         -- The volume type.
         -- The volume types can be the following:
-        -- General Purpose SSD gp2 and gp3
-        -- Provisioned IOPS SSD io1, io2, and io2 Block Express
+        -- General Purpose SSD gp2, gp3, and gp3a
+        -- Provisioned IOPS SSD io1, io2, io2 Block Express, and io2a
         -- Throughput Optimized HDD st1
         -- Cold HDD sc1
         -- Magnetic volumes standard
@@ -2072,6 +2074,7 @@ local record M
         "VolumeWriteBytesPerSecond"
         "VolumeIOPSExceeded"
         "VolumeThroughputExceeded"
+        "VolumeConsumedBytes"
     end
 
     -- Describes a utilization metric of an Amazon Elastic Block Store (Amazon EBS)
@@ -2104,6 +2107,9 @@ local record M
         -- time. A value of 1 means the provisioned throughput was exceeded;
         -- a value of 0 means it was not.
         -- Unit: None
+        -- VolumeConsumedBytes - The peak bytes consumed on the volume in
+        -- a specified period of time.
+        -- Unit: Bytes
         name: string
         -- The statistic of the utilization metric.
         -- The Compute Optimizer API, Command Line Interface (CLI), and SDKs
@@ -2177,10 +2183,11 @@ local record M
         currentConfiguration: VolumeConfiguration
         -- The finding classification of the volume.
         -- Findings for volumes include:
-        -- NotOptimized
-        -- —A volume is
-        -- considered not optimized when Compute Optimizer identifies a recommendation
-        -- that can provide better performance for your workload.
+        -- NotOptimized - A volume is considered not optimized when
+        -- Compute Optimizer identifies a recommendation that can provide better
+        -- performance or cost for your workload. If the top recommendation for a volume is
+        -- gp3a or io2a, the finding is
+        -- NotOptimized.
         -- Optimized
         -- —An volume is
         -- considered optimized when Compute Optimizer determines that the volume is
@@ -3388,6 +3395,7 @@ local record M
         "SetTypeCmds"
         "ElastiCacheProcessingUnits"
         "CurrConnections"
+        "VolumeConsumedBytes"
     end
 
     -- Describes the utilization metric of an idle resource.

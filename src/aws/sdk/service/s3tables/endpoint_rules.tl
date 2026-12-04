@@ -4,12 +4,6 @@ return
 {
     version = "1.0",
     parameters = {
-        Region = {
-            builtIn = "AWS::Region",
-            required = false,
-            documentation = "The AWS region used to dispatch the request.",
-            type = "string",
-        },
         UseDualStack = {
             builtIn = "AWS::UseDualStack",
             required = true,
@@ -30,8 +24,379 @@ return
             documentation = "Override the endpoint used to send this request",
             type = "string",
         },
+        Region = {
+            builtIn = "AWS::Region",
+            required = false,
+            documentation = "The AWS region used to dispatch the request.",
+            type = "string",
+        },
+        IsPutRowsEndpoint = {
+            required = false,
+            documentation = "Set by the operations that the S3 Tables data plane serves, such as PutRows, to select the data-plane endpoint. Left unset by every other operation.",
+            type = "boolean",
+        },
+        TableResourceArn = {
+            required = false,
+            documentation = "The ARN of the table that the request addresses. Its account ID becomes the first label of the data-plane hostname.",
+            type = "string",
+        },
     },
     rules = {
+        {
+            conditions = {
+                {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "Endpoint",
+                        },
+                    },
+                },
+                {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "IsPutRowsEndpoint",
+                        },
+                    },
+                },
+                {
+                    fn = "booleanEquals",
+                    argv = {
+                        {
+                            ref = "IsPutRowsEndpoint",
+                        },
+                        true,
+                    },
+                },
+                {
+                    fn = "parseURL",
+                    argv = {
+                        {
+                            ref = "Endpoint",
+                        },
+                    },
+                    assign = "ParsedEndpoint",
+                },
+                {
+                    fn = "substring",
+                    argv = {
+                        {
+                            fn = "getAttr",
+                            argv = {
+                                {
+                                    ref = "ParsedEndpoint",
+                                },
+                                "authority",
+                            },
+                        },
+                        0,
+                        8,
+                        false,
+                    },
+                    assign = "OverrideAuthorityPrefix",
+                },
+                {
+                    fn = "stringEquals",
+                    argv = {
+                        {
+                            ref = "OverrideAuthorityPrefix",
+                        },
+                        "putrows.",
+                    },
+                },
+            },
+            rules = {
+                {
+                    conditions = {
+                        {
+                            fn = "isSet",
+                            argv = {
+                                {
+                                    ref = "TableResourceArn",
+                                },
+                            },
+                        },
+                        {
+                            fn = "aws.parseArn",
+                            argv = {
+                                {
+                                    ref = "TableResourceArn",
+                                },
+                            },
+                            assign = "ParsedTableResourceArn",
+                        },
+                        {
+                            fn = "stringEquals",
+                            argv = {
+                                {
+                                    fn = "getAttr",
+                                    argv = {
+                                        {
+                                            ref = "ParsedTableResourceArn",
+                                        },
+                                        "service",
+                                    },
+                                },
+                                "s3tables",
+                            },
+                        },
+                        {
+                            fn = "getAttr",
+                            argv = {
+                                {
+                                    ref = "ParsedTableResourceArn",
+                                },
+                                "accountId",
+                            },
+                            assign = "TableResourceAccountId",
+                        },
+                        {
+                            fn = "isValidHostLabel",
+                            argv = {
+                                {
+                                    ref = "TableResourceAccountId",
+                                },
+                                false,
+                            },
+                        },
+                    },
+                    endpoint = {
+                        url = "{ParsedEndpoint#scheme}://{TableResourceAccountId}.{ParsedEndpoint#authority}{ParsedEndpoint#path}",
+                        properties = {},
+                        headers = {},
+                    },
+                    type = "endpoint",
+                },
+                {
+                    conditions = {},
+                    error = "The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID",
+                    type = "error",
+                },
+            },
+            type = "tree",
+        },
+        {
+            conditions = {
+                {
+                    fn = "not",
+                    argv = {
+                        {
+                            fn = "isSet",
+                            argv = {
+                                {
+                                    ref = "Endpoint",
+                                },
+                            },
+                        },
+                    },
+                },
+                {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "IsPutRowsEndpoint",
+                        },
+                    },
+                },
+                {
+                    fn = "booleanEquals",
+                    argv = {
+                        {
+                            ref = "IsPutRowsEndpoint",
+                        },
+                        true,
+                    },
+                },
+                {
+                    fn = "isSet",
+                    argv = {
+                        {
+                            ref = "Region",
+                        },
+                    },
+                },
+                {
+                    fn = "aws.partition",
+                    argv = {
+                        {
+                            ref = "Region",
+                        },
+                    },
+                    assign = "PartitionResult",
+                },
+            },
+            rules = {
+                {
+                    conditions = {
+                        {
+                            fn = "isSet",
+                            argv = {
+                                {
+                                    ref = "TableResourceArn",
+                                },
+                            },
+                        },
+                        {
+                            fn = "aws.parseArn",
+                            argv = {
+                                {
+                                    ref = "TableResourceArn",
+                                },
+                            },
+                            assign = "ParsedTableResourceArn",
+                        },
+                        {
+                            fn = "stringEquals",
+                            argv = {
+                                {
+                                    fn = "getAttr",
+                                    argv = {
+                                        {
+                                            ref = "ParsedTableResourceArn",
+                                        },
+                                        "service",
+                                    },
+                                },
+                                "s3tables",
+                            },
+                        },
+                        {
+                            fn = "getAttr",
+                            argv = {
+                                {
+                                    ref = "ParsedTableResourceArn",
+                                },
+                                "accountId",
+                            },
+                            assign = "TableResourceAccountId",
+                        },
+                        {
+                            fn = "isValidHostLabel",
+                            argv = {
+                                {
+                                    ref = "TableResourceAccountId",
+                                },
+                                false,
+                            },
+                        },
+                    },
+                    rules = {
+                        {
+                            conditions = {
+                                {
+                                    fn = "not",
+                                    argv = {
+                                        {
+                                            fn = "stringEquals",
+                                            argv = {
+                                                {
+                                                    fn = "getAttr",
+                                                    argv = {
+                                                        {
+                                                            ref = "ParsedTableResourceArn",
+                                                        },
+                                                        "partition",
+                                                    },
+                                                },
+                                                {
+                                                    fn = "getAttr",
+                                                    argv = {
+                                                        {
+                                                            ref = "PartitionResult",
+                                                        },
+                                                        "name",
+                                                    },
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                            error = "The addressed ARN is in partition {ParsedTableResourceArn#partition} but the client resolves to {PartitionResult#name}",
+                            type = "error",
+                        },
+                        {
+                            conditions = {
+                                {
+                                    fn = "not",
+                                    argv = {
+                                        {
+                                            fn = "stringEquals",
+                                            argv = {
+                                                {
+                                                    fn = "getAttr",
+                                                    argv = {
+                                                        {
+                                                            ref = "ParsedTableResourceArn",
+                                                        },
+                                                        "region",
+                                                    },
+                                                },
+                                                "{Region}",
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                            error = "The addressed ARN is in region {ParsedTableResourceArn#region} but the client is configured for {Region}",
+                            type = "error",
+                        },
+                        {
+                            conditions = {
+                                {
+                                    fn = "booleanEquals",
+                                    argv = {
+                                        {
+                                            ref = "UseFIPS",
+                                        },
+                                        true,
+                                    },
+                                },
+                            },
+                            endpoint = {
+                                url = "https://{TableResourceAccountId}.putrows.s3tables-data-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                properties = {
+                                    authSchemes = {
+                                        {
+                                            name = "sigv4",
+                                            signingName = "s3tables",
+                                            signingRegion = "{Region}",
+                                        },
+                                    },
+                                },
+                                headers = {},
+                            },
+                            type = "endpoint",
+                        },
+                        {
+                            conditions = {},
+                            endpoint = {
+                                url = "https://{TableResourceAccountId}.putrows.s3tables-data.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                properties = {
+                                    authSchemes = {
+                                        {
+                                            name = "sigv4",
+                                            signingName = "s3tables",
+                                            signingRegion = "{Region}",
+                                        },
+                                    },
+                                },
+                                headers = {},
+                            },
+                            type = "endpoint",
+                        },
+                    },
+                    type = "tree",
+                },
+                {
+                    conditions = {},
+                    error = "The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID",
+                    type = "error",
+                },
+            },
+            type = "tree",
+        },
         {
             conditions = {
                 {
@@ -180,18 +545,12 @@ return
                                             rules = {
                                                 {
                                                     conditions = {},
-                                                    rules = {
-                                                        {
-                                                            conditions = {},
-                                                            endpoint = {
-                                                                url = "https://s3tables-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
-                                                                properties = {},
-                                                                headers = {},
-                                                            },
-                                                            type = "endpoint",
-                                                        },
+                                                    endpoint = {
+                                                        url = "https://s3tables-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                        properties = {},
+                                                        headers = {},
                                                     },
-                                                    type = "tree",
+                                                    type = "endpoint",
                                                 },
                                             },
                                             type = "tree",
@@ -213,6 +572,15 @@ return
                                                     ref = "UseFIPS",
                                                 },
                                                 true,
+                                            },
+                                        },
+                                        {
+                                            fn = "booleanEquals",
+                                            argv = {
+                                                {
+                                                    ref = "UseDualStack",
+                                                },
+                                                false,
                                             },
                                         },
                                     },
@@ -238,18 +606,12 @@ return
                                             rules = {
                                                 {
                                                     conditions = {},
-                                                    rules = {
-                                                        {
-                                                            conditions = {},
-                                                            endpoint = {
-                                                                url = "https://s3tables-fips.{Region}.{PartitionResult#dnsSuffix}",
-                                                                properties = {},
-                                                                headers = {},
-                                                            },
-                                                            type = "endpoint",
-                                                        },
+                                                    endpoint = {
+                                                        url = "https://s3tables-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                        properties = {},
+                                                        headers = {},
                                                     },
-                                                    type = "tree",
+                                                    type = "endpoint",
                                                 },
                                             },
                                             type = "tree",
@@ -264,6 +626,15 @@ return
                                 },
                                 {
                                     conditions = {
+                                        {
+                                            fn = "booleanEquals",
+                                            argv = {
+                                                {
+                                                    ref = "UseFIPS",
+                                                },
+                                                false,
+                                            },
+                                        },
                                         {
                                             fn = "booleanEquals",
                                             argv = {
@@ -296,18 +667,12 @@ return
                                             rules = {
                                                 {
                                                     conditions = {},
-                                                    rules = {
-                                                        {
-                                                            conditions = {},
-                                                            endpoint = {
-                                                                url = "https://s3tables.{Region}.{PartitionResult#dualStackDnsSuffix}",
-                                                                properties = {},
-                                                                headers = {},
-                                                            },
-                                                            type = "endpoint",
-                                                        },
+                                                    endpoint = {
+                                                        url = "https://s3tables.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                        properties = {},
+                                                        headers = {},
                                                     },
-                                                    type = "tree",
+                                                    type = "endpoint",
                                                 },
                                             },
                                             type = "tree",
@@ -322,18 +687,12 @@ return
                                 },
                                 {
                                     conditions = {},
-                                    rules = {
-                                        {
-                                            conditions = {},
-                                            endpoint = {
-                                                url = "https://s3tables.{Region}.{PartitionResult#dnsSuffix}",
-                                                properties = {},
-                                                headers = {},
-                                            },
-                                            type = "endpoint",
-                                        },
+                                    endpoint = {
+                                        url = "https://s3tables.{Region}.{PartitionResult#dnsSuffix}",
+                                        properties = {},
+                                        headers = {},
                                     },
-                                    type = "tree",
+                                    type = "endpoint",
                                 },
                             },
                             type = "tree",

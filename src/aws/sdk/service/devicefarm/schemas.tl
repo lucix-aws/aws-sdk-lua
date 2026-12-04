@@ -1233,6 +1233,12 @@ M.Device = schema.new({
             name = "platform",
             target_id = prelude.String.id,
         }),
+        type = schema.new({
+            id = id.from(_N, "Device", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+        }),
         os = schema.new({
             id = id.from(_N, "Device", "os"),
             type = "string",

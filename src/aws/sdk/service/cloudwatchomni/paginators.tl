@@ -94,6 +94,24 @@ function M.items_list_alerts(client, input)
     })
 end
 
+--- Returns a page iterator for listAnomalies.
+function M.pages_list_anomalies(client, input)
+    return paginator.pages(client, "listAnomalies", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listAnomalies.
+function M.items_list_anomalies(client, input)
+    return paginator.items(client, "listAnomalies", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
 --- Returns a page iterator for listDomainAccessGrantsForOrganization.
 function M.pages_list_domain_access_grants_for_organization(client, input)
     return paginator.pages(client, "listDomainAccessGrantsForOrganization", input, {
@@ -130,6 +148,42 @@ function M.items_list_domains(client, input)
     })
 end
 
+--- Returns a page iterator for listExperimentRuns.
+function M.pages_list_experiment_runs(client, input)
+    return paginator.pages(client, "listExperimentRuns", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listExperimentRuns.
+function M.items_list_experiment_runs(client, input)
+    return paginator.items(client, "listExperimentRuns", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for listExperiments.
+function M.pages_list_experiments(client, input)
+    return paginator.pages(client, "listExperiments", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listExperiments.
+function M.items_list_experiments(client, input)
+    return paginator.items(client, "listExperiments", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
 --- Returns a page iterator for listIntegrations.
 function M.pages_list_integrations(client, input)
     return paginator.pages(client, "listIntegrations", input, {
@@ -148,6 +202,42 @@ function M.items_list_integrations(client, input)
     })
 end
 
+--- Returns a page iterator for listLookups.
+function M.pages_list_lookups(client, input)
+    return paginator.pages(client, "listLookups", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listLookups.
+function M.items_list_lookups(client, input)
+    return paginator.items(client, "listLookups", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for listObservations.
+function M.pages_list_observations(client, input)
+    return paginator.pages(client, "listObservations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listObservations.
+function M.items_list_observations(client, input)
+    return paginator.items(client, "listObservations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
 --- Returns a page iterator for listOmniDashboards.
 function M.pages_list_omni_dashboards(client, input)
     return paginator.pages(client, "listOmniDashboards", input, {
@@ -160,6 +250,24 @@ end
 --- Returns an item iterator for listOmniDashboards.
 function M.items_list_omni_dashboards(client, input)
     return paginator.items(client, "listOmniDashboards", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns a page iterator for listOmniSlos.
+function M.pages_list_omni_slos(client, input)
+    return paginator.pages(client, "listOmniSlos", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listOmniSlos.
+function M.items_list_omni_slos(client, input)
+    return paginator.items(client, "listOmniSlos", input, {
         input_token = "nextToken",
         output_token = "nextToken",
         items = "items",

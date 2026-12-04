@@ -112,6 +112,8 @@ M.FleetErrors = schema.new({ type = "list", list_member = M.FleetError })
 
 M.AgentAccessSettingList = schema.new({ type = "list", list_member = M.AgentAccessSetting })
 
+M.ProcessCompatibilityList = schema.new({ type = "list", list_member = prelude.String })
+
 M.StackErrors = schema.new({ type = "list", list_member = M.StackError })
 
 M.DomainList = schema.new({ type = "list", list_member = prelude.String })
@@ -3701,6 +3703,29 @@ M.UserSetting = schema.new({
     },
 })
 
+M.WebAuthnRedirection = schema.new({
+    id = id.from(_N, "WebAuthnRedirection"),
+    type = "structure",
+    members = {
+        Enabled = schema.new({
+            id = id.from(_N, "WebAuthnRedirection", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProcessCompatibilityList = schema.new({
+            id = id.from(_N, "WebAuthnRedirection", "ProcessCompatibilityList"),
+            type = "list",
+            name = "ProcessCompatibilityList",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.CreateStackInput = schema.new({
     id = id.from(_N, "CreateStackRequest"),
     type = "structure",
@@ -3794,6 +3819,13 @@ M.CreateStackInput = schema.new({
             name = "ContentRedirection",
             target_id = id.from(_N, "ContentRedirection"),
             target = M.ContentRedirection,
+        }),
+        WebAuthnRedirection = schema.new({
+            id = id.from(_N, "CreateStackInput", "WebAuthnRedirection"),
+            type = "structure",
+            name = "WebAuthnRedirection",
+            target_id = id.from(_N, "WebAuthnRedirection"),
+            target = M.WebAuthnRedirection,
         }),
         AgentAccessConfig = schema.new({
             id = id.from(_N, "CreateStackInput", "AgentAccessConfig"),
@@ -3934,6 +3966,13 @@ M.Stack = schema.new({
             name = "ContentRedirection",
             target_id = id.from(_N, "ContentRedirection"),
             target = M.ContentRedirection,
+        }),
+        WebAuthnRedirection = schema.new({
+            id = id.from(_N, "Stack", "WebAuthnRedirection"),
+            type = "structure",
+            name = "WebAuthnRedirection",
+            target_id = id.from(_N, "WebAuthnRedirection"),
+            target = M.WebAuthnRedirection,
         }),
         AgentAccessConfig = schema.new({
             id = id.from(_N, "Stack", "AgentAccessConfig"),
@@ -7344,6 +7383,13 @@ M.UpdateStackInput = schema.new({
             name = "ContentRedirection",
             target_id = id.from(_N, "ContentRedirection"),
             target = M.ContentRedirection,
+        }),
+        WebAuthnRedirection = schema.new({
+            id = id.from(_N, "UpdateStackInput", "WebAuthnRedirection"),
+            type = "structure",
+            name = "WebAuthnRedirection",
+            target_id = id.from(_N, "WebAuthnRedirection"),
+            target = M.WebAuthnRedirection,
         }),
         AgentAccessConfig = schema.new({
             id = id.from(_N, "UpdateStackInput", "AgentAccessConfig"),

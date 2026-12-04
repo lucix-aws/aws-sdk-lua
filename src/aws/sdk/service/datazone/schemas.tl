@@ -2358,6 +2358,52 @@ M.AssetListingDetails = schema.new({
     },
 })
 
+M.AssetOwnershipTransfer = schema.new({
+    id = id.from(_N, "AssetOwnershipTransfer"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "AssetOwnershipTransfer", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        sourceProjectId = schema.new({
+            id = id.from(_N, "AssetOwnershipTransfer", "sourceProjectId"),
+            type = "string",
+            name = "sourceProjectId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        targetProjectId = schema.new({
+            id = id.from(_N, "AssetOwnershipTransfer", "targetProjectId"),
+            type = "string",
+            name = "targetProjectId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        startedAt = schema.new({
+            id = id.from(_N, "AssetOwnershipTransfer", "startedAt"),
+            type = "timestamp",
+            name = "startedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "AssetOwnershipTransfer", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
 M.FormInput = schema.new({
     id = id.from(_N, "FormInput"),
     type = "structure",
@@ -3172,6 +3218,93 @@ M.GetAssetOutput = schema.new({
             name = "latestTimeSeriesDataPointFormsOutput",
             target_id = prelude.Document.id,
             list_member = M.TimeSeriesDataPointSummaryFormOutput,
+        }),
+        ownershipTransfer = schema.new({
+            id = id.from(_N, "GetAssetOutput", "ownershipTransfer"),
+            type = "structure",
+            name = "ownershipTransfer",
+            target_id = id.from(_N, "AssetOwnershipTransfer"),
+            target = M.AssetOwnershipTransfer,
+        }),
+    },
+})
+
+M.UpdateAssetOwnerInput = schema.new({
+    id = id.from(_N, "UpdateAssetOwnerInput"),
+    type = "structure",
+    members = {
+        domainIdentifier = schema.new({
+            id = id.from(_N, "UpdateAssetOwnerInput", "domainIdentifier"),
+            type = "string",
+            name = "domainIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        identifier = schema.new({
+            id = id.from(_N, "UpdateAssetOwnerInput", "identifier"),
+            type = "string",
+            name = "identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        targetProjectIdentifier = schema.new({
+            id = id.from(_N, "UpdateAssetOwnerInput", "targetProjectIdentifier"),
+            type = "string",
+            name = "targetProjectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "UpdateAssetOwnerInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateAssetOwnerOutput = schema.new({
+    id = id.from(_N, "UpdateAssetOwnerOutput"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "UpdateAssetOwnerOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        revision = schema.new({
+            id = id.from(_N, "UpdateAssetOwnerOutput", "revision"),
+            type = "string",
+            name = "revision",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ownershipTransfer = schema.new({
+            id = id.from(_N, "UpdateAssetOwnerOutput", "ownershipTransfer"),
+            type = "structure",
+            name = "ownershipTransfer",
+            target_id = id.from(_N, "AssetOwnershipTransfer"),
+            target = M.AssetOwnershipTransfer,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -11781,6 +11914,12 @@ M.EnvironmentConfigurationUserParameter = schema.new({
             id = id.from(_N, "EnvironmentConfigurationUserParameter", "environmentId"),
             type = "string",
             name = "environmentId",
+            target_id = prelude.String.id,
+        }),
+        environmentBlueprintId = schema.new({
+            id = id.from(_N, "EnvironmentConfigurationUserParameter", "environmentBlueprintId"),
+            type = "string",
+            name = "environmentBlueprintId",
             target_id = prelude.String.id,
         }),
         environmentResolvedAccount = schema.new({
@@ -32532,6 +32671,12 @@ M.UpdateProjectInput = schema.new({
             name = "projectProfileVersion",
             target_id = prelude.String.id,
         }),
+        projectProfileAction = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "projectProfileAction"),
+            type = "string",
+            name = "projectProfileAction",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -36447,6 +36592,18 @@ M.UpdateAssetFilter = schema.operation({
     output = M.UpdateAssetFilterOutput,
     traits = {
         [traits.HTTP] = { method = "PATCH", path = "/v2/domains/{domainIdentifier}/assets/{assetIdentifier}/filters/{identifier}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAssetOwner = schema.operation({
+    id = id.from("com.amazonaws.datazone", "UpdateAssetOwner"),
+    input = M.UpdateAssetOwnerInput,
+    output = M.UpdateAssetOwnerOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/v2/domains/{domainIdentifier}/assets/{identifier}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -17,6 +17,7 @@ local record M
         "invalid_grant"
         "invalid_scope"
         "invalid_target"
+        "invalid_client"
         "rate_exceeded"
         "service_unavailable"
     end
@@ -37,6 +38,82 @@ local record M
         secretAccessKey: string
         -- The session token that validates the temporary security credentials.
         sessionToken: string
+    end
+
+    -- A session that could not be revoked
+    record BatchRevokeSessionError
+        -- The session ARN
+        sessionArn: string
+        -- The error code
+        code: string
+        -- The error message
+        message: string
+    end
+
+    -- Input for BatchRevokeSessions operation
+    record BatchRevokeSessionsInput
+        -- The identity that owns the sessions. Omit to use the caller. Specify arn:aws:iam::{account-id}:* to revoke
+        -- any session in the account.
+        principalArn: string
+        -- The ARNs of the sessions to revoke
+        sessionArns: {string}
+        -- The reason for revoking the sessions
+        reason: string
+    end
+
+    -- A session that was revoked
+    record RevokedSession
+        -- The revoked session ARN
+        sessionArn: string
+    end
+
+    -- Output for BatchRevokeSessions operation
+    record BatchRevokeSessionsOutput
+        -- Sessions that were revoked
+        revokedSessions: {RevokedSession}
+        -- Sessions that could not be revoked
+        errors: {BatchRevokeSessionError}
+    end
+
+    -- The request failed because of an internal server error.
+    record InternalServerException
+        -- Will be server_error.
+        error: string
+        -- The server error detail.
+        message: string
+    end
+
+    -- Error thrown when requested resource is not found
+    -- HTTP Status Code: 404 Not Found
+    -- Used when the specified resource does not exist
+    record ResourceNotFoundException
+        -- OAuth 2.0 error code indicating resource not found
+        -- Will be RESOURCE_NOT_FOUND
+        error: string
+        -- Detailed message explaining which resource was not found
+        -- Provides specific information about the missing resource
+        message: string
+    end
+
+    -- The request failed because you exceeded the request rate limit for this operation.
+    record TooManyRequestsError
+        -- Will be rate_exceeded.
+        error: string
+        -- Details about the rate limit.
+        message: string
+    end
+
+    -- The request failed because it contains a malformed, missing, or invalid parameter.
+    record ValidationException
+        -- The specific code depends on which validation failed.
+        error: string
+        -- The validation constraint that failed.
+        message: string
+    end
+
+    enum ClientType
+        "CLI"
+        "MCP"
     end
 
     -- Error thrown when request conflicts with current state
@@ -71,30 +148,6 @@ local record M
         tokenType: string
         -- Token lifetime in seconds.
         expiresIn: number
-    end
-
-    -- The request failed because of an internal server error.
-    record InternalServerException
-        -- Will be server_error.
-        error: string
-        -- The server error detail.
-        message: string
-    end
-
-    -- The request failed because you exceeded the request rate limit for this operation.
-    record TooManyRequestsError
-        -- Will be rate_exceeded.
-        error: string
-        -- Details about the rate limit.
-        message: string
-    end
-
-    -- The request failed because it contains a malformed, missing, or invalid parameter.
-    record ValidationException
-        -- The specific code depends on which validation failed.
-        error: string
-        -- The validation constraint that failed.
-        message: string
     end
 
     -- The request body for creating an OAuth 2.0 token. Supports both the authorization code and
@@ -167,17 +220,18 @@ local record M
     -- Output structure for CreateOAuth2TokenWithIAM operation
     -- Contains the access token, token type, and expiration as defined in RFC 6749 §5.1.
     record CreateOAuth2TokenWithIAMOutput
-        -- Access token containing principal identity, resource scope, and session metadata.
+        -- The access token containing principal identity, resource scope, and session metadata.
         accessToken: string
         -- The token type. Always "Bearer" as defined in RFC 6749.
         tokenType: string
-        -- Token lifetime in seconds. Value is the minimum of the caller's session validity and 1 hour (3600 seconds).
+        -- The token lifetime in seconds. Value is the minimum of the caller's session validity and 1 hour (3600 seconds).
         expiresIn: number
     end
 
     -- Input structure for CreateOAuth2TokenWithTokenExchange operation
     record CreateOAuth2TokenWithTokenExchangeInput
-        -- The OAuth 2.0 grant type. Currently only supports "urn:ietf:params:oauth:grant-type:token-exchange".
+        -- The OAuth 2.0 grant type. Currently supports "urn:ietf:params:oauth:grant-type:token-exchange"
+        -- and "urn:ietf:params:oauth:grant-type:jwt-bearer".
         grantType: string
         -- The subject token that represents the identity of the party on whose behalf the request is made.
         -- Required when "grant_type=urn:ietf:params:oauth:grant-type:token-exchange".
@@ -185,27 +239,41 @@ local record M
         -- The token type of the subject token. Currently only supports "urn:ietf:params:oauth:token-type:jwt".
         -- Required when "grant_type=urn:ietf:params:oauth:grant-type:token-exchange".
         subjectTokenType: string
-        -- The OAuth resource for which the access token is requested.
-        -- Required when "grant_type=urn:ietf:params:oauth:grant-type:token-exchange".
-        -- Example: "glue.amazonaws.com".
+        -- The JWT authorization grant, as defined in RFC 7523.
+        -- Required when "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer".
+        assertion: string
+        -- The OAuth 2.0 client identifier.
+        -- If provided with "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer", must match the assertion's "client_id" claim.
+        clientId: string
+        -- The OAuth resource for which the access token is requested:
+        -- - "grant_type=urn:ietf:params:oauth:grant-type:token-exchange": Required. Must be a service principal. Example: "glue.amazonaws.com".
+        -- - "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer": Required when the assertion has no "resource" claim, otherwise must match it. Must be a URI. Example: "https://aws-mcp.us-east-1.api.aws/mcp".
         resource: string
-        -- IAM managed policy Amazon Resource Names (ARNs) to apply as session policies that further
+        -- The IAM managed policy Amazon Resource Names (ARNs) to apply as session policies that further
         -- scope down the permissions of the issued access token, provided as a space-delimited list.
         -- Example: "arn:aws:iam::444455556666:policy/MyPolicy".
+        -- If provided with "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer", must match the assertion's "scope" claim.
         scope: string
     end
 
     -- Output structure for CreateOAuth2TokenWithTokenExchange operation.
-    -- Contains the access token, issued token type, token type, and expiration as defined in RFC 6749 §5.1 and RFC 8693 §2.2.1.
+    -- Contains the access token, token type, and expiration as defined in RFC 6749 §5.1, plus fields specific to the grant type.
     record CreateOAuth2TokenWithTokenExchangeOutput
-        -- Access token containing principal identity, resource scope, and session metadata.
+        -- The access token containing principal identity, resource scope, and session metadata.
         accessToken: string
-        -- The token type of the issued token. Always "urn:ietf:params:oauth:token-type:access_token" as defined in RFC 8693 §2.2.1.
+        -- The token type of the issued token. Returned when "grant_type=urn:ietf:params:oauth:grant-type:token-exchange".
+        -- Value is "urn:ietf:params:oauth:token-type:access_token" as defined in RFC 8693 §2.2.1.
         issuedTokenType: string
         -- The token type. Currently only supports "Bearer" as defined in RFC 6749.
         tokenType: string
-        -- Token lifetime in seconds. Value is the minimum of the subject token's validity and 1 hour (3600 seconds).
+        -- The token lifetime in seconds. Value is the minimum of the provided token's validity and 1 hour (3600 seconds).
         expiresIn: number
+        -- The resource the access token is scoped to.
+        -- Returned when "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer".
+        resource: string
+        -- The IAM managed policy ARNs applied as session policies, as a space-delimited list.
+        -- Returned when "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer" and the assertion has a scope.
+        scope: string
     end
 
     -- The request failed because the provided grant is invalid or expired.
@@ -243,18 +311,6 @@ local record M
         scope: string
         -- Whether console authorization is enabled
         consoleAuthorizationEnabled: boolean
-    end
-
-    -- Error thrown when requested resource is not found
-    -- HTTP Status Code: 404 Not Found
-    -- Used when the specified resource does not exist
-    record ResourceNotFoundException
-        -- OAuth 2.0 error code indicating resource not found
-        -- Will be RESOURCE_NOT_FOUND
-        error: string
-        -- Detailed message explaining which resource was not found
-        -- Provides specific information about the missing resource
-        message: string
     end
 
     -- Input for DeleteResourcePermissionStatement operation
@@ -315,6 +371,50 @@ local record M
     record GetResourcePolicyOutput
         -- The account's SignIn resource-based policy
         signinResourceBasedPolicy: SigninResourceBasedPolicy
+    end
+
+    -- Input for GetSession operation
+    record GetSessionInput
+        -- The ARN of the session to retrieve
+        sessionArn: string
+        -- The identity that owns the session. Omit to use the caller. Specify arn:aws:iam::{account-id}:* to retrieve
+        -- any session in the account.
+        principalArn: string
+    end
+
+    enum SessionStatus
+        "ACTIVE"
+        "REVOKED"
+    end
+
+    -- Output for GetSession operation
+    record GetSessionOutput
+        -- The session ARN
+        sessionArn: string
+        -- The IAM identity that owns the session
+        principalArn: string
+        -- The IAM role for the session, when the owner is a role
+        role: string
+        -- The session status
+        status: string
+        -- The OAuth client that created the session
+        clientId: string
+        -- The type of OAuth client that created the session
+        clientType: string
+        -- The resource that the session's tokens are bound to
+        resource: string
+        -- The time the session was created, in Unix epoch seconds
+        issuedAt: number
+        -- The time the session expires, in Unix epoch seconds
+        expiresAt: number
+        -- The time the session was last refreshed, in Unix epoch seconds
+        lastUsedAt: number
+        -- The AWS Region where the session was created
+        issuedInRegion: string
+        -- The ARN of the session this session originated from
+        originSessionArn: string
+        -- The user agent captured when the session was created or last refreshed
+        userAgent: string
     end
 
     -- Input structure for IntrospectOAuth2TokenWithIAM operation
@@ -386,6 +486,55 @@ local record M
     record ListResourcePermissionStatementsOutput
         -- List of permission statement summaries
         permissionStatements: {PermissionStatementSummary}
+        -- Token for next page of results
+        nextToken: string
+    end
+
+    -- Input for ListSessions operation
+    record ListSessionsInput
+        -- The identity whose sessions to list. Omit to list the caller's own sessions. Specify
+        -- arn:aws:iam::{account-id}:* to list all sessions in the account.
+        principalArn: string
+        -- Maximum number of results to return
+        maxResults: number
+        -- Token for pagination
+        nextToken: string
+        -- Returns only sessions with this status
+        status: string
+        -- Returns only sessions created by this OAuth client
+        clientId: string
+        -- Returns only sessions created at or after this time, in Unix epoch seconds
+        issuedAfter: number
+        -- Returns only sessions created before this time, in Unix epoch seconds
+        issuedBefore: number
+    end
+
+    -- Summary of a sign-in session
+    record Session
+        -- The session ARN
+        sessionArn: string
+        -- The IAM identity that owns the session
+        principalArn: string
+        -- The IAM role for the session, when the owner is a role
+        role: string
+        -- The session status
+        status: string
+        -- The time the session was created, in Unix epoch seconds
+        issuedAt: number
+        -- The time the session expires, in Unix epoch seconds
+        expiresAt: number
+        -- The OAuth client that created the session
+        clientId: string
+        -- The type of OAuth client that created the session
+        clientType: string
+        -- The resource that the session's tokens are bound to
+        resource: string
+    end
+
+    -- Output for ListSessions operation
+    record ListSessionsOutput
+        -- List of session summaries
+        items: {Session}
         -- Token for next page of results
         nextToken: string
     end

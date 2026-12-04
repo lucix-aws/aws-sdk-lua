@@ -6641,6 +6641,63 @@ M.StorageLensAwsOrg = schema.new({
     },
 })
 
+M.StorageLensCostAndUsageReportsSelectionCriteria = schema.new({
+    id = id.from(_N, "StorageLensCostAndUsageReportsSelectionCriteria"),
+    type = "structure",
+    members = {
+        MinDepth = schema.new({
+            id = id.from(_N, "StorageLensCostAndUsageReportsSelectionCriteria", "MinDepth"),
+            type = "integer",
+            name = "MinDepth",
+            target_id = prelude.Integer.id,
+        }),
+        MaxDepth = schema.new({
+            id = id.from(_N, "StorageLensCostAndUsageReportsSelectionCriteria", "MaxDepth"),
+            type = "integer",
+            name = "MaxDepth",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.StorageLensCostAndUsageReportsPrefixLevel = schema.new({
+    id = id.from(_N, "StorageLensCostAndUsageReportsPrefixLevel"),
+    type = "structure",
+    members = {
+        IsEnabled = schema.new({
+            id = id.from(_N, "StorageLensCostAndUsageReportsPrefixLevel", "IsEnabled"),
+            type = "boolean",
+            name = "IsEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        SelectionCriteria = schema.new({
+            id = id.from(_N, "StorageLensCostAndUsageReportsPrefixLevel", "SelectionCriteria"),
+            type = "structure",
+            name = "SelectionCriteria",
+            target_id = id.from(_N, "StorageLensCostAndUsageReportsSelectionCriteria"),
+            target = M.StorageLensCostAndUsageReportsSelectionCriteria,
+        }),
+    },
+})
+
+M.StorageLensCostAndUsageReportsPublish = schema.new({
+    id = id.from(_N, "StorageLensCostAndUsageReportsPublish"),
+    type = "structure",
+    members = {
+        PrefixLevel = schema.new({
+            id = id.from(_N, "StorageLensCostAndUsageReportsPublish", "PrefixLevel"),
+            type = "structure",
+            name = "PrefixLevel",
+            target_id = id.from(_N, "StorageLensCostAndUsageReportsPrefixLevel"),
+            target = M.StorageLensCostAndUsageReportsPrefixLevel,
+        }),
+    },
+})
+
 M.CloudWatchMetrics = schema.new({
     id = id.from(_N, "CloudWatchMetrics"),
     type = "structure",
@@ -6883,6 +6940,22 @@ M.Include = schema.new({
     },
 })
 
+M.IntAccessTiers = schema.new({
+    id = id.from(_N, "IntAccessTiers"),
+    type = "structure",
+    members = {
+        IsEnabled = schema.new({
+            id = id.from(_N, "IntAccessTiers", "IsEnabled"),
+            type = "boolean",
+            name = "IsEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+    },
+})
+
 M.StorageLensConfiguration = schema.new({
     id = id.from(_N, "StorageLensConfiguration"),
     type = "structure",
@@ -6934,6 +7007,13 @@ M.StorageLensConfiguration = schema.new({
             target_id = id.from(_N, "StorageLensExpandedPrefixesDataExport"),
             target = M.StorageLensExpandedPrefixesDataExport,
         }),
+        CostAndUsageReportsPublish = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "CostAndUsageReportsPublish"),
+            type = "structure",
+            name = "CostAndUsageReportsPublish",
+            target_id = id.from(_N, "StorageLensCostAndUsageReportsPublish"),
+            target = M.StorageLensCostAndUsageReportsPublish,
+        }),
         IsEnabled = schema.new({
             id = id.from(_N, "StorageLensConfiguration", "IsEnabled"),
             type = "boolean",
@@ -6962,6 +7042,13 @@ M.StorageLensConfiguration = schema.new({
             type = "string",
             name = "PrefixDelimiter",
             target_id = prelude.String.id,
+        }),
+        IntAccessTiers = schema.new({
+            id = id.from(_N, "StorageLensConfiguration", "IntAccessTiers"),
+            type = "structure",
+            name = "IntAccessTiers",
+            target_id = id.from(_N, "IntAccessTiers"),
+            target = M.IntAccessTiers,
         }),
     },
 })

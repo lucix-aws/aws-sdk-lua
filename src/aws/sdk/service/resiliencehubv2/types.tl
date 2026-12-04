@@ -476,7 +476,7 @@ local record M
         "DISABLED"
     end
 
-    -- The AWS DevOps Agent (DevOps Agent) integration configuration that you supply when creating or updating a service. Connecting a service to a DevOps Agent Agent Space lets DevOps Agent investigate the service's resilience test runs and attach its analysis to the results. Include this block with an Agent Space Amazon Resource Name (ARN) to connect or reconnect the service to an Agent Space. Include it without an Agent Space ARN to disconnect the service. Omit it to leave the existing linkage unchanged.
+    -- The Amazon Web Services DevOps Agent (DevOps Agent) integration configuration that you supply when creating or updating a service. Connecting a service to an Agent Space lets DevOps Agent investigate the service's resilience test runs and attach its analysis to the results. Include this block with an Agent Space Amazon Resource Name (ARN) to connect or reconnect the service to an Agent Space. Include it without an Agent Space ARN to disconnect the service. Omit it to leave the existing linkage unchanged.
     record DevOpsAgentConfiguration
         -- The ARN of the DevOps Agent Agent Space to link to this service.
         agentSpaceArn: string
@@ -1057,7 +1057,7 @@ local record M
 
     -- Contains a single insight about a service's dependencies.
     record DependencyInsight
-        -- The category of the insight. Valid values: CROSS_REGION - The insight relates to dependencies used across multiple Regions. NEW_DEPENDENCY - The insight relates to a recently detected dependency. THIRD_PARTY - The insight relates to a third-party dependency. UNEVEN_USAGE - The insight relates to a dependency with uneven usage across the service. AWS_SERVICE - The insight relates to a dependency on an Amazon Web Services service.
+        -- The category of the insight. Valid values: CROSS_REGION - The insight relates to dependencies used across multiple Regions. NEW_DEPENDENCY - The insight relates to a recently detected dependency. THIRD_PARTY - The insight relates to a third-party dependency. UNEVEN_USAGE - The insight relates to a dependency with uneven usage across the service. AWS_SERVICE - The insight relates to a dependency on an Amazon Web Services service. Resilience Hub doesn't currently return this value.
         category: string
         -- A human-readable explanation of the insight, describing the dependency behavior or condition that was detected.
         description: string
@@ -1368,6 +1368,26 @@ local record M
         serviceArn: string
     end
 
+    -- Contains the effective resilience policy values captured onto a test run from the service when the run was started.
+    record TestRunEffectivePolicyValues
+        -- The effective availability SLO value for the test run.
+        availabilitySlo: SloSource
+        -- The effective multi-AZ RTO value for the test run, in minutes.
+        multiAzRto: TargetSource
+        -- The effective multi-AZ RPO value for the test run, in minutes.
+        multiAzRpo: TargetSource
+        -- The effective multi-Availability Zone (AZ) disaster recovery approach for the test run.
+        multiAzDrApproach: DisasterRecoverySource
+        -- The effective multi-Region RTO value for the test run, in minutes.
+        multiRegionRto: TargetSource
+        -- The effective multi-Region RPO value for the test run, in minutes.
+        multiRegionRpo: TargetSource
+        -- The effective multi-Region disaster recovery approach for the test run.
+        multiRegionDrApproach: DisasterRecoverySource
+        -- The effective data recovery time between backups value for the test run.
+        dataRecoveryTimeBetweenBackups: TargetSource
+    end
+
     -- A snapshot of the resilience policy captured onto a test run from the service when the run was started.
     record TestRunPolicySnapshot
         -- The ARN of the policy.
@@ -1434,6 +1454,8 @@ local record M
         reportConfiguration: TestRunReportConfiguration
         -- The resilience policy snapshotted from the service when the run was started.
         policy: TestRunPolicySnapshot
+        -- The effective resilience policy values snapshotted from the service when the run was started. The test run is evaluated against these values.
+        effectivePolicyValues: TestRunEffectivePolicyValues
         -- The report generation result for the test run. Present after report generation completes or fails.
         reportOutput: ReportGenerationResult
         -- The ARN of the ARC Region switch plan associated with the test run.
@@ -2751,6 +2773,8 @@ local record M
     end
 
     record ListTestTemplatesInput
+        maxResults: number
+        nextToken: string
     end
 
     -- Contains summary information about a test template.
@@ -2766,6 +2790,7 @@ local record M
     record ListTestTemplatesOutput
         -- The list of test template summaries.
         testTemplates: {TestTemplateSummary}
+        nextToken: string
     end
 
     record ListUserJourneysInput

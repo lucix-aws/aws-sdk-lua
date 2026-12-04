@@ -1166,6 +1166,18 @@ local record M
         region: string
     end
 
+    -- A summary of a refreshable clone of an Autonomous Database.
+    record AutonomousDatabaseRefreshableCloneSummary
+        -- The unique identifier of the refreshable clone Autonomous Database.
+        autonomousDatabaseId: string
+        -- The Amazon Resource Name (ARN) of the refreshable clone Autonomous Database.
+        autonomousDatabaseArn: string
+        -- The Oracle Cloud Identifier (OCID) of the refreshable clone Autonomous Database.
+        ocid: string
+        -- The Amazon Web Services Region where the refreshable clone Autonomous Database is located.
+        region: string
+    end
+
     -- The configuration of the Amazon Web Services Key Management Service (KMS) encryption key to use for an Autonomous Database.
     record AwsEncryptionKeyConfigurationInput
         -- The Amazon Resource Name (ARN) of the Amazon Web Services Identity and Access Management (IAM) role that grants access to the KMS key.
@@ -1530,6 +1542,22 @@ local record M
         autonomousDatabasePeers: {AutonomousDatabasePeerSummary}
     end
 
+    record ListAutonomousDatabaseRefreshableClonesInput
+        -- The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output.
+        maxResults: number
+        -- The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request.
+        nextToken: string
+        -- The unique identifier of the source Autonomous Database whose refreshable clones you want to list.
+        autonomousDatabaseId: string
+    end
+
+    record ListAutonomousDatabaseRefreshableClonesOutput
+        -- The token to include in another request to get the next page of items. This value is null when there are no more items to return.
+        nextToken: string
+        -- The list of refreshable clones for the Autonomous Database.
+        autonomousDatabaseRefreshableClones: {AutonomousDatabaseRefreshableCloneSummary}
+    end
+
     record ListAutonomousDatabasesInput
         -- The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output.
         maxResults: number
@@ -1610,6 +1638,26 @@ local record M
         status: string
         -- Additional information about the status of the Autonomous Database after the start operation.
         statusReason: string
+    end
+
+    record StartAutonomousDatabaseRefreshInput
+        -- The unique identifier of the refreshable clone Autonomous Database to refresh.
+        autonomousDatabaseId: string
+        -- The date and time up to which the refreshable clone Autonomous Database is refreshed from its source database. Data committed on the source database after this time isn't applied to the refreshable clone. The time must be at least 1 minute and at most 7 days in the past, and later than the clone's last refresh point.
+        timeOfRefreshCutoff: number
+    end
+
+    record StartAutonomousDatabaseRefreshOutput
+        -- The unique identifier of the refreshable clone Autonomous Database that is being refreshed.
+        autonomousDatabaseId: string
+        -- The user-friendly name of the Autonomous Database.
+        displayName: string
+        -- The current status of the Autonomous Database.
+        status: string
+        -- Additional information about the current status of the Autonomous Database.
+        statusReason: string
+        -- The refresh status of the refreshable clone Autonomous Database.
+        refreshableStatus: string
     end
 
     record StopAutonomousDatabaseInput

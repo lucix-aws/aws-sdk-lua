@@ -648,6 +648,138 @@ function M.wait_until_password_data_available(client, input, options)
     }, options)
 end
 
+--- Wait until SecondaryNetworkAclAssociationCreateComplete.
+function M.wait_until_secondary_network_acl_association_create_complete(client, input, options)
+    return waiter.wait(client, "describeSecondaryNetworkAclAssociations", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "SecondaryNetworkAclAssociations[].State",
+                        expected = "create-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "SecondaryNetworkAclAssociations[].State",
+                        expected = "create-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "retry",
+                matcher = {
+                    errorType = "InvalidSecondaryNetworkAclAssociationId.NotFound",
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until SecondaryNetworkAclAssociationDeleteComplete.
+function M.wait_until_secondary_network_acl_association_delete_complete(client, input, options)
+    return waiter.wait(client, "describeSecondaryNetworkAclAssociations", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "SecondaryNetworkAclAssociations[].State",
+                        expected = "delete-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "SecondaryNetworkAclAssociations[].State",
+                        expected = "delete-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until SecondaryNetworkAclCreateComplete.
+function M.wait_until_secondary_network_acl_create_complete(client, input, options)
+    return waiter.wait(client, "describeSecondaryNetworkAcls", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "SecondaryNetworkAcls[].State",
+                        expected = "create-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "SecondaryNetworkAcls[].State",
+                        expected = "create-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "retry",
+                matcher = {
+                    errorType = "InvalidSecondaryNetworkAclId.NotFound",
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until SecondaryNetworkAclDeleteComplete.
+function M.wait_until_secondary_network_acl_delete_complete(client, input, options)
+    return waiter.wait(client, "describeSecondaryNetworkAcls", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "SecondaryNetworkAcls[].State",
+                        expected = "delete-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "SecondaryNetworkAcls[].State",
+                        expected = "delete-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
 --- Wait until SecondaryNetworkCreateComplete.
 function M.wait_until_secondary_network_create_complete(client, input, options)
     return waiter.wait(client, "describeSecondaryNetworks", input, {
@@ -727,6 +859,16 @@ function M.wait_until_secondary_subnet_create_complete(client, input, options)
                         path = "SecondarySubnets[].State",
                         expected = "create-complete",
                         comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "SecondarySubnets[].State",
+                        expected = "create-failed",
+                        comparator = "anyStringEquals",
                     },
                 },
             },
@@ -1105,6 +1247,270 @@ function M.wait_until_system_status_ok(client, input, options)
                         path = "InstanceStatuses[].SystemStatus.Status",
                         expected = "ok",
                         comparator = "allStringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until VirtualEdgeNetworkGatewayCreateComplete.
+function M.wait_until_virtual_edge_network_gateway_create_complete(client, input, options)
+    return waiter.wait(client, "describeVirtualEdgeNetworkGateways", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGateways[].State",
+                        expected = "create-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGateways[].State",
+                        expected = "create-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "retry",
+                matcher = {
+                    errorType = "InvalidVirtualEdgeNetworkGatewayId.NotFound",
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until VirtualEdgeNetworkGatewayDeleteComplete.
+function M.wait_until_virtual_edge_network_gateway_delete_complete(client, input, options)
+    return waiter.wait(client, "describeVirtualEdgeNetworkGateways", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGateways[].State",
+                        expected = "delete-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGateways[].State",
+                        expected = "delete-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until VirtualEdgeNetworkGatewayRouteTableAssociationCreateComplete.
+function M.wait_until_virtual_edge_network_gateway_route_table_association_create_complete(client, input, options)
+    return waiter.wait(client, "describeVirtualEdgeNetworkGatewayRouteTableAssociations", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGatewayRouteTableAssociations[].State",
+                        expected = "create-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGatewayRouteTableAssociations[].State",
+                        expected = "create-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "retry",
+                matcher = {
+                    errorType = "InvalidVirtualEdgeNetworkGatewayRouteTableAssociationId.NotFound",
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until VirtualEdgeNetworkGatewayRouteTableAssociationDeleteComplete.
+function M.wait_until_virtual_edge_network_gateway_route_table_association_delete_complete(client, input, options)
+    return waiter.wait(client, "describeVirtualEdgeNetworkGatewayRouteTableAssociations", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGatewayRouteTableAssociations[].State",
+                        expected = "delete-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGatewayRouteTableAssociations[].State",
+                        expected = "delete-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until VirtualEdgeNetworkGatewayRouteTableCreateComplete.
+function M.wait_until_virtual_edge_network_gateway_route_table_create_complete(client, input, options)
+    return waiter.wait(client, "describeVirtualEdgeNetworkGatewayRouteTables", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGatewayRouteTables[].State",
+                        expected = "create-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGatewayRouteTables[].State",
+                        expected = "create-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "retry",
+                matcher = {
+                    errorType = "InvalidVirtualEdgeNetworkGatewayRouteTableId.NotFound",
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until VirtualEdgeNetworkGatewayRouteTableDeleteComplete.
+function M.wait_until_virtual_edge_network_gateway_route_table_delete_complete(client, input, options)
+    return waiter.wait(client, "describeVirtualEdgeNetworkGatewayRouteTables", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGatewayRouteTables[].State",
+                        expected = "delete-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkGatewayRouteTables[].State",
+                        expected = "delete-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until VirtualEdgeNetworkRouteServerPeerCreateComplete.
+function M.wait_until_virtual_edge_network_route_server_peer_create_complete(client, input, options)
+    return waiter.wait(client, "describeVirtualEdgeNetworkRouteServerPeers", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkRouteServerPeers[].State",
+                        expected = "create-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkRouteServerPeers[].State",
+                        expected = "create-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "retry",
+                matcher = {
+                    errorType = "InvalidVirtualEdgeNetworkRouteServerPeerId.NotFound",
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until VirtualEdgeNetworkRouteServerPeerDeleteComplete.
+function M.wait_until_virtual_edge_network_route_server_peer_delete_complete(client, input, options)
+    return waiter.wait(client, "describeVirtualEdgeNetworkRouteServerPeers", input, {
+        min_delay = 10,
+        max_delay = 120,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkRouteServerPeers[].State",
+                        expected = "delete-complete",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "VirtualEdgeNetworkRouteServerPeers[].State",
+                        expected = "delete-failed",
+                        comparator = "anyStringEquals",
                     },
                 },
             },

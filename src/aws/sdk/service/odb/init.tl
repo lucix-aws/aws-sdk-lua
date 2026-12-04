@@ -64,6 +64,7 @@ local record Client
     listAutonomousDatabaseCharacterSets: function(Client, types.ListAutonomousDatabaseCharacterSetsInput, ? base_client.InvokeOptions): async.Operation<types.ListAutonomousDatabaseCharacterSetsOutput>
     listAutonomousDatabaseClones: function(Client, types.ListAutonomousDatabaseClonesInput, ? base_client.InvokeOptions): async.Operation<types.ListAutonomousDatabaseClonesOutput>
     listAutonomousDatabasePeers: function(Client, types.ListAutonomousDatabasePeersInput, ? base_client.InvokeOptions): async.Operation<types.ListAutonomousDatabasePeersOutput>
+    listAutonomousDatabaseRefreshableClones: function(Client, types.ListAutonomousDatabaseRefreshableClonesInput, ? base_client.InvokeOptions): async.Operation<types.ListAutonomousDatabaseRefreshableClonesOutput>
     listAutonomousDatabases: function(Client, types.ListAutonomousDatabasesInput, ? base_client.InvokeOptions): async.Operation<types.ListAutonomousDatabasesOutput>
     listAutonomousDatabaseVersions: function(Client, types.ListAutonomousDatabaseVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListAutonomousDatabaseVersionsOutput>
     listAutonomousVirtualMachines: function(Client, types.ListAutonomousVirtualMachinesInput, ? base_client.InvokeOptions): async.Operation<types.ListAutonomousVirtualMachinesOutput>
@@ -87,6 +88,7 @@ local record Client
     restoreAutonomousDatabase: function(Client, types.RestoreAutonomousDatabaseInput, ? base_client.InvokeOptions): async.Operation<types.RestoreAutonomousDatabaseOutput>
     shrinkAutonomousDatabase: function(Client, types.ShrinkAutonomousDatabaseInput, ? base_client.InvokeOptions): async.Operation<types.ShrinkAutonomousDatabaseOutput>
     startAutonomousDatabase: function(Client, types.StartAutonomousDatabaseInput, ? base_client.InvokeOptions): async.Operation<types.StartAutonomousDatabaseOutput>
+    startAutonomousDatabaseRefresh: function(Client, types.StartAutonomousDatabaseRefreshInput, ? base_client.InvokeOptions): async.Operation<types.StartAutonomousDatabaseRefreshOutput>
     startDbNode: function(Client, types.StartDbNodeInput, ? base_client.InvokeOptions): async.Operation<types.StartDbNodeOutput>
     stopAutonomousDatabase: function(Client, types.StopAutonomousDatabaseInput, ? base_client.InvokeOptions): async.Operation<types.StopAutonomousDatabaseOutput>
     stopDbNode: function(Client, types.StopDbNodeInput, ? base_client.InvokeOptions): async.Operation<types.StopDbNodeOutput>
@@ -332,6 +334,10 @@ function C:listAutonomousDatabasePeers(input: types.ListAutonomousDatabasePeersI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAutonomousDatabasePeers as schema.OperationSchema, input, options) as async.Operation<types.ListAutonomousDatabasePeersOutput>
 end
 
+function C:listAutonomousDatabaseRefreshableClones(input: types.ListAutonomousDatabaseRefreshableClonesInput, options?: base_client.InvokeOptions): async.Operation<types.ListAutonomousDatabaseRefreshableClonesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAutonomousDatabaseRefreshableClones as schema.OperationSchema, input, options) as async.Operation<types.ListAutonomousDatabaseRefreshableClonesOutput>
+end
+
 function C:listAutonomousDatabases(input: types.ListAutonomousDatabasesInput, options?: base_client.InvokeOptions): async.Operation<types.ListAutonomousDatabasesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAutonomousDatabases as schema.OperationSchema, input, options) as async.Operation<types.ListAutonomousDatabasesOutput>
 end
@@ -422,6 +428,10 @@ end
 
 function C:startAutonomousDatabase(input: types.StartAutonomousDatabaseInput, options?: base_client.InvokeOptions): async.Operation<types.StartAutonomousDatabaseOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartAutonomousDatabase as schema.OperationSchema, input, options) as async.Operation<types.StartAutonomousDatabaseOutput>
+end
+
+function C:startAutonomousDatabaseRefresh(input: types.StartAutonomousDatabaseRefreshInput, options?: base_client.InvokeOptions): async.Operation<types.StartAutonomousDatabaseRefreshOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartAutonomousDatabaseRefresh as schema.OperationSchema, input, options) as async.Operation<types.StartAutonomousDatabaseRefreshOutput>
 end
 
 function C:startDbNode(input: types.StartDbNodeInput, options?: base_client.InvokeOptions): async.Operation<types.StartDbNodeOutput>

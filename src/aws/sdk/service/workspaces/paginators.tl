@@ -92,4 +92,130 @@ function M.items_list_account_links(client, input)
     })
 end
 
+--- Returns a page iterator for listAccountModels.
+function M.pages_list_account_models(client, input)
+    return paginator.pages(client, "listAccountModels", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Models",
+    })
+end
+
+--- Returns an item iterator for listAccountModels.
+function M.items_list_account_models(client, input)
+    return paginator.items(client, "listAccountModels", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Models",
+    })
+end
+
+--- Returns a page iterator for listAgentEnforcedPolicies.
+function M.pages_list_agent_enforced_policies(client, input)
+    return paginator.pages(client, "listAgentEnforcedPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "PolicySummaries",
+    })
+end
+
+--- Returns an item iterator for listAgentEnforcedPolicies.
+function M.items_list_agent_enforced_policies(client, input)
+    return paginator.items(client, "listAgentEnforcedPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "PolicySummaries",
+    })
+end
+
+--- Returns a page iterator for listAgenticConnectors.
+function M.pages_list_agentic_connectors(client, input)
+    return paginator.pages(client, "listAgenticConnectors", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AgenticConnectorSummaries",
+    })
+end
+
+--- Returns an item iterator for listAgenticConnectors.
+function M.items_list_agentic_connectors(client, input)
+    return paginator.items(client, "listAgenticConnectors", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AgenticConnectorSummaries",
+    })
+end
+
+--- Returns a page iterator for listAgenticContexts.
+function M.pages_list_agentic_contexts(client, input)
+    return paginator.pages(client, "listAgenticContexts", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AgenticContextSummaries",
+    })
+end
+
+--- Returns an item iterator for listAgenticContexts.
+function M.items_list_agentic_contexts(client, input)
+    return paginator.items(client, "listAgenticContexts", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AgenticContextSummaries",
+    })
+end
+
+--- Returns a page iterator for listAgenticPersonaConfigurations.
+function M.pages_list_agentic_persona_configurations(client, input)
+    return paginator.pages(client, "listAgenticPersonaConfigurations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AgenticPersonaConfigurationSummaries",
+    })
+end
+
+--- Returns an item iterator for listAgenticPersonaConfigurations.
+function M.items_list_agentic_persona_configurations(client, input)
+    return paginator.items(client, "listAgenticPersonaConfigurations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AgenticPersonaConfigurationSummaries",
+    })
+end
+
+--- Returns a page iterator for listSupportedModels.
+function M.pages_list_supported_models(client, input)
+    return paginator.pages(client, "listSupportedModels", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ModelSummaries",
+    })
+end
+
+--- Returns an item iterator for listSupportedModels.
+function M.items_list_supported_models(client, input)
+    return paginator.items(client, "listSupportedModels", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ModelSummaries",
+    })
+end
+
+--- Returns a page iterator for listWorkspaceEnforcedPolicies.
+function M.pages_list_workspace_enforced_policies(client, input)
+    return paginator.pages(client, "listWorkspaceEnforcedPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "PolicySummaries",
+    })
+end
+
+--- Returns an item iterator for listWorkspaceEnforcedPolicies.
+function M.items_list_workspace_enforced_policies(client, input)
+    return paginator.items(client, "listWorkspaceEnforcedPolicies", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "PolicySummaries",
+    })
+end
+
 return M

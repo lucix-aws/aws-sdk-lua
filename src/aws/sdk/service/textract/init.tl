@@ -23,26 +23,39 @@ local record Client
     analyzeID: function(Client, types.AnalyzeIDInput, ? base_client.InvokeOptions): async.Operation<types.AnalyzeIDOutput>
     createAdapter: function(Client, types.CreateAdapterInput, ? base_client.InvokeOptions): async.Operation<types.CreateAdapterOutput>
     createAdapterVersion: function(Client, types.CreateAdapterVersionInput, ? base_client.InvokeOptions): async.Operation<types.CreateAdapterVersionOutput>
+    createBlueprint: function(Client, types.CreateBlueprintInput, ? base_client.InvokeOptions): async.Operation<types.CreateBlueprintOutput>
+    createBlueprintVersion: function(Client, types.CreateBlueprintVersionInput, ? base_client.InvokeOptions): async.Operation<types.CreateBlueprintVersionOutput>
+    createProject: function(Client, types.CreateProjectInput, ? base_client.InvokeOptions): async.Operation<types.CreateProjectOutput>
     deleteAdapter: function(Client, types.DeleteAdapterInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAdapterOutput>
     deleteAdapterVersion: function(Client, types.DeleteAdapterVersionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAdapterVersionOutput>
+    deleteBlueprint: function(Client, types.DeleteBlueprintInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBlueprintOutput>
+    deleteProject: function(Client, types.DeleteProjectInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProjectOutput>
     detectDocumentText: function(Client, types.DetectDocumentTextInput, ? base_client.InvokeOptions): async.Operation<types.DetectDocumentTextOutput>
     getAdapter: function(Client, types.GetAdapterInput, ? base_client.InvokeOptions): async.Operation<types.GetAdapterOutput>
     getAdapterVersion: function(Client, types.GetAdapterVersionInput, ? base_client.InvokeOptions): async.Operation<types.GetAdapterVersionOutput>
+    getBlueprint: function(Client, types.GetBlueprintInput, ? base_client.InvokeOptions): async.Operation<types.GetBlueprintOutput>
     getDocumentAnalysis: function(Client, types.GetDocumentAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.GetDocumentAnalysisOutput>
+    getDocumentInsights: function(Client, types.GetDocumentInsightsInput, ? base_client.InvokeOptions): async.Operation<types.GetDocumentInsightsOutput>
     getDocumentTextDetection: function(Client, types.GetDocumentTextDetectionInput, ? base_client.InvokeOptions): async.Operation<types.GetDocumentTextDetectionOutput>
     getExpenseAnalysis: function(Client, types.GetExpenseAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.GetExpenseAnalysisOutput>
     getLendingAnalysis: function(Client, types.GetLendingAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.GetLendingAnalysisOutput>
     getLendingAnalysisSummary: function(Client, types.GetLendingAnalysisSummaryInput, ? base_client.InvokeOptions): async.Operation<types.GetLendingAnalysisSummaryOutput>
+    getProject: function(Client, types.GetProjectInput, ? base_client.InvokeOptions): async.Operation<types.GetProjectOutput>
     listAdapters: function(Client, types.ListAdaptersInput, ? base_client.InvokeOptions): async.Operation<types.ListAdaptersOutput>
     listAdapterVersions: function(Client, types.ListAdapterVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListAdapterVersionsOutput>
+    listBlueprints: function(Client, types.ListBlueprintsInput, ? base_client.InvokeOptions): async.Operation<types.ListBlueprintsOutput>
+    listProjects: function(Client, types.ListProjectsInput, ? base_client.InvokeOptions): async.Operation<types.ListProjectsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     startDocumentAnalysis: function(Client, types.StartDocumentAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.StartDocumentAnalysisOutput>
+    startDocumentInsights: function(Client, types.StartDocumentInsightsInput, ? base_client.InvokeOptions): async.Operation<types.StartDocumentInsightsOutput>
     startDocumentTextDetection: function(Client, types.StartDocumentTextDetectionInput, ? base_client.InvokeOptions): async.Operation<types.StartDocumentTextDetectionOutput>
     startExpenseAnalysis: function(Client, types.StartExpenseAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.StartExpenseAnalysisOutput>
     startLendingAnalysis: function(Client, types.StartLendingAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.StartLendingAnalysisOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateAdapter: function(Client, types.UpdateAdapterInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAdapterOutput>
+    updateBlueprint: function(Client, types.UpdateBlueprintInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBlueprintOutput>
+    updateProject: function(Client, types.UpdateProjectInput, ? base_client.InvokeOptions): async.Operation<types.UpdateProjectOutput>
 end
 
 local record M
@@ -107,12 +120,32 @@ function C:createAdapterVersion(input: types.CreateAdapterVersionInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAdapterVersion as schema.OperationSchema, input, options) as async.Operation<types.CreateAdapterVersionOutput>
 end
 
+function C:createBlueprint(input: types.CreateBlueprintInput, options?: base_client.InvokeOptions): async.Operation<types.CreateBlueprintOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBlueprint as schema.OperationSchema, input, options) as async.Operation<types.CreateBlueprintOutput>
+end
+
+function C:createBlueprintVersion(input: types.CreateBlueprintVersionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateBlueprintVersionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBlueprintVersion as schema.OperationSchema, input, options) as async.Operation<types.CreateBlueprintVersionOutput>
+end
+
+function C:createProject(input: types.CreateProjectInput, options?: base_client.InvokeOptions): async.Operation<types.CreateProjectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateProject as schema.OperationSchema, input, options) as async.Operation<types.CreateProjectOutput>
+end
+
 function C:deleteAdapter(input: types.DeleteAdapterInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAdapterOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAdapter as schema.OperationSchema, input, options) as async.Operation<types.DeleteAdapterOutput>
 end
 
 function C:deleteAdapterVersion(input: types.DeleteAdapterVersionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAdapterVersionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAdapterVersion as schema.OperationSchema, input, options) as async.Operation<types.DeleteAdapterVersionOutput>
+end
+
+function C:deleteBlueprint(input: types.DeleteBlueprintInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteBlueprintOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteBlueprint as schema.OperationSchema, input, options) as async.Operation<types.DeleteBlueprintOutput>
+end
+
+function C:deleteProject(input: types.DeleteProjectInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteProjectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteProject as schema.OperationSchema, input, options) as async.Operation<types.DeleteProjectOutput>
 end
 
 function C:detectDocumentText(input: types.DetectDocumentTextInput, options?: base_client.InvokeOptions): async.Operation<types.DetectDocumentTextOutput>
@@ -127,8 +160,16 @@ function C:getAdapterVersion(input: types.GetAdapterVersionInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAdapterVersion as schema.OperationSchema, input, options) as async.Operation<types.GetAdapterVersionOutput>
 end
 
+function C:getBlueprint(input: types.GetBlueprintInput, options?: base_client.InvokeOptions): async.Operation<types.GetBlueprintOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBlueprint as schema.OperationSchema, input, options) as async.Operation<types.GetBlueprintOutput>
+end
+
 function C:getDocumentAnalysis(input: types.GetDocumentAnalysisInput, options?: base_client.InvokeOptions): async.Operation<types.GetDocumentAnalysisOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDocumentAnalysis as schema.OperationSchema, input, options) as async.Operation<types.GetDocumentAnalysisOutput>
+end
+
+function C:getDocumentInsights(input: types.GetDocumentInsightsInput, options?: base_client.InvokeOptions): async.Operation<types.GetDocumentInsightsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDocumentInsights as schema.OperationSchema, input, options) as async.Operation<types.GetDocumentInsightsOutput>
 end
 
 function C:getDocumentTextDetection(input: types.GetDocumentTextDetectionInput, options?: base_client.InvokeOptions): async.Operation<types.GetDocumentTextDetectionOutput>
@@ -147,6 +188,10 @@ function C:getLendingAnalysisSummary(input: types.GetLendingAnalysisSummaryInput
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetLendingAnalysisSummary as schema.OperationSchema, input, options) as async.Operation<types.GetLendingAnalysisSummaryOutput>
 end
 
+function C:getProject(input: types.GetProjectInput, options?: base_client.InvokeOptions): async.Operation<types.GetProjectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetProject as schema.OperationSchema, input, options) as async.Operation<types.GetProjectOutput>
+end
+
 function C:listAdapters(input: types.ListAdaptersInput, options?: base_client.InvokeOptions): async.Operation<types.ListAdaptersOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAdapters as schema.OperationSchema, input, options) as async.Operation<types.ListAdaptersOutput>
 end
@@ -155,12 +200,24 @@ function C:listAdapterVersions(input: types.ListAdapterVersionsInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAdapterVersions as schema.OperationSchema, input, options) as async.Operation<types.ListAdapterVersionsOutput>
 end
 
+function C:listBlueprints(input: types.ListBlueprintsInput, options?: base_client.InvokeOptions): async.Operation<types.ListBlueprintsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBlueprints as schema.OperationSchema, input, options) as async.Operation<types.ListBlueprintsOutput>
+end
+
+function C:listProjects(input: types.ListProjectsInput, options?: base_client.InvokeOptions): async.Operation<types.ListProjectsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListProjects as schema.OperationSchema, input, options) as async.Operation<types.ListProjectsOutput>
+end
+
 function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
 end
 
 function C:startDocumentAnalysis(input: types.StartDocumentAnalysisInput, options?: base_client.InvokeOptions): async.Operation<types.StartDocumentAnalysisOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartDocumentAnalysis as schema.OperationSchema, input, options) as async.Operation<types.StartDocumentAnalysisOutput>
+end
+
+function C:startDocumentInsights(input: types.StartDocumentInsightsInput, options?: base_client.InvokeOptions): async.Operation<types.StartDocumentInsightsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartDocumentInsights as schema.OperationSchema, input, options) as async.Operation<types.StartDocumentInsightsOutput>
 end
 
 function C:startDocumentTextDetection(input: types.StartDocumentTextDetectionInput, options?: base_client.InvokeOptions): async.Operation<types.StartDocumentTextDetectionOutput>
@@ -185,6 +242,14 @@ end
 
 function C:updateAdapter(input: types.UpdateAdapterInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAdapterOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAdapter as schema.OperationSchema, input, options) as async.Operation<types.UpdateAdapterOutput>
+end
+
+function C:updateBlueprint(input: types.UpdateBlueprintInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateBlueprintOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateBlueprint as schema.OperationSchema, input, options) as async.Operation<types.UpdateBlueprintOutput>
+end
+
+function C:updateProject(input: types.UpdateProjectInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateProjectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateProject as schema.OperationSchema, input, options) as async.Operation<types.UpdateProjectOutput>
 end
 
 return M

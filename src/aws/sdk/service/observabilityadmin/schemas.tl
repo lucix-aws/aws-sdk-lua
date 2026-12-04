@@ -14,9 +14,17 @@ M.TagMapInput = schema.new({ type = "map", map_key = prelude.String, map_value =
 
 M.ValidationErrors = schema.new({ type = "list", list_member = M.ValidationError })
 
+M.SetupArtifactList = schema.new({ type = "list", list_member = M.SetupArtifact })
+
+M.PermissionList = schema.new({ type = "list", list_member = prelude.String })
+
 M.RegionStatuses = schema.new({ type = "list", list_member = M.RegionStatus })
 
+M.TagMapOutput = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.CentralizationRuleSummaries = schema.new({ type = "list", list_member = M.CentralizationRuleSummary })
+
+M.ConnectorSummaries = schema.new({ type = "list", list_member = M.ConnectorSummary })
 
 M.DatasetIntegrationSummaries = schema.new({ type = "list", list_member = M.DatasetIntegrationSummary })
 
@@ -30,11 +38,11 @@ M.AccountIdentifiers = schema.new({ type = "list", list_member = prelude.String 
 
 M.IntegrationSummaries = schema.new({ type = "list", list_member = M.IntegrationSummary })
 
-M.TagMapOutput = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
-
 M.TelemetryRuleSummaries = schema.new({ type = "list", list_member = M.TelemetryRuleSummary })
 
 M.OrganizationUnitIdentifiers = schema.new({ type = "list", list_member = prelude.String })
+
+M.ThirdPartyTelemetryEnrichmentSummaries = schema.new({ type = "list", list_member = M.ThirdPartyTelemetryEnrichmentSummary })
 
 M.Regions = schema.new({ type = "list", list_member = prelude.String })
 
@@ -50,11 +58,19 @@ M.TelemetrySourceTypes = schema.new({ type = "list", list_member = prelude.Strin
 
 M.FieldMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
-M.AdvancedEventSelectors = schema.new({ type = "list", list_member = M.AdvancedEventSelector })
+M.AzureSources = schema.new({ type = "list", list_member = M.AzureScopeItem })
 
-M.RedactedFields = schema.new({ type = "list", list_member = M.FieldToMatch })
+M.AzureManagementGroupSummaries = schema.new({ type = "list", list_member = M.AzureManagementGroupSummary })
 
-M.LogTypes = schema.new({ type = "list", list_member = prelude.String })
+M.AzureSubscriptionSummaries = schema.new({ type = "list", list_member = M.AzureSubscriptionSummary })
+
+M.AzureResourceTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AzureRegionList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AzureResourceIdentifierSummaries = schema.new({ type = "list", list_member = M.AzureResourceIdentifierSummary })
+
+M.AzureEventHubSummaries = schema.new({ type = "list", list_member = M.AzureEventHubSummary })
 
 M.Sources = schema.new({ type = "list", list_member = M.Source })
 
@@ -64,13 +80,39 @@ M.Processors = schema.new({ type = "list", list_member = prelude.String })
 
 M.Sinks = schema.new({ type = "list", list_member = prelude.String })
 
+M.AdvancedEventSelectors = schema.new({ type = "list", list_member = M.AdvancedEventSelector })
+
+M.RedactedFields = schema.new({ type = "list", list_member = M.FieldToMatch })
+
+M.LogTypes = schema.new({ type = "list", list_member = prelude.String })
+
+M.AzureEventHubConfigurationList = schema.new({ type = "list", list_member = M.AzureEventHubConfiguration })
+
+M.TagFilterList = schema.new({ type = "list", list_member = M.TagFilter })
+
 M.Filters = schema.new({ type = "list", list_member = M.Filter })
 
+M.AzureTelemetryTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AzureSubscriptionIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AzureResourceTags = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.FieldSelectors = schema.new({ type = "list", list_member = M.AdvancedFieldSelector })
+
+M.AzureResourceIdScopeList = schema.new({ type = "list", list_member = M.AzureResourceIdScope })
+
+M.AzureFlowLogStorageAccountScopeList = schema.new({ type = "list", list_member = M.AzureFlowLogStorageAccountScope })
+
+M.TagFilterValues = schema.new({ type = "list", list_member = prelude.String })
 
 M.Conditions = schema.new({ type = "list", list_member = M.Condition })
 
 M.StringList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AzureResourceIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AzureStorageAccountIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
@@ -187,6 +229,735 @@ M.AdvancedEventSelector = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.AllSubscriptions = schema.new({
+    id = id.from(_N, "AllSubscriptions"),
+    type = "structure",
+})
+
+M.AzureAwsManagedFlowLogs = schema.new({
+    id = id.from(_N, "AzureAwsManagedFlowLogs"),
+    type = "structure",
+    members = {
+        RetentionDays = schema.new({
+            id = id.from(_N, "AzureAwsManagedFlowLogs", "RetentionDays"),
+            type = "integer",
+            name = "RetentionDays",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AzureConnectorConfiguration = schema.new({
+    id = id.from(_N, "AzureConnectorConfiguration"),
+    type = "structure",
+    members = {
+        TenantIdentifier = schema.new({
+            id = id.from(_N, "AzureConnectorConfiguration", "TenantIdentifier"),
+            type = "string",
+            name = "TenantIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientIdentifier = schema.new({
+            id = id.from(_N, "AzureConnectorConfiguration", "ClientIdentifier"),
+            type = "string",
+            name = "ClientIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AzureQueryScope = schema.new({
+    id = id.from(_N, "AzureQueryScope"),
+    type = "structure",
+    members = {
+        ManagementGroupId = schema.new({
+            id = id.from(_N, "AzureQueryScope", "ManagementGroupId"),
+            type = "string",
+            name = "ManagementGroupId",
+            target_id = prelude.String.id,
+        }),
+        SubscriptionIds = schema.new({
+            id = id.from(_N, "AzureQueryScope", "SubscriptionIds"),
+            type = "list",
+            name = "SubscriptionIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.AzureEventHubsQuery = schema.new({
+    id = id.from(_N, "AzureEventHubsQuery"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "AzureEventHubsQuery", "Scope"),
+            type = "structure",
+            name = "Scope",
+            target_id = id.from(_N, "AzureQueryScope"),
+            target = M.AzureQueryScope,
+        }),
+        NamespaceName = schema.new({
+            id = id.from(_N, "AzureEventHubsQuery", "NamespaceName"),
+            type = "string",
+            name = "NamespaceName",
+            target_id = prelude.String.id,
+        }),
+        Region = schema.new({
+            id = id.from(_N, "AzureEventHubsQuery", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AzureManagementGroupsQuery = schema.new({
+    id = id.from(_N, "AzureManagementGroupsQuery"),
+    type = "structure",
+    members = {
+        ParentManagementGroupId = schema.new({
+            id = id.from(_N, "AzureManagementGroupsQuery", "ParentManagementGroupId"),
+            type = "string",
+            name = "ParentManagementGroupId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AzureRegionsQuery = schema.new({
+    id = id.from(_N, "AzureRegionsQuery"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "AzureRegionsQuery", "Scope"),
+            type = "structure",
+            name = "Scope",
+            target_id = id.from(_N, "AzureQueryScope"),
+            target = M.AzureQueryScope,
+        }),
+    },
+})
+
+M.TagFilter = schema.new({
+    id = id.from(_N, "TagFilter"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "TagFilter", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "TagFilter", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AzureResourceIdsQuery = schema.new({
+    id = id.from(_N, "AzureResourceIdsQuery"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "AzureResourceIdsQuery", "Scope"),
+            type = "structure",
+            name = "Scope",
+            target_id = id.from(_N, "AzureQueryScope"),
+            target = M.AzureQueryScope,
+        }),
+        ResourceType = schema.new({
+            id = id.from(_N, "AzureResourceIdsQuery", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+        }),
+        Region = schema.new({
+            id = id.from(_N, "AzureResourceIdsQuery", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+        }),
+        TagFilters = schema.new({
+            id = id.from(_N, "AzureResourceIdsQuery", "TagFilters"),
+            type = "list",
+            name = "TagFilters",
+            target_id = prelude.Document.id,
+            list_member = M.TagFilter,
+        }),
+    },
+})
+
+M.AzureResourceTypesQuery = schema.new({
+    id = id.from(_N, "AzureResourceTypesQuery"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "AzureResourceTypesQuery", "Scope"),
+            type = "structure",
+            name = "Scope",
+            target_id = id.from(_N, "AzureQueryScope"),
+            target = M.AzureQueryScope,
+        }),
+    },
+})
+
+M.AzureSubscriptionsQuery = schema.new({
+    id = id.from(_N, "AzureSubscriptionsQuery"),
+    type = "structure",
+    members = {
+        ManagementGroupId = schema.new({
+            id = id.from(_N, "AzureSubscriptionsQuery", "ManagementGroupId"),
+            type = "string",
+            name = "ManagementGroupId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AzureConnectorQuery = schema.new({
+    id = id.from(_N, "AzureConnectorQuery"),
+    type = "union",
+    members = {
+        ManagementGroups = schema.new({
+            id = id.from(_N, "AzureConnectorQuery", "ManagementGroups"),
+            type = "structure",
+            name = "ManagementGroups",
+            target_id = id.from(_N, "AzureManagementGroupsQuery"),
+            target = M.AzureManagementGroupsQuery,
+        }),
+        Subscriptions = schema.new({
+            id = id.from(_N, "AzureConnectorQuery", "Subscriptions"),
+            type = "structure",
+            name = "Subscriptions",
+            target_id = id.from(_N, "AzureSubscriptionsQuery"),
+            target = M.AzureSubscriptionsQuery,
+        }),
+        ResourceTypes = schema.new({
+            id = id.from(_N, "AzureConnectorQuery", "ResourceTypes"),
+            type = "structure",
+            name = "ResourceTypes",
+            target_id = id.from(_N, "AzureResourceTypesQuery"),
+            target = M.AzureResourceTypesQuery,
+        }),
+        Regions = schema.new({
+            id = id.from(_N, "AzureConnectorQuery", "Regions"),
+            type = "structure",
+            name = "Regions",
+            target_id = id.from(_N, "AzureRegionsQuery"),
+            target = M.AzureRegionsQuery,
+        }),
+        ResourceIds = schema.new({
+            id = id.from(_N, "AzureConnectorQuery", "ResourceIds"),
+            type = "structure",
+            name = "ResourceIds",
+            target_id = id.from(_N, "AzureResourceIdsQuery"),
+            target = M.AzureResourceIdsQuery,
+        }),
+        EventHubs = schema.new({
+            id = id.from(_N, "AzureConnectorQuery", "EventHubs"),
+            type = "structure",
+            name = "EventHubs",
+            target_id = id.from(_N, "AzureEventHubsQuery"),
+            target = M.AzureEventHubsQuery,
+        }),
+    },
+})
+
+M.AzureEventHubSummary = schema.new({
+    id = id.from(_N, "AzureEventHubSummary"),
+    type = "structure",
+    members = {
+        ResourceId = schema.new({
+            id = id.from(_N, "AzureEventHubSummary", "ResourceId"),
+            type = "string",
+            name = "ResourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EventHubName = schema.new({
+            id = id.from(_N, "AzureEventHubSummary", "EventHubName"),
+            type = "string",
+            name = "EventHubName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NamespaceName = schema.new({
+            id = id.from(_N, "AzureEventHubSummary", "NamespaceName"),
+            type = "string",
+            name = "NamespaceName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FullyQualifiedNamespace = schema.new({
+            id = id.from(_N, "AzureEventHubSummary", "FullyQualifiedNamespace"),
+            type = "string",
+            name = "FullyQualifiedNamespace",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Region = schema.new({
+            id = id.from(_N, "AzureEventHubSummary", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+        }),
+        SubscriptionId = schema.new({
+            id = id.from(_N, "AzureEventHubSummary", "SubscriptionId"),
+            type = "string",
+            name = "SubscriptionId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AzureManagementGroupSummary = schema.new({
+    id = id.from(_N, "AzureManagementGroupSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AzureManagementGroupSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AzureManagementGroupSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        DisplayName = schema.new({
+            id = id.from(_N, "AzureManagementGroupSummary", "DisplayName"),
+            type = "string",
+            name = "DisplayName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AzureResourceIdentifierSummary = schema.new({
+    id = id.from(_N, "AzureResourceIdentifierSummary"),
+    type = "structure",
+    members = {
+        ResourceId = schema.new({
+            id = id.from(_N, "AzureResourceIdentifierSummary", "ResourceId"),
+            type = "string",
+            name = "ResourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceType = schema.new({
+            id = id.from(_N, "AzureResourceIdentifierSummary", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+        }),
+        Region = schema.new({
+            id = id.from(_N, "AzureResourceIdentifierSummary", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+        }),
+        SubscriptionId = schema.new({
+            id = id.from(_N, "AzureResourceIdentifierSummary", "SubscriptionId"),
+            type = "string",
+            name = "SubscriptionId",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "AzureResourceIdentifierSummary", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.AzureSubscriptionSummary = schema.new({
+    id = id.from(_N, "AzureSubscriptionSummary"),
+    type = "structure",
+    members = {
+        SubscriptionId = schema.new({
+            id = id.from(_N, "AzureSubscriptionSummary", "SubscriptionId"),
+            type = "string",
+            name = "SubscriptionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DisplayName = schema.new({
+            id = id.from(_N, "AzureSubscriptionSummary", "DisplayName"),
+            type = "string",
+            name = "DisplayName",
+            target_id = prelude.String.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "AzureSubscriptionSummary", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        ManagementGroupId = schema.new({
+            id = id.from(_N, "AzureSubscriptionSummary", "ManagementGroupId"),
+            type = "string",
+            name = "ManagementGroupId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AzureConnectorQueryResults = schema.new({
+    id = id.from(_N, "AzureConnectorQueryResults"),
+    type = "union",
+    members = {
+        ManagementGroups = schema.new({
+            id = id.from(_N, "AzureConnectorQueryResults", "ManagementGroups"),
+            type = "list",
+            name = "ManagementGroups",
+            target_id = prelude.Document.id,
+            list_member = M.AzureManagementGroupSummary,
+        }),
+        Subscriptions = schema.new({
+            id = id.from(_N, "AzureConnectorQueryResults", "Subscriptions"),
+            type = "list",
+            name = "Subscriptions",
+            target_id = prelude.Document.id,
+            list_member = M.AzureSubscriptionSummary,
+        }),
+        ResourceTypes = schema.new({
+            id = id.from(_N, "AzureConnectorQueryResults", "ResourceTypes"),
+            type = "list",
+            name = "ResourceTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Regions = schema.new({
+            id = id.from(_N, "AzureConnectorQueryResults", "Regions"),
+            type = "list",
+            name = "Regions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        ResourceIds = schema.new({
+            id = id.from(_N, "AzureConnectorQueryResults", "ResourceIds"),
+            type = "list",
+            name = "ResourceIds",
+            target_id = prelude.Document.id,
+            list_member = M.AzureResourceIdentifierSummary,
+        }),
+        EventHubs = schema.new({
+            id = id.from(_N, "AzureConnectorQueryResults", "EventHubs"),
+            type = "list",
+            name = "EventHubs",
+            target_id = prelude.Document.id,
+            list_member = M.AzureEventHubSummary,
+        }),
+    },
+})
+
+M.AzureFlowLogStorageAccountScope = schema.new({
+    id = id.from(_N, "AzureFlowLogStorageAccountScope"),
+    type = "structure",
+    members = {
+        Region = schema.new({
+            id = id.from(_N, "AzureFlowLogStorageAccountScope", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StorageAccountIds = schema.new({
+            id = id.from(_N, "AzureFlowLogStorageAccountScope", "StorageAccountIds"),
+            type = "list",
+            name = "StorageAccountIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AzureCustomerManagedFlowLogs = schema.new({
+    id = id.from(_N, "AzureCustomerManagedFlowLogs"),
+    type = "structure",
+    members = {
+        StorageAccounts = schema.new({
+            id = id.from(_N, "AzureCustomerManagedFlowLogs", "StorageAccounts"),
+            type = "list",
+            name = "StorageAccounts",
+            target_id = prelude.Document.id,
+            list_member = M.AzureFlowLogStorageAccountScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AzureEventHubConfiguration = schema.new({
+    id = id.from(_N, "AzureEventHubConfiguration"),
+    type = "structure",
+    members = {
+        Tier = schema.new({
+            id = id.from(_N, "AzureEventHubConfiguration", "Tier"),
+            type = "string",
+            name = "Tier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PartitionCount = schema.new({
+            id = id.from(_N, "AzureEventHubConfiguration", "PartitionCount"),
+            type = "integer",
+            name = "PartitionCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AzureFlowLogsInfrastructure = schema.new({
+    id = id.from(_N, "AzureFlowLogsInfrastructure"),
+    type = "union",
+    members = {
+        CustomerManaged = schema.new({
+            id = id.from(_N, "AzureFlowLogsInfrastructure", "CustomerManaged"),
+            type = "structure",
+            name = "CustomerManaged",
+            target_id = id.from(_N, "AzureCustomerManagedFlowLogs"),
+            target = M.AzureCustomerManagedFlowLogs,
+        }),
+        AwsManaged = schema.new({
+            id = id.from(_N, "AzureFlowLogsInfrastructure", "AwsManaged"),
+            type = "structure",
+            name = "AwsManaged",
+            target_id = id.from(_N, "AzureAwsManagedFlowLogs"),
+            target = M.AzureAwsManagedFlowLogs,
+        }),
+    },
+})
+
+M.AzureInfrastructure = schema.new({
+    id = id.from(_N, "AzureInfrastructure"),
+    type = "structure",
+    members = {
+        SubscriptionId = schema.new({
+            id = id.from(_N, "AzureInfrastructure", "SubscriptionId"),
+            type = "string",
+            name = "SubscriptionId",
+            target_id = prelude.String.id,
+        }),
+        EventHubs = schema.new({
+            id = id.from(_N, "AzureInfrastructure", "EventHubs"),
+            type = "list",
+            name = "EventHubs",
+            target_id = prelude.Document.id,
+            list_member = M.AzureEventHubConfiguration,
+        }),
+        FlowLogs = schema.new({
+            id = id.from(_N, "AzureInfrastructure", "FlowLogs"),
+            type = "union",
+            name = "FlowLogs",
+            target_id = id.from(_N, "AzureFlowLogsInfrastructure"),
+            target = M.AzureFlowLogsInfrastructure,
+        }),
+    },
+})
+
+M.AzureResourceIdScope = schema.new({
+    id = id.from(_N, "AzureResourceIdScope"),
+    type = "structure",
+    members = {
+        Region = schema.new({
+            id = id.from(_N, "AzureResourceIdScope", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceIds = schema.new({
+            id = id.from(_N, "AzureResourceIdScope", "ResourceIds"),
+            type = "list",
+            name = "ResourceIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AzureSubscriptionScope = schema.new({
+    id = id.from(_N, "AzureSubscriptionScope"),
+    type = "union",
+    members = {
+        All = schema.new({
+            id = id.from(_N, "AzureSubscriptionScope", "All"),
+            type = "structure",
+            name = "All",
+            target_id = id.from(_N, "AllSubscriptions"),
+            target = M.AllSubscriptions,
+        }),
+        Ids = schema.new({
+            id = id.from(_N, "AzureSubscriptionScope", "Ids"),
+            type = "list",
+            name = "Ids",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.AzureScope = schema.new({
+    id = id.from(_N, "AzureScope"),
+    type = "structure",
+    members = {
+        Subscriptions = schema.new({
+            id = id.from(_N, "AzureScope", "Subscriptions"),
+            type = "union",
+            name = "Subscriptions",
+            target_id = id.from(_N, "AzureSubscriptionScope"),
+            target = M.AzureSubscriptionScope,
+        }),
+        Regions = schema.new({
+            id = id.from(_N, "AzureScope", "Regions"),
+            type = "list",
+            name = "Regions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        ResourceTypes = schema.new({
+            id = id.from(_N, "AzureScope", "ResourceTypes"),
+            type = "list",
+            name = "ResourceTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        TagFilters = schema.new({
+            id = id.from(_N, "AzureScope", "TagFilters"),
+            type = "list",
+            name = "TagFilters",
+            target_id = prelude.Document.id,
+            list_member = M.TagFilter,
+        }),
+        Resources = schema.new({
+            id = id.from(_N, "AzureScope", "Resources"),
+            type = "list",
+            name = "Resources",
+            target_id = prelude.Document.id,
+            list_member = M.AzureResourceIdScope,
+        }),
+    },
+})
+
+M.AzureScopeItem = schema.new({
+    id = id.from(_N, "AzureScopeItem"),
+    type = "structure",
+    members = {
+        TelemetryTypes = schema.new({
+            id = id.from(_N, "AzureScopeItem", "TelemetryTypes"),
+            type = "list",
+            name = "TelemetryTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Scope = schema.new({
+            id = id.from(_N, "AzureScopeItem", "Scope"),
+            type = "structure",
+            name = "Scope",
+            target_id = id.from(_N, "AzureScope"),
+            target = M.AzureScope,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AzureTelemetrySourceConfigurationInput = schema.new({
+    id = id.from(_N, "AzureTelemetrySourceConfigurationInput"),
+    type = "structure",
+    members = {
+        AwsConfigConnectorArn = schema.new({
+            id = id.from(_N, "AzureTelemetrySourceConfigurationInput", "AwsConfigConnectorArn"),
+            type = "string",
+            name = "AwsConfigConnectorArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AzureTelemetrySourceConfigurationOutput = schema.new({
+    id = id.from(_N, "AzureTelemetrySourceConfigurationOutput"),
+    type = "structure",
+    members = {
+        AwsConfigConnectorArn = schema.new({
+            id = id.from(_N, "AzureTelemetrySourceConfigurationOutput", "AwsConfigConnectorArn"),
+            type = "string",
+            name = "AwsConfigConnectorArn",
+            target_id = prelude.String.id,
+        }),
+        ServiceLinkedRecorderArn = schema.new({
+            id = id.from(_N, "AzureTelemetrySourceConfigurationOutput", "ServiceLinkedRecorderArn"),
+            type = "string",
+            name = "ServiceLinkedRecorderArn",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -356,6 +1127,36 @@ M.DestinationMetricsConfiguration = schema.new({
     },
 })
 
+M.ProfilesBackupConfiguration = schema.new({
+    id = id.from(_N, "ProfilesBackupConfiguration"),
+    type = "structure",
+    members = {
+        Region = schema.new({
+            id = id.from(_N, "ProfilesBackupConfiguration", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DestinationProfilesConfiguration = schema.new({
+    id = id.from(_N, "DestinationProfilesConfiguration"),
+    type = "structure",
+    members = {
+        BackupConfiguration = schema.new({
+            id = id.from(_N, "DestinationProfilesConfiguration", "BackupConfiguration"),
+            type = "structure",
+            name = "BackupConfiguration",
+            target_id = id.from(_N, "ProfilesBackupConfiguration"),
+            target = M.ProfilesBackupConfiguration,
+        }),
+    },
+})
+
 M.CentralizationRuleDestination = schema.new({
     id = id.from(_N, "CentralizationRuleDestination"),
     type = "structure",
@@ -388,6 +1189,13 @@ M.CentralizationRuleDestination = schema.new({
             name = "DestinationMetricsConfiguration",
             target_id = id.from(_N, "DestinationMetricsConfiguration"),
             target = M.DestinationMetricsConfiguration,
+        }),
+        DestinationProfilesConfiguration = schema.new({
+            id = id.from(_N, "CentralizationRuleDestination", "DestinationProfilesConfiguration"),
+            type = "structure",
+            name = "DestinationProfilesConfiguration",
+            target_id = id.from(_N, "DestinationProfilesConfiguration"),
+            target = M.DestinationProfilesConfiguration,
         }),
     },
 })
@@ -425,6 +1233,12 @@ M.SourceLogsConfiguration = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        CentralizeWithDataProtection = schema.new({
+            id = id.from(_N, "SourceLogsConfiguration", "CentralizeWithDataProtection"),
+            type = "string",
+            name = "CentralizeWithDataProtection",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -436,6 +1250,19 @@ M.SourceMetricsConfiguration = schema.new({
             id = id.from(_N, "SourceMetricsConfiguration", "MetricsSelectionCriteria"),
             type = "string",
             name = "MetricsSelectionCriteria",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SourceProfilesConfiguration = schema.new({
+    id = id.from(_N, "SourceProfilesConfiguration"),
+    type = "structure",
+    members = {
+        ProfilesSelectionCriteria = schema.new({
+            id = id.from(_N, "SourceProfilesConfiguration", "ProfilesSelectionCriteria"),
+            type = "string",
+            name = "ProfilesSelectionCriteria",
             target_id = prelude.String.id,
         }),
     },
@@ -474,6 +1301,13 @@ M.CentralizationRuleSource = schema.new({
             name = "SourceMetricsConfiguration",
             target_id = id.from(_N, "SourceMetricsConfiguration"),
             target = M.SourceMetricsConfiguration,
+        }),
+        SourceProfilesConfiguration = schema.new({
+            id = id.from(_N, "CentralizationRuleSource", "SourceProfilesConfiguration"),
+            type = "structure",
+            name = "SourceProfilesConfiguration",
+            target_id = id.from(_N, "SourceProfilesConfiguration"),
+            target = M.SourceProfilesConfiguration,
         }),
         SourceContextGraphConfiguration = schema.new({
             id = id.from(_N, "CentralizationRuleSource", "SourceContextGraphConfiguration"),
@@ -749,6 +1583,141 @@ M.ConflictException = schema.new({
     },
 })
 
+M.ConnectorConfiguration = schema.new({
+    id = id.from(_N, "ConnectorConfiguration"),
+    type = "union",
+    members = {
+        Azure = schema.new({
+            id = id.from(_N, "ConnectorConfiguration", "Azure"),
+            type = "structure",
+            name = "Azure",
+            target_id = id.from(_N, "AzureConnectorConfiguration"),
+            target = M.AzureConnectorConfiguration,
+        }),
+    },
+})
+
+M.Connector = schema.new({
+    id = id.from(_N, "Connector"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "Connector", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Provider = schema.new({
+            id = id.from(_N, "Connector", "Provider"),
+            type = "string",
+            name = "Provider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ConnectorConfiguration = schema.new({
+            id = id.from(_N, "Connector", "ConnectorConfiguration"),
+            type = "union",
+            name = "ConnectorConfiguration",
+            target_id = id.from(_N, "ConnectorConfiguration"),
+            target = M.ConnectorConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RoleArn = schema.new({
+            id = id.from(_N, "Connector", "RoleArn"),
+            type = "string",
+            name = "RoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "Connector", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        CreatedTimeStamp = schema.new({
+            id = id.from(_N, "Connector", "CreatedTimeStamp"),
+            type = "long",
+            name = "CreatedTimeStamp",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.ConnectorQuery = schema.new({
+    id = id.from(_N, "ConnectorQuery"),
+    type = "union",
+    members = {
+        Azure = schema.new({
+            id = id.from(_N, "ConnectorQuery", "Azure"),
+            type = "union",
+            name = "Azure",
+            target_id = id.from(_N, "AzureConnectorQuery"),
+            target = M.AzureConnectorQuery,
+        }),
+    },
+})
+
+M.ConnectorQueryResults = schema.new({
+    id = id.from(_N, "ConnectorQueryResults"),
+    type = "union",
+    members = {
+        Azure = schema.new({
+            id = id.from(_N, "ConnectorQueryResults", "Azure"),
+            type = "union",
+            name = "Azure",
+            target_id = id.from(_N, "AzureConnectorQueryResults"),
+            target = M.AzureConnectorQueryResults,
+        }),
+    },
+})
+
+M.ConnectorSummary = schema.new({
+    id = id.from(_N, "ConnectorSummary"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "ConnectorSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Provider = schema.new({
+            id = id.from(_N, "ConnectorSummary", "Provider"),
+            type = "string",
+            name = "Provider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "ConnectorSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        CreatedTimeStamp = schema.new({
+            id = id.from(_N, "ConnectorSummary", "CreatedTimeStamp"),
+            type = "long",
+            name = "CreatedTimeStamp",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
 M.CreateCentralizationRuleForOrganizationInput = schema.new({
     id = id.from(_N, "CreateCentralizationRuleForOrganizationInput"),
     type = "structure",
@@ -941,6 +1910,72 @@ M.ValidationException = schema.new({
             name = "Errors",
             target_id = prelude.Document.id,
             list_member = M.ValidationError,
+        }),
+    },
+})
+
+M.CreateConnectorInput = schema.new({
+    id = id.from(_N, "CreateConnectorInput"),
+    type = "structure",
+    members = {
+        ConnectorConfiguration = schema.new({
+            id = id.from(_N, "CreateConnectorInput", "ConnectorConfiguration"),
+            type = "union",
+            name = "ConnectorConfiguration",
+            target_id = id.from(_N, "ConnectorConfiguration"),
+            target = M.ConnectorConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RoleArn = schema.new({
+            id = id.from(_N, "CreateConnectorInput", "RoleArn"),
+            type = "string",
+            name = "RoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateConnectorInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateConnectorInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateConnectorInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateConnectorOutput = schema.new({
+    id = id.from(_N, "CreateConnectorOutput"),
+    type = "structure",
+    members = {
+        Connector = schema.new({
+            id = id.from(_N, "CreateConnectorOutput", "Connector"),
+            type = "structure",
+            name = "Connector",
+            target_id = id.from(_N, "Connector"),
+            target = M.Connector,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1647,6 +2682,43 @@ M.ResourceNotFoundException = schema.new({
     },
 })
 
+M.DeleteConnectorInput = schema.new({
+    id = id.from(_N, "DeleteConnectorInput"),
+    type = "structure",
+    members = {
+        ConnectorIdentifier = schema.new({
+            id = id.from(_N, "DeleteConnectorInput", "ConnectorIdentifier"),
+            type = "string",
+            name = "ConnectorIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteConnectorOutput = schema.new({
+    id = id.from(_N, "DeleteConnectorOutput"),
+    type = "structure",
+})
+
+M.InvalidStateException = schema.new({
+    id = id.from(_N, "InvalidStateException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "InvalidStateException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DeleteDatasetIntegrationInput = schema.new({
     id = id.from(_N, "DeleteDatasetIntegrationInput"),
     type = "structure",
@@ -1682,22 +2754,6 @@ M.DeleteS3TableIntegrationInput = schema.new({
 })
 
 M.DeleteS3TableIntegrationOutput = prelude.Unit
-
-M.InvalidStateException = schema.new({
-    id = id.from(_N, "InvalidStateException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        Message = schema.new({
-            id = id.from(_N, "InvalidStateException", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
 
 M.DeleteTelemetryPipelineInput = schema.new({
     id = id.from(_N, "DeleteTelemetryPipelineInput"),
@@ -1848,6 +2904,246 @@ M.GetCentralizationRuleForOrganizationOutput = schema.new({
             name = "CentralizationRule",
             target_id = id.from(_N, "CentralizationRule"),
             target = M.CentralizationRule,
+        }),
+    },
+})
+
+M.GetConnectorInput = schema.new({
+    id = id.from(_N, "GetConnectorInput"),
+    type = "structure",
+    members = {
+        ConnectorIdentifier = schema.new({
+            id = id.from(_N, "GetConnectorInput", "ConnectorIdentifier"),
+            type = "string",
+            name = "ConnectorIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetConnectorOutput = schema.new({
+    id = id.from(_N, "GetConnectorOutput"),
+    type = "structure",
+    members = {
+        Connector = schema.new({
+            id = id.from(_N, "GetConnectorOutput", "Connector"),
+            type = "structure",
+            name = "Connector",
+            target_id = id.from(_N, "Connector"),
+            target = M.Connector,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetConnectorTelemetryManifestInput = schema.new({
+    id = id.from(_N, "GetConnectorTelemetryManifestInput"),
+    type = "structure",
+    members = {
+        ConnectorIdentifier = schema.new({
+            id = id.from(_N, "GetConnectorTelemetryManifestInput", "ConnectorIdentifier"),
+            type = "string",
+            name = "ConnectorIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TelemetryManifestInfrastructure = schema.new({
+    id = id.from(_N, "TelemetryManifestInfrastructure"),
+    type = "union",
+    members = {
+        Azure = schema.new({
+            id = id.from(_N, "TelemetryManifestInfrastructure", "Azure"),
+            type = "structure",
+            name = "Azure",
+            target_id = id.from(_N, "AzureInfrastructure"),
+            target = M.AzureInfrastructure,
+        }),
+    },
+})
+
+M.TelemetryManifestSource = schema.new({
+    id = id.from(_N, "TelemetryManifestSource"),
+    type = "union",
+    members = {
+        Azure = schema.new({
+            id = id.from(_N, "TelemetryManifestSource", "Azure"),
+            type = "list",
+            name = "Azure",
+            target_id = prelude.Document.id,
+            list_member = M.AzureScopeItem,
+        }),
+    },
+})
+
+M.TelemetryManifest = schema.new({
+    id = id.from(_N, "TelemetryManifest"),
+    type = "structure",
+    members = {
+        Source = schema.new({
+            id = id.from(_N, "TelemetryManifest", "Source"),
+            type = "union",
+            name = "Source",
+            target_id = id.from(_N, "TelemetryManifestSource"),
+            target = M.TelemetryManifestSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Infrastructure = schema.new({
+            id = id.from(_N, "TelemetryManifest", "Infrastructure"),
+            type = "union",
+            name = "Infrastructure",
+            target_id = id.from(_N, "TelemetryManifestInfrastructure"),
+            target = M.TelemetryManifestInfrastructure,
+        }),
+    },
+})
+
+M.GetConnectorTelemetryManifestOutput = schema.new({
+    id = id.from(_N, "GetConnectorTelemetryManifestOutput"),
+    type = "structure",
+    members = {
+        Manifest = schema.new({
+            id = id.from(_N, "GetConnectorTelemetryManifestOutput", "Manifest"),
+            type = "structure",
+            name = "Manifest",
+            target_id = id.from(_N, "TelemetryManifest"),
+            target = M.TelemetryManifest,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Version = schema.new({
+            id = id.from(_N, "GetConnectorTelemetryManifestOutput", "Version"),
+            type = "long",
+            name = "Version",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdateTimeStamp = schema.new({
+            id = id.from(_N, "GetConnectorTelemetryManifestOutput", "LastUpdateTimeStamp"),
+            type = "long",
+            name = "LastUpdateTimeStamp",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.GetConnectorTelemetrySetupInput = schema.new({
+    id = id.from(_N, "GetConnectorTelemetrySetupInput"),
+    type = "structure",
+    members = {
+        ConnectorIdentifier = schema.new({
+            id = id.from(_N, "GetConnectorTelemetrySetupInput", "ConnectorIdentifier"),
+            type = "string",
+            name = "ConnectorIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Format = schema.new({
+            id = id.from(_N, "GetConnectorTelemetrySetupInput", "Format"),
+            type = "string",
+            name = "Format",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SetupArtifact = schema.new({
+    id = id.from(_N, "SetupArtifact"),
+    type = "structure",
+    members = {
+        FileName = schema.new({
+            id = id.from(_N, "SetupArtifact", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Content = schema.new({
+            id = id.from(_N, "SetupArtifact", "Content"),
+            type = "string",
+            name = "Content",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Format = schema.new({
+            id = id.from(_N, "SetupArtifact", "Format"),
+            type = "string",
+            name = "Format",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ContentType = schema.new({
+            id = id.from(_N, "SetupArtifact", "ContentType"),
+            type = "string",
+            name = "ContentType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetConnectorTelemetrySetupOutput = schema.new({
+    id = id.from(_N, "GetConnectorTelemetrySetupOutput"),
+    type = "structure",
+    members = {
+        Artifacts = schema.new({
+            id = id.from(_N, "GetConnectorTelemetrySetupOutput", "Artifacts"),
+            type = "list",
+            name = "Artifacts",
+            target_id = prelude.Document.id,
+            list_member = M.SetupArtifact,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RequiredPermissionsToApply = schema.new({
+            id = id.from(_N, "GetConnectorTelemetrySetupOutput", "RequiredPermissionsToApply"),
+            type = "list",
+            name = "RequiredPermissionsToApply",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Format = schema.new({
+            id = id.from(_N, "GetConnectorTelemetrySetupOutput", "Format"),
+            type = "string",
+            name = "Format",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Provider = schema.new({
+            id = id.from(_N, "GetConnectorTelemetrySetupOutput", "Provider"),
+            type = "string",
+            name = "Provider",
+            target_id = prelude.String.id,
+        }),
+        ManifestVersion = schema.new({
+            id = id.from(_N, "GetConnectorTelemetrySetupOutput", "ManifestVersion"),
+            type = "long",
+            name = "ManifestVersion",
+            target_id = prelude.Long.id,
         }),
     },
 })
@@ -2095,6 +3391,25 @@ M.GetTelemetryPipelineInput = schema.new({
     },
 })
 
+M.SourceProgress = schema.new({
+    id = id.from(_N, "SourceProgress"),
+    type = "structure",
+    members = {
+        Active = schema.new({
+            id = id.from(_N, "SourceProgress", "Active"),
+            type = "integer",
+            name = "Active",
+            target_id = prelude.Integer.id,
+        }),
+        Total = schema.new({
+            id = id.from(_N, "SourceProgress", "Total"),
+            type = "integer",
+            name = "Total",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
 M.TelemetryPipelineStatusReason = schema.new({
     id = id.from(_N, "TelemetryPipelineStatusReason"),
     type = "structure",
@@ -2163,6 +3478,26 @@ M.TelemetryPipeline = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+        LastRefreshTimeStamp = schema.new({
+            id = id.from(_N, "TelemetryPipeline", "LastRefreshTimeStamp"),
+            type = "long",
+            name = "LastRefreshTimeStamp",
+            target_id = prelude.Long.id,
+        }),
+        SourceProgress = schema.new({
+            id = id.from(_N, "TelemetryPipeline", "SourceProgress"),
+            type = "structure",
+            name = "SourceProgress",
+            target_id = id.from(_N, "SourceProgress"),
+            target = M.SourceProgress,
+        }),
+        ConfigurationSummary = schema.new({
+            id = id.from(_N, "TelemetryPipeline", "ConfigurationSummary"),
+            type = "structure",
+            name = "ConfigurationSummary",
+            target_id = id.from(_N, "ConfigurationSummary"),
+            target = M.ConfigurationSummary,
         }),
     },
 })
@@ -2327,6 +3662,91 @@ M.GetTelemetryRuleForOrganizationOutput = schema.new({
     },
 })
 
+M.GetThirdPartyTelemetryEnrichmentInput = schema.new({
+    id = id.from(_N, "GetThirdPartyTelemetryEnrichmentInput"),
+    type = "structure",
+    members = {
+        TelemetryEnrichmentIdentifier = schema.new({
+            id = id.from(_N, "GetThirdPartyTelemetryEnrichmentInput", "TelemetryEnrichmentIdentifier"),
+            type = "string",
+            name = "TelemetryEnrichmentIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TelemetrySourceConfigurationOutput = schema.new({
+    id = id.from(_N, "TelemetrySourceConfigurationOutput"),
+    type = "union",
+    members = {
+        Azure = schema.new({
+            id = id.from(_N, "TelemetrySourceConfigurationOutput", "Azure"),
+            type = "structure",
+            name = "Azure",
+            target_id = id.from(_N, "AzureTelemetrySourceConfigurationOutput"),
+            target = M.AzureTelemetrySourceConfigurationOutput,
+        }),
+    },
+})
+
+M.GetThirdPartyTelemetryEnrichmentOutput = schema.new({
+    id = id.from(_N, "GetThirdPartyTelemetryEnrichmentOutput"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "GetThirdPartyTelemetryEnrichmentOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "GetThirdPartyTelemetryEnrichmentOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetThirdPartyTelemetryEnrichmentOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StatusReason = schema.new({
+            id = id.from(_N, "GetThirdPartyTelemetryEnrichmentOutput", "StatusReason"),
+            type = "string",
+            name = "StatusReason",
+            target_id = prelude.String.id,
+        }),
+        TelemetrySourceConfiguration = schema.new({
+            id = id.from(_N, "GetThirdPartyTelemetryEnrichmentOutput", "TelemetrySourceConfiguration"),
+            type = "union",
+            name = "TelemetrySourceConfiguration",
+            target_id = id.from(_N, "TelemetrySourceConfigurationOutput"),
+            target = M.TelemetrySourceConfigurationOutput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "GetThirdPartyTelemetryEnrichmentOutput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
 M.IntegrationSummary = schema.new({
     id = id.from(_N, "IntegrationSummary"),
     type = "structure",
@@ -2400,6 +3820,51 @@ M.ListCentralizationRulesForOrganizationOutput = schema.new({
     },
 })
 
+M.ListConnectorsInput = schema.new({
+    id = id.from(_N, "ListConnectorsInput"),
+    type = "structure",
+    members = {
+        MaxResults = schema.new({
+            id = id.from(_N, "ListConnectorsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListConnectorsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListConnectorsOutput = schema.new({
+    id = id.from(_N, "ListConnectorsOutput"),
+    type = "structure",
+    members = {
+        ConnectorSummaries = schema.new({
+            id = id.from(_N, "ListConnectorsOutput", "ConnectorSummaries"),
+            type = "list",
+            name = "ConnectorSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.ConnectorSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListConnectorsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListDatasetIntegrationsInput = schema.new({
     id = id.from(_N, "ListDatasetIntegrationsInput"),
     type = "structure",
@@ -2438,6 +3903,70 @@ M.ListDatasetIntegrationsOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListDatasetIntegrationsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListResourcesByConnectorInput = schema.new({
+    id = id.from(_N, "ListResourcesByConnectorInput"),
+    type = "structure",
+    members = {
+        ConnectorIdentifier = schema.new({
+            id = id.from(_N, "ListResourcesByConnectorInput", "ConnectorIdentifier"),
+            type = "string",
+            name = "ConnectorIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Selector = schema.new({
+            id = id.from(_N, "ListResourcesByConnectorInput", "Selector"),
+            type = "union",
+            name = "Selector",
+            target_id = id.from(_N, "ConnectorQuery"),
+            target = M.ConnectorQuery,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListResourcesByConnectorInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListResourcesByConnectorInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListResourcesByConnectorOutput = schema.new({
+    id = id.from(_N, "ListResourcesByConnectorOutput"),
+    type = "structure",
+    members = {
+        Results = schema.new({
+            id = id.from(_N, "ListResourcesByConnectorOutput", "Results"),
+            type = "union",
+            name = "Results",
+            target_id = id.from(_N, "ConnectorQueryResults"),
+            target = M.ConnectorQueryResults,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListResourcesByConnectorOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -2977,6 +4506,139 @@ M.ListTelemetryRulesForOrganizationOutput = schema.new({
     },
 })
 
+M.ListThirdPartyTelemetryEnrichmentsInput = schema.new({
+    id = id.from(_N, "ListThirdPartyTelemetryEnrichmentsInput"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "ListThirdPartyTelemetryEnrichmentsInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        TelemetrySource = schema.new({
+            id = id.from(_N, "ListThirdPartyTelemetryEnrichmentsInput", "TelemetrySource"),
+            type = "string",
+            name = "TelemetrySource",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListThirdPartyTelemetryEnrichmentsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListThirdPartyTelemetryEnrichmentsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ThirdPartyTelemetryEnrichmentSummary = schema.new({
+    id = id.from(_N, "ThirdPartyTelemetryEnrichmentSummary"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "ThirdPartyTelemetryEnrichmentSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        TelemetrySource = schema.new({
+            id = id.from(_N, "ThirdPartyTelemetryEnrichmentSummary", "TelemetrySource"),
+            type = "string",
+            name = "TelemetrySource",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ThirdPartyTelemetryEnrichmentSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListThirdPartyTelemetryEnrichmentsOutput = schema.new({
+    id = id.from(_N, "ListThirdPartyTelemetryEnrichmentsOutput"),
+    type = "structure",
+    members = {
+        TelemetryEnrichments = schema.new({
+            id = id.from(_N, "ListThirdPartyTelemetryEnrichmentsOutput", "TelemetryEnrichments"),
+            type = "list",
+            name = "TelemetryEnrichments",
+            target_id = prelude.Document.id,
+            list_member = M.ThirdPartyTelemetryEnrichmentSummary,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListThirdPartyTelemetryEnrichmentsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutConnectorTelemetryManifestInput = schema.new({
+    id = id.from(_N, "PutConnectorTelemetryManifestInput"),
+    type = "structure",
+    members = {
+        ConnectorIdentifier = schema.new({
+            id = id.from(_N, "PutConnectorTelemetryManifestInput", "ConnectorIdentifier"),
+            type = "string",
+            name = "ConnectorIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Manifest = schema.new({
+            id = id.from(_N, "PutConnectorTelemetryManifestInput", "Manifest"),
+            type = "structure",
+            name = "Manifest",
+            target_id = id.from(_N, "TelemetryManifest"),
+            target = M.TelemetryManifest,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ExpectedVersion = schema.new({
+            id = id.from(_N, "PutConnectorTelemetryManifestInput", "ExpectedVersion"),
+            type = "long",
+            name = "ExpectedVersion",
+            target_id = prelude.Long.id,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "PutConnectorTelemetryManifestInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutConnectorTelemetryManifestOutput = schema.new({
+    id = id.from(_N, "PutConnectorTelemetryManifestOutput"),
+    type = "structure",
+    members = {
+        Version = schema.new({
+            id = id.from(_N, "PutConnectorTelemetryManifestOutput", "Version"),
+            type = "long",
+            name = "Version",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.StartTelemetryEnrichmentInput = prelude.Unit
 
 M.StartTelemetryEnrichmentOutput = schema.new({
@@ -3042,6 +4704,112 @@ M.StartTelemetryEvaluationForOrganizationInput = schema.new({
 
 M.StartTelemetryEvaluationForOrganizationOutput = prelude.Unit
 
+M.TelemetrySourceConfigurationInput = schema.new({
+    id = id.from(_N, "TelemetrySourceConfigurationInput"),
+    type = "union",
+    members = {
+        Azure = schema.new({
+            id = id.from(_N, "TelemetrySourceConfigurationInput", "Azure"),
+            type = "structure",
+            name = "Azure",
+            target_id = id.from(_N, "AzureTelemetrySourceConfigurationInput"),
+            target = M.AzureTelemetrySourceConfigurationInput,
+        }),
+    },
+})
+
+M.StartThirdPartyTelemetryEnrichmentInput = schema.new({
+    id = id.from(_N, "StartThirdPartyTelemetryEnrichmentInput"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "StartThirdPartyTelemetryEnrichmentInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TelemetrySourceConfiguration = schema.new({
+            id = id.from(_N, "StartThirdPartyTelemetryEnrichmentInput", "TelemetrySourceConfiguration"),
+            type = "union",
+            name = "TelemetrySourceConfiguration",
+            target_id = id.from(_N, "TelemetrySourceConfigurationInput"),
+            target = M.TelemetrySourceConfigurationInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "StartThirdPartyTelemetryEnrichmentInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.StartThirdPartyTelemetryEnrichmentOutput = schema.new({
+    id = id.from(_N, "StartThirdPartyTelemetryEnrichmentOutput"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "StartThirdPartyTelemetryEnrichmentOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "StartThirdPartyTelemetryEnrichmentOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "StartThirdPartyTelemetryEnrichmentOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StatusReason = schema.new({
+            id = id.from(_N, "StartThirdPartyTelemetryEnrichmentOutput", "StatusReason"),
+            type = "string",
+            name = "StatusReason",
+            target_id = prelude.String.id,
+        }),
+        TelemetrySourceConfiguration = schema.new({
+            id = id.from(_N, "StartThirdPartyTelemetryEnrichmentOutput", "TelemetrySourceConfiguration"),
+            type = "union",
+            name = "TelemetrySourceConfiguration",
+            target_id = id.from(_N, "TelemetrySourceConfigurationOutput"),
+            target = M.TelemetrySourceConfigurationOutput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "StartThirdPartyTelemetryEnrichmentOutput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
 M.StopTelemetryEnrichmentInput = prelude.Unit
 
 M.StopTelemetryEnrichmentOutput = schema.new({
@@ -3064,6 +4832,62 @@ M.StopTelemetryEvaluationOutput = prelude.Unit
 M.StopTelemetryEvaluationForOrganizationInput = prelude.Unit
 
 M.StopTelemetryEvaluationForOrganizationOutput = prelude.Unit
+
+M.StopThirdPartyTelemetryEnrichmentInput = schema.new({
+    id = id.from(_N, "StopThirdPartyTelemetryEnrichmentInput"),
+    type = "structure",
+    members = {
+        TelemetryEnrichmentIdentifier = schema.new({
+            id = id.from(_N, "StopThirdPartyTelemetryEnrichmentInput", "TelemetryEnrichmentIdentifier"),
+            type = "string",
+            name = "TelemetryEnrichmentIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StopThirdPartyTelemetryEnrichmentOutput = schema.new({
+    id = id.from(_N, "StopThirdPartyTelemetryEnrichmentOutput"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "StopThirdPartyTelemetryEnrichmentOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TelemetrySource = schema.new({
+            id = id.from(_N, "StopThirdPartyTelemetryEnrichmentOutput", "TelemetrySource"),
+            type = "string",
+            name = "TelemetrySource",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "StopThirdPartyTelemetryEnrichmentOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StatusReason = schema.new({
+            id = id.from(_N, "StopThirdPartyTelemetryEnrichmentOutput", "StatusReason"),
+            type = "string",
+            name = "StatusReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
 
 M.TagResourceInput = schema.new({
     id = id.from(_N, "TagResourceInput"),
@@ -3093,6 +4917,27 @@ M.TagResourceInput = schema.new({
 })
 
 M.TagResourceOutput = prelude.Unit
+
+M.StartTelemetryPipelineRefreshInput = schema.new({
+    id = id.from(_N, "StartTelemetryPipelineRefreshInput"),
+    type = "structure",
+    members = {
+        PipelineIdentifier = schema.new({
+            id = id.from(_N, "StartTelemetryPipelineRefreshInput", "PipelineIdentifier"),
+            type = "string",
+            name = "PipelineIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StartTelemetryPipelineRefreshOutput = schema.new({
+    id = id.from(_N, "StartTelemetryPipelineRefreshOutput"),
+    type = "structure",
+})
 
 M.UpdateTelemetryPipelineInput = schema.new({
     id = id.from(_N, "UpdateTelemetryPipelineInput"),
@@ -3509,6 +5354,18 @@ M.CreateCentralizationRuleForOrganization = schema.operation({
     },
 })
 
+M.CreateConnector = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "CreateConnector"),
+    input = M.CreateConnectorInput,
+    output = M.CreateConnectorOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/CreateConnector" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateDatasetIntegration = schema.operation({
     id = id.from("com.amazonaws.observabilityadmin", "CreateDatasetIntegration"),
     input = M.CreateDatasetIntegrationInput,
@@ -3581,6 +5438,18 @@ M.DeleteCentralizationRuleForOrganization = schema.operation({
     },
 })
 
+M.DeleteConnector = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "DeleteConnector"),
+    input = M.DeleteConnectorInput,
+    output = M.DeleteConnectorOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/DeleteConnector" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteDatasetIntegration = schema.operation({
     id = id.from("com.amazonaws.observabilityadmin", "DeleteDatasetIntegration"),
     input = M.DeleteDatasetIntegrationInput,
@@ -3647,6 +5516,42 @@ M.GetCentralizationRuleForOrganization = schema.operation({
     output = M.GetCentralizationRuleForOrganizationOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/GetCentralizationRuleForOrganization" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetConnector = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "GetConnector"),
+    input = M.GetConnectorInput,
+    output = M.GetConnectorOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetConnector" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetConnectorTelemetryManifest = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "GetConnectorTelemetryManifest"),
+    input = M.GetConnectorTelemetryManifestInput,
+    output = M.GetConnectorTelemetryManifestOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetConnectorTelemetryManifest" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetConnectorTelemetrySetup = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "GetConnectorTelemetrySetup"),
+    input = M.GetConnectorTelemetrySetupInput,
+    output = M.GetConnectorTelemetrySetupOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetConnectorTelemetrySetup" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -3749,6 +5654,18 @@ M.GetTelemetryRuleForOrganization = schema.operation({
     },
 })
 
+M.GetThirdPartyTelemetryEnrichment = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "GetThirdPartyTelemetryEnrichment"),
+    input = M.GetThirdPartyTelemetryEnrichmentInput,
+    output = M.GetThirdPartyTelemetryEnrichmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetThirdPartyTelemetryEnrichment" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListCentralizationRulesForOrganization = schema.operation({
     id = id.from("com.amazonaws.observabilityadmin", "ListCentralizationRulesForOrganization"),
     input = M.ListCentralizationRulesForOrganizationInput,
@@ -3761,12 +5678,36 @@ M.ListCentralizationRulesForOrganization = schema.operation({
     },
 })
 
+M.ListConnectors = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "ListConnectors"),
+    input = M.ListConnectorsInput,
+    output = M.ListConnectorsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListConnectors" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListDatasetIntegrations = schema.operation({
     id = id.from("com.amazonaws.observabilityadmin", "ListDatasetIntegrations"),
     input = M.ListDatasetIntegrationsInput,
     output = M.ListDatasetIntegrationsOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/ListDatasetIntegrations" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListResourcesByConnector = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "ListResourcesByConnector"),
+    input = M.ListResourcesByConnectorInput,
+    output = M.ListResourcesByConnectorOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListResourcesByConnector" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -3857,6 +5798,30 @@ M.ListTelemetryRulesForOrganization = schema.operation({
     },
 })
 
+M.ListThirdPartyTelemetryEnrichments = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "ListThirdPartyTelemetryEnrichments"),
+    input = M.ListThirdPartyTelemetryEnrichmentsInput,
+    output = M.ListThirdPartyTelemetryEnrichmentsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListThirdPartyTelemetryEnrichments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutConnectorTelemetryManifest = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "PutConnectorTelemetryManifest"),
+    input = M.PutConnectorTelemetryManifestInput,
+    output = M.PutConnectorTelemetryManifestOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/PutConnectorTelemetryManifest" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.StartTelemetryEnrichment = schema.operation({
     id = id.from("com.amazonaws.observabilityadmin", "StartTelemetryEnrichment"),
     input = M.StartTelemetryEnrichmentInput,
@@ -3893,6 +5858,30 @@ M.StartTelemetryEvaluationForOrganization = schema.operation({
     },
 })
 
+M.StartTelemetryPipelineRefresh = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "StartTelemetryPipelineRefresh"),
+    input = M.StartTelemetryPipelineRefreshInput,
+    output = M.StartTelemetryPipelineRefreshOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/StartTelemetryPipelineRefresh" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartThirdPartyTelemetryEnrichment = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "StartThirdPartyTelemetryEnrichment"),
+    input = M.StartThirdPartyTelemetryEnrichmentInput,
+    output = M.StartThirdPartyTelemetryEnrichmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/StartThirdPartyTelemetryEnrichment" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.StopTelemetryEnrichment = schema.operation({
     id = id.from("com.amazonaws.observabilityadmin", "StopTelemetryEnrichment"),
     input = M.StopTelemetryEnrichmentInput,
@@ -3923,6 +5912,18 @@ M.StopTelemetryEvaluationForOrganization = schema.operation({
     output = M.StopTelemetryEvaluationForOrganizationOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/StopTelemetryEvaluationForOrganization" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StopThirdPartyTelemetryEnrichment = schema.operation({
+    id = id.from("com.amazonaws.observabilityadmin", "StopThirdPartyTelemetryEnrichment"),
+    input = M.StopThirdPartyTelemetryEnrichmentInput,
+    output = M.StopThirdPartyTelemetryEnrichmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/StopThirdPartyTelemetryEnrichment" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

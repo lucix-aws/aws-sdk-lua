@@ -22,6 +22,42 @@ function M.items_list_certificate_authorities(client, input)
     })
 end
 
+--- Returns a page iterator for listCertificateAuthorityAssociations.
+function M.pages_list_certificate_authority_associations(client, input)
+    return paginator.pages(client, "listCertificateAuthorityAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Associations",
+    })
+end
+
+--- Returns an item iterator for listCertificateAuthorityAssociations.
+function M.items_list_certificate_authority_associations(client, input)
+    return paginator.items(client, "listCertificateAuthorityAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Associations",
+    })
+end
+
+--- Returns a page iterator for listCertificateAuthorityReplicas.
+function M.pages_list_certificate_authority_replicas(client, input)
+    return paginator.pages(client, "listCertificateAuthorityReplicas", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Replicas",
+    })
+end
+
+--- Returns an item iterator for listCertificateAuthorityReplicas.
+function M.items_list_certificate_authority_replicas(client, input)
+    return paginator.items(client, "listCertificateAuthorityReplicas", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Replicas",
+    })
+end
+
 --- Returns a page iterator for listPermissions.
 function M.pages_list_permissions(client, input)
     return paginator.pages(client, "listPermissions", input, {

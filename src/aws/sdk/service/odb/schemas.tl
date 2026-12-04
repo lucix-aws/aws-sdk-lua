@@ -50,6 +50,8 @@ M.DatabaseToolList = schema.new({ type = "list", list_member = M.DatabaseTool })
 
 M.AutonomousDatabasePeerList = schema.new({ type = "list", list_member = M.AutonomousDatabasePeerSummary })
 
+M.AutonomousDatabaseRefreshableCloneList = schema.new({ type = "list", list_member = M.AutonomousDatabaseRefreshableCloneSummary })
+
 M.CloudAutonomousVmClusterList = schema.new({ type = "list", list_member = M.CloudAutonomousVmClusterSummary })
 
 M.AutonomousVirtualMachineList = schema.new({ type = "list", list_member = M.AutonomousVirtualMachineSummary })
@@ -3168,6 +3170,37 @@ M.AutonomousDatabasePeerSummary = schema.new({
     },
 })
 
+M.AutonomousDatabaseRefreshableCloneSummary = schema.new({
+    id = id.from(_N, "AutonomousDatabaseRefreshableCloneSummary"),
+    type = "structure",
+    members = {
+        autonomousDatabaseId = schema.new({
+            id = id.from(_N, "AutonomousDatabaseRefreshableCloneSummary", "autonomousDatabaseId"),
+            type = "string",
+            name = "autonomousDatabaseId",
+            target_id = prelude.String.id,
+        }),
+        autonomousDatabaseArn = schema.new({
+            id = id.from(_N, "AutonomousDatabaseRefreshableCloneSummary", "autonomousDatabaseArn"),
+            type = "string",
+            name = "autonomousDatabaseArn",
+            target_id = prelude.String.id,
+        }),
+        ocid = schema.new({
+            id = id.from(_N, "AutonomousDatabaseRefreshableCloneSummary", "ocid"),
+            type = "string",
+            name = "ocid",
+            target_id = prelude.String.id,
+        }),
+        region = schema.new({
+            id = id.from(_N, "AutonomousDatabaseRefreshableCloneSummary", "region"),
+            type = "string",
+            name = "region",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.AwsEncryptionKeyConfigurationInput = schema.new({
     id = id.from(_N, "AwsEncryptionKeyConfigurationInput"),
     type = "structure",
@@ -4185,6 +4218,64 @@ M.ListAutonomousDatabasePeersOutput = schema.new({
     },
 })
 
+M.ListAutonomousDatabaseRefreshableClonesInput = schema.new({
+    id = id.from(_N, "ListAutonomousDatabaseRefreshableClonesInput"),
+    type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListAutonomousDatabaseRefreshableClonesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAutonomousDatabaseRefreshableClonesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+        autonomousDatabaseId = schema.new({
+            id = id.from(_N, "ListAutonomousDatabaseRefreshableClonesInput", "autonomousDatabaseId"),
+            type = "string",
+            name = "autonomousDatabaseId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.ListAutonomousDatabaseRefreshableClonesOutput = schema.new({
+    id = id.from(_N, "ListAutonomousDatabaseRefreshableClonesOutput"),
+    type = "structure",
+    members = {
+        nextToken = schema.new({
+            id = id.from(_N, "ListAutonomousDatabaseRefreshableClonesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        autonomousDatabaseRefreshableClones = schema.new({
+            id = id.from(_N, "ListAutonomousDatabaseRefreshableClonesOutput", "autonomousDatabaseRefreshableClones"),
+            type = "list",
+            name = "autonomousDatabaseRefreshableClones",
+            target_id = prelude.Document.id,
+            list_member = M.AutonomousDatabaseRefreshableCloneSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ListAutonomousDatabasesInput = schema.new({
     id = id.from(_N, "ListAutonomousDatabasesInput"),
     type = "structure",
@@ -4444,6 +4535,71 @@ M.StartAutonomousDatabaseOutput = schema.new({
             id = id.from(_N, "StartAutonomousDatabaseOutput", "statusReason"),
             type = "string",
             name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StartAutonomousDatabaseRefreshInput = schema.new({
+    id = id.from(_N, "StartAutonomousDatabaseRefreshInput"),
+    type = "structure",
+    members = {
+        autonomousDatabaseId = schema.new({
+            id = id.from(_N, "StartAutonomousDatabaseRefreshInput", "autonomousDatabaseId"),
+            type = "string",
+            name = "autonomousDatabaseId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        timeOfRefreshCutoff = schema.new({
+            id = id.from(_N, "StartAutonomousDatabaseRefreshInput", "timeOfRefreshCutoff"),
+            type = "timestamp",
+            name = "timeOfRefreshCutoff",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.StartAutonomousDatabaseRefreshOutput = schema.new({
+    id = id.from(_N, "StartAutonomousDatabaseRefreshOutput"),
+    type = "structure",
+    members = {
+        autonomousDatabaseId = schema.new({
+            id = id.from(_N, "StartAutonomousDatabaseRefreshOutput", "autonomousDatabaseId"),
+            type = "string",
+            name = "autonomousDatabaseId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "StartAutonomousDatabaseRefreshOutput", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "StartAutonomousDatabaseRefreshOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "StartAutonomousDatabaseRefreshOutput", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+        refreshableStatus = schema.new({
+            id = id.from(_N, "StartAutonomousDatabaseRefreshOutput", "refreshableStatus"),
+            type = "string",
+            name = "refreshableStatus",
             target_id = prelude.String.id,
         }),
     },
@@ -14230,6 +14386,17 @@ M.ListAutonomousDatabasePeers = schema.operation({
     },
 })
 
+M.ListAutonomousDatabaseRefreshableClones = schema.operation({
+    id = id.from("com.amazonaws.odb", "ListAutonomousDatabaseRefreshableClones"),
+    input = M.ListAutonomousDatabaseRefreshableClonesInput,
+    output = M.ListAutonomousDatabaseRefreshableClonesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListAutonomousDatabases = schema.operation({
     id = id.from("com.amazonaws.odb", "ListAutonomousDatabases"),
     input = M.ListAutonomousDatabasesInput,
@@ -14476,6 +14643,17 @@ M.StartAutonomousDatabase = schema.operation({
     id = id.from("com.amazonaws.odb", "StartAutonomousDatabase"),
     input = M.StartAutonomousDatabaseInput,
     output = M.StartAutonomousDatabaseOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartAutonomousDatabaseRefresh = schema.operation({
+    id = id.from("com.amazonaws.odb", "StartAutonomousDatabaseRefresh"),
+    input = M.StartAutonomousDatabaseRefreshInput,
+    output = M.StartAutonomousDatabaseRefreshOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

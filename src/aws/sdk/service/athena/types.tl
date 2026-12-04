@@ -29,6 +29,35 @@ local record M
         NamedQueryIds: {string}
     end
 
+    enum CompatibilityConfidence
+        "NO_TRANSLATION_NEEDED"
+        "TRANSLATED_TO_TARGET_DIALECT"
+        "TRANSLATION_NEEDS_HUMAN_REVIEW"
+    end
+
+    enum CompatibilityStatus
+        "SUCCEEDED"
+        "FAILED"
+    end
+
+    -- The result of translating a named query to DuckDB.
+    record NamedQueryCompatibilityResult
+        -- The unique ID of the translation.
+        Id: string
+        -- The translated query string for DuckDB.
+        TargetQuery: string
+        -- The status of the translation. Valid values are SUCCEEDED and
+        -- FAILED.
+        Status: string
+        -- The confidence that the translated query is equivalent to the original query. Valid
+        -- values are NO_TRANSLATION_NEEDED, TRANSLATED_TO_TARGET_DIALECT,
+        -- and TRANSLATION_NEEDS_HUMAN_REVIEW.
+        Confidence: string
+        -- A JSON-formatted summary of the translation, including any validation checks that were
+        -- run and their results.
+        ResultSummary: string
+    end
+
     -- A query, where QueryString contains the SQL statements that make up the
     -- query.
     record NamedQuery
@@ -44,6 +73,9 @@ local record M
         NamedQueryId: string
         -- The name of the workgroup that contains the named query.
         WorkGroup: string
+        -- The result of translating the named query to DuckDB, if a
+        -- translation has been performed.
+        CompatibilityResult: NamedQueryCompatibilityResult
     end
 
     -- Information about a named query ID that could not be processed.
@@ -128,6 +160,83 @@ local record M
     record BatchGetQueryExecutionInput
         -- An array of query execution IDs.
         QueryExecutionIds: {string}
+    end
+
+    -- Identifies the original query that a DuckDB query was
+    -- translated from as part of a compatibility validation.
+    record CompatibilityContext
+        -- The unique ID of the translation.
+        Id: string
+        -- The ID of the original query execution that was translated.
+        SourceQueryExecutionId: string
+        -- The name of the workgroup that ran the original query.
+        SourceWorkGroup: string
+    end
+
+    -- The result of translating a query to DuckDB, and of
+    -- validating the translated query, if performed.
+    record CompatibilityResult
+        -- The unique ID of the translation.
+        Id: string
+        -- The translated query string for DuckDB.
+        TargetQuery: string
+        -- The status of the translation, and of the validation if one was run. Valid values are
+        -- SUCCEEDED and FAILED.
+        Status: string
+        -- The confidence that the translated query is equivalent to the original query. Valid
+        -- values are NO_TRANSLATION_NEEDED, TRANSLATED_TO_TARGET_DIALECT,
+        -- and TRANSLATION_NEEDS_HUMAN_REVIEW.
+        Confidence: string
+        -- The ID of a previous query execution whose translation result was reused for this
+        -- query, if any.
+        SourceQueryExecutionId: string
+        -- The ID of the query execution that ran the translated query on DuckDB for
+        -- validation.
+        TargetQueryExecutionId: string
+        -- The IDs of all query executions that were attempted to validate the translated query on
+        -- DuckDB. Present only when the translated query was
+        -- validated.
+        TargetQueryExecutionAttempts: {string}
+        -- A JSON-formatted summary of the validation, including execution and data validation
+        -- checks, the checks that passed and failed, and the execution times of the original and
+        -- translated queries.
+        ResultSummary: string
+    end
+
+    -- A classification refers to a set of specific configurations.
+    record Classification
+        -- The name of the configuration classification.
+        Name: string
+        -- A set of properties specified within a configuration classification.
+        Properties: {string : string}
+    end
+
+    -- The engine configuration for the workgroup, which includes the minimum/maximum number of Data Processing Units (DPU) that queries should use when
+    -- running in provisioned capacity. If not specified, Athena uses default values (Default value for min is 4 and for max is Minimum of 124 and allocated DPUs).
+    -- To specify DPU values for PC queries the WG containing EngineConfiguration should have the following values:
+    -- The name of the Classifications should be athena-query-engine-properties, with the only allowed properties as max-dpu-count and min-dpu-count.
+    record EngineConfiguration
+        -- The number of DPUs to use for the coordinator. A coordinator is a special executor
+        -- that orchestrates processing work and manages other executors in a notebook session. The
+        -- default is 1.
+        CoordinatorDpuSize: number
+        -- The maximum number of DPUs that can run concurrently.
+        MaxConcurrentDpus: number
+        -- The default number of DPUs to use for executors. An executor is the smallest unit of
+        -- compute that a notebook session can request from Athena. The default is
+        -- 1.
+        DefaultExecutorDpuSize: number
+        -- Contains additional notebook engine MAP parameter
+        -- mappings in the form of key-value pairs. To specify an Athena notebook that
+        -- the Jupyter server will download and serve, specify a value for the StartSessionRequest$NotebookVersion field, and then add a key named
+        -- NotebookId to AdditionalConfigs that has the value of the
+        -- Athena notebook ID.
+        AdditionalConfigs: {string : string}
+        -- Specifies custom jar files and Spark properties for use cases like cluster encryption,
+        -- table formats, and general Spark tuning.
+        SparkProperties: {string : string}
+        -- The configuration classifications that can be specified for the engine.
+        Classifications: {Classification}
     end
 
     -- The Athena engine version for running queries, or the PySpark engine
@@ -325,6 +434,9 @@ local record M
         ResultReuseInformation: ResultReuseInformation
         -- The number of Data Processing Units (DPUs) that Athena used to run the query.
         DpuCount: number
+        -- The compute that the query consumed, in DPU-milliseconds (the number of DPUs
+        -- multiplied by the time, in milliseconds, that they were used).
+        DpuConsumedInMillis: number
     end
 
     -- Provides information about an Athena query error. The
@@ -427,6 +539,16 @@ local record M
         -- Specifies whether Amazon S3 access grants are enabled for query
         -- results.
         QueryResultsS3AccessGrantsConfiguration: QueryResultsS3AccessGrantsConfiguration
+        -- The effective engine configuration that was applied to the query, such as the minimum
+        -- and maximum number of DPUs used when the query runs in a capacity reservation.
+        EngineConfiguration: EngineConfiguration
+        -- The result of translating this query to DuckDB, and of
+        -- validating the translated query, if performed. Returned only for queries in the
+        -- SUCCEEDED state.
+        CompatibilityResult: CompatibilityResult
+        -- For a query that ran on DuckDB as part of a compatibility
+        -- validation, identifies the original query that it was translated from.
+        CompatibilityContext: CompatibilityContext
     end
 
     -- Describes a query execution that failed to process.
@@ -807,7 +929,7 @@ local record M
         -- The system table configuration to create. The only accepted value is ALL,
         -- the reserved keyword that enables all system tables for the account.
         TableName: string
-        -- The Amazon Resource Name (ARN) of the AWS Key Management Service (AWS KMS) key to use
+        -- The Amazon Resource Name (ARN) of the Key Management Service (KMS) key to use
         -- for encrypting the system table data.
         KmsKeyArn: string
         -- The tags to add to the system table configuration.
@@ -817,7 +939,7 @@ local record M
     record CreateSystemTableConfigurationOutput
         -- The system table configuration that was created. Always ALL.
         TableName: string
-        -- The Amazon Resource Name (ARN) of the AWS Key Management Service (AWS KMS) key used
+        -- The Amazon Resource Name (ARN) of the Key Management Service (KMS) key used
         -- for encrypting the system table data.
         KmsKeyArn: string
         -- The date and time the system table configuration was created.
@@ -832,42 +954,6 @@ local record M
     record CustomerContentEncryptionConfiguration
         -- The customer managed KMS key that is used to encrypt the user's data stores in Athena.
         KmsKey: string
-    end
-
-    -- A classification refers to a set of specific configurations.
-    record Classification
-        -- The name of the configuration classification.
-        Name: string
-        -- A set of properties specified within a configuration classification.
-        Properties: {string : string}
-    end
-
-    -- The engine configuration for the workgroup, which includes the minimum/maximum number of Data Processing Units (DPU) that queries should use when
-    -- running in provisioned capacity. If not specified, Athena uses default values (Default value for min is 4 and for max is Minimum of 124 and allocated DPUs).
-    -- To specify DPU values for PC queries the WG containing EngineConfiguration should have the following values:
-    -- The name of the Classifications should be athena-query-engine-properties, with the only allowed properties as max-dpu-count and min-dpu-count.
-    record EngineConfiguration
-        -- The number of DPUs to use for the coordinator. A coordinator is a special executor
-        -- that orchestrates processing work and manages other executors in a notebook session. The
-        -- default is 1.
-        CoordinatorDpuSize: number
-        -- The maximum number of DPUs that can run concurrently.
-        MaxConcurrentDpus: number
-        -- The default number of DPUs to use for executors. An executor is the smallest unit of
-        -- compute that a notebook session can request from Athena. The default is
-        -- 1.
-        DefaultExecutorDpuSize: number
-        -- Contains additional notebook engine MAP parameter
-        -- mappings in the form of key-value pairs. To specify an Athena notebook that
-        -- the Jupyter server will download and serve, specify a value for the StartSessionRequest$NotebookVersion field, and then add a key named
-        -- NotebookId to AdditionalConfigs that has the value of the
-        -- Athena notebook ID.
-        AdditionalConfigs: {string : string}
-        -- Specifies custom jar files and Spark properties for use cases like cluster encryption,
-        -- table formats, and general Spark tuning.
-        SparkProperties: {string : string}
-        -- The configuration classifications that can be specified for the engine.
-        Classifications: {Classification}
     end
 
     -- Specifies whether the workgroup is IAM Identity Center supported.
@@ -1500,6 +1586,32 @@ local record M
         NextToken: string
     end
 
+    record GetQueryResultStreamInput
+        -- The unique ID of the query execution.
+        QueryExecutionId: string
+        -- An optional byte range header. Format: bytes=N-M. When specified,
+        -- returns HTTP 206 with the requested byte slice.
+        Range: string
+    end
+
+    record GetQueryResultStreamOutput
+        -- The raw binary stream of query result data.
+        Body: function(): string, string
+        -- The MIME type of the result data.
+        ContentType: string
+        -- The content range for partial responses (HTTP 206).
+        ContentRange: string
+        -- Indicates the server accepts byte-range requests. Value: bytes.
+        AcceptRanges: string
+    end
+
+    -- The byte range specified in the Range header cannot be satisfied for the
+    -- query result. Returned with HTTP status code 416.
+    record RangeNotSatisfiableException
+        -- A message describing why the requested range cannot be satisfied.
+        Message: string
+    end
+
     record GetQueryRuntimeStatisticsInput
         -- The unique ID of the query execution.
         QueryExecutionId: string
@@ -1676,7 +1788,7 @@ local record M
     record GetSystemTableConfigurationOutput
         -- The system table configuration. Always ALL.
         TableName: string
-        -- The Amazon Resource Name (ARN) of the AWS Key Management Service (AWS KMS) key used
+        -- The Amazon Resource Name (ARN) of the Key Management Service (KMS) key used
         -- for encrypting the system table data.
         KmsKeyArn: string
         -- The date and time the system table configuration was created.
@@ -2458,6 +2570,11 @@ local record M
         -- the Classifications should be athena-query-engine-properties, with the only allowed properties as max-dpu-count and min-dpu-count.
         -- Note: When using StartQueryExecution, only the Classifications field applies. Do not specify the other fields (AdditionalConfigs, CoordinatorDpuSize, DefaultExecutorDpuSize, MaxConcurrentDpus, and SparkProperties), as these are used only with StartSession to configure Apache Spark-based sessions.
         EngineConfiguration: EngineConfiguration
+        -- The engine version to run this query on, overriding the engine version of the workgroup for this
+        -- query only. Possible values are determined by the output of ListEngineVersions.
+        -- AUTO is not supported. If not specified, the query runs on the engine version of the
+        -- workgroup.
+        EngineVersion: string
     end
 
     record StartQueryExecutionOutput
@@ -2713,7 +2830,7 @@ local record M
         -- The system table configuration to update. The only accepted value is
         -- ALL.
         TableName: string
-        -- The Amazon Resource Name (ARN) of the AWS Key Management Service (AWS KMS) key to use
+        -- The Amazon Resource Name (ARN) of the Key Management Service (KMS) key to use
         -- for encrypting the system table data. The encryption key is immutable while the system
         -- table exists, so a change takes effect only after the table has been deleted.
         KmsKeyArn: string
@@ -2722,7 +2839,7 @@ local record M
     record UpdateSystemTableConfigurationOutput
         -- The system table configuration. Always ALL.
         TableName: string
-        -- The Amazon Resource Name (ARN) of the AWS Key Management Service (AWS KMS) key used
+        -- The Amazon Resource Name (ARN) of the Key Management Service (KMS) key used
         -- for encrypting the system table data.
         KmsKeyArn: string
         -- The date and time the system table configuration was created.

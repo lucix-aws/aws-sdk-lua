@@ -18,7 +18,11 @@ M.tagKeyListType = schema.new({ type = "list", list_member = prelude.String })
 
 M.ProvidedContextsListType = schema.new({ type = "list", list_member = M.ProvidedContext })
 
+M.trustBundleListType = schema.new({ type = "list", list_member = M.TrustBundleEntry })
+
 M.webIdentityTokenAudienceListType = schema.new({ type = "list", list_member = prelude.String })
+
+M.transactionContextIdentityProviderMapType = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.AssumedRoleUser = schema.new({
     id = id.from(_N, "AssumedRoleUser"),
@@ -302,6 +306,23 @@ M.ExpiredTokenException = schema.new({
     },
 })
 
+M.InvalidContextAssertionException = schema.new({
+    id = id.from(_N, "InvalidContextAssertionException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidContextAssertion", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidContextAssertionException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.MalformedPolicyDocumentException = schema.new({
     id = id.from(_N, "MalformedPolicyDocumentException"),
     type = "structure",
@@ -412,6 +433,73 @@ M.AssumeRoleWithSAMLInput = schema.new({
     },
 })
 
+M.OriginIdentity = schema.new({
+    id = id.from(_N, "OriginIdentity"),
+    type = "structure",
+    members = {
+        Subject = schema.new({
+            id = id.from(_N, "OriginIdentity", "Subject"),
+            type = "string",
+            name = "Subject",
+            target_id = prelude.String.id,
+        }),
+        SubjectType = schema.new({
+            id = id.from(_N, "OriginIdentity", "SubjectType"),
+            type = "string",
+            name = "SubjectType",
+            target_id = prelude.String.id,
+        }),
+        Issuer = schema.new({
+            id = id.from(_N, "OriginIdentity", "Issuer"),
+            type = "string",
+            name = "Issuer",
+            target_id = prelude.String.id,
+        }),
+        FederatedProviderArn = schema.new({
+            id = id.from(_N, "OriginIdentity", "FederatedProviderArn"),
+            type = "string",
+            name = "FederatedProviderArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.TransactionContext = schema.new({
+    id = id.from(_N, "TransactionContext"),
+    type = "structure",
+    members = {
+        IdentityProvider = schema.new({
+            id = id.from(_N, "TransactionContext", "IdentityProvider"),
+            type = "map",
+            name = "IdentityProvider",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.TrustedIdentityPropagationContext = schema.new({
+    id = id.from(_N, "TrustedIdentityPropagationContext"),
+    type = "structure",
+    members = {
+        OriginIdentity = schema.new({
+            id = id.from(_N, "TrustedIdentityPropagationContext", "OriginIdentity"),
+            type = "structure",
+            name = "OriginIdentity",
+            target_id = id.from(_N, "OriginIdentity"),
+            target = M.OriginIdentity,
+        }),
+        TransactionContext = schema.new({
+            id = id.from(_N, "TrustedIdentityPropagationContext", "TransactionContext"),
+            type = "structure",
+            name = "TransactionContext",
+            target_id = id.from(_N, "TransactionContext"),
+            target = M.TransactionContext,
+        }),
+    },
+})
+
 M.AssumeRoleWithSAMLOutput = schema.new({
     id = id.from(_N, "AssumeRoleWithSAMLResponse"),
     type = "structure",
@@ -483,6 +571,13 @@ M.AssumeRoleWithSAMLOutput = schema.new({
             type = "integer",
             name = "SessionTokenSize",
             target_id = prelude.Integer.id,
+        }),
+        TrustedIdentityPropagationContext = schema.new({
+            id = id.from(_N, "AssumeRoleWithSAMLOutput", "TrustedIdentityPropagationContext"),
+            type = "structure",
+            name = "TrustedIdentityPropagationContext",
+            target_id = id.from(_N, "TrustedIdentityPropagationContext"),
+            target = M.TrustedIdentityPropagationContext,
         }),
     },
 })
@@ -645,6 +740,13 @@ M.AssumeRoleWithWebIdentityOutput = schema.new({
             type = "integer",
             name = "SessionTokenSize",
             target_id = prelude.Integer.id,
+        }),
+        TrustedIdentityPropagationContext = schema.new({
+            id = id.from(_N, "AssumeRoleWithWebIdentityOutput", "TrustedIdentityPropagationContext"),
+            type = "structure",
+            name = "TrustedIdentityPropagationContext",
+            target_id = id.from(_N, "TrustedIdentityPropagationContext"),
+            target = M.TrustedIdentityPropagationContext,
         }),
     },
 })
@@ -841,6 +943,116 @@ M.GetCallerIdentityOutput = schema.new({
     },
 })
 
+M.GetCertificateInput = schema.new({
+    id = id.from(_N, "GetCertificateRequest"),
+    type = "structure",
+    members = {
+        CertificateSigningRequest = schema.new({
+            id = id.from(_N, "GetCertificateInput", "CertificateSigningRequest"),
+            type = "string",
+            name = "CertificateSigningRequest",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxDurationSeconds = schema.new({
+            id = id.from(_N, "GetCertificateInput", "MaxDurationSeconds"),
+            type = "integer",
+            name = "MaxDurationSeconds",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.GetCertificateOutput = schema.new({
+    id = id.from(_N, "GetCertificateResponse"),
+    type = "structure",
+    members = {
+        Certificate = schema.new({
+            id = id.from(_N, "GetCertificateOutput", "Certificate"),
+            type = "string",
+            name = "Certificate",
+            target_id = prelude.String.id,
+        }),
+        CertificateChain = schema.new({
+            id = id.from(_N, "GetCertificateOutput", "CertificateChain"),
+            type = "string",
+            name = "CertificateChain",
+            target_id = prelude.String.id,
+        }),
+        NotBefore = schema.new({
+            id = id.from(_N, "GetCertificateOutput", "NotBefore"),
+            type = "timestamp",
+            name = "NotBefore",
+            target_id = prelude.Timestamp.id,
+        }),
+        NotAfter = schema.new({
+            id = id.from(_N, "GetCertificateOutput", "NotAfter"),
+            type = "timestamp",
+            name = "NotAfter",
+            target_id = prelude.Timestamp.id,
+        }),
+        Subject = schema.new({
+            id = id.from(_N, "GetCertificateOutput", "Subject"),
+            type = "string",
+            name = "Subject",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.MalformedCertificateSigningRequestException = schema.new({
+    id = id.from(_N, "MalformedCertificateSigningRequestException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "MalformedCertificateSigningRequestException", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "MalformedCertificateSigningRequestException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RegionalSignerUnavailableException = schema.new({
+    id = id.from(_N, "RegionalSignerUnavailableException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "RegionalSignerUnavailableException", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "RegionalSignerUnavailableException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SignerNotConfiguredException = schema.new({
+    id = id.from(_N, "SignerNotConfiguredException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "SignerNotConfiguredException", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "SignerNotConfiguredException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ExpiredTradeInTokenException = schema.new({
     id = id.from(_N, "ExpiredTradeInTokenException"),
     type = "structure",
@@ -1012,6 +1224,141 @@ M.GetFederationTokenOutput = schema.new({
     },
 })
 
+M.GetScopedCredentialsInput = schema.new({
+    id = id.from(_N, "GetScopedCredentialsRequest"),
+    type = "structure",
+    members = {
+        Policy = schema.new({
+            id = id.from(_N, "GetScopedCredentialsInput", "Policy"),
+            type = "string",
+            name = "Policy",
+            target_id = prelude.String.id,
+        }),
+        DurationSeconds = schema.new({
+            id = id.from(_N, "GetScopedCredentialsInput", "DurationSeconds"),
+            type = "integer",
+            name = "DurationSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        MinimumSessionTokenSize = schema.new({
+            id = id.from(_N, "GetScopedCredentialsInput", "MinimumSessionTokenSize"),
+            type = "integer",
+            name = "MinimumSessionTokenSize",
+            target_id = prelude.Integer.id,
+        }),
+        ScopedSessionDescription = schema.new({
+            id = id.from(_N, "GetScopedCredentialsInput", "ScopedSessionDescription"),
+            type = "string",
+            name = "ScopedSessionDescription",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ScopedSession = schema.new({
+    id = id.from(_N, "ScopedSession"),
+    type = "structure",
+    members = {
+        ScopedSessionId = schema.new({
+            id = id.from(_N, "ScopedSession", "ScopedSessionId"),
+            type = "string",
+            name = "ScopedSessionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "ScopedSession", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetScopedCredentialsOutput = schema.new({
+    id = id.from(_N, "GetScopedCredentialsResponse"),
+    type = "structure",
+    members = {
+        Credentials = schema.new({
+            id = id.from(_N, "GetScopedCredentialsOutput", "Credentials"),
+            type = "structure",
+            name = "Credentials",
+            target_id = id.from(_N, "Credentials"),
+            target = M.Credentials,
+        }),
+        SessionInfo = schema.new({
+            id = id.from(_N, "GetScopedCredentialsOutput", "SessionInfo"),
+            type = "structure",
+            name = "SessionInfo",
+            target_id = id.from(_N, "ScopedSession"),
+            target = M.ScopedSession,
+        }),
+        SessionTokenUtilization = schema.new({
+            id = id.from(_N, "GetScopedCredentialsOutput", "SessionTokenUtilization"),
+            type = "integer",
+            name = "SessionTokenUtilization",
+            target_id = prelude.Integer.id,
+        }),
+        SessionTokenSize = schema.new({
+            id = id.from(_N, "GetScopedCredentialsOutput", "SessionTokenSize"),
+            type = "integer",
+            name = "SessionTokenSize",
+            target_id = prelude.Integer.id,
+        }),
+        ScopedPoliciesCount = schema.new({
+            id = id.from(_N, "GetScopedCredentialsOutput", "ScopedPoliciesCount"),
+            type = "integer",
+            name = "ScopedPoliciesCount",
+            target_id = prelude.Integer.id,
+        }),
+        SourceIdentity = schema.new({
+            id = id.from(_N, "GetScopedCredentialsOutput", "SourceIdentity"),
+            type = "string",
+            name = "SourceIdentity",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InsufficientSessionLifetimeException = schema.new({
+    id = id.from(_N, "InsufficientSessionLifetimeException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InsufficientSessionLifetime", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InsufficientSessionLifetimeException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidSubjectCredentialsException = schema.new({
+    id = id.from(_N, "InvalidSubjectCredentialsException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidSubjectCredentials", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidSubjectCredentialsException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.GetSessionTokenInput = schema.new({
     id = id.from(_N, "GetSessionTokenRequest"),
     type = "structure",
@@ -1069,6 +1416,90 @@ M.GetSessionTokenOutput = schema.new({
     },
 })
 
+M.GetTrustBundlesInput = schema.new({
+    id = id.from(_N, "GetTrustBundlesRequest"),
+    type = "structure",
+    members = {
+        ProviderArn = schema.new({
+            id = id.from(_N, "GetTrustBundlesInput", "ProviderArn"),
+            type = "string",
+            name = "ProviderArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TrustBundleEntry = schema.new({
+    id = id.from(_N, "TrustBundleEntry"),
+    type = "structure",
+    members = {
+        TrustDomain = schema.new({
+            id = id.from(_N, "TrustBundleEntry", "TrustDomain"),
+            type = "string",
+            name = "TrustDomain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Bundle = schema.new({
+            id = id.from(_N, "TrustBundleEntry", "Bundle"),
+            type = "string",
+            name = "Bundle",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetTrustBundlesOutput = schema.new({
+    id = id.from(_N, "GetTrustBundlesResponse"),
+    type = "structure",
+    members = {
+        TrustBundles = schema.new({
+            id = id.from(_N, "GetTrustBundlesOutput", "TrustBundles"),
+            type = "list",
+            name = "TrustBundles",
+            target_id = prelude.Document.id,
+            list_member = M.TrustBundleEntry,
+        }),
+    },
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "ResourceNotFoundException", httpResponseCode = 404 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+        ResourceId = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "ResourceId"),
+            type = "string",
+            name = "ResourceId",
+            target_id = prelude.String.id,
+        }),
+        ResourceType = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.GetWebIdentityTokenInput = schema.new({
     id = id.from(_N, "GetWebIdentityTokenRequest"),
     type = "structure",
@@ -1098,12 +1529,30 @@ M.GetWebIdentityTokenInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        Scope = schema.new({
+            id = id.from(_N, "GetWebIdentityTokenInput", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+        }),
+        SubjectMode = schema.new({
+            id = id.from(_N, "GetWebIdentityTokenInput", "SubjectMode"),
+            type = "string",
+            name = "SubjectMode",
+            target_id = prelude.String.id,
+        }),
         Tags = schema.new({
             id = id.from(_N, "GetWebIdentityTokenInput", "Tags"),
             type = "list",
             name = "Tags",
             target_id = prelude.Document.id,
             list_member = M.Tag,
+        }),
+        TokenType = schema.new({
+            id = id.from(_N, "GetWebIdentityTokenInput", "TokenType"),
+            type = "string",
+            name = "TokenType",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1174,6 +1623,150 @@ M.SessionDurationEscalationException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidAttestationDocumentException = schema.new({
+    id = id.from(_N, "InvalidAttestationDocumentException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidAttestationDocument", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidAttestationDocumentException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.XML_NAME] = { name = "Message" },
+            },
+        }),
+        reason = schema.new({
+            id = id.from(_N, "InvalidAttestationDocumentException", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InvalidWorkloadIdentityConfigurationException = schema.new({
+    id = id.from(_N, "InvalidWorkloadIdentityConfigurationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "InvalidWorkloadIdentityConfiguration", httpResponseCode = 400 },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidWorkloadIdentityConfigurationException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.XML_NAME] = { name = "Message" },
+            },
+        }),
+        reason = schema.new({
+            id = id.from(_N, "InvalidWorkloadIdentityConfigurationException", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IssueWorkloadIdentityContextInput = schema.new({
+    id = id.from(_N, "IssueWorkloadIdentityContextRequest"),
+    type = "structure",
+    members = {
+        WorkloadIdentityTemplateArn = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextInput", "WorkloadIdentityTemplateArn"),
+            type = "string",
+            name = "WorkloadIdentityTemplateArn",
+            target_id = prelude.String.id,
+        }),
+        AttestationDocument = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextInput", "AttestationDocument"),
+            type = "string",
+            name = "AttestationDocument",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetRoleArn = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextInput", "TargetRoleArn"),
+            type = "string",
+            name = "TargetRoleArn",
+            target_id = prelude.String.id,
+        }),
+        DurationSeconds = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextInput", "DurationSeconds"),
+            type = "integer",
+            name = "DurationSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        SessionDurationSeconds = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextInput", "SessionDurationSeconds"),
+            type = "integer",
+            name = "SessionDurationSeconds",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.IssueWorkloadIdentityContextOutput = schema.new({
+    id = id.from(_N, "IssueWorkloadIdentityContextResponse"),
+    type = "structure",
+    members = {
+        ProvidedContext = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextOutput", "ProvidedContext"),
+            type = "structure",
+            name = "ProvidedContext",
+            target_id = id.from(_N, "ProvidedContext"),
+            target = M.ProvidedContext,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Subject = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextOutput", "Subject"),
+            type = "string",
+            name = "Subject",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Audience = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextOutput", "Audience"),
+            type = "string",
+            name = "Audience",
+            target_id = prelude.String.id,
+        }),
+        Expiration = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextOutput", "Expiration"),
+            type = "timestamp",
+            name = "Expiration",
+            target_id = prelude.Timestamp.id,
+        }),
+        SessionExpiration = schema.new({
+            id = id.from(_N, "IssueWorkloadIdentityContextOutput", "SessionExpiration"),
+            type = "timestamp",
+            name = "SessionExpiration",
+            target_id = prelude.Timestamp.id,
         }),
     },
 })
@@ -1286,6 +1879,18 @@ M.GetCallerIdentity = schema.operation({
     },
 })
 
+M.GetCertificate = schema.operation({
+    id = id.from("com.amazonaws.sts", "GetCertificate"),
+    input = M.GetCertificateInput,
+    output = M.GetCertificateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "aws.auth#sigv4a" },
+        },
+    },
+})
+
 M.GetDelegatedAccessToken = schema.operation({
     id = id.from("com.amazonaws.sts", "GetDelegatedAccessToken"),
     input = M.GetDelegatedAccessTokenInput,
@@ -1310,6 +1915,18 @@ M.GetFederationToken = schema.operation({
     },
 })
 
+M.GetScopedCredentials = schema.operation({
+    id = id.from("com.amazonaws.sts", "GetScopedCredentials"),
+    input = M.GetScopedCredentialsInput,
+    output = M.GetScopedCredentialsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "aws.auth#sigv4a" },
+        },
+    },
+})
+
 M.GetSessionToken = schema.operation({
     id = id.from("com.amazonaws.sts", "GetSessionToken"),
     input = M.GetSessionTokenInput,
@@ -1322,10 +1939,34 @@ M.GetSessionToken = schema.operation({
     },
 })
 
+M.GetTrustBundles = schema.operation({
+    id = id.from("com.amazonaws.sts", "GetTrustBundles"),
+    input = M.GetTrustBundlesInput,
+    output = M.GetTrustBundlesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "aws.auth#sigv4a" },
+        },
+    },
+})
+
 M.GetWebIdentityToken = schema.operation({
     id = id.from("com.amazonaws.sts", "GetWebIdentityToken"),
     input = M.GetWebIdentityTokenInput,
     output = M.GetWebIdentityTokenOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "aws.auth#sigv4a" },
+        },
+    },
+})
+
+M.IssueWorkloadIdentityContext = schema.operation({
+    id = id.from("com.amazonaws.sts", "IssueWorkloadIdentityContext"),
+    input = M.IssueWorkloadIdentityContextInput,
+    output = M.IssueWorkloadIdentityContextOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

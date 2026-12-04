@@ -56,6 +56,7 @@ local record Client
     startMedicalTranscriptionJob: function(Client, types.StartMedicalTranscriptionJobInput, ? base_client.InvokeOptions): async.Operation<types.StartMedicalTranscriptionJobOutput>
     startTranscriptionJob: function(Client, types.StartTranscriptionJobInput, ? base_client.InvokeOptions): async.Operation<types.StartTranscriptionJobOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
+    transcribeAudio: function(Client, types.TranscribeAudioInput, ? base_client.InvokeOptions): async.Operation<types.TranscribeAudioOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateCallAnalyticsCategory: function(Client, types.UpdateCallAnalyticsCategoryInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCallAnalyticsCategoryOutput>
     updateLanguageModel: function(Client, types.UpdateLanguageModelInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLanguageModelOutput>
@@ -256,6 +257,10 @@ end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TagResource as schema.OperationSchema, input, options) as async.Operation<types.TagResourceOutput>
+end
+
+function C:transcribeAudio(input: types.TranscribeAudioInput, options?: base_client.InvokeOptions): async.Operation<types.TranscribeAudioOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TranscribeAudio as schema.OperationSchema, input, options) as async.Operation<types.TranscribeAudioOutput>
 end
 
 function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>

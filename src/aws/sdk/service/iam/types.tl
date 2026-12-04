@@ -256,6 +256,13 @@ local record M
         -- DurationSeconds API parameter or duration-seconds CLI
         -- parameter.
         MaxSessionDuration: number
+        -- The maximum Amazon Web Services Sign-In duration (in seconds) for users who authenticate with the
+        -- specified role through OAuth-based flows (signin:CreateOAuth2Token), such as
+        -- the AWS CLI (aws login), Amazon Web Services SDKs, and MCP clients. This setting does not
+        -- affect Amazon Web Services Management Console browser sessions or traditional STS sessions. This setting is
+        -- independent of MaxSessionDuration. If this setting is not set, the existing
+        -- session duration behavior applies.
+        MaxSigninSessionDuration: number
         -- The ARN of the policy used to set the permissions boundary for the role.
         -- For more information about permissions boundaries, see Permissions boundaries for IAM
         -- identities in the IAM User Guide.
@@ -711,6 +718,16 @@ local record M
         Password: string
         -- Specifies whether the user is required to set a new password on next sign-in.
         PasswordResetRequired: boolean
+        -- The maximum duration (in seconds) of an Amazon Web Services Sign-In session that uses this login
+        -- profile, which is the IAM user's user name and password. This setting can have a
+        -- value from 1 hour (3600 seconds) to 90 days (7776000 seconds),
+        -- inclusive. If you do not specify a value, the setting remains unset and the existing
+        -- sign-in session behavior applies.
+        -- This setting applies only to sessions created through OAuth-based flows
+        -- (signin:CreateOAuth2Token). It does not affect Amazon Web Services Management Console browser
+        -- sessions or traditional STS sessions.
+        -- This setting is not supported for the root user.
+        MaxSigninSessionDuration: number
     end
 
     -- Contains the user name and password create date for a user.
@@ -723,6 +740,13 @@ local record M
         CreateDate: number
         -- Specifies whether the user is required to set a new password on next sign-in.
         PasswordResetRequired: boolean
+        -- The maximum duration (in seconds) of an Amazon Web Services Sign-In session that uses this login
+        -- profile (the user name and password).
+        -- This setting applies only to sessions created through OAuth-based flows
+        -- (signin:CreateOAuth2Token). It does not affect Amazon Web Services Management Console browser
+        -- sessions or traditional STS sessions.
+        -- If no value is configured, the existing sign-in session behavior applies.
+        MaxSigninSessionDuration: number
     end
 
     -- Contains the response to a successful CreateLoginProfile
@@ -730,6 +754,59 @@ local record M
     record CreateLoginProfileOutput
         -- A structure containing the user name and password create date.
         LoginProfile: LoginProfile
+    end
+
+    -- Defines a single mapping from a source key in the external identity provider's assertion
+    -- or token to a target trusted context key.
+    -- This data type is used as a member of the ContextProvider data
+    -- type.
+    record ContextProviderKeyDefinition
+        -- The key in the external identity provider's assertion or token to read the value
+        -- from.
+        -- The key can contain only ASCII letters (A-Z, a-z), numbers (0-9), single spaces, and the
+        -- following characters: _ . : / = + - @ #. It can't start or end with a space
+        -- or contain two spaces in a row.
+        SourceKey: string
+        -- The trusted context key to map the source value into.
+        -- The key can contain only ASCII letters (A-Z, a-z), numbers (0-9), single spaces, and the
+        -- following characters: _ . : / = + - @ #. It can't start or end with a space
+        -- or contain two spaces in a row.
+        TargetKey: string
+    end
+
+    -- Contains the trusted identity propagation context provider configuration for a SAML or
+    -- OpenID Connect (OIDC) identity provider. The context provider defines how the subject is
+    -- derived and how keys from the external identity provider's assertion or token are mapped
+    -- into trusted context keys.
+    -- This data type is used as a request parameter in the CreateOpenIDConnectProvider, UpdateOpenIDConnectProvider, CreateSAMLProvider,
+    -- and UpdateSAMLProvider operations, and as a response element in the GetOpenIDConnectProvider and GetSAMLProvider
+    -- operations.
+    record ContextProvider
+        -- A list of source-to-target key mappings that define how keys from the external identity
+        -- provider's assertion or token are mapped into trusted context keys. You can specify from 0
+        -- to 10 mappings.
+        KeyDefinitionList: {ContextProviderKeyDefinition}
+        -- The source key that is used to derive the subject for the injected trusted context. This
+        -- value identifies the claim or attribute in the external identity provider's assertion or
+        -- token that supplies the subject.
+        -- The key can contain only ASCII letters (A-Z, a-z), numbers (0-9), single spaces, and the
+        -- following characters: _ . : / = + - @ #. It can't start or end with a space
+        -- or contain two spaces in a row.
+        SubjectSourceKey: string
+        -- A static value for the subject type, such as user or
+        -- workload.
+        -- This parameter is optional and is mutually exclusive with
+        -- SubjectTypeSourceKey. Specify either SubjectTypeValue or
+        -- SubjectTypeSourceKey, but not both.
+        SubjectTypeValue: string
+        -- The source key that supplies the subject type from the external identity provider's
+        -- assertion or token.
+        -- The key can contain only ASCII letters (A-Z, a-z), numbers (0-9), single spaces, and the
+        -- following characters: _ . : / = + - @ #. It can't start or end with a space
+        -- or contain two spaces in a row.
+        -- This parameter is mutually exclusive with SubjectTypeValue. Specify either
+        -- SubjectTypeSourceKey or SubjectTypeValue, but not both.
+        SubjectTypeSourceKey: string
     end
 
     record CreateOpenIDConnectProviderInput
@@ -781,6 +858,17 @@ local record M
         -- If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request
         -- fails and the resource is not created.
         Tags: {Tag}
+        -- The trusted identity propagation context provider configuration to associate with the
+        -- OpenID Connect (OIDC) provider. The context provider defines how the subject is derived
+        -- and how keys from the provider's token are mapped into trusted context keys. Specifying a
+        -- context provider enables trusted identity propagation for the provider. For more
+        -- information, see ContextProvider.
+        ContextProvider: ContextProvider
+        -- The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with
+        -- the OpenID Connect (OIDC) provider. If you specify this parameter, you must also specify
+        -- ContextProvider.
+        -- For the format, see InstanceMetadata in the IAM Identity Center API Reference.
+        IdentityCenterInstanceArn: string
     end
 
     -- Contains the response to a successful CreateOpenIDConnectProvider request.
@@ -1013,6 +1101,14 @@ local record M
         -- operations to create a console URL. For more information, see Using IAM
         -- roles in the IAM User Guide.
         MaxSessionDuration: number
+        -- The maximum Amazon Web Services Sign-In duration (in seconds) for users who authenticate with the
+        -- specified role through OAuth-based flows (signin:CreateOAuth2Token), such
+        -- as the AWS CLI (aws login), Amazon Web Services SDKs, and MCP clients. This setting does not
+        -- affect Amazon Web Services Management Console browser sessions or traditional STS sessions. This setting
+        -- can have a value from 1 hour (3600 seconds) to 90 days (7776000 seconds), inclusive. This
+        -- setting is independent of MaxSessionDuration. If this parameter is not set,
+        -- the default session duration equals the role's MaxSessionDuration.
+        MaxSigninSessionDuration: number
         -- The ARN of the managed policy that is used to set the permissions boundary for the
         -- role.
         -- A permissions boundary policy defines the maximum permissions that identity-based
@@ -1062,6 +1158,17 @@ local record M
         -- be a .pem file that uses AES-GCM or AES-CBC encryption algorithm to decrypt SAML
         -- assertions.
         AddPrivateKey: string
+        -- The trusted identity propagation context provider configuration to associate with the
+        -- SAML provider. The context provider defines how the subject is derived and how keys from
+        -- the provider's SAML assertion are mapped into trusted context keys. Specifying a context
+        -- provider enables trusted identity propagation for the provider. For more information,
+        -- see ContextProvider.
+        ContextProvider: ContextProvider
+        -- The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with
+        -- the SAML provider. If you specify this parameter, you must also specify
+        -- ContextProvider.
+        -- For the format, see InstanceMetadata in the IAM Identity Center API Reference.
+        IdentityCenterInstanceArn: string
     end
 
     -- Contains the response to a successful CreateSAMLProvider
@@ -1304,6 +1411,335 @@ local record M
     record CreateVirtualMFADeviceOutput
         -- A structure containing details about the new virtual MFA device.
         VirtualMFADevice: VirtualMFADevice
+    end
+
+    enum workloadIdentityProviderScopeType
+        "ACCOUNT"
+        "ORGANIZATION"
+    end
+
+    enum workloadIdentityProviderSchemeType
+        "NONE"
+        "SPIFFE"
+    end
+
+    record CreateWorkloadIdentityProviderInput
+        -- The friendly name of the provider to create. The name must be unique within the
+        -- collection the provider is created in, and it becomes the resource name segment of the
+        -- provider's ARN.
+        ProviderName: string
+        -- A description of the provider. If you omit it, the provider carries no description and
+        -- responses omit the Description element.
+        Description: string
+        -- The naming scheme of the identifiers minted under the provider.
+        -- SPIFFE – Renders the identifier in the form defined by
+        -- SPIFFE (Secure Production Identity Framework For Everyone), an open standard for
+        -- workload identity, rooted at the provider's
+        -- WorkloadIdentityDomain.
+        -- NONE – Renders the path alone, with neither the
+        -- spiffe:// prefix nor the domain.
+        Scheme: string
+        -- The domain that roots the identifiers minted under the provider. Use lowercase
+        -- characters only.
+        -- This parameter is required when Scheme is SPIFFE, because
+        -- the domain is the naming root rendered into every identifier. Do not include it when
+        -- Scheme is NONE.
+        WorkloadIdentityDomain: string
+        -- The scope the provider is created at, which is fixed at creation.
+        -- ACCOUNT creates the provider in your account and
+        -- ORGANIZATION creates it in your organization. If you do not include this
+        -- parameter, it defaults to ACCOUNT.
+        ResourceScope: string
+        -- A list of tags that you want to attach to the new provider. Each tag consists of a key name and an associated value.
+        -- Both members of a tag are required. Tag keys are case sensitive, and two tag keys that
+        -- differ only in case are rejected with InvalidInputException.
+        -- For more information about tagging, see Tagging IAM resources in the
+        -- IAM User Guide.
+        -- If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request
+        -- fails and the resource is not created.
+        Tags: {Tag}
+    end
+
+    -- Contains the configuration of an IAM-managed JWT signing key.
+    record WorkloadIdentityJwtSignerConfiguration
+        -- The key's algorithm, for example ECC_NIST_P384.
+        KeyAlgorithm: string
+    end
+
+    -- Contains the read-only form of one JWT outbound signer, as reported in the
+    -- Jwt member of a WorkloadIdentityOutboundSigners object.
+    -- IAM creates these keys with the provider and rotates them on its own schedule, so you
+    -- attach nothing here. What you read back is which algorithm each key signs under, and since
+    -- when.
+    -- This data type carries no status and no retirement times, unlike the X.509 signer
+    -- detail, because these keys are never disabled, deleted or scheduled to stop. Every key
+    -- reported is signing.
+    record WorkloadIdentityJwtOutboundSignerDetail
+        -- The JSON Web Signature (JWS) algorithm, alg, that the key signs under. It
+        -- matches both the alg header of the credentials this key issues and the
+        -- alg of its JWKS entry.
+        SigningAlgorithm: string
+        -- The key's own configuration.
+        Configuration: WorkloadIdentityJwtSignerConfiguration
+        -- The date and time, in ISO 8601 date-time format, when the provider was created. These
+        -- keys sign from the moment the provider exists, with no propagation wait.
+        StartSigningTime: number
+    end
+
+    -- Contains an Amazon Web Services Private CA certificate authority, identified by its ID and its owning
+    -- account.
+    record WorkloadIdentityPrivateCa
+        -- The certificate authority's ID, which is the last segment of its Amazon Resource Name
+        -- (ARN), for example a1b2c3d4-5678-90ab-cdef-EXAMPLE11111. IAM looks the
+        -- certificate authority up in the Amazon Web Services Region of the IAM endpoint you call.
+        CertificateAuthorityId: string
+        -- The account that owns the certificate authority. You must specify it even when the
+        -- certificate authority is in your own account.
+        AccountId: string
+    end
+
+    enum workloadIdentityOutboundSignerStatusType
+        "IN_TRANSITION"
+        "ACTIVE"
+        "VALIDATING"
+        "INACTIVE"
+    end
+
+    -- Contains the read-only form of one X.509 outbound signer, as reported in the
+    -- X509 member of a WorkloadIdentityOutboundSigners object.
+    -- The times and the status say the same thing two ways. The times are authoritative, so
+    -- you can always reconstruct the state by comparing them to the current time.
+    -- Status is IAM's own reading of those times, so the common question of
+    -- whether a signer is signing does not require the arithmetic.
+    record WorkloadIdentityX509OutboundSignerDetail
+        -- The certificate authority that you attached, read back.
+        Configuration: WorkloadIdentityPrivateCa
+        -- The signer's status, which IAM derives from the signer's times rather than storing.
+        -- For what each value means, see WorkloadIdentityOutboundSignerSummary.
+        Status: string
+        -- The date and time, in ISO 8601 date-time format, when the signer begins or began
+        -- signing.
+        StartSigningTime: number
+        -- The date and time, in ISO 8601 date-time format, when the signer stops or stopped
+        -- signing. Absent while the signer has no scheduled end, which is the steady state. It is set
+        -- once a rotation, a disable or a delete takes the signer out of service.
+        EndSigningTime: number
+        -- The date and time, in ISO 8601 date-time format, when the signer's trust material stops
+        -- being published. Absent while the trust material stays published. Once set, it is later
+        -- than EndSigningTime, because the trust material outlives the signing window so
+        -- that credentials the signer already issued keep verifying until they expire.
+        DiscoveryExpirationTime: number
+    end
+
+    -- Contains a workload identity provider's outbound signing material. An outbound signer
+    -- is the signing authority a provider uses to issue credentials of one format.
+    -- This data type is used as a response element in the CreateWorkloadIdentityProvider and GetWorkloadIdentityProvider operations. None of the outbound signer operations
+    -- returns it.
+    -- The two format members are named X509 and Jwt, after the
+    -- credential the signers under them issue, and they are spelled the way the
+    -- SignerType enumeration spells them. A format with no signer reports an empty
+    -- list, a format in the middle of a rotation reports both entries, and retired entries are
+    -- omitted. There is one OidcIssuerUri and one BundleEndpointUrl
+    -- per provider, covering every signer reported here.
+    record WorkloadIdentityOutboundSigners
+        -- The provider's X.509 outbound signers. The list is empty until a certificate authority
+        -- is attached.
+        X509: {WorkloadIdentityX509OutboundSignerDetail}
+        -- The provider's JSON Web Token (JWT) outbound signers, one for each supported signing
+        -- algorithm, created with the provider.
+        Jwt: {WorkloadIdentityJwtOutboundSignerDetail}
+        -- The issuer URI of the provider. It matches the iss claim of the JWT
+        -- SPIFFE Verifiable Identity Document (SVID) credentials that the provider issues, and it is
+        -- the OpenID Connect (OIDC) discovery root for the provider's JSON Web Key Set
+        -- (JWKS).
+        OidcIssuerUri: string
+        -- The SPIFFE trust bundle endpoint for the provider's trust domain.
+        BundleEndpointUrl: string
+    end
+
+    -- Contains the response to a successful CreateWorkloadIdentityProvider request.
+    record CreateWorkloadIdentityProviderOutput
+        -- The Amazon Resource Name (ARN) specifying the provider, for example
+        -- arn:aws:iam::111122223333:workload-identity-provider/PaymentsProd.
+        -- For more information about ARNs, see Amazon Resource Names (ARNs) in the Amazon Web Services General Reference.
+        Arn: string
+        -- The resolved scope of the provider, so ACCOUNT is reported when the
+        -- request omitted it.
+        ResourceScope: string
+        -- The friendly name of the provider, as supplied on the request.
+        ProviderName: string
+        -- The unique identifier of the provider, which does not change for the life of the
+        -- provider. IAM prefixes it with AWPA for an account-scoped provider and
+        -- AWPO for an organization-scoped provider.
+        ProviderId: string
+        -- The description of the provider. Present only when the provider carries one.
+        Description: string
+        -- The naming scheme of the provider. SPIFFE roots every identifier at the
+        -- provider's domain, and NONE renders the path alone.
+        Scheme: string
+        -- The domain that roots the identifiers minted under the provider. Present only when a
+        -- domain is claimed.
+        WorkloadIdentityDomain: string
+        -- The provider's outbound signing material. On a create this carries the JWT signers
+        -- only, one for each supported signing algorithm, plus the publishing endpoints. The
+        -- X509 list is empty, because you attach a certificate authority after the
+        -- provider exists. Present only when the provider holds signing material.
+        OutboundSigners: WorkloadIdentityOutboundSigners
+        -- The tags attached to the provider. Present only when the provider carries tags.
+        -- For more information about tagging, see Tagging IAM resources in the
+        -- IAM User Guide.
+        Tags: {Tag}
+        -- The date and time, in ISO 8601 date-time format, when the provider was created.
+        CreateDate: number
+    end
+
+    -- Contains the certificate authority of an X.509 outbound signer, as you specify it on the
+    -- CreateWorkloadIdentityProviderOutboundSigner, UpdateWorkloadIdentityProviderOutboundSigner and DeleteWorkloadIdentityProviderOutboundSigner operations.
+    -- This data type is a union, and X509 is its only member. There is no JWT
+    -- member, because IAM manages JWT signing keys itself.
+    record WorkloadIdentityOutboundSignerConfiguration
+        -- The Amazon Web Services Private CA certificate authority of the X.509 signer.
+        X509: WorkloadIdentityPrivateCa
+    end
+
+    record CreateWorkloadIdentityProviderOutboundSignerInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider.
+        WorkloadIdentityProviderArn: string
+        -- The certificate authority to attach. Specify the X509 member.
+        OutboundSigner: WorkloadIdentityOutboundSignerConfiguration
+        -- The number of hours before the new signer starts signing. During that time IAM
+        -- publishes the signer's trust material, so verifiers can obtain it before the signer
+        -- starts signing.
+        -- Default: 1.
+        SigningDelayInHours: number
+    end
+
+    record CreateWorkloadIdentityProviderOutboundSignerOutput
+    end
+
+    enum WorkloadIdentityResourceScopeType
+        "ACCOUNT"
+        "ORGANIZATION"
+    end
+
+    -- Contains one entry of the ReplacementValues map of a WorkloadIdentityTemplateDefinitionType object.
+    record WorkloadIdentityReplacementValueEntry
+        -- The values this entry supplies to the template definition.
+        -- The value is a list rather than a single string because a policy condition routinely
+        -- takes several values.
+        Values: {string}
+    end
+
+    -- Names a service-owned template definition and carries only the values that definition
+    -- leaves open.
+    -- This data type is used as a request parameter in the CreateWorkloadIdentityTemplate operation, where supplying it selects the
+    -- template definition mode. In that mode the service renders PathPattern and
+    -- AttestationPolicy from the definition, so you author neither.
+    -- There is no Tags member here. Tags are the request's top-level
+    -- Tags parameter in both modes, as on every other create operation, so a
+    -- definition carries only the values it leaves open and
+    -- ReplacementValues is never a channel for tags.
+    record WorkloadIdentityTemplateDefinitionType
+        -- The Amazon Resource Name (ARN) of the service-owned template definition to render
+        -- from.
+        TemplateDefinitionArn: string
+        -- The values the definition leaves open, keyed by the name the definition gives each
+        -- one.
+        ReplacementValues: {string : WorkloadIdentityReplacementValueEntry}
+    end
+
+    record CreateWorkloadIdentityTemplateInput
+        -- The name of the template. It is the leaf of the template's own resource ARN and it
+        -- does not appear in any rendered identifier.
+        -- Required in direct authoring mode, and forbidden in template definition mode.
+        Name: string
+        -- A description of the template. If you omit it, the template carries no description and
+        -- responses omit the Description element.
+        -- Forbidden in template definition mode.
+        Description: string
+        -- The scope the template is created at. An ORGANIZATION-scoped template
+        -- belongs to your organization. If you do not include this parameter, it defaults to
+        -- ACCOUNT.
+        -- An ORGANIZATION-scoped template must reference an organization-scoped
+        -- provider. An ACCOUNT-scoped template can reference an account-scoped
+        -- provider in your account or an organization-scoped provider in your
+        -- organization.
+        -- Forbidden in template definition mode.
+        ResourceScope: string
+        -- The Amazon Resource Name (ARN) of the workload identity provider to create the
+        -- template under.
+        -- Required in direct authoring mode, and forbidden in template definition mode, where
+        -- the service renders it from the definition.
+        WorkloadIdentityProviderArn: string
+        -- The namespace between the provider's naming root and the rendered pattern. Segments
+        -- only, with no leading slash, no trailing slash and no empty segment.
+        -- Forbidden in template definition mode.
+        PathPrefix: string
+        -- The pattern that workload identifiers are rendered from. For the pattern grammar, and
+        -- for the checks the regular expression cannot express, see WorkloadIdentityTemplatePathPatternType.
+        -- Required in direct authoring mode, and forbidden in template definition mode, where
+        -- the service renders it from the definition.
+        PathPattern: string
+        -- The attestation policy that decides which workloads can be attested through the
+        -- template. A policy supplied here is equivalent to one supplied later by PutWorkloadIdentityTemplateAttestationPolicy.
+        -- Forbidden in template definition mode, where the service renders the policy from the
+        -- definition.
+        AttestationPolicy: string
+        -- A list of tags that you want to attach to the new template. Each tag consists of a key name and an associated value.
+        -- Tag keys are case sensitive, and two tag keys that differ only in case are rejected with
+        -- InvalidInputException.
+        -- For more information about tagging, see Tagging IAM resources in the
+        -- IAM User Guide.
+        -- Tags is accepted in both modes. A template definition never carries tags
+        -- of its own.
+        -- If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request
+        -- fails and the resource is not created.
+        Tags: {Tag}
+        -- The service-owned definition to render the template from, carrying only the values
+        -- that definition leaves open. For the values a definition leaves open and the name of
+        -- each, see WorkloadIdentityTemplateDefinitionType.
+        -- Supplying this parameter selects template definition mode. It is forbidden in direct
+        -- authoring mode.
+        TemplateDefinition: WorkloadIdentityTemplateDefinitionType
+    end
+
+    -- Contains the response to a successful CreateWorkloadIdentityTemplate request.
+    record CreateWorkloadIdentityTemplateOutput
+        -- The name of the template. In template definition mode, the service renders it from the
+        -- definition.
+        Name: string
+        -- The template's immutable identifier, which is distinct from its ARN. IAM prefixes it
+        -- with AWTA for an account-scoped template and AWTO for an
+        -- organization-scoped template. A template that is deleted and recreated under the same
+        -- name keeps the ARN but gets a new identifier.
+        TemplateId: string
+        -- The description of the template. Omitted when none was supplied.
+        Description: string
+        -- The resolved scope, so you learn which scope applied even when you omitted the
+        -- parameter.
+        ResourceScope: string
+        -- The template's own Amazon Resource Name (ARN). Name is its leaf.
+        -- For more information about ARNs, see Amazon Resource Names (ARNs) in the Amazon Web Services General Reference.
+        -- For an ORGANIZATION-scoped template, the account segment of the ARN is
+        -- the organization ID, for example
+        -- arn:aws:iam::o-abc123def4:workload-identity-template/PaymentsFleet.
+        Arn: string
+        -- The Amazon Resource Name (ARN) of the provider the template was created under. In
+        -- template definition mode, the service renders it from the definition.
+        WorkloadIdentityProviderArn: string
+        -- The namespace the pattern sits under. Omitted when none was supplied.
+        PathPrefix: string
+        -- The pattern that workload identifiers are rendered from.
+        PathPattern: string
+        -- The attestation policy set by this call. Echoed when a policy was set by this call,
+        -- and omitted otherwise.
+        AttestationPolicy: string
+        -- The tags attached to the template. Omitted when no tags were supplied.
+        -- For more information about tagging, see Tagging IAM resources in the
+        -- IAM User Guide.
+        Tags: {Tag}
+        -- The date and time, in ISO 8601 date-time format, when the template was created.
+        CreateDate: number
     end
 
     record DeactivateMFADeviceInput
@@ -1601,6 +2037,76 @@ local record M
     record DeleteVirtualMFADeviceOutput
     end
 
+    record DeleteWorkloadIdentityProviderInput
+        -- The Amazon Resource Name (ARN) of the provider to delete.
+        WorkloadIdentityProviderArn: string
+    end
+
+    -- Contains the response to a successful DeleteWorkloadIdentityProvider request.
+    record DeleteWorkloadIdentityProviderOutput
+        -- The identifier of the deletion. Pass it to GetWorkloadIdentityProviderDeletionStatus to read the deletion's
+        -- status.
+        DeletionTaskId: string
+    end
+
+    record DeleteWorkloadIdentityProviderOutboundSignerInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider.
+        WorkloadIdentityProviderArn: string
+        -- The certificate authority of the signer to delete. Specify the X509
+        -- member. AccountId must match the account recorded for the signer.
+        OutboundSigner: WorkloadIdentityOutboundSignerConfiguration
+    end
+
+    enum workloadIdentityOutboundSignerDeletionStatusType
+        "SUCCEEDED"
+    end
+
+    -- Contains the response to a successful DeleteWorkloadIdentityProviderOutboundSigner request.
+    record DeleteWorkloadIdentityProviderOutboundSignerOutput
+        -- The provider's Amazon Resource Name (ARN), exactly as specified in the
+        -- request.
+        WorkloadIdentityProviderArn: string
+        -- The certificate authority whose signer was removed, exactly as specified in the
+        -- request.
+        OutboundSigner: WorkloadIdentityOutboundSignerConfiguration
+        -- The status of the deletion. The value is SUCCEEDED.
+        Status: string
+    end
+
+    record DeleteWorkloadIdentityProviderResourcePolicyInput
+        -- The Amazon Resource Name (ARN) of the provider whose resource policy you want to
+        -- remove.
+        WorkloadIdentityProviderArn: string
+    end
+
+    record DeleteWorkloadIdentityProviderResourcePolicyOutput
+    end
+
+    record DeleteWorkloadIdentityTemplateInput
+        -- The Amazon Resource Name (ARN) of the template to delete.
+        WorkloadIdentityTemplateArn: string
+    end
+
+    enum WorkloadIdentityTemplateDeletionStatusType
+        "SUCCEEDED"
+    end
+
+    -- Contains the response to a successful DeleteWorkloadIdentityTemplate request.
+    record DeleteWorkloadIdentityTemplateOutput
+        -- The Amazon Resource Name (ARN) of the deleted template.
+        WorkloadIdentityTemplateArn: string
+        -- The status of the deletion.
+        Status: string
+    end
+
+    record DeleteWorkloadIdentityTemplateAttestationPolicyInput
+        -- The Amazon Resource Name (ARN) of the template whose policy is removed.
+        WorkloadIdentityTemplateArn: string
+    end
+
+    record DeleteWorkloadIdentityTemplateAttestationPolicyOutput
+    end
+
     record DetachGroupPolicyInput
         -- The name (friendly name, not ARN) of the IAM group to detach the policy from.
         -- This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeric
@@ -1640,20 +2146,35 @@ local record M
     record DetachUserPolicyOutput
     end
 
-    record DisableOrganizationsRootCredentialsManagementInput
+    -- The request was rejected because the account making the request is not the management
+    -- account for the organization.
+    record CallerIsNotManagementAccountException
+        Message: string
+    end
+
+    record DisableOrganizationLevelResourcesInput
     end
 
     enum FeatureType
         "RootCredentialsManagement"
         "RootSessions"
+        "OrganizationIamResources"
     end
 
-    record DisableOrganizationsRootCredentialsManagementOutput
-        -- The unique identifier (ID) of an organization.
+    record DisableOrganizationLevelResourcesOutput
+        -- The unique identifier (ID) of the organization that the calling account belongs
+        -- to.
         OrganizationId: string
-        -- The features enabled for centralized root access for member accounts in your
-        -- organization.
+        -- The features that are enabled for your organization after this call. This is the
+        -- organization's complete set of enabled features, so the feature that you disabled is no
+        -- longer in the list.
         EnabledFeatures: {string}
+    end
+
+    -- The request was rejected because your organization still has organization-level resources.
+    -- Delete them before you disable organization-level resources for your organization.
+    record OrganizationLevelResourcesExistException
+        Message: string
     end
 
     -- The request was rejected because no organization is associated with your account.
@@ -1671,6 +2192,17 @@ local record M
     -- The request was rejected because trusted access is not enabled for IAM in Organizations. For details, see IAM and Organizations in the Organizations User Guide.
     record ServiceAccessNotEnabledException
         Message: string
+    end
+
+    record DisableOrganizationsRootCredentialsManagementInput
+    end
+
+    record DisableOrganizationsRootCredentialsManagementOutput
+        -- The unique identifier (ID) of an organization.
+        OrganizationId: string
+        -- The features enabled for centralized root access for member accounts in your
+        -- organization.
+        EnabledFeatures: {string}
     end
 
     record DisableOrganizationsRootSessionsInput
@@ -1693,6 +2225,23 @@ local record M
     -- The request failed because outbound identity federation is already disabled for your Amazon Web Services account. You cannot disable the feature multiple times
     record FeatureDisabledException
         message: string
+    end
+
+    enum workloadIdentityOutboundSignerTypeType
+        "X509"
+        "JWT"
+    end
+
+    record DisableWorkloadIdentityProviderOutboundSignerInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider.
+        WorkloadIdentityProviderArn: string
+        -- The credential format to disable. The value must be X509. IAM rejects
+        -- JWT, because IAM manages the outbound signers for JWT credentials, and
+        -- you cannot disable, enable or delete them.
+        SignerType: string
+    end
+
+    record DisableWorkloadIdentityProviderOutboundSignerOutput
     end
 
     record EnableMFADeviceInput
@@ -1735,10 +2284,17 @@ local record M
         message: string
     end
 
-    -- The request was rejected because the account making the request is not the management
-    -- account for the organization.
-    record CallerIsNotManagementAccountException
-        Message: string
+    record EnableOrganizationLevelResourcesInput
+    end
+
+    record EnableOrganizationLevelResourcesOutput
+        -- The unique identifier (ID) of the organization that the calling account belongs
+        -- to.
+        OrganizationId: string
+        -- The features that are enabled for your organization after this call. This is the
+        -- organization's complete set of enabled features, not only the feature that you
+        -- enabled.
+        EnabledFeatures: {string}
     end
 
     record EnableOrganizationsRootCredentialsManagementInput
@@ -1775,6 +2331,21 @@ local record M
     -- cannot enable the feature multiple times. To fetch the current configuration (including the unique issuer URL), use the GetOutboundWebIdentityFederationInfo operation.
     record FeatureEnabledException
         message: string
+    end
+
+    record EnableWorkloadIdentityProviderOutboundSignerInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider.
+        WorkloadIdentityProviderArn: string
+        -- The credential format to resume. The value must be X509. IAM rejects
+        -- JWT, because IAM manages the outbound signers for JWT credentials, and
+        -- you cannot disable, enable or delete them.
+        SignerType: string
+        -- The number of hours before each resumed signer starts signing.
+        -- Default: 1.
+        SigningDelayInHours: number
+    end
+
+    record EnableWorkloadIdentityProviderOutboundSignerOutput
     end
 
     record GenerateCredentialReportInput
@@ -2541,6 +3112,20 @@ local record M
         -- For more information about tagging, see Tagging IAM resources in the
         -- IAM User Guide.
         Tags: {Tag}
+        -- The trusted identity propagation context provider configuration associated with the IAM
+        -- OIDC provider resource object. For more information, see ContextProvider.
+        -- This element is returned only when a trusted identity propagation context provider is configured for the OIDC provider.
+        ContextProvider: ContextProvider
+        -- The Amazon Resource Name (ARN) of the IAM Identity Center instance associated with
+        -- the IAM OIDC provider resource object.
+        -- For the format, see InstanceMetadata in the IAM Identity Center API Reference.
+        -- This element is returned only when an IAM Identity Center instance is associated with the OIDC provider.
+        IdentityCenterInstanceArn: string
+        -- The Amazon Resource Name (ARN) of the identity store that is resolved from the
+        -- associated IAM Identity Center instance.
+        -- For the format, see InstanceMetadata in the IAM Identity Center API Reference.
+        -- This element is returned only when an IAM Identity Center instance is associated with the OIDC provider.
+        IdentityStoreArn: string
     end
 
     enum sortKeyType
@@ -2859,12 +3444,30 @@ local record M
         Timestamp: number
     end
 
+    -- Contains the key hashes that are associated with a SAML identity provider issuer.
+    -- This data type is used as a response element in the GetSAMLProvider
+    -- operation.
+    record SAMLKeyHashEntry
+        -- The issuer URL of the SAML identity provider that the key hashes are associated
+        -- with.
+        IssuerURL: string
+        -- The list of key hashes for the SAML identity provider issuer.
+        KeyHashes: {string}
+    end
+
     -- Contains the response to a successful GetSAMLProvider request.
     record GetSAMLProviderOutput
         -- The unique identifier assigned to the SAML provider.
         SAMLProviderUUID: string
         -- The XML metadata document that includes information about an identity provider.
         SAMLMetadataDocument: string
+        -- The trusted identity propagation context provider configuration associated with the SAML
+        -- provider. For more information, see ContextProvider.
+        -- This element is returned only when a trusted identity propagation context provider is configured for the SAML provider.
+        ContextProvider: ContextProvider
+        -- The key hashes associated with the SAML provider, grouped by identity provider issuer.
+        -- For more information, see SAMLKeyHashEntry.
+        SAMLKeyHashes: {SAMLKeyHashEntry}
         -- The date and time when the SAML provider was created.
         CreateDate: number
         -- The expiration date and time for the SAML provider.
@@ -2877,6 +3480,16 @@ local record M
         AssertionEncryptionMode: string
         -- The private key metadata for the SAML provider.
         PrivateKeyList: {SAMLPrivateKey}
+        -- The Amazon Resource Name (ARN) of the IAM Identity Center instance associated with
+        -- the SAML provider.
+        -- For the format, see InstanceMetadata in the IAM Identity Center API Reference.
+        -- This element is returned only when an IAM Identity Center instance is associated with the SAML provider.
+        IdentityCenterInstanceArn: string
+        -- The Amazon Resource Name (ARN) of the identity store that is resolved from the
+        -- associated IAM Identity Center instance.
+        -- For the format, see InstanceMetadata in the IAM Identity Center API Reference.
+        -- This element is returned only when an IAM Identity Center instance is associated with the SAML provider.
+        IdentityStoreArn: string
     end
 
     record GetServerCertificateInput
@@ -3292,6 +3905,125 @@ local record M
         -- templates can be formatted in YAML. CloudFormation always converts a YAML policy to JSON format
         -- before submitting it to IAM.
         PolicyDocument: string
+    end
+
+    record GetWorkloadIdentityProviderInput
+        -- The Amazon Resource Name (ARN) of the provider to read.
+        WorkloadIdentityProviderArn: string
+    end
+
+    -- Contains the response to a successful GetWorkloadIdentityProvider request.
+    record GetWorkloadIdentityProviderOutput
+        -- The Amazon Resource Name (ARN) specifying the provider. For more information about ARNs, see Amazon Resource Names (ARNs) in the Amazon Web Services General Reference.
+        Arn: string
+        -- The scope the provider was created at.
+        ResourceScope: string
+        -- The friendly name of the provider.
+        ProviderName: string
+        -- The unique identifier of the provider, which does not change for the life of the
+        -- provider. IAM prefixes it with AWPA for an account-scoped provider and
+        -- AWPO for an organization-scoped provider.
+        ProviderId: string
+        -- The description of the provider. Present only when the provider carries one.
+        Description: string
+        -- The naming scheme of the provider. SPIFFE roots every identifier at the
+        -- provider's domain, and NONE renders the path alone.
+        Scheme: string
+        -- The domain that roots the identifiers minted under the provider. Present only when a
+        -- domain is claimed.
+        WorkloadIdentityDomain: string
+        -- The provider's outbound signing material. Present only when the provider holds signing
+        -- material.
+        -- This element reports at most ten signers per credential format and omits retired
+        -- entries. To see every entry, including retired ones, call ListWorkloadIdentityProviderOutboundSigners.
+        OutboundSigners: WorkloadIdentityOutboundSigners
+        -- The tags attached to the provider. Present only when the provider carries tags.
+        -- For more information about tagging, see Tagging IAM resources in the
+        -- IAM User Guide.
+        Tags: {Tag}
+        -- The date and time, in ISO 8601 date-time format, when the provider was created.
+        CreateDate: number
+    end
+
+    record GetWorkloadIdentityProviderDeletionStatusInput
+        -- The identifier of the deletion to read, which is the value returned by DeleteWorkloadIdentityProvider.
+        DeletionTaskId: string
+    end
+
+    -- Contains the response to a successful GetWorkloadIdentityProviderDeletionStatus request.
+    record GetWorkloadIdentityProviderDeletionStatusOutput
+        -- The Amazon Resource Name (ARN) of the provider the deletion applied to.
+        WorkloadIdentityProviderArn: string
+        -- The state of the deletion. SUCCEEDED means the deletion
+        -- completed.
+        Status: string
+    end
+
+    record GetWorkloadIdentityProviderResourcePolicyInput
+        -- The Amazon Resource Name (ARN) of the provider whose resource policy you want to
+        -- read.
+        WorkloadIdentityProviderArn: string
+    end
+
+    -- Contains the response to a successful GetWorkloadIdentityProviderResourcePolicy request.
+    record GetWorkloadIdentityProviderResourcePolicyOutput
+        -- The provider's Amazon Resource Name (ARN). Note that this element is named
+        -- Arn, not WorkloadIdentityProviderArn as on the
+        -- request.
+        Arn: string
+        -- The resource policy attached to the provider, returned exactly as stored.
+        PolicyDocument: string
+    end
+
+    record GetWorkloadIdentityTemplateInput
+        -- The Amazon Resource Name (ARN) of the template to retrieve.
+        WorkloadIdentityTemplateArn: string
+    end
+
+    -- Contains the response to a successful GetWorkloadIdentityTemplate request.
+    record GetWorkloadIdentityTemplateOutput
+        -- The name of the template.
+        Name: string
+        -- The template's immutable identifier, which is distinct from its ARN. IAM prefixes it
+        -- with AWTA for an account-scoped template and AWTO for an
+        -- organization-scoped template. A template that is deleted and recreated under the same
+        -- name keeps the ARN but gets a new identifier.
+        TemplateId: string
+        -- The description of the template. Omitted when the template carries none.
+        Description: string
+        -- The scope the template is stored at.
+        ResourceScope: string
+        -- The template's own Amazon Resource Name (ARN). For more information about ARNs, see Amazon Resource Names (ARNs) in the Amazon Web Services General Reference.
+        -- For an ORGANIZATION-scoped template, the account segment of the ARN is
+        -- the organization ID, for example
+        -- arn:aws:iam::o-abc123def4:workload-identity-template/PaymentsFleet.
+        Arn: string
+        -- The Amazon Resource Name (ARN) of the provider the template was created
+        -- under.
+        WorkloadIdentityProviderArn: string
+        -- The namespace the pattern sits under. Omitted when the template carries none.
+        PathPrefix: string
+        -- The pattern that workload identifiers are rendered from.
+        PathPattern: string
+        -- The tags attached to the template. Omitted when the template carries none.
+        -- For more information about tagging, see Tagging IAM resources in the
+        -- IAM User Guide.
+        Tags: {Tag}
+        -- The date and time, in ISO 8601 date-time format, when the template was created.
+        CreateDate: number
+    end
+
+    record GetWorkloadIdentityTemplateAttestationPolicyInput
+        -- The Amazon Resource Name (ARN) of the template whose policy is retrieved.
+        WorkloadIdentityTemplateArn: string
+    end
+
+    -- Contains the response to a successful GetWorkloadIdentityTemplateAttestationPolicy request.
+    record GetWorkloadIdentityTemplateAttestationPolicyOutput
+        -- The Amazon Resource Name (ARN) of the template, echoed from the request.
+        WorkloadIdentityTemplateArn: string
+        -- The template's attestation policy. A success always carries a policy.
+        AttestationPolicy: string
     end
 
     record ListAccessKeysInput
@@ -3977,6 +4709,10 @@ local record M
     -- Contains the Amazon Resource Name (ARN) for an IAM OpenID Connect provider.
     record OpenIDConnectProviderListEntry
         Arn: string
+        -- Specifies whether trusted identity propagation is enabled for the OpenID Connect (OIDC)
+        -- provider. This is true when an IAM Identity Center instance is associated
+        -- with the provider.
+        IsTrustedIdentityPropagationEnabled: boolean
     end
 
     -- Contains the response to a successful ListOpenIDConnectProviders request.
@@ -4390,6 +5126,10 @@ local record M
         ValidUntil: number
         -- The date and time when the SAML provider was created.
         CreateDate: number
+        -- Specifies whether trusted identity propagation is enabled for the SAML provider. This is
+        -- true when an IAM Identity Center instance is associated with the
+        -- provider.
+        IsTrustedIdentityPropagationEnabled: boolean
     end
 
     -- Contains the response to a successful ListSAMLProviders request.
@@ -4853,6 +5593,314 @@ local record M
         Marker: string
     end
 
+    record ListWorkloadIdentityProviderOutboundSignersInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider.
+        WorkloadIdentityProviderArn: string
+        -- Use this parameter only when paginating results and only after
+        -- you receive a response indicating that the results are truncated. Set it to the value of the
+        -- Marker element in the response that you received to indicate where the next call
+        -- should start.
+        -- Pass the value unmodified. A marker only works with the same provider ARN, spelled
+        -- exactly as in the request that returned it.
+        Marker: string
+        -- Use this only when paginating results to indicate the
+        -- maximum number of items you want in the response. If additional items exist beyond the maximum
+        -- you specify, the IsTruncated response element is true.
+        -- If you do not include this parameter, the number of items defaults to 100. Note that
+        -- IAM might return fewer results, even when there are more results available. In that case, the
+        -- IsTruncated response element returns true, and Marker
+        -- contains a value to include in the subsequent call that tells the service where to continue
+        -- from.
+        MaxItems: number
+    end
+
+    -- Contains the authority of a listed outbound signer.
+    -- This data type is a union: only one member is set, and SignerType on the
+    -- enclosing WorkloadIdentityOutboundSignerSummary says which one.
+    record WorkloadIdentityOutboundSignerDetailConfiguration
+        -- The Amazon Web Services Private CA certificate authority of the signer. Set when
+        -- SignerType is X509.
+        X509: WorkloadIdentityPrivateCa
+        -- The IAM-managed signing key of the signer. Set when SignerType is
+        -- JWT.
+        Jwt: WorkloadIdentityJwtSignerConfiguration
+    end
+
+    -- Contains information about one outbound signer of a workload identity provider.
+    -- This data type is used as a response element in the ListWorkloadIdentityProviderOutboundSigners operation. It is the flat form of
+    -- what WorkloadIdentityOutboundSigners reports per credential format, so
+    -- SignerType tells you an entry's format and which member of
+    -- Configuration is set.
+    record WorkloadIdentityOutboundSignerSummary
+        -- The credential format of the signer. It is also the value you pass to DisableWorkloadIdentityProviderOutboundSigner or EnableWorkloadIdentityProviderOutboundSigner to act on the signers of that
+        -- format.
+        SignerType: string
+        -- The signer's authority. The X509 member is set for X.509 signers and the
+        -- Jwt member for JWT signers.
+        Configuration: WorkloadIdentityOutboundSignerDetailConfiguration
+        -- The signer's status. IAM calculates it from the signer's times rather than storing
+        -- it. The start time counts as inside the signing window and the end time as outside it.
+        -- Returned for X.509 signers only.
+        -- IN_TRANSITION – Attached, but StartSigningTime
+        -- has not arrived. IAM publishes the signer's trust material so that verifiers can
+        -- obtain it before the signer starts signing.
+        -- ACTIVE – Signing new credentials. This is the only status
+        -- that issues credentials.
+        -- VALIDATING – No longer signing, but IAM still publishes the
+        -- signer's trust material, so credentials it issued still verify.
+        -- INACTIVE – Retired. The signer neither signs nor
+        -- verifies.
+        Status: string
+        -- The JSON Web Signature (JWS) algorithm, alg, that the signer uses.
+        -- Returned for JWT signers only.
+        SigningAlgorithm: string
+        -- The date and time, in ISO 8601 date-time format, when the signer starts or started
+        -- signing. For JWT signers, this is when the provider was created.
+        StartSigningTime: number
+        -- The date and time, in ISO 8601 date-time format, when the signer stops or stopped
+        -- signing. Absent while there is no end to the signing window. Returned for X.509 signers
+        -- only.
+        EndSigningTime: number
+        -- The date and time, in ISO 8601 date-time format, when the signer's trust material stops
+        -- being published. Absent while the trust material remains published. Returned for X.509
+        -- signers only.
+        DiscoveryExpirationTime: number
+    end
+
+    -- Contains the response to a successful ListWorkloadIdentityProviderOutboundSigners request.
+    record ListWorkloadIdentityProviderOutboundSignersOutput
+        -- The outbound signers on this page. The list is empty when the provider has no
+        -- signers.
+        OutboundSigners: {WorkloadIdentityOutboundSignerSummary}
+        -- A flag that indicates whether there are more items to return. If your
+        -- results were truncated, you can make a subsequent pagination request using the Marker
+        -- request parameter to retrieve more items. Note that IAM might return fewer than the
+        -- MaxItems number of results even when there are more results available. We recommend
+        -- that you check IsTruncated after every call to ensure that you receive all your
+        -- results.
+        IsTruncated: boolean
+        -- When IsTruncated is true, this element
+        -- is present and contains the value to use for the Marker parameter in a subsequent
+        -- pagination request.
+        Marker: string
+    end
+
+    record ListWorkloadIdentityProvidersInput
+        -- The collection to list. ACCOUNT lists the providers in your account and
+        -- ORGANIZATION lists the providers in your organization. If you do not
+        -- include this parameter, it defaults to ACCOUNT.
+        ResourceScope: string
+        -- Use this parameter only when paginating results and only after
+        -- you receive a response indicating that the results are truncated. Set it to the value of the
+        -- Marker element in the response that you received to indicate where the next call
+        -- should start.
+        Marker: string
+        -- Use this only when paginating results to indicate the maximum number of items you want
+        -- in the response. If additional items exist beyond the maximum you specify, the
+        -- IsTruncated response element is true. Note that IAM might
+        -- return fewer results, even when there are more results available. In that case, the
+        -- IsTruncated response element returns true, and
+        -- Marker contains a value to include in the subsequent call that tells the
+        -- service where to continue from.
+        MaxItems: number
+    end
+
+    -- Contains information about one workload identity provider. This data type is used as a
+    -- response element in the ListWorkloadIdentityProviders operation.
+    -- The entry is trimmed for enumeration, so a principal that is granted the list
+    -- operation does not thereby read every provider's full configuration. To read a provider
+    -- whole, call
+    -- GetWorkloadIdentityProvider.
+    record WorkloadIdentityProviderListEntry
+        -- The Amazon Resource Name (ARN) specifying the provider. For more information about ARNs, see Amazon Resource Names (ARNs) in the Amazon Web Services General Reference.
+        Arn: string
+        -- The friendly name that identifies the provider.
+        ProviderName: string
+        -- The unique identifier of the provider, which does not change for the life of the
+        -- provider. IAM prefixes it with AWPA for an
+        -- account-scoped provider and AWPO for an organization-scoped provider.
+        ProviderId: string
+        -- The scope the provider was created at.
+        ResourceScope: string
+        -- The naming scheme of the identifiers minted under the provider. SPIFFE
+        -- roots every identifier at the provider's domain, and NONE renders the path
+        -- alone.
+        Scheme: string
+        -- The description of the provider. Present only when the provider carries one.
+        Description: string
+        -- The rendered naming root of the provider. Present only when a domain is claimed.
+        WorkloadIdentityDomain: string
+        -- The date and time, in ISO 8601 date-time format, when the provider was created.
+        CreateDate: number
+    end
+
+    -- Contains the response to a successful ListWorkloadIdentityProviders request.
+    record ListWorkloadIdentityProvidersOutput
+        -- A list of providers. The list is empty when the collection holds no provider.
+        WorkloadIdentityProviders: {WorkloadIdentityProviderListEntry}
+        -- A flag that indicates whether there are more items to return. If your
+        -- results were truncated, you can make a subsequent pagination request using the Marker
+        -- request parameter to retrieve more items. Note that IAM might return fewer than the
+        -- MaxItems number of results even when there are more results available. We recommend
+        -- that you check IsTruncated after every call to ensure that you receive all your
+        -- results.
+        IsTruncated: boolean
+        -- When IsTruncated is true, this element
+        -- is present and contains the value to use for the Marker parameter in a subsequent
+        -- pagination request.
+        Marker: string
+    end
+
+    record ListWorkloadIdentityProviderTagsInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider for which you want to
+        -- see the list of tags.
+        WorkloadIdentityProviderArn: string
+        -- Use this parameter only when paginating results and only after
+        -- you receive a response indicating that the results are truncated. Set it to the value of the
+        -- Marker element in the response that you received to indicate where the next call
+        -- should start.
+        -- Omit it on the first call.
+        Marker: string
+        -- Use this only when paginating results to indicate the maximum number of tags you want
+        -- in the response. If additional tags exist beyond the maximum you specify, the
+        -- IsTruncated response element is true.
+        -- There is no default value, so a request that omits this parameter leaves the page size
+        -- to the service. IAM might return fewer results even when there are more results
+        -- available. In that case, the IsTruncated response element returns
+        -- true, and Marker contains a value to include in the subsequent
+        -- call that tells the service where to continue from.
+        MaxItems: number
+    end
+
+    -- Contains the response to a successful ListWorkloadIdentityProviderTags request.
+    record ListWorkloadIdentityProviderTagsOutput
+        -- The tags that are currently attached to the workload identity provider.
+        -- Each tag consists of a key name and an associated value. The list is empty when the provider carries no tags.
+        Tags: {Tag}
+        -- A flag that indicates whether there are more items to return. If your
+        -- results were truncated, you can make a subsequent pagination request using the Marker
+        -- request parameter to retrieve more items. Note that IAM might return fewer than the
+        -- MaxItems number of results even when there are more results available. We recommend
+        -- that you check IsTruncated after every call to ensure that you receive all your
+        -- results.
+        IsTruncated: boolean
+        -- When IsTruncated is true, this element
+        -- is present and contains the value to use for the Marker parameter in a subsequent
+        -- pagination request.
+        Marker: string
+    end
+
+    record ListWorkloadIdentityTemplatesInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider whose templates are
+        -- listed.
+        WorkloadIdentityProviderArn: string
+        -- The scope to list templates at.
+        ResourceScope: string
+        -- Use this parameter only when paginating results and only after
+        -- you receive a response indicating that the results are truncated. Set it to the value of the
+        -- Marker element in the response that you received to indicate where the next call
+        -- should start.
+        Marker: string
+        -- Use this only when paginating results to indicate the maximum number of items you want
+        -- in the response. If additional items exist beyond the maximum you specify, the
+        -- IsTruncated response element is true. Note that IAM might
+        -- return fewer results, even when there are more results available. In that case, the
+        -- IsTruncated response element returns true, and
+        -- Marker contains a value to include in the subsequent call that tells the
+        -- service where to continue from.
+        MaxItems: number
+        -- A filter expression that narrows the page to templates whose attestation policy admits
+        -- a given service principal.
+        -- The only supported attribute is service_principal and the only supported
+        -- filter type is =, so an expression reads service_principal =
+        -- "eks.amazonaws.com". The value is the service principal as it is written
+        -- in a policy, for example eks.amazonaws.com. Whitespace around
+        -- = is optional. If you omit the filter, the list is not filtered. A filter
+        -- that is present but blank is rejected. A value that IAM does not
+        -- recognize as a service principal returns InvalidInputException rather than
+        -- an empty page.
+        Filter: string
+    end
+
+    -- Contains information about one workload identity template, as the template appears on a
+    -- ListWorkloadIdentityTemplates page.
+    -- The summary does not carry the attestation policy or the tags. Both are read through
+    -- their own operations, GetWorkloadIdentityTemplateAttestationPolicy and ListWorkloadIdentityTemplateTags.
+    record WorkloadIdentityTemplateSummary
+        -- The name of the template, and the leaf of its own resource ARN.
+        Name: string
+        -- The template's own Amazon Resource Name (ARN). For more information about ARNs, see Amazon Resource Names (ARNs) in the Amazon Web Services General Reference.
+        Arn: string
+        -- The Amazon Resource Name (ARN) of the provider the template was created under.
+        WorkloadIdentityProviderArn: string
+        -- The scope the template is stored at.
+        ResourceScope: string
+        -- The description of the template.
+        Description: string
+        -- The namespace the pattern sits under.
+        PathPrefix: string
+        -- The pattern that workload identifiers are rendered from.
+        PathPattern: string
+        -- The date and time, in ISO 8601 date-time format, when the template was created.
+        CreateDate: number
+    end
+
+    -- Contains the response to a successful ListWorkloadIdentityTemplates request.
+    record ListWorkloadIdentityTemplatesOutput
+        -- A list of templates. The list is empty when nothing matches.
+        WorkloadIdentityTemplates: {WorkloadIdentityTemplateSummary}
+        -- A flag that indicates whether there are more items to return. If your
+        -- results were truncated, you can make a subsequent pagination request using the Marker
+        -- request parameter to retrieve more items. Note that IAM might return fewer than the
+        -- MaxItems number of results even when there are more results available. We recommend
+        -- that you check IsTruncated after every call to ensure that you receive all your
+        -- results.
+        IsTruncated: boolean
+        -- When IsTruncated is true, this element
+        -- is present and contains the value to use for the Marker parameter in a subsequent
+        -- pagination request.
+        Marker: string
+    end
+
+    record ListWorkloadIdentityTemplateTagsInput
+        -- The Amazon Resource Name (ARN) of the workload identity template for which you want to
+        -- see the list of tags.
+        WorkloadIdentityTemplateArn: string
+        -- Use this parameter only when paginating results and only after
+        -- you receive a response indicating that the results are truncated. Set it to the value of the
+        -- Marker element in the response that you received to indicate where the next call
+        -- should start.
+        -- Omit it on the first call.
+        Marker: string
+        -- Use this only when paginating results to indicate the maximum number of tags you want
+        -- in the response. If additional tags exist beyond the maximum you specify, the
+        -- IsTruncated response element is true.
+        -- There is no default value, so a request that omits this parameter leaves the page size
+        -- to the service. IAM might return fewer results even when there are more results
+        -- available. In that case, the IsTruncated response element returns
+        -- true, and Marker contains a value to include in the subsequent
+        -- call that tells the service where to continue from.
+        MaxItems: number
+    end
+
+    -- Contains the response to a successful ListWorkloadIdentityTemplateTags request.
+    record ListWorkloadIdentityTemplateTagsOutput
+        -- The tags that are currently attached to the workload identity template.
+        -- Each tag consists of a key name and an associated value. The list is empty when the template carries no tags.
+        Tags: {Tag}
+        -- A flag that indicates whether there are more items to return. If your
+        -- results were truncated, you can make a subsequent pagination request using the Marker
+        -- request parameter to retrieve more items. Note that IAM might return fewer than the
+        -- MaxItems number of results even when there are more results available. We recommend
+        -- that you check IsTruncated after every call to ensure that you receive all your
+        -- results.
+        IsTruncated: boolean
+        -- When IsTruncated is true, this element
+        -- is present and contains the value to use for the Marker parameter in a subsequent
+        -- pagination request.
+        Marker: string
+    end
+
     record PutAccountPropertiesInput
         -- A map of property key-value pairs to set. All keys must belong to the same
         -- namespace.
@@ -4984,6 +6032,30 @@ local record M
     end
 
     record PutUserPolicyOutput
+    end
+
+    record PutWorkloadIdentityProviderResourcePolicyInput
+        -- The Amazon Resource Name (ARN) of the provider to attach the policy to.
+        WorkloadIdentityProviderArn: string
+        -- The resource policy to attach, written whole.
+        -- Application-level quotas can bind sooner than the length constraint shown here, in
+        -- which case the request returns LimitExceededException.
+        PolicyDocument: string
+    end
+
+    record PutWorkloadIdentityProviderResourcePolicyOutput
+    end
+
+    record PutWorkloadIdentityTemplateAttestationPolicyInput
+        -- The Amazon Resource Name (ARN) of the template whose policy is set.
+        WorkloadIdentityTemplateArn: string
+        -- The attestation policy to set on the template.
+        -- The policy's conditions must fit the template's stored PathPattern. A
+        -- policy that does not returns InvalidInputException.
+        AttestationPolicy: string
+    end
+
+    record PutWorkloadIdentityTemplateAttestationPolicyOutput
     end
 
     record RejectDelegationRequestInput
@@ -5838,6 +6910,36 @@ local record M
     record TagUserOutput
     end
 
+    record TagWorkloadIdentityProviderInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider to which you want to
+        -- add tags.
+        WorkloadIdentityProviderArn: string
+        -- The tags to add to the workload identity provider. Each tag consists of a key name and an associated value. No member can
+        -- be null, and IAM rejects a tag key in the reserved aws:
+        -- namespace.
+        -- If any one of the tags is invalid or if you exceed the allowed maximum number of
+        -- tags, then the entire request fails and the provider's tags are not changed.
+        Tags: {Tag}
+    end
+
+    record TagWorkloadIdentityProviderOutput
+    end
+
+    record TagWorkloadIdentityTemplateInput
+        -- The Amazon Resource Name (ARN) of the workload identity template to which you want to
+        -- add tags.
+        WorkloadIdentityTemplateArn: string
+        -- The tags to add to the workload identity template. Each tag consists of a key name and an associated value. No member can
+        -- be null, and IAM rejects a tag key in the reserved aws:
+        -- namespace.
+        -- If any one of the tags is invalid or if you exceed the allowed maximum number of
+        -- tags, then the entire request fails and the template's tags are not changed.
+        Tags: {Tag}
+    end
+
+    record TagWorkloadIdentityTemplateOutput
+    end
+
     record UntagInstanceProfileInput
         -- The name of the IAM instance profile from which you want to remove tags.
         -- This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeric
@@ -5943,6 +7045,30 @@ local record M
     end
 
     record UntagUserOutput
+    end
+
+    record UntagWorkloadIdentityProviderInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider from which you want
+        -- to remove tags.
+        WorkloadIdentityProviderArn: string
+        -- A list of key names as a simple array of strings. The tags with matching keys are
+        -- removed from the specified workload identity provider. No member can be null.
+        TagKeys: {string}
+    end
+
+    record UntagWorkloadIdentityProviderOutput
+    end
+
+    record UntagWorkloadIdentityTemplateInput
+        -- The Amazon Resource Name (ARN) of the workload identity template from which you want
+        -- to remove tags.
+        WorkloadIdentityTemplateArn: string
+        -- A list of key names as a simple array of strings. The tags with matching keys are
+        -- removed from the specified workload identity template. No member can be null.
+        TagKeys: {string}
+    end
+
+    record UntagWorkloadIdentityTemplateOutput
     end
 
     record UpdateAccessKeyInput
@@ -6106,9 +7232,69 @@ local record M
         -- Allows this new password to be used only once by requiring the specified IAM user to
         -- set a new password on next sign-in.
         PasswordResetRequired: boolean
+        -- The maximum duration (in seconds) of an Amazon Web Services Sign-In session that uses the specified
+        -- IAM user's login profile (user name and password). This setting can have a value from
+        -- 1 hour (3600 seconds) to 90 days (7776000 seconds), inclusive.
+        -- This setting applies only to sessions created through OAuth-based flows
+        -- (signin:CreateOAuth2Token). It does not affect Amazon Web Services Management Console browser
+        -- sessions or traditional STS sessions.
+        -- If you omit both this parameter and ResetMaxSigninSessionDuration, the
+        -- current setting is unchanged. You cannot specify this parameter and set
+        -- ResetMaxSigninSessionDuration to true in the same request.
+        -- If you update only the sign-in session duration, the user's password and
+        -- PasswordResetRequired setting do not change.
+        -- Changes to this setting apply to new sign-in sessions. Sessions that are already
+        -- established are not affected.
+        -- This setting is not supported for the root user.
+        MaxSigninSessionDuration: number
+        -- Specifies whether to clear the maximum sign-in session duration on the specified
+        -- IAM user's login profile. Set this value to true to return the setting to its unset
+        -- state, so that the existing sign-in session behavior applies.
+        -- If you set this value to false or omit it, the current setting is not
+        -- cleared. You cannot set this value to true and specify
+        -- MaxSigninSessionDuration in the same request. Clearing a setting that
+        -- is already unset has no effect.
+        ResetMaxSigninSessionDuration: boolean
     end
 
     record UpdateLoginProfileOutput
+    end
+
+    record UpdateOpenIDConnectProviderInput
+        -- The Amazon Resource Name (ARN) of the IAM OIDC provider resource object to update.
+        -- You can get a list of OIDC provider resource ARNs by using the ListOpenIDConnectProviders operation.
+        -- For more information about ARNs, see Amazon Resource Names (ARNs) in the Amazon Web Services General Reference.
+        OpenIDConnectProviderArn: string
+        -- The trusted identity propagation context provider configuration to set on the OIDC
+        -- provider. This configuration defines the subject mapping and the source-to-target key
+        -- mappings that are used when trusted context is injected. For more information, see ContextProvider.
+        -- To remove the existing context provider instead of replacing it, use
+        -- RemoveContextProvider. Do not specify both ContextProvider
+        -- and RemoveContextProvider in the same request.
+        ContextProvider: ContextProvider
+        -- The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with
+        -- the OIDC provider.
+        -- For the format, see InstanceMetadata in the IAM Identity Center API Reference.
+        -- To disassociate the currently associated instance instead of changing it, use
+        -- RemoveIdentityCenterInstance. Do not specify both
+        -- IdentityCenterInstanceArn and
+        -- RemoveIdentityCenterInstance in the same request.
+        IdentityCenterInstanceArn: string
+        -- Specifies whether to remove the existing context provider configuration from the OIDC
+        -- provider. Set this value to true to remove the context provider.
+        -- This parameter is mutually exclusive with ContextProvider. In a single
+        -- request, specify either a new ContextProvider value or
+        -- RemoveContextProvider, but not both.
+        RemoveContextProvider: boolean
+        -- Specifies whether to disassociate the IAM Identity Center instance from the OIDC
+        -- provider. Set this value to true to remove the association.
+        -- This parameter is mutually exclusive with IdentityCenterInstanceArn. In a
+        -- single request, specify either a new IdentityCenterInstanceArn value or
+        -- RemoveIdentityCenterInstance, but not both.
+        RemoveIdentityCenterInstance: boolean
+    end
+
+    record UpdateOpenIDConnectProviderOutput
     end
 
     record UpdateOpenIDConnectProviderThumbprintInput
@@ -6146,6 +7332,31 @@ local record M
         -- IAM role credentials provided by Amazon EC2 instances assigned to the role are not
         -- subject to the specified maximum session duration.
         MaxSessionDuration: number
+        -- The maximum Amazon Web Services Sign-In duration (in seconds) for users who authenticate with the
+        -- specified role through OAuth-based flows (signin:CreateOAuth2Token), such
+        -- as the AWS CLI (aws login), Amazon Web Services SDKs, and MCP clients. This setting does not
+        -- affect Amazon Web Services Management Console browser sessions or traditional STS sessions. This setting
+        -- can have a value from 1 hour (3600 seconds) to 90 days (7776000 seconds), inclusive, and
+        -- overrides any value currently configured for the role. This setting is independent of
+        -- MaxSessionDuration. If this parameter is not set, the default session
+        -- duration equals the role's MaxSessionDuration.
+        -- If you omit both this parameter and ResetMaxSigninSessionDuration,
+        -- the current setting is unchanged. You cannot specify this parameter and set
+        -- ResetMaxSigninSessionDuration to true in the same
+        -- request.
+        -- Changes to this setting apply to new sign-in sessions. Sessions that are already
+        -- established are not affected.
+        -- You cannot set this value on a service-linked role.
+        MaxSigninSessionDuration: number
+        -- Specifies whether to clear the role's maximum sign-in session duration. Set this value
+        -- to true to return the setting to its unset state, so that the existing
+        -- sign-in session behavior applies.
+        -- If you set this value to false or omit it, the current setting is not
+        -- cleared. You cannot set this value to true and specify
+        -- MaxSigninSessionDuration in the same request. Clearing a setting that
+        -- is already unset has no effect.
+        -- You cannot reset this value on a service-linked role.
+        ResetMaxSigninSessionDuration: boolean
     end
 
     record UpdateRoleOutput
@@ -6181,6 +7392,23 @@ local record M
         AddPrivateKey: string
         -- The Key ID of the private key to remove.
         RemovePrivateKey: string
+        -- The trusted identity propagation context provider configuration to associate with the
+        -- SAML provider. This replaces the existing context provider configuration. For more
+        -- information, see ContextProvider.
+        ContextProvider: ContextProvider
+        -- The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with
+        -- the SAML provider.
+        -- For the format, see InstanceMetadata in the IAM Identity Center API Reference.
+        IdentityCenterInstanceArn: string
+        -- Specifies whether to remove the existing trusted identity propagation context provider
+        -- configuration from the SAML provider. When set to true, the context
+        -- provider is removed. This parameter is mutually exclusive with
+        -- ContextProvider.
+        RemoveContextProvider: boolean
+        -- Specifies whether to disassociate the IAM Identity Center instance from the SAML
+        -- provider. When set to true, the instance is disassociated. This parameter
+        -- is mutually exclusive with IdentityCenterInstanceArn.
+        RemoveIdentityCenterInstance: boolean
     end
 
     -- Contains the response to a successful UpdateSAMLProvider
@@ -6288,6 +7516,19 @@ local record M
     end
 
     record UpdateUserOutput
+    end
+
+    record UpdateWorkloadIdentityProviderOutboundSignerInput
+        -- The Amazon Resource Name (ARN) of the workload identity provider.
+        WorkloadIdentityProviderArn: string
+        -- The certificate authority to rotate to. Specify the X509 member.
+        OutboundSigner: WorkloadIdentityOutboundSignerConfiguration
+        -- The number of hours before the incoming authority starts signing.
+        -- Default: 24.
+        SigningDelayInHours: number
+    end
+
+    record UpdateWorkloadIdentityProviderOutboundSignerOutput
     end
 
     -- The request was rejected because the public key certificate and the private key do not

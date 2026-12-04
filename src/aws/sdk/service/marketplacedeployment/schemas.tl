@@ -10,11 +10,13 @@ local _N = "com.amazonaws.marketplacedeployment"
 
 local M: {string:any} = {}
 
+M.DeploymentConfigurationJobSummaries = schema.new({ type = "list", list_member = M.DeploymentConfigurationJobSummary })
+
 M.Tags = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
-M.StringList = schema.new({ type = "list", list_member = prelude.String })
-
 M.TagsMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.StringList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
@@ -27,6 +29,175 @@ M.AccessDeniedException = schema.new({
             id = id.from(_N, "AccessDeniedException", "message"),
             type = "string",
             name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetDeploymentConfigurationInput = schema.new({
+    id = id.from(_N, "GetDeploymentConfigurationRequest"),
+    type = "structure",
+    members = {
+        catalog = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationInput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        productId = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationInput", "productId"),
+            type = "string",
+            name = "productId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        deliveryOptionType = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationInput", "deliveryOptionType"),
+            type = "string",
+            name = "deliveryOptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DataAsAServiceConfigurationDetail = schema.new({
+    id = id.from(_N, "DataAsAServiceConfigurationDetail"),
+    type = "structure",
+    members = {
+        fulfillmentUrl = schema.new({
+            id = id.from(_N, "DataAsAServiceConfigurationDetail", "fulfillmentUrl"),
+            type = "string",
+            name = "fulfillmentUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeploymentConfigurationDetail = schema.new({
+    id = id.from(_N, "DeploymentConfigurationDetail"),
+    type = "union",
+    members = {
+        dataAsAService = schema.new({
+            id = id.from(_N, "DeploymentConfigurationDetail", "dataAsAService"),
+            type = "structure",
+            name = "dataAsAService",
+            target_id = id.from(_N, "DataAsAServiceConfigurationDetail"),
+            target = M.DataAsAServiceConfigurationDetail,
+        }),
+    },
+})
+
+M.GetDeploymentConfigurationOutput = schema.new({
+    id = id.from(_N, "GetDeploymentConfigurationResponse"),
+    type = "structure",
+    members = {
+        configuration = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationOutput", "configuration"),
+            type = "union",
+            name = "configuration",
+            target_id = id.from(_N, "DeploymentConfigurationDetail"),
+            target = M.DeploymentConfigurationDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InternalServerException = schema.new({
+    id = id.from(_N, "InternalServerException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "server" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InternalServerException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ThrottlingException = schema.new({
+    id = id.from(_N, "ThrottlingException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ThrottlingException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ValidationException = schema.new({
+    id = id.from(_N, "ValidationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ValidationException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fieldName = schema.new({
+            id = id.from(_N, "ValidationException", "fieldName"),
+            type = "string",
+            name = "fieldName",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -55,25 +226,6 @@ M.ConflictException = schema.new({
             id = id.from(_N, "ConflictException", "resourceId"),
             type = "string",
             name = "resourceId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.InternalServerException = schema.new({
-    id = id.from(_N, "InternalServerException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "server" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InternalServerException", "message"),
-            type = "string",
-            name = "message",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -221,25 +373,6 @@ M.PutDeploymentParameterOutput = schema.new({
     },
 })
 
-M.ResourceNotFoundException = schema.new({
-    id = id.from(_N, "ResourceNotFoundException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
 M.ServiceQuotaExceededException = schema.new({
     id = id.from(_N, "ServiceQuotaExceededException"),
     type = "structure",
@@ -259,49 +392,245 @@ M.ServiceQuotaExceededException = schema.new({
     },
 })
 
-M.ThrottlingException = schema.new({
-    id = id.from(_N, "ThrottlingException"),
+M.GetDeploymentConfigurationJobInput = schema.new({
+    id = id.from(_N, "GetDeploymentConfigurationJobRequest"),
     type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
     members = {
-        message = schema.new({
-            id = id.from(_N, "ThrottlingException", "message"),
+        catalog = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobInput", "catalog"),
             type = "string",
-            name = "message",
+            name = "catalog",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        productId = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobInput", "productId"),
+            type = "string",
+            name = "productId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        deliveryOptionType = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobInput", "deliveryOptionType"),
+            type = "string",
+            name = "deliveryOptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        jobId = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobInput", "jobId"),
+            type = "string",
+            name = "jobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
             },
         }),
     },
 })
 
-M.ValidationException = schema.new({
-    id = id.from(_N, "ValidationException"),
+M.GetDeploymentConfigurationJobOutput = schema.new({
+    id = id.from(_N, "GetDeploymentConfigurationJobResponse"),
     type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
     members = {
-        message = schema.new({
-            id = id.from(_N, "ValidationException", "message"),
+        jobId = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobOutput", "jobId"),
             type = "string",
-            name = "message",
+            name = "jobId",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
         }),
-        fieldName = schema.new({
-            id = id.from(_N, "ValidationException", "fieldName"),
+        configuration = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobOutput", "configuration"),
+            type = "union",
+            name = "configuration",
+            target_id = id.from(_N, "DeploymentConfigurationDetail"),
+            target = M.DeploymentConfigurationDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobOutput", "status"),
             type = "string",
-            name = "fieldName",
+            name = "status",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        configurationArn = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobOutput", "configurationArn"),
+            type = "string",
+            name = "configurationArn",
+            target_id = prelude.String.id,
+        }),
+        endedAt = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobOutput", "endedAt"),
+            type = "timestamp",
+            name = "endedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        errorCode = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobOutput", "errorCode"),
+            type = "string",
+            name = "errorCode",
+            target_id = prelude.String.id,
+        }),
+        message = schema.new({
+            id = id.from(_N, "GetDeploymentConfigurationJobOutput", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListDeploymentConfigurationJobsInput = schema.new({
+    id = id.from(_N, "ListDeploymentConfigurationJobsRequest"),
+    type = "structure",
+    members = {
+        catalog = schema.new({
+            id = id.from(_N, "ListDeploymentConfigurationJobsInput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        productId = schema.new({
+            id = id.from(_N, "ListDeploymentConfigurationJobsInput", "productId"),
+            type = "string",
+            name = "productId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        deliveryOptionType = schema.new({
+            id = id.from(_N, "ListDeploymentConfigurationJobsInput", "deliveryOptionType"),
+            type = "string",
+            name = "deliveryOptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListDeploymentConfigurationJobsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 20 },
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListDeploymentConfigurationJobsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.DeploymentConfigurationJobSummary = schema.new({
+    id = id.from(_N, "DeploymentConfigurationJobSummary"),
+    type = "structure",
+    members = {
+        jobId = schema.new({
+            id = id.from(_N, "DeploymentConfigurationJobSummary", "jobId"),
+            type = "string",
+            name = "jobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "DeploymentConfigurationJobSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        configuration = schema.new({
+            id = id.from(_N, "DeploymentConfigurationJobSummary", "configuration"),
+            type = "union",
+            name = "configuration",
+            target_id = id.from(_N, "DeploymentConfigurationDetail"),
+            target = M.DeploymentConfigurationDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "DeploymentConfigurationJobSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.ListDeploymentConfigurationJobsOutput = schema.new({
+    id = id.from(_N, "ListDeploymentConfigurationJobsResponse"),
+    type = "structure",
+    members = {
+        jobs = schema.new({
+            id = id.from(_N, "ListDeploymentConfigurationJobsOutput", "jobs"),
+            type = "list",
+            name = "jobs",
+            target_id = prelude.Document.id,
+            list_member = M.DeploymentConfigurationJobSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListDeploymentConfigurationJobsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -334,6 +663,115 @@ M.ListTagsForResourceOutput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+    },
+})
+
+M.StartDeploymentConfigurationJobInput = schema.new({
+    id = id.from(_N, "StartDeploymentConfigurationJobRequest"),
+    type = "structure",
+    members = {
+        catalog = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobInput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        productId = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobInput", "productId"),
+            type = "string",
+            name = "productId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        deliveryOptionType = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobInput", "deliveryOptionType"),
+            type = "string",
+            name = "deliveryOptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        configuration = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobInput", "configuration"),
+            type = "union",
+            name = "configuration",
+            target_id = id.from(_N, "DeploymentConfigurationDetail"),
+            target = M.DeploymentConfigurationDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.StartDeploymentConfigurationJobOutput = schema.new({
+    id = id.from(_N, "StartDeploymentConfigurationJobResponse"),
+    type = "structure",
+    members = {
+        jobId = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobOutput", "jobId"),
+            type = "string",
+            name = "jobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        configuration = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobOutput", "configuration"),
+            type = "union",
+            name = "configuration",
+            target_id = id.from(_N, "DeploymentConfigurationDetail"),
+            target = M.DeploymentConfigurationDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "StartDeploymentConfigurationJobOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
         }),
     },
 })
@@ -426,6 +864,42 @@ M.Service = schema.service({
     },
 })
 
+M.GetDeploymentConfiguration = schema.operation({
+    id = id.from("com.amazonaws.marketplacedeployment", "GetDeploymentConfiguration"),
+    input = M.GetDeploymentConfigurationInput,
+    output = M.GetDeploymentConfigurationOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetDeploymentConfigurationJob = schema.operation({
+    id = id.from("com.amazonaws.marketplacedeployment", "GetDeploymentConfigurationJob"),
+    input = M.GetDeploymentConfigurationJobInput,
+    output = M.GetDeploymentConfigurationJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs/{jobId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListDeploymentConfigurationJobs = schema.operation({
+    id = id.from("com.amazonaws.marketplacedeployment", "ListDeploymentConfigurationJobs"),
+    input = M.ListDeploymentConfigurationJobsInput,
+    output = M.ListDeploymentConfigurationJobsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListTagsForResource = schema.operation({
     id = id.from("com.amazonaws.marketplacedeployment", "ListTagsForResource"),
     input = M.ListTagsForResourceInput,
@@ -444,6 +918,18 @@ M.PutDeploymentParameter = schema.operation({
     output = M.PutDeploymentParameterOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/catalogs/{catalog}/products/{productId}/deployment-parameters" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartDeploymentConfigurationJob = schema.operation({
+    id = id.from("com.amazonaws.marketplacedeployment", "StartDeploymentConfigurationJob"),
+    input = M.StartDeploymentConfigurationJobInput,
+    output = M.StartDeploymentConfigurationJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -58,6 +58,24 @@ function M.items_list_cidr_locations(client, input)
     })
 end
 
+--- Returns a page iterator for listHealthCheckSources.
+function M.pages_list_health_check_sources(client, input)
+    return paginator.pages(client, "listHealthCheckSources", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "HealthCheckSources",
+    })
+end
+
+--- Returns an item iterator for listHealthCheckSources.
+function M.items_list_health_check_sources(client, input)
+    return paginator.items(client, "listHealthCheckSources", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "HealthCheckSources",
+    })
+end
+
 --- Returns a page iterator for listHealthChecks.
 function M.pages_list_health_checks(client, input)
     return paginator.pages(client, "listHealthChecks", input, {
@@ -73,6 +91,42 @@ function M.items_list_health_checks(client, input)
         input_token = "Marker",
         output_token = "NextMarker",
         items = "HealthChecks",
+    })
+end
+
+--- Returns a page iterator for listHealthChecksBySource.
+function M.pages_list_health_checks_by_source(client, input)
+    return paginator.pages(client, "listHealthChecksBySource", input, {
+        input_token = "Marker",
+        output_token = "NextMarker",
+        items = "HealthChecks",
+    })
+end
+
+--- Returns an item iterator for listHealthChecksBySource.
+function M.items_list_health_checks_by_source(client, input)
+    return paginator.items(client, "listHealthChecksBySource", input, {
+        input_token = "Marker",
+        output_token = "NextMarker",
+        items = "HealthChecks",
+    })
+end
+
+--- Returns a page iterator for listHostedZoneChangeBatches.
+function M.pages_list_hosted_zone_change_batches(client, input)
+    return paginator.pages(client, "listHostedZoneChangeBatches", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ChangeBatchSummaries",
+    })
+end
+
+--- Returns an item iterator for listHostedZoneChangeBatches.
+function M.items_list_hosted_zone_change_batches(client, input)
+    return paginator.items(client, "listHostedZoneChangeBatches", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ChangeBatchSummaries",
     })
 end
 
@@ -109,6 +163,24 @@ function M.items_list_query_logging_configs(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "QueryLoggingConfigs",
+    })
+end
+
+--- Returns a page iterator for listResourceRecordSetChanges.
+function M.pages_list_resource_record_set_changes(client, input)
+    return paginator.pages(client, "listResourceRecordSetChanges", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ResourceRecordSetChanges",
+    })
+end
+
+--- Returns an item iterator for listResourceRecordSetChanges.
+function M.items_list_resource_record_set_changes(client, input)
+    return paginator.items(client, "listResourceRecordSetChanges", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ResourceRecordSetChanges",
     })
 end
 

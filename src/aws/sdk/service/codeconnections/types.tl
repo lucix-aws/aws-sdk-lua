@@ -23,6 +23,7 @@ local record M
         "GitLab"
         "GitLabSelfManaged"
         "AzureDevOps"
+        "GitHubEnterpriseCloudDataResidency"
     end
 
     -- A tag is a key-value pair that is used to manage the resource.
@@ -44,6 +45,8 @@ local record M
         Tags: {Tag}
         -- The Amazon Resource Name (ARN) of the host associated with the connection to be created.
         HostArn: string
+        -- The endpoint of the ghe.com tenant where your organization resides. Provide this parameter only when ProviderType is GitHubEnterpriseCloudDataResidency. Leave this parameter empty for all other provider types.
+        ProviderEndpoint: string
     end
 
     record CreateConnectionOutput
@@ -53,6 +56,11 @@ local record M
         ConnectionArn: string
         -- Specifies the tags applied to the resource.
         Tags: {Tag}
+    end
+
+    -- The input is not valid. Verify that the action is typed correctly.
+    record InvalidInputException
+        Message: string
     end
 
     -- Exceeded the maximum limit for connections.
@@ -67,6 +75,11 @@ local record M
 
     -- Resource not found. Verify the ARN for the host resource and try again.
     record ResourceUnavailableException
+        Message: string
+    end
+
+    -- The specified provider type is not supported for connections.
+    record UnsupportedProviderTypeException
         Message: string
     end
 
@@ -154,11 +167,6 @@ local record M
 
     -- Received an internal server exception. Try again later.
     record InternalServerException
-        Message: string
-    end
-
-    -- The input is not valid. Verify that the action is typed correctly.
-    record InvalidInputException
         Message: string
     end
 
@@ -281,11 +289,6 @@ local record M
         Message: string
     end
 
-    -- The specified provider type is not supported for connections.
-    record UnsupportedProviderTypeException
-        Message: string
-    end
-
     record DeleteSyncConfigurationInput
         -- The type of sync configuration to be deleted.
         SyncType: string
@@ -328,6 +331,8 @@ local record M
         ConnectionStatus: string
         -- The Amazon Resource Name (ARN) of the host associated with the connection.
         HostArn: string
+        -- The endpoint of the ghe.com tenant where your organization resides. This value is populated only for a connection with a ProviderType of GitHubEnterpriseCloudDataResidency. It is empty for all other provider types.
+        ProviderEndpoint: string
     end
 
     record GetConnectionOutput
@@ -552,11 +557,11 @@ local record M
     end
 
     record ListConnectionsInput
+        -- Filters the list of connections to those associated with a specified host.
+        HostArnFilter: string
         -- Filters the list of connections to those associated with a specified provider, such as
         -- Bitbucket.
         ProviderTypeFilter: string
-        -- Filters the list of connections to those associated with a specified host.
-        HostArnFilter: string
         -- The maximum number of results to return in a single call. To retrieve the remaining
         -- results, make another call with the returned nextToken value.
         MaxResults: number

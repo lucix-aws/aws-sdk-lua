@@ -16,6 +16,20 @@ M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.CustomerAccountSummaryList = schema.new({ type = "list", list_member = M.CustomerAccountSummary })
+
+M.CustomerAccountTagList = schema.new({ type = "list", list_member = M.Tag })
+
+M.IssueList = schema.new({ type = "list", list_member = M.Issue })
+
+M.AggregationRequestList = schema.new({ type = "list", list_member = M.AggregationRequest })
+
+M.AggregationResultList = schema.new({ type = "list", list_member = M.AggregationResult })
+
+M.CustomerAccountBulkJobSummaryList = schema.new({ type = "list", list_member = M.CustomerAccountBulkJobSummary })
+
+M.BulkJobResultList = schema.new({ type = "list", list_member = M.BulkJobResult })
+
 M.AwsAccountList = schema.new({ type = "list", list_member = prelude.String })
 
 M.EngagementContextTypeList = schema.new({ type = "list", list_member = prelude.String })
@@ -28,6 +42,8 @@ M.EngagementContexts = schema.new({ type = "list", list_member = M.EngagementCon
 
 M.EngagementMembers = schema.new({ type = "list", list_member = M.EngagementMember })
 
+M.EngagementSearchSummaryList = schema.new({ type = "list", list_member = M.EngagementSearchSummary })
+
 M.TaskStatuses = schema.new({ type = "list", list_member = prelude.String })
 
 M.OpportunityIdentifiers = schema.new({ type = "list", list_member = prelude.String })
@@ -39,6 +55,10 @@ M.TaskIdentifiers = schema.new({ type = "list", list_member = prelude.String })
 M.ListEngagementByAcceptingInvitationTaskSummaries = schema.new({ type = "list", list_member = M.ListEngagementByAcceptingInvitationTaskSummary })
 
 M.ListEngagementFromOpportunityTaskSummaries = schema.new({ type = "list", list_member = M.ListEngagementFromOpportunityTaskSummary })
+
+M.EngagementGroupIdentifiers = schema.new({ type = "list", list_member = prelude.String })
+
+M.EngagementGroupSummaries = schema.new({ type = "list", list_member = M.EngagementGroupSummary })
 
 M.EngagementInvitationsPayloadType = schema.new({ type = "list", list_member = prelude.String })
 
@@ -65,6 +85,10 @@ M.PrimaryNeedsFromAws = schema.new({ type = "list", list_member = prelude.String
 M.PartnerOpportunityTeamMembersList = schema.new({ type = "list", list_member = M.Contact })
 
 M.AwsOpportunityTeamMembersList = schema.new({ type = "list", list_member = M.AwsTeamMember })
+
+M.OpportunitySearchSummaries = schema.new({ type = "list", list_member = M.OpportunitySearchSummary })
+
+M.OpportunityBulkJobSummaryList = schema.new({ type = "list", list_member = M.OpportunityBulkJobSummary })
 
 M.ContextIdentifiers = schema.new({ type = "list", list_member = prelude.String })
 
@@ -93,6 +117,10 @@ M.SolutionIdentifiers = schema.new({ type = "list", list_member = prelude.String
 M.AwsMarketplaceSolutionArnList = schema.new({ type = "list", list_member = prelude.String })
 
 M.SolutionList = schema.new({ type = "list", list_member = M.SolutionBase })
+
+M.FilterList = schema.new({ type = "list", list_member = M.Filter })
+
+M.EngagementSearchFilterList = schema.new({ type = "list", list_member = M.EngagementSearchFilter })
 
 M.CustomerContactsList = schema.new({ type = "list", list_member = M.Contact })
 
@@ -124,19 +152,41 @@ M.ProfileNextStepsHistories = schema.new({ type = "list", list_member = M.Profil
 
 M.RecommendationList = schema.new({ type = "list", list_member = M.Recommendation })
 
+M.OpportunitySearchFilterList = schema.new({ type = "list", list_member = M.OpportunitySearchFilter })
+
 M.LeadInteractionList = schema.new({ type = "list", list_member = M.LeadInteraction })
+
+M.EligibleProgramList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AggregatableFieldList = schema.new({ type = "list", list_member = prelude.String })
+
+M.BucketList = schema.new({ type = "list", list_member = M.Bucket })
 
 M.SenderContactList = schema.new({ type = "list", list_member = M.SenderContact })
 
 M.ReceiverResponsibilityList = schema.new({ type = "list", list_member = prelude.String })
 
+M.OpportunitySearchTeamMembersList = schema.new({ type = "list", list_member = M.OpportunitySearchTeamMember })
+
+M.AccountFilterStringList = schema.new({ type = "list", list_member = prelude.String })
+
+M.EngagementSearchFilterValues = schema.new({ type = "list", list_member = prelude.String })
+
 M.EligibleProgramsList = schema.new({ type = "list", list_member = prelude.String })
+
+M.BestOutreachWindowList = schema.new({ type = "list", list_member = M.BestOutreachWindow })
 
 M.AmountMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.AwsProductsList = schema.new({ type = "list", list_member = M.AwsProductDetails })
 
 M.RecommendationAttributeMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.OpportunitySearchFilterValues = schema.new({ type = "list", list_member = prelude.String })
+
+M.OpportunitySearchExpectedCustomerSpendList = schema.new({ type = "list", list_member = M.OpportunitySearchExpectedCustomerSpend })
+
+M.BucketValueList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AwsProductOptimizationsList = schema.new({ type = "list", list_member = M.AwsProductOptimization })
 
@@ -409,6 +459,133 @@ M.Account = schema.new({
     },
 })
 
+M.AccountCustomer = schema.new({
+    id = id.from(_N, "AccountCustomer"),
+    type = "structure",
+    members = {
+        Industry = schema.new({
+            id = id.from(_N, "AccountCustomer", "Industry"),
+            type = "string",
+            name = "Industry",
+            target_id = prelude.String.id,
+        }),
+        CompanyName = schema.new({
+            id = id.from(_N, "AccountCustomer", "CompanyName"),
+            type = "string",
+            name = "CompanyName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WebsiteUrl = schema.new({
+            id = id.from(_N, "AccountCustomer", "WebsiteUrl"),
+            type = "string",
+            name = "WebsiteUrl",
+            target_id = prelude.String.id,
+        }),
+        CountryCode = schema.new({
+            id = id.from(_N, "AccountCustomer", "CountryCode"),
+            type = "string",
+            name = "CountryCode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PreferredContactWindow = schema.new({
+    id = id.from(_N, "PreferredContactWindow"),
+    type = "structure",
+    members = {
+        Window = schema.new({
+            id = id.from(_N, "PreferredContactWindow", "Window"),
+            type = "string",
+            name = "Window",
+            target_id = prelude.String.id,
+        }),
+        Timezone = schema.new({
+            id = id.from(_N, "PreferredContactWindow", "Timezone"),
+            type = "string",
+            name = "Timezone",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SenderContact = schema.new({
+    id = id.from(_N, "SenderContact"),
+    type = "structure",
+    members = {
+        Email = schema.new({
+            id = id.from(_N, "SenderContact", "Email"),
+            type = "string",
+            name = "Email",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FirstName = schema.new({
+            id = id.from(_N, "SenderContact", "FirstName"),
+            type = "string",
+            name = "FirstName",
+            target_id = prelude.String.id,
+        }),
+        LastName = schema.new({
+            id = id.from(_N, "SenderContact", "LastName"),
+            type = "string",
+            name = "LastName",
+            target_id = prelude.String.id,
+        }),
+        BusinessTitle = schema.new({
+            id = id.from(_N, "SenderContact", "BusinessTitle"),
+            type = "string",
+            name = "BusinessTitle",
+            target_id = prelude.String.id,
+        }),
+        Phone = schema.new({
+            id = id.from(_N, "SenderContact", "Phone"),
+            type = "string",
+            name = "Phone",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AccountPlanningInvitationPayload = schema.new({
+    id = id.from(_N, "AccountPlanningInvitationPayload"),
+    type = "structure",
+    members = {
+        AccountIdentifier = schema.new({
+            id = id.from(_N, "AccountPlanningInvitationPayload", "AccountIdentifier"),
+            type = "string",
+            name = "AccountIdentifier",
+            target_id = prelude.String.id,
+        }),
+        Customer = schema.new({
+            id = id.from(_N, "AccountPlanningInvitationPayload", "Customer"),
+            type = "structure",
+            name = "Customer",
+            target_id = id.from(_N, "AccountCustomer"),
+            target = M.AccountCustomer,
+        }),
+        SenderContacts = schema.new({
+            id = id.from(_N, "AccountPlanningInvitationPayload", "SenderContacts"),
+            type = "list",
+            name = "SenderContacts",
+            target_id = prelude.Document.id,
+            list_member = M.SenderContact,
+        }),
+        PreferredContact = schema.new({
+            id = id.from(_N, "AccountPlanningInvitationPayload", "PreferredContact"),
+            type = "structure",
+            name = "PreferredContact",
+            target_id = id.from(_N, "PreferredContactWindow"),
+            target = M.PreferredContactWindow,
+        }),
+    },
+})
+
 M.AccountReceiver = schema.new({
     id = id.from(_N, "AccountReceiver"),
     type = "structure",
@@ -499,6 +676,85 @@ M.AccountSummary = schema.new({
             name = "Address",
             target_id = id.from(_N, "AddressSummary"),
             target = M.AddressSummary,
+        }),
+    },
+})
+
+M.AggregationRequest = schema.new({
+    id = id.from(_N, "AggregationRequest"),
+    type = "structure",
+    members = {
+        GroupBy = schema.new({
+            id = id.from(_N, "AggregationRequest", "GroupBy"),
+            type = "list",
+            name = "GroupBy",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Bucket = schema.new({
+    id = id.from(_N, "Bucket"),
+    type = "structure",
+    members = {
+        Values = schema.new({
+            id = id.from(_N, "Bucket", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Count = schema.new({
+            id = id.from(_N, "Bucket", "Count"),
+            type = "integer",
+            name = "Count",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AggregationResult = schema.new({
+    id = id.from(_N, "AggregationResult"),
+    type = "structure",
+    members = {
+        GroupBy = schema.new({
+            id = id.from(_N, "AggregationResult", "GroupBy"),
+            type = "list",
+            name = "GroupBy",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Buckets = schema.new({
+            id = id.from(_N, "AggregationResult", "Buckets"),
+            type = "list",
+            name = "Buckets",
+            target_id = prelude.Document.id,
+            list_member = M.Bucket,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OtherCount = schema.new({
+            id = id.from(_N, "AggregationResult", "OtherCount"),
+            type = "integer",
+            name = "OtherCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -633,6 +889,228 @@ M.AssociateOpportunityInput = schema.new({
 })
 
 M.AssociateOpportunityOutput = prelude.Unit
+
+M.AwsEnrichmentCustomer = schema.new({
+    id = id.from(_N, "AwsEnrichmentCustomer"),
+    type = "structure",
+    members = {
+        AccountName = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "AccountName"),
+            type = "string",
+            name = "AccountName",
+            target_id = prelude.String.id,
+        }),
+        Industry = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "Industry"),
+            type = "string",
+            name = "Industry",
+            target_id = prelude.String.id,
+        }),
+        SubIndustry = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "SubIndustry"),
+            type = "string",
+            name = "SubIndustry",
+            target_id = prelude.String.id,
+        }),
+        Sector = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "Sector"),
+            type = "string",
+            name = "Sector",
+            target_id = prelude.String.id,
+        }),
+        Segment = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "Segment"),
+            type = "string",
+            name = "Segment",
+            target_id = prelude.String.id,
+        }),
+        CompanySize = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "CompanySize"),
+            type = "string",
+            name = "CompanySize",
+            target_id = prelude.String.id,
+        }),
+        Region = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+        }),
+        SubRegion = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "SubRegion"),
+            type = "string",
+            name = "SubRegion",
+            target_id = prelude.String.id,
+        }),
+        Geo = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "Geo"),
+            type = "string",
+            name = "Geo",
+            target_id = prelude.String.id,
+        }),
+        Country = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "Country"),
+            type = "string",
+            name = "Country",
+            target_id = prelude.String.id,
+        }),
+        CustomerAccountPlanningQualification = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "CustomerAccountPlanningQualification"),
+            type = "string",
+            name = "CustomerAccountPlanningQualification",
+            target_id = prelude.String.id,
+        }),
+        EligiblePrograms = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomer", "EligiblePrograms"),
+            type = "list",
+            name = "EligiblePrograms",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.AwsEnrichmentInsights = schema.new({
+    id = id.from(_N, "AwsEnrichmentInsights"),
+    type = "structure",
+    members = {
+        MarketplaceEngagementScore = schema.new({
+            id = id.from(_N, "AwsEnrichmentInsights", "MarketplaceEngagementScore"),
+            type = "string",
+            name = "MarketplaceEngagementScore",
+            target_id = prelude.String.id,
+        }),
+        SolutionCategory = schema.new({
+            id = id.from(_N, "AwsEnrichmentInsights", "SolutionCategory"),
+            type = "string",
+            name = "SolutionCategory",
+            target_id = prelude.String.id,
+        }),
+        SolutionScore = schema.new({
+            id = id.from(_N, "AwsEnrichmentInsights", "SolutionScore"),
+            type = "string",
+            name = "SolutionScore",
+            target_id = prelude.String.id,
+        }),
+        SolutionSubCategory = schema.new({
+            id = id.from(_N, "AwsEnrichmentInsights", "SolutionSubCategory"),
+            type = "string",
+            name = "SolutionSubCategory",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AwsEnrichment = schema.new({
+    id = id.from(_N, "AwsEnrichment"),
+    type = "structure",
+    members = {
+        Customer = schema.new({
+            id = id.from(_N, "AwsEnrichment", "Customer"),
+            type = "structure",
+            name = "Customer",
+            target_id = id.from(_N, "AwsEnrichmentCustomer"),
+            target = M.AwsEnrichmentCustomer,
+        }),
+        Insights = schema.new({
+            id = id.from(_N, "AwsEnrichment", "Insights"),
+            type = "structure",
+            name = "Insights",
+            target_id = id.from(_N, "AwsEnrichmentInsights"),
+            target = M.AwsEnrichmentInsights,
+        }),
+    },
+})
+
+M.AwsEnrichmentCustomerSummary = schema.new({
+    id = id.from(_N, "AwsEnrichmentCustomerSummary"),
+    type = "structure",
+    members = {
+        Industry = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomerSummary", "Industry"),
+            type = "string",
+            name = "Industry",
+            target_id = prelude.String.id,
+        }),
+        AccountPlanningQualification = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomerSummary", "AccountPlanningQualification"),
+            type = "string",
+            name = "AccountPlanningQualification",
+            target_id = prelude.String.id,
+        }),
+        EligiblePrograms = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomerSummary", "EligiblePrograms"),
+            type = "list",
+            name = "EligiblePrograms",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Geo = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomerSummary", "Geo"),
+            type = "string",
+            name = "Geo",
+            target_id = prelude.String.id,
+        }),
+        Country = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomerSummary", "Country"),
+            type = "string",
+            name = "Country",
+            target_id = prelude.String.id,
+        }),
+        Segment = schema.new({
+            id = id.from(_N, "AwsEnrichmentCustomerSummary", "Segment"),
+            type = "string",
+            name = "Segment",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AwsEnrichmentInsightsSummary = schema.new({
+    id = id.from(_N, "AwsEnrichmentInsightsSummary"),
+    type = "structure",
+    members = {
+        MarketplaceEngagementScore = schema.new({
+            id = id.from(_N, "AwsEnrichmentInsightsSummary", "MarketplaceEngagementScore"),
+            type = "string",
+            name = "MarketplaceEngagementScore",
+            target_id = prelude.String.id,
+        }),
+        SolutionCategory = schema.new({
+            id = id.from(_N, "AwsEnrichmentInsightsSummary", "SolutionCategory"),
+            type = "string",
+            name = "SolutionCategory",
+            target_id = prelude.String.id,
+        }),
+        SolutionScore = schema.new({
+            id = id.from(_N, "AwsEnrichmentInsightsSummary", "SolutionScore"),
+            type = "string",
+            name = "SolutionScore",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AwsEnrichmentSummary = schema.new({
+    id = id.from(_N, "AwsEnrichmentSummary"),
+    type = "structure",
+    members = {
+        Customer = schema.new({
+            id = id.from(_N, "AwsEnrichmentSummary", "Customer"),
+            type = "structure",
+            name = "Customer",
+            target_id = id.from(_N, "AwsEnrichmentCustomerSummary"),
+            target = M.AwsEnrichmentCustomerSummary,
+        }),
+        Insights = schema.new({
+            id = id.from(_N, "AwsEnrichmentSummary", "Insights"),
+            type = "structure",
+            name = "Insights",
+            target_id = id.from(_N, "AwsEnrichmentInsightsSummary"),
+            target = M.AwsEnrichmentInsightsSummary,
+        }),
+    },
+})
 
 M.Contact = schema.new({
     id = id.from(_N, "Contact"),
@@ -1288,12 +1766,38 @@ M.AwsOpportunitySummaryFullView = schema.new({
             name = "CosellMotion",
             target_id = prelude.String.id,
         }),
+        CosellMotionReason = schema.new({
+            id = id.from(_N, "AwsOpportunitySummaryFullView", "CosellMotionReason"),
+            type = "string",
+            name = "CosellMotionReason",
+            target_id = prelude.String.id,
+        }),
         SoftwareRevenue = schema.new({
             id = id.from(_N, "AwsOpportunitySummaryFullView", "SoftwareRevenue"),
             type = "structure",
             name = "SoftwareRevenue",
             target_id = id.from(_N, "AwsSoftwareRevenue"),
             target = M.AwsSoftwareRevenue,
+        }),
+    },
+})
+
+M.CustomerAccountContext = schema.new({
+    id = id.from(_N, "CustomerAccountContext"),
+    type = "structure",
+    members = {
+        AccountIdentifier = schema.new({
+            id = id.from(_N, "CustomerAccountContext", "AccountIdentifier"),
+            type = "string",
+            name = "AccountIdentifier",
+            target_id = prelude.String.id,
+        }),
+        Customer = schema.new({
+            id = id.from(_N, "CustomerAccountContext", "Customer"),
+            type = "structure",
+            name = "Customer",
+            target_id = id.from(_N, "AccountCustomer"),
+            target = M.AccountCustomer,
         }),
     },
 })
@@ -1474,6 +1978,63 @@ M.LeadCustomer = schema.new({
     },
 })
 
+M.BestOutreachWindow = schema.new({
+    id = id.from(_N, "BestOutreachWindow"),
+    type = "structure",
+    members = {
+        Day = schema.new({
+            id = id.from(_N, "BestOutreachWindow", "Day"),
+            type = "string",
+            name = "Day",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartTimeUtc = schema.new({
+            id = id.from(_N, "BestOutreachWindow", "StartTimeUtc"),
+            type = "string",
+            name = "StartTimeUtc",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndTimeUtc = schema.new({
+            id = id.from(_N, "BestOutreachWindow", "EndTimeUtc"),
+            type = "string",
+            name = "EndTimeUtc",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ChannelRecommendation = schema.new({
+    id = id.from(_N, "ChannelRecommendation"),
+    type = "structure",
+    members = {
+        RecommendedChannel = schema.new({
+            id = id.from(_N, "ChannelRecommendation", "RecommendedChannel"),
+            type = "string",
+            name = "RecommendedChannel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BestOutreachWindows = schema.new({
+            id = id.from(_N, "ChannelRecommendation", "BestOutreachWindows"),
+            type = "list",
+            name = "BestOutreachWindows",
+            target_id = prelude.Document.id,
+            list_member = M.BestOutreachWindow,
+        }),
+    },
+})
+
 M.LeadInsights = schema.new({
     id = id.from(_N, "LeadInsights"),
     type = "structure",
@@ -1483,6 +2044,13 @@ M.LeadInsights = schema.new({
             type = "string",
             name = "LeadReadinessScore",
             target_id = prelude.String.id,
+        }),
+        ChannelRecommendation = schema.new({
+            id = id.from(_N, "LeadInsights", "ChannelRecommendation"),
+            type = "structure",
+            name = "ChannelRecommendation",
+            target_id = id.from(_N, "ChannelRecommendation"),
+            target = M.ChannelRecommendation,
         }),
     },
 })
@@ -1854,6 +2422,13 @@ M.EngagementContextPayload = schema.new({
             target_id = id.from(_N, "ProspectingResult"),
             target = M.ProspectingResult,
         }),
+        CustomerAccount = schema.new({
+            id = id.from(_N, "EngagementContextPayload", "CustomerAccount"),
+            type = "structure",
+            name = "CustomerAccount",
+            target_id = id.from(_N, "CustomerAccountContext"),
+            target = M.CustomerAccountContext,
+        }),
     },
 })
 
@@ -1957,6 +2532,1371 @@ M.ServiceQuotaExceededException = schema.new({
             type = "string",
             name = "Message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CustomerAccountData = schema.new({
+    id = id.from(_N, "CustomerAccountData"),
+    type = "structure",
+    members = {
+        CompanyName = schema.new({
+            id = id.from(_N, "CustomerAccountData", "CompanyName"),
+            type = "string",
+            name = "CompanyName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WebsiteUrl = schema.new({
+            id = id.from(_N, "CustomerAccountData", "WebsiteUrl"),
+            type = "string",
+            name = "WebsiteUrl",
+            target_id = prelude.String.id,
+        }),
+        Duns = schema.new({
+            id = id.from(_N, "CustomerAccountData", "Duns"),
+            type = "string",
+            name = "Duns",
+            target_id = prelude.String.id,
+        }),
+        Address = schema.new({
+            id = id.from(_N, "CustomerAccountData", "Address"),
+            type = "structure",
+            name = "Address",
+            target_id = id.from(_N, "Address"),
+            target = M.Address,
+        }),
+        Industry = schema.new({
+            id = id.from(_N, "CustomerAccountData", "Industry"),
+            type = "string",
+            name = "Industry",
+            target_id = prelude.String.id,
+        }),
+        OtherIndustry = schema.new({
+            id = id.from(_N, "CustomerAccountData", "OtherIndustry"),
+            type = "string",
+            name = "OtherIndustry",
+            target_id = prelude.String.id,
+        }),
+        Domain = schema.new({
+            id = id.from(_N, "CustomerAccountData", "Domain"),
+            type = "string",
+            name = "Domain",
+            target_id = prelude.String.id,
+        }),
+        ParentCompanyName = schema.new({
+            id = id.from(_N, "CustomerAccountData", "ParentCompanyName"),
+            type = "string",
+            name = "ParentCompanyName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.Tag = schema.new({
+    id = id.from(_N, "Tag"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "Tag", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "Tag", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateCustomerAccountInput = schema.new({
+    id = id.from(_N, "CreateCustomerAccountRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "CreateCustomerAccountInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Account = schema.new({
+            id = id.from(_N, "CreateCustomerAccountInput", "Account"),
+            type = "structure",
+            name = "Account",
+            target_id = id.from(_N, "CustomerAccountData"),
+            target = M.CustomerAccountData,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PartnerAccountIdentifier = schema.new({
+            id = id.from(_N, "CreateCustomerAccountInput", "PartnerAccountIdentifier"),
+            type = "string",
+            name = "PartnerAccountIdentifier",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateCustomerAccountInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateCustomerAccountInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CreateCustomerAccountOutput = schema.new({
+    id = id.from(_N, "CreateCustomerAccountResponse"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "CreateCustomerAccountOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "CreateCustomerAccountOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CreateCustomerAccountOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "CreateCustomerAccountOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PartnerAccountIdentifier = schema.new({
+            id = id.from(_N, "CreateCustomerAccountOutput", "PartnerAccountIdentifier"),
+            type = "string",
+            name = "PartnerAccountIdentifier",
+            target_id = prelude.String.id,
+        }),
+        CreatedDate = schema.new({
+            id = id.from(_N, "CreateCustomerAccountOutput", "CreatedDate"),
+            type = "timestamp",
+            name = "CreatedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteCustomerAccountInput = schema.new({
+    id = id.from(_N, "DeleteCustomerAccountRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "DeleteCustomerAccountInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "DeleteCustomerAccountInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteCustomerAccountOutput = schema.new({
+    id = id.from(_N, "DeleteCustomerAccountResponse"),
+    type = "structure",
+})
+
+M.GetCustomerAccountInput = schema.new({
+    id = id.from(_N, "GetCustomerAccountRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetCustomerAccountInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "GetCustomerAccountInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Issue = schema.new({
+    id = id.from(_N, "Issue"),
+    type = "structure",
+    members = {
+        Severity = schema.new({
+            id = id.from(_N, "Issue", "Severity"),
+            type = "string",
+            name = "Severity",
+            target_id = prelude.String.id,
+        }),
+        Code = schema.new({
+            id = id.from(_N, "Issue", "Code"),
+            type = "string",
+            name = "Code",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "Issue", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetCustomerAccountOutput = schema.new({
+    id = id.from(_N, "GetCustomerAccountResponse"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EnrichmentStatus = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "EnrichmentStatus"),
+            type = "string",
+            name = "EnrichmentStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PartnerAccountIdentifier = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "PartnerAccountIdentifier"),
+            type = "string",
+            name = "PartnerAccountIdentifier",
+            target_id = prelude.String.id,
+        }),
+        CreatedDate = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "CreatedDate"),
+            type = "timestamp",
+            name = "CreatedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "LastModifiedDate"),
+            type = "timestamp",
+            name = "LastModifiedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Issues = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "Issues"),
+            type = "list",
+            name = "Issues",
+            target_id = prelude.Document.id,
+            list_member = M.Issue,
+        }),
+        AwsEnrichment = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "AwsEnrichment"),
+            type = "structure",
+            name = "AwsEnrichment",
+            target_id = id.from(_N, "AwsEnrichment"),
+            target = M.AwsEnrichment,
+        }),
+        ReasonCode = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "ReasonCode"),
+            type = "string",
+            name = "ReasonCode",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+        ExistingCustomerAccountArn = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "ExistingCustomerAccountArn"),
+            type = "string",
+            name = "ExistingCustomerAccountArn",
+            target_id = prelude.String.id,
+        }),
+        Account = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "Account"),
+            type = "structure",
+            name = "Account",
+            target_id = id.from(_N, "CustomerAccountData"),
+            target = M.CustomerAccountData,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "GetCustomerAccountOutput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.FilterValue = schema.new({
+    id = id.from(_N, "FilterValue"),
+    type = "union",
+    members = {
+        StringValue = schema.new({
+            id = id.from(_N, "FilterValue", "StringValue"),
+            type = "string",
+            name = "StringValue",
+            target_id = prelude.String.id,
+        }),
+        StringListValue = schema.new({
+            id = id.from(_N, "FilterValue", "StringListValue"),
+            type = "list",
+            name = "StringListValue",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        LongValue = schema.new({
+            id = id.from(_N, "FilterValue", "LongValue"),
+            type = "long",
+            name = "LongValue",
+            target_id = prelude.Long.id,
+        }),
+        DateValue = schema.new({
+            id = id.from(_N, "FilterValue", "DateValue"),
+            type = "timestamp",
+            name = "DateValue",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.FilterCondition = schema.new({
+    id = id.from(_N, "FilterCondition"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "FilterCondition", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "FilterCondition", "Value"),
+            type = "union",
+            name = "Value",
+            target_id = id.from(_N, "FilterValue"),
+            target = M.FilterValue,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetCustomerAccountStatisticsOutput = schema.new({
+    id = id.from(_N, "GetCustomerAccountStatisticsResponse"),
+    type = "structure",
+    members = {
+        TotalCount = schema.new({
+            id = id.from(_N, "GetCustomerAccountStatisticsOutput", "TotalCount"),
+            type = "integer",
+            name = "TotalCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Aggregations = schema.new({
+            id = id.from(_N, "GetCustomerAccountStatisticsOutput", "Aggregations"),
+            type = "list",
+            name = "Aggregations",
+            target_id = prelude.Document.id,
+            list_member = M.AggregationResult,
+        }),
+    },
+})
+
+M.CustomerAccountSort = schema.new({
+    id = id.from(_N, "CustomerAccountSort"),
+    type = "structure",
+    members = {
+        SortBy = schema.new({
+            id = id.from(_N, "CustomerAccountSort", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "CustomerAccountSort", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CustomerAccountDetailsSummary = schema.new({
+    id = id.from(_N, "CustomerAccountDetailsSummary"),
+    type = "structure",
+    members = {
+        CompanyName = schema.new({
+            id = id.from(_N, "CustomerAccountDetailsSummary", "CompanyName"),
+            type = "string",
+            name = "CompanyName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CustomerAccountSummary = schema.new({
+    id = id.from(_N, "CustomerAccountSummary"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "CustomerAccountSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "CustomerAccountSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "CustomerAccountSummary", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EnrichmentStatus = schema.new({
+            id = id.from(_N, "CustomerAccountSummary", "EnrichmentStatus"),
+            type = "string",
+            name = "EnrichmentStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PartnerAccountIdentifier = schema.new({
+            id = id.from(_N, "CustomerAccountSummary", "PartnerAccountIdentifier"),
+            type = "string",
+            name = "PartnerAccountIdentifier",
+            target_id = prelude.String.id,
+        }),
+        CreatedDate = schema.new({
+            id = id.from(_N, "CustomerAccountSummary", "CreatedDate"),
+            type = "timestamp",
+            name = "CreatedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "CustomerAccountSummary", "LastModifiedDate"),
+            type = "timestamp",
+            name = "LastModifiedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CustomerAccount = schema.new({
+            id = id.from(_N, "CustomerAccountSummary", "CustomerAccount"),
+            type = "structure",
+            name = "CustomerAccount",
+            target_id = id.from(_N, "CustomerAccountDetailsSummary"),
+            target = M.CustomerAccountDetailsSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AwsEnrichment = schema.new({
+            id = id.from(_N, "CustomerAccountSummary", "AwsEnrichment"),
+            type = "structure",
+            name = "AwsEnrichment",
+            target_id = id.from(_N, "AwsEnrichmentSummary"),
+            target = M.AwsEnrichmentSummary,
+        }),
+    },
+})
+
+M.SearchCustomerAccountsOutput = schema.new({
+    id = id.from(_N, "SearchCustomerAccountsResponse"),
+    type = "structure",
+    members = {
+        CustomerAccountSummaries = schema.new({
+            id = id.from(_N, "SearchCustomerAccountsOutput", "CustomerAccountSummaries"),
+            type = "list",
+            name = "CustomerAccountSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.CustomerAccountSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchCustomerAccountsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateCustomerAccountInput = schema.new({
+    id = id.from(_N, "UpdateCustomerAccountRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Account = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountInput", "Account"),
+            type = "structure",
+            name = "Account",
+            target_id = id.from(_N, "CustomerAccountData"),
+            target = M.CustomerAccountData,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PartnerAccountIdentifier = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountInput", "PartnerAccountIdentifier"),
+            type = "string",
+            name = "PartnerAccountIdentifier",
+            target_id = prelude.String.id,
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountInput", "LastModifiedDate"),
+            type = "timestamp",
+            name = "LastModifiedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateCustomerAccountOutput = schema.new({
+    id = id.from(_N, "UpdateCustomerAccountResponse"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PartnerAccountIdentifier = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountOutput", "PartnerAccountIdentifier"),
+            type = "string",
+            name = "PartnerAccountIdentifier",
+            target_id = prelude.String.id,
+        }),
+        CreatedDate = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountOutput", "CreatedDate"),
+            type = "timestamp",
+            name = "CreatedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "UpdateCustomerAccountOutput", "LastModifiedDate"),
+            type = "timestamp",
+            name = "LastModifiedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetCustomerAccountBulkJobInput = schema.new({
+    id = id.from(_N, "GetCustomerAccountBulkJobRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetCustomerAccountBulkJobOutput = schema.new({
+    id = id.from(_N, "GetCustomerAccountBulkJobResponse"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+        }),
+        TotalRecords = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "TotalRecords"),
+            type = "integer",
+            name = "TotalRecords",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProcessedRecords = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "ProcessedRecords"),
+            type = "integer",
+            name = "ProcessedRecords",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SuccessCount = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "SuccessCount"),
+            type = "integer",
+            name = "SuccessCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FailureCount = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "FailureCount"),
+            type = "integer",
+            name = "FailureCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeletedCount = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "DeletedCount"),
+            type = "integer",
+            name = "DeletedCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        FailureReason = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "FailureReason"),
+            type = "string",
+            name = "FailureReason",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CompletedAt = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobOutput", "CompletedAt"),
+            type = "timestamp",
+            name = "CompletedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.GetCustomerAccountBulkJobReportUrlInput = schema.new({
+    id = id.from(_N, "GetCustomerAccountBulkJobReportUrlRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobReportUrlInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobReportUrlInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReportType = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobReportUrlInput", "ReportType"),
+            type = "string",
+            name = "ReportType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetCustomerAccountBulkJobReportUrlOutput = schema.new({
+    id = id.from(_N, "GetCustomerAccountBulkJobReportUrlResponse"),
+    type = "structure",
+    members = {
+        ReportStatus = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobReportUrlOutput", "ReportStatus"),
+            type = "string",
+            name = "ReportStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReportType = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobReportUrlOutput", "ReportType"),
+            type = "string",
+            name = "ReportType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Url = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobReportUrlOutput", "Url"),
+            type = "string",
+            name = "Url",
+            target_id = prelude.String.id,
+        }),
+        ExpiresAt = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobReportUrlOutput", "ExpiresAt"),
+            type = "timestamp",
+            name = "ExpiresAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        FailureReason = schema.new({
+            id = id.from(_N, "GetCustomerAccountBulkJobReportUrlOutput", "FailureReason"),
+            type = "string",
+            name = "FailureReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListCustomerAccountBulkJobResultsInput = schema.new({
+    id = id.from(_N, "ListCustomerAccountBulkJobResultsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobResultsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobResultsInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobResultsInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobResultsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobResultsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BulkJobResult = schema.new({
+    id = id.from(_N, "BulkJobResult"),
+    type = "structure",
+    members = {
+        RequestId = schema.new({
+            id = id.from(_N, "BulkJobResult", "RequestId"),
+            type = "string",
+            name = "RequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "BulkJobResult", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceIdentifier = schema.new({
+            id = id.from(_N, "BulkJobResult", "ResourceIdentifier"),
+            type = "string",
+            name = "ResourceIdentifier",
+            target_id = prelude.String.id,
+        }),
+        ErrorCode = schema.new({
+            id = id.from(_N, "BulkJobResult", "ErrorCode"),
+            type = "string",
+            name = "ErrorCode",
+            target_id = prelude.String.id,
+        }),
+        ErrorMessage = schema.new({
+            id = id.from(_N, "BulkJobResult", "ErrorMessage"),
+            type = "string",
+            name = "ErrorMessage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListCustomerAccountBulkJobResultsOutput = schema.new({
+    id = id.from(_N, "ListCustomerAccountBulkJobResultsResponse"),
+    type = "structure",
+    members = {
+        Results = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobResultsOutput", "Results"),
+            type = "list",
+            name = "Results",
+            target_id = prelude.Document.id,
+            list_member = M.BulkJobResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobResultsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CustomerAccountBulkJobFilter = schema.new({
+    id = id.from(_N, "CustomerAccountBulkJobFilter"),
+    type = "structure",
+    members = {
+        Identifier = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobFilter", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobFilter", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListCustomerAccountBulkJobsInput = schema.new({
+    id = id.from(_N, "ListCustomerAccountBulkJobsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Filter = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobsInput", "Filter"),
+            type = "structure",
+            name = "Filter",
+            target_id = id.from(_N, "CustomerAccountBulkJobFilter"),
+            target = M.CustomerAccountBulkJobFilter,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CustomerAccountBulkJobSummary = schema.new({
+    id = id.from(_N, "CustomerAccountBulkJobSummary"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+        }),
+        TotalRecords = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "TotalRecords"),
+            type = "integer",
+            name = "TotalRecords",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProcessedRecords = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "ProcessedRecords"),
+            type = "integer",
+            name = "ProcessedRecords",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SuccessCount = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "SuccessCount"),
+            type = "integer",
+            name = "SuccessCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FailureCount = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "FailureCount"),
+            type = "integer",
+            name = "FailureCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeletedCount = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "DeletedCount"),
+            type = "integer",
+            name = "DeletedCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        FailureReason = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "FailureReason"),
+            type = "string",
+            name = "FailureReason",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CompletedAt = schema.new({
+            id = id.from(_N, "CustomerAccountBulkJobSummary", "CompletedAt"),
+            type = "timestamp",
+            name = "CompletedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.ListCustomerAccountBulkJobsOutput = schema.new({
+    id = id.from(_N, "ListCustomerAccountBulkJobsResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.CustomerAccountBulkJobSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListCustomerAccountBulkJobsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StartCustomerAccountBulkJobInput = schema.new({
+    id = id.from(_N, "StartCustomerAccountBulkJobRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "StartCustomerAccountBulkJobInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "StartCustomerAccountBulkJobInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        FileUri = schema.new({
+            id = id.from(_N, "StartCustomerAccountBulkJobInput", "FileUri"),
+            type = "string",
+            name = "FileUri",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StartCustomerAccountBulkJobOutput = schema.new({
+    id = id.from(_N, "StartCustomerAccountBulkJobResponse"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "StartCustomerAccountBulkJobOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "StartCustomerAccountBulkJobOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "StartCustomerAccountBulkJobOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "StartCustomerAccountBulkJobOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -2439,6 +4379,186 @@ M.ListEngagementsOutput = schema.new({
     },
 })
 
+M.EngagementSearchFilterValue = schema.new({
+    id = id.from(_N, "EngagementSearchFilterValue"),
+    type = "union",
+    members = {
+        StringValue = schema.new({
+            id = id.from(_N, "EngagementSearchFilterValue", "StringValue"),
+            type = "string",
+            name = "StringValue",
+            target_id = prelude.String.id,
+        }),
+        StringListValue = schema.new({
+            id = id.from(_N, "EngagementSearchFilterValue", "StringListValue"),
+            type = "list",
+            name = "StringListValue",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        LongValue = schema.new({
+            id = id.from(_N, "EngagementSearchFilterValue", "LongValue"),
+            type = "long",
+            name = "LongValue",
+            target_id = prelude.Long.id,
+        }),
+        DateValue = schema.new({
+            id = id.from(_N, "EngagementSearchFilterValue", "DateValue"),
+            type = "timestamp",
+            name = "DateValue",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.EngagementSearchPredicate = schema.new({
+    id = id.from(_N, "EngagementSearchPredicate"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "EngagementSearchPredicate", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "EngagementSearchPredicate", "Value"),
+            type = "union",
+            name = "Value",
+            target_id = id.from(_N, "EngagementSearchFilterValue"),
+            target = M.EngagementSearchFilterValue,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.EngagementSearchSort = schema.new({
+    id = id.from(_N, "EngagementSearchSort"),
+    type = "structure",
+    members = {
+        SortBy = schema.new({
+            id = id.from(_N, "EngagementSearchSort", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "EngagementSearchSort", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.EngagementSearchSummary = schema.new({
+    id = id.from(_N, "EngagementSearchSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        Title = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "Title"),
+            type = "string",
+            name = "Title",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        CreatedBy = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "CreatedBy"),
+            type = "string",
+            name = "CreatedBy",
+            target_id = prelude.String.id,
+        }),
+        MemberCount = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "MemberCount"),
+            type = "integer",
+            name = "MemberCount",
+            target_id = prelude.Integer.id,
+        }),
+        ModifiedAt = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "ModifiedAt"),
+            type = "timestamp",
+            name = "ModifiedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ModifiedBy = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "ModifiedBy"),
+            type = "string",
+            name = "ModifiedBy",
+            target_id = prelude.String.id,
+        }),
+        Contexts = schema.new({
+            id = id.from(_N, "EngagementSearchSummary", "Contexts"),
+            type = "list",
+            name = "Contexts",
+            target_id = prelude.Document.id,
+            list_member = M.EngagementContextDetails,
+        }),
+    },
+})
+
+M.SearchEngagementsOutput = schema.new({
+    id = id.from(_N, "SearchEngagementsResponse"),
+    type = "structure",
+    members = {
+        EngagementSearchSummaries = schema.new({
+            id = id.from(_N, "SearchEngagementsOutput", "EngagementSearchSummaries"),
+            type = "list",
+            name = "EngagementSearchSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.EngagementSearchSummary,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchEngagementsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListTasksSortBase = schema.new({
     id = id.from(_N, "ListTasksSortBase"),
     type = "structure",
@@ -2607,31 +4727,6 @@ M.ListEngagementByAcceptingInvitationTasksOutput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.Tag = schema.new({
-    id = id.from(_N, "Tag"),
-    type = "structure",
-    members = {
-        Key = schema.new({
-            id = id.from(_N, "Tag", "Key"),
-            type = "string",
-            name = "Key",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        Value = schema.new({
-            id = id.from(_N, "Tag", "Value"),
-            type = "string",
-            name = "Value",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
     },
 })
@@ -3039,6 +5134,160 @@ M.StartEngagementFromOpportunityTaskOutput = schema.new({
     },
 })
 
+M.EngagementGroupSort = schema.new({
+    id = id.from(_N, "EngagementGroupSort"),
+    type = "structure",
+    members = {
+        SortBy = schema.new({
+            id = id.from(_N, "EngagementGroupSort", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "EngagementGroupSort", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListEngagementGroupsInput = schema.new({
+    id = id.from(_N, "ListEngagementGroupsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListEngagementGroupsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReadinessLevel = schema.new({
+            id = id.from(_N, "ListEngagementGroupsInput", "ReadinessLevel"),
+            type = "string",
+            name = "ReadinessLevel",
+            target_id = prelude.String.id,
+        }),
+        Sort = schema.new({
+            id = id.from(_N, "ListEngagementGroupsInput", "Sort"),
+            type = "structure",
+            name = "Sort",
+            target_id = id.from(_N, "EngagementGroupSort"),
+            target = M.EngagementGroupSort,
+        }),
+        EngagementGroupIdentifiers = schema.new({
+            id = id.from(_N, "ListEngagementGroupsInput", "EngagementGroupIdentifiers"),
+            type = "list",
+            name = "EngagementGroupIdentifiers",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListEngagementGroupsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListEngagementGroupsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.EngagementGroupSummary = schema.new({
+    id = id.from(_N, "EngagementGroupSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "EngagementGroupSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "EngagementGroupSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "EngagementGroupSummary", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "EngagementGroupSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "EngagementGroupSummary", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Count = schema.new({
+            id = id.from(_N, "EngagementGroupSummary", "Count"),
+            type = "integer",
+            name = "Count",
+            target_id = prelude.Integer.id,
+        }),
+        ReadinessLevel = schema.new({
+            id = id.from(_N, "EngagementGroupSummary", "ReadinessLevel"),
+            type = "string",
+            name = "ReadinessLevel",
+            target_id = prelude.String.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "EngagementGroupSummary", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.ListEngagementGroupsOutput = schema.new({
+    id = id.from(_N, "ListEngagementGroupsResponse"),
+    type = "structure",
+    members = {
+        EngagementGroupSummaries = schema.new({
+            id = id.from(_N, "ListEngagementGroupsOutput", "EngagementGroupSummaries"),
+            type = "list",
+            name = "EngagementGroupSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.EngagementGroupSummary,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListEngagementGroupsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.LeadInvitationCustomer = schema.new({
     id = id.from(_N, "LeadInvitationCustomer"),
     type = "structure",
@@ -3208,46 +5457,6 @@ M.ProjectDetails = schema.new({
     },
 })
 
-M.SenderContact = schema.new({
-    id = id.from(_N, "SenderContact"),
-    type = "structure",
-    members = {
-        Email = schema.new({
-            id = id.from(_N, "SenderContact", "Email"),
-            type = "string",
-            name = "Email",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        FirstName = schema.new({
-            id = id.from(_N, "SenderContact", "FirstName"),
-            type = "string",
-            name = "FirstName",
-            target_id = prelude.String.id,
-        }),
-        LastName = schema.new({
-            id = id.from(_N, "SenderContact", "LastName"),
-            type = "string",
-            name = "LastName",
-            target_id = prelude.String.id,
-        }),
-        BusinessTitle = schema.new({
-            id = id.from(_N, "SenderContact", "BusinessTitle"),
-            type = "string",
-            name = "BusinessTitle",
-            target_id = prelude.String.id,
-        }),
-        Phone = schema.new({
-            id = id.from(_N, "SenderContact", "Phone"),
-            type = "string",
-            name = "Phone",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.OpportunityInvitationPayload = schema.new({
     id = id.from(_N, "OpportunityInvitationPayload"),
     type = "structure",
@@ -3289,6 +5498,12 @@ M.OpportunityInvitationPayload = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        OpportunityType = schema.new({
+            id = id.from(_N, "OpportunityInvitationPayload", "OpportunityType"),
+            type = "string",
+            name = "OpportunityType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -3309,6 +5524,13 @@ M.Payload = schema.new({
             name = "LeadInvitation",
             target_id = id.from(_N, "LeadInvitationPayload"),
             target = M.LeadInvitationPayload,
+        }),
+        AccountPlanningInvitation = schema.new({
+            id = id.from(_N, "Payload", "AccountPlanningInvitation"),
+            type = "structure",
+            name = "AccountPlanningInvitation",
+            target_id = id.from(_N, "AccountPlanningInvitationPayload"),
+            target = M.AccountPlanningInvitationPayload,
         }),
     },
 })
@@ -4556,6 +6778,12 @@ M.GetAwsOpportunitySummaryOutput = schema.new({
             name = "CosellMotion",
             target_id = prelude.String.id,
         }),
+        CosellMotionReason = schema.new({
+            id = id.from(_N, "GetAwsOpportunitySummaryOutput", "CosellMotionReason"),
+            type = "string",
+            name = "CosellMotionReason",
+            target_id = prelude.String.id,
+        }),
         SoftwareRevenue = schema.new({
             id = id.from(_N, "GetAwsOpportunitySummaryOutput", "SoftwareRevenue"),
             type = "structure",
@@ -5154,6 +7382,482 @@ M.ListOpportunitiesOutput = schema.new({
     },
 })
 
+M.OpportunitySearchFilterValue = schema.new({
+    id = id.from(_N, "OpportunitySearchFilterValue"),
+    type = "union",
+    members = {
+        StringValue = schema.new({
+            id = id.from(_N, "OpportunitySearchFilterValue", "StringValue"),
+            type = "string",
+            name = "StringValue",
+            target_id = prelude.String.id,
+        }),
+        StringListValue = schema.new({
+            id = id.from(_N, "OpportunitySearchFilterValue", "StringListValue"),
+            type = "list",
+            name = "StringListValue",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        LongValue = schema.new({
+            id = id.from(_N, "OpportunitySearchFilterValue", "LongValue"),
+            type = "long",
+            name = "LongValue",
+            target_id = prelude.Long.id,
+        }),
+        DoubleValue = schema.new({
+            id = id.from(_N, "OpportunitySearchFilterValue", "DoubleValue"),
+            type = "double",
+            name = "DoubleValue",
+            target_id = prelude.Double.id,
+        }),
+        DateValue = schema.new({
+            id = id.from(_N, "OpportunitySearchFilterValue", "DateValue"),
+            type = "timestamp",
+            name = "DateValue",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.OpportunitySearchPredicate = schema.new({
+    id = id.from(_N, "OpportunitySearchPredicate"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "OpportunitySearchPredicate", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "OpportunitySearchPredicate", "Value"),
+            type = "union",
+            name = "Value",
+            target_id = id.from(_N, "OpportunitySearchFilterValue"),
+            target = M.OpportunitySearchFilterValue,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.OpportunitySearchSort = schema.new({
+    id = id.from(_N, "OpportunitySearchSort"),
+    type = "structure",
+    members = {
+        SortBy = schema.new({
+            id = id.from(_N, "OpportunitySearchSort", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "OpportunitySearchSort", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.OpportunitySearchOpportunityQuality = schema.new({
+    id = id.from(_N, "OpportunitySearchOpportunityQuality"),
+    type = "structure",
+    members = {
+        Score = schema.new({
+            id = id.from(_N, "OpportunitySearchOpportunityQuality", "Score"),
+            type = "integer",
+            name = "Score",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.OpportunitySearchInsights = schema.new({
+    id = id.from(_N, "OpportunitySearchInsights"),
+    type = "structure",
+    members = {
+        EngagementScore = schema.new({
+            id = id.from(_N, "OpportunitySearchInsights", "EngagementScore"),
+            type = "string",
+            name = "EngagementScore",
+            target_id = prelude.String.id,
+        }),
+        OpportunityQuality = schema.new({
+            id = id.from(_N, "OpportunitySearchInsights", "OpportunityQuality"),
+            type = "structure",
+            name = "OpportunityQuality",
+            target_id = id.from(_N, "OpportunitySearchOpportunityQuality"),
+            target = M.OpportunitySearchOpportunityQuality,
+        }),
+    },
+})
+
+M.OpportunitySearchAwsSummary = schema.new({
+    id = id.from(_N, "OpportunitySearchAwsSummary"),
+    type = "structure",
+    members = {
+        Origin = schema.new({
+            id = id.from(_N, "OpportunitySearchAwsSummary", "Origin"),
+            type = "string",
+            name = "Origin",
+            target_id = prelude.String.id,
+        }),
+        CosellMotion = schema.new({
+            id = id.from(_N, "OpportunitySearchAwsSummary", "CosellMotion"),
+            type = "string",
+            name = "CosellMotion",
+            target_id = prelude.String.id,
+        }),
+        Insights = schema.new({
+            id = id.from(_N, "OpportunitySearchAwsSummary", "Insights"),
+            type = "structure",
+            name = "Insights",
+            target_id = id.from(_N, "OpportunitySearchInsights"),
+            target = M.OpportunitySearchInsights,
+        }),
+    },
+})
+
+M.OpportunitySearchAddress = schema.new({
+    id = id.from(_N, "OpportunitySearchAddress"),
+    type = "structure",
+    members = {
+        CountryCode = schema.new({
+            id = id.from(_N, "OpportunitySearchAddress", "CountryCode"),
+            type = "string",
+            name = "CountryCode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.OpportunitySearchAccount = schema.new({
+    id = id.from(_N, "OpportunitySearchAccount"),
+    type = "structure",
+    members = {
+        CompanyName = schema.new({
+            id = id.from(_N, "OpportunitySearchAccount", "CompanyName"),
+            type = "string",
+            name = "CompanyName",
+            target_id = prelude.String.id,
+        }),
+        Industry = schema.new({
+            id = id.from(_N, "OpportunitySearchAccount", "Industry"),
+            type = "string",
+            name = "Industry",
+            target_id = prelude.String.id,
+        }),
+        AwsAccountId = schema.new({
+            id = id.from(_N, "OpportunitySearchAccount", "AwsAccountId"),
+            type = "string",
+            name = "AwsAccountId",
+            target_id = prelude.String.id,
+        }),
+        Address = schema.new({
+            id = id.from(_N, "OpportunitySearchAccount", "Address"),
+            type = "structure",
+            name = "Address",
+            target_id = id.from(_N, "OpportunitySearchAddress"),
+            target = M.OpportunitySearchAddress,
+        }),
+    },
+})
+
+M.OpportunitySearchCustomer = schema.new({
+    id = id.from(_N, "OpportunitySearchCustomer"),
+    type = "structure",
+    members = {
+        Account = schema.new({
+            id = id.from(_N, "OpportunitySearchCustomer", "Account"),
+            type = "structure",
+            name = "Account",
+            target_id = id.from(_N, "OpportunitySearchAccount"),
+            target = M.OpportunitySearchAccount,
+        }),
+    },
+})
+
+M.OpportunitySearchLifeCycle = schema.new({
+    id = id.from(_N, "OpportunitySearchLifeCycle"),
+    type = "structure",
+    members = {
+        ReviewStatus = schema.new({
+            id = id.from(_N, "OpportunitySearchLifeCycle", "ReviewStatus"),
+            type = "string",
+            name = "ReviewStatus",
+            target_id = prelude.String.id,
+        }),
+        Stage = schema.new({
+            id = id.from(_N, "OpportunitySearchLifeCycle", "Stage"),
+            type = "string",
+            name = "Stage",
+            target_id = prelude.String.id,
+        }),
+        NextSteps = schema.new({
+            id = id.from(_N, "OpportunitySearchLifeCycle", "NextSteps"),
+            type = "string",
+            name = "NextSteps",
+            target_id = prelude.String.id,
+        }),
+        TargetCloseDate = schema.new({
+            id = id.from(_N, "OpportunitySearchLifeCycle", "TargetCloseDate"),
+            type = "string",
+            name = "TargetCloseDate",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.OpportunitySearchTeamMember = schema.new({
+    id = id.from(_N, "OpportunitySearchTeamMember"),
+    type = "structure",
+    members = {
+        FirstName = schema.new({
+            id = id.from(_N, "OpportunitySearchTeamMember", "FirstName"),
+            type = "string",
+            name = "FirstName",
+            target_id = prelude.String.id,
+        }),
+        LastName = schema.new({
+            id = id.from(_N, "OpportunitySearchTeamMember", "LastName"),
+            type = "string",
+            name = "LastName",
+            target_id = prelude.String.id,
+        }),
+        BusinessTitle = schema.new({
+            id = id.from(_N, "OpportunitySearchTeamMember", "BusinessTitle"),
+            type = "string",
+            name = "BusinessTitle",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.OpportunitySearchExpectedCustomerSpend = schema.new({
+    id = id.from(_N, "OpportunitySearchExpectedCustomerSpend"),
+    type = "structure",
+    members = {
+        Amount = schema.new({
+            id = id.from(_N, "OpportunitySearchExpectedCustomerSpend", "Amount"),
+            type = "string",
+            name = "Amount",
+            target_id = prelude.String.id,
+        }),
+        CurrencyCode = schema.new({
+            id = id.from(_N, "OpportunitySearchExpectedCustomerSpend", "CurrencyCode"),
+            type = "string",
+            name = "CurrencyCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.OpportunitySearchProject = schema.new({
+    id = id.from(_N, "OpportunitySearchProject"),
+    type = "structure",
+    members = {
+        Title = schema.new({
+            id = id.from(_N, "OpportunitySearchProject", "Title"),
+            type = "string",
+            name = "Title",
+            target_id = prelude.String.id,
+        }),
+        ApnPrograms = schema.new({
+            id = id.from(_N, "OpportunitySearchProject", "ApnPrograms"),
+            type = "list",
+            name = "ApnPrograms",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        ExpectedCustomerSpend = schema.new({
+            id = id.from(_N, "OpportunitySearchProject", "ExpectedCustomerSpend"),
+            type = "list",
+            name = "ExpectedCustomerSpend",
+            target_id = prelude.Document.id,
+            list_member = M.OpportunitySearchExpectedCustomerSpend,
+        }),
+    },
+})
+
+M.OpportunitySearchRelatedEntityIdentifiers = schema.new({
+    id = id.from(_N, "OpportunitySearchRelatedEntityIdentifiers"),
+    type = "structure",
+    members = {
+        AwsMarketplaceOffers = schema.new({
+            id = id.from(_N, "OpportunitySearchRelatedEntityIdentifiers", "AwsMarketplaceOffers"),
+            type = "list",
+            name = "AwsMarketplaceOffers",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        AwsMarketplaceOfferSets = schema.new({
+            id = id.from(_N, "OpportunitySearchRelatedEntityIdentifiers", "AwsMarketplaceOfferSets"),
+            type = "list",
+            name = "AwsMarketplaceOfferSets",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        AwsMarketplaceSolutions = schema.new({
+            id = id.from(_N, "OpportunitySearchRelatedEntityIdentifiers", "AwsMarketplaceSolutions"),
+            type = "list",
+            name = "AwsMarketplaceSolutions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Solutions = schema.new({
+            id = id.from(_N, "OpportunitySearchRelatedEntityIdentifiers", "Solutions"),
+            type = "list",
+            name = "Solutions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.OpportunitySearchSummary = schema.new({
+    id = id.from(_N, "OpportunitySearchSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "LastModifiedDate"),
+            type = "timestamp",
+            name = "LastModifiedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedDate = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "CreatedDate"),
+            type = "timestamp",
+            name = "CreatedDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OpportunityType = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "OpportunityType"),
+            type = "string",
+            name = "OpportunityType",
+            target_id = prelude.String.id,
+        }),
+        PartnerOpportunityIdentifier = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "PartnerOpportunityIdentifier"),
+            type = "string",
+            name = "PartnerOpportunityIdentifier",
+            target_id = prelude.String.id,
+        }),
+        LifeCycle = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "LifeCycle"),
+            type = "structure",
+            name = "LifeCycle",
+            target_id = id.from(_N, "OpportunitySearchLifeCycle"),
+            target = M.OpportunitySearchLifeCycle,
+        }),
+        Customer = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "Customer"),
+            type = "structure",
+            name = "Customer",
+            target_id = id.from(_N, "OpportunitySearchCustomer"),
+            target = M.OpportunitySearchCustomer,
+        }),
+        Project = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "Project"),
+            type = "structure",
+            name = "Project",
+            target_id = id.from(_N, "OpportunitySearchProject"),
+            target = M.OpportunitySearchProject,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        RelatedEntityIdentifiers = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "RelatedEntityIdentifiers"),
+            type = "structure",
+            name = "RelatedEntityIdentifiers",
+            target_id = id.from(_N, "OpportunitySearchRelatedEntityIdentifiers"),
+            target = M.OpportunitySearchRelatedEntityIdentifiers,
+        }),
+        OpportunityTeam = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "OpportunityTeam"),
+            type = "list",
+            name = "OpportunityTeam",
+            target_id = prelude.Document.id,
+            list_member = M.OpportunitySearchTeamMember,
+        }),
+        AwsOpportunitySummary = schema.new({
+            id = id.from(_N, "OpportunitySearchSummary", "AwsOpportunitySummary"),
+            type = "structure",
+            name = "AwsOpportunitySummary",
+            target_id = id.from(_N, "OpportunitySearchAwsSummary"),
+            target = M.OpportunitySearchAwsSummary,
+        }),
+    },
+})
+
+M.SearchOpportunitiesOutput = schema.new({
+    id = id.from(_N, "SearchOpportunitiesResponse"),
+    type = "structure",
+    members = {
+        OpportunitySearchSummaries = schema.new({
+            id = id.from(_N, "SearchOpportunitiesOutput", "OpportunitySearchSummaries"),
+            type = "list",
+            name = "OpportunitySearchSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.OpportunitySearchSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchOpportunitiesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.SubmitOpportunityInput = schema.new({
     id = id.from(_N, "SubmitOpportunityRequest"),
     type = "structure",
@@ -5317,6 +8021,406 @@ M.UpdateOpportunityOutput = schema.new({
                 [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
             },
             direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetOpportunityBulkJobReportUrlInput = schema.new({
+    id = id.from(_N, "GetOpportunityBulkJobReportUrlRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        JobId = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlInput", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReportFormat = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlInput", "ReportFormat"),
+            type = "string",
+            name = "ReportFormat",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReportType = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlInput", "ReportType"),
+            type = "string",
+            name = "ReportType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetOpportunityBulkJobReportUrlOutput = schema.new({
+    id = id.from(_N, "GetOpportunityBulkJobReportUrlResponse"),
+    type = "structure",
+    members = {
+        ReportStatus = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlOutput", "ReportStatus"),
+            type = "string",
+            name = "ReportStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReportType = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlOutput", "ReportType"),
+            type = "string",
+            name = "ReportType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ReportFormat = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlOutput", "ReportFormat"),
+            type = "string",
+            name = "ReportFormat",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Url = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlOutput", "Url"),
+            type = "string",
+            name = "Url",
+            target_id = prelude.String.id,
+        }),
+        ExpiresAt = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlOutput", "ExpiresAt"),
+            type = "timestamp",
+            name = "ExpiresAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        FailureReason = schema.new({
+            id = id.from(_N, "GetOpportunityBulkJobReportUrlOutput", "FailureReason"),
+            type = "string",
+            name = "FailureReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListOpportunityBulkJobResultsInput = schema.new({
+    id = id.from(_N, "ListOpportunityBulkJobResultsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobResultsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobResultsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 20 },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobResultsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        JobId = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobResultsInput", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobResultsInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListOpportunityBulkJobResultsOutput = schema.new({
+    id = id.from(_N, "ListOpportunityBulkJobResultsResponse"),
+    type = "structure",
+    members = {
+        Results = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobResultsOutput", "Results"),
+            type = "list",
+            name = "Results",
+            target_id = prelude.Document.id,
+            list_member = M.BulkJobResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobResultsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListOpportunityBulkJobsInput = schema.new({
+    id = id.from(_N, "ListOpportunityBulkJobsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 20 },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        JobId = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobsInput", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobsInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.OpportunityBulkJobSummary = schema.new({
+    id = id.from(_N, "OpportunityBulkJobSummary"),
+    type = "structure",
+    members = {
+        JobId = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TotalRecords = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "TotalRecords"),
+            type = "integer",
+            name = "TotalRecords",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProcessedRecords = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "ProcessedRecords"),
+            type = "integer",
+            name = "ProcessedRecords",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SuccessCount = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "SuccessCount"),
+            type = "integer",
+            name = "SuccessCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FailureCount = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "FailureCount"),
+            type = "integer",
+            name = "FailureCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        CompletedAt = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "CompletedAt"),
+            type = "timestamp",
+            name = "CompletedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        FailureReason = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "FailureReason"),
+            type = "string",
+            name = "FailureReason",
+            target_id = prelude.String.id,
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+        }),
+        OperationType = schema.new({
+            id = id.from(_N, "OpportunityBulkJobSummary", "OperationType"),
+            type = "string",
+            name = "OperationType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListOpportunityBulkJobsOutput = schema.new({
+    id = id.from(_N, "ListOpportunityBulkJobsResponse"),
+    type = "structure",
+    members = {
+        OpportunityBulkJobSummaries = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobsOutput", "OpportunityBulkJobSummaries"),
+            type = "list",
+            name = "OpportunityBulkJobSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.OpportunityBulkJobSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListOpportunityBulkJobsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StartOpportunityBulkJobInput = schema.new({
+    id = id.from(_N, "StartOpportunityBulkJobRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "StartOpportunityBulkJobInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "StartOpportunityBulkJobInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        FileURI = schema.new({
+            id = id.from(_N, "StartOpportunityBulkJobInput", "FileURI"),
+            type = "string",
+            name = "FileURI",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileFormat = schema.new({
+            id = id.from(_N, "StartOpportunityBulkJobInput", "FileFormat"),
+            type = "string",
+            name = "FileFormat",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StartOpportunityBulkJobOutput = schema.new({
+    id = id.from(_N, "StartOpportunityBulkJobResponse"),
+    type = "structure",
+    members = {
+        JobId = schema.new({
+            id = id.from(_N, "StartOpportunityBulkJobOutput", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
                 [traits.REQUIRED] = {},
             },
         }),
@@ -7556,6 +10660,417 @@ M.UpdateEngagementContextOutput = schema.new({
     },
 })
 
+M.EngagementSearchFilter = schema.new({
+    id = id.from(_N, "EngagementSearchFilter"),
+    type = "structure",
+    members = {
+        AndAllFilters = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "AndAllFilters"),
+            type = "list",
+            name = "AndAllFilters",
+            target_id = prelude.Document.id,
+            list_member = M.EngagementSearchFilter,
+        }),
+        OrAllFilters = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "OrAllFilters"),
+            type = "list",
+            name = "OrAllFilters",
+            target_id = prelude.Document.id,
+            list_member = M.EngagementSearchFilter,
+        }),
+        NotFilter = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "NotFilter"),
+            type = "structure",
+            name = "NotFilter",
+            target_id = id.from(_N, "EngagementSearchFilter"),
+            target = M.EngagementSearchFilter,
+        }),
+        EqualsTo = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "EqualsTo"),
+            type = "structure",
+            name = "EqualsTo",
+            target_id = id.from(_N, "EngagementSearchPredicate"),
+            target = M.EngagementSearchPredicate,
+        }),
+        ContainsAny = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "ContainsAny"),
+            type = "structure",
+            name = "ContainsAny",
+            target_id = id.from(_N, "EngagementSearchPredicate"),
+            target = M.EngagementSearchPredicate,
+        }),
+        ContainsAll = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "ContainsAll"),
+            type = "structure",
+            name = "ContainsAll",
+            target_id = id.from(_N, "EngagementSearchPredicate"),
+            target = M.EngagementSearchPredicate,
+        }),
+        GreaterThan = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "GreaterThan"),
+            type = "structure",
+            name = "GreaterThan",
+            target_id = id.from(_N, "EngagementSearchPredicate"),
+            target = M.EngagementSearchPredicate,
+        }),
+        GreaterThanOrEquals = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "GreaterThanOrEquals"),
+            type = "structure",
+            name = "GreaterThanOrEquals",
+            target_id = id.from(_N, "EngagementSearchPredicate"),
+            target = M.EngagementSearchPredicate,
+        }),
+        LessThan = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "LessThan"),
+            type = "structure",
+            name = "LessThan",
+            target_id = id.from(_N, "EngagementSearchPredicate"),
+            target = M.EngagementSearchPredicate,
+        }),
+        LessThanOrEquals = schema.new({
+            id = id.from(_N, "EngagementSearchFilter", "LessThanOrEquals"),
+            type = "structure",
+            name = "LessThanOrEquals",
+            target_id = id.from(_N, "EngagementSearchPredicate"),
+            target = M.EngagementSearchPredicate,
+        }),
+    },
+})
+
+M.Filter = schema.new({
+    id = id.from(_N, "Filter"),
+    type = "structure",
+    members = {
+        AndAllFilters = schema.new({
+            id = id.from(_N, "Filter", "AndAllFilters"),
+            type = "list",
+            name = "AndAllFilters",
+            target_id = prelude.Document.id,
+            list_member = M.Filter,
+        }),
+        OrAllFilters = schema.new({
+            id = id.from(_N, "Filter", "OrAllFilters"),
+            type = "list",
+            name = "OrAllFilters",
+            target_id = prelude.Document.id,
+            list_member = M.Filter,
+        }),
+        NotFilter = schema.new({
+            id = id.from(_N, "Filter", "NotFilter"),
+            type = "structure",
+            name = "NotFilter",
+            target_id = id.from(_N, "Filter"),
+            target = M.Filter,
+        }),
+        EqualsTo = schema.new({
+            id = id.from(_N, "Filter", "EqualsTo"),
+            type = "structure",
+            name = "EqualsTo",
+            target_id = id.from(_N, "FilterCondition"),
+            target = M.FilterCondition,
+        }),
+        ContainsAny = schema.new({
+            id = id.from(_N, "Filter", "ContainsAny"),
+            type = "structure",
+            name = "ContainsAny",
+            target_id = id.from(_N, "FilterCondition"),
+            target = M.FilterCondition,
+        }),
+        ContainsAll = schema.new({
+            id = id.from(_N, "Filter", "ContainsAll"),
+            type = "structure",
+            name = "ContainsAll",
+            target_id = id.from(_N, "FilterCondition"),
+            target = M.FilterCondition,
+        }),
+        GreaterThan = schema.new({
+            id = id.from(_N, "Filter", "GreaterThan"),
+            type = "structure",
+            name = "GreaterThan",
+            target_id = id.from(_N, "FilterCondition"),
+            target = M.FilterCondition,
+        }),
+        GreaterThanOrEquals = schema.new({
+            id = id.from(_N, "Filter", "GreaterThanOrEquals"),
+            type = "structure",
+            name = "GreaterThanOrEquals",
+            target_id = id.from(_N, "FilterCondition"),
+            target = M.FilterCondition,
+        }),
+        LessThan = schema.new({
+            id = id.from(_N, "Filter", "LessThan"),
+            type = "structure",
+            name = "LessThan",
+            target_id = id.from(_N, "FilterCondition"),
+            target = M.FilterCondition,
+        }),
+        LessThanOrEquals = schema.new({
+            id = id.from(_N, "Filter", "LessThanOrEquals"),
+            type = "structure",
+            name = "LessThanOrEquals",
+            target_id = id.from(_N, "FilterCondition"),
+            target = M.FilterCondition,
+        }),
+    },
+})
+
+M.OpportunitySearchFilter = schema.new({
+    id = id.from(_N, "OpportunitySearchFilter"),
+    type = "structure",
+    members = {
+        AndAllFilters = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "AndAllFilters"),
+            type = "list",
+            name = "AndAllFilters",
+            target_id = prelude.Document.id,
+            list_member = M.OpportunitySearchFilter,
+        }),
+        OrAllFilters = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "OrAllFilters"),
+            type = "list",
+            name = "OrAllFilters",
+            target_id = prelude.Document.id,
+            list_member = M.OpportunitySearchFilter,
+        }),
+        NotFilter = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "NotFilter"),
+            type = "structure",
+            name = "NotFilter",
+            target_id = id.from(_N, "OpportunitySearchFilter"),
+            target = M.OpportunitySearchFilter,
+        }),
+        EqualsTo = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "EqualsTo"),
+            type = "structure",
+            name = "EqualsTo",
+            target_id = id.from(_N, "OpportunitySearchPredicate"),
+            target = M.OpportunitySearchPredicate,
+        }),
+        ContainsAny = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "ContainsAny"),
+            type = "structure",
+            name = "ContainsAny",
+            target_id = id.from(_N, "OpportunitySearchPredicate"),
+            target = M.OpportunitySearchPredicate,
+        }),
+        ContainsAll = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "ContainsAll"),
+            type = "structure",
+            name = "ContainsAll",
+            target_id = id.from(_N, "OpportunitySearchPredicate"),
+            target = M.OpportunitySearchPredicate,
+        }),
+        GreaterThan = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "GreaterThan"),
+            type = "structure",
+            name = "GreaterThan",
+            target_id = id.from(_N, "OpportunitySearchPredicate"),
+            target = M.OpportunitySearchPredicate,
+        }),
+        GreaterThanOrEquals = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "GreaterThanOrEquals"),
+            type = "structure",
+            name = "GreaterThanOrEquals",
+            target_id = id.from(_N, "OpportunitySearchPredicate"),
+            target = M.OpportunitySearchPredicate,
+        }),
+        LessThan = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "LessThan"),
+            type = "structure",
+            name = "LessThan",
+            target_id = id.from(_N, "OpportunitySearchPredicate"),
+            target = M.OpportunitySearchPredicate,
+        }),
+        LessThanOrEquals = schema.new({
+            id = id.from(_N, "OpportunitySearchFilter", "LessThanOrEquals"),
+            type = "structure",
+            name = "LessThanOrEquals",
+            target_id = id.from(_N, "OpportunitySearchPredicate"),
+            target = M.OpportunitySearchPredicate,
+        }),
+    },
+})
+
+M.GetCustomerAccountStatisticsInput = schema.new({
+    id = id.from(_N, "GetCustomerAccountStatisticsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetCustomerAccountStatisticsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Filter = schema.new({
+            id = id.from(_N, "GetCustomerAccountStatisticsInput", "Filter"),
+            type = "structure",
+            name = "Filter",
+            target_id = id.from(_N, "Filter"),
+            target = M.Filter,
+        }),
+        Aggregations = schema.new({
+            id = id.from(_N, "GetCustomerAccountStatisticsInput", "Aggregations"),
+            type = "list",
+            name = "Aggregations",
+            target_id = prelude.Document.id,
+            list_member = M.AggregationRequest,
+        }),
+        IncludeMissing = schema.new({
+            id = id.from(_N, "GetCustomerAccountStatisticsInput", "IncludeMissing"),
+            type = "boolean",
+            name = "IncludeMissing",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.SearchCustomerAccountsInput = schema.new({
+    id = id.from(_N, "SearchCustomerAccountsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "SearchCustomerAccountsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Filter = schema.new({
+            id = id.from(_N, "SearchCustomerAccountsInput", "Filter"),
+            type = "structure",
+            name = "Filter",
+            target_id = id.from(_N, "Filter"),
+            target = M.Filter,
+        }),
+        Sort = schema.new({
+            id = id.from(_N, "SearchCustomerAccountsInput", "Sort"),
+            type = "structure",
+            name = "Sort",
+            target_id = id.from(_N, "CustomerAccountSort"),
+            target = M.CustomerAccountSort,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "SearchCustomerAccountsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchCustomerAccountsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SearchEngagementsInput = schema.new({
+    id = id.from(_N, "SearchEngagementsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "SearchEngagementsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Keyword = schema.new({
+            id = id.from(_N, "SearchEngagementsInput", "Keyword"),
+            type = "string",
+            name = "Keyword",
+            target_id = prelude.String.id,
+        }),
+        Filter = schema.new({
+            id = id.from(_N, "SearchEngagementsInput", "Filter"),
+            type = "structure",
+            name = "Filter",
+            target_id = id.from(_N, "EngagementSearchFilter"),
+            target = M.EngagementSearchFilter,
+        }),
+        GroupId = schema.new({
+            id = id.from(_N, "SearchEngagementsInput", "GroupId"),
+            type = "string",
+            name = "GroupId",
+            target_id = prelude.String.id,
+        }),
+        Sort = schema.new({
+            id = id.from(_N, "SearchEngagementsInput", "Sort"),
+            type = "structure",
+            name = "Sort",
+            target_id = id.from(_N, "EngagementSearchSort"),
+            target = M.EngagementSearchSort,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "SearchEngagementsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchEngagementsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SearchOpportunitiesInput = schema.new({
+    id = id.from(_N, "SearchOpportunitiesRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "SearchOpportunitiesInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "SearchOpportunitiesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchOpportunitiesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        Keyword = schema.new({
+            id = id.from(_N, "SearchOpportunitiesInput", "Keyword"),
+            type = "string",
+            name = "Keyword",
+            target_id = prelude.String.id,
+        }),
+        Filter = schema.new({
+            id = id.from(_N, "SearchOpportunitiesInput", "Filter"),
+            type = "structure",
+            name = "Filter",
+            target_id = id.from(_N, "OpportunitySearchFilter"),
+            target = M.OpportunitySearchFilter,
+        }),
+        Sort = schema.new({
+            id = id.from(_N, "SearchOpportunitiesInput", "Sort"),
+            type = "structure",
+            name = "Sort",
+            target_id = id.from(_N, "OpportunitySearchSort"),
+            target = M.OpportunitySearchSort,
+        }),
+    },
+})
+
 -- Fix forward references for recursive schemas
 for _, _s in pairs(M) do
     local s = _s as {string:any}
@@ -7611,6 +11126,18 @@ M.AssociateOpportunity = schema.operation({
     output = M.AssociateOpportunityOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/AssociateOpportunity" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateCustomerAccount = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "CreateCustomerAccount"),
+    input = M.CreateCustomerAccountInput,
+    output = M.CreateCustomerAccountOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/CreateCustomerAccount" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -7689,6 +11216,18 @@ M.CreateResourceSnapshotJob = schema.operation({
     },
 })
 
+M.DeleteCustomerAccount = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "DeleteCustomerAccount"),
+    input = M.DeleteCustomerAccountInput,
+    output = M.DeleteCustomerAccountOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/DeleteCustomerAccount" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteResourceSnapshotJob = schema.operation({
     id = id.from("com.amazonaws.partnercentralselling", "DeleteResourceSnapshotJob"),
     input = M.DeleteResourceSnapshotJobInput,
@@ -7725,6 +11264,54 @@ M.GetAwsOpportunitySummary = schema.operation({
     },
 })
 
+M.GetCustomerAccount = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "GetCustomerAccount"),
+    input = M.GetCustomerAccountInput,
+    output = M.GetCustomerAccountOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetCustomerAccount" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetCustomerAccountBulkJob = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "GetCustomerAccountBulkJob"),
+    input = M.GetCustomerAccountBulkJobInput,
+    output = M.GetCustomerAccountBulkJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetCustomerAccountBulkJob" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetCustomerAccountBulkJobReportUrl = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "GetCustomerAccountBulkJobReportUrl"),
+    input = M.GetCustomerAccountBulkJobReportUrlInput,
+    output = M.GetCustomerAccountBulkJobReportUrlOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetCustomerAccountBulkJobReportUrl" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetCustomerAccountStatistics = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "GetCustomerAccountStatistics"),
+    input = M.GetCustomerAccountStatisticsInput,
+    output = M.GetCustomerAccountStatisticsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetCustomerAccountStatistics" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetEngagement = schema.operation({
     id = id.from("com.amazonaws.partnercentralselling", "GetEngagement"),
     input = M.GetEngagementInput,
@@ -7755,6 +11342,18 @@ M.GetOpportunity = schema.operation({
     output = M.GetOpportunityOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/GetOpportunity" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetOpportunityBulkJobReportUrl = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "GetOpportunityBulkJobReportUrl"),
+    input = M.GetOpportunityBulkJobReportUrlInput,
+    output = M.GetOpportunityBulkJobReportUrlOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetOpportunityBulkJobReportUrl" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -7809,6 +11408,30 @@ M.GetSellingSystemSettings = schema.operation({
     },
 })
 
+M.ListCustomerAccountBulkJobResults = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "ListCustomerAccountBulkJobResults"),
+    input = M.ListCustomerAccountBulkJobResultsInput,
+    output = M.ListCustomerAccountBulkJobResultsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListCustomerAccountBulkJobResults" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListCustomerAccountBulkJobs = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "ListCustomerAccountBulkJobs"),
+    input = M.ListCustomerAccountBulkJobsInput,
+    output = M.ListCustomerAccountBulkJobsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListCustomerAccountBulkJobs" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListEngagementByAcceptingInvitationTasks = schema.operation({
     id = id.from("com.amazonaws.partnercentralselling", "ListEngagementByAcceptingInvitationTasks"),
     input = M.ListEngagementByAcceptingInvitationTasksInput,
@@ -7827,6 +11450,18 @@ M.ListEngagementFromOpportunityTasks = schema.operation({
     output = M.ListEngagementFromOpportunityTasksOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/ListEngagementFromOpportunityTasks" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListEngagementGroups = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "ListEngagementGroups"),
+    input = M.ListEngagementGroupsInput,
+    output = M.ListEngagementGroupsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListEngagementGroups" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -7887,6 +11522,30 @@ M.ListOpportunities = schema.operation({
     output = M.ListOpportunitiesOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/ListOpportunities" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListOpportunityBulkJobResults = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "ListOpportunityBulkJobResults"),
+    input = M.ListOpportunityBulkJobResultsInput,
+    output = M.ListOpportunityBulkJobResultsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListOpportunityBulkJobResults" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListOpportunityBulkJobs = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "ListOpportunityBulkJobs"),
+    input = M.ListOpportunityBulkJobsInput,
+    output = M.ListOpportunityBulkJobsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/ListOpportunityBulkJobs" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -7989,6 +11648,54 @@ M.RejectEngagementInvitation = schema.operation({
     },
 })
 
+M.SearchCustomerAccounts = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "SearchCustomerAccounts"),
+    input = M.SearchCustomerAccountsInput,
+    output = M.SearchCustomerAccountsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/SearchCustomerAccounts" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.SearchEngagements = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "SearchEngagements"),
+    input = M.SearchEngagementsInput,
+    output = M.SearchEngagementsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/SearchEngagements" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.SearchOpportunities = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "SearchOpportunities"),
+    input = M.SearchOpportunitiesInput,
+    output = M.SearchOpportunitiesOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/SearchOpportunities" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartCustomerAccountBulkJob = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "StartCustomerAccountBulkJob"),
+    input = M.StartCustomerAccountBulkJobInput,
+    output = M.StartCustomerAccountBulkJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/StartCustomerAccountBulkJob" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.StartEngagementByAcceptingInvitationTask = schema.operation({
     id = id.from("com.amazonaws.partnercentralselling", "StartEngagementByAcceptingInvitationTask"),
     input = M.StartEngagementByAcceptingInvitationTaskInput,
@@ -8007,6 +11714,18 @@ M.StartEngagementFromOpportunityTask = schema.operation({
     output = M.StartEngagementFromOpportunityTaskOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/StartEngagementFromOpportunityTask" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartOpportunityBulkJob = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "StartOpportunityBulkJob"),
+    input = M.StartOpportunityBulkJobInput,
+    output = M.StartOpportunityBulkJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/StartOpportunityBulkJob" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -8091,6 +11810,18 @@ M.UntagResource = schema.operation({
     output = M.UntagResourceOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/UntagResource" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateCustomerAccount = schema.operation({
+    id = id.from("com.amazonaws.partnercentralselling", "UpdateCustomerAccount"),
+    input = M.UpdateCustomerAccountInput,
+    output = M.UpdateCustomerAccountOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/UpdateCustomerAccount" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -24,23 +24,34 @@ local record Client
     copySnapshotAndUpdateVolume: function(Client, types.CopySnapshotAndUpdateVolumeInput, ? base_client.InvokeOptions): async.Operation<types.CopySnapshotAndUpdateVolumeOutput>
     createAndAttachS3AccessPoint: function(Client, types.CreateAndAttachS3AccessPointInput, ? base_client.InvokeOptions): async.Operation<types.CreateAndAttachS3AccessPointOutput>
     createBackup: function(Client, types.CreateBackupInput, ? base_client.InvokeOptions): async.Operation<types.CreateBackupOutput>
+    createClusterPeer: function(Client, types.CreateClusterPeerInput, ? base_client.InvokeOptions): async.Operation<types.CreateClusterPeerOutput>
     createDataRepositoryAssociation: function(Client, types.CreateDataRepositoryAssociationInput, ? base_client.InvokeOptions): async.Operation<types.CreateDataRepositoryAssociationOutput>
     createDataRepositoryTask: function(Client, types.CreateDataRepositoryTaskInput, ? base_client.InvokeOptions): async.Operation<types.CreateDataRepositoryTaskOutput>
     createFileCache: function(Client, types.CreateFileCacheInput, ? base_client.InvokeOptions): async.Operation<types.CreateFileCacheOutput>
     createFileSystem: function(Client, types.CreateFileSystemInput, ? base_client.InvokeOptions): async.Operation<types.CreateFileSystemOutput>
     createFileSystemFromBackup: function(Client, types.CreateFileSystemFromBackupInput, ? base_client.InvokeOptions): async.Operation<types.CreateFileSystemFromBackupOutput>
+    createSnapmirrorPolicy: function(Client, types.CreateSnapmirrorPolicyInput, ? base_client.InvokeOptions): async.Operation<types.CreateSnapmirrorPolicyOutput>
+    createSnapmirrorRelationship: function(Client, types.CreateSnapmirrorRelationshipInput, ? base_client.InvokeOptions): async.Operation<types.CreateSnapmirrorRelationshipOutput>
     createSnapshot: function(Client, types.CreateSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.CreateSnapshotOutput>
+    createSnapshotPolicy: function(Client, types.CreateSnapshotPolicyInput, ? base_client.InvokeOptions): async.Operation<types.CreateSnapshotPolicyOutput>
     createStorageVirtualMachine: function(Client, types.CreateStorageVirtualMachineInput, ? base_client.InvokeOptions): async.Operation<types.CreateStorageVirtualMachineOutput>
+    createStorageVirtualMachinePeer: function(Client, types.CreateStorageVirtualMachinePeerInput, ? base_client.InvokeOptions): async.Operation<types.CreateStorageVirtualMachinePeerOutput>
     createVolume: function(Client, types.CreateVolumeInput, ? base_client.InvokeOptions): async.Operation<types.CreateVolumeOutput>
     createVolumeFromBackup: function(Client, types.CreateVolumeFromBackupInput, ? base_client.InvokeOptions): async.Operation<types.CreateVolumeFromBackupOutput>
     deleteBackup: function(Client, types.DeleteBackupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBackupOutput>
+    deleteClusterPeer: function(Client, types.DeleteClusterPeerInput, ? base_client.InvokeOptions): async.Operation<types.DeleteClusterPeerOutput>
     deleteDataRepositoryAssociation: function(Client, types.DeleteDataRepositoryAssociationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDataRepositoryAssociationOutput>
     deleteFileCache: function(Client, types.DeleteFileCacheInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFileCacheOutput>
     deleteFileSystem: function(Client, types.DeleteFileSystemInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFileSystemOutput>
+    deleteSnapmirrorPolicy: function(Client, types.DeleteSnapmirrorPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSnapmirrorPolicyOutput>
+    deleteSnapmirrorRelationship: function(Client, types.DeleteSnapmirrorRelationshipInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSnapmirrorRelationshipOutput>
     deleteSnapshot: function(Client, types.DeleteSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSnapshotOutput>
+    deleteSnapshotPolicy: function(Client, types.DeleteSnapshotPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSnapshotPolicyOutput>
     deleteStorageVirtualMachine: function(Client, types.DeleteStorageVirtualMachineInput, ? base_client.InvokeOptions): async.Operation<types.DeleteStorageVirtualMachineOutput>
+    deleteStorageVirtualMachinePeer: function(Client, types.DeleteStorageVirtualMachinePeerInput, ? base_client.InvokeOptions): async.Operation<types.DeleteStorageVirtualMachinePeerOutput>
     deleteVolume: function(Client, types.DeleteVolumeInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVolumeOutput>
     describeBackups: function(Client, types.DescribeBackupsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeBackupsOutput>
+    describeClusterPeers: function(Client, types.DescribeClusterPeersInput, ? base_client.InvokeOptions): async.Operation<types.DescribeClusterPeersOutput>
     describeDataRepositoryAssociations: function(Client, types.DescribeDataRepositoryAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDataRepositoryAssociationsOutput>
     describeDataRepositoryTasks: function(Client, types.DescribeDataRepositoryTasksInput, ? base_client.InvokeOptions): async.Operation<types.DescribeDataRepositoryTasksOutput>
     describeFileCaches: function(Client, types.DescribeFileCachesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeFileCachesOutput>
@@ -48,7 +59,11 @@ local record Client
     describeFileSystems: function(Client, types.DescribeFileSystemsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeFileSystemsOutput>
     describeS3AccessPointAttachments: function(Client, types.DescribeS3AccessPointAttachmentsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeS3AccessPointAttachmentsOutput>
     describeSharedVpcConfiguration: function(Client, types.DescribeSharedVpcConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSharedVpcConfigurationOutput>
+    describeSnapmirrorPolicies: function(Client, types.DescribeSnapmirrorPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSnapmirrorPoliciesOutput>
+    describeSnapmirrorRelationships: function(Client, types.DescribeSnapmirrorRelationshipsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSnapmirrorRelationshipsOutput>
+    describeSnapshotPolicies: function(Client, types.DescribeSnapshotPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSnapshotPoliciesOutput>
     describeSnapshots: function(Client, types.DescribeSnapshotsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeSnapshotsOutput>
+    describeStorageVirtualMachinePeers: function(Client, types.DescribeStorageVirtualMachinePeersInput, ? base_client.InvokeOptions): async.Operation<types.DescribeStorageVirtualMachinePeersOutput>
     describeStorageVirtualMachines: function(Client, types.DescribeStorageVirtualMachinesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeStorageVirtualMachinesOutput>
     describeVolumes: function(Client, types.DescribeVolumesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVolumesOutput>
     detachAndDeleteS3AccessPoint: function(Client, types.DetachAndDeleteS3AccessPointInput, ? base_client.InvokeOptions): async.Operation<types.DetachAndDeleteS3AccessPointOutput>
@@ -59,12 +74,17 @@ local record Client
     startMisconfiguredStateRecovery: function(Client, types.StartMisconfiguredStateRecoveryInput, ? base_client.InvokeOptions): async.Operation<types.StartMisconfiguredStateRecoveryOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    updateClusterPeer: function(Client, types.UpdateClusterPeerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateClusterPeerOutput>
     updateDataRepositoryAssociation: function(Client, types.UpdateDataRepositoryAssociationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDataRepositoryAssociationOutput>
     updateFileCache: function(Client, types.UpdateFileCacheInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFileCacheOutput>
     updateFileSystem: function(Client, types.UpdateFileSystemInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFileSystemOutput>
     updateSharedVpcConfiguration: function(Client, types.UpdateSharedVpcConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSharedVpcConfigurationOutput>
+    updateSnapmirrorPolicy: function(Client, types.UpdateSnapmirrorPolicyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSnapmirrorPolicyOutput>
+    updateSnapmirrorRelationship: function(Client, types.UpdateSnapmirrorRelationshipInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSnapmirrorRelationshipOutput>
     updateSnapshot: function(Client, types.UpdateSnapshotInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSnapshotOutput>
+    updateSnapshotPolicy: function(Client, types.UpdateSnapshotPolicyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSnapshotPolicyOutput>
     updateStorageVirtualMachine: function(Client, types.UpdateStorageVirtualMachineInput, ? base_client.InvokeOptions): async.Operation<types.UpdateStorageVirtualMachineOutput>
+    updateStorageVirtualMachinePeer: function(Client, types.UpdateStorageVirtualMachinePeerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateStorageVirtualMachinePeerOutput>
     updateVolume: function(Client, types.UpdateVolumeInput, ? base_client.InvokeOptions): async.Operation<types.UpdateVolumeOutput>
 end
 
@@ -134,6 +154,10 @@ function C:createBackup(input: types.CreateBackupInput, options?: base_client.In
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBackup as schema.OperationSchema, input, options) as async.Operation<types.CreateBackupOutput>
 end
 
+function C:createClusterPeer(input: types.CreateClusterPeerInput, options?: base_client.InvokeOptions): async.Operation<types.CreateClusterPeerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateClusterPeer as schema.OperationSchema, input, options) as async.Operation<types.CreateClusterPeerOutput>
+end
+
 function C:createDataRepositoryAssociation(input: types.CreateDataRepositoryAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDataRepositoryAssociationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDataRepositoryAssociation as schema.OperationSchema, input, options) as async.Operation<types.CreateDataRepositoryAssociationOutput>
 end
@@ -154,12 +178,28 @@ function C:createFileSystemFromBackup(input: types.CreateFileSystemFromBackupInp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateFileSystemFromBackup as schema.OperationSchema, input, options) as async.Operation<types.CreateFileSystemFromBackupOutput>
 end
 
+function C:createSnapmirrorPolicy(input: types.CreateSnapmirrorPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSnapmirrorPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSnapmirrorPolicy as schema.OperationSchema, input, options) as async.Operation<types.CreateSnapmirrorPolicyOutput>
+end
+
+function C:createSnapmirrorRelationship(input: types.CreateSnapmirrorRelationshipInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSnapmirrorRelationshipOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSnapmirrorRelationship as schema.OperationSchema, input, options) as async.Operation<types.CreateSnapmirrorRelationshipOutput>
+end
+
 function C:createSnapshot(input: types.CreateSnapshotInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSnapshotOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSnapshot as schema.OperationSchema, input, options) as async.Operation<types.CreateSnapshotOutput>
 end
 
+function C:createSnapshotPolicy(input: types.CreateSnapshotPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSnapshotPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSnapshotPolicy as schema.OperationSchema, input, options) as async.Operation<types.CreateSnapshotPolicyOutput>
+end
+
 function C:createStorageVirtualMachine(input: types.CreateStorageVirtualMachineInput, options?: base_client.InvokeOptions): async.Operation<types.CreateStorageVirtualMachineOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateStorageVirtualMachine as schema.OperationSchema, input, options) as async.Operation<types.CreateStorageVirtualMachineOutput>
+end
+
+function C:createStorageVirtualMachinePeer(input: types.CreateStorageVirtualMachinePeerInput, options?: base_client.InvokeOptions): async.Operation<types.CreateStorageVirtualMachinePeerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateStorageVirtualMachinePeer as schema.OperationSchema, input, options) as async.Operation<types.CreateStorageVirtualMachinePeerOutput>
 end
 
 function C:createVolume(input: types.CreateVolumeInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVolumeOutput>
@@ -174,6 +214,10 @@ function C:deleteBackup(input: types.DeleteBackupInput, options?: base_client.In
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteBackup as schema.OperationSchema, input, options) as async.Operation<types.DeleteBackupOutput>
 end
 
+function C:deleteClusterPeer(input: types.DeleteClusterPeerInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteClusterPeerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteClusterPeer as schema.OperationSchema, input, options) as async.Operation<types.DeleteClusterPeerOutput>
+end
+
 function C:deleteDataRepositoryAssociation(input: types.DeleteDataRepositoryAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDataRepositoryAssociationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDataRepositoryAssociation as schema.OperationSchema, input, options) as async.Operation<types.DeleteDataRepositoryAssociationOutput>
 end
@@ -186,12 +230,28 @@ function C:deleteFileSystem(input: types.DeleteFileSystemInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteFileSystem as schema.OperationSchema, input, options) as async.Operation<types.DeleteFileSystemOutput>
 end
 
+function C:deleteSnapmirrorPolicy(input: types.DeleteSnapmirrorPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSnapmirrorPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSnapmirrorPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteSnapmirrorPolicyOutput>
+end
+
+function C:deleteSnapmirrorRelationship(input: types.DeleteSnapmirrorRelationshipInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSnapmirrorRelationshipOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSnapmirrorRelationship as schema.OperationSchema, input, options) as async.Operation<types.DeleteSnapmirrorRelationshipOutput>
+end
+
 function C:deleteSnapshot(input: types.DeleteSnapshotInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSnapshotOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSnapshot as schema.OperationSchema, input, options) as async.Operation<types.DeleteSnapshotOutput>
 end
 
+function C:deleteSnapshotPolicy(input: types.DeleteSnapshotPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSnapshotPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSnapshotPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteSnapshotPolicyOutput>
+end
+
 function C:deleteStorageVirtualMachine(input: types.DeleteStorageVirtualMachineInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteStorageVirtualMachineOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteStorageVirtualMachine as schema.OperationSchema, input, options) as async.Operation<types.DeleteStorageVirtualMachineOutput>
+end
+
+function C:deleteStorageVirtualMachinePeer(input: types.DeleteStorageVirtualMachinePeerInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteStorageVirtualMachinePeerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteStorageVirtualMachinePeer as schema.OperationSchema, input, options) as async.Operation<types.DeleteStorageVirtualMachinePeerOutput>
 end
 
 function C:deleteVolume(input: types.DeleteVolumeInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVolumeOutput>
@@ -200,6 +260,10 @@ end
 
 function C:describeBackups(input: types.DescribeBackupsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeBackupsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeBackups as schema.OperationSchema, input, options) as async.Operation<types.DescribeBackupsOutput>
+end
+
+function C:describeClusterPeers(input: types.DescribeClusterPeersInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeClusterPeersOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeClusterPeers as schema.OperationSchema, input, options) as async.Operation<types.DescribeClusterPeersOutput>
 end
 
 function C:describeDataRepositoryAssociations(input: types.DescribeDataRepositoryAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeDataRepositoryAssociationsOutput>
@@ -230,8 +294,24 @@ function C:describeSharedVpcConfiguration(input: types.DescribeSharedVpcConfigur
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSharedVpcConfiguration as schema.OperationSchema, input, options) as async.Operation<types.DescribeSharedVpcConfigurationOutput>
 end
 
+function C:describeSnapmirrorPolicies(input: types.DescribeSnapmirrorPoliciesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeSnapmirrorPoliciesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSnapmirrorPolicies as schema.OperationSchema, input, options) as async.Operation<types.DescribeSnapmirrorPoliciesOutput>
+end
+
+function C:describeSnapmirrorRelationships(input: types.DescribeSnapmirrorRelationshipsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeSnapmirrorRelationshipsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSnapmirrorRelationships as schema.OperationSchema, input, options) as async.Operation<types.DescribeSnapmirrorRelationshipsOutput>
+end
+
+function C:describeSnapshotPolicies(input: types.DescribeSnapshotPoliciesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeSnapshotPoliciesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSnapshotPolicies as schema.OperationSchema, input, options) as async.Operation<types.DescribeSnapshotPoliciesOutput>
+end
+
 function C:describeSnapshots(input: types.DescribeSnapshotsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeSnapshotsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeSnapshots as schema.OperationSchema, input, options) as async.Operation<types.DescribeSnapshotsOutput>
+end
+
+function C:describeStorageVirtualMachinePeers(input: types.DescribeStorageVirtualMachinePeersInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeStorageVirtualMachinePeersOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeStorageVirtualMachinePeers as schema.OperationSchema, input, options) as async.Operation<types.DescribeStorageVirtualMachinePeersOutput>
 end
 
 function C:describeStorageVirtualMachines(input: types.DescribeStorageVirtualMachinesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeStorageVirtualMachinesOutput>
@@ -274,6 +354,10 @@ function C:untagResource(input: types.UntagResourceInput, options?: base_client.
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
 end
 
+function C:updateClusterPeer(input: types.UpdateClusterPeerInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateClusterPeerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateClusterPeer as schema.OperationSchema, input, options) as async.Operation<types.UpdateClusterPeerOutput>
+end
+
 function C:updateDataRepositoryAssociation(input: types.UpdateDataRepositoryAssociationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateDataRepositoryAssociationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateDataRepositoryAssociation as schema.OperationSchema, input, options) as async.Operation<types.UpdateDataRepositoryAssociationOutput>
 end
@@ -290,12 +374,28 @@ function C:updateSharedVpcConfiguration(input: types.UpdateSharedVpcConfiguratio
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSharedVpcConfiguration as schema.OperationSchema, input, options) as async.Operation<types.UpdateSharedVpcConfigurationOutput>
 end
 
+function C:updateSnapmirrorPolicy(input: types.UpdateSnapmirrorPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSnapmirrorPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSnapmirrorPolicy as schema.OperationSchema, input, options) as async.Operation<types.UpdateSnapmirrorPolicyOutput>
+end
+
+function C:updateSnapmirrorRelationship(input: types.UpdateSnapmirrorRelationshipInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSnapmirrorRelationshipOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSnapmirrorRelationship as schema.OperationSchema, input, options) as async.Operation<types.UpdateSnapmirrorRelationshipOutput>
+end
+
 function C:updateSnapshot(input: types.UpdateSnapshotInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSnapshotOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSnapshot as schema.OperationSchema, input, options) as async.Operation<types.UpdateSnapshotOutput>
 end
 
+function C:updateSnapshotPolicy(input: types.UpdateSnapshotPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSnapshotPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSnapshotPolicy as schema.OperationSchema, input, options) as async.Operation<types.UpdateSnapshotPolicyOutput>
+end
+
 function C:updateStorageVirtualMachine(input: types.UpdateStorageVirtualMachineInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateStorageVirtualMachineOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateStorageVirtualMachine as schema.OperationSchema, input, options) as async.Operation<types.UpdateStorageVirtualMachineOutput>
+end
+
+function C:updateStorageVirtualMachinePeer(input: types.UpdateStorageVirtualMachinePeerInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateStorageVirtualMachinePeerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateStorageVirtualMachinePeer as schema.OperationSchema, input, options) as async.Operation<types.UpdateStorageVirtualMachinePeerOutput>
 end
 
 function C:updateVolume(input: types.UpdateVolumeInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateVolumeOutput>

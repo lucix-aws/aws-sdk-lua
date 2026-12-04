@@ -260,6 +260,25 @@ local record M
         businessNumber: string
     end
 
+    -- Contains additional tax information associated with your Tax Registration Number (TRN) in New Zealand, such as the Peppol ID used for electronic invoicing (e-invoicing).
+    record NewZealandAdditionalInfo
+        -- The Peppol ID used for electronic invoicing (e-invoicing) in New Zealand. Must be your 13-digit New Zealand Business Number (NZBN), without the 0088 scheme prefix. Only accepted when the sector is Government.
+        peppolId: string
+    end
+
+    enum NorwayTaxRegistrationNumberType
+        "TaxRegistrationNumber"
+        "LocalRegistrationNumber"
+    end
+
+    -- Contains additional tax information associated with your Tax Registration Number (TRN) in Norway, such as the tax registration number type and the Peppol ID used for electronic invoicing (e-invoicing).
+    record NorwayAdditionalInfo
+        -- Treated as TaxRegistrationNumber when absent.
+        taxRegistrationNumberType: string
+        -- The Peppol ID used for electronic invoicing (e-invoicing) in Norway. Must be a valid 9-digit Norwegian Organisation Number, without the 0192 scheme prefix.
+        peppolId: string
+    end
+
     -- Additional tax information associated with your TRN in the Philippines.
     record PhilippinesAdditionalInfo
         -- Indicates whether the account is VAT-registered with the Philippines Bureau of Internal Revenue (BIR).
@@ -358,6 +377,23 @@ local record M
         ukraineTrnType: string
     end
 
+    enum UaeTaxRegistrationNumberType
+        "VATTaxRegistrationNumber"
+        "LocalTaxRegistrationNumber"
+    end
+
+    -- Contains additional tax information associated with your Tax Registration Number (TRN) in the United Arab Emirates, such as the TRN type and the Peppol ID used for electronic invoicing (e-invoicing).
+    record UnitedArabEmiratesAdditionalInfo
+        -- The type of your TRN in the United Arab Emirates. Valid values are VATTaxRegistrationNumber and LocalTaxRegistrationNumber (Corporate Tax). This field must be provided.
+        taxRegistrationNumberType: string
+        -- The Peppol ID used for electronic invoicing (e-invoicing) in the United Arab Emirates. Optional. Must be a 10-digit number.
+        peppolId: string
+        -- Your trade license number in the United Arab Emirates. Optional. Must be a 10-digit number.
+        tradeLicenseNumber: string
+        -- Your Emirates ID. Optional. Must be in the format 784-YYYY-NNNNNNN-N.
+        emiratesId: string
+    end
+
     enum UzbekistanTaxRegistrationNumberType
         "Business"
         "Individual"
@@ -373,14 +409,16 @@ local record M
 
     -- Additional tax information to specify for a TRN in Vietnam.
     record VietnamAdditionalInfo
-        -- The enterprise identification number for tax registration. This field must be provided for successful API operation.
+        -- The enterprise identification number for tax registration. Required when vatCreditMethod is true; must not be specified when it is false.
         enterpriseIdentificationNumber: string
-        -- The electronic transaction code number on the tax return document. This field must be provided for successful API operation.
+        -- The electronic transaction code number on the tax return document. Required when vatCreditMethod is true; must not be specified when it is false.
         electronicTransactionCodeNumber: string
-        -- The payment voucher number on the tax return payment document. This field must be provided for successful API operation.
+        -- The payment voucher number on the tax return payment document. Required when vatCreditMethod is true; must not be specified when it is false.
         paymentVoucherNumber: string
-        -- The date on the tax return payment document. This field must be provided for successful API operation.
+        -- The date on the tax return payment document. Required when vatCreditMethod is true; must not be specified when it is false.
         paymentVoucherNumberDate: string
+        -- Whether your business applies the VAT credit method in Vietnam. Specify true for a business (sector Business) or false for an individual (sector Individual).
+        vatCreditMethod: boolean
     end
 
     -- Additional tax information associated with your TRN. The Tax Settings API returns country-specific information in the response when any additional information is present with your TRN for the following countries.
@@ -443,6 +481,12 @@ local record M
         mexicoAdditionalInfo: MexicoAdditionalInfo
         -- Additional tax information associated with your Tax Registration Number (TRN) in Colombia.
         colombiaAdditionalInfo: ColombiaAdditionalInfo
+        -- Additional tax information associated with your Tax Registration Number (TRN) in the United Arab Emirates.
+        unitedArabEmiratesAdditionalInfo: UnitedArabEmiratesAdditionalInfo
+        -- Additional tax information associated with your Tax Registration Number (TRN) in Norway.
+        norwayAdditionalInfo: NorwayAdditionalInfo
+        -- Additional tax information associated with your Tax Registration Number (TRN) in New Zealand.
+        newZealandAdditionalInfo: NewZealandAdditionalInfo
     end
 
     enum TaxRegistrationType
@@ -580,6 +624,12 @@ local record M
         germanyAdditionalInfo: GermanyAdditionalInfo
         -- Additional tax information to specify for a Tax Registration Number (TRN) in Mexico.
         mexicoAdditionalInfo: MexicoAdditionalInfo
+        -- Additional tax information to specify for a Tax Registration Number (TRN) in the United Arab Emirates.
+        unitedArabEmiratesAdditionalInfo: UnitedArabEmiratesAdditionalInfo
+        -- Additional tax information to specify for a Tax Registration Number (TRN) in Norway.
+        norwayAdditionalInfo: NorwayAdditionalInfo
+        -- Additional tax information to specify for a Tax Registration Number (TRN) in New Zealand.
+        newZealandAdditionalInfo: NewZealandAdditionalInfo
     end
 
     -- Failed to upload the tax exemption document to Amazon Web Services Support case.

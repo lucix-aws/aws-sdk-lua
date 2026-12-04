@@ -22,4 +22,22 @@ function M.items_list_discoverable_registry_records(client, input)
     })
 end
 
+--- Returns a page iterator for searchDiscoverableRegistryRecords.
+function M.pages_search_discoverable_registry_records(client, input)
+    return paginator.pages(client, "searchDiscoverableRegistryRecords", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "registryRecords",
+    })
+end
+
+--- Returns an item iterator for searchDiscoverableRegistryRecords.
+function M.items_search_discoverable_registry_records(client, input)
+    return paginator.items(client, "searchDiscoverableRegistryRecords", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "registryRecords",
+    })
+end
+
 return M

@@ -38,6 +38,7 @@ local record Client
     putRawEvents: function(Client, types.PutRawEventsInput, ? base_client.InvokeOptions): async.Operation<types.PutRawEventsOutput>
     putResourcePolicy: function(Client, types.PutResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
     revokeResource: function(Client, types.RevokeResourceInput, ? base_client.InvokeOptions): async.Operation<types.RevokeResourceOutput>
+    rotateWebhookCredentials: function(Client, types.RotateWebhookCredentialsInput, ? base_client.InvokeOptions): async.Operation<types.RotateWebhookCredentialsOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateEventBus: function(Client, types.UpdateEventBusInput, ? base_client.InvokeOptions): async.Operation<types.UpdateEventBusOutput>
@@ -165,6 +166,10 @@ end
 
 function C:revokeResource(input: types.RevokeResourceInput, options?: base_client.InvokeOptions): async.Operation<types.RevokeResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RevokeResource as schema.OperationSchema, input, options) as async.Operation<types.RevokeResourceOutput>
+end
+
+function C:rotateWebhookCredentials(input: types.RotateWebhookCredentialsInput, options?: base_client.InvokeOptions): async.Operation<types.RotateWebhookCredentialsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RotateWebhookCredentials as schema.OperationSchema, input, options) as async.Operation<types.RotateWebhookCredentialsOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>

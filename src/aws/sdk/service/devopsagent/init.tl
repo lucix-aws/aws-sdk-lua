@@ -43,6 +43,7 @@ local record Client
     getAssetFile: function(Client, types.GetAssetFileInput, ? base_client.InvokeOptions): async.Operation<types.GetAssetFileOutput>
     getAssociation: function(Client, types.GetAssociationInput, ? base_client.InvokeOptions): async.Operation<types.GetAssociationOutput>
     getBacklogTask: function(Client, types.GetBacklogTaskInput, ? base_client.InvokeOptions): async.Operation<types.GetBacklogTaskOutput>
+    getChat: function(Client, types.GetChatInput, ? base_client.InvokeOptions): async.Operation<types.GetChatOutput>
     getOperatorApp: function(Client, types.GetOperatorAppInput, ? base_client.InvokeOptions): async.Operation<types.GetOperatorAppOutput>
     getRecommendation: function(Client, types.GetRecommendationInput, ? base_client.InvokeOptions): async.Operation<types.GetRecommendationOutput>
     getService: function(Client, types.GetServiceInput, ? base_client.InvokeOptions): async.Operation<types.GetServiceOutput>
@@ -75,6 +76,7 @@ local record Client
     updateAssetFile: function(Client, types.UpdateAssetFileInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAssetFileOutput>
     updateAssociation: function(Client, types.UpdateAssociationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAssociationOutput>
     updateBacklogTask: function(Client, types.UpdateBacklogTaskInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBacklogTaskOutput>
+    updateChat: function(Client, types.UpdateChatInput, ? base_client.InvokeOptions): async.Operation<types.UpdateChatOutput>
     updateGoal: function(Client, types.UpdateGoalInput, ? base_client.InvokeOptions): async.Operation<types.UpdateGoalOutput>
     updateOperatorAppIdpConfig: function(Client, types.UpdateOperatorAppIdpConfigInput, ? base_client.InvokeOptions): async.Operation<types.UpdateOperatorAppIdpConfigOutput>
     updatePrivateConnectionCertificate: function(Client, types.UpdatePrivateConnectionCertificateInput, ? base_client.InvokeOptions): async.Operation<types.UpdatePrivateConnectionCertificateOutput>
@@ -225,6 +227,10 @@ function C:getBacklogTask(input: types.GetBacklogTaskInput, options?: base_clien
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBacklogTask as schema.OperationSchema, input, options) as async.Operation<types.GetBacklogTaskOutput>
 end
 
+function C:getChat(input: types.GetChatInput, options?: base_client.InvokeOptions): async.Operation<types.GetChatOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetChat as schema.OperationSchema, input, options) as async.Operation<types.GetChatOutput>
+end
+
 function C:getOperatorApp(input: types.GetOperatorAppInput, options?: base_client.InvokeOptions): async.Operation<types.GetOperatorAppOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetOperatorApp as schema.OperationSchema, input, options) as async.Operation<types.GetOperatorAppOutput>
 end
@@ -351,6 +357,10 @@ end
 
 function C:updateBacklogTask(input: types.UpdateBacklogTaskInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateBacklogTaskOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateBacklogTask as schema.OperationSchema, input, options) as async.Operation<types.UpdateBacklogTaskOutput>
+end
+
+function C:updateChat(input: types.UpdateChatInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateChatOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateChat as schema.OperationSchema, input, options) as async.Operation<types.UpdateChatOutput>
 end
 
 function C:updateGoal(input: types.UpdateGoalInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateGoalOutput>

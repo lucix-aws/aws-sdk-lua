@@ -174,6 +174,8 @@ M.QuickResponseQueryValueList = schema.new({ type = "list", list_member = prelud
 
 M.QuickResponseFilterValueList = schema.new({ type = "list", list_member = prelude.String })
 
+M.ContextConfigurationList = schema.new({ type = "list", list_member = M.ContextConfigurationEntry })
+
 M.GuardrailTopicExamples = schema.new({ type = "list", list_member = prelude.String })
 
 M.Citations = schema.new({ type = "list", list_member = M.Citation })
@@ -753,6 +755,174 @@ M.NoteTakingAIAgentConfiguration = schema.new({
     },
 })
 
+M.DataRequestFulfillmentConfiguration = schema.new({
+    id = id.from(_N, "DataRequestFulfillmentConfiguration"),
+    type = "structure",
+    members = {
+        dataRequestType = schema.new({
+            id = id.from(_N, "DataRequestFulfillmentConfiguration", "dataRequestType"),
+            type = "string",
+            name = "dataRequestType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        maxSingleContextCharacters = schema.new({
+            id = id.from(_N, "DataRequestFulfillmentConfiguration", "maxSingleContextCharacters"),
+            type = "integer",
+            name = "maxSingleContextCharacters",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ContextFulfillmentConfiguration = schema.new({
+    id = id.from(_N, "ContextFulfillmentConfiguration"),
+    type = "union",
+    members = {
+        dataRequestFulfillmentConfiguration = schema.new({
+            id = id.from(_N, "ContextFulfillmentConfiguration", "dataRequestFulfillmentConfiguration"),
+            type = "structure",
+            name = "dataRequestFulfillmentConfiguration",
+            target_id = id.from(_N, "DataRequestFulfillmentConfiguration"),
+            target = M.DataRequestFulfillmentConfiguration,
+        }),
+    },
+})
+
+M.DataConfiguration = schema.new({
+    id = id.from(_N, "DataConfiguration"),
+    type = "structure",
+    members = {
+        contextFulfillmentTiming = schema.new({
+            id = id.from(_N, "DataConfiguration", "contextFulfillmentTiming"),
+            type = "string",
+            name = "contextFulfillmentTiming",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        contextFulfillmentConfiguration = schema.new({
+            id = id.from(_N, "DataConfiguration", "contextFulfillmentConfiguration"),
+            type = "union",
+            name = "contextFulfillmentConfiguration",
+            target_id = id.from(_N, "ContextFulfillmentConfiguration"),
+            target = M.ContextFulfillmentConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ContextDataDestinationConfiguration = schema.new({
+    id = id.from(_N, "ContextDataDestinationConfiguration"),
+    type = "structure",
+    members = {
+        key = schema.new({
+            id = id.from(_N, "ContextDataDestinationConfiguration", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DestinationTypeConfiguration = schema.new({
+    id = id.from(_N, "DestinationTypeConfiguration"),
+    type = "union",
+    members = {
+        contextData = schema.new({
+            id = id.from(_N, "DestinationTypeConfiguration", "contextData"),
+            type = "structure",
+            name = "contextData",
+            target_id = id.from(_N, "ContextDataDestinationConfiguration"),
+            target = M.ContextDataDestinationConfiguration,
+        }),
+    },
+})
+
+M.DestinationConfiguration = schema.new({
+    id = id.from(_N, "DestinationConfiguration"),
+    type = "structure",
+    members = {
+        destinationType = schema.new({
+            id = id.from(_N, "DestinationConfiguration", "destinationType"),
+            type = "string",
+            name = "destinationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        destination = schema.new({
+            id = id.from(_N, "DestinationConfiguration", "destination"),
+            type = "union",
+            name = "destination",
+            target_id = id.from(_N, "DestinationTypeConfiguration"),
+            target = M.DestinationTypeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ContextConfigurationEntry = schema.new({
+    id = id.from(_N, "ContextConfigurationEntry"),
+    type = "structure",
+    members = {
+        destinationConfiguration = schema.new({
+            id = id.from(_N, "ContextConfigurationEntry", "destinationConfiguration"),
+            type = "structure",
+            name = "destinationConfiguration",
+            target_id = id.from(_N, "DestinationConfiguration"),
+            target = M.DestinationConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        dataConfiguration = schema.new({
+            id = id.from(_N, "ContextConfigurationEntry", "dataConfiguration"),
+            type = "structure",
+            name = "dataConfiguration",
+            target_id = id.from(_N, "DataConfiguration"),
+            target = M.DataConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ContextConfiguration = schema.new({
+    id = id.from(_N, "ContextConfiguration"),
+    type = "structure",
+    members = {
+        entries = schema.new({
+            id = id.from(_N, "ContextConfiguration", "entries"),
+            type = "list",
+            name = "entries",
+            target_id = prelude.Document.id,
+            list_member = M.ContextConfigurationEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        maxMergedContextCharacters = schema.new({
+            id = id.from(_N, "ContextConfiguration", "maxMergedContextCharacters"),
+            type = "integer",
+            name = "maxMergedContextCharacters",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
 M.MultiAgentInstruction = schema.new({
     id = id.from(_N, "MultiAgentInstruction"),
     type = "structure",
@@ -1125,6 +1295,13 @@ M.OrchestrationAIAgentConfiguration = schema.new({
             name = "toolConfigurations",
             target_id = prelude.Document.id,
             list_member = M.ToolConfiguration,
+        }),
+        contextConfiguration = schema.new({
+            id = id.from(_N, "OrchestrationAIAgentConfiguration", "contextConfiguration"),
+            type = "structure",
+            name = "contextConfiguration",
+            target_id = id.from(_N, "ContextConfiguration"),
+            target = M.ContextConfiguration,
         }),
         multiAgentConfigurations = schema.new({
             id = id.from(_N, "OrchestrationAIAgentConfiguration", "multiAgentConfigurations"),

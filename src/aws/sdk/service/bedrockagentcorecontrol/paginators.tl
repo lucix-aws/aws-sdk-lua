@@ -4,6 +4,24 @@ local paginator = require("smithy.paginator")
 
 local M = {}
 
+--- Returns a page iterator for listAgentInsightStores.
+function M.pages_list_agent_insight_stores(client, input)
+    return paginator.pages(client, "listAgentInsightStores", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "agentInsightStores",
+    })
+end
+
+--- Returns an item iterator for listAgentInsightStores.
+function M.items_list_agent_insight_stores(client, input)
+    return paginator.items(client, "listAgentInsightStores", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "agentInsightStores",
+    })
+end
+
 --- Returns a page iterator for listAgentRuntimeEndpoints.
 function M.pages_list_agent_runtime_endpoints(client, input)
     return paginator.pages(client, "listAgentRuntimeEndpoints", input, {

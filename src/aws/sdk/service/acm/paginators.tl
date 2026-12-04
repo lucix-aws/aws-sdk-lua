@@ -112,6 +112,60 @@ function M.items_list_certificates(client, input)
     })
 end
 
+--- Returns a page iterator for listInventoryFindings.
+function M.pages_list_inventory_findings(client, input)
+    return paginator.pages(client, "listInventoryFindings", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Findings",
+    })
+end
+
+--- Returns an item iterator for listInventoryFindings.
+function M.items_list_inventory_findings(client, input)
+    return paginator.items(client, "listInventoryFindings", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Findings",
+    })
+end
+
+--- Returns a page iterator for listInventoryRelatedResources.
+function M.pages_list_inventory_related_resources(client, input)
+    return paginator.pages(client, "listInventoryRelatedResources", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "RelatedResources",
+    })
+end
+
+--- Returns an item iterator for listInventoryRelatedResources.
+function M.items_list_inventory_related_resources(client, input)
+    return paginator.items(client, "listInventoryRelatedResources", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "RelatedResources",
+    })
+end
+
+--- Returns a page iterator for listInventoryUsages.
+function M.pages_list_inventory_usages(client, input)
+    return paginator.pages(client, "listInventoryUsages", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Usages",
+    })
+end
+
+--- Returns an item iterator for listInventoryUsages.
+function M.items_list_inventory_usages(client, input)
+    return paginator.items(client, "listInventoryUsages", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Usages",
+    })
+end
+
 --- Returns a page iterator for searchCertificates.
 function M.pages_search_certificates(client, input)
     return paginator.pages(client, "searchCertificates", input, {
@@ -127,6 +181,24 @@ function M.items_search_certificates(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "Results",
+    })
+end
+
+--- Returns a page iterator for searchInventory.
+function M.pages_search_inventory(client, input)
+    return paginator.pages(client, "searchInventory", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Certificates",
+    })
+end
+
+--- Returns an item iterator for searchInventory.
+function M.items_search_inventory(client, input)
+    return paginator.items(client, "searchInventory", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Certificates",
     })
 end
 

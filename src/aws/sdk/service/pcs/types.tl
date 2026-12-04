@@ -51,6 +51,62 @@ local record M
         instanceType: string
     end
 
+    enum DeepHealthCheckOnStartProfile
+        "NONE"
+        "QUICK"
+        "MEDIUM"
+        "LONG"
+    end
+
+    enum DeepHealthCheckOnStartRepairAction
+        "AUTO"
+        "REPLACE"
+        "ISOLATE"
+        "NONE"
+    end
+
+    -- The deep health check that runs each time an instance starts, including after a reboot, before the compute node accepts jobs.
+    record DeepHealthCheckOnStart
+        -- The deep health check profile to run. Each profile other than NONE runs NVIDIA Data Center GPU Manager (DCGM) diagnostics. More thorough profiles run more tests and add more time to instance launch. A profile other than NONE requires instance types with NVIDIA GPUs. This value is required when you specify onStart. There is no default value. Valid values: NONE – Turns off the deep health check. You can't specify repairAction with this profile. QUICK – Runs basic GPU tests (DCGM diagnostics level 1). This profile adds the least time to instance launch. MEDIUM – Runs extended GPU tests (DCGM diagnostics level 2). LONG – Runs GPU stress and diagnostic tests (DCGM diagnostics level 3). This profile adds the most time to instance launch.
+        profile: string
+        -- The action that PCS takes when an instance fails the deep health check. You can't specify this value when profile is NONE. If you don't specify this value and profile isn't NONE, PCS uses AUTO. GetComputeNodeGroup doesn't return a repairAction that you didn't specify. Valid values: AUTO – PCS chooses the repair action based on the fault. REPLACE – Replaces the instance before it accepts jobs. ISOLATE – Stops new jobs on the instance and keeps the instance running until you investigate. NONE – Records the fault in Slurm and leaves the instance available for jobs.
+        repairAction: string
+    end
+
+    -- The deep health check settings of a compute node group. Deep health checks test the graphics processing units (GPUs) of an instance each time it starts, including after a reboot, before it accepts jobs. Deep health checks with a profile other than NONE require instance types with NVIDIA GPUs.
+    record DeepHealthChecks
+        -- The deep health check to run each time an instance starts, including after a reboot, before the compute node accepts jobs. If the check fails after a reboot, PCS takes the same repairAction as at launch. For example, with REPLACE, PCS replaces the instance instead of returning it to service. If the compute node group has scripts in the nodeBootstrapped stage of nodeLifecycleActions, the deep health check runs after those scripts. If a script fails and its onError setting terminates the compute node, the deep health check doesn't run. This value is required when you specify deepHealthChecks.
+        onStart: DeepHealthCheckOnStart
+    end
+
+    enum HealthMonitoringMode
+        "NONE"
+        "STANDARD"
+    end
+
+    enum HealthMonitoringRepairAction
+        "AUTO"
+        "REPLACE"
+        "ISOLATE"
+        "NONE"
+    end
+
+    -- The health monitoring settings of a compute node group. Health monitoring continuously checks running instances for hardware and software faults.
+    record HealthMonitoring
+        -- The health monitoring mode. This value is required when you specify healthMonitoring. There is no default value. Valid values: NONE – Turns off health monitoring. You can't specify repairAction with this mode. STANDARD – Continuously checks running instances for hardware and software faults.
+        mode: string
+        -- The action that PCS takes when health monitoring finds a fault on an instance. You can't specify this value when mode is NONE. If you don't specify this value and mode isn't NONE, PCS uses AUTO. GetComputeNodeGroup doesn't return a repairAction that you didn't specify. Valid values: AUTO – PCS chooses the repair action based on the fault. REPLACE – Replaces the instance after running jobs finish. ISOLATE – Stops new jobs on the instance and keeps the instance running until you investigate. NONE – Records the fault in Slurm and leaves the instance available for jobs.
+        repairAction: string
+    end
+
+    -- The instance health check settings to configure on a compute node group when you create it. Specify healthMonitoring, deepHealthChecks, or both. You can't specify an empty object ({}).
+    record InstanceHealthChecksRequest
+        -- The health monitoring settings. Health monitoring continuously checks running instances for hardware and software faults. If you specify this object, it can't be empty.
+        healthMonitoring: HealthMonitoring
+        -- The deep health check settings. Deep health checks test the graphics processing units (GPUs) of an instance each time it starts, including after a reboot, before it accepts jobs. If you specify this object, it can't be empty.
+        deepHealthChecks: DeepHealthChecks
+    end
+
     enum LaunchTemplateMode
         "CUSTOM"
         "MANAGED"
@@ -187,6 +243,8 @@ local record M
         slurmConfiguration: ComputeNodeGroupSlurmConfigurationRequest
         -- The lifecycle actions to run on compute nodes in the compute node group. Use lifecycle actions to run custom scripts at defined stages of a compute node's lifecycle, such as when a compute node finishes bootstrapping or becomes ready to accept jobs.
         nodeLifecycleActions: NodeLifecycleActionsRequest
+        -- The instance health check settings for the compute node group. Instance health checks detect faults on instances in the compute node group and respond with the repair action that you choose. You can configure health monitoring, deep health checks, or both. You can't specify an empty object ({}). Instance health checks require Slurm version 26.05 or later.
+        instanceHealthChecks: InstanceHealthChecksRequest
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, the subsequent retries with the same client token return the result from the original successful request and they have no additional effect. If you don't specify a client token, the CLI and SDK automatically generate one for you.
         clientToken: string
         -- 1 or more tags added to the resource. Each tag consists of a tag key and tag value. The tag value is optional and can be an empty string.
@@ -199,6 +257,14 @@ local record M
         code: string
         -- The detailed error information.
         message: string
+    end
+
+    -- The instance health check settings of a compute node group. Instance health checks detect faults on instances in the compute node group and respond with the repair action that you choose.
+    record InstanceHealthChecks
+        -- The health monitoring settings. Health monitoring continuously checks running instances for hardware and software faults.
+        healthMonitoring: HealthMonitoring
+        -- The deep health check settings. Deep health checks test the graphics processing units (GPUs) of an instance each time it starts, including after a reboot, before it accepts jobs.
+        deepHealthChecks: DeepHealthChecks
     end
 
     -- The lifecycle actions configured on a compute node group. Lifecycle actions define scripts that PCS runs on compute nodes at specific stages of their lifecycle.
@@ -280,6 +346,8 @@ local record M
         slurmConfiguration: ComputeNodeGroupSlurmConfiguration
         -- The lifecycle actions to run on compute nodes in the compute node group. Use lifecycle actions to run custom scripts at defined stages of a compute node's lifecycle, such as when a compute node finishes bootstrapping or becomes ready to accept jobs.
         nodeLifecycleActions: NodeLifecycleActions
+        -- The instance health check settings of the compute node group. Instance health checks detect faults on instances in the compute node group and respond with the repair action that you choose.
+        instanceHealthChecks: InstanceHealthChecks
         -- The list of errors that occurred during compute node group provisioning.
         errorInfo: {ErrorInfo}
     end
@@ -403,6 +471,14 @@ local record M
         nextToken: string
     end
 
+    -- The instance health check settings to configure on a compute node group when you update it. These settings replace all of the current instance health check settings of the compute node group. Specify healthMonitoring, deepHealthChecks, or both. You can't specify an empty object ({}).
+    record UpdateInstanceHealthChecksRequest
+        -- The health monitoring settings. Health monitoring continuously checks running instances for hardware and software faults. If you specify this object, it can't be empty. If you omit this object, health monitoring is turned off.
+        healthMonitoring: HealthMonitoring
+        -- The deep health check settings. Deep health checks test the graphics processing units (GPUs) of an instance each time it starts, including after a reboot, before it accepts jobs. If you specify this object, it can't be empty. If you omit this object, deep health checks are turned off.
+        deepHealthChecks: DeepHealthChecks
+    end
+
     -- The lifecycle actions to configure on a compute node group when you update it. Lifecycle actions define scripts that PCS runs on compute nodes at specific stages of their lifecycle.
     record UpdateNodeLifecycleActionsRequest
         -- The lifecycle stages where you configure scripts to run.
@@ -449,6 +525,8 @@ local record M
         slurmConfiguration: UpdateComputeNodeGroupSlurmConfigurationRequest
         -- The lifecycle actions to run on compute nodes in the compute node group. Use lifecycle actions to run custom scripts at defined stages of a compute node's lifecycle, such as when a compute node finishes bootstrapping or becomes ready to accept jobs.
         nodeLifecycleActions: UpdateNodeLifecycleActionsRequest
+        -- The instance health check settings for the compute node group. Instance health checks detect faults on instances in the compute node group and respond with the repair action that you choose. You can configure health monitoring, deep health checks, or both. You can't specify an empty object ({}). Instance health checks require Slurm version 26.05 or later. The settings that you specify replace all of the current instance health check settings of the compute node group. Include every setting that you want to keep. If you omit this member, the current settings don't change. If you omit healthMonitoring or deepHealthChecks, that check is turned off. You can also turn off a check: set healthMonitoring.mode or deepHealthChecks.onStart.profile to NONE and omit its repairAction. When you change these settings, PCS drains and replaces the instances in the compute node group.
+        instanceHealthChecks: UpdateInstanceHealthChecksRequest
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, the subsequent retries with the same client token return the result from the original successful request and they have no additional effect. If you don't specify a client token, the CLI and SDK automatically generate one for you.
         clientToken: string
     end
@@ -496,6 +574,28 @@ local record M
         parameterValue: string
     end
 
+    -- The source location and integrity information for the script.
+    record JobSubmitScriptSource
+        -- The location of the script. Specify an Amazon S3 URI in the format s3://bucket-name/key.
+        scriptLocation: string
+        -- The Amazon S3 version ID of the script. Use this value to pin the script to a specific version in a versioned Amazon S3 bucket.
+        s3VersionId: string
+        -- The SHA-256 checksum of the script content, as a 64-character hexadecimal string. This value is optional. When specified, PCS uses this value to verify the integrity of the downloaded script.
+        checksum: string
+    end
+
+    enum JobSubmitPluginType
+        "STARLARK"
+    end
+
+    -- A job submit plugin configuration, including its name, runtime language, and script source.
+    record JobSubmitPlugin
+        -- A unique name for the plugin. The name can be up to 64 characters long. Valid characters are letters, numbers, spaces, underscores (_), and hyphens (-). The first character must be a letter or a number.
+        name: string
+        -- The source location and integrity information for the script.
+        scriptSource: JobSubmitScriptSource
+    end
+
     -- Additional settings that directly map to SlurmDBD settings. PCS supports a subset of SlurmDBD settings. For more information, see Configuring custom SlurmDBD settings in PCS in the PCS User Guide.
     record SlurmdbdCustomSetting
         -- PCS supports custom SlurmDBD settings for clusters. For more information, see Configuring custom SlurmDBD settings in PCS in the PCS User Guide.
@@ -525,6 +625,8 @@ local record M
         slurmdbdCustomSettings: {SlurmdbdCustomSetting}
         -- Additional Cgroup-specific configuration that directly maps to Cgroup settings.
         cgroupCustomSettings: {CgroupCustomSetting}
+        -- The job submit plugins to run on the cluster controller. Use job submit plugins to execute custom scripts during job submission and job modification to validate or modify the job's configuration. Custom scripts can accept or reject jobs based on their configuration or modify the configuration before job execution.
+        jobSubmitPlugins: {JobSubmitPlugin}
         -- The accounting configuration includes configurable settings for Slurm accounting.
         accounting: AccountingRequest
         -- The Slurm REST API configuration for the cluster.
@@ -620,6 +722,8 @@ local record M
         slurmdbdCustomSettings: {SlurmdbdCustomSetting}
         -- Additional Cgroup-specific configuration that directly maps to Cgroup settings.
         cgroupCustomSettings: {CgroupCustomSetting}
+        -- The job submit plugins to run on the cluster controller. Use job submit plugins to execute custom scripts during job submission and job modification to validate or modify the job's configuration. Custom scripts can accept or reject jobs based on their configuration or modify the configuration before job execution.
+        jobSubmitPlugins: {JobSubmitPlugin}
         -- The shared Slurm key for authentication, also known as the cluster secret.
         authKey: SlurmAuthKey
         -- The JWT authentication configuration for Slurm REST API access.
@@ -902,6 +1006,8 @@ local record M
         nodeLifecycleActions: NodeLifecycleActions
         -- The scheduler version that the cluster is running. A compute node uses this value to run the matching scheduler version.
         schedulerVersion: string
+        -- The instance health check settings configured for the compute node group that the compute node registered into. The compute node uses these settings to configure health monitoring and deep health checks.
+        instanceHealthChecks: InstanceHealthChecks
     end
 
     -- The scheduler configuration for updating a cluster. Use this to specify the scheduler version to update to.
@@ -934,6 +1040,8 @@ local record M
         slurmdbdCustomSettings: {SlurmdbdCustomSetting}
         -- Additional Cgroup-specific configuration that directly maps to Cgroup settings.
         cgroupCustomSettings: {CgroupCustomSetting}
+        -- The job submit plugins to run on the cluster controller. Use job submit plugins to execute custom scripts during job submission and job modification to validate or modify the job's configuration. Custom scripts can accept or reject jobs based on their configuration or modify the configuration before job execution.
+        jobSubmitPlugins: {JobSubmitPlugin}
         -- The accounting configuration includes configurable settings for Slurm accounting.
         accounting: UpdateAccountingRequest
         -- The Slurm REST API configuration for the cluster.

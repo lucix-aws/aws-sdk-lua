@@ -46,6 +46,10 @@ M.LanguageIdSettingsMap = schema.new({ type = "map", map_key = prelude.String, m
 
 M.ToxicityDetection = schema.new({ type = "list", list_member = M.ToxicityDetectionSettings })
 
+M.SyncLanguageOptions = schema.new({ type = "list", list_member = prelude.String })
+
+M.VocabularySettingsList = schema.new({ type = "list", list_member = M.VocabularySettingsEntry })
+
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
 M.LanguageCodeList = schema.new({ type = "list", list_member = M.LanguageCodeItem })
@@ -54,15 +58,25 @@ M.PiiEntityTypes = schema.new({ type = "list", list_member = prelude.String })
 
 M.SubtitleFormats = schema.new({ type = "list", list_member = prelude.String })
 
+M.VocabularyFilterEntryList = schema.new({ type = "list", list_member = M.VocabularyFilterEntry })
+
 M.CallAnalyticsSkippedFeatureList = schema.new({ type = "list", list_member = M.CallAnalyticsSkippedFeature })
 
 M.SubtitleFileUris = schema.new({ type = "list", list_member = prelude.String })
 
 M.ToxicityCategories = schema.new({ type = "list", list_member = prelude.String })
 
+M.VocabularyPhraseList = schema.new({ type = "list", list_member = M.VocabularyPhrase })
+
+M.SyncLanguageCodeList = schema.new({ type = "list", list_member = M.SyncLanguageCodeItem })
+
+M.SyncItemList = schema.new({ type = "list", list_member = M.SyncItem })
+
 M.StringTargetList = schema.new({ type = "list", list_member = prelude.String })
 
 M.SentimentValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SyncRedactionList = schema.new({ type = "list", list_member = M.SyncRedaction })
 
 M.AbsoluteTimeRange = schema.new({
     id = id.from(_N, "AbsoluteTimeRange"),
@@ -106,6 +120,12 @@ M.BadRequestException = schema.new({
             id = id.from(_N, "BadRequestException", "Message"),
             type = "string",
             name = "Message",
+            target_id = prelude.String.id,
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "BadRequestException", "Reason"),
+            type = "string",
+            name = "Reason",
             target_id = prelude.String.id,
         }),
     },
@@ -4072,6 +4092,135 @@ M.StartTranscriptionJobOutput = schema.new({
     },
 })
 
+M.SyncRedaction = schema.new({
+    id = id.from(_N, "SyncRedaction"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "SyncRedaction", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SyncItem = schema.new({
+    id = id.from(_N, "SyncItem"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "SyncItem", "Id"),
+            type = "integer",
+            name = "Id",
+            target_id = prelude.Integer.id,
+        }),
+        Content = schema.new({
+            id = id.from(_N, "SyncItem", "Content"),
+            type = "string",
+            name = "Content",
+            target_id = prelude.String.id,
+        }),
+        StartTime = schema.new({
+            id = id.from(_N, "SyncItem", "StartTime"),
+            type = "double",
+            name = "StartTime",
+            target_id = prelude.Double.id,
+        }),
+        EndTime = schema.new({
+            id = id.from(_N, "SyncItem", "EndTime"),
+            type = "double",
+            name = "EndTime",
+            target_id = prelude.Double.id,
+        }),
+        LanguageCode = schema.new({
+            id = id.from(_N, "SyncItem", "LanguageCode"),
+            type = "string",
+            name = "LanguageCode",
+            target_id = prelude.String.id,
+        }),
+        ChannelLabel = schema.new({
+            id = id.from(_N, "SyncItem", "ChannelLabel"),
+            type = "string",
+            name = "ChannelLabel",
+            target_id = prelude.String.id,
+        }),
+        SpeakerLabel = schema.new({
+            id = id.from(_N, "SyncItem", "SpeakerLabel"),
+            type = "string",
+            name = "SpeakerLabel",
+            target_id = prelude.String.id,
+        }),
+        VocabularyFilterMatch = schema.new({
+            id = id.from(_N, "SyncItem", "VocabularyFilterMatch"),
+            type = "boolean",
+            name = "VocabularyFilterMatch",
+            target_id = prelude.Boolean.id,
+        }),
+        Redactions = schema.new({
+            id = id.from(_N, "SyncItem", "Redactions"),
+            type = "list",
+            name = "Redactions",
+            target_id = prelude.Document.id,
+            list_member = M.SyncRedaction,
+        }),
+    },
+})
+
+M.SyncLanguageCodeItem = schema.new({
+    id = id.from(_N, "SyncLanguageCodeItem"),
+    type = "structure",
+    members = {
+        LanguageCode = schema.new({
+            id = id.from(_N, "SyncLanguageCodeItem", "LanguageCode"),
+            type = "string",
+            name = "LanguageCode",
+            target_id = prelude.String.id,
+        }),
+        DurationInSeconds = schema.new({
+            id = id.from(_N, "SyncLanguageCodeItem", "DurationInSeconds"),
+            type = "float",
+            name = "DurationInSeconds",
+            target_id = prelude.Float.id,
+        }),
+    },
+})
+
+M.SyncMedia = schema.new({
+    id = id.from(_N, "SyncMedia"),
+    type = "union",
+    members = {
+        MediaBytes = schema.new({
+            id = id.from(_N, "SyncMedia", "MediaBytes"),
+            type = "blob",
+            name = "MediaBytes",
+            target_id = prelude.Blob.id,
+        }),
+        MediaFileUri = schema.new({
+            id = id.from(_N, "SyncMedia", "MediaFileUri"),
+            type = "string",
+            name = "MediaFileUri",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SyncOutputConfiguration = schema.new({
+    id = id.from(_N, "SyncOutputConfiguration"),
+    type = "structure",
+    members = {
+        OutputMediaFileUri = schema.new({
+            id = id.from(_N, "SyncOutputConfiguration", "OutputMediaFileUri"),
+            type = "string",
+            name = "OutputMediaFileUri",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.TagResourceInput = schema.new({
     id = id.from(_N, "TagResourceRequest"),
     type = "structure",
@@ -4102,6 +4251,307 @@ M.TagResourceInput = schema.new({
 M.TagResourceOutput = schema.new({
     id = id.from(_N, "TagResourceResponse"),
     type = "structure",
+})
+
+M.VocabularyFilterEntry = schema.new({
+    id = id.from(_N, "VocabularyFilterEntry"),
+    type = "structure",
+    members = {
+        Language = schema.new({
+            id = id.from(_N, "VocabularyFilterEntry", "Language"),
+            type = "string",
+            name = "Language",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        VocabularyFilterName = schema.new({
+            id = id.from(_N, "VocabularyFilterEntry", "VocabularyFilterName"),
+            type = "string",
+            name = "VocabularyFilterName",
+            target_id = prelude.String.id,
+        }),
+        Words = schema.new({
+            id = id.from(_N, "VocabularyFilterEntry", "Words"),
+            type = "list",
+            name = "Words",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.VocabularyFilterSettings = schema.new({
+    id = id.from(_N, "VocabularyFilterSettings"),
+    type = "structure",
+    members = {
+        VocabularyFilterMethod = schema.new({
+            id = id.from(_N, "VocabularyFilterSettings", "VocabularyFilterMethod"),
+            type = "string",
+            name = "VocabularyFilterMethod",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "VocabularyFilterSettings", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = M.VocabularyFilterEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.VocabularyPhrase = schema.new({
+    id = id.from(_N, "VocabularyPhrase"),
+    type = "structure",
+    members = {
+        Text = schema.new({
+            id = id.from(_N, "VocabularyPhrase", "Text"),
+            type = "string",
+            name = "Text",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DisplayAs = schema.new({
+            id = id.from(_N, "VocabularyPhrase", "DisplayAs"),
+            type = "string",
+            name = "DisplayAs",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.VocabularySettingsEntry = schema.new({
+    id = id.from(_N, "VocabularySettingsEntry"),
+    type = "structure",
+    members = {
+        Language = schema.new({
+            id = id.from(_N, "VocabularySettingsEntry", "Language"),
+            type = "string",
+            name = "Language",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        VocabularyName = schema.new({
+            id = id.from(_N, "VocabularySettingsEntry", "VocabularyName"),
+            type = "string",
+            name = "VocabularyName",
+            target_id = prelude.String.id,
+        }),
+        Phrases = schema.new({
+            id = id.from(_N, "VocabularySettingsEntry", "Phrases"),
+            type = "list",
+            name = "Phrases",
+            target_id = prelude.Document.id,
+            list_member = M.VocabularyPhrase,
+        }),
+    },
+})
+
+M.TranscribeAudioInput = schema.new({
+    id = id.from(_N, "TranscribeAudioRequest"),
+    type = "structure",
+    members = {
+        Media = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "Media"),
+            type = "union",
+            name = "Media",
+            target_id = id.from(_N, "SyncMedia"),
+            target = M.SyncMedia,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Language = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "Language"),
+            type = "string",
+            name = "Language",
+            target_id = prelude.String.id,
+        }),
+        LanguageDetectionMode = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "LanguageDetectionMode"),
+            type = "string",
+            name = "LanguageDetectionMode",
+            target_id = prelude.String.id,
+        }),
+        LanguageOptions = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "LanguageOptions"),
+            type = "list",
+            name = "LanguageOptions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        ChannelIdentification = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "ChannelIdentification"),
+            type = "boolean",
+            name = "ChannelIdentification",
+            target_id = prelude.Boolean.id,
+        }),
+        ShowSpeakerLabels = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "ShowSpeakerLabels"),
+            type = "boolean",
+            name = "ShowSpeakerLabels",
+            target_id = prelude.Boolean.id,
+        }),
+        MaxSpeakerLabels = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "MaxSpeakerLabels"),
+            type = "integer",
+            name = "MaxSpeakerLabels",
+            target_id = prelude.Integer.id,
+        }),
+        VocabularySettings = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "VocabularySettings"),
+            type = "list",
+            name = "VocabularySettings",
+            target_id = prelude.Document.id,
+            list_member = M.VocabularySettingsEntry,
+        }),
+        VocabularyFilterSettings = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "VocabularyFilterSettings"),
+            type = "structure",
+            name = "VocabularyFilterSettings",
+            target_id = id.from(_N, "VocabularyFilterSettings"),
+            target = M.VocabularyFilterSettings,
+        }),
+        ContentRedaction = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "ContentRedaction"),
+            type = "structure",
+            name = "ContentRedaction",
+            target_id = id.from(_N, "ContentRedaction"),
+            target = M.ContentRedaction,
+        }),
+        OutputConfiguration = schema.new({
+            id = id.from(_N, "TranscribeAudioInput", "OutputConfiguration"),
+            type = "structure",
+            name = "OutputConfiguration",
+            target_id = id.from(_N, "SyncOutputConfiguration"),
+            target = M.SyncOutputConfiguration,
+        }),
+    },
+})
+
+M.TranscribeAudioMetadata = schema.new({
+    id = id.from(_N, "TranscribeAudioMetadata"),
+    type = "structure",
+    members = {
+        LanguageCode = schema.new({
+            id = id.from(_N, "TranscribeAudioMetadata", "LanguageCode"),
+            type = "string",
+            name = "LanguageCode",
+            target_id = prelude.String.id,
+        }),
+        LanguageCodes = schema.new({
+            id = id.from(_N, "TranscribeAudioMetadata", "LanguageCodes"),
+            type = "list",
+            name = "LanguageCodes",
+            target_id = prelude.Document.id,
+            list_member = M.SyncLanguageCodeItem,
+        }),
+        MediaFormat = schema.new({
+            id = id.from(_N, "TranscribeAudioMetadata", "MediaFormat"),
+            type = "string",
+            name = "MediaFormat",
+            target_id = prelude.String.id,
+        }),
+        MediaSampleRateHertz = schema.new({
+            id = id.from(_N, "TranscribeAudioMetadata", "MediaSampleRateHertz"),
+            type = "integer",
+            name = "MediaSampleRateHertz",
+            target_id = prelude.Integer.id,
+        }),
+        SpeakersCount = schema.new({
+            id = id.from(_N, "TranscribeAudioMetadata", "SpeakersCount"),
+            type = "integer",
+            name = "SpeakersCount",
+            target_id = prelude.Integer.id,
+        }),
+        NumberOfChannels = schema.new({
+            id = id.from(_N, "TranscribeAudioMetadata", "NumberOfChannels"),
+            type = "integer",
+            name = "NumberOfChannels",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.TranscribeAudioResults = schema.new({
+    id = id.from(_N, "TranscribeAudioResults"),
+    type = "structure",
+    members = {
+        Transcript = schema.new({
+            id = id.from(_N, "TranscribeAudioResults", "Transcript"),
+            type = "string",
+            name = "Transcript",
+            target_id = prelude.String.id,
+        }),
+        Items = schema.new({
+            id = id.from(_N, "TranscribeAudioResults", "Items"),
+            type = "list",
+            name = "Items",
+            target_id = prelude.Document.id,
+            list_member = M.SyncItem,
+        }),
+    },
+})
+
+M.TranscriptResponse = schema.new({
+    id = id.from(_N, "TranscriptResponse"),
+    type = "structure",
+    members = {
+        Metadata = schema.new({
+            id = id.from(_N, "TranscriptResponse", "Metadata"),
+            type = "structure",
+            name = "Metadata",
+            target_id = id.from(_N, "TranscribeAudioMetadata"),
+            target = M.TranscribeAudioMetadata,
+        }),
+        Results = schema.new({
+            id = id.from(_N, "TranscriptResponse", "Results"),
+            type = "structure",
+            name = "Results",
+            target_id = id.from(_N, "TranscribeAudioResults"),
+            target = M.TranscribeAudioResults,
+        }),
+        RedactedResults = schema.new({
+            id = id.from(_N, "TranscriptResponse", "RedactedResults"),
+            type = "structure",
+            name = "RedactedResults",
+            target_id = id.from(_N, "TranscribeAudioResults"),
+            target = M.TranscribeAudioResults,
+        }),
+    },
+})
+
+M.TranscribeAudioOutput = schema.new({
+    id = id.from(_N, "TranscribeAudioResponse"),
+    type = "structure",
+    members = {
+        OutputConfiguration = schema.new({
+            id = id.from(_N, "TranscribeAudioOutput", "OutputConfiguration"),
+            type = "structure",
+            name = "OutputConfiguration",
+            target_id = id.from(_N, "SyncOutputConfiguration"),
+            target = M.SyncOutputConfiguration,
+        }),
+        TranscriptResponse = schema.new({
+            id = id.from(_N, "TranscribeAudioOutput", "TranscriptResponse"),
+            type = "structure",
+            name = "TranscriptResponse",
+            target_id = id.from(_N, "TranscriptResponse"),
+            target = M.TranscriptResponse,
+        }),
+    },
 })
 
 M.UntagResourceInput = schema.new({
@@ -4931,6 +5381,18 @@ M.TagResource = schema.operation({
     output = M.TagResourceOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/tags/{ResourceArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.TranscribeAudio = schema.operation({
+    id = id.from("com.amazonaws.transcribe", "TranscribeAudio"),
+    input = M.TranscribeAudioInput,
+    output = M.TranscribeAudioOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/synctranscriptions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

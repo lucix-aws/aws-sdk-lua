@@ -49,7 +49,7 @@ local record M
         -- content that you plan to send.
         WebsiteURL: string
         -- The language you would prefer for the case. The contact language can be one of
-        -- ENGLISH or JAPANESE.
+        -- EN or JA.
         ContactLanguage: string
         -- A description of the types of email that you plan to send.
         UseCaseDescription: string
@@ -58,6 +58,11 @@ local record M
         AdditionalContactEmailAddresses: {string}
         -- Information about the review of the latest details you submitted.
         ReviewDetails: ReviewDetails
+    end
+
+    enum AccountSharedPoolDeliveryMode
+        "GLOBAL"
+        "REGIONAL"
     end
 
     -- The message can't be sent because the account's ability to send email has been
@@ -418,7 +423,7 @@ local record M
         ReplacementTemplateData: string
     end
 
-    -- The ReplaceEmailContent object to be used for a specific
+    -- The ReplacementEmailContent object to be used for a specific
     -- BulkEmailEntry. The ReplacementTemplate can be specified
     -- within this object.
     record ReplacementEmailContent
@@ -455,7 +460,7 @@ local record M
         -- RFC3492.
         Destination: Destination
         -- A list of tags, in the form of name/value pairs, to apply to an email that you send
-        -- using the SendBulkTemplatedEmail operation. Tags correspond to
+        -- using the SendBulkEmail operation. Tags correspond to
         -- characteristics of the email that you define, so that you can publish email sending
         -- events.
         ReplacementTags: {MessageTag}
@@ -501,42 +506,42 @@ local record M
     -- The result of the SendBulkEmail operation of each specified
     -- BulkEmailEntry.
     record BulkEmailEntryResult
-        -- The status of a message sent using the SendBulkTemplatedEmail
+        -- The status of a message sent using the SendBulkEmail
         -- operation.
         -- Possible values for this parameter include:
-        -- SUCCESS: Amazon SES accepted the message, and will attempt to deliver it to
+        -- SUCCESS – Amazon SES accepted the message, and will attempt to deliver it to
         -- the recipients.
-        -- MESSAGE_REJECTED: The message was rejected because it contained a
+        -- MESSAGE_REJECTED – The message was rejected because it contained a
         -- virus.
-        -- MAIL_FROM_DOMAIN_NOT_VERIFIED: The sender's email address or domain was not
+        -- MAIL_FROM_DOMAIN_NOT_VERIFIED – The sender's email address or domain was not
         -- verified.
-        -- CONFIGURATION_SET_DOES_NOT_EXIST: The configuration set you specified does not
+        -- CONFIGURATION_SET_NOT_FOUND – The configuration set you specified does not
         -- exist.
-        -- TEMPLATE_DOES_NOT_EXIST: The template you specified does not exist.
-        -- ACCOUNT_SUSPENDED: Your account has been shut down because of issues related
+        -- TEMPLATE_NOT_FOUND – The template you specified does not exist.
+        -- ACCOUNT_SUSPENDED – Your account has been shut down because of issues related
         -- to your email sending practices.
-        -- ACCOUNT_THROTTLED: The number of emails you can send has been reduced because
+        -- ACCOUNT_THROTTLED – The number of emails you can send has been reduced because
         -- your account has exceeded its allocated sending limit.
-        -- ACCOUNT_DAILY_QUOTA_EXCEEDED: You have reached or exceeded the maximum number
+        -- ACCOUNT_DAILY_QUOTA_EXCEEDED – You have reached or exceeded the maximum number
         -- of emails you can send from your account in a 24-hour period.
-        -- INVALID_SENDING_POOL_NAME: The configuration set you specified refers to an IP
+        -- INVALID_SENDING_POOL_NAME – The configuration set you specified refers to an IP
         -- pool that does not exist.
-        -- ACCOUNT_SENDING_PAUSED: Email sending for the Amazon SES account was disabled
-        -- using the UpdateAccountSendingEnabled operation.
-        -- CONFIGURATION_SET_SENDING_PAUSED: Email sending for this configuration set was
-        -- disabled using the UpdateConfigurationSetSendingEnabled operation.
-        -- INVALID_PARAMETER_VALUE: One or more of the parameters you specified when
+        -- ACCOUNT_SENDING_PAUSED – Email sending for the Amazon SES account was disabled
+        -- using the PutAccountSendingAttributes operation.
+        -- CONFIGURATION_SET_SENDING_PAUSED – Email sending for this configuration set was
+        -- disabled using the PutConfigurationSetSendingOptions operation.
+        -- INVALID_PARAMETER – One or more of the parameters you specified when
         -- calling this operation was invalid. See the error message for additional
         -- information.
-        -- TRANSIENT_FAILURE: Amazon SES was unable to process your request because of a
+        -- TRANSIENT_FAILURE – Amazon SES was unable to process your request because of a
         -- temporary issue.
-        -- FAILED: Amazon SES was unable to process your request. See the error message
+        -- FAILED – Amazon SES was unable to process your request. See the error message
         -- for additional information.
         Status: string
         -- A description of an error that prevented a message being sent using the
-        -- SendBulkTemplatedEmail operation.
+        -- SendBulkEmail operation.
         Error: string
-        -- The unique message identifier returned from the SendBulkTemplatedEmail
+        -- The unique message identifier returned from the SendBulkEmail
         -- operation.
         MessageId: string
     end
@@ -569,9 +574,9 @@ local record M
         DimensionName: string
         -- The location where the Amazon SES API v2 finds the value of a dimension to publish to Amazon CloudWatch. To
         -- use the message tags that you specify using an X-SES-MESSAGE-TAGS header or
-        -- a parameter to the SendEmail or SendRawEmail API, choose
-        -- messageTag. To use your own email headers, choose
-        -- emailHeader. To use link tags, choose linkTags.
+        -- a parameter to the SendEmail or SendBulkEmail operation, choose
+        -- MESSAGE_TAG. To use your own email headers, choose
+        -- EMAIL_HEADER. To use link tags, choose LINK_TAG.
         DimensionValueSource: string
         -- The default value of the dimension that is published to Amazon CloudWatch if you don't provide the
         -- value of the dimension when you send an email. This value has to meet the following
@@ -732,6 +737,12 @@ local record M
         ContactListImportAction: string
     end
 
+    enum SharedPoolDeliveryMode
+        "GLOBAL"
+        "REGIONAL"
+        "ACCOUNT"
+    end
+
     enum TlsPolicy
         "REQUIRE"
         "OPTIONAL"
@@ -740,8 +751,8 @@ local record M
     -- Used to associate a configuration set with a dedicated IP pool.
     record DeliveryOptions
         -- Specifies whether messages that use the configuration set are required to use
-        -- Transport Layer Security (TLS). If the value is Require, messages are only
-        -- delivered if a TLS connection can be established. If the value is Optional,
+        -- Transport Layer Security (TLS). If the value is REQUIRE, messages are only
+        -- delivered if a TLS connection can be established. If the value is OPTIONAL,
         -- messages can be delivered in plain text if a TLS connection can't be established.
         TlsPolicy: string
         -- The name of the dedicated IP pool to associate with the configuration set.
@@ -750,6 +761,20 @@ local record M
         -- If specified, the value must greater than or equal to 300 seconds (5 minutes)
         -- and less than or equal to 50400 seconds (840 minutes).
         MaxDeliverySeconds: number
+        -- The shared pool delivery mode for email that you send with the configuration set
+        -- from shared IP addresses. This setting overrides the shared pool delivery mode of your
+        -- account. Can be one of the following:
+        -- GLOBAL – Amazon SES delivers from your sending Region first and,
+        -- when it improves your deliverability, also uses Amazon SES shared IP addresses with
+        -- established sending history in other Amazon Web Services Regions within the same Amazon Web Services
+        -- partition.
+        -- REGIONAL – Amazon SES delivers your email only from shared IP
+        -- addresses in your sending Region.
+        -- ACCOUNT – The configuration set uses the shared pool
+        -- delivery mode of your account.
+        -- If you don't specify a value, the configuration set uses the shared pool delivery
+        -- mode of your account.
+        SharedPoolDeliveryMode: string
     end
 
     -- Specifies the default signing scheme, in which Amazon SES API v2 doesn't apply S/MIME signing to
@@ -1292,8 +1317,8 @@ local record M
         ReportId: string
         -- The status of the predictive inbox placement test. If the status is IN_PROGRESS, then the predictive inbox placement test
         -- is currently running. Predictive inbox placement tests are usually complete within 24 hours of creating the
-        -- test. If the status is COMPLETE, then the test is finished, and you can use
-        -- the GetDeliverabilityTestReport to view the results of the test.
+        -- test. If the status is COMPLETED, then the test is finished, and you can use
+        -- the GetDeliverabilityTestReport operation to view the results of the test.
         DeliverabilityTestStatus: string
     end
 
@@ -2155,9 +2180,26 @@ local record M
         CreateDate: number
         -- The status of the predictive inbox placement test. If the status is IN_PROGRESS, then the predictive inbox placement test
         -- is currently running. Predictive inbox placement tests are usually complete within 24 hours of creating the
-        -- test. If the status is COMPLETE, then the test is finished, and you can use
-        -- the GetDeliverabilityTestReport to view the results of the test.
+        -- test. If the status is COMPLETED, then the test is finished, and you can use
+        -- the GetDeliverabilityTestReport operation to view the results of the test.
         DeliverabilityTestStatus: string
+    end
+
+    -- The delivery attributes that apply to your Amazon SES account in the current Amazon Web Services
+    -- Region.
+    record DeliveryAttributes
+        -- The shared pool delivery mode for your Amazon SES account in the current Amazon Web Services Region.
+        -- This mode applies to email that you send from shared IP addresses. Can be one of the
+        -- following:
+        -- GLOBAL – Amazon SES delivers from your sending Region first and,
+        -- when it improves your deliverability, also uses Amazon SES shared IP addresses with
+        -- established sending history in other Amazon Web Services Regions within the same Amazon Web Services
+        -- partition.
+        -- REGIONAL – Amazon SES delivers your email only from shared IP
+        -- addresses in your sending Region.
+        -- Accounts that start sending in a Region on or after the launch of Global Shared
+        -- Delivery use GLOBAL in that Region.
+        SharedPoolDeliveryMode: string
     end
 
     -- A request to remove the association between an S/MIME certificate and an email
@@ -2578,6 +2620,9 @@ local record M
         -- The pricing attributes that apply to your Amazon SES account, including the currently active
         -- pricing plan and any scheduled change.
         PricingAttributes: PricingAttributes
+        -- The delivery attributes that apply to your Amazon SES account in the current Amazon Web Services
+        -- Region.
+        DeliveryAttributes: DeliveryAttributes
     end
 
     -- A request to retrieve a list of the blacklists that your dedicated IP addresses appear
@@ -2969,10 +3014,10 @@ local record M
         -- When you set this value to USE_DEFAULT_VALUE, the mail is sent using
         -- amazonses.com as the MAIL FROM domain. When you set this value
         -- to REJECT_MESSAGE, the Amazon SES API v2 returns a
-        -- MailFromDomainNotVerified error, and doesn't attempt to deliver the
+        -- MailFromDomainNotVerifiedException error, and doesn't attempt to deliver the
         -- email.
         -- These behaviors are taken when the custom MAIL FROM domain configuration is in the
-        -- Pending, Failed, and TemporaryFailure
+        -- PENDING, FAILED, and TEMPORARY_FAILURE
         -- states.
         BehaviorOnMxFailure: string
     end
@@ -4191,6 +4236,25 @@ local record M
     record PutAccountDedicatedIpWarmupAttributesOutput
     end
 
+    -- A request to set the shared pool delivery mode for your Amazon SES account.
+    record PutAccountDeliveryAttributesInput
+        -- The shared pool delivery mode for your Amazon SES account in the current Amazon Web Services Region.
+        -- This mode applies to email that you send from shared IP addresses. Can be one of the
+        -- following:
+        -- GLOBAL – Amazon SES delivers from your sending Region first and,
+        -- when it improves your deliverability, also uses Amazon SES shared IP addresses with
+        -- established sending history in other Amazon Web Services Regions within the same Amazon Web Services
+        -- partition.
+        -- REGIONAL – Amazon SES delivers your email only from shared IP
+        -- addresses in your sending Region.
+        SharedPoolDeliveryMode: string
+    end
+
+    -- An HTTP 200 response if the request succeeds, or an error response if the request
+    -- fails.
+    record PutAccountDeliveryAttributesOutput
+    end
+
     -- A request to submit new account details.
     record PutAccountDetailsInput
         -- The type of email your account will send.
@@ -4198,7 +4262,8 @@ local record M
         -- The URL of your website. This information helps us better understand the type of
         -- content that you plan to send.
         WebsiteURL: string
-        -- The language you would prefer to be contacted with.
+        -- The language you would prefer to be contacted with. The contact language can be one
+        -- of EN or JA.
         ContactLanguage: string
         -- A description of the types of email that you plan to send.
         UseCaseDescription: string
@@ -4300,8 +4365,8 @@ local record M
         -- The name of the configuration set to associate with a dedicated IP pool.
         ConfigurationSetName: string
         -- Specifies whether messages that use the configuration set are required to use
-        -- Transport Layer Security (TLS). If the value is Require, messages are only
-        -- delivered if a TLS connection can be established. If the value is Optional,
+        -- Transport Layer Security (TLS). If the value is REQUIRE, messages are only
+        -- delivered if a TLS connection can be established. If the value is OPTIONAL,
         -- messages can be delivered in plain text if a TLS connection can't be established.
         TlsPolicy: string
         -- The name of the dedicated IP pool to associate with the configuration set.
@@ -4310,6 +4375,19 @@ local record M
         -- If specified, the value must greater than or equal to 300 seconds (5 minutes)
         -- and less than or equal to 50400 seconds (840 minutes).
         MaxDeliverySeconds: number
+        -- The shared pool delivery mode for email that you send with the configuration set
+        -- from shared IP addresses. This setting overrides the shared pool delivery mode of your
+        -- account. Can be one of the following:
+        -- GLOBAL – Amazon SES delivers from your sending Region first and,
+        -- when it improves your deliverability, also uses Amazon SES shared IP addresses with
+        -- established sending history in other Amazon Web Services Regions within the same Amazon Web Services
+        -- partition.
+        -- REGIONAL – Amazon SES delivers your email only from shared IP
+        -- addresses in your sending Region.
+        -- ACCOUNT – The configuration set uses the shared pool
+        -- delivery mode of your account.
+        -- If you don't specify a value, the current value doesn't change.
+        SharedPoolDeliveryMode: string
     end
 
     -- An HTTP 200 response if the request succeeds, or an error message if the request
@@ -4596,13 +4674,13 @@ local record M
         -- for feedback forwarding emails.
         MailFromDomain: string
         -- The action to take if the required MX record isn't found when you send an email. When
-        -- you set this value to UseDefaultValue, the mail is sent using
+        -- you set this value to USE_DEFAULT_VALUE, the mail is sent using
         -- amazonses.com as the MAIL FROM domain. When you set this value
-        -- to RejectMessage, the Amazon SES API v2 returns a
-        -- MailFromDomainNotVerified error, and doesn't attempt to deliver the
+        -- to REJECT_MESSAGE, the Amazon SES API v2 returns a
+        -- MailFromDomainNotVerifiedException error, and doesn't attempt to deliver the
         -- email.
         -- These behaviors are taken when the custom MAIL FROM domain configuration is in the
-        -- Pending, Failed, and TemporaryFailure
+        -- PENDING, FAILED, and TEMPORARY_FAILURE
         -- states.
         BehaviorOnMxFailure: string
     end
@@ -4692,7 +4770,7 @@ local record M
         -- Guide.
         FeedbackForwardingEmailAddressIdentityArn: string
         -- A list of tags, in the form of name/value pairs, to apply to an email that you send
-        -- using the SendEmail operation. Tags correspond to characteristics of the
+        -- using the SendBulkEmail operation. Tags correspond to characteristics of the
         -- email that you define, so that you can publish email sending events.
         DefaultEmailTags: {MessageTag}
         -- An object that contains the body of the message. You can specify a template

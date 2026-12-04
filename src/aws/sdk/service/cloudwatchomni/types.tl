@@ -5,6 +5,8 @@ local record M
     -- The caller is not authorized to perform this action.
     record AccessDeniedException
         message: string
+        -- The error code associated with the access denial. Not always present.
+        errorCode: string
     end
 
     enum AccessGrantType
@@ -41,6 +43,7 @@ local record M
         "ACCESS_PROFILE"
         "ALERT"
         "AGENT"
+        "SLO"
     end
 
     -- The principal receiving the grant. Specify principalId, principalAttributes,
@@ -210,10 +213,43 @@ local record M
         profileType: string
     end
 
+    -- The AgentCore evaluation role in an organization member account.
+    record AgentCoreEvaluationRole
+        -- The ARN of the AgentCore evaluation role in the target account.
+        arn: string
+    end
+
+    -- Settings for the AgentCore evaluation role to create in an organization member
+    -- account. Setting this structure requests an AgentCore evaluation role; omit it
+    -- to create none.
+    record AgentCoreEvaluationRoleConfiguration
+    end
+
+    -- An AgentCore Runtime target.
+    record AgentCoreRuntimeDefinition
+        -- The ARN of the AgentCore Runtime. Each run specifies one of its endpoints.
+        runtimeArn: string
+    end
+
+    -- An endpoint of the experiment's AgentCore Runtime.
+    record AgentCoreRuntimeTarget
+        -- The ARN of the runtime endpoint. Must belong to the experiment's runtimeArn.
+        endpointArn: string
+        -- The request sent to the agent for each turn, in the AgentCore datasetExecutionConfig format:
+        -- a JSON object containing exactly one {{turn.input}} as a complete string value. The
+        -- AgentCore default is {"prompt":"{{turn.input}}"}. An invalid template fails with a
+        -- ValidationException.
+        requestTemplate: string
+        -- The runtime version the endpoint pointed to. For hosted runs, output only and resolved when
+        -- the run starts. Optional for reported runs.
+        version: string
+    end
+
     enum NotificationTargetType
         "sns"
         "slack"
         "pagerduty"
+        "investigation"
     end
 
     -- The destination for a notification.
@@ -253,6 +289,99 @@ local record M
         "DISABLED"
     end
 
+    -- A burn-rate condition. With a single window, the burn rate over
+    -- windowMinutes is compared with the thresholds. With a short window as well,
+    -- the lower of the two burn rates is compared, so the alert fires only when
+    -- both windows breach. At least one threshold is required; each is breached
+    -- at or above its value. CRITICAL takes precedence over WARNING.
+    record SloBurnRateCondition
+        -- The burn-rate window in multiples of 5 minutes, from 5 through 10080 (7 days).
+        windowMinutes: number
+        -- The short window of a pair, in multiples of 5 minutes from 5 through 10080 and
+        -- shorter than windowMinutes. Omit for a single window. Recommended pairs
+        -- are 60/5, 360/30, 1440/60 and 4320/360.
+        shortWindowMinutes: number
+        -- The alert is WARNING when the burn rate reaches or exceeds this multiple
+        -- of the sustainable rate. Greater than 0.
+        warningThreshold: number
+        -- The alert is CRITICAL when the burn rate reaches or exceeds this multiple
+        -- of the sustainable rate. Greater than 0, and greater than
+        -- warningThreshold when both are set.
+        criticalThreshold: number
+    end
+
+    -- An error-budget condition on the share of the error budget consumed over the
+    -- SLO's window, from 0 to 1. At least one threshold is required; each is
+    -- breached at or above its value. A criticalThreshold of 1 fires when the SLO
+    -- itself misses its target.
+    record SloErrorBudgetCondition
+        -- The alert is WARNING when the consumed ratio reaches or exceeds this
+        -- value. Greater than 0 and at most 1.
+        warningThreshold: number
+        -- The alert is CRITICAL when the consumed ratio reaches or exceeds this
+        -- value. Greater than 0 and at most 1, and greater than warningThreshold
+        -- when both are set.
+        criticalThreshold: number
+    end
+
+    -- The condition of an SLO alert. Exactly one member is set.
+    record SloAlertCondition
+        -- Fire on how fast the error budget is being spent.
+        burnRate: SloBurnRateCondition
+        -- Fire on how much of the error budget has been spent.
+        errorBudget: SloErrorBudgetCondition
+    end
+
+    -- Evaluation cadence. {@code intervalSeconds} must be one of
+    -- {30, 60, 120, 300, 600, 900, 1800, 3600}; {@code pendingDurationSeconds} and
+    -- {@code recoveryDurationSeconds} must be multiples of {@code intervalSeconds}.
+    -- A duration of 0 means fire/clear immediately with no delay.
+    -- On UpdateAlert a supplied evaluation block is replaced whole, not merged: an
+    -- omitted {@code pendingDurationSeconds} or {@code recoveryDurationSeconds} is
+    -- cleared to unset (no such duration), not preserved and not defaulted to 0.
+    -- {@code intervalSeconds} is required whenever the block is present. All enforced
+    -- server-side / by the front-door validator.
+    record AlertEvaluation
+        -- The interval between evaluations, in seconds.
+        intervalSeconds: number
+        -- The duration a breach must persist before the alert fires, in seconds.
+        pendingDurationSeconds: number
+        -- The duration a recovery must persist before the alert clears, in seconds.
+        recoveryDurationSeconds: number
+    end
+
+    -- Configures how the alert reacts when an evaluation produces no
+    -- data. {@code treatAs} carries the resulting state; defaults to
+    -- {@code NODATA} when omitted.
+    record NoData
+        -- The state to report when an evaluation produces no data.
+        treatAs: string
+    end
+
+    -- An alert built on a service level objective (SLO). The service evaluates the
+    -- SLO's published burn rates and error budget on the alert's behalf and GetAlert
+    -- returns the rule as written. CreateAlert requires sloId, condition and
+    -- evaluation. UpdateAlert applies each supplied member independently and
+    -- preserves omitted members.
+    record SloRule
+        -- The SLO the alert is built on. It must be in the same space as the alert,
+        -- and the caller must be allowed to read it. Required on create; omit on
+        -- update to keep the current SLO.
+        sloId: string
+        -- What makes the alert fire. Exactly one member is set. Required on create;
+        -- omit on update to keep the current condition. When supplied on update,
+        -- the condition block is replaced whole.
+        condition: SloAlertCondition
+        -- The evaluation cadence and durations. Required on create; omit on update
+        -- to keep the current evaluation settings. When supplied on update, the
+        -- evaluation block is replaced whole.
+        evaluation: AlertEvaluation
+        -- How the alert behaves when no fresh SLO measurement is available. Omit on
+        -- create to use NODATA. Omit on update to keep the current behavior. When
+        -- supplied on update, the noData block is replaced whole.
+        noData: NoData
+    end
+
     enum Comparator
         "GT"
         "LT"
@@ -285,32 +414,6 @@ local record M
         criticalThreshold: number
     end
 
-    -- Evaluation cadence. {@code intervalSeconds} must be one of
-    -- {30, 60, 120, 300, 600, 900, 1800, 3600}; {@code pendingDurationSeconds} and
-    -- {@code recoveryDurationSeconds} must be multiples of {@code intervalSeconds}.
-    -- A duration of 0 means fire/clear immediately with no delay.
-    -- On UpdateAlert a supplied evaluation block is replaced whole, not merged: an
-    -- omitted {@code pendingDurationSeconds} or {@code recoveryDurationSeconds} is
-    -- cleared to unset (no such duration), not preserved and not defaulted to 0.
-    -- {@code intervalSeconds} is required whenever the block is present. All enforced
-    -- server-side / by the front-door validator.
-    record AlertEvaluation
-        -- The interval between evaluations, in seconds.
-        intervalSeconds: number
-        -- The duration a breach must persist before the alert fires, in seconds.
-        pendingDurationSeconds: number
-        -- The duration a recovery must persist before the alert clears, in seconds.
-        recoveryDurationSeconds: number
-    end
-
-    -- Configures how the alert reacts when an evaluation produces no
-    -- data. {@code treatAs} carries the resulting state; defaults to
-    -- {@code NODATA} when omitted.
-    record NoData
-        -- The state to report when an evaluation produces no data.
-        treatAs: string
-    end
-
     enum QueryLanguage
         "SQL"
         "PROMQL"
@@ -337,13 +440,19 @@ local record M
         noData: NoData
     end
 
-    -- Top-level rule definition.
-    -- {@code telemetryRule} members are optional at the Smithy level to support
-    -- PATCH semantics on UpdateAlert (send only the sub-blocks you want to
-    -- change). On CreateAlert, presence is enforced by the service-side validator.
+    -- Top-level rule definition. Exactly one member is set.
+    -- Rule members are optional at the Smithy level to support PATCH semantics on
+    -- UpdateAlert. Both rule kinds apply only the sub-blocks supplied; a present
+    -- block replaces that block whole. CreateAlert requires a complete rule through
+    -- service-side validation.
     record Rule
         -- The telemetry-based rule definition.
         telemetryRule: TelemetryRule
+        -- An alert on the burn rate or the error budget of a service level objective
+        -- (SLO) in the same space. On UpdateAlert, omitted members stay unchanged and
+        -- a supplied block replaces that block whole. An alert cannot switch between
+        -- telemetryRule and sloRule.
+        sloRule: SloRule
     end
 
     -- Counts of contributors currently breaching each severity threshold.
@@ -433,6 +542,11 @@ local record M
         stateValue: {string}
         -- Filter to alerts by whether notifications are enabled.
         notificationsEnabled: boolean
+        -- Filter to alerts whose {@code rule.sloRule.sloId} matches any entry (OR
+        -- semantics). Alerts with a telemetryRule never match, and an unknown id
+        -- matches nothing. Combines with the other filters using AND; it is not
+        -- part of the {@code names}, {@code namePrefix}, {@code ids} exclusion.
+        sloIds: {string}
     end
 
     enum AlertSortField
@@ -454,6 +568,9 @@ local record M
         alertId: string
         -- The ID of the space the alert belongs to.
         spaceId: string
+        -- The SLO the alert is built on. Present only for alerts with an sloRule;
+        -- absent for telemetry alerts.
+        sloId: string
         -- The ID of the access profile associated with the alert.
         profileId: string
         -- Whether notifications are enabled.
@@ -468,6 +585,261 @@ local record M
         alertArn: string
     end
 
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- What was measured in an evidence window, and how it compared to the expectation learned
+    -- for it.
+    record EvidenceMeasurement
+        -- What was measured. Absent on a metric anomaly, where the anomaly itself already names
+        -- the metric.
+        quantity: string
+        -- How the quantity was aggregated, as a CloudWatch statistic name — "Sum", "Average",
+        -- "Maximum", "Minimum", "SampleCount" or a percentile. Absent when nothing aggregated
+        -- the figure in CloudWatch's sense, as on a derived error rate or request rate.
+        statistic: string
+        -- Unit of currentValue, expectedValue, expectedLower and expectedUpper. On a metric
+        -- anomaly this is the unit CloudWatch published the metric as, so it is absent when the
+        -- metric was published without one, and on a counted statistic, which has no unit.
+        unit: string
+        -- Transform applied before comparison. Absent when the raw value was compared.
+        transform: string
+        -- The value observed in this window.
+        currentValue: number
+        -- The point prediction. Absent when the detector produces a band instead.
+        expectedValue: number
+        -- Lower bound of the expected range. Absent when the detector produces a point
+        -- prediction instead, or bounds only the other side.
+        expectedLower: number
+        -- Upper bound of the expected range. Absent when the detector produces a point
+        -- prediction instead, or bounds only the other side.
+        expectedUpper: number
+        -- The value the comparison had to cross for this detector to fire, in the same unit as
+        -- currentValue. Distinct from expectedLower and expectedUpper, which describe the learned
+        -- normal range: a detector can fire on a boundary it chose rather than on the edge of
+        -- that range. Absent whenever the band itself was the boundary, which is every anomaly
+        -- but a trace one today.
+        threshold: number
+        -- How many units the figures were computed over — calls for an error rate, turns for a
+        -- per-turn quantity, events for a log count, buckets for a volume drop. A rate alone
+        -- cannot distinguish 5 failures in 20 calls from 5 in 20,000.
+        sampleCount: number
+        -- Minutes the figures cover: the aggregation bucket width on most detectors, and the
+        -- elapsed span of the episode so far on detectors that report running totals.
+        periodMinutes: number
+        -- True when the expectation came from a newly learned, still-thin baseline, so the
+        -- comparison is less reliable than usual.
+        baselineIsNew: boolean
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- Fields specific to a log anomaly's evidence window.
+    record LogEvidenceDetails
+        -- The class of HTTP status code a status-code anomaly counted: "1xx" through "5xx".
+        -- Open-ended — treat an unrecognized value as opaque rather than failing.
+        statusClass: string
+        -- The name of the log field the status codes were read from.
+        statusCodeField: string
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- A metric whose event volume fell away. The observed and expected volume are in
+    -- `measurement`; these are the fields specific to how the drop was judged.
+    record MetricCountDrop
+        -- Buckets in the examined window that reported exactly zero, out of
+        -- `measurement.sampleCount`.
+        zeroCount: number
+        -- Probability of seeing this many zero buckets under the learned zero rate.
+        tailProbability: number
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- A metric that stopped reporting.
+    record MetricSignalLoss
+        -- When the metric last reported a value.
+        lastReportedAt: number
+        -- Minutes with no data as of this occurrence.
+        missingMinutes: number
+        -- The last value reported before the gap.
+        lastValue: number
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- A metric that started reporting after a period of absence.
+    record MetricSignalOnset
+        -- The first value reported after the gap.
+        firstValue: number
+        -- Minutes the metric was absent before it returned.
+        absentMinutes: number
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- Fields specific to a metric anomaly's evidence window. At most one member is present,
+    -- matching the family of detector that raised the occurrence; a plain deviation carries
+    -- none of them and relies on `measurement` alone.
+    record MetricEvidenceDetails
+        -- Present when the metric stopped reporting.
+        signalLoss: MetricSignalLoss
+        -- Present when the metric resumed reporting after an absence.
+        signalOnset: MetricSignalOnset
+        -- Present when the metric's event volume fell away.
+        countDrop: MetricCountDrop
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- Fields specific to a trace anomaly's evidence window.
+    record TraceEvidenceDetails
+        -- Failed calls in this window — the exact numerator behind an error-rate measurement.
+        -- Kept rather than derived because reconstructing it from a rounded rate loses
+        -- precision at high call volumes.
+        errorCount: number
+        -- Tools that also crossed their own threshold in this window. See topContributors for
+        -- what accounted for the excess.
+        alarmedTools: {string}
+        -- Tools that also alarmed beyond those listed in alarmedTools.
+        alarmedToolsOmitted: number
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- Fields specific to the signal type an evidence window was recorded for.
+    record EvidenceDetails
+        log: LogEvidenceDetails
+        metric: MetricEvidenceDetails
+        trace: TraceEvidenceDetails
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- One sample from a telemetry stream attached to an anomaly.
+    -- For a log anomaly this is a real log line of the matched pattern. The structure is
+    -- reused for other anomaly sample types; when a sample type records its own time it
+    -- populates `recordedAt`, and when it does not (log lines today) the member is absent.
+    record TelemetrySample
+        -- Time the sample was recorded. Absent for log samples — the service does not store
+        -- a per-line time, so the member is omitted. Present when a sample type records one.
+        recordedAt: number
+        -- The sample text, as it was recorded.
+        message: string
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- One contributor to the anomalous excess in an evidence window, and the share of that
+    -- excess it accounts for.
+    record TopContributor
+        -- The dimension this contributor is a value of.
+        dimension: string
+        -- The contributor's name.
+        name: string
+        -- Share attributed to this contributor, from 0.0 to 1.0. The basis differs by dimension:
+        -- a tool share is a share of the anomalous excess, while an error-class or status-code
+        -- share is a share of the total. The total is not on the response, so the bases cannot be
+        -- reconciled — compare shares within a dimension, and do not sum across dimensions.
+        share: number
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- A single per-occurrence evidence sample retained for an anomaly episode. Sensitive
+    -- customer content.
+    record Evidence
+        -- Start of the window these figures cover.
+        startedAt: number
+        -- End of the window these figures cover.
+        endedAt: number
+        -- What was measured in this window and how it compared to expectation.
+        measurement: EvidenceMeasurement
+        -- The rule that raised this occurrence. May differ between occurrences in the same
+        -- episode.
+        detector: string
+        -- What the figures were computed from.
+        source: string
+        -- The trace sampling rate: the share of the service's calls that its raw spans kept,
+        -- measured over the last hour against a view that counts every call. When `source` is
+        -- "raw", this is the lowest share measured against any of the service's views. When
+        -- `source` names a view, it is the share measured against that view. Absent when the view
+        -- it is measured against (for raw evidence, every view of the service) counted too few
+        -- calls in the last hour. Present only on trace evidence.
+        sampledFraction: number
+        -- What accounted for the anomalous excess, by dimension.
+        topContributors: {TopContributor}
+        -- Contributors with excess beyond those listed in topContributors.
+        omittedContributors: number
+        -- Telemetry recorded in this window. May be absent on older occurrences even when the
+        -- signal type produces samples, because the total retained per anomaly is bounded and
+        -- the most recent occurrences are kept.
+        telemetrySamples: {TelemetrySample}
+        -- Fields specific to the signal type.
+        signalDetails: EvidenceDetails
+    end
+
+    enum NodeType
+        "SERVICE"
+        "RESOURCE"
+        "REMOTE_SERVICE"
+    end
+
+    enum Severity
+        "info"
+        "low"
+        "medium"
+        "high"
+        "critical"
+    end
+
+    enum AnomalySignalType
+        "logs"
+        "metrics"
+        "traces"
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- An anomaly detected for a monitored service.
+    record Anomaly
+        -- The unique identifier of the anomaly episode.
+        anomalyId: string
+        -- The monitored service the anomaly was detected on.
+        service: string
+        -- The kind of telemetry signal the anomaly was detected in.
+        signalType: string
+        -- The analyzer-specific classification of what kind of anomaly this is.
+        anomalyType: string
+        -- The severity of the anomaly as most recently evaluated.
+        severity: string
+        -- A human-readable description of the detected behavior. Sensitive customer content.
+        description: string
+        -- Timestamp of the most recent occurrence in this episode, serialized as epoch seconds.
+        lastSeenAt: number
+        -- Timestamp of the first occurrence in this episode, serialized as epoch seconds.
+        firstSeenAt: number
+        -- Arbitrary key-value details. Nested values are flattened to strings. Sensitive customer content.
+        details: {string : string}
+        -- Short human-readable label assigned by the analyzer. Sensitive customer content.
+        title: string
+        -- Total occurrences merged into this anomaly episode.
+        occurrenceCount: number
+        -- Account that produced the signal (may differ from owner for centralized monitoring).
+        sourceAccountId: string
+        -- Region where the source signal was produced.
+        sourceRegion: string
+        -- Topology graph node ID resolved at write time. Absent when the topology
+        -- resolver could not match the service to a graph node.
+        nodeId: string
+        -- Whether the node is a service, a resource, or a remote service.
+        nodeType: string
+        -- Cloud provider from the topology node identity (e.g. "aws", "azure").
+        cloudProvider: string
+        -- Up to 100 timestamped per-occurrence samples.
+        evidenceSamples: {Evidence}
+    end
+
     -- An API key used to authenticate an integration with its external system.
     record ApiKeyCredential
         -- The API key value used to authenticate with the external system.
@@ -480,6 +852,31 @@ local record M
         "API_KEY"
     end
 
+    enum ObservationSeverity
+        "LOW"
+        "MEDIUM"
+        "HIGH"
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- One automatic-investigation entry: the integration that investigates observations,
+    -- and the lowest severity it investigates. An entry covers the entire account.
+    record AutoInvestigationEntry
+        -- The ARN of an active AWS DevOps Agent integration in the account and Region of the
+        -- configuration. At most 1011 characters, the AWS-wide ARN limit.
+        integrationArn: string
+        -- The lowest observation severity that starts an investigation. An investigation
+        -- starts only for an observation whose severity, ranked LOW below MEDIUM below HIGH,
+        -- is at or above this value. In a PutIntelligenceConfiguration request, an entry for the
+        -- stored entry's integration sent without this member keeps the stored value. A new
+        -- entry, or an entry for another integration, sent without it gets HIGH, so only HIGH
+        -- observations start an investigation. GetIntelligenceConfiguration and the
+        -- PutIntelligenceConfiguration output always show the value in effect, HIGH for an entry
+        -- stored without one.
+        minimumSeverity: string
+    end
+
     -- A set of temporary AWS credentials.
     record AwsCredentials
         -- The AWS access key ID.
@@ -490,6 +887,268 @@ local record M
         sessionToken: string
         -- The timestamp when the credentials expire.
         expiration: number
+    end
+
+    -- Progress of the AgentCore batch evaluation for a hosted run.
+    record BatchEvaluationProgress
+        -- The ARN of the AgentCore batch evaluation that runs the hosted run. Absent until AgentCore accepts
+        -- the start of the hosted run.
+        batchEvaluationArn: string
+        -- The total number of sessions in the batch evaluation.
+        totalSessions: number
+        -- The number of sessions that have completed.
+        sessionsCompleted: number
+        -- The number of sessions in progress.
+        sessionsInProgress: number
+        -- The number of sessions that failed.
+        sessionsFailed: number
+        -- The number of sessions the batch evaluation ignored.
+        sessionsIgnored: number
+    end
+
+    -- The burn-rate window a BatchGetOmniSloReport request asks for.
+    record SloReportBurnRateInput
+        -- The window in minutes: 10 to 10080 (7 days), a multiple of 5. Defaults
+        -- to 60.
+        windowMinutes: number
+    end
+
+    record BatchGetOmniSloReportInput
+        -- The unique ID of the space that owns the SLOs.
+        spaceId: string
+        -- The SLOs to report on: 1 to 50 identifiers, each at most once.
+        sloIds: {string}
+        -- The burn-rate window. Omitted means a 60-minute window.
+        burnRate: SloReportBurnRateInput
+    end
+
+    enum SloReportErrorCode
+        "NOT_FOUND"
+    end
+
+    -- An SLO a BatchGetOmniSloReport request could not report on.
+    record SloReportError
+        -- The identifier of the SLO, as requested.
+        sloId: string
+        -- Why the SLO could not be reported on.
+        errorCode: string
+        -- A description of the error.
+        message: string
+    end
+
+    -- The rate at which an SLO is spending its error budget over a recent window.
+    record SloReportBurnRate
+        -- The window actually used, in minutes: the requested window, shortened to
+        -- the time the SLO's current SLI took effect when it reaches back before it.
+        windowMinutes: number
+        -- The rate of budget spend over the window. 1 means on pace to use exactly
+        -- the budget over the SLO's window. Absent when there was no traffic in it.
+        value: number
+        -- When the error budget runs out if this burn rate continues. A projection,
+        -- not a guarantee. Absent when the budget is used up or the rate does not
+        -- exhaust it before the window ends.
+        estimatedExhaustionTime: number
+    end
+
+    enum SloState
+        "OK"
+        "WARNING"
+        "CRITICAL"
+        "NODATA"
+    end
+
+    -- The current state of an SLO, without the measurement at its last change.
+    record SloReportState
+        -- The current state of the SLO.
+        value: string
+        -- Why the SLO cannot be measured. Set only when the state is NODATA.
+        noDataReason: string
+        -- When the state last changed. Absent when the SLO has not been evaluated
+        -- yet.
+        transitionedAt: number
+    end
+
+    -- The current measurements of one SLO. The figures are absent when the SLO is
+    -- in the NODATA state, when nothing was counted in its window, or when its
+    -- figures are not fresh; the state and measuredAt are always present.
+    record SloReport
+        -- The identifier of the SLO, as requested.
+        sloId: string
+        -- The current state of the SLO.
+        state: SloReportState
+        -- The time the report was computed. The same for every report in a
+        -- response. The figures reflect readings published shortly before this time;
+        -- a reading too old to use leaves the figures absent rather than reporting a
+        -- stale value.
+        measuredAt: number
+        -- The percentage of good events or good periods over the SLO's own window,
+        -- from 0 to 100.
+        attainment: number
+        -- The share of the error budget consumed over the window: 0 means untouched,
+        -- 1 means used up, and above 1 means overspent.
+        errorBudgetConsumedRatio: number
+        -- The burn rate over the requested window.
+        burnRate: SloReportBurnRate
+    end
+
+    record BatchGetOmniSloReportOutput
+        -- One report for each requested SLO that exists in the space.
+        reports: {SloReport}
+        -- One entry for each requested SLO that could not be reported on.
+        errors: {SloReportError}
+    end
+
+    -- An unexpected error occurred while processing the request.
+    record InternalServerException
+        message: string
+        -- The error code associated with the internal error.
+        errorCode: string
+    end
+
+    -- The specified resource does not exist.
+    record ResourceNotFoundException
+        message: string
+        -- The type of the resource that could not be found. Not always present.
+        resourceType: string
+        -- The identifier of the resource that could not be found. Not always present.
+        resourceId: string
+        -- The error code associated with the failure.
+        errorCode: string
+    end
+
+    -- The request was throttled due to exceeding the allowed request rate.
+    record ThrottlingException
+        message: string
+        -- The number of seconds to wait before retrying the request. Not always
+        -- present.
+        retryAfterSeconds: number
+    end
+
+    -- A parameter is specified incorrectly.
+    record ValidationException
+        message: string
+        -- The error code associated with the validation failure.
+        errorCode: string
+    end
+
+    -- The pass threshold for an evaluator. Specify exactly one of minScore, for a numeric evaluator whose
+    -- scoreDirection is HIGHER_IS_BETTER, maxScore, for a numeric evaluator whose scoreDirection is
+    -- LOWER_IS_BETTER, or passLabels, for a categorical evaluator.
+    record RuleThreshold
+        -- The minimum passing score, for a numeric evaluator. A finite number from -1e9 to 1e9.
+        minScore: number
+        -- The maximum passing score, for a numeric evaluator whose scoreDirection is LOWER_IS_BETTER. A
+        -- finite number from -1e9 to 1e9.
+        maxScore: number
+        -- The labels that pass, for a categorical evaluator. From 1 to 16 labels, each up to 256 characters.
+        passLabels: {string}
+    end
+
+    -- A condition that a case meets when its score for the evaluator is at least minScore, at most maxScore,
+    -- or its label is one of passLabels.
+    record EvaluatorCriterion
+        -- The ID of the evaluator to check. Must be one of the run's evaluators.
+        evaluatorId: string
+        -- The minimum score, the maximum score or the passing labels for the evaluator.
+        threshold: RuleThreshold
+    end
+
+    -- A condition a case must meet to pass.
+    record CaseCriterion
+        -- A condition on the case's result for one of the run's evaluators.
+        evaluator: EvaluatorCriterion
+    end
+
+    enum ScoringErrorCode
+        "SCORING_THROTTLED"
+        "SCORING_ERROR"
+        "EVALUATOR_ERROR"
+        "SPANS_MISSING"
+    end
+
+    -- Why an evaluator produced no result for a case.
+    record ScoringError
+        -- The reason the evaluator produced no result.
+        code: string
+    end
+
+    -- One evaluator's result for a case: a score or label, or an error.
+    record CaseEvaluatorResult
+        -- The ID of the evaluator that produced this result. Must be one of the run's evaluators.
+        evaluatorId: string
+        -- The numeric score, a finite number from -1e9 to 1e9. The service keeps up to 12 decimal
+        -- places.
+        score: number
+        -- The categorical label the evaluator assigned to the case.
+        label: string
+        -- The evaluator's explanation of the result. Truncated above 4 KB, in which case
+        -- explanationTruncated is true.
+        explanation: string
+        -- Whether explanation was truncated.
+        explanationTruncated: boolean
+        -- The error, when the evaluator produced no result for the case. Cannot be set together with
+        -- score or label.
+        error: ScoringError
+    end
+
+    enum CaseExecutionStatus
+        "COMPLETED"
+        "TARGET_ERROR"
+        "TIMED_OUT"
+        "NOT_RUN"
+    end
+
+    enum CaseStatus
+        "PASSED"
+        "FAILED"
+        "COMPLETED"
+        "TARGET_ERROR"
+        "TIMED_OUT"
+        "NOT_SCORED"
+        "NOT_RUN"
+    end
+
+    enum CaseStatusReason
+        "TARGET_INVOKE_ERROR"
+        "TARGET_RESPONSE_INVALID"
+        "TURN_TIME_LIMIT"
+        "RUN_STOPPED"
+        "SCORING_THROTTLED"
+        "SCORING_ERROR"
+        "EVALUATOR_ERROR"
+        "SPANS_MISSING"
+    end
+
+    enum TruncatedField
+        "input"
+        "output"
+    end
+
+    -- One turn of a case: an input sent to the target and the target's response. Turns are ordered by
+    -- their position in the list.
+    record CaseTurn
+        -- The trace ID of the turn. Required on every turn of a COMPLETED case. A case that didn't
+        -- complete may end in turns without a trace ID, such as turns that weren't run; every turn
+        -- before them must have one.
+        traceId: string
+        -- The input sent to the target for the turn. Truncated above 16 KB (UTF-8) in the case record,
+        -- and then listed in truncated.
+        input: string
+        -- The target's response to the turn. Truncated above 16 KB (UTF-8) in the case record.
+        output: string
+        -- The fields that were truncated. List the fields shortened before sending; the service adds
+        -- the fields it truncates.
+        truncated: {string}
+    end
+
+    -- The result of writing one case with PutExperimentRunResults.
+    record CaseWriteResult
+        -- The ID of the case that was written.
+        caseId: string
+        -- The status of the case, derived from its scores and the run's rule, if the run has one.
+        status: string
+        -- The reason for the status. Present only for statuses that have a reason.
+        statusReason: string
     end
 
     -- The operation could not be completed because of a conflict with the current
@@ -533,42 +1192,9 @@ local record M
         accessGrant: AccessGrant
     end
 
-    -- An unexpected error occurred while processing the request.
-    record InternalServerException
-        message: string
-        -- The error code associated with the internal error.
-        errorCode: string
-    end
-
-    -- The specified resource does not exist.
-    record ResourceNotFoundException
-        message: string
-        -- The type of the resource that could not be found. Not always present.
-        resourceType: string
-        -- The identifier of the resource that could not be found. Not always present.
-        resourceId: string
-        -- The error code associated with the failure.
-        errorCode: string
-    end
-
     -- A service quota was exceeded.
     record ServiceQuotaExceededException
         message: string
-    end
-
-    -- The request was throttled due to exceeding the allowed request rate.
-    record ThrottlingException
-        message: string
-        -- The number of seconds to wait before retrying the request. Not always
-        -- present.
-        retryAfterSeconds: number
-    end
-
-    -- A parameter is specified incorrectly.
-    record ValidationException
-        message: string
-        -- The error code associated with the validation failure.
-        errorCode: string
     end
 
     record CreateAccessProfileInput
@@ -630,10 +1256,18 @@ local record M
         alert: Alert
     end
 
+    -- Cross-Region Identity Center settings for Spaces in a domain.
+    record IdentityCenterCrossRegionConfiguration
+        -- Whether Spaces in this domain may use Identity Center in a different Region.
+        enabled: boolean
+    end
+
     -- Identity Center specific configuration.
     record IdentityCenterConfiguration
         -- Identity Center instance ARN
         identityCenterInstanceArn: string
+        -- Cross-Region Identity Center access for Spaces in this domain.
+        crossRegionConfiguration: IdentityCenterCrossRegionConfiguration
     end
 
     -- Identity provider configuration for domain authentication.
@@ -862,9 +1496,13 @@ local record M
 
     enum IntegrationType
         "AWS_CONFIG_SLREC"
+        "AWS_CONFIG_AZURE_SLREC"
+        "GITHUB"
         "SLACK"
         "EXTERNAL_AGENT"
         "AWS_INTEGRATION"
+        "PAGERDUTY"
+        "GITHUB_ENTERPRISE"
     end
 
     -- The request for creating an integration with a third-party provider.
@@ -942,6 +1580,36 @@ local record M
         integration: Integration
     end
 
+    record CreateLookupInput
+        -- The name of the lookup table. Lookup table names must be unique within
+        -- the account and Region.
+        name: string
+        -- A description of the lookup table. An empty string is equivalent to
+        -- omitting this field: the table is created with no description.
+        description: string
+        -- The CSV content of the lookup table. Exactly one of body and queryId
+        -- must be specified.
+        body: string
+        -- The identifier of a query whose results become the lookup table's
+        -- content.
+        queryId: string
+        -- The ARN of a customer managed KMS key used to encrypt the lookup
+        -- table's content.
+        kmsKeyArn: string
+        -- Resource tags.
+        tags: {string : string}
+        -- Idempotency token for safe retries. Retrying with the same token
+        -- returns the original lookup table instead of creating a duplicate.
+        clientToken: string
+    end
+
+    record CreateLookupOutput
+        -- The ARN of the lookup table.
+        arn: string
+        -- The timestamp when the lookup table was created.
+        createdAt: number
+    end
+
     record CreateOmniDashboardInput
         -- The unique ID of the space to create the dashboard in.
         spaceId: string
@@ -985,6 +1653,233 @@ local record M
         omniDashboard: OmniDashboard
     end
 
+    enum SloCalendarUnit
+        "WEEK"
+        "MONTH"
+    end
+
+    enum SloWeekDay
+        "MONDAY"
+        "TUESDAY"
+        "WEDNESDAY"
+        "THURSDAY"
+        "FRIDAY"
+        "SATURDAY"
+        "SUNDAY"
+    end
+
+    -- A calendar window that restarts at each week or month boundary.
+    record SloCalendarWindow
+        -- The calendar unit of the window.
+        unit: string
+        -- The day a week starts on. Allowed only when the unit is WEEK. Defaults
+        -- to MONDAY.
+        weekStartDay: string
+        -- The IANA time zone that defines the period boundaries, such as
+        -- Europe/London. Defaults to UTC.
+        timeZone: string
+    end
+
+    -- A rolling window covering the most recent days.
+    record SloRollingWindow
+        -- The length of the window in days: 1, 7, 28 or 30.
+        days: number
+    end
+
+    -- The window an SLO's objective is measured over. Exactly one member is set.
+    record SloTimeWindow
+        -- A window covering the most recent days, moving with every evaluation.
+        rolling: SloRollingWindow
+        -- A calendar week or month. The totals restart at each boundary.
+        calendar: SloCalendarWindow
+    end
+
+    -- The reliability target of an SLO.
+    record SloObjective
+        -- The target attainment as a percentage, greater than 0 and less than 100,
+        -- with at most three decimal places. For example, 99.9.
+        target: number
+        -- The share of the error budget consumed at which the SLO enters the
+        -- WARNING state, greater than 0 and less than 1. There is no default: when
+        -- absent, the SLO is never WARNING.
+        warningBudgetConsumedRatio: number
+        -- The window the target is measured over. Together with the target it
+        -- defines the error budget.
+        timeWindow: SloTimeWindow
+    end
+
+    -- The service an SLO is about, as OpenTelemetry resource attributes. Only
+    -- serviceName is required; set the other members to tell apart services that
+    -- share a name.
+    record SloServiceAttributes
+        -- The name of the service, the OpenTelemetry service.name attribute.
+        serviceName: string
+        -- The namespace of the service, the OpenTelemetry service.namespace attribute.
+        serviceNamespace: string
+        -- The cloud provider the service runs on, the OpenTelemetry cloud.provider
+        -- attribute, such as aws.
+        cloudProvider: string
+        -- The cloud account the service runs in, the OpenTelemetry cloud.account.id
+        -- attribute.
+        cloudAccountId: string
+        -- The cloud region the service runs in, the OpenTelemetry cloud.region
+        -- attribute, such as us-east-1.
+        cloudRegion: string
+        -- The deployment environment of the service, the OpenTelemetry
+        -- deployment.environment.name attribute, such as prod.
+        deploymentEnvironmentName: string
+    end
+
+    -- A request-based SLI. Provide total and exactly one of bad or good. When good
+    -- is provided, bad is derived as total minus good. Each query must aggregate to a
+    -- single series and count events over whatever range it is given, because the
+    -- service chooses the range it substitutes for the interval placeholder.
+    record SliEvents
+        -- Query counting bad events over the given range.
+        bad: AlertRuleQuery
+        -- Query counting good events over the given range.
+        good: AlertRuleQuery
+        -- Query counting all events over the given range.
+        total: AlertRuleQuery
+    end
+
+    -- The comparison that judges one period of a time-slice SLI.
+    record SliPeriodCondition
+        -- The comparison applied to the period's value.
+        comparator: string
+        -- The value the period's result is compared against.
+        threshold: number
+    end
+
+    -- A time-slice SLI. The query produces one value per period, and each period is
+    -- judged good or bad against a threshold. Provide exactly one of good or bad.
+    -- A period whose query returns no data is held for up to an hour in case its
+    -- data arrives late. If it is still empty after that, it counts as good and is
+    -- added to the total. Periods that are never evaluated, because evaluation
+    -- stopped for longer than the catch-up limit, count as neither good nor bad.
+    record SliPeriods
+        -- The length of each period in minutes, aligned to the clock: 1 or 5.
+        -- Defaults to 1. The error budget is counted in periods.
+        periodMinutes: number
+        -- Query for the per-period value, such as a p99 latency or a success ratio,
+        -- evaluated once per period over that period's data only.
+        query: AlertRuleQuery
+        -- A period is good when its value meets this condition.
+        good: SliPeriodCondition
+        -- A period is bad when its value meets this condition.
+        bad: SliPeriodCondition
+    end
+
+    -- What an SLO measures. Exactly one member is set.
+    record Sli
+        -- Request-based: the share of events that were good, out of all events.
+        events: SliEvents
+        -- Time-slice: the share of periods that were good.
+        periods: SliPeriods
+    end
+
+    record CreateOmniSloInput
+        -- The unique ID of the space to create the SLO in.
+        spaceId: string
+        -- The display name of the SLO. Not unique within a space; the sloId
+        -- returned in the response identifies the SLO.
+        name: string
+        -- An optional description of the SLO.
+        description: string
+        -- The service the SLO is about. Descriptive only: it is not checked
+        -- against the SLI and never used for authorization.
+        serviceAttributes: SloServiceAttributes
+        -- What the SLO measures.
+        sli: Sli
+        -- The reliability target, the warning threshold and the window the target
+        -- is measured over.
+        objective: SloObjective
+        -- The tags to associate with the SLO.
+        tags: {string : string}
+        -- Idempotency token for safe retries. Retrying with the same token returns
+        -- the original SLO instead of creating a duplicate.
+        clientToken: string
+    end
+
+    enum SloBudgetUnit
+        "EVENTS"
+        "PERIODS"
+    end
+
+    -- The error budget of an SLO over its window so far.
+    record SloErrorBudget
+        -- Whether the budget is counted in events or in periods.
+        unit: string
+        -- The budget allowed in the window so far.
+        total: number
+        -- The budget spent in the window so far.
+        consumed: number
+    end
+
+    -- The attainment and error budget of an SLO at the time its state last changed.
+    record SloStateTransitionMeasurement
+        -- The percentage of good events or good periods over the window, from 0 to 100.
+        attainment: number
+        -- The share of the error budget consumed. Greater than 1 when the state is
+        -- CRITICAL.
+        errorBudgetConsumedRatio: number
+        -- The error budget allowed and consumed over the window so far.
+        errorBudget: SloErrorBudget
+    end
+
+    -- The current state of an SLO, with the measurement taken when the state last
+    -- changed.
+    record SloStateInfo
+        -- The current state of the SLO.
+        value: string
+        -- Why the SLO cannot be measured. Set only when the state is NODATA.
+        noDataReason: string
+        -- When the state last changed.
+        transitionedAt: number
+        -- The measurement at the time the state last changed. Not a live figure.
+        stateTransitionMeasurement: SloStateTransitionMeasurement
+    end
+
+    -- A service level objective: a reliability target for a service, measured over
+    -- a time window, for example 99.9 percent of checkout requests succeed over a
+    -- rolling 30 days.
+    record OmniSlo
+        -- The display name of the SLO.
+        name: string
+        -- The stable identifier of the SLO, used to address it in every operation.
+        sloId: string
+        -- An optional description of the SLO.
+        description: string
+        -- The AWS account ID that owns the SLO.
+        accountId: string
+        -- The ID of the space that owns the SLO.
+        spaceId: string
+        -- The service the SLO is about. Absent when the SLO has none.
+        -- Descriptive only: never used for authorization.
+        serviceAttributes: SloServiceAttributes
+        -- What the SLO measures.
+        sli: Sli
+        -- The reliability target, the warning threshold and the window the target is
+        -- measured over.
+        objective: SloObjective
+        -- Increments when the SLI changes, including its period length. Marks the
+        -- point at which the window totals restarted.
+        revision: number
+        -- The current state of the SLO. Read-only and system-managed. Absent when
+        -- the SLO has not been evaluated yet.
+        state: SloStateInfo
+        -- The timestamp when the SLO was last updated.
+        updatedAt: number
+        -- The Amazon Resource Name (ARN) of the SLO.
+        sloArn: string
+    end
+
+    record CreateOmniSloOutput
+        -- The SLO that was created, in the same shape GetOmniSlo returns. The state
+        -- is absent, because a new SLO has not been evaluated yet.
+        slo: OmniSlo
+    end
+
     record CreateOneTimeDeepLinkCodeInput
         -- The ID of the domain to generate the code for.
         domainId: string
@@ -1003,6 +1898,66 @@ local record M
         deepLinkUrl: string
         -- The timestamp when the code expires.
         expiresAt: number
+    end
+
+    enum SpaceDataAccessRoleManagedPolicy
+        "MODEL_INFERENCE"
+        "DEVOPS_AGENT"
+        "AWS_INTEGRATION"
+    end
+
+    -- Settings for the space data access role created by
+    -- CreateProvisioningRolesForOrganization.
+    record SpaceDataAccessRoleConfiguration
+        -- Optional AWS managed policies to attach to the space data access role. Omit
+        -- or leave empty for none.
+        includePolicies: {string}
+    end
+
+    record CreateProvisioningRolesForOrganizationInput
+        -- The ID of the organization domain.
+        domainId: string
+        -- The ID of the member account to create the roles in.
+        targetAccountId: string
+        -- Settings for the space data access role, which is always created. Omit
+        -- for the default: only CloudWatchOmniSpaceAccessPolicy is attached.
+        spaceDataAccessRoleConfiguration: SpaceDataAccessRoleConfiguration
+        -- Settings for the AgentCore evaluation role. Omit this to create none.
+        agentCoreEvaluationRoleConfiguration: AgentCoreEvaluationRoleConfiguration
+        -- A unique token that makes retries create a single set of roles. Reusing
+        -- a token with different input is an error. A concurrent request with the
+        -- same token returns a ConflictException and can be retried.
+        clientToken: string
+    end
+
+    -- The dataset integration role in an organization member account.
+    record DatasetIntegrationRole
+        -- The ARN of the dataset integration role in the target account.
+        arn: string
+    end
+
+    -- The provisioning role in an organization member account.
+    record ProvisioningRole
+        -- The ARN of the provisioning role in the target account.
+        arn: string
+    end
+
+    -- The space data access role in an organization member account.
+    record SpaceDataAccessRole
+        -- The ARN of the space data access role in the target account.
+        arn: string
+    end
+
+    record CreateProvisioningRolesForOrganizationOutput
+        -- The provisioning role in the target account.
+        provisioningRole: ProvisioningRole
+        -- The space data access role in the target account.
+        spaceDataAccessRole: SpaceDataAccessRole
+        -- The dataset integration role in the target account.
+        datasetIntegrationRole: DatasetIntegrationRole
+        -- The AgentCore evaluation role in the target account, for the service's
+        -- Region. Present only when `agentCoreEvaluationRoleConfiguration` is set.
+        agentCoreEvaluationRole: AgentCoreEvaluationRole
     end
 
     enum EncryptionStrategy
@@ -1024,6 +1979,12 @@ local record M
         kmsKeyArn: string
     end
 
+    -- Identity Center settings for a space.
+    record SpaceIdentityCenterConfiguration
+        -- The Region where this space sends Identity Center requests.
+        region: string
+    end
+
     record CreateSpaceInput
         -- A name that identifies the space. Must be 3-64 characters: lowercase letters,
         -- numbers, and hyphens. It must begin and end with a letter or number and cannot
@@ -1031,6 +1992,8 @@ local record M
         name: string
         -- The ID of the domain to create the space in.
         domainId: string
+        -- Identity Center settings for this space. Omit to use the space's Region.
+        identityCenterConfiguration: SpaceIdentityCenterConfiguration
         -- The ARN of the IAM role used for data access. The role must be in the caller's
         -- account.
         dataAccessRoleArn: string
@@ -1066,6 +2029,8 @@ local record M
         domainArn: string
         -- The region where this space was created.
         region: string
+        -- Identity Center settings for this space. Absent for IAM-only spaces.
+        identityCenterConfiguration: SpaceIdentityCenterConfiguration
         -- AWS account ID that owns this space.
         ownerAccountId: string
         -- The ARN of the IAM role used for data access.
@@ -1201,6 +2166,14 @@ local record M
     record DeleteIntegrationOutput
     end
 
+    record DeleteLookupInput
+        -- The id of the lookup table to delete.
+        identifier: string
+    end
+
+    record DeleteLookupOutput
+    end
+
     record DeleteOmniDashboardInput
         -- The unique ID of the space.
         spaceId: string
@@ -1209,6 +2182,19 @@ local record M
     end
 
     record DeleteOmniDashboardOutput
+    end
+
+    record DeleteOmniSloInput
+        -- The unique ID of the space that owns the SLO.
+        spaceId: string
+        -- The SLO to delete.
+        sloId: string
+        -- Delete the SLO even when alerts reference it. Those alerts go to their
+        -- noData state. Defaults to false.
+        force: boolean
+    end
+
+    record DeleteOmniSloOutput
     end
 
     record DeleteSpaceInput
@@ -1225,6 +2211,990 @@ local record M
     end
 
     record DeleteViewOutput
+    end
+
+    record CompleteExperimentRunInput
+        -- The ID of the experiment the run belongs to.
+        experimentId: string
+        -- The ID of the run to complete.
+        runId: string
+    end
+
+    enum DeltaMode
+        "ABSOLUTE"
+        "RATIO"
+    end
+
+    -- How much worse than the control a metric may be, or how much better it must be.
+    record ControlBound
+        -- The least acceptable change, where positive is always better. For example, -0.02 allows at most
+        -- 0.02 worse, 0 requires no worse, and 0.01 requires at least 0.01 better.
+        minDelta: number
+        -- Whether minDelta is an absolute change or a change relative to the control's value.
+        mode: string
+    end
+
+    -- The bound a gate's metric must meet. Specify exactly one.
+    record GateBound
+        -- The minimum value of the metric. A finite number from 0 to 1 for a rate, or from -1e9 to 1e9 for
+        -- an evaluator average.
+        min: number
+        -- The maximum value of the metric. A finite number from 0 to 1.
+        max: number
+        -- A bound relative to the control's value of the same metric, both over the cases both runs have:
+        -- passRate and notScoredRate judged by the rule's criteria on the evaluators both runs have,
+        -- evaluatorAverage over the cases both runs scored on it. A check with nothing to compare (an
+        -- evaluator the control doesn't have, or no such cases) is skipped and left out of the checks.
+        -- Not valid on regressedCases, fixedCases, regressedScores or unpairedCaseRate, which already
+        -- compare with the control (RULE_BOUND_INVALID). Requires a control (RULE_CONTROL_REQUIRED).
+        vsControl: ControlBound
+    end
+
+    -- A reference to one of the run's evaluators.
+    record EvaluatorRef
+        -- The ID of the evaluator. Must be one of the run's evaluators.
+        evaluatorId: string
+    end
+
+    record Unit
+    end
+
+    -- A metric that a gate measures over the run's cases.
+    record RunMetric
+        -- The share of cases that pass. Higher is better.
+        passRate: Unit
+        -- The share of cases with no score. Lower is better. When no min or max gate names this metric, a
+        -- max of 0.05 applies; a vsControl gate on it does not replace that default.
+        notScoredRate: Unit
+        -- The average score of a numeric evaluator. Higher is better, so the gate takes min, unless the
+        -- evaluator's scoreDirection is LOWER_IS_BETTER, when it takes max.
+        evaluatorAverage: EvaluatorRef
+        -- The cases that pass on the control and fail on the target, of the cases both runs have, each
+        -- judged on both sides by the rule's criteria on the evaluators both runs have. Lower is better.
+        -- Requires a control (RULE_CONTROL_REQUIRED).
+        regressedCases: Unit
+        -- The cases that fail on the control and pass on the target, of the cases both runs have, each
+        -- judged on both sides by the rule's criteria on the evaluators both runs have. Higher is better.
+        -- Requires a control (RULE_CONTROL_REQUIRED).
+        fixedCases: Unit
+        -- Fails the run when, for any case that both runs scored, on any evaluator that both runs have,
+        -- the target scored worse than the control: lower, or higher for an evaluator whose scoreDirection
+        -- is LOWER_IS_BETTER on the target run. Requires a control (RULE_CONTROL_REQUIRED). Takes no bound.
+        regressedScores: Unit
+        -- The share of cases that are not judged on both the target and the control. Lower is better.
+        -- Requires a control (RULE_CONTROL_REQUIRED). Checked only when the rule has a gate on it:
+        -- comparing with a control adds no gate.
+        unpairedCaseRate: Unit
+    end
+
+    -- A check's count for one evaluator.
+    record EvaluatorCount
+        -- The ID of the evaluator.
+        evaluatorId: string
+        -- For regressedScores, the number of cases the target scored worse than the control on this evaluator.
+        count: number
+    end
+
+    -- The result of checking one of the rule's gates when the run ended.
+    record VerdictCheck
+        -- The gate's metric.
+        metric: RunMetric
+        -- The gate's bound. Absent for regressedScores, which takes none.
+        bound: GateBound
+        -- The metric's value for this run.
+        observed: number
+        -- The control's value of the metric. Present for vsControl checks.
+        controlObserved: number
+        -- The change from the control, in the bound's mode, signed so that positive is better. Absent when
+        -- the change is not finite, such as in RATIO mode against a control value of 0.
+        delta: number
+        -- Whether the gate held.
+        passed: boolean
+        -- Whether this check decided a FAILED verdict.
+        decisive: boolean
+        -- The regressed scores for each evaluator: one entry for each evaluator both runs have on which the
+        -- target scored at least one case worse than the control. Present only on a regressedScores check,
+        -- where it's empty when nothing regressed.
+        observedByEvaluator: {EvaluatorCount}
+    end
+
+    -- A filter for the run that latestPassed selects. When empty, selects the newest PASSED target run of
+    -- the experiment on any endpoint.
+    record LatestPassedFilter
+        -- The ARN of an endpoint of the experiment's AgentCore runtime. Selects only runs whose target is
+        -- this endpoint (TARGET_MISMATCH otherwise).
+        endpointArn: string
+    end
+
+    -- A label for what was tried, for a custom target.
+    record CustomTarget
+        -- A label for the version that was tried, for example "sonnet-5.5 + prompt-v3".
+        version: string
+        -- A free-form description of where or how the custom target was invoked, for example a URL or
+        -- a prompt name.
+        endpoint: string
+    end
+
+    -- A URL of the experiment's HTTPS service.
+    record HttpsEndpointTarget
+        -- The URL of the service that the run tests. Userinfo and the query string are removed when it
+        -- is stored.
+        url: string
+        -- The build or release deployed at url.
+        version: string
+    end
+
+    -- The version of the experiment's target that a run tests. The member must match the
+    -- experiment's target definition.
+    record TargetConfig
+        -- An endpoint of the experiment's AgentCore Runtime.
+        agentCoreRuntime: AgentCoreRuntimeTarget
+        -- A URL of the experiment's HTTPS service.
+        httpsEndpoint: HttpsEndpointTarget
+        -- A label for what was tried, for a custom target.
+        custom: CustomTarget
+    end
+
+    -- What a run is compared against. Specify exactly one.
+    record ControlSource
+        -- A version of the experiment's target to run alongside the run as a live control. Hosted runs
+        -- only. Must be the same kind as the experiment's target (TARGET_MISMATCH); not supported on
+        -- reported runs (CONTROL_TARGET_UNSUPPORTED).
+        target: TargetConfig
+        -- The ID of an earlier run of this experiment. The run must be COMPLETED, must not be a CONTROL run,
+        -- and must match this run: the same dataset at the same dataset version (a run with no version
+        -- matches only a run with no version), and the same set of evaluator IDs, in any order. Fails with
+        -- CONTROL_RUN_INVALID otherwise, naming what differs: the dataset version expected and found, or the
+        -- evaluators the control is missing or has in extra.
+        runId: string
+        -- Uses the newest earlier run of this experiment with verdict PASSED that matches this run: the same
+        -- dataset at the same dataset version (a run with no version matches only a run with no version), and
+        -- the same set of evaluator IDs, in any order. Resolved when the run starts, with the endpointArn
+        -- filter when given. Fails with CONTROL_RUN_NOT_FOUND if there is none.
+        latestPassed: LatestPassedFilter
+    end
+
+    enum DatasetSourceType
+        "AGENTCORE"
+        "FILE"
+        "OTHER"
+    end
+
+    -- The dataset a run tested. Runs of one experiment can test different datasets.
+    record ExperimentRunDataset
+        -- Where the dataset comes from.
+        source: string
+        -- The ID of the dataset, from 1 to 256 characters. Required for AGENTCORE datasets. FILE and OTHER
+        -- datasets require an id or a name (DATASET_ID_REQUIRED).
+        id: string
+        -- The name of the dataset, from 1 to 256 characters. FILE and OTHER datasets require an id or a name.
+        name: string
+        -- The version of the dataset. For AGENTCORE datasets, a published version number. Required for
+        -- hosted runs (FIELD_REQUIRED without it), and DRAFT is rejected. Optional and informational for
+        -- reported runs.
+        version: string
+        -- The number of cases the run will report. Cases that are never reported count as not run. Output
+        -- only for hosted runs.
+        caseCount: number
+        -- A SHA-256 hash of the dataset's content, in the form sha256:. Output only for
+        -- hosted runs.
+        contentHash: string
+    end
+
+    enum RatingScale
+        "NUMERIC"
+        "CATEGORICAL"
+    end
+
+    enum ScoreDirection
+        "HIGHER_IS_BETTER"
+        "LOWER_IS_BETTER"
+    end
+
+    -- An evaluator that a run is scored with.
+    record ExperimentEvaluator
+        -- The ID of the evaluator, unique among the run's evaluators. The run's rule and case results
+        -- refer to the evaluator by this ID.
+        evaluatorId: string
+        -- The kind of result the evaluator produces. Must be NUMERIC when the run's rule has an
+        -- evaluatorAverage gate on this evaluator. When set, a case criterion's threshold must match
+        -- it: minScore or maxScore for NUMERIC, passLabels for CATEGORICAL.
+        ratingScale: string
+        -- Whether a higher or a lower score is better for the evaluator. The default is HIGHER_IS_BETTER.
+        -- A case criterion and an evaluatorAverage gate on this evaluator must follow it: minScore and min
+        -- for HIGHER_IS_BETTER, maxScore and max for LOWER_IS_BETTER. When the run is compared with a
+        -- control, a score that moves the other way counts as a regression. Not valid when ratingScale is
+        -- CATEGORICAL.
+        scoreDirection: string
+    end
+
+    -- Statistics for one of the run's evaluators across the run's cases.
+    record EvaluatorMetric
+        -- The ID of the evaluator.
+        evaluatorId: string
+        -- The average score across the scored cases, for a numeric evaluator.
+        average: number
+        -- The lowest score across the scored cases, for a numeric evaluator.
+        min: number
+        -- The highest score across the scored cases, for a numeric evaluator.
+        max: number
+        -- The number of cases with each label, for a categorical evaluator.
+        labelCounts: {string : number}
+        -- The number of cases the evaluator scored.
+        scoredCount: number
+        -- The number of cases that met the rule's criterion for this evaluator. Runs with a rule only.
+        passedCount: number
+    end
+
+    enum ProducerKind
+        "SDK"
+        "CUSTOM"
+    end
+
+    -- The tool or system that runs a reported run's cases and reports their results.
+    record ExperimentProducer
+        -- The kind of producer.
+        kind: string
+        -- The name of the producer, from 1 to 128 characters.
+        name: string
+        -- The version of the producer, from 1 to 64 characters.
+        version: string
+        -- The ID of the job in the producing system, such as a CI run ID.
+        externalId: string
+    end
+
+    enum RunRole
+        "TARGET"
+        "CONTROL"
+    end
+
+    -- A run-level check, made of a metric and the bound it must meet.
+    record RunGate
+        -- The metric the gate measures over the run's cases.
+        metric: RunMetric
+        -- The bound the metric must meet for the gate to hold. Required for every metric except
+        -- regressedScores, which takes no bound (RULE_BOUND_INVALID if it has one, FIELD_REQUIRED if
+        -- another metric has none).
+        bound: GateBound
+    end
+
+    enum RuleSource
+        "FILE"
+        "INLINE"
+    end
+
+    -- The pass criteria for a run, set on StartExperimentRun or on the PutExperimentRunResults call that
+    -- creates the run.
+    -- A case passes when every case criterion holds; the run passes when every gate holds.
+    record ExperimentRule
+        -- The origin of the rule. Informational only; it does not change how the rule is applied.
+        source: string
+        -- The name of the rule, from 1 to 256 characters.
+        name: string
+        -- The conditions each case must meet to pass, up to 20. May be empty when the rule gates only on
+        -- run-level metrics.
+        caseCriteria: {CaseCriterion}
+        -- The run-level checks the run must meet to pass, from 1 to 20.
+        gates: {RunGate}
+        -- A SHA-256 hash of the rule's caseCriteria and gates, in the form sha256:. Output
+        -- only; ignored on input. Member order and explicit default values do not affect the hash; list
+        -- order does.
+        contentHash: string
+    end
+
+    enum ExperimentRunSource
+        "REPORTED"
+        "HOSTED"
+    end
+
+    enum ExperimentRunStatus
+        "RUNNING"
+        "STOPPING"
+        "COMPLETED"
+        "DID_NOT_FINISH"
+    end
+
+    enum ExperimentRunStatusReason
+        "STOPPED"
+        "RUNNER_FAILED"
+        "RESULTS_WRITE_DENIED"
+        "INTERNAL_ERROR"
+        "RESULTS_WRITE_FAILED"
+    end
+
+    -- Case counts and rates for a run.
+    -- Rates use casesTotal as the denominator once the run is COMPLETED, and casesDone while it is RUNNING
+    -- or STOPPING or when it is DID_NOT_FINISH. A rate is absent when its denominator is 0.
+    record ExperimentCaseSummary
+        -- The total number of cases in the run.
+        casesTotal: number
+        -- The number of cases reported so far.
+        casesReported: number
+        -- The number of cases that have reached a final status.
+        casesDone: number
+        -- The number of cases with status PASSED.
+        passed: number
+        -- The number of cases with status FAILED.
+        failed: number
+        -- The number of cases with status COMPLETED.
+        completed: number
+        -- The number of cases with status TARGET_ERROR.
+        targetError: number
+        -- The number of cases with status TIMED_OUT.
+        timedOut: number
+        -- The number of cases with status NOT_SCORED.
+        notScored: number
+        -- The number of cases with status NOT_RUN, including cases that were never reported.
+        notRun: number
+        -- The share of cases that passed, from 0 to 1. Present only for runs with a rule.
+        passRate: number
+        -- The share of cases with no score, from 0 to 1.
+        notScoredRate: number
+    end
+
+    enum TraceAttributeName
+        "MODEL"
+        "TOOL_NAME"
+        "SYSTEM_INSTRUCTIONS"
+    end
+
+    -- One value of a span attribute and the number of cases it appeared in.
+    record TraceAttributeValue
+        -- The value, as the spans carry it.
+        value: string
+        -- The number of cases with spans that had this value.
+        cases: number
+    end
+
+    -- The values one span attribute took across the cases with spans.
+    record TraceAttributeStats
+        -- The span attribute these values are for.
+        name: string
+        -- The version of the attribute's definition. Two runs' stats are comparable only at equal versions.
+        version: number
+        -- The number of distinct values across the cases.
+        distinct: number
+        -- A SHA-256 hash of the sorted distinct values, one per line, in the form sha256:.
+        -- Equal sets of values have equal hashes, even when values is truncated.
+        valuesHash: string
+        -- The most common values, up to 10, ordered by number of cases (most first) and then by value.
+        values: {TraceAttributeValue}
+    end
+
+    enum TraceMetricName
+        "MODEL_CALLS"
+        "TOOL_CALLS"
+        "INPUT_TOKENS"
+        "OUTPUT_TOKENS"
+        "TURN_LATENCY_MS"
+        "FAILED"
+    end
+
+    -- A per-case metric, with its statistics across the cases with spans.
+    record TraceMetricStats
+        -- The metric these statistics are for.
+        name: string
+        -- The version of the metric's definition. Two runs' stats are comparable only at equal versions.
+        version: number
+        -- The number of cases with spans that had a value. The statistics are computed over these cases.
+        count: number
+        -- The mean across the cases. Absent when count is 0.
+        mean: number
+        -- The median across the cases. Absent when count is 0.
+        p50: number
+        -- The 90th percentile across the cases. Absent when count is 0.
+        p90: number
+    end
+
+    enum TraceStatsStatus
+        "PENDING"
+        "AVAILABLE"
+        "UNAVAILABLE"
+    end
+
+    enum TraceStatsStatusReason
+        "NO_TRACES"
+        "SPANS_NOT_FOUND"
+        "ACCESS_DENIED"
+        "SCAN_LIMIT"
+        "QUERY_FAILED"
+        "INTERNAL_ERROR"
+    end
+
+    -- Statistics from the agent's spans for a run's cases, read after the run ended.
+    -- Informational only; it is never used for the verdict or for access control. Only spans from the
+    -- service of the experiment's target are read, and for reported runs, only from its environment.
+    record RunTraceStats
+        -- The status of the stats. PENDING from the end of the run until they are computed, usually
+        -- a minute or two and up to about 15 minutes while the run's spans are still arriving.
+        status: string
+        -- Why the stats are UNAVAILABLE. Absent otherwise.
+        statusReason: string
+        -- The number of cases with a traced turn that were read. All such cases, up to 1,000; beyond that,
+        -- the 1,000 whose caseId has the smallest SHA-256 hash, or fewer when their turns exceed 10,000
+        -- traces.
+        casesRead: number
+        -- Whether the run had more cases with a traced turn than casesRead.
+        sampled: boolean
+        -- The number of cases read that had at least one of the agent's spans. Every value in attributes and
+        -- metrics is computed over these cases.
+        casesWithSpans: number
+        -- The values each span attribute took across the cases with spans, up to 20 attributes.
+        attributes: {TraceAttributeStats}
+        -- Per-case metrics, with their statistics across the cases with spans, up to 20 metrics.
+        metrics: {TraceMetricStats}
+        -- The time when the stats were computed.
+        computedAt: number
+    end
+
+    enum Verdict
+        "PASSED"
+        "FAILED"
+        "DID_NOT_FINISH"
+    end
+
+    enum VerdictReasonCode
+        "PASSED"
+        "NOT_SCORED_RATE_ABOVE_MAX"
+        "PASS_RATE_BELOW_MIN"
+        "AVERAGE_BELOW_MIN"
+        "AVERAGE_ABOVE_MAX"
+        "STOPPED"
+        "RUNNER_FAILED"
+        "RESULTS_WRITE_DENIED"
+        "INTERNAL_ERROR"
+        "BELOW_CONTROL"
+        "REGRESSED_CASES_ABOVE_MAX"
+        "FIXED_CASES_BELOW_MIN"
+        "UNPAIRED_CASE_RATE_ABOVE_MAX"
+        "SCORE_REGRESSED"
+        "CONTROL_DID_NOT_FINISH"
+        "RESULTS_WRITE_FAILED"
+    end
+
+    -- Detailed information about a run of an experiment.
+    record ExperimentRunDetails
+        -- The ID of the experiment the run belongs to.
+        experimentId: string
+        -- The ID of the run.
+        runId: string
+        -- Whether the run is reported by the caller's code or hosted by the service.
+        source: string
+        -- The status of the run.
+        status: string
+        -- Why the run did not finish. Present when status is DID_NOT_FINISH.
+        statusReason: string
+        -- Additional detail about the status: the StopExperimentRun detail, or for RUNNER_FAILED, the
+        -- AgentCore error details as one string of up to 1,000 characters.
+        statusDetail: string
+        -- The producer that reports the run. Reported runs only.
+        producer: ExperimentProducer
+        -- The IAM principal that started the run, without the session name.
+        producerPrincipal: string
+        -- The version of the experiment's target that the run tested, as given when the run was started or
+        -- created.
+        target: TargetConfig
+        -- What the run is compared against, as given.
+        control: ControlSource
+        -- The ID of the run this run is compared with, resolved when the run starts: either the live control
+        -- run or the earlier run.
+        controlRunId: string
+        -- The role of the run: TARGET, or CONTROL for a live control run.
+        role: string
+        -- For a CONTROL run, the ID of the run it is the control for.
+        targetRunId: string
+        -- The dataset the run tested.
+        dataset: ExperimentRunDataset
+        -- The evaluators the run is scored with, as given to StartExperimentRun for hosted runs or to the
+        -- creating PutExperimentRunResults call for reported runs.
+        evaluators: {ExperimentEvaluator}
+        -- The rule the run is checked against, as given to StartExperimentRun for hosted runs or to the
+        -- creating PutExperimentRunResults call for reported runs. Absent when the run has no rule, in which
+        -- case the run has no verdict.
+        rule: ExperimentRule
+        -- Key-value facts about what the run tested, as given when the run was created.
+        metadata: {string : string}
+        -- The description of the run, as given to StartExperimentRun for hosted runs or to the creating
+        -- PutExperimentRunResults call for reported runs. Absent when none was given.
+        description: string
+        -- Statistics from the agent's spans for the run, read after the run ended. Present once collection
+        -- has started, which happens for a run that ends while its experiment has collectTraceStats enabled.
+        -- Absent otherwise, including while the run is open.
+        traceStats: RunTraceStats
+        -- The progress of the hosted run's batch evaluation. Hosted runs only.
+        batchEvaluation: BatchEvaluationProgress
+        -- Case counts and rates for the run. Updated live for reported runs; for hosted runs, filled in when
+        -- the AgentCore batch evaluation finishes.
+        summary: ExperimentCaseSummary
+        -- Statistics for each of the run's evaluators.
+        metrics: {EvaluatorMetric}
+        -- The number of case records written, across every attempt and revision.
+        caseRecordsWritten: number
+        -- The verdict of the run. Present only for runs with a rule, once the run has ended.
+        verdict: string
+        -- The reason for the run's verdict.
+        verdictReasonCode: string
+        -- A readable explanation of verdictReasonCode, such as "pass rate 82% (required 90%)".
+        verdictReason: string
+        -- The result of checking each of the rule's gates.
+        checks: {VerdictCheck}
+        -- The time when the run was created.
+        createdAt: number
+        -- The time when the run started. For reported runs, the declared run.startedAt, or createdAt if none
+        -- was declared. For hosted runs, the time when the batch evaluation was created.
+        startedAt: number
+        -- The time when the run ended.
+        completedAt: number
+        -- The time when the run was last updated.
+        updatedAt: number
+    end
+
+    record CompleteExperimentRunOutput
+        -- The details of the completed run, with its summary, evaluator metrics, and its verdict
+        -- when it has a rule.
+        run: ExperimentRunDetails
+    end
+
+    -- Configuration for a DATASET experiment, whose runs test the target against a dataset's cases.
+    -- Each run specifies the dataset it tests.
+    record DatasetExperimentConfig
+        -- The ARN of the IAM role that the service assumes to perform hosted runs and write run
+        -- records.
+        executionRoleArn: string
+        -- The name of a Standard-class log group in the caller's account for run results. Each run
+        -- writes to its own log stream in it.
+        resultsLogGroup: string
+        -- The log groups that contain the target's spans, if they are not in aws/spans. 1 to 10 log
+        -- groups.
+        traceLogGroups: {string}
+        -- Whether to collect statistics from the agent's spans after each run ends. When true, the
+        -- service collects them for the run's cases (models, tools, calls, tokens, latency, and
+        -- failures) and includes them on the run as traceStats. When absent or false, runs have no
+        -- trace stats.
+        -- When true, the execution role needs telemetry query permissions, and the queries are billed
+        -- to the caller's account. The service verifies the role's access when this is set: the call
+        -- fails with TRACE_STATS_ACCESS_DENIED if access is denied, with TRACE_STATS_CHECK_FAILED if
+        -- the check fails for another reason, and with TRACE_STATS_UNAVAILABLE where trace stats
+        -- are not yet available.
+        collectTraceStats: boolean
+    end
+
+    -- The configuration for an experiment's type. Set exactly one member, matching experimentType.
+    record ExperimentConfig
+        -- The configuration of a DATASET experiment.
+        dataset: DatasetExperimentConfig
+    end
+
+    enum ExperimentType
+        "DATASET"
+    end
+
+    -- A service target reached over HTTPS.
+    record HttpsEndpointDefinition
+        -- The base URL of the service. Must use https:// and cannot include userinfo, a query, or a
+        -- fragment.
+        baseUrl: string
+    end
+
+    -- The kind of target, with its identity.
+    record TargetDefinition
+        -- An AgentCore Runtime, identified by its ARN.
+        agentCoreRuntime: AgentCoreRuntimeDefinition
+        -- A service reached over HTTPS, identified by its base URL.
+        httpsEndpoint: HttpsEndpointDefinition
+        -- Any other target, such as a prompt, a model, or a script. Reported runs only.
+        custom: Unit
+    end
+
+    -- The target that an experiment tests. Each run specifies the version of the target it tests.
+    record ExperimentTarget
+        -- A display name for the target.
+        name: string
+        -- The service.name of the target's spans. Copied, with environment, into every case and run
+        -- record. Control characters, apostrophes and backslashes are not allowed, because this value
+        -- and environment are matched against span attributes and interpolated into telemetry query
+        -- filters.
+        serviceName: string
+        -- The environment the target runs in, for example beta or prod. Copied, with serviceName, into
+        -- every case and run record.
+        environment: string
+        -- The kind of target and its identity. Cannot be changed after the experiment is created.
+        definition: TargetDefinition
+    end
+
+    record CreateExperimentInput
+        -- Idempotency token for safe retries. Repeated requests with the same token return the original result
+        -- instead of creating a second experiment.
+        clientToken: string
+        -- The name of the experiment.
+        name: string
+        -- An optional description of the experiment. Up to 1,024 characters, with no control characters.
+        description: string
+        -- The target that the experiment tests, including its service name, environment, and definition. Cannot
+        -- be changed after the experiment is created.
+        target: ExperimentTarget
+        -- The type of the experiment. Cannot be changed after the experiment is created.
+        experimentType: string
+        -- The configuration for the experiment's type. Its member must match experimentType: a DATASET experiment
+        -- takes experimentConfig.dataset. The caller must have iam:PassRole on the execution role, the role must be
+        -- assumable, and the results log group must exist and use the Standard log class.
+        experimentConfig: ExperimentConfig
+        -- The tags to associate with the experiment. Tag keys that begin with the reserved `aws:` prefix are
+        -- rejected with a ValidationException.
+        tags: {string : string}
+    end
+
+    -- Summary of a run, as returned by ListExperimentRuns. Call GetExperimentRun for the full run.
+    record ExperimentRunSummary
+        -- The ID of the run.
+        runId: string
+        -- Whether the run is reported by the caller's code or hosted by the service.
+        source: string
+        -- The status of the run.
+        status: string
+        -- Why the run did not finish. Present when status is DID_NOT_FINISH.
+        statusReason: string
+        -- The kind of producer that reports the run. Reported runs only.
+        producerKind: string
+        -- The version of the run's target.
+        targetVersion: string
+        -- The source of the run's dataset. FILE and OTHER datasets might have only a name, without an ID.
+        datasetSource: string
+        -- The ID of the run's dataset.
+        datasetId: string
+        -- The name of the run's dataset.
+        datasetName: string
+        -- The version of the run's dataset.
+        datasetVersion: string
+        -- The name of the run's rule.
+        ruleName: string
+        -- The contentHash of the run's rule. Runs with equal hashes have the same case criteria and gates.
+        ruleContentHash: string
+        -- Key-value facts about what the run tested.
+        metadata: {string : string}
+        -- The description of the run.
+        description: string
+        -- The trace stats of the run. Absent on an experiment's latestRun.
+        traceStats: RunTraceStats
+        -- The verdict of the run. Present only for runs with a rule, once the run has ended.
+        verdict: string
+        -- The reason for the run's verdict.
+        verdictReasonCode: string
+        -- A readable explanation of verdictReasonCode, such as "pass rate 82% (required 90%)".
+        verdictReason: string
+        -- The share of the run's cases that passed, from 0 to 1. Runs with a rule only.
+        passRate: number
+        -- The control's pass rate under this run's caseCriteria, set when the run ends.
+        controlPassRate: number
+        -- The role of the run: TARGET, or CONTROL for a live control run.
+        role: string
+        -- The ID of the run this run is compared with.
+        controlRunId: string
+        -- The total number of cases in the run.
+        casesTotal: number
+        -- The number of cases that passed.
+        passed: number
+        -- The time when the run was created.
+        createdAt: number
+        -- The time when the run ended.
+        completedAt: number
+    end
+
+    -- Detailed information about an experiment.
+    record ExperimentDetails
+        -- The ID of the experiment.
+        experimentId: string
+        -- The ARN of the experiment.
+        experimentArn: string
+        -- The name of the experiment.
+        name: string
+        -- The description of the experiment.
+        description: string
+        -- What the experiment tests.
+        target: ExperimentTarget
+        -- The type of the experiment.
+        experimentType: string
+        -- The configuration for the experiment's type.
+        experimentConfig: ExperimentConfig
+        -- The number of runs of the experiment, including live control runs.
+        runCount: number
+        -- The number of runs of the experiment, excluding live control runs, which share the number of their
+        -- target run.
+        targetRunCount: number
+        -- The most recently started run, including its verdict when it has a rule.
+        latestRun: ExperimentRunSummary
+        -- The ID of the run chosen as the experiment's baseline with UpdateExperiment. Always a COMPLETED
+        -- target run, never a live control run. Absent when no baseline is set; deleting that run clears it.
+        baselineRunId: string
+        -- The time when the experiment was created.
+        createdAt: number
+        -- The time when the experiment was last updated.
+        updatedAt: number
+    end
+
+    record CreateExperimentOutput
+        -- The details of the created experiment.
+        experiment: ExperimentDetails
+    end
+
+    record DeleteExperimentInput
+        -- The ID of the experiment to delete.
+        experimentId: string
+    end
+
+    record DeleteExperimentOutput
+    end
+
+    record DeleteExperimentRunInput
+        -- The ID of the experiment the run belongs to. The experiment must exist.
+        experimentId: string
+        -- The ID of the run to delete.
+        runId: string
+    end
+
+    record DeleteExperimentRunOutput
+    end
+
+    record GetExperimentInput
+        -- The ID of the experiment.
+        experimentId: string
+    end
+
+    record GetExperimentOutput
+        -- The details of the experiment, including its run count and latest run.
+        experiment: ExperimentDetails
+    end
+
+    record GetExperimentRunInput
+        -- The ID of the experiment the run belongs to.
+        experimentId: string
+        -- The ID of the run to retrieve.
+        runId: string
+    end
+
+    record GetExperimentRunOutput
+        -- The details of the run in its current state.
+        run: ExperimentRunDetails
+    end
+
+    record ListExperimentRunsInput
+        -- The ID of the experiment to list runs for.
+        experimentId: string
+        -- The maximum number of runs to return in one page, from 1 to 100. Defaults to 50.
+        maxResults: number
+        -- A token to retrieve the next page of results.
+        nextToken: string
+    end
+
+    record ListExperimentRunsOutput
+        -- The summaries of the experiment's runs on this page, newest first.
+        items: {ExperimentRunSummary}
+        -- A token to retrieve the next page of results, or null if there are no more results.
+        nextToken: string
+    end
+
+    record ListExperimentsInput
+        -- The maximum number of experiments to return in one page, from 1 to 100. Defaults to 50.
+        maxResults: number
+        -- A token to retrieve the next page of results.
+        nextToken: string
+        -- Filter by experiment type.
+        experimentType: string
+        -- Filter by target service name.
+        targetServiceName: string
+        -- Returns only experiments created after this time.
+        createdAfter: number
+        -- Returns only experiments created before this time.
+        createdBefore: number
+    end
+
+    -- Summary of an experiment, as returned by ListExperiments. Call GetExperiment for the full experiment.
+    record ExperimentSummary
+        -- The ID of the experiment.
+        experimentId: string
+        -- The ARN of the experiment.
+        experimentArn: string
+        -- The name of the experiment.
+        name: string
+        -- What the experiment tests.
+        target: ExperimentTarget
+        -- The type of the experiment.
+        experimentType: string
+        -- The configuration for the experiment's type.
+        experimentConfig: ExperimentConfig
+        -- The number of runs of the experiment, including live control runs.
+        runCount: number
+        -- The number of runs of the experiment, excluding live control runs, which share the number of their
+        -- target run.
+        targetRunCount: number
+        -- The most recently started run, including its verdict when it has a rule.
+        latestRun: ExperimentRunSummary
+        -- The ID of the run chosen as the experiment's baseline with UpdateExperiment. Always a COMPLETED
+        -- target run, never a live control run. Absent when no baseline is set; deleting that run clears it.
+        baselineRunId: string
+        -- The time when the experiment was created.
+        createdAt: number
+    end
+
+    record ListExperimentsOutput
+        -- The list of experiment summaries on this page, newest first.
+        items: {ExperimentSummary}
+        -- A token to retrieve the next page of results, or null if there are no more results.
+        nextToken: string
+    end
+
+    -- The result of running and scoring one dataset case in a run, as reported with
+    -- PutExperimentRunResults.
+    record ExperimentCaseResult
+        -- The ID of the dataset case. Each case can appear at most once in a request.
+        caseId: string
+        -- The ID of the session in which the target ran the case.
+        sessionId: string
+        -- The outcome of running the case against the target, before scoring.
+        executionStatus: string
+        -- The reason for the execution status. Required when executionStatus is TARGET_ERROR or
+        -- TIMED_OUT, optional for NOT_RUN, and absent for COMPLETED.
+        statusReason: string
+        -- The turns of the case, up to 50, in the order they ran.
+        turns: {CaseTurn}
+        -- The evaluator results for the case, up to 20. Each entry refers to one of the run's
+        -- evaluators.
+        evaluators: {CaseEvaluatorResult}
+    end
+
+    -- The definition of a reported run. Required on the PutExperimentRunResults call that creates the run;
+    -- optional on later calls, where it must match (RUN_DEFINITION_MISMATCH).
+    record ReportedRunInfo
+        -- The tool or system that runs the cases and reports their results.
+        producer: ExperimentProducer
+        -- The rule to check the run against. Optional; with a rule, the run gets a verdict when it completes.
+        rule: ExperimentRule
+        -- An earlier run to compare this run with. Only runId or latestPassed is supported
+        -- (CONTROL_TARGET_UNSUPPORTED for target). Required by rules that use vsControl bounds or paired
+        -- metrics.
+        control: ControlSource
+        -- The evaluators the run is scored with, from 1 to 20. Required on the creating call. The rule and
+        -- every reported case can name only these evaluators. Later calls must repeat it exactly or omit the
+        -- run block (RUN_DEFINITION_MISMATCH).
+        evaluators: {ExperimentEvaluator}
+        -- The version of the experiment's target that the run tested. Must be the same kind as the
+        -- experiment's target.
+        target: TargetConfig
+        -- The dataset the run tested. Required on the creating call, with its identity and caseCount. Later
+        -- calls must repeat it exactly or omit the run block (RUN_DEFINITION_MISMATCH).
+        dataset: ExperimentRunDataset
+        -- Key-value facts about what the run tested, beyond the target and dataset versions.
+        metadata: {string : string}
+        -- A description of what the run is for, up to 1024 characters with no control characters. Later
+        -- calls must repeat it exactly or omit the run block (RUN_DEFINITION_MISMATCH).
+        description: string
+        -- The time when the producer started the run, if it began before the first PutExperimentRunResults
+        -- call.
+        startedAt: number
+    end
+
+    record PutExperimentRunResultsInput
+        -- The ID of the experiment the run belongs to.
+        experimentId: string
+        -- The ID of the run, chosen by the caller. A runId that is new to the experiment creates a
+        -- run. A call that fails validation does not create the run.
+        runId: string
+        -- Idempotency token for safe retries. Repeated requests with the same token and identical
+        -- input return the recorded response. A call that fails validation frees the token, so the
+        -- corrected batch can be resent with the same token.
+        clientToken: string
+        -- The details of the run. Required on the call that creates the run; optional afterwards,
+        -- and must match the run when present.
+        run: ReportedRunInfo
+        -- The cases to report: up to 25 distinct cases, written atomically so that all are accepted
+        -- or none are. Each item is at most 256 KB as canonical JSON.
+        results: {ExperimentCaseResult}
+    end
+
+    record PutExperimentRunResultsOutput
+        -- The ID of the experiment the run belongs to.
+        experimentId: string
+        -- The ID of the run the cases were reported for.
+        runId: string
+        -- One entry for each reported case, with the status the service derived from its scores
+        -- and the run's rule.
+        caseWrites: {CaseWriteResult}
+        -- Whether this call created the run.
+        runCreated: boolean
+    end
+
+    record StartExperimentRunInput
+        -- The ID of the experiment to start the run in.
+        experimentId: string
+        -- Idempotency token for safe retries. Repeated requests with the same token return the
+        -- original run instead of starting another.
+        clientToken: string
+        -- An optional rule. When present, the run gets a verdict when it ends.
+        rule: ExperimentRule
+        -- The evaluators to score the run with, from 1 to 10 for a hosted run. The run's rule can
+        -- reference only these evaluators.
+        evaluators: {ExperimentEvaluator}
+        -- The version of the experiment's target to run. Hosted runs support only agentCoreRuntime.
+        target: TargetConfig
+        -- The dataset to run, with source AGENTCORE, an id and a published version. Fails with
+        -- FIELD_REQUIRED without a version, and the version cannot be DRAFT. Omit caseCount and
+        -- contentHash.
+        dataset: ExperimentRunDataset
+        -- An optional control to compare the run with. A target control starts a second run on the
+        -- same dataset alongside this one, which uses a second AgentCore batch evaluation and counts
+        -- toward the experiment's run quota. Required by rules that use vsControl or paired metrics
+        -- (RULE_CONTROL_REQUIRED).
+        control: ControlSource
+        -- Additional details about what the run tested, beyond the target and dataset versions.
+        metadata: {string : string}
+        -- An optional description of the run, up to 1024 characters with no control characters.
+        -- Cannot be changed after the run starts.
+        description: string
+    end
+
+    record StartExperimentRunOutput
+        -- The details of the started run, including its service-generated runId.
+        run: ExperimentRunDetails
+    end
+
+    record StopExperimentRunInput
+        -- The ID of the experiment the run belongs to.
+        experimentId: string
+        -- The ID of the run to stop.
+        runId: string
+        -- An optional reason for stopping the run, stored as the run's statusDetail. For example,
+        -- "agent unreachable after 5 consecutive errors".
+        detail: string
+    end
+
+    record StopExperimentRunOutput
+        -- The details of the run after the stop request.
+        run: ExperimentRunDetails
+    end
+
+    record UpdateExperimentInput
+        -- The ID of the experiment to update.
+        experimentId: string
+        -- A new name for the experiment. Omit to leave unchanged.
+        name: string
+        -- A new description of the experiment. Omit to leave unchanged; an empty string clears it.
+        description: string
+        -- A new configuration for the experiment. Omit to leave unchanged. Replaces the configuration in full, and
+        -- its member must match the experiment's type: a DATASET experiment takes only experimentConfig.dataset.
+        -- The configuration is validated as in CreateExperiment: a new execution role requires iam:PassRole, the
+        -- role must be assumable, and the results log group must exist and use the Standard log class. Applies to
+        -- runs started after the update.
+        experimentConfig: ExperimentConfig
+        -- The ID of the run to make the experiment's baseline. Omit to leave unchanged; an empty string clears it.
+        -- The run must be a COMPLETED target run of this experiment. A live control's run is rejected whether or
+        -- not it has ended, but a run used as another run's historical control is a target run and is accepted.
+        -- Otherwise fails with a ValidationException. Deleting the baseline run clears the baseline.
+        baselineRunId: string
+    end
+
+    record UpdateExperimentOutput
+        -- The updated details of the experiment.
+        experiment: ExperimentDetails
     end
 
     record GetAccessGrantInput
@@ -1321,12 +3291,6 @@ local record M
         "COMPUTE"
         "STORAGE"
         "NETWORK"
-    end
-
-    enum NodeType
-        "SERVICE"
-        "RESOURCE"
-        "REMOTE_SERVICE"
     end
 
     -- Criteria for selecting nodes in a context graph query.
@@ -1481,6 +3445,15 @@ local record M
         -- Whether the selected Sum metric stream represented by this metadata entry is a non-negative
         -- accumulation. Absent for metrics other than Sum or when the information is unavailable.
         monotonicity: string
+        -- Names of the operations this metric measures. Each is a key in the node's
+        -- `operationDetails`, whose identifier sets select that operation on this metric.
+        -- Absent when the metric measures no operation or when the association is unknown.
+        operations: {string}
+    end
+
+    -- One exact Profile query selector on a context graph node.
+    record ProfileMetadata
+        attributes: {string : string}
     end
 
     -- Semantic description of the service a context graph node represents.
@@ -1517,6 +3490,10 @@ local record M
         -- TRACES query selectors, same block shape as the logs selectors. Present on both node and
         -- edge metadata. Returned when the request sets includeMetadata.
         traces: {TraceMetadata}
+        -- Profile query selectors. Attributes within one block are ANDed, and blocks are ORed.
+        -- Present on nodes only. Label names and values match the Profile query API exactly.
+        -- Returned when the request sets includeMetadata.
+        profiles: {ProfileMetadata}
     end
 
     enum Signal
@@ -1525,6 +3502,7 @@ local record M
         "TRACES"
         "CONFIG"
         "UNKNOWN"
+        "PROFILES"
     end
 
     -- A directed edge in the context graph connecting two nodes.
@@ -1676,16 +3654,140 @@ local record M
     record GetIntelligenceConfigurationInput
     end
 
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- The routing filter of a notification target, a list of services and a minimum
+    -- severity. An observation reaches the target only when the service list is empty or
+    -- absent or the observation names a listed service, and the minimum is absent or the
+    -- observation's severity is at or above it. An absent filter, or a filter with neither
+    -- member set, places no restriction on the target. Any other member is rejected.
+    record IntelligenceNotificationFilter
+        -- The services whose observations reach this target. The observation reaches the
+        -- target when any of its affected service names equals a listed name, ignoring case.
+        -- An observation can name several services, and one match is enough. An observation
+        -- with no affected services matches no list. Empty or absent means all services.
+        -- Each name is 1 to 256 characters with no leading or trailing whitespace, and two
+        -- names that differ only in case are rejected as duplicates. Names are stored as
+        -- given and are not checked against the account's services.
+        services: {string}
+        -- The lowest severity that reaches this target. The observation reaches the target
+        -- when its severity, ranked LOW below MEDIUM below HIGH, is at or above this value. Absent means all severities. LOW has the same effect as absent.
+        minimumSeverity: string
+    end
+
+    enum IntelligenceNotificationTargetType
+        "sns"
+        "slack"
+        "pagerduty"
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- A destination for Intelligence notifications.
+    record IntelligenceNotificationTarget
+        -- For slack and pagerduty, the ARN of the connected integration, as returned by
+        -- ListIntegrations, in the account and Region of the configuration. This is the
+        -- integration ARN, not a channel or service ARN. For sns, the ARN of a standard SNS
+        -- topic in the same partition and Region, in any account. At most 1011 characters, the
+        -- AWS-wide ARN limit.
+        arn: string
+        -- Target-specific metadata. The accepted keys depend on type, and any other key
+        -- is rejected with ValidationException.
+        -- - slack: channel (required), the Slack channel name, and channelId (optional), the
+        -- Slack channel identifier. When a target is added, the service resolves the channel
+        -- name to its identifier and stores it as channelId, and notifications are posted to
+        -- that identifier, so renaming the channel does not break the target. A channel the
+        -- integration's app cannot see is rejected. A channelId sent with a new target must
+        -- identify the named channel. No other key is accepted.
+        -- - pagerduty: service_name (required), the exact, case-sensitive name of the
+        -- PagerDuty service or event orchestration to page, and the optional keys
+        -- serviceId (the PagerDuty service identifier), class, group, and component. No
+        -- other key is accepted.
+        -- - sns: absent or empty. No key is accepted.
+        metadata: {string : string}
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- One notification target stored on the Intelligence configuration, with its
+    -- service-assigned identifier.
+    record IntelligenceNotificationTargetEntry
+        -- The identifier the service assigns to the entry when it is first saved. Omit it
+        -- on a new entry. To keep an existing entry, echo its targetId and its target
+        -- unchanged; its filter may change. An entry whose targetId is not stored on the
+        -- configuration, or whose target differs from the stored target for that targetId,
+        -- is rejected.
+        targetId: string
+        -- The destination.
+        target: IntelligenceNotificationTarget
+        -- The routing filter that selects which notifications reach this target. Optional.
+        -- The filter sent with an entry replaces the stored one, and an entry sent without
+        -- filter has no filter, so to keep an existing entry's filter, send it back with the
+        -- entry. Unlike target, the filter of an existing entry may change, and a change to
+        -- it is a change to notificationTargets.
+        filter: IntelligenceNotificationFilter
+    end
+
     -- The intelligence configuration for the calling account.
     record GetIntelligenceConfigurationOutput
         -- The AWS account ID this configuration applies to.
         accountId: string
+        -- Whether Observations, which detects anomalies and correlates them into observations,
+        -- is enabled for the account. It is false when the account has not enabled it.
+        -- Observations is in preview release and is subject to change.
+        intelligenceEnabled: boolean
         -- The currently active KMS key ARN for customer-managed encryption, if configured.
         kmsKeyArn: string
         -- ISO-8601 timestamp of the last update.
         updatedAt: number
         -- ISO-8601 timestamp of initial creation.
         createdAt: number
+        -- The destinations Intelligence notifications are sent to. Every entry carries
+        -- its service-assigned targetId.
+        -- Observations is in preview release and is subject to change.
+        notificationTargets: {IntelligenceNotificationTargetEntry}
+        -- The automatic-investigation entries for the account in this Region. Absent or
+        -- empty means automatic investigations are off.
+        -- Observations is in preview release and is subject to change.
+        autoInvestigations: {AutoInvestigationEntry}
+    end
+
+    record GetLookupInput
+        -- The id of the lookup table to return.
+        identifier: string
+    end
+
+    record GetLookupOutput
+        -- The name of the lookup table.
+        name: string
+        -- The ARN of the lookup table.
+        arn: string
+        -- The description of the lookup table.
+        description: string
+        -- The column names, in header order.
+        columns: {string}
+        -- The number of data rows, excluding the CSV header record.
+        rowCount: number
+        -- The size in bytes of the CSV content the table was last written from.
+        sizeBytes: number
+        -- The ARN of the customer managed KMS key the lookup table's content is
+        -- encrypted with, if one was supplied when the table was created.
+        kmsKeyArn: string
+        -- The timestamp when the lookup table was created.
+        createdAt: number
+        -- The timestamp when the lookup table's content was last written.
+        updatedAt: number
+    end
+
+    record GetLookupDataInput
+        -- The id of the lookup table whose content to return.
+        identifier: string
+    end
+
+    record GetLookupDataOutput
+        -- The content of the lookup table in CSV: a header record of the column
+        -- names, then one record per row.
+        rows: string
     end
 
     record GetOmniDashboardInput
@@ -1698,6 +3800,18 @@ local record M
     record GetOmniDashboardOutput
         -- The dashboard.
         omniDashboard: OmniDashboard
+    end
+
+    record GetOmniSloInput
+        -- The unique ID of the space that owns the SLO.
+        spaceId: string
+        -- The identifier of the SLO to retrieve.
+        sloId: string
+    end
+
+    record GetOmniSloOutput
+        -- The full SLO entity, including its current state.
+        slo: OmniSlo
     end
 
     record GetSpaceInput
@@ -1724,12 +3838,13 @@ local record M
 
     enum OrganizationCredentialType
         "SPACE_OPERATION"
+        "PROVISIONING"
     end
 
     record GetSpaceCredentialsForOrganizationInput
         -- Context for credential resolution.
         context: SpaceCredentialRequestContext
-        -- Selects which member-account credential to return. Set this to SPACE_OPERATION.
+        -- Selects which member-account credential to return.
         credentialType: string
     end
 
@@ -1902,6 +4017,54 @@ local record M
         nextToken: string
     end
 
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- Time range used to scope anomaly and observation queries.
+    -- The server validates that end is not before start; a ValidationException is
+    -- returned if both are provided and end < start.
+    record IntelligenceTimeRange
+        -- The inclusive start of the range.
+        start: number
+    end
+
+    -- Input filters for the ListAnomalies operation.
+    record ListAnomaliesInput
+        -- Time window to scope the anomaly search.
+        timeRange: IntelligenceTimeRange
+        -- Filter by service names.
+        services: {string}
+        -- Filter by signal types (e.g. logs, metrics, traces).
+        signalTypes: {string}
+        -- Maximum number of anomalies to return per page.
+        maxResults: number
+        -- Pagination token from a previous response.
+        nextToken: string
+        -- Filter by severity level. Anomaly severities are lowercase, so send "high", not
+        -- "HIGH". One level only; there is no severity list and no minimum-severity filter.
+        severity: string
+        -- Filter by the accounts that produced the signal.
+        sourceAccountId: {string}
+        -- Optional batch-get filter. When set, anomalies are fetched by ID
+        -- under the caller's account. Pagination still applies: maxResults bounds
+        -- the returned anomalies per page; nextToken cursors through the input
+        -- ID list. An ID that does not exist, or that the caller is not permitted
+        -- to read, is omitted from items; compare the IDs you requested against
+        -- the IDs returned across all pages to find them.
+        -- anomalyIds is mutually exclusive with the other filters
+        -- (timeRange, services, signalTypes, severity, sourceAccountId) — passing
+        -- any of them alongside anomalyIds returns a ValidationException. Use a
+        -- follow-up ListAnomalies call without anomalyIds for filtered queries.
+        anomalyIds: {string}
+    end
+
+    -- Output of the ListAnomalies operation.
+    record ListAnomaliesOutput
+        -- The anomalies matching the request, up to maxResults.
+        items: {Anomaly}
+        -- Opaque cursor for fetching the next page of results.
+        nextToken: string
+    end
+
     record ListDomainAccessGrantsForOrganizationInput
         -- Filter by domain ID.
         domainId: string
@@ -2007,6 +4170,169 @@ local record M
         nextToken: string
     end
 
+    record ListLookupsInput
+        -- The maximum number of lookup tables to return per page.
+        maxResults: number
+        -- A token to retrieve the next page of results.
+        nextToken: string
+    end
+
+    -- Summary information about a lookup table. Does not include the table's
+    -- content.
+    record LookupSummary
+        -- The name of the lookup table.
+        name: string
+        -- The ARN of the lookup table.
+        arn: string
+        -- The description of the lookup table.
+        description: string
+        -- The column names, in header order.
+        columns: {string}
+        -- The number of data rows, excluding the CSV header record.
+        rowCount: number
+        -- The size in bytes of the CSV content the table was last written from.
+        sizeBytes: number
+        -- The timestamp when the lookup table was created.
+        createdAt: number
+        -- The timestamp when the lookup table's content was last written.
+        updatedAt: number
+    end
+
+    record ListLookupsOutput
+        -- The list of lookup table summaries.
+        items: {LookupSummary}
+        -- A token to retrieve the next page of results, or null if there are no more results.
+        nextToken: string
+    end
+
+    enum ObservationStatus
+        "ACTIVE"
+        "INACTIVE"
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- Filters for listing observations.
+    record ObservationFilters
+        -- Match observations in any of these statuses.
+        status: {string}
+        -- Match observations at any of these severities.
+        severity: {string}
+        -- Match observations affecting any of these services.
+        services: {string}
+        -- Match observations whose lifetime overlaps this range — those created at or
+        -- before end and last updated at or after start.
+        timeRange: IntelligenceTimeRange
+    end
+
+    -- The request for listing observations.
+    record ListObservationsInput
+        -- Criteria restricting which observations are returned.
+        filters: ObservationFilters
+        -- The maximum number of observations to return in a single page. Valid range is 1 to
+        -- 100. When omitted, the service defaults to 50.
+        maxResults: number
+        -- Pagination token from a previous response, to retrieve the next page.
+        nextToken: string
+        -- Optional batch-get filter. When set, observations are fetched by ID
+        -- under the caller's account. Pagination still applies: maxResults bounds
+        -- the returned observations per page; nextToken cursors through the input
+        -- ID list. An ID that does not exist, or that the caller is not permitted
+        -- to read, is omitted from items; compare the IDs you requested against
+        -- the IDs returned across all pages to find them.
+        -- observationIds is mutually exclusive with filters: passing filters alongside
+        -- observationIds returns a ValidationException. Use a follow-up ListObservations
+        -- call without observationIds for filtered queries.
+        observationIds: {string}
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- A node affected by an observation.
+    record ObservationNode
+        -- The display name of the affected node.
+        name: string
+        -- Whether the affected node is a service, a resource, or a remote service.
+        nodeType: string
+        -- The account that owns the affected node.
+        accountId: string
+        -- Account where the signal was detected (may differ for centralized monitoring).
+        sourceAccountId: string
+        -- The region the affected node is in.
+        region: string
+        -- The cloud provider hosting the affected node.
+        cloudProvider: string
+        -- The context graph identifier of the affected node, when the observation resolved
+        -- to a node already in the graph.
+        nodeId: string
+    end
+
+    enum RelatedChangeType
+        "DEPLOY"
+        "CONFIG_CHANGE"
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- A change that an observation cites as related.
+    record RelatedChange
+        -- The identifier of the change.
+        changeId: string
+        -- When the change happened at its source.
+        changedAt: number
+        -- The system that reported the change.
+        source: string
+        -- One line on what the change did.
+        summary: string
+        -- The node where the change happened, in the same shape as an affected node.
+        node: ObservationNode
+    end
+
+    -- This data type is part of Observations, which is in preview release for Amazon
+    -- CloudWatch Omni and is subject to change.
+    -- An issue that Observations raises from correlated anomalies.
+    record Observation
+        -- The unique identifier of the observation.
+        observationId: string
+        -- The account the observation belongs to.
+        accountId: string
+        -- A short human-readable headline for the observation.
+        title: string
+        -- A human-readable summary of what was found.
+        summary: string
+        -- The severity assigned to the observation.
+        severity: string
+        -- The current status of the observation.
+        status: string
+        -- The explanation of how the correlated anomalies led to this observation. It is either
+        -- plain text, or a JSON array written as a string, where each element is an object with
+        -- a statement and the anomalyIds that statement is based on, in the order of the
+        -- explanation. It is the array form only if it parses as a JSON array of objects, each
+        -- with a statement; any other value is plain text. The value can be empty.
+        reasoning: string
+        -- The identifiers of the anomalies this observation correlates. At most 100 are
+        -- listed: when it correlates more, the 100 most recent.
+        anomalies: {string}
+        -- The nodes this observation affects.
+        affectedNodes: {ObservationNode}
+        -- The changes that the observation cites as related, oldest first. A change tied to more than
+        -- one node appears once for each node, with the same changeId. At most 50 are listed: when the
+        -- observation cites more, the 50 oldest. Absent when it cites none.
+        relatedChanges: {RelatedChange}
+        -- When the observation was created.
+        createdAt: number
+        -- When the observation was last modified.
+        updatedAt: number
+    end
+
+    -- The response containing the matching observations.
+    record ListObservationsOutput
+        -- The observations matching the request, most recently updated first.
+        items: {Observation}
+        -- Pagination token for the next page; absent when there are no more results.
+        nextToken: string
+    end
+
     record ListOmniDashboardsInput
         -- The unique ID of the space.
         spaceId: string
@@ -2044,6 +4370,79 @@ local record M
         -- The list of dashboard summaries.
         items: {OmniDashboardSummary}
         -- A token to retrieve the next page of results, or null if there are no more results.
+        nextToken: string
+    end
+
+    -- Filters for ListOmniSlos. All members are optional, and each omitted member
+    -- is unconstrained. At most one of names, namePrefix and ids may be provided.
+    -- The remaining members combine with AND.
+    record SloFilterCriteria
+        -- SLOs whose name starts with this prefix. Mutually exclusive with names
+        -- and ids.
+        namePrefix: string
+        -- SLOs whose name exactly matches any entry. Mutually exclusive with
+        -- namePrefix and ids.
+        names: {string}
+        -- SLOs whose sloId exactly matches any entry. Mutually exclusive with names
+        -- and namePrefix.
+        ids: {string}
+        -- SLOs currently in any of these states.
+        stateValue: {string}
+    end
+
+    enum SloSortField
+        "NAME"
+        "STATE"
+    end
+
+    enum SloSortOrder
+        "ASC"
+        "DESC"
+    end
+
+    record ListOmniSlosInput
+        -- The unique ID of the space.
+        spaceId: string
+        -- Filters that narrow which SLOs are returned. All members are optional;
+        -- the names, namePrefix and ids filters are mutually exclusive.
+        filterCriteria: SloFilterCriteria
+        -- The field to sort results by. Defaults to NAME.
+        sortBy: string
+        -- The order in which to sort results.
+        sortOrder: string
+        -- A token to retrieve the next page of results.
+        nextToken: string
+        -- The maximum number of SLOs to return per page. Defaults to 50.
+        maxResults: number
+    end
+
+    -- A summary of an SLO, returned by ListOmniSlos. It omits the definition; use
+    -- GetOmniSlo for it.
+    record OmniSloSummary
+        -- The display name of the SLO.
+        name: string
+        -- The stable identifier of the SLO.
+        sloId: string
+        -- The ID of the space that owns the SLO.
+        spaceId: string
+        -- The service the SLO is about. Absent when the SLO has none.
+        serviceAttributes: SloServiceAttributes
+        -- The target, warning ratio and time window of the SLO, so a list page can
+        -- show them without a GetOmniSlo per item.
+        objective: SloObjective
+        -- The current state of the SLO. Absent when the SLO has not been evaluated yet.
+        state: SloStateInfo
+        -- The timestamp when the SLO was last updated.
+        updatedAt: number
+        -- The Amazon Resource Name (ARN) of the SLO.
+        sloArn: string
+    end
+
+    record ListOmniSlosOutput
+        -- The SLO summaries on this page.
+        items: {OmniSloSummary}
+        -- A token to retrieve the next page of results, or absent if there are no
+        -- more results.
         nextToken: string
     end
 
@@ -2182,26 +4581,92 @@ local record M
 
     -- The request for updating the intelligence configuration of the calling account.
     record PutIntelligenceConfigurationInput
-        -- Optional KMS key ARN to configure customer-managed encryption for anomaly data.
+        -- Whether to enable Observations, which detects anomalies and correlates them into
+        -- observations, for the calling account. Set it to true to enable and to false to disable.
+        -- Observations is in preview release and is subject to change.
+        intelligenceEnabled: boolean
+        -- Optional KMS key ARN to configure customer-managed encryption for anomaly data. The key
+        -- must be in the calling account and in the current Region. A key in another account or
+        -- another Region fails with ValidationException and nothing is saved.
         kmsKeyArn: string
         -- Set to true to disassociate the configured KMS key. Mutually exclusive with
         -- kmsKeyArn; the service returns ValidationException if both are provided.
         removeKmsKey: boolean
-        -- Idempotency token for safe retries. Repeating a request with the same token
-        -- applies the update at most once instead of reprocessing it.
+        -- A token that identifies the request: 1 to 64 printable ASCII characters, with no spaces.
+        -- For this operation, the token does not make a retry safe: the service checks only its
+        -- format, and does not store the token or compare it with earlier requests, so a request
+        -- sent again with the same token is processed again as a new request, not answered with
+        -- the first result.
+        -- Sending the same settings again saves them again, and a notification target sent
+        -- without a targetId is added again with a new targetId. A retry fails with
+        -- ConflictException only if another update of the configuration is saved while the
+        -- retry is being processed. To find out whether an earlier attempt was saved, call
+        -- GetIntelligenceConfiguration.
         clientToken: string
+        -- The destinations Intelligence notifications are sent to. Omit it to leave the
+        -- stored targets unchanged, send an empty list to remove all targets, and send any
+        -- other list to replace the stored list in full.
+        -- Send a new entry without a targetId; the service assigns one. For an existing
+        -- entry, echo its targetId and its target, including metadata, unchanged; its filter
+        -- may change. Every write that changes the list re-validates all of its targets,
+        -- and if any target fails, the request fails with ValidationException and nothing
+        -- is stored.
+        -- A save that adds a target, or changes the filter of a stored target, needs
+        -- Intelligence already enabled on the account and not turned off by the same request,
+        -- permission to view observations (cloudwatch:ListObservations), and kms:Decrypt on
+        -- the configuration's customer managed key when one is set. A save that adds a slack
+        -- or pagerduty target, or changes its filter, also needs cloudwatch:InvokeIntegration
+        -- on its integration. A save that adds an sns target also needs sns:GetTopicAttributes
+        -- on its topic. Removing targets and sending an empty list need none of these.
+        -- The list replaces the targets stored when the service reads the configuration for
+        -- this request, so of two requests that change the targets one after the other, the
+        -- later one replaces the list the earlier one saved. If the stored targets change
+        -- while the request is being saved, the request fails with ConflictException and
+        -- nothing is stored, so the caller reads the configuration again and retries. There is
+        -- no version member to send for the targets: the service compares against the targets
+        -- it read for this request.
+        -- Observations is in preview release and is subject to change.
+        notificationTargets: {IntelligenceNotificationTargetEntry}
+        -- The automatic-investigation entries for the account in this Region. Omit it to
+        -- leave the stored entries unchanged, send an empty list to turn automatic
+        -- investigations off, and send any other list to replace the stored entries in full.
+        -- An entry for the stored integration sent without minimumSeverity keeps the stored
+        -- minimumSeverity.
+        -- Each entry names the ARN of an active AWS DevOps Agent integration in the
+        -- account and Region. For each entry that the request adds, or whose integration or
+        -- effective minimumSeverity it changes, the caller needs permission to view and to
+        -- invoke that integration. At most one entry is accepted, and it covers the entire
+        -- account. If any check fails, the request fails and nothing is stored. If the stored
+        -- entries change while the request is being saved, the request fails with
+        -- ConflictException and nothing is stored, so the caller reads the configuration
+        -- again and retries. There is no version member to send for these entries: the
+        -- service compares against the entries it read for this request.
+        -- Observations is in preview release and is subject to change.
+        autoInvestigations: {AutoInvestigationEntry}
     end
 
     -- The intelligence configuration for the calling account after the update.
     record PutIntelligenceConfigurationOutput
         -- The AWS account ID this configuration applies to.
         accountId: string
+        -- Whether Observations, which detects anomalies and correlates them into observations,
+        -- is enabled for the account. It is false when the account has not enabled it.
+        -- Observations is in preview release and is subject to change.
+        intelligenceEnabled: boolean
         -- The currently active KMS key ARN for customer-managed encryption, if configured.
         kmsKeyArn: string
         -- ISO-8601 timestamp of the last update.
         updatedAt: number
         -- ISO-8601 timestamp of initial creation.
         createdAt: number
+        -- The destinations Intelligence notifications are sent to. Every entry carries
+        -- its service-assigned targetId.
+        -- Observations is in preview release and is subject to change.
+        notificationTargets: {IntelligenceNotificationTargetEntry}
+        -- The automatic-investigation entries for the account in this Region. Absent or
+        -- empty means automatic investigations are off.
+        -- Observations is in preview release and is subject to change.
+        autoInvestigations: {AutoInvestigationEntry}
     end
 
     record SearchPrincipalsInput
@@ -2284,6 +4749,17 @@ local record M
     record StopTelemetryQuerySessionOutput
     end
 
+    record SubmitFeedbackInput
+        -- The feedback to record, as free text — what was helpful, wrong, or missing. A request
+        -- that omits it, or whose value is only whitespace, returns a ValidationException.
+        text: string
+    end
+
+    -- SubmitFeedback returns no body: feedback is opaque to the caller once sent
+    -- (there is no retrieval path), so the server-minted id is not surfaced.
+    record SubmitFeedbackOutput
+    end
+
     record UpdateAccessProfileInput
         -- The unique ID of the space.
         spaceId: string
@@ -2314,11 +4790,14 @@ local record M
         -- A new description of the alert. Omit to leave unchanged.
         description: string
         -- The rule that defines how the alert is evaluated. Omit to leave unchanged.
-        -- Each sub-block is replaced whole when present: {@code query}, {@code condition},
-        -- {@code evaluation} and {@code noData} are applied only when supplied, and within a
-        -- supplied block an omitted optional member is cleared to unset (null/absent) rather
-        -- than preserved from the stored alert or defaulted. See {@link AlertCondition} and
-        -- {@link AlertEvaluation}.
+        -- For a telemetryRule, each of {@code query}, {@code condition}, {@code evaluation}
+        -- and {@code noData} is replaced whole when present. For an sloRule, each of
+        -- {@code sloId}, {@code condition}, {@code evaluation} and {@code noData} is applied
+        -- only when supplied; omitted members keep their stored value, and a supplied block
+        -- is replaced whole. Within any supplied block, an omitted optional member is cleared
+        -- to unset (null/absent), not preserved from the stored alert or defaulted. The rule
+        -- kind cannot change: supplying a sloRule for a telemetry alert, or a telemetryRule
+        -- for an SLO alert, is a validation error.
         rule: Rule
         -- Whether actions (notifications) are enabled for this alert.
         -- Omitted = leave existing value unchanged.
@@ -2389,6 +4868,31 @@ local record M
         integration: Integration
     end
 
+    record UpdateLookupInput
+        -- The id of the lookup table to update.
+        identifier: string
+        -- The new description of the lookup table. Omit to leave the description
+        -- unchanged, or supply an empty string to remove it, leaving the table
+        -- with no description.
+        description: string
+        -- The replacement CSV content of the lookup table. Omit to leave the
+        -- content unchanged. At most one of body and queryId may be specified.
+        body: string
+        -- The identifier of a query whose results become the lookup table's
+        -- content.
+        queryId: string
+        -- The ARN of a customer managed KMS key used to encrypt the lookup
+        -- table's content.
+        kmsKeyArn: string
+    end
+
+    record UpdateLookupOutput
+        -- The ARN of the lookup table.
+        arn: string
+        -- The timestamp when the lookup table's content was last written.
+        updatedAt: number
+    end
+
     record UpdateOmniDashboardInput
         -- The unique ID of the space.
         spaceId: string
@@ -2408,9 +4912,34 @@ local record M
         omniDashboard: OmniDashboard
     end
 
+    record UpdateOmniSloInput
+        -- The unique ID of the space that owns the SLO.
+        spaceId: string
+        -- The SLO to update.
+        sloId: string
+        -- A new display name. Renaming never changes the sloId or the ARN.
+        name: string
+        -- A new description.
+        description: string
+        -- Replaces the whole service attributes block, so resend every member to
+        -- keep. Omit it to leave the stored attributes unchanged.
+        serviceAttributes: SloServiceAttributes
+        -- Replaces the whole SLI. Starts a new revision.
+        sli: Sli
+        -- Replaces the whole objective, including the time window, so resend every
+        -- member to keep. The error budget is recomputed from the stored window
+        -- totals; no new revision starts.
+        objective: SloObjective
+    end
+
+    record UpdateOmniSloOutput
+    end
+
     record UpdateSpaceInput
         -- The unique ID of the space to update.
         spaceId: string
+        -- Identity Center settings for this space. Omit to leave the configuration unchanged.
+        identityCenterConfiguration: SpaceIdentityCenterConfiguration
         -- A new name for the space. Omit to leave unchanged. Must be 3-64 characters:
         -- lowercase letters, numbers, and hyphens. It must begin and end with a letter or
         -- number and cannot contain consecutive hyphens.

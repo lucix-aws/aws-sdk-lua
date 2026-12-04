@@ -235,6 +235,50 @@ M.DeviceQueueInfo = schema.new({
     },
 })
 
+M.DeviceStatusReason = schema.new({
+    id = id.from(_N, "DeviceStatusReason"),
+    type = "structure",
+    members = {
+        reason = schema.new({
+            id = id.from(_N, "DeviceStatusReason", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        startedAt = schema.new({
+            id = id.from(_N, "DeviceStatusReason", "startedAt"),
+            type = "timestamp",
+            name = "startedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        estimatedEndAt = schema.new({
+            id = id.from(_N, "DeviceStatusReason", "estimatedEndAt"),
+            type = "timestamp",
+            name = "estimatedEndAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "DeviceStatusReason", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
 M.GetDeviceOutput = schema.new({
     id = id.from(_N, "GetDeviceResponse"),
     type = "structure",
@@ -283,6 +327,13 @@ M.GetDeviceOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        deviceStatusReason = schema.new({
+            id = id.from(_N, "GetDeviceOutput", "deviceStatusReason"),
+            type = "structure",
+            name = "deviceStatusReason",
+            target_id = id.from(_N, "DeviceStatusReason"),
+            target = M.DeviceStatusReason,
         }),
         deviceCapabilities = schema.new({
             id = id.from(_N, "GetDeviceOutput", "deviceCapabilities"),

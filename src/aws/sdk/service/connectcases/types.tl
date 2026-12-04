@@ -91,7 +91,7 @@ local record M
     record SlaInputConfiguration
         -- Name of an SLA.
         name: string
-        -- Unique identifier of a field.
+        -- Unique identifier of the case field that the SLA tracks. The field must be a single-select field, such as the system status field or a custom single-select field.
         fieldId: string
         -- Represents a list of target field values for the fieldId specified in SlaInputConfiguration. The SLA is considered met if any one of these target field values matches the actual field value.
         targetFieldValues: {FieldValueUnion}
@@ -657,10 +657,24 @@ local record M
         fields: {FieldValue}
     end
 
-    -- Represents the content of a related item to be updated. This is a union type that can contain either comment content or custom content.
+    -- Represents the SLA configuration to update.
+    record SlaUpdateConfiguration
+        -- New target duration in minutes within which an SLA should be completed. The new deadline is counted from when the SLA was created.
+        targetSlaMinutes: number
+    end
+
+    -- Represents the updated content of an SLA related item.
+    record SlaUpdateContent
+        -- Represents the SLA configuration to update.
+        slaUpdateConfiguration: SlaUpdateConfiguration
+    end
+
+    -- Represents the content of a related item to be updated. This is a union type that can contain comment content, custom content, or SLA content.
     record RelatedItemUpdateContent
         comment: CommentUpdateContent
         custom: CustomUpdateContent
+        -- Represents the content of an SLA to be updated.
+        sla: SlaUpdateContent
     end
 
     record UpdateRelatedItemInput
@@ -954,10 +968,18 @@ local record M
         domainId: string
     end
 
-    -- Details of what case data is published through the case event stream.
+    enum AutoIncludeFields
+        "All"
+        "System"
+        "Custom"
+    end
+
+    -- Details of what case data is published through the case event stream. Use fields to include a specific list of fields, and use autoIncludeFields to automatically include a category of fields. When both are set, the effective field set is the union of the two.
     record CaseEventIncludedData
-        -- List of field identifiers.
+        -- List of field identifiers to include in case event data.
         fields: {FieldIdentifier}
+        -- Automatically include a category of fields in case event data, combined as a union with any fields specified in fields. Valid values are All (include all fields on the case), System (include all system fields), and Custom (include all custom fields). When this attribute is set, new fields added to the domain are picked up automatically without another call to PutCaseEventConfiguration. For the full behavior matrix and IAM requirements, see Case event streams in Connect Customer Cases in the Connect Customer Administrator Guide.
+        autoIncludeFields: string
     end
 
     -- Details of what related item data is published through the case event stream.

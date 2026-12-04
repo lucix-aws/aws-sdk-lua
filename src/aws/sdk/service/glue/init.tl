@@ -78,7 +78,6 @@ local record Client
     createUserDefinedFunction: function(Client, types.CreateUserDefinedFunctionInput, ? base_client.InvokeOptions): async.Operation<types.CreateUserDefinedFunctionOutput>
     createWorkflow: function(Client, types.CreateWorkflowInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkflowOutput>
     deleteAsset: function(Client, types.DeleteAssetInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAssetOutput>
-    deleteAssetType: function(Client, types.DeleteAssetTypeInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAssetTypeOutput>
     deleteAttachment: function(Client, types.DeleteAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAttachmentOutput>
     deleteBlueprint: function(Client, types.DeleteBlueprintInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBlueprintOutput>
     deleteCatalog: function(Client, types.DeleteCatalogInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCatalogOutput>
@@ -129,6 +128,7 @@ local record Client
     getBlueprintRun: function(Client, types.GetBlueprintRunInput, ? base_client.InvokeOptions): async.Operation<types.GetBlueprintRunOutput>
     getBlueprintRuns: function(Client, types.GetBlueprintRunsInput, ? base_client.InvokeOptions): async.Operation<types.GetBlueprintRunsOutput>
     getCatalog: function(Client, types.GetCatalogInput, ? base_client.InvokeOptions): async.Operation<types.GetCatalogOutput>
+    getCatalogDiscovery: function(Client, types.GetCatalogDiscoveryInput, ? base_client.InvokeOptions): async.Operation<types.GetCatalogDiscoveryOutput>
     getCatalogImportStatus: function(Client, types.GetCatalogImportStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetCatalogImportStatusOutput>
     getCatalogs: function(Client, types.GetCatalogsInput, ? base_client.InvokeOptions): async.Operation<types.GetCatalogsOutput>
     getClassifier: function(Client, types.GetClassifierInput, ? base_client.InvokeOptions): async.Operation<types.GetClassifierOutput>
@@ -173,6 +173,7 @@ local record Client
     getJobRuns: function(Client, types.GetJobRunsInput, ? base_client.InvokeOptions): async.Operation<types.GetJobRunsOutput>
     getJobs: function(Client, types.GetJobsInput, ? base_client.InvokeOptions): async.Operation<types.GetJobsOutput>
     getJobUpgradeAnalysis: function(Client, types.GetJobUpgradeAnalysisInput, ? base_client.InvokeOptions): async.Operation<types.GetJobUpgradeAnalysisOutput>
+    getLineageNode: function(Client, types.GetLineageNodeInput, ? base_client.InvokeOptions): async.Operation<types.GetLineageNodeOutput>
     getMapping: function(Client, types.GetMappingInput, ? base_client.InvokeOptions): async.Operation<types.GetMappingOutput>
     getMaterializedViewRefreshTaskRun: function(Client, types.GetMaterializedViewRefreshTaskRunInput, ? base_client.InvokeOptions): async.Operation<types.GetMaterializedViewRefreshTaskRunOutput>
     getMLTaskRun: function(Client, types.GetMLTaskRunInput, ? base_client.InvokeOptions): async.Operation<types.GetMLTaskRunOutput>
@@ -197,6 +198,7 @@ local record Client
     getStatement: function(Client, types.GetStatementInput, ? base_client.InvokeOptions): async.Operation<types.GetStatementOutput>
     getSystemLogsForJobRun: function(Client, types.GetSystemLogsForJobRunInput, ? base_client.InvokeOptions): async.Operation<types.GetSystemLogsForJobRunOutput>
     getSystemLogsForSession: function(Client, types.GetSystemLogsForSessionInput, ? base_client.InvokeOptions): async.Operation<types.GetSystemLogsForSessionOutput>
+    getSystemTable: function(Client, types.GetSystemTableInput, ? base_client.InvokeOptions): async.Operation<types.GetSystemTableOutput>
     getTable: function(Client, types.GetTableInput, ? base_client.InvokeOptions): async.Operation<types.GetTableOutput>
     getTableOptimizer: function(Client, types.GetTableOptimizerInput, ? base_client.InvokeOptions): async.Operation<types.GetTableOptimizerOutput>
     getTables: function(Client, types.GetTablesInput, ? base_client.InvokeOptions): async.Operation<types.GetTablesOutput>
@@ -252,10 +254,11 @@ local record Client
     listUsageProfiles: function(Client, types.ListUsageProfilesInput, ? base_client.InvokeOptions): async.Operation<types.ListUsageProfilesOutput>
     listWorkflows: function(Client, types.ListWorkflowsInput, ? base_client.InvokeOptions): async.Operation<types.ListWorkflowsOutput>
     modifyIntegration: function(Client, types.ModifyIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.ModifyIntegrationOutput>
+    postLineageEvent: function(Client, types.PostLineageEventInput, ? base_client.InvokeOptions): async.Operation<types.PostLineageEventOutput>
     publishDataQualityResultV2: function(Client, types.PublishDataQualityResultV2Input, ? base_client.InvokeOptions): async.Operation<types.PublishDataQualityResultV2Output>
     putAsset: function(Client, types.PutAssetInput, ? base_client.InvokeOptions): async.Operation<types.PutAssetOutput>
-    putAssetType: function(Client, types.PutAssetTypeInput, ? base_client.InvokeOptions): async.Operation<types.PutAssetTypeOutput>
     putAttachment: function(Client, types.PutAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.PutAttachmentOutput>
+    putCatalogDiscovery: function(Client, types.PutCatalogDiscoveryInput, ? base_client.InvokeOptions): async.Operation<types.PutCatalogDiscoveryOutput>
     putDataCatalogEncryptionSettings: function(Client, types.PutDataCatalogEncryptionSettingsInput, ? base_client.InvokeOptions): async.Operation<types.PutDataCatalogEncryptionSettingsOutput>
     putDataCatalogExportConfiguration: function(Client, types.PutDataCatalogExportConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutDataCatalogExportConfigurationOutput>
     putDataQualityProfileAnnotation: function(Client, types.PutDataQualityProfileAnnotationInput, ? base_client.InvokeOptions): async.Operation<types.PutDataQualityProfileAnnotationOutput>
@@ -326,6 +329,7 @@ local record Client
     updateRegistry: function(Client, types.UpdateRegistryInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRegistryOutput>
     updateSchema: function(Client, types.UpdateSchemaInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSchemaOutput>
     updateSourceControlFromJob: function(Client, types.UpdateSourceControlFromJobInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSourceControlFromJobOutput>
+    updateSystemTable: function(Client, types.UpdateSystemTableInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSystemTableOutput>
     updateTable: function(Client, types.UpdateTableInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTableOutput>
     updateTableOptimizer: function(Client, types.UpdateTableOptimizerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTableOptimizerOutput>
     updateTrigger: function(Client, types.UpdateTriggerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTriggerOutput>
@@ -616,10 +620,6 @@ function C:deleteAsset(input: types.DeleteAssetInput, options?: base_client.Invo
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAsset as schema.OperationSchema, input, options) as async.Operation<types.DeleteAssetOutput>
 end
 
-function C:deleteAssetType(input: types.DeleteAssetTypeInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAssetTypeOutput>
-    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAssetType as schema.OperationSchema, input, options) as async.Operation<types.DeleteAssetTypeOutput>
-end
-
 function C:deleteAttachment(input: types.DeleteAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAttachmentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAttachment as schema.OperationSchema, input, options) as async.Operation<types.DeleteAttachmentOutput>
 end
@@ -820,6 +820,10 @@ function C:getCatalog(input: types.GetCatalogInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCatalog as schema.OperationSchema, input, options) as async.Operation<types.GetCatalogOutput>
 end
 
+function C:getCatalogDiscovery(input: types.GetCatalogDiscoveryInput, options?: base_client.InvokeOptions): async.Operation<types.GetCatalogDiscoveryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCatalogDiscovery as schema.OperationSchema, input, options) as async.Operation<types.GetCatalogDiscoveryOutput>
+end
+
 function C:getCatalogImportStatus(input: types.GetCatalogImportStatusInput, options?: base_client.InvokeOptions): async.Operation<types.GetCatalogImportStatusOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCatalogImportStatus as schema.OperationSchema, input, options) as async.Operation<types.GetCatalogImportStatusOutput>
 end
@@ -996,6 +1000,10 @@ function C:getJobUpgradeAnalysis(input: types.GetJobUpgradeAnalysisInput, option
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetJobUpgradeAnalysis as schema.OperationSchema, input, options) as async.Operation<types.GetJobUpgradeAnalysisOutput>
 end
 
+function C:getLineageNode(input: types.GetLineageNodeInput, options?: base_client.InvokeOptions): async.Operation<types.GetLineageNodeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetLineageNode as schema.OperationSchema, input, options) as async.Operation<types.GetLineageNodeOutput>
+end
+
 function C:getMapping(input: types.GetMappingInput, options?: base_client.InvokeOptions): async.Operation<types.GetMappingOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetMapping as schema.OperationSchema, input, options) as async.Operation<types.GetMappingOutput>
 end
@@ -1090,6 +1098,10 @@ end
 
 function C:getSystemLogsForSession(input: types.GetSystemLogsForSessionInput, options?: base_client.InvokeOptions): async.Operation<types.GetSystemLogsForSessionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSystemLogsForSession as schema.OperationSchema, input, options) as async.Operation<types.GetSystemLogsForSessionOutput>
+end
+
+function C:getSystemTable(input: types.GetSystemTableInput, options?: base_client.InvokeOptions): async.Operation<types.GetSystemTableOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSystemTable as schema.OperationSchema, input, options) as async.Operation<types.GetSystemTableOutput>
 end
 
 function C:getTable(input: types.GetTableInput, options?: base_client.InvokeOptions): async.Operation<types.GetTableOutput>
@@ -1312,6 +1324,10 @@ function C:modifyIntegration(input: types.ModifyIntegrationInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyIntegration as schema.OperationSchema, input, options) as async.Operation<types.ModifyIntegrationOutput>
 end
 
+function C:postLineageEvent(input: types.PostLineageEventInput, options?: base_client.InvokeOptions): async.Operation<types.PostLineageEventOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PostLineageEvent as schema.OperationSchema, input, options) as async.Operation<types.PostLineageEventOutput>
+end
+
 function C:publishDataQualityResultV2(input: types.PublishDataQualityResultV2Input, options?: base_client.InvokeOptions): async.Operation<types.PublishDataQualityResultV2Output>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PublishDataQualityResultV2 as schema.OperationSchema, input, options) as async.Operation<types.PublishDataQualityResultV2Output>
 end
@@ -1320,12 +1336,12 @@ function C:putAsset(input: types.PutAssetInput, options?: base_client.InvokeOpti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAsset as schema.OperationSchema, input, options) as async.Operation<types.PutAssetOutput>
 end
 
-function C:putAssetType(input: types.PutAssetTypeInput, options?: base_client.InvokeOptions): async.Operation<types.PutAssetTypeOutput>
-    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAssetType as schema.OperationSchema, input, options) as async.Operation<types.PutAssetTypeOutput>
-end
-
 function C:putAttachment(input: types.PutAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.PutAttachmentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAttachment as schema.OperationSchema, input, options) as async.Operation<types.PutAttachmentOutput>
+end
+
+function C:putCatalogDiscovery(input: types.PutCatalogDiscoveryInput, options?: base_client.InvokeOptions): async.Operation<types.PutCatalogDiscoveryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutCatalogDiscovery as schema.OperationSchema, input, options) as async.Operation<types.PutCatalogDiscoveryOutput>
 end
 
 function C:putDataCatalogEncryptionSettings(input: types.PutDataCatalogEncryptionSettingsInput, options?: base_client.InvokeOptions): async.Operation<types.PutDataCatalogEncryptionSettingsOutput>
@@ -1606,6 +1622,10 @@ end
 
 function C:updateSourceControlFromJob(input: types.UpdateSourceControlFromJobInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSourceControlFromJobOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSourceControlFromJob as schema.OperationSchema, input, options) as async.Operation<types.UpdateSourceControlFromJobOutput>
+end
+
+function C:updateSystemTable(input: types.UpdateSystemTableInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSystemTableOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSystemTable as schema.OperationSchema, input, options) as async.Operation<types.UpdateSystemTableOutput>
 end
 
 function C:updateTable(input: types.UpdateTableInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateTableOutput>

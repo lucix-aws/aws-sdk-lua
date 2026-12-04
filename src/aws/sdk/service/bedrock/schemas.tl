@@ -76,6 +76,8 @@ M.ModelInvocationJobSummaries = schema.new({ type = "list", list_member = M.Mode
 
 M.FoundationModelSummaryList = schema.new({ type = "list", list_member = M.FoundationModelSummary })
 
+M.ProjectSummaryList = schema.new({ type = "list", list_member = M.ProjectSummary })
+
 M.PromptRouterSummaries = schema.new({ type = "list", list_member = M.PromptRouterSummary })
 
 M.PromptRouterTargetModels = schema.new({ type = "list", list_member = M.PromptRouterTargetModel })
@@ -87,6 +89,8 @@ M.Offers = schema.new({ type = "list", list_member = M.Offer })
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ModelCustomizationJobSummaries = schema.new({ type = "list", list_member = M.ModelCustomizationJobSummary })
+
+M.TrustedAccessProgramSummaries = schema.new({ type = "list", list_member = M.TrustedAccessProgramSummary })
 
 M.AutomatedReasoningPolicyDefinitionTypeList = schema.new({ type = "list", list_member = M.AutomatedReasoningPolicyDefinitionType })
 
@@ -7448,6 +7452,700 @@ M.PutAccountDataRetentionOutput = schema.new({
     },
 })
 
+M.DeleteAccountDataRetentionStorageInput = schema.new({
+    id = id.from(_N, "DeleteAccountDataRetentionStorageRequest"),
+    type = "structure",
+    members = {
+        modelProvider = schema.new({
+            id = id.from(_N, "DeleteAccountDataRetentionStorageInput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteAccountDataRetentionStorageOutput = schema.new({
+    id = id.from(_N, "DeleteAccountDataRetentionStorageResponse"),
+    type = "structure",
+})
+
+M.DeleteOrganizationDataRetentionStorageInput = schema.new({
+    id = id.from(_N, "DeleteOrganizationDataRetentionStorageRequest"),
+    type = "structure",
+    members = {
+        modelProvider = schema.new({
+            id = id.from(_N, "DeleteOrganizationDataRetentionStorageInput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteOrganizationDataRetentionStorageOutput = schema.new({
+    id = id.from(_N, "DeleteOrganizationDataRetentionStorageResponse"),
+    type = "structure",
+})
+
+M.DeleteProjectDataRetentionStorageInput = schema.new({
+    id = id.from(_N, "DeleteProjectDataRetentionStorageRequest"),
+    type = "structure",
+    members = {
+        projectIdentifier = schema.new({
+            id = id.from(_N, "DeleteProjectDataRetentionStorageInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        modelProvider = schema.new({
+            id = id.from(_N, "DeleteProjectDataRetentionStorageInput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteProjectDataRetentionStorageOutput = schema.new({
+    id = id.from(_N, "DeleteProjectDataRetentionStorageResponse"),
+    type = "structure",
+})
+
+M.GetAccountDataRetentionStorageInput = schema.new({
+    id = id.from(_N, "GetAccountDataRetentionStorageRequest"),
+    type = "structure",
+    members = {
+        modelProvider = schema.new({
+            id = id.from(_N, "GetAccountDataRetentionStorageInput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DataRetentionStorageConfiguration = schema.new({
+    id = id.from(_N, "DataRetentionStorageConfiguration"),
+    type = "structure",
+    members = {
+        kmsKeyArn = schema.new({
+            id = id.from(_N, "DataRetentionStorageConfiguration", "kmsKeyArn"),
+            type = "string",
+            name = "kmsKeyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        s3BucketArn = schema.new({
+            id = id.from(_N, "DataRetentionStorageConfiguration", "s3BucketArn"),
+            type = "string",
+            name = "s3BucketArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        s3BucketOwner = schema.new({
+            id = id.from(_N, "DataRetentionStorageConfiguration", "s3BucketOwner"),
+            type = "string",
+            name = "s3BucketOwner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetAccountDataRetentionStorageOutput = schema.new({
+    id = id.from(_N, "GetAccountDataRetentionStorageResponse"),
+    type = "structure",
+    members = {
+        scope = schema.new({
+            id = id.from(_N, "GetAccountDataRetentionStorageOutput", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        modelProvider = schema.new({
+            id = id.from(_N, "GetAccountDataRetentionStorageOutput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageDestination = schema.new({
+            id = id.from(_N, "GetAccountDataRetentionStorageOutput", "storageDestination"),
+            type = "string",
+            name = "storageDestination",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageConfiguration = schema.new({
+            id = id.from(_N, "GetAccountDataRetentionStorageOutput", "storageConfiguration"),
+            type = "structure",
+            name = "storageConfiguration",
+            target_id = id.from(_N, "DataRetentionStorageConfiguration"),
+            target = M.DataRetentionStorageConfiguration,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetAccountDataRetentionStorageOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        kmsKeyStatus = schema.new({
+            id = id.from(_N, "GetAccountDataRetentionStorageOutput", "kmsKeyStatus"),
+            type = "string",
+            name = "kmsKeyStatus",
+            target_id = prelude.String.id,
+        }),
+        s3BucketStatus = schema.new({
+            id = id.from(_N, "GetAccountDataRetentionStorageOutput", "s3BucketStatus"),
+            type = "string",
+            name = "s3BucketStatus",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetOrganizationDataRetentionStorageInput = schema.new({
+    id = id.from(_N, "GetOrganizationDataRetentionStorageRequest"),
+    type = "structure",
+    members = {
+        modelProvider = schema.new({
+            id = id.from(_N, "GetOrganizationDataRetentionStorageInput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetOrganizationDataRetentionStorageOutput = schema.new({
+    id = id.from(_N, "GetOrganizationDataRetentionStorageResponse"),
+    type = "structure",
+    members = {
+        scope = schema.new({
+            id = id.from(_N, "GetOrganizationDataRetentionStorageOutput", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        modelProvider = schema.new({
+            id = id.from(_N, "GetOrganizationDataRetentionStorageOutput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageDestination = schema.new({
+            id = id.from(_N, "GetOrganizationDataRetentionStorageOutput", "storageDestination"),
+            type = "string",
+            name = "storageDestination",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageConfiguration = schema.new({
+            id = id.from(_N, "GetOrganizationDataRetentionStorageOutput", "storageConfiguration"),
+            type = "structure",
+            name = "storageConfiguration",
+            target_id = id.from(_N, "DataRetentionStorageConfiguration"),
+            target = M.DataRetentionStorageConfiguration,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetOrganizationDataRetentionStorageOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        kmsKeyStatus = schema.new({
+            id = id.from(_N, "GetOrganizationDataRetentionStorageOutput", "kmsKeyStatus"),
+            type = "string",
+            name = "kmsKeyStatus",
+            target_id = prelude.String.id,
+        }),
+        s3BucketStatus = schema.new({
+            id = id.from(_N, "GetOrganizationDataRetentionStorageOutput", "s3BucketStatus"),
+            type = "string",
+            name = "s3BucketStatus",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetProjectDataRetentionStorageInput = schema.new({
+    id = id.from(_N, "GetProjectDataRetentionStorageRequest"),
+    type = "structure",
+    members = {
+        projectIdentifier = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        modelProvider = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageInput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetProjectDataRetentionStorageOutput = schema.new({
+    id = id.from(_N, "GetProjectDataRetentionStorageResponse"),
+    type = "structure",
+    members = {
+        scope = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageOutput", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        modelProvider = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageOutput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageDestination = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageOutput", "storageDestination"),
+            type = "string",
+            name = "storageDestination",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageConfiguration = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageOutput", "storageConfiguration"),
+            type = "structure",
+            name = "storageConfiguration",
+            target_id = id.from(_N, "DataRetentionStorageConfiguration"),
+            target = M.DataRetentionStorageConfiguration,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        kmsKeyStatus = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageOutput", "kmsKeyStatus"),
+            type = "string",
+            name = "kmsKeyStatus",
+            target_id = prelude.String.id,
+        }),
+        s3BucketStatus = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageOutput", "s3BucketStatus"),
+            type = "string",
+            name = "s3BucketStatus",
+            target_id = prelude.String.id,
+        }),
+        projectArn = schema.new({
+            id = id.from(_N, "GetProjectDataRetentionStorageOutput", "projectArn"),
+            type = "string",
+            name = "projectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutAccountDataRetentionStorageInput = schema.new({
+    id = id.from(_N, "PutAccountDataRetentionStorageRequest"),
+    type = "structure",
+    members = {
+        modelProvider = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageInput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        storageDestination = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageInput", "storageDestination"),
+            type = "string",
+            name = "storageDestination",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageConfiguration = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageInput", "storageConfiguration"),
+            type = "structure",
+            name = "storageConfiguration",
+            target_id = id.from(_N, "DataRetentionStorageConfiguration"),
+            target = M.DataRetentionStorageConfiguration,
+        }),
+    },
+})
+
+M.PutAccountDataRetentionStorageOutput = schema.new({
+    id = id.from(_N, "PutAccountDataRetentionStorageResponse"),
+    type = "structure",
+    members = {
+        scope = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageOutput", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        modelProvider = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageOutput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageDestination = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageOutput", "storageDestination"),
+            type = "string",
+            name = "storageDestination",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageConfiguration = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageOutput", "storageConfiguration"),
+            type = "structure",
+            name = "storageConfiguration",
+            target_id = id.from(_N, "DataRetentionStorageConfiguration"),
+            target = M.DataRetentionStorageConfiguration,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        kmsKeyStatus = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageOutput", "kmsKeyStatus"),
+            type = "string",
+            name = "kmsKeyStatus",
+            target_id = prelude.String.id,
+        }),
+        s3BucketStatus = schema.new({
+            id = id.from(_N, "PutAccountDataRetentionStorageOutput", "s3BucketStatus"),
+            type = "string",
+            name = "s3BucketStatus",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutOrganizationDataRetentionStorageInput = schema.new({
+    id = id.from(_N, "PutOrganizationDataRetentionStorageRequest"),
+    type = "structure",
+    members = {
+        modelProvider = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageInput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        storageDestination = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageInput", "storageDestination"),
+            type = "string",
+            name = "storageDestination",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageConfiguration = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageInput", "storageConfiguration"),
+            type = "structure",
+            name = "storageConfiguration",
+            target_id = id.from(_N, "DataRetentionStorageConfiguration"),
+            target = M.DataRetentionStorageConfiguration,
+        }),
+    },
+})
+
+M.PutOrganizationDataRetentionStorageOutput = schema.new({
+    id = id.from(_N, "PutOrganizationDataRetentionStorageResponse"),
+    type = "structure",
+    members = {
+        scope = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageOutput", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        modelProvider = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageOutput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageDestination = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageOutput", "storageDestination"),
+            type = "string",
+            name = "storageDestination",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageConfiguration = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageOutput", "storageConfiguration"),
+            type = "structure",
+            name = "storageConfiguration",
+            target_id = id.from(_N, "DataRetentionStorageConfiguration"),
+            target = M.DataRetentionStorageConfiguration,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        kmsKeyStatus = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageOutput", "kmsKeyStatus"),
+            type = "string",
+            name = "kmsKeyStatus",
+            target_id = prelude.String.id,
+        }),
+        s3BucketStatus = schema.new({
+            id = id.from(_N, "PutOrganizationDataRetentionStorageOutput", "s3BucketStatus"),
+            type = "string",
+            name = "s3BucketStatus",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutProjectDataRetentionStorageInput = schema.new({
+    id = id.from(_N, "PutProjectDataRetentionStorageRequest"),
+    type = "structure",
+    members = {
+        projectIdentifier = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        modelProvider = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageInput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        storageDestination = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageInput", "storageDestination"),
+            type = "string",
+            name = "storageDestination",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageConfiguration = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageInput", "storageConfiguration"),
+            type = "structure",
+            name = "storageConfiguration",
+            target_id = id.from(_N, "DataRetentionStorageConfiguration"),
+            target = M.DataRetentionStorageConfiguration,
+        }),
+    },
+})
+
+M.PutProjectDataRetentionStorageOutput = schema.new({
+    id = id.from(_N, "PutProjectDataRetentionStorageResponse"),
+    type = "structure",
+    members = {
+        scope = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageOutput", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        modelProvider = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageOutput", "modelProvider"),
+            type = "string",
+            name = "modelProvider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageDestination = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageOutput", "storageDestination"),
+            type = "string",
+            name = "storageDestination",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        storageConfiguration = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageOutput", "storageConfiguration"),
+            type = "structure",
+            name = "storageConfiguration",
+            target_id = id.from(_N, "DataRetentionStorageConfiguration"),
+            target = M.DataRetentionStorageConfiguration,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        kmsKeyStatus = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageOutput", "kmsKeyStatus"),
+            type = "string",
+            name = "kmsKeyStatus",
+            target_id = prelude.String.id,
+        }),
+        s3BucketStatus = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageOutput", "s3BucketStatus"),
+            type = "string",
+            name = "s3BucketStatus",
+            target_id = prelude.String.id,
+        }),
+        projectArn = schema.new({
+            id = id.from(_N, "PutProjectDataRetentionStorageOutput", "projectArn"),
+            type = "string",
+            name = "projectArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.DeleteEnforcedGuardrailConfigurationInput = schema.new({
     id = id.from(_N, "DeleteEnforcedGuardrailConfigurationRequest"),
     type = "structure",
@@ -11063,6 +11761,15 @@ M.GetInferenceProfileInput = schema.new({
                 [traits.HTTP_LABEL] = {},
             },
         }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "GetInferenceProfileInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "projectIdentifier" },
+            },
+        }),
     },
 })
 
@@ -11194,6 +11901,15 @@ M.ListInferenceProfilesInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.HTTP_QUERY] = { name = "type" },
+            },
+        }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "ListInferenceProfilesInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "projectIdentifier" },
             },
         }),
     },
@@ -13203,6 +13919,15 @@ M.GetFoundationModelInput = schema.new({
                 [traits.HTTP_LABEL] = {},
             },
         }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "GetFoundationModelInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "projectIdentifier" },
+            },
+        }),
     },
 })
 
@@ -13390,6 +14115,15 @@ M.ListFoundationModelsInput = schema.new({
                 [traits.HTTP_QUERY] = { name = "byInferenceType" },
             },
         }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "ListFoundationModelsInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "projectIdentifier" },
+            },
+        }),
     },
 })
 
@@ -13481,6 +14215,548 @@ M.ListFoundationModelsOutput = schema.new({
             name = "modelSummaries",
             target_id = prelude.Document.id,
             list_member = M.FoundationModelSummary,
+        }),
+    },
+})
+
+M.ArchiveProjectInput = schema.new({
+    id = id.from(_N, "ArchiveProjectRequest"),
+    type = "structure",
+    members = {
+        projectIdentifier = schema.new({
+            id = id.from(_N, "ArchiveProjectInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.ProjectDataRetention = schema.new({
+    id = id.from(_N, "ProjectDataRetention"),
+    type = "structure",
+    members = {
+        mode = schema.new({
+            id = id.from(_N, "ProjectDataRetention", "mode"),
+            type = "string",
+            name = "mode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ArchiveProjectOutput = schema.new({
+    id = id.from(_N, "ArchiveProjectResponse"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "ArchiveProjectOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        arn = schema.new({
+            id = id.from(_N, "ArchiveProjectOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "ArchiveProjectOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "ArchiveProjectOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "ArchiveProjectOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        archivedAt = schema.new({
+            id = id.from(_N, "ArchiveProjectOutput", "archivedAt"),
+            type = "timestamp",
+            name = "archivedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        dataRetention = schema.new({
+            id = id.from(_N, "ArchiveProjectOutput", "dataRetention"),
+            type = "structure",
+            name = "dataRetention",
+            target_id = id.from(_N, "ProjectDataRetention"),
+            target = M.ProjectDataRetention,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateProjectInput = schema.new({
+    id = id.from(_N, "CreateProjectRequest"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "CreateProjectInput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateProjectInput", "tags"),
+            type = "list",
+            name = "tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+        dataRetention = schema.new({
+            id = id.from(_N, "CreateProjectInput", "dataRetention"),
+            type = "structure",
+            name = "dataRetention",
+            target_id = id.from(_N, "ProjectDataRetention"),
+            target = M.ProjectDataRetention,
+        }),
+    },
+})
+
+M.CreateProjectOutput = schema.new({
+    id = id.from(_N, "CreateProjectResponse"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "CreateProjectOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        arn = schema.new({
+            id = id.from(_N, "CreateProjectOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "CreateProjectOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "CreateProjectOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "CreateProjectOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        archivedAt = schema.new({
+            id = id.from(_N, "CreateProjectOutput", "archivedAt"),
+            type = "timestamp",
+            name = "archivedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        dataRetention = schema.new({
+            id = id.from(_N, "CreateProjectOutput", "dataRetention"),
+            type = "structure",
+            name = "dataRetention",
+            target_id = id.from(_N, "ProjectDataRetention"),
+            target = M.ProjectDataRetention,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetProjectInput = schema.new({
+    id = id.from(_N, "GetProjectRequest"),
+    type = "structure",
+    members = {
+        projectIdentifier = schema.new({
+            id = id.from(_N, "GetProjectInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetProjectOutput = schema.new({
+    id = id.from(_N, "GetProjectResponse"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "GetProjectOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        arn = schema.new({
+            id = id.from(_N, "GetProjectOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "GetProjectOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetProjectOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetProjectOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        archivedAt = schema.new({
+            id = id.from(_N, "GetProjectOutput", "archivedAt"),
+            type = "timestamp",
+            name = "archivedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        dataRetention = schema.new({
+            id = id.from(_N, "GetProjectOutput", "dataRetention"),
+            type = "structure",
+            name = "dataRetention",
+            target_id = id.from(_N, "ProjectDataRetention"),
+            target = M.ProjectDataRetention,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListProjectsInput = schema.new({
+    id = id.from(_N, "ListProjectsRequest"),
+    type = "structure",
+    members = {
+        nextToken = schema.new({
+            id = id.from(_N, "ListProjectsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListProjectsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        statusFilter = schema.new({
+            id = id.from(_N, "ListProjectsInput", "statusFilter"),
+            type = "string",
+            name = "statusFilter",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "statusFilter" },
+            },
+        }),
+    },
+})
+
+M.ProjectSummary = schema.new({
+    id = id.from(_N, "ProjectSummary"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "ProjectSummary", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        arn = schema.new({
+            id = id.from(_N, "ProjectSummary", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "ProjectSummary", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "ProjectSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "ProjectSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        archivedAt = schema.new({
+            id = id.from(_N, "ProjectSummary", "archivedAt"),
+            type = "timestamp",
+            name = "archivedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        dataRetention = schema.new({
+            id = id.from(_N, "ProjectSummary", "dataRetention"),
+            type = "structure",
+            name = "dataRetention",
+            target_id = id.from(_N, "ProjectDataRetention"),
+            target = M.ProjectDataRetention,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListProjectsOutput = schema.new({
+    id = id.from(_N, "ListProjectsResponse"),
+    type = "structure",
+    members = {
+        projectSummaries = schema.new({
+            id = id.from(_N, "ListProjectsOutput", "projectSummaries"),
+            type = "list",
+            name = "projectSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.ProjectSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListProjectsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateProjectInput = schema.new({
+    id = id.from(_N, "UpdateProjectRequest"),
+    type = "structure",
+    members = {
+        projectIdentifier = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        dataRetention = schema.new({
+            id = id.from(_N, "UpdateProjectInput", "dataRetention"),
+            type = "structure",
+            name = "dataRetention",
+            target_id = id.from(_N, "ProjectDataRetention"),
+            target = M.ProjectDataRetention,
+        }),
+    },
+})
+
+M.UpdateProjectOutput = schema.new({
+    id = id.from(_N, "UpdateProjectResponse"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "UpdateProjectOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        arn = schema.new({
+            id = id.from(_N, "UpdateProjectOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "UpdateProjectOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "UpdateProjectOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "UpdateProjectOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        archivedAt = schema.new({
+            id = id.from(_N, "UpdateProjectOutput", "archivedAt"),
+            type = "timestamp",
+            name = "archivedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        dataRetention = schema.new({
+            id = id.from(_N, "UpdateProjectOutput", "dataRetention"),
+            type = "structure",
+            name = "dataRetention",
+            target_id = id.from(_N, "ProjectDataRetention"),
+            target = M.ProjectDataRetention,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -15623,6 +16899,815 @@ M.StopModelCustomizationJobOutput = schema.new({
     type = "structure",
 })
 
+M.GetTrustedAccessProgramInput = schema.new({
+    id = id.from(_N, "GetTrustedAccessProgramRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "projectIdentifier" },
+            },
+        }),
+    },
+})
+
+M.TrustedAccessResolutionContext = schema.new({
+    id = id.from(_N, "TrustedAccessResolutionContext"),
+    type = "structure",
+    members = {
+        accountId = schema.new({
+            id = id.from(_N, "TrustedAccessResolutionContext", "accountId"),
+            type = "string",
+            name = "accountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        projectArn = schema.new({
+            id = id.from(_N, "TrustedAccessResolutionContext", "projectArn"),
+            type = "string",
+            name = "projectArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetTrustedAccessProgramOutput = schema.new({
+    id = id.from(_N, "GetTrustedAccessProgramResponse"),
+    type = "structure",
+    members = {
+        programId = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "programId"),
+            type = "string",
+            name = "programId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        providerName = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "providerName"),
+            type = "string",
+            name = "providerName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        detailsUrl = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "detailsUrl"),
+            type = "string",
+            name = "detailsUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        enrollmentUrl = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "enrollmentUrl"),
+            type = "string",
+            name = "enrollmentUrl",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+        source = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "source"),
+            type = "string",
+            name = "source",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        eligibilityScope = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "eligibilityScope"),
+            type = "string",
+            name = "eligibilityScope",
+            target_id = prelude.String.id,
+        }),
+        resolvedFor = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "resolvedFor"),
+            type = "structure",
+            name = "resolvedFor",
+            target_id = id.from(_N, "TrustedAccessResolutionContext"),
+            target = M.TrustedAccessResolutionContext,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        optIn = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.GetTrustedAccessProgramAccountEnrollmentInput = schema.new({
+    id = id.from(_N, "GetTrustedAccessProgramAccountEnrollmentRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramAccountEnrollmentInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetTrustedAccessProgramAccountEnrollmentOutput = schema.new({
+    id = id.from(_N, "GetTrustedAccessProgramAccountEnrollmentResponse"),
+    type = "structure",
+    members = {
+        optIn = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramAccountEnrollmentOutput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramAccountEnrollmentOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.GetTrustedAccessProgramOrganizationEnrollmentInput = schema.new({
+    id = id.from(_N, "GetTrustedAccessProgramOrganizationEnrollmentRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOrganizationEnrollmentInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetTrustedAccessProgramOrganizationEnrollmentOutput = schema.new({
+    id = id.from(_N, "GetTrustedAccessProgramOrganizationEnrollmentResponse"),
+    type = "structure",
+    members = {
+        optIn = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOrganizationEnrollmentOutput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramOrganizationEnrollmentOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.GetTrustedAccessProgramProjectEnrollmentInput = schema.new({
+    id = id.from(_N, "GetTrustedAccessProgramProjectEnrollmentRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramProjectEnrollmentInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramProjectEnrollmentInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetTrustedAccessProgramProjectEnrollmentOutput = schema.new({
+    id = id.from(_N, "GetTrustedAccessProgramProjectEnrollmentResponse"),
+    type = "structure",
+    members = {
+        optIn = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramProjectEnrollmentOutput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetTrustedAccessProgramProjectEnrollmentOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.ListTrustedAccessProgramsInput = schema.new({
+    id = id.from(_N, "ListTrustedAccessProgramsRequest"),
+    type = "structure",
+    members = {
+        projectIdentifier = schema.new({
+            id = id.from(_N, "ListTrustedAccessProgramsInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "projectIdentifier" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListTrustedAccessProgramsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListTrustedAccessProgramsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.TrustedAccessProgramSummary = schema.new({
+    id = id.from(_N, "TrustedAccessProgramSummary"),
+    type = "structure",
+    members = {
+        programId = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "programId"),
+            type = "string",
+            name = "programId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        providerName = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "providerName"),
+            type = "string",
+            name = "providerName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        detailsUrl = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "detailsUrl"),
+            type = "string",
+            name = "detailsUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        enrollmentUrl = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "enrollmentUrl"),
+            type = "string",
+            name = "enrollmentUrl",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
+        }),
+        source = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "source"),
+            type = "string",
+            name = "source",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        eligibilityScope = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "eligibilityScope"),
+            type = "string",
+            name = "eligibilityScope",
+            target_id = prelude.String.id,
+        }),
+        resolvedFor = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "resolvedFor"),
+            type = "structure",
+            name = "resolvedFor",
+            target_id = id.from(_N, "TrustedAccessResolutionContext"),
+            target = M.TrustedAccessResolutionContext,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        optIn = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "TrustedAccessProgramSummary", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.ListTrustedAccessProgramsOutput = schema.new({
+    id = id.from(_N, "ListTrustedAccessProgramsResponse"),
+    type = "structure",
+    members = {
+        programSummaries = schema.new({
+            id = id.from(_N, "ListTrustedAccessProgramsOutput", "programSummaries"),
+            type = "list",
+            name = "programSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.TrustedAccessProgramSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListTrustedAccessProgramsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutTrustedAccessProgramAccountEnrollmentInput = schema.new({
+    id = id.from(_N, "PutTrustedAccessProgramAccountEnrollmentRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramAccountEnrollmentInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        optIn = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramAccountEnrollmentInput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutTrustedAccessProgramAccountEnrollmentOutput = schema.new({
+    id = id.from(_N, "PutTrustedAccessProgramAccountEnrollmentResponse"),
+    type = "structure",
+    members = {
+        optIn = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramAccountEnrollmentOutput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramAccountEnrollmentOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutTrustedAccessProgramOrganizationEnrollmentInput = schema.new({
+    id = id.from(_N, "PutTrustedAccessProgramOrganizationEnrollmentRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramOrganizationEnrollmentInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        optIn = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramOrganizationEnrollmentInput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutTrustedAccessProgramOrganizationEnrollmentOutput = schema.new({
+    id = id.from(_N, "PutTrustedAccessProgramOrganizationEnrollmentResponse"),
+    type = "structure",
+    members = {
+        optIn = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramOrganizationEnrollmentOutput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramOrganizationEnrollmentOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutTrustedAccessProgramProjectEnrollmentInput = schema.new({
+    id = id.from(_N, "PutTrustedAccessProgramProjectEnrollmentRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramProjectEnrollmentInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramProjectEnrollmentInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        optIn = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramProjectEnrollmentInput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutTrustedAccessProgramProjectEnrollmentOutput = schema.new({
+    id = id.from(_N, "PutTrustedAccessProgramProjectEnrollmentResponse"),
+    type = "structure",
+    members = {
+        optIn = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramProjectEnrollmentOutput", "optIn"),
+            type = "string",
+            name = "optIn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "PutTrustedAccessProgramProjectEnrollmentOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StartTrustedAccessProgramAccountApplicationInput = schema.new({
+    id = id.from(_N, "StartTrustedAccessProgramAccountApplicationRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "StartTrustedAccessProgramAccountApplicationInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.TrustedAccessProgramProviderHandoff = schema.new({
+    id = id.from(_N, "TrustedAccessProgramProviderHandoff"),
+    type = "structure",
+    members = {
+        enrollmentUrl = schema.new({
+            id = id.from(_N, "TrustedAccessProgramProviderHandoff", "enrollmentUrl"),
+            type = "string",
+            name = "enrollmentUrl",
+            target_id = prelude.String.id,
+        }),
+        applicationToken = schema.new({
+            id = id.from(_N, "TrustedAccessProgramProviderHandoff", "applicationToken"),
+            type = "string",
+            name = "applicationToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        applicationTokenExpiresAt = schema.new({
+            id = id.from(_N, "TrustedAccessProgramProviderHandoff", "applicationTokenExpiresAt"),
+            type = "timestamp",
+            name = "applicationTokenExpiresAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TrustedAccessProgramApplicationResult = schema.new({
+    id = id.from(_N, "TrustedAccessProgramApplicationResult"),
+    type = "union",
+    members = {
+        providerHandoff = schema.new({
+            id = id.from(_N, "TrustedAccessProgramApplicationResult", "providerHandoff"),
+            type = "structure",
+            name = "providerHandoff",
+            target_id = id.from(_N, "TrustedAccessProgramProviderHandoff"),
+            target = M.TrustedAccessProgramProviderHandoff,
+        }),
+    },
+})
+
+M.StartTrustedAccessProgramAccountApplicationOutput = schema.new({
+    id = id.from(_N, "StartTrustedAccessProgramAccountApplicationResponse"),
+    type = "structure",
+    members = {
+        result = schema.new({
+            id = id.from(_N, "StartTrustedAccessProgramAccountApplicationOutput", "result"),
+            type = "union",
+            name = "result",
+            target_id = id.from(_N, "TrustedAccessProgramApplicationResult"),
+            target = M.TrustedAccessProgramApplicationResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StartTrustedAccessProgramOrganizationApplicationInput = schema.new({
+    id = id.from(_N, "StartTrustedAccessProgramOrganizationApplicationRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "StartTrustedAccessProgramOrganizationApplicationInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.StartTrustedAccessProgramOrganizationApplicationOutput = schema.new({
+    id = id.from(_N, "StartTrustedAccessProgramOrganizationApplicationResponse"),
+    type = "structure",
+    members = {
+        result = schema.new({
+            id = id.from(_N, "StartTrustedAccessProgramOrganizationApplicationOutput", "result"),
+            type = "union",
+            name = "result",
+            target_id = id.from(_N, "TrustedAccessProgramApplicationResult"),
+            target = M.TrustedAccessProgramApplicationResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StartTrustedAccessProgramProjectApplicationInput = schema.new({
+    id = id.from(_N, "StartTrustedAccessProgramProjectApplicationRequest"),
+    type = "structure",
+    members = {
+        programIdentifier = schema.new({
+            id = id.from(_N, "StartTrustedAccessProgramProjectApplicationInput", "programIdentifier"),
+            type = "string",
+            name = "programIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        projectIdentifier = schema.new({
+            id = id.from(_N, "StartTrustedAccessProgramProjectApplicationInput", "projectIdentifier"),
+            type = "string",
+            name = "projectIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.StartTrustedAccessProgramProjectApplicationOutput = schema.new({
+    id = id.from(_N, "StartTrustedAccessProgramProjectApplicationResponse"),
+    type = "structure",
+    members = {
+        result = schema.new({
+            id = id.from(_N, "StartTrustedAccessProgramProjectApplicationOutput", "result"),
+            type = "union",
+            name = "result",
+            target_id = id.from(_N, "TrustedAccessProgramApplicationResult"),
+            target = M.TrustedAccessProgramApplicationResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.RetrievalFilter = schema.new({
     id = id.from(_N, "RetrievalFilter"),
     type = "union",
@@ -16187,6 +18272,19 @@ M.Service = schema.service({
     },
 })
 
+M.ArchiveProject = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "ArchiveProject"),
+    input = M.ArchiveProjectInput,
+    output = M.ArchiveProjectOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/projects/{projectIdentifier}/archive" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
 M.BatchDeleteAdvancedPromptOptimizationJob = schema.operation({
     id = id.from("com.amazonaws.bedrock", "BatchDeleteAdvancedPromptOptimizationJob"),
     input = M.BatchDeleteAdvancedPromptOptimizationJobInput,
@@ -16434,6 +18532,19 @@ M.CreateModelInvocationJob = schema.operation({
     },
 })
 
+M.CreateProject = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "CreateProject"),
+    input = M.CreateProjectInput,
+    output = M.CreateProjectOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/projects" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
 M.CreatePromptRouter = schema.operation({
     id = id.from("com.amazonaws.bedrock", "CreatePromptRouter"),
     input = M.CreatePromptRouterInput,
@@ -16453,6 +18564,19 @@ M.CreateProvisionedModelThroughput = schema.operation({
     output = M.CreateProvisionedModelThroughputOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/provisioned-model-throughput" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.DeleteAccountDataRetentionStorage = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "DeleteAccountDataRetentionStorage"),
+    input = M.DeleteAccountDataRetentionStorageInput,
+    output = M.DeleteAccountDataRetentionStorageOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/v1/data_retention/storage/{modelProvider}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
             { scheme_id = "smithy.api#httpBearerAuth" },
@@ -16616,6 +18740,32 @@ M.DeleteModelInvocationLoggingConfiguration = schema.operation({
     },
 })
 
+M.DeleteOrganizationDataRetentionStorage = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "DeleteOrganizationDataRetentionStorage"),
+    input = M.DeleteOrganizationDataRetentionStorageInput,
+    output = M.DeleteOrganizationDataRetentionStorageOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/v1/data_retention/organization-storage/{modelProvider}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.DeleteProjectDataRetentionStorage = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "DeleteProjectDataRetentionStorage"),
+    input = M.DeleteProjectDataRetentionStorageInput,
+    output = M.DeleteProjectDataRetentionStorageOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
 M.DeletePromptRouter = schema.operation({
     id = id.from("com.amazonaws.bedrock", "DeletePromptRouter"),
     input = M.DeletePromptRouterInput,
@@ -16687,6 +18837,19 @@ M.GetAccountDataRetention = schema.operation({
     output = M.GetAccountDataRetentionOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/data-retention" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.GetAccountDataRetentionStorage = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "GetAccountDataRetentionStorage"),
+    input = M.GetAccountDataRetentionStorageInput,
+    output = M.GetAccountDataRetentionStorageOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/data_retention/storage/{modelProvider}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
             { scheme_id = "smithy.api#httpBearerAuth" },
@@ -16980,6 +19143,45 @@ M.GetModelInvocationLoggingConfiguration = schema.operation({
     },
 })
 
+M.GetOrganizationDataRetentionStorage = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "GetOrganizationDataRetentionStorage"),
+    input = M.GetOrganizationDataRetentionStorageInput,
+    output = M.GetOrganizationDataRetentionStorageOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/data_retention/organization-storage/{modelProvider}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.GetProject = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "GetProject"),
+    input = M.GetProjectInput,
+    output = M.GetProjectOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/projects/{projectIdentifier}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.GetProjectDataRetentionStorage = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "GetProjectDataRetentionStorage"),
+    input = M.GetProjectDataRetentionStorageInput,
+    output = M.GetProjectDataRetentionStorageOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
 M.GetPromptRouter = schema.operation({
     id = id.from("com.amazonaws.bedrock", "GetPromptRouter"),
     input = M.GetPromptRouterInput,
@@ -17012,6 +19214,58 @@ M.GetResourcePolicy = schema.operation({
     output = M.GetResourcePolicyOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/resource-policy/{resourceArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.GetTrustedAccessProgram = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "GetTrustedAccessProgram"),
+    input = M.GetTrustedAccessProgramInput,
+    output = M.GetTrustedAccessProgramOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/trusted-access-programs/{programIdentifier}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.GetTrustedAccessProgramAccountEnrollment = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "GetTrustedAccessProgramAccountEnrollment"),
+    input = M.GetTrustedAccessProgramAccountEnrollmentInput,
+    output = M.GetTrustedAccessProgramAccountEnrollmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/trusted-access-programs/{programIdentifier}/account-enrollment" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.GetTrustedAccessProgramOrganizationEnrollment = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "GetTrustedAccessProgramOrganizationEnrollment"),
+    input = M.GetTrustedAccessProgramOrganizationEnrollmentInput,
+    output = M.GetTrustedAccessProgramOrganizationEnrollmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/trusted-access-programs/{programIdentifier}/organization-enrollment" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.GetTrustedAccessProgramProjectEnrollment = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "GetTrustedAccessProgramProjectEnrollment"),
+    input = M.GetTrustedAccessProgramProjectEnrollmentInput,
+    output = M.GetTrustedAccessProgramProjectEnrollmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/trusted-access-programs/{programIdentifier}/project-enrollment/{projectIdentifier}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
             { scheme_id = "smithy.api#httpBearerAuth" },
@@ -17279,6 +19533,19 @@ M.ListModelInvocationJobs = schema.operation({
     },
 })
 
+M.ListProjects = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "ListProjects"),
+    input = M.ListProjectsInput,
+    output = M.ListProjectsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/projects" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
 M.ListPromptRouters = schema.operation({
     id = id.from("com.amazonaws.bedrock", "ListPromptRouters"),
     input = M.ListPromptRoutersInput,
@@ -17318,12 +19585,38 @@ M.ListTagsForResource = schema.operation({
     },
 })
 
+M.ListTrustedAccessPrograms = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "ListTrustedAccessPrograms"),
+    input = M.ListTrustedAccessProgramsInput,
+    output = M.ListTrustedAccessProgramsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/trusted-access-programs" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
 M.PutAccountDataRetention = schema.operation({
     id = id.from("com.amazonaws.bedrock", "PutAccountDataRetention"),
     input = M.PutAccountDataRetentionInput,
     output = M.PutAccountDataRetentionOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/data-retention" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.PutAccountDataRetentionStorage = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "PutAccountDataRetentionStorage"),
+    input = M.PutAccountDataRetentionStorageInput,
+    output = M.PutAccountDataRetentionStorageOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/v1/data_retention/storage/{modelProvider}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
             { scheme_id = "smithy.api#httpBearerAuth" },
@@ -17357,12 +19650,77 @@ M.PutModelInvocationLoggingConfiguration = schema.operation({
     },
 })
 
+M.PutOrganizationDataRetentionStorage = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "PutOrganizationDataRetentionStorage"),
+    input = M.PutOrganizationDataRetentionStorageInput,
+    output = M.PutOrganizationDataRetentionStorageOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/v1/data_retention/organization-storage/{modelProvider}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.PutProjectDataRetentionStorage = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "PutProjectDataRetentionStorage"),
+    input = M.PutProjectDataRetentionStorageInput,
+    output = M.PutProjectDataRetentionStorageOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/v1/projects/{projectIdentifier}/data_retention/storage/{modelProvider}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
 M.PutResourcePolicy = schema.operation({
     id = id.from("com.amazonaws.bedrock", "PutResourcePolicy"),
     input = M.PutResourcePolicyInput,
     output = M.PutResourcePolicyOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/resource-policy" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.PutTrustedAccessProgramAccountEnrollment = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "PutTrustedAccessProgramAccountEnrollment"),
+    input = M.PutTrustedAccessProgramAccountEnrollmentInput,
+    output = M.PutTrustedAccessProgramAccountEnrollmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/trusted-access-programs/{programIdentifier}/account-enrollment" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.PutTrustedAccessProgramOrganizationEnrollment = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "PutTrustedAccessProgramOrganizationEnrollment"),
+    input = M.PutTrustedAccessProgramOrganizationEnrollmentInput,
+    output = M.PutTrustedAccessProgramOrganizationEnrollmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/trusted-access-programs/{programIdentifier}/organization-enrollment" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.PutTrustedAccessProgramProjectEnrollment = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "PutTrustedAccessProgramProjectEnrollment"),
+    input = M.PutTrustedAccessProgramProjectEnrollmentInput,
+    output = M.PutTrustedAccessProgramProjectEnrollmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/trusted-access-programs/{programIdentifier}/project-enrollment/{projectIdentifier}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
             { scheme_id = "smithy.api#httpBearerAuth" },
@@ -17415,6 +19773,45 @@ M.StartAutomatedReasoningPolicyTestWorkflow = schema.operation({
     output = M.StartAutomatedReasoningPolicyTestWorkflowOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/automated-reasoning-policies/{policyArn}/build-workflows/{buildWorkflowId}/test-workflows" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.StartTrustedAccessProgramAccountApplication = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "StartTrustedAccessProgramAccountApplication"),
+    input = M.StartTrustedAccessProgramAccountApplicationInput,
+    output = M.StartTrustedAccessProgramAccountApplicationOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/trusted-access-programs/{programIdentifier}/account-application" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.StartTrustedAccessProgramOrganizationApplication = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "StartTrustedAccessProgramOrganizationApplication"),
+    input = M.StartTrustedAccessProgramOrganizationApplicationInput,
+    output = M.StartTrustedAccessProgramOrganizationApplicationOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/trusted-access-programs/{programIdentifier}/organization-application" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.StartTrustedAccessProgramProjectApplication = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "StartTrustedAccessProgramProjectApplication"),
+    input = M.StartTrustedAccessProgramProjectApplicationInput,
+    output = M.StartTrustedAccessProgramProjectApplicationOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/trusted-access-programs/{programIdentifier}/project-application/{projectIdentifier}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
             { scheme_id = "smithy.api#httpBearerAuth" },
@@ -17571,6 +19968,19 @@ M.UpdateMarketplaceModelEndpoint = schema.operation({
     output = M.UpdateMarketplaceModelEndpointOutput,
     traits = {
         [traits.HTTP] = { method = "PATCH", path = "/marketplace-model/endpoints/{endpointArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "smithy.api#httpBearerAuth" },
+        },
+    },
+})
+
+M.UpdateProject = schema.operation({
+    id = id.from("com.amazonaws.bedrock", "UpdateProject"),
+    input = M.UpdateProjectInput,
+    output = M.UpdateProjectOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/projects/{projectIdentifier}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
             { scheme_id = "smithy.api#httpBearerAuth" },

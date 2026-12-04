@@ -44,6 +44,8 @@ M.SlurmdbdCustomSettings = schema.new({ type = "list", list_member = M.SlurmdbdC
 
 M.CgroupCustomSettings = schema.new({ type = "list", list_member = M.CgroupCustomSetting })
 
+M.JobSubmitPluginList = schema.new({ type = "list", list_member = M.JobSubmitPlugin })
+
 M.ErrorInfoList = schema.new({ type = "list", list_member = M.ErrorInfo })
 
 M.GresCustomSettings = schema.new({ type = "list", list_member = M.GresCustomSettingMap })
@@ -188,6 +190,79 @@ M.InstanceConfig = schema.new({
             type = "string",
             name = "instanceType",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeepHealthCheckOnStart = schema.new({
+    id = id.from(_N, "DeepHealthCheckOnStart"),
+    type = "structure",
+    members = {
+        profile = schema.new({
+            id = id.from(_N, "DeepHealthCheckOnStart", "profile"),
+            type = "string",
+            name = "profile",
+            target_id = prelude.String.id,
+        }),
+        repairAction = schema.new({
+            id = id.from(_N, "DeepHealthCheckOnStart", "repairAction"),
+            type = "string",
+            name = "repairAction",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeepHealthChecks = schema.new({
+    id = id.from(_N, "DeepHealthChecks"),
+    type = "structure",
+    members = {
+        onStart = schema.new({
+            id = id.from(_N, "DeepHealthChecks", "onStart"),
+            type = "structure",
+            name = "onStart",
+            target_id = id.from(_N, "DeepHealthCheckOnStart"),
+            target = M.DeepHealthCheckOnStart,
+        }),
+    },
+})
+
+M.HealthMonitoring = schema.new({
+    id = id.from(_N, "HealthMonitoring"),
+    type = "structure",
+    members = {
+        mode = schema.new({
+            id = id.from(_N, "HealthMonitoring", "mode"),
+            type = "string",
+            name = "mode",
+            target_id = prelude.String.id,
+        }),
+        repairAction = schema.new({
+            id = id.from(_N, "HealthMonitoring", "repairAction"),
+            type = "string",
+            name = "repairAction",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InstanceHealthChecksRequest = schema.new({
+    id = id.from(_N, "InstanceHealthChecksRequest"),
+    type = "structure",
+    members = {
+        healthMonitoring = schema.new({
+            id = id.from(_N, "InstanceHealthChecksRequest", "healthMonitoring"),
+            type = "structure",
+            name = "healthMonitoring",
+            target_id = id.from(_N, "HealthMonitoring"),
+            target = M.HealthMonitoring,
+        }),
+        deepHealthChecks = schema.new({
+            id = id.from(_N, "InstanceHealthChecksRequest", "deepHealthChecks"),
+            type = "structure",
+            name = "deepHealthChecks",
+            target_id = id.from(_N, "DeepHealthChecks"),
+            target = M.DeepHealthChecks,
         }),
     },
 })
@@ -533,6 +608,13 @@ M.CreateComputeNodeGroupInput = schema.new({
             target_id = id.from(_N, "NodeLifecycleActionsRequest"),
             target = M.NodeLifecycleActionsRequest,
         }),
+        instanceHealthChecks = schema.new({
+            id = id.from(_N, "CreateComputeNodeGroupInput", "instanceHealthChecks"),
+            type = "structure",
+            name = "instanceHealthChecks",
+            target_id = id.from(_N, "InstanceHealthChecksRequest"),
+            target = M.InstanceHealthChecksRequest,
+        }),
         clientToken = schema.new({
             id = id.from(_N, "CreateComputeNodeGroupInput", "clientToken"),
             type = "string",
@@ -568,6 +650,27 @@ M.ErrorInfo = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InstanceHealthChecks = schema.new({
+    id = id.from(_N, "InstanceHealthChecks"),
+    type = "structure",
+    members = {
+        healthMonitoring = schema.new({
+            id = id.from(_N, "InstanceHealthChecks", "healthMonitoring"),
+            type = "structure",
+            name = "healthMonitoring",
+            target_id = id.from(_N, "HealthMonitoring"),
+            target = M.HealthMonitoring,
+        }),
+        deepHealthChecks = schema.new({
+            id = id.from(_N, "InstanceHealthChecks", "deepHealthChecks"),
+            type = "structure",
+            name = "deepHealthChecks",
+            target_id = id.from(_N, "DeepHealthChecks"),
+            target = M.DeepHealthChecks,
         }),
     },
 })
@@ -821,6 +924,13 @@ M.ComputeNodeGroup = schema.new({
             name = "nodeLifecycleActions",
             target_id = id.from(_N, "NodeLifecycleActions"),
             target = M.NodeLifecycleActions,
+        }),
+        instanceHealthChecks = schema.new({
+            id = id.from(_N, "ComputeNodeGroup", "instanceHealthChecks"),
+            type = "structure",
+            name = "instanceHealthChecks",
+            target_id = id.from(_N, "InstanceHealthChecks"),
+            target = M.InstanceHealthChecks,
         }),
         errorInfo = schema.new({
             id = id.from(_N, "ComputeNodeGroup", "errorInfo"),
@@ -1240,6 +1350,27 @@ M.ListComputeNodeGroupsOutput = schema.new({
     },
 })
 
+M.UpdateInstanceHealthChecksRequest = schema.new({
+    id = id.from(_N, "UpdateInstanceHealthChecksRequest"),
+    type = "structure",
+    members = {
+        healthMonitoring = schema.new({
+            id = id.from(_N, "UpdateInstanceHealthChecksRequest", "healthMonitoring"),
+            type = "structure",
+            name = "healthMonitoring",
+            target_id = id.from(_N, "HealthMonitoring"),
+            target = M.HealthMonitoring,
+        }),
+        deepHealthChecks = schema.new({
+            id = id.from(_N, "UpdateInstanceHealthChecksRequest", "deepHealthChecks"),
+            type = "structure",
+            name = "deepHealthChecks",
+            target_id = id.from(_N, "DeepHealthChecks"),
+            target = M.DeepHealthChecks,
+        }),
+    },
+})
+
 M.UpdateNodeLifecycleActionsRequest = schema.new({
     id = id.from(_N, "UpdateNodeLifecycleActionsRequest"),
     type = "structure",
@@ -1394,6 +1525,13 @@ M.UpdateComputeNodeGroupInput = schema.new({
             target_id = id.from(_N, "UpdateNodeLifecycleActionsRequest"),
             target = M.UpdateNodeLifecycleActionsRequest,
         }),
+        instanceHealthChecks = schema.new({
+            id = id.from(_N, "UpdateComputeNodeGroupInput", "instanceHealthChecks"),
+            type = "structure",
+            name = "instanceHealthChecks",
+            target_id = id.from(_N, "UpdateInstanceHealthChecksRequest"),
+            target = M.UpdateInstanceHealthChecksRequest,
+        }),
         clientToken = schema.new({
             id = id.from(_N, "UpdateComputeNodeGroupInput", "clientToken"),
             type = "string",
@@ -1497,6 +1635,69 @@ M.CgroupCustomSetting = schema.new({
     },
 })
 
+M.JobSubmitScriptSource = schema.new({
+    id = id.from(_N, "JobSubmitScriptSource"),
+    type = "structure",
+    members = {
+        scriptLocation = schema.new({
+            id = id.from(_N, "JobSubmitScriptSource", "scriptLocation"),
+            type = "string",
+            name = "scriptLocation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        s3VersionId = schema.new({
+            id = id.from(_N, "JobSubmitScriptSource", "s3VersionId"),
+            type = "string",
+            name = "s3VersionId",
+            target_id = prelude.String.id,
+        }),
+        checksum = schema.new({
+            id = id.from(_N, "JobSubmitScriptSource", "checksum"),
+            type = "string",
+            name = "checksum",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.JobSubmitPlugin = schema.new({
+    id = id.from(_N, "JobSubmitPlugin"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "JobSubmitPlugin", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        type = schema.new({
+            id = id.from(_N, "JobSubmitPlugin", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        scriptSource = schema.new({
+            id = id.from(_N, "JobSubmitPlugin", "scriptSource"),
+            type = "structure",
+            name = "scriptSource",
+            target_id = id.from(_N, "JobSubmitScriptSource"),
+            target = M.JobSubmitScriptSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.SlurmdbdCustomSetting = schema.new({
     id = id.from(_N, "SlurmdbdCustomSetting"),
     type = "structure",
@@ -1568,6 +1769,13 @@ M.ClusterSlurmConfigurationRequest = schema.new({
             name = "cgroupCustomSettings",
             target_id = prelude.Document.id,
             list_member = M.CgroupCustomSetting,
+        }),
+        jobSubmitPlugins = schema.new({
+            id = id.from(_N, "ClusterSlurmConfigurationRequest", "jobSubmitPlugins"),
+            type = "list",
+            name = "jobSubmitPlugins",
+            target_id = prelude.Document.id,
+            list_member = M.JobSubmitPlugin,
         }),
         accounting = schema.new({
             id = id.from(_N, "ClusterSlurmConfigurationRequest", "accounting"),
@@ -1863,6 +2071,13 @@ M.ClusterSlurmConfiguration = schema.new({
             name = "cgroupCustomSettings",
             target_id = prelude.Document.id,
             list_member = M.CgroupCustomSetting,
+        }),
+        jobSubmitPlugins = schema.new({
+            id = id.from(_N, "ClusterSlurmConfiguration", "jobSubmitPlugins"),
+            type = "list",
+            name = "jobSubmitPlugins",
+            target_id = prelude.Document.id,
+            list_member = M.JobSubmitPlugin,
         }),
         authKey = schema.new({
             id = id.from(_N, "ClusterSlurmConfiguration", "authKey"),
@@ -2769,6 +2984,13 @@ M.RegisterComputeNodeGroupInstanceOutput = schema.new({
             name = "schedulerVersion",
             target_id = prelude.String.id,
         }),
+        instanceHealthChecks = schema.new({
+            id = id.from(_N, "RegisterComputeNodeGroupInstanceOutput", "instanceHealthChecks"),
+            type = "structure",
+            name = "instanceHealthChecks",
+            target_id = id.from(_N, "InstanceHealthChecks"),
+            target = M.InstanceHealthChecks,
+        }),
     },
 })
 
@@ -2850,6 +3072,13 @@ M.UpdateClusterSlurmConfigurationRequest = schema.new({
             name = "cgroupCustomSettings",
             target_id = prelude.Document.id,
             list_member = M.CgroupCustomSetting,
+        }),
+        jobSubmitPlugins = schema.new({
+            id = id.from(_N, "UpdateClusterSlurmConfigurationRequest", "jobSubmitPlugins"),
+            type = "list",
+            name = "jobSubmitPlugins",
+            target_id = prelude.Document.id,
+            list_member = M.JobSubmitPlugin,
         }),
         accounting = schema.new({
             id = id.from(_N, "UpdateClusterSlurmConfigurationRequest", "accounting"),

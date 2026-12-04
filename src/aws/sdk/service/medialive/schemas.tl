@@ -2186,6 +2186,24 @@ M.EmbeddedDestinationSettings = schema.new({
                 [traits.JSON_NAME] = { name = "styleControl" },
             },
         }),
+        CaptionServiceChannel = schema.new({
+            id = id.from(_N, "EmbeddedDestinationSettings", "CaptionServiceChannel"),
+            type = "integer",
+            name = "CaptionServiceChannel",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "captionServiceChannel" },
+            },
+        }),
+        EmbeddedMode = schema.new({
+            id = id.from(_N, "EmbeddedDestinationSettings", "EmbeddedMode"),
+            type = "string",
+            name = "EmbeddedMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "embeddedMode" },
+            },
+        }),
     },
 })
 
@@ -2781,6 +2799,31 @@ M.TeletextSourceSettings = schema.new({
     },
 })
 
+M.WebvttSourceSettings = schema.new({
+    id = id.from(_N, "WebvttSourceSettings"),
+    type = "structure",
+    members = {
+        GroupId = schema.new({
+            id = id.from(_N, "WebvttSourceSettings", "GroupId"),
+            type = "string",
+            name = "GroupId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "groupId" },
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "WebvttSourceSettings", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "name" },
+            },
+        }),
+    },
+})
+
 M.CaptionSelectorSettings = schema.new({
     id = id.from(_N, "CaptionSelectorSettings"),
     type = "structure",
@@ -2863,6 +2906,16 @@ M.CaptionSelectorSettings = schema.new({
             target = M.SmartSubtitleSourceSettings,
             traits = {
                 [traits.JSON_NAME] = { name = "smartSubtitleSourceSettings" },
+            },
+        }),
+        WebvttSourceSettings = schema.new({
+            id = id.from(_N, "CaptionSelectorSettings", "WebvttSourceSettings"),
+            type = "structure",
+            name = "WebvttSourceSettings",
+            target_id = id.from(_N, "WebvttSourceSettings"),
+            target = M.WebvttSourceSettings,
+            traits = {
+                [traits.JSON_NAME] = { name = "webvttSourceSettings" },
             },
         }),
     },
@@ -4001,6 +4054,40 @@ M.InputSpecification = schema.new({
     },
 })
 
+M.JpegXsInputSpecification = schema.new({
+    id = id.from(_N, "JpegXsInputSpecification"),
+    type = "structure",
+    members = {
+        Codec = schema.new({
+            id = id.from(_N, "JpegXsInputSpecification", "Codec"),
+            type = "string",
+            name = "Codec",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "codec" },
+            },
+        }),
+        MaximumBitrate = schema.new({
+            id = id.from(_N, "JpegXsInputSpecification", "MaximumBitrate"),
+            type = "string",
+            name = "MaximumBitrate",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "maximumBitrate" },
+            },
+        }),
+        Resolution = schema.new({
+            id = id.from(_N, "JpegXsInputSpecification", "Resolution"),
+            type = "string",
+            name = "Resolution",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "resolution" },
+            },
+        }),
+    },
+})
+
 M.DescribeFollowerChannelSettings = schema.new({
     id = id.from(_N, "DescribeFollowerChannelSettings"),
     type = "structure",
@@ -4384,6 +4471,16 @@ M.ChannelSummary = schema.new({
             target = M.DescribeInferenceSettings,
             traits = {
                 [traits.JSON_NAME] = { name = "inferenceSettings" },
+            },
+        }),
+        JpegXsInputSpecification = schema.new({
+            id = id.from(_N, "ChannelSummary", "JpegXsInputSpecification"),
+            type = "structure",
+            name = "JpegXsInputSpecification",
+            target_id = id.from(_N, "JpegXsInputSpecification"),
+            target = M.JpegXsInputSpecification,
+            traits = {
+                [traits.JSON_NAME] = { name = "jpegXsInputSpecification" },
             },
         }),
     },
@@ -16933,6 +17030,16 @@ M.Channel = schema.new({
                 [traits.JSON_NAME] = { name = "inferenceSettings" },
             },
         }),
+        JpegXsInputSpecification = schema.new({
+            id = id.from(_N, "Channel", "JpegXsInputSpecification"),
+            type = "structure",
+            name = "JpegXsInputSpecification",
+            target_id = id.from(_N, "JpegXsInputSpecification"),
+            target = M.JpegXsInputSpecification,
+            traits = {
+                [traits.JSON_NAME] = { name = "jpegXsInputSpecification" },
+            },
+        }),
     },
 })
 
@@ -17389,6 +17496,16 @@ M.CreateChannelInput = schema.new({
             target = M.InferenceSettings,
             traits = {
                 [traits.JSON_NAME] = { name = "inferenceSettings" },
+            },
+        }),
+        JpegXsInputSpecification = schema.new({
+            id = id.from(_N, "CreateChannelInput", "JpegXsInputSpecification"),
+            type = "structure",
+            name = "JpegXsInputSpecification",
+            target_id = id.from(_N, "JpegXsInputSpecification"),
+            target = M.JpegXsInputSpecification,
+            traits = {
+                [traits.JSON_NAME] = { name = "jpegXsInputSpecification" },
             },
         }),
     },
@@ -20715,6 +20832,16 @@ M.DeleteChannelOutput = schema.new({
                 [traits.JSON_NAME] = { name = "inferenceSettings" },
             },
         }),
+        JpegXsInputSpecification = schema.new({
+            id = id.from(_N, "DeleteChannelOutput", "JpegXsInputSpecification"),
+            type = "structure",
+            name = "JpegXsInputSpecification",
+            target_id = id.from(_N, "JpegXsInputSpecification"),
+            target = M.JpegXsInputSpecification,
+            traits = {
+                [traits.JSON_NAME] = { name = "jpegXsInputSpecification" },
+            },
+        }),
     },
 })
 
@@ -22030,6 +22157,16 @@ M.DescribeChannelOutput = schema.new({
             target = M.DescribeInferenceSettings,
             traits = {
                 [traits.JSON_NAME] = { name = "inferenceSettings" },
+            },
+        }),
+        JpegXsInputSpecification = schema.new({
+            id = id.from(_N, "DescribeChannelOutput", "JpegXsInputSpecification"),
+            type = "structure",
+            name = "JpegXsInputSpecification",
+            target_id = id.from(_N, "JpegXsInputSpecification"),
+            target = M.JpegXsInputSpecification,
+            traits = {
+                [traits.JSON_NAME] = { name = "jpegXsInputSpecification" },
             },
         }),
     },
@@ -26520,6 +26657,16 @@ M.RestartChannelPipelinesOutput = schema.new({
                 [traits.JSON_NAME] = { name = "inferenceSettings" },
             },
         }),
+        JpegXsInputSpecification = schema.new({
+            id = id.from(_N, "RestartChannelPipelinesOutput", "JpegXsInputSpecification"),
+            type = "structure",
+            name = "JpegXsInputSpecification",
+            target_id = id.from(_N, "JpegXsInputSpecification"),
+            target = M.JpegXsInputSpecification,
+            traits = {
+                [traits.JSON_NAME] = { name = "jpegXsInputSpecification" },
+            },
+        }),
     },
 })
 
@@ -26765,6 +26912,16 @@ M.StartChannelOutput = schema.new({
             target = M.DescribeInferenceSettings,
             traits = {
                 [traits.JSON_NAME] = { name = "inferenceSettings" },
+            },
+        }),
+        JpegXsInputSpecification = schema.new({
+            id = id.from(_N, "StartChannelOutput", "JpegXsInputSpecification"),
+            type = "structure",
+            name = "JpegXsInputSpecification",
+            target_id = id.from(_N, "JpegXsInputSpecification"),
+            target = M.JpegXsInputSpecification,
+            traits = {
+                [traits.JSON_NAME] = { name = "jpegXsInputSpecification" },
             },
         }),
     },
@@ -27866,6 +28023,16 @@ M.StopChannelOutput = schema.new({
                 [traits.JSON_NAME] = { name = "inferenceSettings" },
             },
         }),
+        JpegXsInputSpecification = schema.new({
+            id = id.from(_N, "StopChannelOutput", "JpegXsInputSpecification"),
+            type = "structure",
+            name = "JpegXsInputSpecification",
+            target_id = id.from(_N, "JpegXsInputSpecification"),
+            target = M.JpegXsInputSpecification,
+            traits = {
+                [traits.JSON_NAME] = { name = "jpegXsInputSpecification" },
+            },
+        }),
     },
 })
 
@@ -28277,6 +28444,16 @@ M.UpdateChannelInput = schema.new({
             target = M.SpecialRouterSettings,
             traits = {
                 [traits.JSON_NAME] = { name = "specialRouterSettings" },
+            },
+        }),
+        JpegXsInputSpecification = schema.new({
+            id = id.from(_N, "UpdateChannelInput", "JpegXsInputSpecification"),
+            type = "structure",
+            name = "JpegXsInputSpecification",
+            target_id = id.from(_N, "JpegXsInputSpecification"),
+            target = M.JpegXsInputSpecification,
+            traits = {
+                [traits.JSON_NAME] = { name = "jpegXsInputSpecification" },
             },
         }),
     },

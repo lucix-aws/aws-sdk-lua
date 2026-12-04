@@ -20,6 +20,7 @@ local record Client
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     createAccessPoint: function(Client, types.CreateAccessPointInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccessPointOutput>
     createFileSystem: function(Client, types.CreateFileSystemInput, ? base_client.InvokeOptions): async.Operation<types.CreateFileSystemOutput>
+    createMountSession: function(Client, types.CreateMountSessionInput, ? base_client.InvokeOptions): async.Operation<types.CreateMountSessionOutput>
     createMountTarget: function(Client, types.CreateMountTargetInput, ? base_client.InvokeOptions): async.Operation<types.CreateMountTargetOutput>
     createReplicationConfiguration: function(Client, types.CreateReplicationConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.CreateReplicationConfigurationOutput>
     createTags: function(Client, types.CreateTagsInput, ? base_client.InvokeOptions): async.Operation<types.CreateTagsOutput>
@@ -99,6 +100,10 @@ end
 
 function C:createFileSystem(input: types.CreateFileSystemInput, options?: base_client.InvokeOptions): async.Operation<types.CreateFileSystemOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateFileSystem as schema.OperationSchema, input, options) as async.Operation<types.CreateFileSystemOutput>
+end
+
+function C:createMountSession(input: types.CreateMountSessionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateMountSessionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateMountSession as schema.OperationSchema, input, options) as async.Operation<types.CreateMountSessionOutput>
 end
 
 function C:createMountTarget(input: types.CreateMountTargetInput, options?: base_client.InvokeOptions): async.Operation<types.CreateMountTargetOutput>

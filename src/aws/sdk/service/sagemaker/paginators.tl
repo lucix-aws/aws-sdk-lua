@@ -22,6 +22,24 @@ function M.items_create_hub_content_presigned_urls(client, input)
     })
 end
 
+--- Returns a page iterator for describeResourceAssociations.
+function M.pages_describe_resource_associations(client, input)
+    return paginator.pages(client, "describeResourceAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ResourceAssociations",
+    })
+end
+
+--- Returns an item iterator for describeResourceAssociations.
+function M.items_describe_resource_associations(client, input)
+    return paginator.items(client, "describeResourceAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ResourceAssociations",
+    })
+end
+
 --- Returns a page iterator for describeTrainingPlanExtensionHistory.
 function M.pages_describe_training_plan_extension_history(client, input)
     return paginator.pages(client, "describeTrainingPlanExtensionHistory", input, {
@@ -37,6 +55,24 @@ function M.items_describe_training_plan_extension_history(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "TrainingPlanExtensions",
+    })
+end
+
+--- Returns a page iterator for getCapacityReservationUsage.
+function M.pages_get_capacity_reservation_usage(client, input)
+    return paginator.pages(client, "getCapacityReservationUsage", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "InstanceUsageSet",
+    })
+end
+
+--- Returns an item iterator for getCapacityReservationUsage.
+function M.items_get_capacity_reservation_usage(client, input)
+    return paginator.items(client, "getCapacityReservationUsage", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "InstanceUsageSet",
     })
 end
 
@@ -238,6 +274,24 @@ function M.items_list_auto_m_l_jobs(client, input)
     })
 end
 
+--- Returns a page iterator for listCandidates.
+function M.pages_list_candidates(client, input)
+    return paginator.pages(client, "listCandidates", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Items",
+    })
+end
+
+--- Returns an item iterator for listCandidates.
+function M.items_list_candidates(client, input)
+    return paginator.items(client, "listCandidates", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Items",
+    })
+end
+
 --- Returns a page iterator for listCandidatesForAutoMLJob.
 function M.pages_list_candidates_for_auto_m_l_job(client, input)
     return paginator.pages(client, "listCandidatesForAutoMLJob", input, {
@@ -253,6 +307,24 @@ function M.items_list_candidates_for_auto_m_l_job(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "Candidates",
+    })
+end
+
+--- Returns a page iterator for listCapacityReservations.
+function M.pages_list_capacity_reservations(client, input)
+    return paginator.pages(client, "listCapacityReservations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "CapacityReservationSummaries",
+    })
+end
+
+--- Returns an item iterator for listCapacityReservations.
+function M.items_list_capacity_reservations(client, input)
+    return paginator.items(client, "listCapacityReservations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "CapacityReservationSummaries",
     })
 end
 
@@ -652,6 +724,24 @@ function M.items_list_flow_definitions(client, input)
     })
 end
 
+--- Returns a page iterator for listGlobalInferenceGateways.
+function M.pages_list_global_inference_gateways(client, input)
+    return paginator.pages(client, "listGlobalInferenceGateways", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "GlobalInferenceGatewaySummaries",
+    })
+end
+
+--- Returns an item iterator for listGlobalInferenceGateways.
+function M.items_list_global_inference_gateways(client, input)
+    return paginator.items(client, "listGlobalInferenceGateways", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "GlobalInferenceGatewaySummaries",
+    })
+end
+
 --- Returns a page iterator for listHumanTaskUis.
 function M.pages_list_human_task_uis(client, input)
     return paginator.pages(client, "listHumanTaskUis", input, {
@@ -757,6 +847,24 @@ function M.items_list_inference_experiments(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "InferenceExperiments",
+    })
+end
+
+--- Returns a page iterator for listInferenceGateways.
+function M.pages_list_inference_gateways(client, input)
+    return paginator.pages(client, "listInferenceGateways", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "InferenceGatewaySummaries",
+    })
+end
+
+--- Returns an item iterator for listInferenceGateways.
+function M.items_list_inference_gateways(client, input)
+    return paginator.items(client, "listInferenceGateways", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "InferenceGatewaySummaries",
     })
 end
 
@@ -883,6 +991,24 @@ function M.items_list_labeling_jobs_for_workteam(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "LabelingJobSummaryList",
+    })
+end
+
+--- Returns a page iterator for listLeaderboards.
+function M.pages_list_leaderboards(client, input)
+    return paginator.pages(client, "listLeaderboards", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Items",
+    })
+end
+
+--- Returns an item iterator for listLeaderboards.
+function M.items_list_leaderboards(client, input)
+    return paginator.items(client, "listLeaderboards", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Items",
     })
 end
 
@@ -1045,6 +1171,42 @@ function M.items_list_model_metadata(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "ModelMetadataSummaries",
+    })
+end
+
+--- Returns a page iterator for listModelMonitorConfigs.
+function M.pages_list_model_monitor_configs(client, input)
+    return paginator.pages(client, "listModelMonitorConfigs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ModelMonitorConfigSummaries",
+    })
+end
+
+--- Returns an item iterator for listModelMonitorConfigs.
+function M.items_list_model_monitor_configs(client, input)
+    return paginator.items(client, "listModelMonitorConfigs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ModelMonitorConfigSummaries",
+    })
+end
+
+--- Returns a page iterator for listModelMonitorExecutions.
+function M.pages_list_model_monitor_executions(client, input)
+    return paginator.pages(client, "listModelMonitorExecutions", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ModelMonitorExecutionSummaries",
+    })
+end
+
+--- Returns an item iterator for listModelMonitorExecutions.
+function M.items_list_model_monitor_executions(client, input)
+    return paginator.items(client, "listModelMonitorExecutions", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ModelMonitorExecutionSummaries",
     })
 end
 

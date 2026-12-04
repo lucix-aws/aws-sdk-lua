@@ -78,6 +78,12 @@ M.MapOfStringToList = schema.new({ type = "map", map_key = prelude.String, map_v
 
 M.ListOfPatchOperation = schema.new({ type = "list", list_member = M.PatchOperation })
 
+M.ListOfJwtIssuerInput = schema.new({ type = "list", list_member = M.JwtIssuerInput })
+
+M.ListOfJwtSigningAlgorithm = schema.new({ type = "list", list_member = prelude.String })
+
+M.ListOfJwtIssuer = schema.new({ type = "list", list_member = M.JwtIssuer })
+
 M.MapOfMethodSnapshot = schema.new({ type = "map", map_key = prelude.String, map_value = M.MethodSnapshot })
 
 M.ListOfEndpointType = schema.new({ type = "list", list_member = prelude.String })
@@ -87,6 +93,8 @@ M.ListOfUsage = schema.new({ type = "list", list_member = M.ListOfLong })
 M.MapOfApiStageThrottleSettings = schema.new({ type = "map", map_key = prelude.String, map_value = M.ThrottleSettings })
 
 M.ListOfLong = schema.new({ type = "list", list_member = prelude.Long })
+
+M.ListOfJwtAdditionalClaim = schema.new({ type = "list", list_member = M.JwtAdditionalClaim })
 
 M.AccessLogSettings = schema.new({
     id = id.from(_N, "AccessLogSettings"),
@@ -232,6 +240,101 @@ M.ApiStage = schema.new({
     },
 })
 
+M.JwtAdditionalClaim = schema.new({
+    id = id.from(_N, "JwtAdditionalClaim"),
+    type = "structure",
+    members = {
+        claimName = schema.new({
+            id = id.from(_N, "JwtAdditionalClaim", "claimName"),
+            type = "string",
+            name = "claimName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        format = schema.new({
+            id = id.from(_N, "JwtAdditionalClaim", "format"),
+            type = "string",
+            name = "format",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        required = schema.new({
+            id = id.from(_N, "JwtAdditionalClaim", "required"),
+            type = "boolean",
+            name = "required",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        expectedValues = schema.new({
+            id = id.from(_N, "JwtAdditionalClaim", "expectedValues"),
+            type = "list",
+            name = "expectedValues",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.JwtIssuer = schema.new({
+    id = id.from(_N, "JwtIssuer"),
+    type = "structure",
+    members = {
+        issuer = schema.new({
+            id = id.from(_N, "JwtIssuer", "issuer"),
+            type = "string",
+            name = "issuer",
+            target_id = prelude.String.id,
+        }),
+        audiences = schema.new({
+            id = id.from(_N, "JwtIssuer", "audiences"),
+            type = "list",
+            name = "audiences",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        additionalClaims = schema.new({
+            id = id.from(_N, "JwtIssuer", "additionalClaims"),
+            type = "list",
+            name = "additionalClaims",
+            target_id = prelude.Document.id,
+            list_member = M.JwtAdditionalClaim,
+        }),
+        jwksUri = schema.new({
+            id = id.from(_N, "JwtIssuer", "jwksUri"),
+            type = "string",
+            name = "jwksUri",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.JwtConfiguration = schema.new({
+    id = id.from(_N, "JwtConfiguration"),
+    type = "structure",
+    members = {
+        issuers = schema.new({
+            id = id.from(_N, "JwtConfiguration", "issuers"),
+            type = "list",
+            name = "issuers",
+            target_id = prelude.Document.id,
+            list_member = M.JwtIssuer,
+        }),
+        defaultAlgorithms = schema.new({
+            id = id.from(_N, "JwtConfiguration", "defaultAlgorithms"),
+            type = "list",
+            name = "defaultAlgorithms",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.Authorizer = schema.new({
     id = id.from(_N, "Authorizer"),
     type = "structure",
@@ -296,6 +399,13 @@ M.Authorizer = schema.new({
             type = "integer",
             name = "authorizerResultTtlInSeconds",
             target_id = prelude.Integer.id,
+        }),
+        jwtConfiguration = schema.new({
+            id = id.from(_N, "Authorizer", "jwtConfiguration"),
+            type = "structure",
+            name = "jwtConfiguration",
+            target_id = id.from(_N, "JwtConfiguration"),
+            target = M.JwtConfiguration,
         }),
     },
 })
@@ -570,6 +680,66 @@ M.UnauthorizedException = schema.new({
     },
 })
 
+M.JwtIssuerInput = schema.new({
+    id = id.from(_N, "JwtIssuerInput"),
+    type = "structure",
+    members = {
+        issuer = schema.new({
+            id = id.from(_N, "JwtIssuerInput", "issuer"),
+            type = "string",
+            name = "issuer",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        audiences = schema.new({
+            id = id.from(_N, "JwtIssuerInput", "audiences"),
+            type = "list",
+            name = "audiences",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        additionalClaims = schema.new({
+            id = id.from(_N, "JwtIssuerInput", "additionalClaims"),
+            type = "list",
+            name = "additionalClaims",
+            target_id = prelude.Document.id,
+            list_member = M.JwtAdditionalClaim,
+        }),
+    },
+})
+
+M.JwtConfigurationInput = schema.new({
+    id = id.from(_N, "JwtConfigurationInput"),
+    type = "structure",
+    members = {
+        issuers = schema.new({
+            id = id.from(_N, "JwtConfigurationInput", "issuers"),
+            type = "list",
+            name = "issuers",
+            target_id = prelude.Document.id,
+            list_member = M.JwtIssuerInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        defaultAlgorithms = schema.new({
+            id = id.from(_N, "JwtConfigurationInput", "defaultAlgorithms"),
+            type = "list",
+            name = "defaultAlgorithms",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CreateAuthorizerInput = schema.new({
     id = id.from(_N, "CreateAuthorizerRequest"),
     type = "structure",
@@ -645,6 +815,13 @@ M.CreateAuthorizerInput = schema.new({
             name = "authorizerResultTtlInSeconds",
             target_id = prelude.Integer.id,
         }),
+        jwtConfiguration = schema.new({
+            id = id.from(_N, "CreateAuthorizerInput", "jwtConfiguration"),
+            type = "structure",
+            name = "jwtConfiguration",
+            target_id = id.from(_N, "JwtConfigurationInput"),
+            target = M.JwtConfigurationInput,
+        }),
     },
 })
 
@@ -712,6 +889,13 @@ M.CreateAuthorizerOutput = schema.new({
             type = "integer",
             name = "authorizerResultTtlInSeconds",
             target_id = prelude.Integer.id,
+        }),
+        jwtConfiguration = schema.new({
+            id = id.from(_N, "CreateAuthorizerOutput", "jwtConfiguration"),
+            type = "structure",
+            name = "jwtConfiguration",
+            target_id = id.from(_N, "JwtConfiguration"),
+            target = M.JwtConfiguration,
         }),
     },
 })
@@ -4018,6 +4202,13 @@ M.GetAuthorizerOutput = schema.new({
             type = "integer",
             name = "authorizerResultTtlInSeconds",
             target_id = prelude.Integer.id,
+        }),
+        jwtConfiguration = schema.new({
+            id = id.from(_N, "GetAuthorizerOutput", "jwtConfiguration"),
+            type = "structure",
+            name = "jwtConfiguration",
+            target_id = id.from(_N, "JwtConfiguration"),
+            target = M.JwtConfiguration,
         }),
     },
 })
@@ -10017,6 +10208,13 @@ M.UpdateAuthorizerOutput = schema.new({
             type = "integer",
             name = "authorizerResultTtlInSeconds",
             target_id = prelude.Integer.id,
+        }),
+        jwtConfiguration = schema.new({
+            id = id.from(_N, "UpdateAuthorizerOutput", "jwtConfiguration"),
+            type = "structure",
+            name = "jwtConfiguration",
+            target_id = id.from(_N, "JwtConfiguration"),
+            target = M.JwtConfiguration,
         }),
     },
 })

@@ -92,6 +92,7 @@ local record Client
     listThreatModelJobTasks: function(Client, types.ListThreatModelJobTasksInput, ? base_client.InvokeOptions): async.Operation<types.ListThreatModelJobTasksOutput>
     listThreatModels: function(Client, types.ListThreatModelsInput, ? base_client.InvokeOptions): async.Operation<types.ListThreatModelsOutput>
     listThreats: function(Client, types.ListThreatsInput, ? base_client.InvokeOptions): async.Operation<types.ListThreatsOutput>
+    resumePentestJob: function(Client, types.ResumePentestJobInput, ? base_client.InvokeOptions): async.Operation<types.ResumePentestJobOutput>
     startCodeRemediation: function(Client, types.StartCodeRemediationInput, ? base_client.InvokeOptions): async.Operation<types.StartCodeRemediationOutput>
     startCodeReviewJob: function(Client, types.StartCodeReviewJobInput, ? base_client.InvokeOptions): async.Operation<types.StartCodeReviewJobOutput>
     startPentestJob: function(Client, types.StartPentestJobInput, ? base_client.InvokeOptions): async.Operation<types.StartPentestJobOutput>
@@ -452,6 +453,10 @@ end
 
 function C:listThreats(input: types.ListThreatsInput, options?: base_client.InvokeOptions): async.Operation<types.ListThreatsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListThreats as schema.OperationSchema, input, options) as async.Operation<types.ListThreatsOutput>
+end
+
+function C:resumePentestJob(input: types.ResumePentestJobInput, options?: base_client.InvokeOptions): async.Operation<types.ResumePentestJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ResumePentestJob as schema.OperationSchema, input, options) as async.Operation<types.ResumePentestJobOutput>
 end
 
 function C:startCodeRemediation(input: types.StartCodeRemediationInput, options?: base_client.InvokeOptions): async.Operation<types.StartCodeRemediationOutput>

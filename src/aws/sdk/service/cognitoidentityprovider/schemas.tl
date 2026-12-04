@@ -42,6 +42,8 @@ M.SessionsListType = schema.new({ type = "list", list_member = M.SessionDescript
 
 M.ChallengeResponsesType = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.URLPatternListType = schema.new({ type = "list", list_member = prelude.String })
+
 M.ProviderDetailsType = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.AttributeMappingType = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
@@ -88,7 +90,13 @@ M.AudienceListType = schema.new({ type = "list", list_member = prelude.String })
 
 M.ResourceListType = schema.new({ type = "list", list_member = prelude.String })
 
+M.CIMDPolicySummaryListType = schema.new({ type = "list", list_member = M.CIMDPolicySummaryType })
+
+M.ClientMetadataURLListType = schema.new({ type = "list", list_member = M.ClientMetadataURLType })
+
 M.ProvidersListType = schema.new({ type = "list", list_member = M.ProviderDescription })
+
+M.RestorationListType = schema.new({ type = "list", list_member = M.RestorationDescriptionType })
 
 M.ResourceServersListType = schema.new({ type = "list", list_member = M.ResourceServerType })
 
@@ -117,6 +125,8 @@ M.UserPoolTagsListType = schema.new({ type = "list", list_member = prelude.Strin
 M.CodeDeliveryDetailsListType = schema.new({ type = "list", list_member = M.CodeDeliveryDetailsType })
 
 M.HttpHeaderList = schema.new({ type = "list", list_member = M.HttpHeader })
+
+M.RestorePreviewListType = schema.new({ type = "list", list_member = M.RestorePreviewType })
 
 M.AttributesRequireVerificationBeforeUpdateType = schema.new({ type = "list", list_member = prelude.String })
 
@@ -3558,6 +3568,123 @@ M.ForbiddenException = schema.new({
     },
 })
 
+M.CancelPointInTimeRecoveryInput = schema.new({
+    id = id.from(_N, "CancelPointInTimeRecoveryRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "CancelPointInTimeRecoveryInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RestoreId = schema.new({
+            id = id.from(_N, "CancelPointInTimeRecoveryInput", "RestoreId"),
+            type = "string",
+            name = "RestoreId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RestorePreviewType = schema.new({
+    id = id.from(_N, "RestorePreviewType"),
+    type = "structure",
+    members = {
+        Entity = schema.new({
+            id = id.from(_N, "RestorePreviewType", "Entity"),
+            type = "string",
+            name = "Entity",
+            target_id = prelude.String.id,
+        }),
+        CreateCount = schema.new({
+            id = id.from(_N, "RestorePreviewType", "CreateCount"),
+            type = "long",
+            name = "CreateCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        UpdateCount = schema.new({
+            id = id.from(_N, "RestorePreviewType", "UpdateCount"),
+            type = "long",
+            name = "UpdateCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        DeleteCount = schema.new({
+            id = id.from(_N, "RestorePreviewType", "DeleteCount"),
+            type = "long",
+            name = "DeleteCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+    },
+})
+
+M.RestorationType = schema.new({
+    id = id.from(_N, "RestorationType"),
+    type = "structure",
+    members = {
+        RestoreId = schema.new({
+            id = id.from(_N, "RestorationType", "RestoreId"),
+            type = "string",
+            name = "RestoreId",
+            target_id = prelude.String.id,
+        }),
+        RestoreStatus = schema.new({
+            id = id.from(_N, "RestorationType", "RestoreStatus"),
+            type = "string",
+            name = "RestoreStatus",
+            target_id = prelude.String.id,
+        }),
+        RestoreTimestamp = schema.new({
+            id = id.from(_N, "RestorationType", "RestoreTimestamp"),
+            type = "timestamp",
+            name = "RestoreTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+        TriggerTimestamp = schema.new({
+            id = id.from(_N, "RestorationType", "TriggerTimestamp"),
+            type = "timestamp",
+            name = "TriggerTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+        RestorePreview = schema.new({
+            id = id.from(_N, "RestorationType", "RestorePreview"),
+            type = "list",
+            name = "RestorePreview",
+            target_id = prelude.Document.id,
+            list_member = M.RestorePreviewType,
+        }),
+    },
+})
+
+M.CancelPointInTimeRecoveryOutput = schema.new({
+    id = id.from(_N, "CancelPointInTimeRecoveryResponse"),
+    type = "structure",
+    members = {
+        Restoration = schema.new({
+            id = id.from(_N, "CancelPointInTimeRecoveryOutput", "Restoration"),
+            type = "structure",
+            name = "Restoration",
+            target_id = id.from(_N, "RestorationType"),
+            target = M.RestorationType,
+        }),
+    },
+})
+
 M.ChangePasswordInput = schema.new({
     id = id.from(_N, "ChangePasswordRequest"),
     type = "structure",
@@ -3990,6 +4117,138 @@ M.ConfirmSignUpOutput = schema.new({
             type = "string",
             name = "Session",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateCIMDPolicyInput = schema.new({
+    id = id.from(_N, "CreateCIMDPolicyRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "CreateCIMDPolicyInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "CreateCIMDPolicyInput", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyName = schema.new({
+            id = id.from(_N, "CreateCIMDPolicyInput", "PolicyName"),
+            type = "string",
+            name = "PolicyName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CacheDuration = schema.new({
+            id = id.from(_N, "CreateCIMDPolicyInput", "CacheDuration"),
+            type = "integer",
+            name = "CacheDuration",
+            target_id = prelude.Integer.id,
+        }),
+        URLPatterns = schema.new({
+            id = id.from(_N, "CreateCIMDPolicyInput", "URLPatterns"),
+            type = "list",
+            name = "URLPatterns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CIMDPolicyType = schema.new({
+    id = id.from(_N, "CIMDPolicyType"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "CIMDPolicyType", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CIMDPolicyId = schema.new({
+            id = id.from(_N, "CIMDPolicyType", "CIMDPolicyId"),
+            type = "string",
+            name = "CIMDPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "CIMDPolicyType", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+        }),
+        PolicyName = schema.new({
+            id = id.from(_N, "CIMDPolicyType", "PolicyName"),
+            type = "string",
+            name = "PolicyName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CacheDuration = schema.new({
+            id = id.from(_N, "CIMDPolicyType", "CacheDuration"),
+            type = "integer",
+            name = "CacheDuration",
+            target_id = prelude.Integer.id,
+        }),
+        URLPatterns = schema.new({
+            id = id.from(_N, "CIMDPolicyType", "URLPatterns"),
+            type = "list",
+            name = "URLPatterns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        CreationDate = schema.new({
+            id = id.from(_N, "CIMDPolicyType", "CreationDate"),
+            type = "timestamp",
+            name = "CreationDate",
+            target_id = prelude.Timestamp.id,
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "CIMDPolicyType", "LastModifiedDate"),
+            type = "timestamp",
+            name = "LastModifiedDate",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.CreateCIMDPolicyOutput = schema.new({
+    id = id.from(_N, "CreateCIMDPolicyResponse"),
+    type = "structure",
+    members = {
+        CIMDPolicy = schema.new({
+            id = id.from(_N, "CreateCIMDPolicyOutput", "CIMDPolicy"),
+            type = "structure",
+            name = "CIMDPolicy",
+            target_id = id.from(_N, "CIMDPolicyType"),
+            target = M.CIMDPolicyType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -6168,6 +6427,12 @@ M.CreateUserPoolClientInput = schema.new({
             target_id = id.from(_N, "RefreshTokenRotationType"),
             target = M.RefreshTokenRotationType,
         }),
+        PublishSecretsInAWSSecretsManager = schema.new({
+            id = id.from(_N, "CreateUserPoolClientInput", "PublishSecretsInAWSSecretsManager"),
+            type = "boolean",
+            name = "PublishSecretsInAWSSecretsManager",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 
@@ -6197,6 +6462,12 @@ M.UserPoolClientType = schema.new({
             id = id.from(_N, "UserPoolClientType", "ClientSecret"),
             type = "string",
             name = "ClientSecret",
+            target_id = prelude.String.id,
+        }),
+        ClientSecretArn = schema.new({
+            id = id.from(_N, "UserPoolClientType", "ClientSecretArn"),
+            type = "string",
+            name = "ClientSecretArn",
             target_id = prelude.String.id,
         }),
         LastModifiedDate = schema.new({
@@ -6613,6 +6884,36 @@ M.CreateUserPoolReplicaOutput = schema.new({
     },
 })
 
+M.DeleteCIMDPolicyInput = schema.new({
+    id = id.from(_N, "DeleteCIMDPolicyRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "DeleteCIMDPolicyInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CIMDPolicyId = schema.new({
+            id = id.from(_N, "DeleteCIMDPolicyInput", "CIMDPolicyId"),
+            type = "string",
+            name = "CIMDPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteCIMDPolicyOutput = schema.new({
+    id = id.from(_N, "DeleteCIMDPolicyResponse"),
+    type = "structure",
+})
+
 M.DeleteGroupInput = schema.new({
     id = id.from(_N, "DeleteGroupRequest"),
     type = "structure",
@@ -6996,6 +7297,48 @@ M.DeleteWebAuthnCredentialOutput = schema.new({
     type = "structure",
 })
 
+M.DescribeCIMDPolicyInput = schema.new({
+    id = id.from(_N, "DescribeCIMDPolicyRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "DescribeCIMDPolicyInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CIMDPolicyId = schema.new({
+            id = id.from(_N, "DescribeCIMDPolicyInput", "CIMDPolicyId"),
+            type = "string",
+            name = "CIMDPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DescribeCIMDPolicyOutput = schema.new({
+    id = id.from(_N, "DescribeCIMDPolicyResponse"),
+    type = "structure",
+    members = {
+        CIMDPolicy = schema.new({
+            id = id.from(_N, "DescribeCIMDPolicyOutput", "CIMDPolicy"),
+            type = "structure",
+            name = "CIMDPolicy",
+            target_id = id.from(_N, "CIMDPolicyType"),
+            target = M.CIMDPolicyType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.DescribeIdentityProviderInput = schema.new({
     id = id.from(_N, "DescribeIdentityProviderRequest"),
     type = "structure",
@@ -7130,6 +7473,45 @@ M.DescribeManagedLoginBrandingByClientOutput = schema.new({
             name = "ManagedLoginBranding",
             target_id = id.from(_N, "ManagedLoginBrandingType"),
             target = M.ManagedLoginBrandingType,
+        }),
+    },
+})
+
+M.DescribePointInTimeRecoveryInput = schema.new({
+    id = id.from(_N, "DescribePointInTimeRecoveryRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "DescribePointInTimeRecoveryInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RestoreId = schema.new({
+            id = id.from(_N, "DescribePointInTimeRecoveryInput", "RestoreId"),
+            type = "string",
+            name = "RestoreId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DescribePointInTimeRecoveryOutput = schema.new({
+    id = id.from(_N, "DescribePointInTimeRecoveryResponse"),
+    type = "structure",
+    members = {
+        Restoration = schema.new({
+            id = id.from(_N, "DescribePointInTimeRecoveryOutput", "Restoration"),
+            type = "structure",
+            name = "Restoration",
+            target_id = id.from(_N, "RestorationType"),
+            target = M.RestorationType,
         }),
     },
 })
@@ -9088,6 +9470,233 @@ M.InitiateAuthOutput = schema.new({
     },
 })
 
+M.InitiatePointInTimeRecoveryInput = schema.new({
+    id = id.from(_N, "InitiatePointInTimeRecoveryRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "InitiatePointInTimeRecoveryInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RestoreTimestamp = schema.new({
+            id = id.from(_N, "InitiatePointInTimeRecoveryInput", "RestoreTimestamp"),
+            type = "timestamp",
+            name = "RestoreTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InitiatePointInTimeRecoveryOutput = schema.new({
+    id = id.from(_N, "InitiatePointInTimeRecoveryResponse"),
+    type = "structure",
+    members = {
+        Restoration = schema.new({
+            id = id.from(_N, "InitiatePointInTimeRecoveryOutput", "Restoration"),
+            type = "structure",
+            name = "Restoration",
+            target_id = id.from(_N, "RestorationType"),
+            target = M.RestorationType,
+        }),
+    },
+})
+
+M.ListCIMDPoliciesInput = schema.new({
+    id = id.from(_N, "ListCIMDPoliciesRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "ListCIMDPoliciesInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListCIMDPoliciesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListCIMDPoliciesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.CIMDPolicySummaryType = schema.new({
+    id = id.from(_N, "CIMDPolicySummaryType"),
+    type = "structure",
+    members = {
+        CIMDPolicyId = schema.new({
+            id = id.from(_N, "CIMDPolicySummaryType", "CIMDPolicyId"),
+            type = "string",
+            name = "CIMDPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "CIMDPolicySummaryType", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+        }),
+        PolicyName = schema.new({
+            id = id.from(_N, "CIMDPolicySummaryType", "PolicyName"),
+            type = "string",
+            name = "PolicyName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CacheDuration = schema.new({
+            id = id.from(_N, "CIMDPolicySummaryType", "CacheDuration"),
+            type = "integer",
+            name = "CacheDuration",
+            target_id = prelude.Integer.id,
+        }),
+        CreationDate = schema.new({
+            id = id.from(_N, "CIMDPolicySummaryType", "CreationDate"),
+            type = "timestamp",
+            name = "CreationDate",
+            target_id = prelude.Timestamp.id,
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "CIMDPolicySummaryType", "LastModifiedDate"),
+            type = "timestamp",
+            name = "LastModifiedDate",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListCIMDPoliciesOutput = schema.new({
+    id = id.from(_N, "ListCIMDPoliciesResponse"),
+    type = "structure",
+    members = {
+        NextToken = schema.new({
+            id = id.from(_N, "ListCIMDPoliciesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        CIMDPolicies = schema.new({
+            id = id.from(_N, "ListCIMDPoliciesOutput", "CIMDPolicies"),
+            type = "list",
+            name = "CIMDPolicies",
+            target_id = prelude.Document.id,
+            list_member = M.CIMDPolicySummaryType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListClientMetadataURLsInput = schema.new({
+    id = id.from(_N, "ListClientMetadataURLsRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "ListClientMetadataURLsInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CIMDPolicyId = schema.new({
+            id = id.from(_N, "ListClientMetadataURLsInput", "CIMDPolicyId"),
+            type = "string",
+            name = "CIMDPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListClientMetadataURLsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListClientMetadataURLsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ClientMetadataURLType = schema.new({
+    id = id.from(_N, "ClientMetadataURLType"),
+    type = "structure",
+    members = {
+        URL = schema.new({
+            id = id.from(_N, "ClientMetadataURLType", "URL"),
+            type = "string",
+            name = "URL",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CachedDate = schema.new({
+            id = id.from(_N, "ClientMetadataURLType", "CachedDate"),
+            type = "timestamp",
+            name = "CachedDate",
+            target_id = prelude.Timestamp.id,
+        }),
+        ExpirationDate = schema.new({
+            id = id.from(_N, "ClientMetadataURLType", "ExpirationDate"),
+            type = "timestamp",
+            name = "ExpirationDate",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListClientMetadataURLsOutput = schema.new({
+    id = id.from(_N, "ListClientMetadataURLsResponse"),
+    type = "structure",
+    members = {
+        NextToken = schema.new({
+            id = id.from(_N, "ListClientMetadataURLsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        ClientMetadataURLs = schema.new({
+            id = id.from(_N, "ListClientMetadataURLsOutput", "ClientMetadataURLs"),
+            type = "list",
+            name = "ClientMetadataURLs",
+            target_id = prelude.Document.id,
+            list_member = M.ClientMetadataURLType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ListDevicesInput = schema.new({
     id = id.from(_N, "ListDevicesRequest"),
     type = "structure",
@@ -9259,6 +9868,79 @@ M.ListIdentityProvidersOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListIdentityProvidersOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListPointInTimeRecoveriesInput = schema.new({
+    id = id.from(_N, "ListPointInTimeRecoveriesRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "ListPointInTimeRecoveriesInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListPointInTimeRecoveriesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListPointInTimeRecoveriesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.RestorationDescriptionType = schema.new({
+    id = id.from(_N, "RestorationDescriptionType"),
+    type = "structure",
+    members = {
+        RestoreId = schema.new({
+            id = id.from(_N, "RestorationDescriptionType", "RestoreId"),
+            type = "string",
+            name = "RestoreId",
+            target_id = prelude.String.id,
+        }),
+        RestoreStatus = schema.new({
+            id = id.from(_N, "RestorationDescriptionType", "RestoreStatus"),
+            type = "string",
+            name = "RestoreStatus",
+            target_id = prelude.String.id,
+        }),
+        RestoreTimestamp = schema.new({
+            id = id.from(_N, "RestorationDescriptionType", "RestoreTimestamp"),
+            type = "timestamp",
+            name = "RestoreTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListPointInTimeRecoveriesOutput = schema.new({
+    id = id.from(_N, "ListPointInTimeRecoveriesResponse"),
+    type = "structure",
+    members = {
+        Restorations = schema.new({
+            id = id.from(_N, "ListPointInTimeRecoveriesOutput", "Restorations"),
+            type = "list",
+            name = "Restorations",
+            target_id = prelude.Document.id,
+            list_member = M.RestorationDescriptionType,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListPointInTimeRecoveriesOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -10872,6 +11554,45 @@ M.SignUpOutput = schema.new({
     },
 })
 
+M.StartPointInTimeRecoveryInput = schema.new({
+    id = id.from(_N, "StartPointInTimeRecoveryRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "StartPointInTimeRecoveryInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RestoreId = schema.new({
+            id = id.from(_N, "StartPointInTimeRecoveryInput", "RestoreId"),
+            type = "string",
+            name = "RestoreId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StartPointInTimeRecoveryOutput = schema.new({
+    id = id.from(_N, "StartPointInTimeRecoveryResponse"),
+    type = "structure",
+    members = {
+        Restoration = schema.new({
+            id = id.from(_N, "StartPointInTimeRecoveryOutput", "Restoration"),
+            type = "structure",
+            name = "Restoration",
+            target_id = id.from(_N, "RestorationType"),
+            target = M.RestorationType,
+        }),
+    },
+})
+
 M.StartUserImportJobInput = schema.new({
     id = id.from(_N, "StartUserImportJobRequest"),
     type = "structure",
@@ -11115,6 +11836,143 @@ M.UpdateAuthEventFeedbackInput = schema.new({
 
 M.UpdateAuthEventFeedbackOutput = schema.new({
     id = id.from(_N, "UpdateAuthEventFeedbackResponse"),
+    type = "structure",
+})
+
+M.UpdateCIMDPolicyInput = schema.new({
+    id = id.from(_N, "UpdateCIMDPolicyRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "UpdateCIMDPolicyInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CIMDPolicyId = schema.new({
+            id = id.from(_N, "UpdateCIMDPolicyInput", "CIMDPolicyId"),
+            type = "string",
+            name = "CIMDPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "UpdateCIMDPolicyInput", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyName = schema.new({
+            id = id.from(_N, "UpdateCIMDPolicyInput", "PolicyName"),
+            type = "string",
+            name = "PolicyName",
+            target_id = prelude.String.id,
+        }),
+        CacheDuration = schema.new({
+            id = id.from(_N, "UpdateCIMDPolicyInput", "CacheDuration"),
+            type = "integer",
+            name = "CacheDuration",
+            target_id = prelude.Integer.id,
+        }),
+        URLPatterns = schema.new({
+            id = id.from(_N, "UpdateCIMDPolicyInput", "URLPatterns"),
+            type = "list",
+            name = "URLPatterns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateCIMDPolicyOutput = schema.new({
+    id = id.from(_N, "UpdateCIMDPolicyResponse"),
+    type = "structure",
+    members = {
+        CIMDPolicy = schema.new({
+            id = id.from(_N, "UpdateCIMDPolicyOutput", "CIMDPolicy"),
+            type = "structure",
+            name = "CIMDPolicy",
+            target_id = id.from(_N, "CIMDPolicyType"),
+            target = M.CIMDPolicyType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CachedCIMDURLDoesNotExistException = schema.new({
+    id = id.from(_N, "CachedCIMDURLDoesNotExistException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "CachedCIMDURLDoesNotExistException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateClientMetadataURLStateInput = schema.new({
+    id = id.from(_N, "UpdateClientMetadataURLStateRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "UpdateClientMetadataURLStateInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CIMDPolicyId = schema.new({
+            id = id.from(_N, "UpdateClientMetadataURLStateInput", "CIMDPolicyId"),
+            type = "string",
+            name = "CIMDPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        URL = schema.new({
+            id = id.from(_N, "UpdateClientMetadataURLStateInput", "URL"),
+            type = "string",
+            name = "URL",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Action = schema.new({
+            id = id.from(_N, "UpdateClientMetadataURLStateInput", "Action"),
+            type = "string",
+            name = "Action",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateClientMetadataURLStateOutput = schema.new({
+    id = id.from(_N, "UpdateClientMetadataURLStateResponse"),
     type = "structure",
 })
 
@@ -11918,6 +12776,12 @@ M.UpdateUserPoolClientInput = schema.new({
             target_id = id.from(_N, "RefreshTokenRotationType"),
             target = M.RefreshTokenRotationType,
         }),
+        PublishSecretsInAWSSecretsManager = schema.new({
+            id = id.from(_N, "UpdateUserPoolClientInput", "PublishSecretsInAWSSecretsManager"),
+            type = "boolean",
+            name = "PublishSecretsInAWSSecretsManager",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 
@@ -12550,6 +13414,17 @@ M.AssociateSoftwareToken = schema.operation({
     },
 })
 
+M.CancelPointInTimeRecovery = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "CancelPointInTimeRecovery"),
+    input = M.CancelPointInTimeRecoveryInput,
+    output = M.CancelPointInTimeRecoveryOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ChangePassword = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "ChangePassword"),
     input = M.ChangePasswordInput,
@@ -12601,6 +13476,17 @@ M.ConfirmSignUp = schema.operation({
     traits = {
         [traits.AUTH] = {
             { scheme_id = "smithy.api#noAuth" },
+        },
+    },
+})
+
+M.CreateCIMDPolicy = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "CreateCIMDPolicy"),
+    input = M.CreateCIMDPolicyInput,
+    output = M.CreateCIMDPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
         },
     },
 })
@@ -12708,6 +13594,17 @@ M.CreateUserPoolReplica = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "CreateUserPoolReplica"),
     input = M.CreateUserPoolReplicaInput,
     output = M.CreateUserPoolReplicaOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteCIMDPolicy = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "DeleteCIMDPolicy"),
+    input = M.DeleteCIMDPolicyInput,
+    output = M.DeleteCIMDPolicyOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -12858,6 +13755,17 @@ M.DeleteWebAuthnCredential = schema.operation({
     },
 })
 
+M.DescribeCIMDPolicy = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "DescribeCIMDPolicy"),
+    input = M.DescribeCIMDPolicyInput,
+    output = M.DescribeCIMDPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DescribeIdentityProvider = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "DescribeIdentityProvider"),
     input = M.DescribeIdentityProviderInput,
@@ -12884,6 +13792,17 @@ M.DescribeManagedLoginBrandingByClient = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "DescribeManagedLoginBrandingByClient"),
     input = M.DescribeManagedLoginBrandingByClientInput,
     output = M.DescribeManagedLoginBrandingByClientOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribePointInTimeRecovery = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "DescribePointInTimeRecovery"),
+    input = M.DescribePointInTimeRecoveryInput,
+    output = M.DescribePointInTimeRecoveryOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -13210,6 +14129,39 @@ M.InitiateAuth = schema.operation({
     },
 })
 
+M.InitiatePointInTimeRecovery = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "InitiatePointInTimeRecovery"),
+    input = M.InitiatePointInTimeRecoveryInput,
+    output = M.InitiatePointInTimeRecoveryOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListCIMDPolicies = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "ListCIMDPolicies"),
+    input = M.ListCIMDPoliciesInput,
+    output = M.ListCIMDPoliciesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListClientMetadataURLs = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "ListClientMetadataURLs"),
+    input = M.ListClientMetadataURLsInput,
+    output = M.ListClientMetadataURLsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListDevices = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "ListDevices"),
     input = M.ListDevicesInput,
@@ -13236,6 +14188,17 @@ M.ListIdentityProviders = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "ListIdentityProviders"),
     input = M.ListIdentityProvidersInput,
     output = M.ListIdentityProvidersOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListPointInTimeRecoveries = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "ListPointInTimeRecoveries"),
+    input = M.ListPointInTimeRecoveriesInput,
+    output = M.ListPointInTimeRecoveriesOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -13518,6 +14481,17 @@ M.SignUp = schema.operation({
     },
 })
 
+M.StartPointInTimeRecovery = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "StartPointInTimeRecovery"),
+    input = M.StartPointInTimeRecoveryInput,
+    output = M.StartPointInTimeRecoveryOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.StartUserImportJob = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "StartUserImportJob"),
     input = M.StartUserImportJobInput,
@@ -13580,6 +14554,28 @@ M.UpdateAuthEventFeedback = schema.operation({
     traits = {
         [traits.AUTH] = {
             { scheme_id = "smithy.api#noAuth" },
+        },
+    },
+})
+
+M.UpdateCIMDPolicy = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "UpdateCIMDPolicy"),
+    input = M.UpdateCIMDPolicyInput,
+    output = M.UpdateCIMDPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateClientMetadataURLState = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "UpdateClientMetadataURLState"),
+    input = M.UpdateClientMetadataURLStateInput,
+    output = M.UpdateClientMetadataURLStateOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
         },
     },
 })

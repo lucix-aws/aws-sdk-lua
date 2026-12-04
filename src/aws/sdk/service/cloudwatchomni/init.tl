@@ -18,15 +18,21 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    batchGetOmniSloReport: function(Client, types.BatchGetOmniSloReportInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetOmniSloReportOutput>
+    completeExperimentRun: function(Client, types.CompleteExperimentRunInput, ? base_client.InvokeOptions): async.Operation<types.CompleteExperimentRunOutput>
     createAccessGrant: function(Client, types.CreateAccessGrantInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccessGrantOutput>
     createAccessProfile: function(Client, types.CreateAccessProfileInput, ? base_client.InvokeOptions): async.Operation<types.CreateAccessProfileOutput>
     createAlert: function(Client, types.CreateAlertInput, ? base_client.InvokeOptions): async.Operation<types.CreateAlertOutput>
     createDomain: function(Client, types.CreateDomainInput, ? base_client.InvokeOptions): async.Operation<types.CreateDomainOutput>
     createDomainAccessGrantForOrganization: function(Client, types.CreateDomainAccessGrantForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.CreateDomainAccessGrantForOrganizationOutput>
     createDomainForOrganization: function(Client, types.CreateDomainForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.CreateDomainForOrganizationOutput>
+    createExperiment: function(Client, types.CreateExperimentInput, ? base_client.InvokeOptions): async.Operation<types.CreateExperimentOutput>
     createIntegration: function(Client, types.CreateIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.CreateIntegrationOutput>
+    createLookup: function(Client, types.CreateLookupInput, ? base_client.InvokeOptions): async.Operation<types.CreateLookupOutput>
     createOmniDashboard: function(Client, types.CreateOmniDashboardInput, ? base_client.InvokeOptions): async.Operation<types.CreateOmniDashboardOutput>
+    createOmniSlo: function(Client, types.CreateOmniSloInput, ? base_client.InvokeOptions): async.Operation<types.CreateOmniSloOutput>
     createOneTimeDeepLinkCode: function(Client, types.CreateOneTimeDeepLinkCodeInput, ? base_client.InvokeOptions): async.Operation<types.CreateOneTimeDeepLinkCodeOutput>
+    createProvisioningRolesForOrganization: function(Client, types.CreateProvisioningRolesForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.CreateProvisioningRolesForOrganizationOutput>
     createSpace: function(Client, types.CreateSpaceInput, ? base_client.InvokeOptions): async.Operation<types.CreateSpaceOutput>
     createView: function(Client, types.CreateViewInput, ? base_client.InvokeOptions): async.Operation<types.CreateViewOutput>
     deleteAccessGrant: function(Client, types.DeleteAccessGrantInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccessGrantOutput>
@@ -35,8 +41,12 @@ local record Client
     deleteDomain: function(Client, types.DeleteDomainInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDomainOutput>
     deleteDomainAccessGrantForOrganization: function(Client, types.DeleteDomainAccessGrantForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDomainAccessGrantForOrganizationOutput>
     deleteDomainForOrganization: function(Client, types.DeleteDomainForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDomainForOrganizationOutput>
+    deleteExperiment: function(Client, types.DeleteExperimentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteExperimentOutput>
+    deleteExperimentRun: function(Client, types.DeleteExperimentRunInput, ? base_client.InvokeOptions): async.Operation<types.DeleteExperimentRunOutput>
     deleteIntegration: function(Client, types.DeleteIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIntegrationOutput>
+    deleteLookup: function(Client, types.DeleteLookupInput, ? base_client.InvokeOptions): async.Operation<types.DeleteLookupOutput>
     deleteOmniDashboard: function(Client, types.DeleteOmniDashboardInput, ? base_client.InvokeOptions): async.Operation<types.DeleteOmniDashboardOutput>
+    deleteOmniSlo: function(Client, types.DeleteOmniSloInput, ? base_client.InvokeOptions): async.Operation<types.DeleteOmniSloOutput>
     deleteSpace: function(Client, types.DeleteSpaceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSpaceOutput>
     deleteView: function(Client, types.DeleteViewInput, ? base_client.InvokeOptions): async.Operation<types.DeleteViewOutput>
     getAccessGrant: function(Client, types.GetAccessGrantInput, ? base_client.InvokeOptions): async.Operation<types.GetAccessGrantOutput>
@@ -46,9 +56,14 @@ local record Client
     getDomain: function(Client, types.GetDomainInput, ? base_client.InvokeOptions): async.Operation<types.GetDomainOutput>
     getDomainAccessGrantForOrganization: function(Client, types.GetDomainAccessGrantForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.GetDomainAccessGrantForOrganizationOutput>
     getDomainForOrganization: function(Client, types.GetDomainForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.GetDomainForOrganizationOutput>
+    getExperiment: function(Client, types.GetExperimentInput, ? base_client.InvokeOptions): async.Operation<types.GetExperimentOutput>
+    getExperimentRun: function(Client, types.GetExperimentRunInput, ? base_client.InvokeOptions): async.Operation<types.GetExperimentRunOutput>
     getIntegration: function(Client, types.GetIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.GetIntegrationOutput>
     getIntelligenceConfiguration: function(Client, types.GetIntelligenceConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetIntelligenceConfigurationOutput>
+    getLookup: function(Client, types.GetLookupInput, ? base_client.InvokeOptions): async.Operation<types.GetLookupOutput>
+    getLookupData: function(Client, types.GetLookupDataInput, ? base_client.InvokeOptions): async.Operation<types.GetLookupDataOutput>
     getOmniDashboard: function(Client, types.GetOmniDashboardInput, ? base_client.InvokeOptions): async.Operation<types.GetOmniDashboardOutput>
+    getOmniSlo: function(Client, types.GetOmniSloInput, ? base_client.InvokeOptions): async.Operation<types.GetOmniSloOutput>
     getSpace: function(Client, types.GetSpaceInput, ? base_client.InvokeOptions): async.Operation<types.GetSpaceOutput>
     getSpaceCredentialsForOrganization: function(Client, types.GetSpaceCredentialsForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.GetSpaceCredentialsForOrganizationOutput>
     getSpaceDataAccess: function(Client, types.GetSpaceDataAccessInput, ? base_client.InvokeOptions): async.Operation<types.GetSpaceDataAccessOutput>
@@ -57,27 +72,40 @@ local record Client
     listAccessGrants: function(Client, types.ListAccessGrantsInput, ? base_client.InvokeOptions): async.Operation<types.ListAccessGrantsOutput>
     listAccessProfiles: function(Client, types.ListAccessProfilesInput, ? base_client.InvokeOptions): async.Operation<types.ListAccessProfilesOutput>
     listAlerts: function(Client, types.ListAlertsInput, ? base_client.InvokeOptions): async.Operation<types.ListAlertsOutput>
+    listAnomalies: function(Client, types.ListAnomaliesInput, ? base_client.InvokeOptions): async.Operation<types.ListAnomaliesOutput>
     listDomainAccessGrantsForOrganization: function(Client, types.ListDomainAccessGrantsForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.ListDomainAccessGrantsForOrganizationOutput>
     listDomains: function(Client, types.ListDomainsInput, ? base_client.InvokeOptions): async.Operation<types.ListDomainsOutput>
+    listExperimentRuns: function(Client, types.ListExperimentRunsInput, ? base_client.InvokeOptions): async.Operation<types.ListExperimentRunsOutput>
+    listExperiments: function(Client, types.ListExperimentsInput, ? base_client.InvokeOptions): async.Operation<types.ListExperimentsOutput>
     listIntegrations: function(Client, types.ListIntegrationsInput, ? base_client.InvokeOptions): async.Operation<types.ListIntegrationsOutput>
+    listLookups: function(Client, types.ListLookupsInput, ? base_client.InvokeOptions): async.Operation<types.ListLookupsOutput>
+    listObservations: function(Client, types.ListObservationsInput, ? base_client.InvokeOptions): async.Operation<types.ListObservationsOutput>
     listOmniDashboards: function(Client, types.ListOmniDashboardsInput, ? base_client.InvokeOptions): async.Operation<types.ListOmniDashboardsOutput>
+    listOmniSlos: function(Client, types.ListOmniSlosInput, ? base_client.InvokeOptions): async.Operation<types.ListOmniSlosOutput>
     listSpaces: function(Client, types.ListSpacesInput, ? base_client.InvokeOptions): async.Operation<types.ListSpacesOutput>
     listSpacesForOrganization: function(Client, types.ListSpacesForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.ListSpacesForOrganizationOutput>
     listTelemetryFields: function(Client, types.ListTelemetryFieldsInput, ? base_client.InvokeOptions): async.Operation<types.ListTelemetryFieldsOutput>
     listTelemetryQuerySessions: function(Client, types.ListTelemetryQuerySessionsInput, ? base_client.InvokeOptions): async.Operation<types.ListTelemetryQuerySessionsOutput>
     listViews: function(Client, types.ListViewsInput, ? base_client.InvokeOptions): async.Operation<types.ListViewsOutput>
+    putExperimentRunResults: function(Client, types.PutExperimentRunResultsInput, ? base_client.InvokeOptions): async.Operation<types.PutExperimentRunResultsOutput>
     putIntelligenceConfiguration: function(Client, types.PutIntelligenceConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutIntelligenceConfigurationOutput>
     searchPrincipals: function(Client, types.SearchPrincipalsInput, ? base_client.InvokeOptions): async.Operation<types.SearchPrincipalsOutput>
+    startExperimentRun: function(Client, types.StartExperimentRunInput, ? base_client.InvokeOptions): async.Operation<types.StartExperimentRunOutput>
     startTelemetryQuery: function(Client, types.StartTelemetryQueryInput, ? base_client.InvokeOptions): async.Operation<types.StartTelemetryQueryOutput>
     startTelemetryQuerySession: function(Client, types.StartTelemetryQuerySessionInput, ? base_client.InvokeOptions): async.Operation<types.StartTelemetryQuerySessionOutput>
+    stopExperimentRun: function(Client, types.StopExperimentRunInput, ? base_client.InvokeOptions): async.Operation<types.StopExperimentRunOutput>
     stopTelemetryQuery: function(Client, types.StopTelemetryQueryInput, ? base_client.InvokeOptions): async.Operation<types.StopTelemetryQueryOutput>
     stopTelemetryQuerySession: function(Client, types.StopTelemetryQuerySessionInput, ? base_client.InvokeOptions): async.Operation<types.StopTelemetryQuerySessionOutput>
+    submitFeedback: function(Client, types.SubmitFeedbackInput, ? base_client.InvokeOptions): async.Operation<types.SubmitFeedbackOutput>
     updateAccessProfile: function(Client, types.UpdateAccessProfileInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccessProfileOutput>
     updateAlert: function(Client, types.UpdateAlertInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAlertOutput>
     updateDomain: function(Client, types.UpdateDomainInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDomainOutput>
     updateDomainForOrganization: function(Client, types.UpdateDomainForOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDomainForOrganizationOutput>
+    updateExperiment: function(Client, types.UpdateExperimentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateExperimentOutput>
     updateIntegration: function(Client, types.UpdateIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateIntegrationOutput>
+    updateLookup: function(Client, types.UpdateLookupInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLookupOutput>
     updateOmniDashboard: function(Client, types.UpdateOmniDashboardInput, ? base_client.InvokeOptions): async.Operation<types.UpdateOmniDashboardOutput>
+    updateOmniSlo: function(Client, types.UpdateOmniSloInput, ? base_client.InvokeOptions): async.Operation<types.UpdateOmniSloOutput>
     updateSpace: function(Client, types.UpdateSpaceInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSpaceOutput>
     updateView: function(Client, types.UpdateViewInput, ? base_client.InvokeOptions): async.Operation<types.UpdateViewOutput>
 end
@@ -124,6 +152,14 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:batchGetOmniSloReport(input: types.BatchGetOmniSloReportInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetOmniSloReportOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetOmniSloReport as schema.OperationSchema, input, options) as async.Operation<types.BatchGetOmniSloReportOutput>
+end
+
+function C:completeExperimentRun(input: types.CompleteExperimentRunInput, options?: base_client.InvokeOptions): async.Operation<types.CompleteExperimentRunOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CompleteExperimentRun as schema.OperationSchema, input, options) as async.Operation<types.CompleteExperimentRunOutput>
+end
+
 function C:createAccessGrant(input: types.CreateAccessGrantInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAccessGrantOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAccessGrant as schema.OperationSchema, input, options) as async.Operation<types.CreateAccessGrantOutput>
 end
@@ -148,16 +184,32 @@ function C:createDomainForOrganization(input: types.CreateDomainForOrganizationI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDomainForOrganization as schema.OperationSchema, input, options) as async.Operation<types.CreateDomainForOrganizationOutput>
 end
 
+function C:createExperiment(input: types.CreateExperimentInput, options?: base_client.InvokeOptions): async.Operation<types.CreateExperimentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateExperiment as schema.OperationSchema, input, options) as async.Operation<types.CreateExperimentOutput>
+end
+
 function C:createIntegration(input: types.CreateIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateIntegration as schema.OperationSchema, input, options) as async.Operation<types.CreateIntegrationOutput>
+end
+
+function C:createLookup(input: types.CreateLookupInput, options?: base_client.InvokeOptions): async.Operation<types.CreateLookupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateLookup as schema.OperationSchema, input, options) as async.Operation<types.CreateLookupOutput>
 end
 
 function C:createOmniDashboard(input: types.CreateOmniDashboardInput, options?: base_client.InvokeOptions): async.Operation<types.CreateOmniDashboardOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateOmniDashboard as schema.OperationSchema, input, options) as async.Operation<types.CreateOmniDashboardOutput>
 end
 
+function C:createOmniSlo(input: types.CreateOmniSloInput, options?: base_client.InvokeOptions): async.Operation<types.CreateOmniSloOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateOmniSlo as schema.OperationSchema, input, options) as async.Operation<types.CreateOmniSloOutput>
+end
+
 function C:createOneTimeDeepLinkCode(input: types.CreateOneTimeDeepLinkCodeInput, options?: base_client.InvokeOptions): async.Operation<types.CreateOneTimeDeepLinkCodeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateOneTimeDeepLinkCode as schema.OperationSchema, input, options) as async.Operation<types.CreateOneTimeDeepLinkCodeOutput>
+end
+
+function C:createProvisioningRolesForOrganization(input: types.CreateProvisioningRolesForOrganizationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateProvisioningRolesForOrganizationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateProvisioningRolesForOrganization as schema.OperationSchema, input, options) as async.Operation<types.CreateProvisioningRolesForOrganizationOutput>
 end
 
 function C:createSpace(input: types.CreateSpaceInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSpaceOutput>
@@ -192,12 +244,28 @@ function C:deleteDomainForOrganization(input: types.DeleteDomainForOrganizationI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDomainForOrganization as schema.OperationSchema, input, options) as async.Operation<types.DeleteDomainForOrganizationOutput>
 end
 
+function C:deleteExperiment(input: types.DeleteExperimentInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteExperimentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteExperiment as schema.OperationSchema, input, options) as async.Operation<types.DeleteExperimentOutput>
+end
+
+function C:deleteExperimentRun(input: types.DeleteExperimentRunInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteExperimentRunOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteExperimentRun as schema.OperationSchema, input, options) as async.Operation<types.DeleteExperimentRunOutput>
+end
+
 function C:deleteIntegration(input: types.DeleteIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteIntegration as schema.OperationSchema, input, options) as async.Operation<types.DeleteIntegrationOutput>
 end
 
+function C:deleteLookup(input: types.DeleteLookupInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteLookupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteLookup as schema.OperationSchema, input, options) as async.Operation<types.DeleteLookupOutput>
+end
+
 function C:deleteOmniDashboard(input: types.DeleteOmniDashboardInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteOmniDashboardOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteOmniDashboard as schema.OperationSchema, input, options) as async.Operation<types.DeleteOmniDashboardOutput>
+end
+
+function C:deleteOmniSlo(input: types.DeleteOmniSloInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteOmniSloOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteOmniSlo as schema.OperationSchema, input, options) as async.Operation<types.DeleteOmniSloOutput>
 end
 
 function C:deleteSpace(input: types.DeleteSpaceInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSpaceOutput>
@@ -236,6 +304,14 @@ function C:getDomainForOrganization(input: types.GetDomainForOrganizationInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDomainForOrganization as schema.OperationSchema, input, options) as async.Operation<types.GetDomainForOrganizationOutput>
 end
 
+function C:getExperiment(input: types.GetExperimentInput, options?: base_client.InvokeOptions): async.Operation<types.GetExperimentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetExperiment as schema.OperationSchema, input, options) as async.Operation<types.GetExperimentOutput>
+end
+
+function C:getExperimentRun(input: types.GetExperimentRunInput, options?: base_client.InvokeOptions): async.Operation<types.GetExperimentRunOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetExperimentRun as schema.OperationSchema, input, options) as async.Operation<types.GetExperimentRunOutput>
+end
+
 function C:getIntegration(input: types.GetIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.GetIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIntegration as schema.OperationSchema, input, options) as async.Operation<types.GetIntegrationOutput>
 end
@@ -244,8 +320,20 @@ function C:getIntelligenceConfiguration(input: types.GetIntelligenceConfiguratio
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIntelligenceConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetIntelligenceConfigurationOutput>
 end
 
+function C:getLookup(input: types.GetLookupInput, options?: base_client.InvokeOptions): async.Operation<types.GetLookupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetLookup as schema.OperationSchema, input, options) as async.Operation<types.GetLookupOutput>
+end
+
+function C:getLookupData(input: types.GetLookupDataInput, options?: base_client.InvokeOptions): async.Operation<types.GetLookupDataOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetLookupData as schema.OperationSchema, input, options) as async.Operation<types.GetLookupDataOutput>
+end
+
 function C:getOmniDashboard(input: types.GetOmniDashboardInput, options?: base_client.InvokeOptions): async.Operation<types.GetOmniDashboardOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetOmniDashboard as schema.OperationSchema, input, options) as async.Operation<types.GetOmniDashboardOutput>
+end
+
+function C:getOmniSlo(input: types.GetOmniSloInput, options?: base_client.InvokeOptions): async.Operation<types.GetOmniSloOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetOmniSlo as schema.OperationSchema, input, options) as async.Operation<types.GetOmniSloOutput>
 end
 
 function C:getSpace(input: types.GetSpaceInput, options?: base_client.InvokeOptions): async.Operation<types.GetSpaceOutput>
@@ -280,6 +368,10 @@ function C:listAlerts(input: types.ListAlertsInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAlerts as schema.OperationSchema, input, options) as async.Operation<types.ListAlertsOutput>
 end
 
+function C:listAnomalies(input: types.ListAnomaliesInput, options?: base_client.InvokeOptions): async.Operation<types.ListAnomaliesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAnomalies as schema.OperationSchema, input, options) as async.Operation<types.ListAnomaliesOutput>
+end
+
 function C:listDomainAccessGrantsForOrganization(input: types.ListDomainAccessGrantsForOrganizationInput, options?: base_client.InvokeOptions): async.Operation<types.ListDomainAccessGrantsForOrganizationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDomainAccessGrantsForOrganization as schema.OperationSchema, input, options) as async.Operation<types.ListDomainAccessGrantsForOrganizationOutput>
 end
@@ -288,12 +380,32 @@ function C:listDomains(input: types.ListDomainsInput, options?: base_client.Invo
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDomains as schema.OperationSchema, input, options) as async.Operation<types.ListDomainsOutput>
 end
 
+function C:listExperimentRuns(input: types.ListExperimentRunsInput, options?: base_client.InvokeOptions): async.Operation<types.ListExperimentRunsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListExperimentRuns as schema.OperationSchema, input, options) as async.Operation<types.ListExperimentRunsOutput>
+end
+
+function C:listExperiments(input: types.ListExperimentsInput, options?: base_client.InvokeOptions): async.Operation<types.ListExperimentsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListExperiments as schema.OperationSchema, input, options) as async.Operation<types.ListExperimentsOutput>
+end
+
 function C:listIntegrations(input: types.ListIntegrationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListIntegrationsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIntegrations as schema.OperationSchema, input, options) as async.Operation<types.ListIntegrationsOutput>
 end
 
+function C:listLookups(input: types.ListLookupsInput, options?: base_client.InvokeOptions): async.Operation<types.ListLookupsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListLookups as schema.OperationSchema, input, options) as async.Operation<types.ListLookupsOutput>
+end
+
+function C:listObservations(input: types.ListObservationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListObservationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListObservations as schema.OperationSchema, input, options) as async.Operation<types.ListObservationsOutput>
+end
+
 function C:listOmniDashboards(input: types.ListOmniDashboardsInput, options?: base_client.InvokeOptions): async.Operation<types.ListOmniDashboardsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOmniDashboards as schema.OperationSchema, input, options) as async.Operation<types.ListOmniDashboardsOutput>
+end
+
+function C:listOmniSlos(input: types.ListOmniSlosInput, options?: base_client.InvokeOptions): async.Operation<types.ListOmniSlosOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOmniSlos as schema.OperationSchema, input, options) as async.Operation<types.ListOmniSlosOutput>
 end
 
 function C:listSpaces(input: types.ListSpacesInput, options?: base_client.InvokeOptions): async.Operation<types.ListSpacesOutput>
@@ -316,12 +428,20 @@ function C:listViews(input: types.ListViewsInput, options?: base_client.InvokeOp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListViews as schema.OperationSchema, input, options) as async.Operation<types.ListViewsOutput>
 end
 
+function C:putExperimentRunResults(input: types.PutExperimentRunResultsInput, options?: base_client.InvokeOptions): async.Operation<types.PutExperimentRunResultsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutExperimentRunResults as schema.OperationSchema, input, options) as async.Operation<types.PutExperimentRunResultsOutput>
+end
+
 function C:putIntelligenceConfiguration(input: types.PutIntelligenceConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutIntelligenceConfigurationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutIntelligenceConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutIntelligenceConfigurationOutput>
 end
 
 function C:searchPrincipals(input: types.SearchPrincipalsInput, options?: base_client.InvokeOptions): async.Operation<types.SearchPrincipalsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchPrincipals as schema.OperationSchema, input, options) as async.Operation<types.SearchPrincipalsOutput>
+end
+
+function C:startExperimentRun(input: types.StartExperimentRunInput, options?: base_client.InvokeOptions): async.Operation<types.StartExperimentRunOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartExperimentRun as schema.OperationSchema, input, options) as async.Operation<types.StartExperimentRunOutput>
 end
 
 function C:startTelemetryQuery(input: types.StartTelemetryQueryInput, options?: base_client.InvokeOptions): async.Operation<types.StartTelemetryQueryOutput>
@@ -332,12 +452,20 @@ function C:startTelemetryQuerySession(input: types.StartTelemetryQuerySessionInp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartTelemetryQuerySession as schema.OperationSchema, input, options) as async.Operation<types.StartTelemetryQuerySessionOutput>
 end
 
+function C:stopExperimentRun(input: types.StopExperimentRunInput, options?: base_client.InvokeOptions): async.Operation<types.StopExperimentRunOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopExperimentRun as schema.OperationSchema, input, options) as async.Operation<types.StopExperimentRunOutput>
+end
+
 function C:stopTelemetryQuery(input: types.StopTelemetryQueryInput, options?: base_client.InvokeOptions): async.Operation<types.StopTelemetryQueryOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopTelemetryQuery as schema.OperationSchema, input, options) as async.Operation<types.StopTelemetryQueryOutput>
 end
 
 function C:stopTelemetryQuerySession(input: types.StopTelemetryQuerySessionInput, options?: base_client.InvokeOptions): async.Operation<types.StopTelemetryQuerySessionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopTelemetryQuerySession as schema.OperationSchema, input, options) as async.Operation<types.StopTelemetryQuerySessionOutput>
+end
+
+function C:submitFeedback(input: types.SubmitFeedbackInput, options?: base_client.InvokeOptions): async.Operation<types.SubmitFeedbackOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SubmitFeedback as schema.OperationSchema, input, options) as async.Operation<types.SubmitFeedbackOutput>
 end
 
 function C:updateAccessProfile(input: types.UpdateAccessProfileInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAccessProfileOutput>
@@ -356,12 +484,24 @@ function C:updateDomainForOrganization(input: types.UpdateDomainForOrganizationI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateDomainForOrganization as schema.OperationSchema, input, options) as async.Operation<types.UpdateDomainForOrganizationOutput>
 end
 
+function C:updateExperiment(input: types.UpdateExperimentInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateExperimentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateExperiment as schema.OperationSchema, input, options) as async.Operation<types.UpdateExperimentOutput>
+end
+
 function C:updateIntegration(input: types.UpdateIntegrationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateIntegrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateIntegration as schema.OperationSchema, input, options) as async.Operation<types.UpdateIntegrationOutput>
 end
 
+function C:updateLookup(input: types.UpdateLookupInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateLookupOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateLookup as schema.OperationSchema, input, options) as async.Operation<types.UpdateLookupOutput>
+end
+
 function C:updateOmniDashboard(input: types.UpdateOmniDashboardInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateOmniDashboardOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateOmniDashboard as schema.OperationSchema, input, options) as async.Operation<types.UpdateOmniDashboardOutput>
+end
+
+function C:updateOmniSlo(input: types.UpdateOmniSloInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateOmniSloOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateOmniSlo as schema.OperationSchema, input, options) as async.Operation<types.UpdateOmniSloOutput>
 end
 
 function C:updateSpace(input: types.UpdateSpaceInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSpaceOutput>

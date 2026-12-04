@@ -27,6 +27,7 @@ local record Client
     createConnector: function(Client, types.CreateConnectorInput, ? base_client.InvokeOptions): async.Operation<types.CreateConnectorOutput>
     createLaunchConfigurationTemplate: function(Client, types.CreateLaunchConfigurationTemplateInput, ? base_client.InvokeOptions): async.Operation<types.CreateLaunchConfigurationTemplateOutput>
     createNetworkMigrationDefinition: function(Client, types.CreateNetworkMigrationDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.CreateNetworkMigrationDefinitionOutput>
+    createRemoteSourceAction: function(Client, types.CreateRemoteSourceActionInput, ? base_client.InvokeOptions): async.Operation<types.CreateRemoteSourceActionOutput>
     createReplicationConfigurationTemplate: function(Client, types.CreateReplicationConfigurationTemplateInput, ? base_client.InvokeOptions): async.Operation<types.CreateReplicationConfigurationTemplateOutput>
     createWave: function(Client, types.CreateWaveInput, ? base_client.InvokeOptions): async.Operation<types.CreateWaveOutput>
     deleteApplication: function(Client, types.DeleteApplicationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteApplicationOutput>
@@ -34,6 +35,7 @@ local record Client
     deleteJob: function(Client, types.DeleteJobInput, ? base_client.InvokeOptions): async.Operation<types.DeleteJobOutput>
     deleteLaunchConfigurationTemplate: function(Client, types.DeleteLaunchConfigurationTemplateInput, ? base_client.InvokeOptions): async.Operation<types.DeleteLaunchConfigurationTemplateOutput>
     deleteNetworkMigrationDefinition: function(Client, types.DeleteNetworkMigrationDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteNetworkMigrationDefinitionOutput>
+    deleteRemoteSourceAction: function(Client, types.DeleteRemoteSourceActionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRemoteSourceActionOutput>
     deleteReplicationConfigurationTemplate: function(Client, types.DeleteReplicationConfigurationTemplateInput, ? base_client.InvokeOptions): async.Operation<types.DeleteReplicationConfigurationTemplateOutput>
     deleteSourceServer: function(Client, types.DeleteSourceServerInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSourceServerOutput>
     deleteVcenterClient: function(Client, types.DeleteVcenterClientInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVcenterClientOutput>
@@ -49,6 +51,7 @@ local record Client
     disconnectFromService: function(Client, types.DisconnectFromServiceInput, ? base_client.InvokeOptions): async.Operation<types.DisconnectFromServiceOutput>
     finalizeCutover: function(Client, types.FinalizeCutoverInput, ? base_client.InvokeOptions): async.Operation<types.FinalizeCutoverOutput>
     getLaunchConfiguration: function(Client, types.GetLaunchConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetLaunchConfigurationOutput>
+    getLaunchConfigurationDefaults: function(Client, types.GetLaunchConfigurationDefaultsInput, ? base_client.InvokeOptions): async.Operation<types.GetLaunchConfigurationDefaultsOutput>
     getNetworkMigrationDefinition: function(Client, types.GetNetworkMigrationDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.GetNetworkMigrationDefinitionOutput>
     getNetworkMigrationMapperSegmentConstruct: function(Client, types.GetNetworkMigrationMapperSegmentConstructInput, ? base_client.InvokeOptions): async.Operation<types.GetNetworkMigrationMapperSegmentConstructOutput>
     getReplicationConfiguration: function(Client, types.GetReplicationConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetReplicationConfigurationOutput>
@@ -69,10 +72,15 @@ local record Client
     listNetworkMigrationDeployedStacks: function(Client, types.ListNetworkMigrationDeployedStacksInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationDeployedStacksOutput>
     listNetworkMigrationDeployments: function(Client, types.ListNetworkMigrationDeploymentsInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationDeploymentsOutput>
     listNetworkMigrationExecutions: function(Client, types.ListNetworkMigrationExecutionsInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationExecutionsOutput>
+    listNetworkMigrationInsights: function(Client, types.ListNetworkMigrationInsightsInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationInsightsOutput>
     listNetworkMigrationMapperSegmentConstructs: function(Client, types.ListNetworkMigrationMapperSegmentConstructsInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationMapperSegmentConstructsOutput>
     listNetworkMigrationMapperSegments: function(Client, types.ListNetworkMigrationMapperSegmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationMapperSegmentsOutput>
     listNetworkMigrationMappings: function(Client, types.ListNetworkMigrationMappingsInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationMappingsOutput>
     listNetworkMigrationMappingUpdates: function(Client, types.ListNetworkMigrationMappingUpdatesInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationMappingUpdatesOutput>
+    listRemoteSourceActionInvocationResults: function(Client, types.ListRemoteSourceActionInvocationResultsInput, ? base_client.InvokeOptions): async.Operation<types.ListRemoteSourceActionInvocationResultsOutput>
+    listRemoteSourceActionInvocations: function(Client, types.ListRemoteSourceActionInvocationsInput, ? base_client.InvokeOptions): async.Operation<types.ListRemoteSourceActionInvocationsOutput>
+    listRemoteSourceActionJobs: function(Client, types.ListRemoteSourceActionJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListRemoteSourceActionJobsOutput>
+    listRemoteSourceActions: function(Client, types.ListRemoteSourceActionsInput, ? base_client.InvokeOptions): async.Operation<types.ListRemoteSourceActionsOutput>
     listSourceServerActions: function(Client, types.ListSourceServerActionsInput, ? base_client.InvokeOptions): async.Operation<types.ListSourceServerActionsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     listTemplateActions: function(Client, types.ListTemplateActionsInput, ? base_client.InvokeOptions): async.Operation<types.ListTemplateActionsOutput>
@@ -94,6 +102,7 @@ local record Client
     startNetworkMigrationDeployment: function(Client, types.StartNetworkMigrationDeploymentInput, ? base_client.InvokeOptions): async.Operation<types.StartNetworkMigrationDeploymentOutput>
     startNetworkMigrationMapping: function(Client, types.StartNetworkMigrationMappingInput, ? base_client.InvokeOptions): async.Operation<types.StartNetworkMigrationMappingOutput>
     startNetworkMigrationMappingUpdate: function(Client, types.StartNetworkMigrationMappingUpdateInput, ? base_client.InvokeOptions): async.Operation<types.StartNetworkMigrationMappingUpdateOutput>
+    startRemoteSourceActionJob: function(Client, types.StartRemoteSourceActionJobInput, ? base_client.InvokeOptions): async.Operation<types.StartRemoteSourceActionJobOutput>
     startReplication: function(Client, types.StartReplicationInput, ? base_client.InvokeOptions): async.Operation<types.StartReplicationOutput>
     startTest: function(Client, types.StartTestInput, ? base_client.InvokeOptions): async.Operation<types.StartTestOutput>
     stopReplication: function(Client, types.StopReplicationInput, ? base_client.InvokeOptions): async.Operation<types.StopReplicationOutput>
@@ -105,9 +114,11 @@ local record Client
     updateApplication: function(Client, types.UpdateApplicationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateApplicationOutput>
     updateConnector: function(Client, types.UpdateConnectorInput, ? base_client.InvokeOptions): async.Operation<types.UpdateConnectorOutput>
     updateLaunchConfiguration: function(Client, types.UpdateLaunchConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLaunchConfigurationOutput>
+    updateLaunchConfigurationDefaults: function(Client, types.UpdateLaunchConfigurationDefaultsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLaunchConfigurationDefaultsOutput>
     updateLaunchConfigurationTemplate: function(Client, types.UpdateLaunchConfigurationTemplateInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLaunchConfigurationTemplateOutput>
     updateNetworkMigrationDefinition: function(Client, types.UpdateNetworkMigrationDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateNetworkMigrationDefinitionOutput>
     updateNetworkMigrationMapperSegment: function(Client, types.UpdateNetworkMigrationMapperSegmentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateNetworkMigrationMapperSegmentOutput>
+    updateRemoteSourceAction: function(Client, types.UpdateRemoteSourceActionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRemoteSourceActionOutput>
     updateReplicationConfiguration: function(Client, types.UpdateReplicationConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateReplicationConfigurationOutput>
     updateReplicationConfigurationTemplate: function(Client, types.UpdateReplicationConfigurationTemplateInput, ? base_client.InvokeOptions): async.Operation<types.UpdateReplicationConfigurationTemplateOutput>
     updateSourceServer: function(Client, types.UpdateSourceServerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSourceServerOutput>
@@ -193,6 +204,10 @@ function C:createNetworkMigrationDefinition(input: types.CreateNetworkMigrationD
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateNetworkMigrationDefinition as schema.OperationSchema, input, options) as async.Operation<types.CreateNetworkMigrationDefinitionOutput>
 end
 
+function C:createRemoteSourceAction(input: types.CreateRemoteSourceActionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateRemoteSourceActionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateRemoteSourceAction as schema.OperationSchema, input, options) as async.Operation<types.CreateRemoteSourceActionOutput>
+end
+
 function C:createReplicationConfigurationTemplate(input: types.CreateReplicationConfigurationTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.CreateReplicationConfigurationTemplateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateReplicationConfigurationTemplate as schema.OperationSchema, input, options) as async.Operation<types.CreateReplicationConfigurationTemplateOutput>
 end
@@ -219,6 +234,10 @@ end
 
 function C:deleteNetworkMigrationDefinition(input: types.DeleteNetworkMigrationDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteNetworkMigrationDefinitionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteNetworkMigrationDefinition as schema.OperationSchema, input, options) as async.Operation<types.DeleteNetworkMigrationDefinitionOutput>
+end
+
+function C:deleteRemoteSourceAction(input: types.DeleteRemoteSourceActionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteRemoteSourceActionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteRemoteSourceAction as schema.OperationSchema, input, options) as async.Operation<types.DeleteRemoteSourceActionOutput>
 end
 
 function C:deleteReplicationConfigurationTemplate(input: types.DeleteReplicationConfigurationTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteReplicationConfigurationTemplateOutput>
@@ -279,6 +298,10 @@ end
 
 function C:getLaunchConfiguration(input: types.GetLaunchConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetLaunchConfigurationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetLaunchConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetLaunchConfigurationOutput>
+end
+
+function C:getLaunchConfigurationDefaults(input: types.GetLaunchConfigurationDefaultsInput, options?: base_client.InvokeOptions): async.Operation<types.GetLaunchConfigurationDefaultsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetLaunchConfigurationDefaults as schema.OperationSchema, input, options) as async.Operation<types.GetLaunchConfigurationDefaultsOutput>
 end
 
 function C:getNetworkMigrationDefinition(input: types.GetNetworkMigrationDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.GetNetworkMigrationDefinitionOutput>
@@ -361,6 +384,10 @@ function C:listNetworkMigrationExecutions(input: types.ListNetworkMigrationExecu
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListNetworkMigrationExecutions as schema.OperationSchema, input, options) as async.Operation<types.ListNetworkMigrationExecutionsOutput>
 end
 
+function C:listNetworkMigrationInsights(input: types.ListNetworkMigrationInsightsInput, options?: base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationInsightsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListNetworkMigrationInsights as schema.OperationSchema, input, options) as async.Operation<types.ListNetworkMigrationInsightsOutput>
+end
+
 function C:listNetworkMigrationMapperSegmentConstructs(input: types.ListNetworkMigrationMapperSegmentConstructsInput, options?: base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationMapperSegmentConstructsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListNetworkMigrationMapperSegmentConstructs as schema.OperationSchema, input, options) as async.Operation<types.ListNetworkMigrationMapperSegmentConstructsOutput>
 end
@@ -375,6 +402,22 @@ end
 
 function C:listNetworkMigrationMappingUpdates(input: types.ListNetworkMigrationMappingUpdatesInput, options?: base_client.InvokeOptions): async.Operation<types.ListNetworkMigrationMappingUpdatesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListNetworkMigrationMappingUpdates as schema.OperationSchema, input, options) as async.Operation<types.ListNetworkMigrationMappingUpdatesOutput>
+end
+
+function C:listRemoteSourceActionInvocationResults(input: types.ListRemoteSourceActionInvocationResultsInput, options?: base_client.InvokeOptions): async.Operation<types.ListRemoteSourceActionInvocationResultsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListRemoteSourceActionInvocationResults as schema.OperationSchema, input, options) as async.Operation<types.ListRemoteSourceActionInvocationResultsOutput>
+end
+
+function C:listRemoteSourceActionInvocations(input: types.ListRemoteSourceActionInvocationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListRemoteSourceActionInvocationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListRemoteSourceActionInvocations as schema.OperationSchema, input, options) as async.Operation<types.ListRemoteSourceActionInvocationsOutput>
+end
+
+function C:listRemoteSourceActionJobs(input: types.ListRemoteSourceActionJobsInput, options?: base_client.InvokeOptions): async.Operation<types.ListRemoteSourceActionJobsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListRemoteSourceActionJobs as schema.OperationSchema, input, options) as async.Operation<types.ListRemoteSourceActionJobsOutput>
+end
+
+function C:listRemoteSourceActions(input: types.ListRemoteSourceActionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListRemoteSourceActionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListRemoteSourceActions as schema.OperationSchema, input, options) as async.Operation<types.ListRemoteSourceActionsOutput>
 end
 
 function C:listSourceServerActions(input: types.ListSourceServerActionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListSourceServerActionsOutput>
@@ -461,6 +504,10 @@ function C:startNetworkMigrationMappingUpdate(input: types.StartNetworkMigration
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartNetworkMigrationMappingUpdate as schema.OperationSchema, input, options) as async.Operation<types.StartNetworkMigrationMappingUpdateOutput>
 end
 
+function C:startRemoteSourceActionJob(input: types.StartRemoteSourceActionJobInput, options?: base_client.InvokeOptions): async.Operation<types.StartRemoteSourceActionJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartRemoteSourceActionJob as schema.OperationSchema, input, options) as async.Operation<types.StartRemoteSourceActionJobOutput>
+end
+
 function C:startReplication(input: types.StartReplicationInput, options?: base_client.InvokeOptions): async.Operation<types.StartReplicationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartReplication as schema.OperationSchema, input, options) as async.Operation<types.StartReplicationOutput>
 end
@@ -505,6 +552,10 @@ function C:updateLaunchConfiguration(input: types.UpdateLaunchConfigurationInput
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateLaunchConfiguration as schema.OperationSchema, input, options) as async.Operation<types.UpdateLaunchConfigurationOutput>
 end
 
+function C:updateLaunchConfigurationDefaults(input: types.UpdateLaunchConfigurationDefaultsInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateLaunchConfigurationDefaultsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateLaunchConfigurationDefaults as schema.OperationSchema, input, options) as async.Operation<types.UpdateLaunchConfigurationDefaultsOutput>
+end
+
 function C:updateLaunchConfigurationTemplate(input: types.UpdateLaunchConfigurationTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateLaunchConfigurationTemplateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateLaunchConfigurationTemplate as schema.OperationSchema, input, options) as async.Operation<types.UpdateLaunchConfigurationTemplateOutput>
 end
@@ -515,6 +566,10 @@ end
 
 function C:updateNetworkMigrationMapperSegment(input: types.UpdateNetworkMigrationMapperSegmentInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateNetworkMigrationMapperSegmentOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateNetworkMigrationMapperSegment as schema.OperationSchema, input, options) as async.Operation<types.UpdateNetworkMigrationMapperSegmentOutput>
+end
+
+function C:updateRemoteSourceAction(input: types.UpdateRemoteSourceActionInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateRemoteSourceActionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateRemoteSourceAction as schema.OperationSchema, input, options) as async.Operation<types.UpdateRemoteSourceActionOutput>
 end
 
 function C:updateReplicationConfiguration(input: types.UpdateReplicationConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateReplicationConfigurationOutput>

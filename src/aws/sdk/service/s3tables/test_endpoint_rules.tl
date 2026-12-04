@@ -8,6 +8,39 @@ local endpoint = require("smithy.endpoint")
 local ruleset = require("aws.sdk.service.s3tables.endpoint_rules")
 
 describe("endpoint rules", function()
+    it("For custom endpoint with region not set and fips disabled", function()
+        local params = {
+            Endpoint = "https://example.com",
+            UseFIPS = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://example.com", result.url)
+    end)
+
+    it("For custom endpoint with fips enabled", function()
+        local params = {
+            Endpoint = "https://example.com",
+            UseFIPS = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid Configuration: FIPS and custom endpoint are not supported", err)
+    end)
+
+    it("For custom endpoint with fips disabled and dualstack enabled", function()
+        local params = {
+            Endpoint = "https://example.com",
+            UseFIPS = false,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid Configuration: Dualstack and custom endpoint are not supported", err)
+    end)
+
     it("For region us-east-1 with FIPS enabled and DualStack enabled", function()
         local params = {
             Region = "us-east-1",
@@ -52,92 +85,70 @@ describe("endpoint rules", function()
         assert.are.equal("https://s3tables.us-east-1.amazonaws.com", result.url)
     end)
 
-    it("For region cn-north-1 with FIPS enabled and DualStack enabled", function()
+    it("For region cn-northwest-1 with FIPS enabled and DualStack enabled", function()
         local params = {
-            Region = "cn-north-1",
+            Region = "cn-northwest-1",
             UseFIPS = true,
             UseDualStack = true,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://s3tables-fips.cn-north-1.api.amazonwebservices.com.cn", result.url)
+        assert.are.equal("https://s3tables-fips.cn-northwest-1.api.amazonwebservices.com.cn", result.url)
     end)
 
-    it("For region cn-north-1 with FIPS enabled and DualStack disabled", function()
+    it("For region cn-northwest-1 with FIPS enabled and DualStack disabled", function()
         local params = {
-            Region = "cn-north-1",
+            Region = "cn-northwest-1",
             UseFIPS = true,
             UseDualStack = false,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://s3tables-fips.cn-north-1.amazonaws.com.cn", result.url)
+        assert.are.equal("https://s3tables-fips.cn-northwest-1.amazonaws.com.cn", result.url)
     end)
 
-    it("For region cn-north-1 with FIPS disabled and DualStack enabled", function()
+    it("For region cn-northwest-1 with FIPS disabled and DualStack enabled", function()
         local params = {
-            Region = "cn-north-1",
+            Region = "cn-northwest-1",
             UseFIPS = false,
             UseDualStack = true,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://s3tables.cn-north-1.api.amazonwebservices.com.cn", result.url)
+        assert.are.equal("https://s3tables.cn-northwest-1.api.amazonwebservices.com.cn", result.url)
     end)
 
-    it("For region cn-north-1 with FIPS disabled and DualStack disabled", function()
+    it("For region cn-northwest-1 with FIPS disabled and DualStack disabled", function()
         local params = {
-            Region = "cn-north-1",
+            Region = "cn-northwest-1",
             UseFIPS = false,
             UseDualStack = false,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://s3tables.cn-north-1.amazonaws.com.cn", result.url)
+        assert.are.equal("https://s3tables.cn-northwest-1.amazonaws.com.cn", result.url)
     end)
 
-    it("For region us-gov-east-1 with FIPS enabled and DualStack enabled", function()
+    it("For region eusc-de-east-1 with FIPS enabled and DualStack disabled", function()
         local params = {
-            Region = "us-gov-east-1",
-            UseFIPS = true,
-            UseDualStack = true,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://s3tables-fips.us-gov-east-1.api.aws", result.url)
-    end)
-
-    it("For region us-gov-east-1 with FIPS enabled and DualStack disabled", function()
-        local params = {
-            Region = "us-gov-east-1",
+            Region = "eusc-de-east-1",
             UseFIPS = true,
             UseDualStack = false,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://s3tables-fips.us-gov-east-1.amazonaws.com", result.url)
+        assert.are.equal("https://s3tables-fips.eusc-de-east-1.amazonaws.eu", result.url)
     end)
 
-    it("For region us-gov-east-1 with FIPS disabled and DualStack enabled", function()
+    it("For region eusc-de-east-1 with FIPS disabled and DualStack disabled", function()
         local params = {
-            Region = "us-gov-east-1",
-            UseFIPS = false,
-            UseDualStack = true,
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://s3tables.us-gov-east-1.api.aws", result.url)
-    end)
-
-    it("For region us-gov-east-1 with FIPS disabled and DualStack disabled", function()
-        local params = {
-            Region = "us-gov-east-1",
+            Region = "eusc-de-east-1",
             UseFIPS = false,
             UseDualStack = false,
         }
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://s3tables.us-gov-east-1.amazonaws.com", result.url)
+        assert.are.equal("https://s3tables.eusc-de-east-1.amazonaws.eu", result.url)
     end)
 
     it("For region us-iso-east-1 with FIPS enabled and DualStack disabled", function()
@@ -184,53 +195,92 @@ describe("endpoint rules", function()
         assert.are.equal("https://s3tables.us-isob-east-1.sc2s.sgov.gov", result.url)
     end)
 
-    it("For custom endpoint with region set and fips disabled and dualstack disabled", function()
+    it("For region eu-isoe-west-1 with FIPS enabled and DualStack disabled", function()
         local params = {
-            Region = "us-east-1",
-            UseFIPS = false,
-            UseDualStack = false,
-            Endpoint = "https://example.com",
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://example.com", result.url)
-    end)
-
-    it("For custom endpoint with region not set and fips disabled and dualstack disabled", function()
-        local params = {
-            UseFIPS = false,
-            UseDualStack = false,
-            Endpoint = "https://example.com",
-        }
-        local result, err = endpoint.resolve(ruleset, params)
-        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
-        assert.are.equal("https://example.com", result.url)
-    end)
-
-    it("For custom endpoint with fips enabled and dualstack disabled", function()
-        local params = {
-            Region = "us-east-1",
+            Region = "eu-isoe-west-1",
             UseFIPS = true,
             UseDualStack = false,
-            Endpoint = "https://example.com",
         }
         local result, err = endpoint.resolve(ruleset, params)
-        assert.is_nil(result, "expected error but got result")
-        assert.is_not_nil(err, "expected error but got nil")
-        assert.are.equal("Invalid Configuration: FIPS and custom endpoint are not supported", err)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables-fips.eu-isoe-west-1.cloud.adc-e.uk", result.url)
     end)
 
-    it("For custom endpoint with fips disabled and dualstack enabled", function()
+    it("For region eu-isoe-west-1 with FIPS disabled and DualStack disabled", function()
         local params = {
-            Region = "us-east-1",
+            Region = "eu-isoe-west-1",
             UseFIPS = false,
-            UseDualStack = true,
-            Endpoint = "https://example.com",
+            UseDualStack = false,
         }
         local result, err = endpoint.resolve(ruleset, params)
-        assert.is_nil(result, "expected error but got result")
-        assert.is_not_nil(err, "expected error but got nil")
-        assert.are.equal("Invalid Configuration: Dualstack and custom endpoint are not supported", err)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables.eu-isoe-west-1.cloud.adc-e.uk", result.url)
+    end)
+
+    it("For region us-isof-south-1 with FIPS enabled and DualStack disabled", function()
+        local params = {
+            Region = "us-isof-south-1",
+            UseFIPS = true,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables-fips.us-isof-south-1.csp.hci.ic.gov", result.url)
+    end)
+
+    it("For region us-isof-south-1 with FIPS disabled and DualStack disabled", function()
+        local params = {
+            Region = "us-isof-south-1",
+            UseFIPS = false,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables.us-isof-south-1.csp.hci.ic.gov", result.url)
+    end)
+
+    it("For region us-gov-west-1 with FIPS enabled and DualStack enabled", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = true,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables-fips.us-gov-west-1.api.aws", result.url)
+    end)
+
+    it("For region us-gov-west-1 with FIPS enabled and DualStack disabled", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = true,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables-fips.us-gov-west-1.amazonaws.com", result.url)
+    end)
+
+    it("For region us-gov-west-1 with FIPS disabled and DualStack enabled", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = false,
+            UseDualStack = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables.us-gov-west-1.api.aws", result.url)
+    end)
+
+    it("For region us-gov-west-1 with FIPS disabled and DualStack disabled", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = false,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables.us-gov-west-1.amazonaws.com", result.url)
     end)
 
     it("Missing region", function()
@@ -239,6 +289,369 @@ describe("endpoint rules", function()
         assert.is_nil(result, "expected error but got result")
         assert.is_not_nil(err, "expected error but got nil")
         assert.are.equal("Invalid Configuration: Missing Region", err)
+    end)
+
+    it("A data-plane operation in us-east-1 takes the account label from the addressed ARN", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-east-1:111122223333:bucket/example-bucket/table/example-table",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://111122223333.putrows.s3tables-data.us-east-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "s3tables",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("The data-plane namespace is dual-stack only, so UseDualStack=true resolves identically", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-east-1:111122223333:bucket/example-bucket/table/example-table",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://111122223333.putrows.s3tables-data.us-east-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "s3tables",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("PutRows data-plane operation in the aws-cn partition", function()
+        local params = {
+            Region = "cn-north-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws-cn:s3tables:cn-north-1:111122223333:bucket/example-bucket/table/example-table",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://111122223333.putrows.s3tables-data.cn-north-1.api.amazonwebservices.com.cn", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "s3tables",
+            signingRegion = "cn-north-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("PutRows data-plane operation in the aws-us-gov partition (non-FIPS)", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws-us-gov:s3tables:us-gov-west-1:111122223333:bucket/example-bucket",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://111122223333.putrows.s3tables-data.us-gov-west-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "s3tables",
+            signingRegion = "us-gov-west-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("PutRows data-plane operation with FIPS resolves to the -fips host (aws-us-gov)", function()
+        local params = {
+            Region = "us-gov-west-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws-us-gov:s3tables:us-gov-west-1:111122223333:bucket/example-bucket",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://111122223333.putrows.s3tables-data-fips.us-gov-west-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "s3tables",
+            signingRegion = "us-gov-west-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("PutRows data-plane operation with FIPS resolves to the -fips host (commercial aws)", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-east-1:111122223333:bucket/example-bucket/table/example-table",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://111122223333.putrows.s3tables-data-fips.us-east-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            authSchemes = {
+            {
+            name = "sigv4",
+            signingName = "s3tables",
+            signingRegion = "us-east-1",
+        },
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("With no ARN in the request there is no account label, so resolution fails", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID", err)
+    end)
+
+    it("An ARN with no account fails rather than dropping the label", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-east-1::bucket/example-bucket",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID", err)
+    end)
+
+    it("An ARN from another service is not a source of account labels", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3:us-east-1:111122223333:accesspoint/example",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID", err)
+    end)
+
+    it("An unparseable ARN fails rather than dropping the label", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "example-bucket",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID", err)
+    end)
+
+    it("An ARN account that is not a single host label is rejected", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-east-1:1111.2222:bucket/example-bucket",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID", err)
+    end)
+
+    it("A cross-region ARN is rejected at resolution rather than by the service", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-west-2:111122223333:bucket/example-bucket",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("The addressed ARN is in region us-west-2 but the client is configured for us-east-1", err)
+    end)
+
+    it("A cross-partition ARN names the partition mismatch, not the region", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws-cn:s3tables:cn-north-1:111122223333:bucket/example-bucket",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("The addressed ARN is in partition aws-cn but the client resolves to aws", err)
+    end)
+
+    it("An endpoint override wins for a data-plane operation, which is how alpha and gamma are targeted", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-east-1:111122223333:bucket/example-bucket",
+            Endpoint = "https://s3tables-alpha.us-east-1.amazonaws.com",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables-alpha.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("A gamma override keeps the account label, which its zone serves by wildcard", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-east-1:111122223333:bucket/example-bucket",
+            Endpoint = "https://putrows.s3tables-data-gamma.us-east-1.api.aws",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://111122223333.putrows.s3tables-data-gamma.us-east-1.api.aws", result.url)
+    end)
+
+    it("A path on the override is preserved after the account label", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-east-1:111122223333:bucket/example-bucket",
+            Endpoint = "https://putrows.s3tables-data-gamma.us-east-1.api.aws/base",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://111122223333.putrows.s3tables-data-gamma.us-east-1.api.aws/base", result.url)
+    end)
+
+    it("An override with no usable account fails rather than dropping the label", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = true,
+            TableResourceArn = "arn:aws:s3tables:us-east-1::bucket/example-bucket",
+            Endpoint = "https://putrows.s3tables-data-gamma.us-east-1.api.aws",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID", err)
+    end)
+
+    it("IsPutRowsEndpoint explicitly false stays on the control plane", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            IsPutRowsEndpoint = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("An un-annotated operation leaves IsPutRowsEndpoint unset and stays on the control plane", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://s3tables.us-east-1.amazonaws.com", result.url)
     end)
 
 end)

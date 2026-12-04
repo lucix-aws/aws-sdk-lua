@@ -1490,6 +1490,10 @@ local record M
         "EMAIL_MESSAGE_PLAIN_TEXT_REDACTED"
         "ATTACHMENT"
         "VOICE_RECORDING"
+        "VOICEMAIL_RECORDING"
+        "VOICEMAIL_RECORDING_REDACTED"
+        "VOICEMAIL_ANALYSIS"
+        "VOICEMAIL_ANALYSIS_REDACTED"
     end
 
     -- Information about the attached file.
@@ -1879,6 +1883,10 @@ local record M
         "EMAIL_MESSAGE_PLAIN_TEXT"
         "EMAIL_MESSAGE_PLAIN_TEXT_REDACTED"
         "EMAIL_MESSAGE_REDACTED"
+        "VOICEMAIL_RECORDING"
+        "VOICEMAIL_RECORDING_REDACTED"
+        "VOICEMAIL_ANALYSIS"
+        "VOICEMAIL_ANALYSIS_REDACTED"
     end
 
     -- Well-formed data on a contact, used by agents to complete a contact request. You can have up to 4,096 UTF-8
@@ -2280,30 +2288,119 @@ local record M
         "NOT_IN"
         "ALL_IN"
         "EXACT"
+        "GREATER_THAN"
+        "LESS_THAN"
+        "GREATER_THAN_OR_EQUAL_TO"
+        "LESS_THAN_OR_EQUAL_TO"
+        "EQUAL_TO"
+        "NOT_EQUAL_TO"
+    end
+
+    enum EvaluationFormAiMetricsField
+        "AI_SESSION_IS_HANDED_OFF"
+        "AI_SESSION_SELF_SERVICE_DURATION"
+        "AI_SESSION_GOAL_SUCCESS_RATE"
+        "AI_SESSION_COMPLETENESS_SCORE"
+        "AI_SESSION_FAITHFULNESS_SCORE"
+        "AI_AGENT_MAX_PROMPT_LATENCY"
+        "AI_AGENT_INVOCATION_SUCCESS"
+        "AI_AGENT_GOAL_SUCCESS"
+        "AI_TOOL_MAX_LATENCY"
+        "AI_TOOL_SELECTION_ACCURACY"
+        "AI_TOOL_PARAMETER_ACCURACY"
+        "AI_TOOL_UTILIZATION_ACCURACY"
+    end
+
+    enum EvaluationFormContactField
+        "CATEGORIES"
+        "AGENT_ARN"
+        "QUEUE_ARN"
+        "ROUTING_PROFILE_ARN"
+        "CHANNEL"
+        "INITIATION_METHOD"
+        "IS_QUEUED"
+        "OVERALL_CUSTOMER_SENTIMENT_SCORE"
+        "OVERALL_AGENT_SENTIMENT_SCORE"
+        "CUSTOMER_SENTIMENT_SCORE_WITHOUT_AGENT"
+        "CUSTOMER_SENTIMENT_SCORE_WITH_AGENT"
+        "NON_TALK_TIME"
+        "NON_TALK_TIME_PERCENTAGE"
+        "NUMBER_OF_INTERRUPTIONS"
+        "CONTACT_DURATION"
+        "AGENT_INTERACTION_DURATION"
+        "CUSTOMER_HOLD_TIME"
+        "LONGEST_HOLD_DURATION"
+        "NUMBER_OF_HOLDS"
+        "AGENT_INTERACTION_AND_HOLD_DURATION"
+        "RECORDING_MEDIA_STREAM_TYPES"
+    end
+
+    enum EvaluationFormEvaluationMetadataField
+        "EVALUATION_TYPE"
     end
 
     enum EvaluationFormItemEnablementSourceType
         "QUESTION_REF_ID"
+        "CONTACT"
+        "EVALUATION_METADATA"
+        "FORM_METADATA"
+        "AI_METRICS"
     end
 
     -- An enablement expression source item.
     record EvaluationFormItemEnablementSource
-        -- A type of source item.
+        -- A type of source item. Valid values:
+        -- QUESTION_REF_ID - The answer to another question in the evaluation form.
+        -- CONTACT - Data from the evaluated contact.
+        -- EVALUATION_METADATA - Metadata of the evaluation, such as the evaluation type.
+        -- AI_METRICS - Metrics about AI agents, AI sessions, and AI tools on the contact.
         Type: string
-        -- A referenceId of the source item.
+        -- A referenceId of the source item. Use when Type is QUESTION_REF_ID.
         RefId: string
+        -- The contact field to use as the source, such as CHANNEL, QUEUE_ARN,
+        -- OVERALL_CUSTOMER_SENTIMENT_SCORE, or RECORDING_MEDIA_STREAM_TYPES. Use when
+        -- Type is CONTACT.
+        ContactField: string
+        -- The key of the contact attribute to use as the source. Use when Type is CONTACT.
+        ContactAttributeKey: string
+        -- The key of the contact segment attribute to use as the source. Use when Type is
+        -- CONTACT.
+        SegmentAttributeKey: string
+        -- The evaluation metadata field to use as the source. Use when Type is
+        -- EVALUATION_METADATA.
+        EvaluationMetadataField: string
+        -- The AI metrics field to use as the source. Use when Type is AI_METRICS.
+        AiMetricsField: string
     end
 
     enum EvaluationFormItemEnablementSourceValueType
         "OPTION_REF_ID"
+        "STRING_VALUE"
+        "NUMERIC_VALUE"
+        "BOOLEAN_VALUE"
+        "DATETIME_VALUE"
     end
 
-    -- An enablement expression source value.
+    -- An enablement expression source value. Provide only the value member that matches the specified
+    -- Type.
     record EvaluationFormItemEnablementSourceValue
-        -- A type of source item value.
+        -- A type of source item value. Valid values: OPTION_REF_ID | STRING_VALUE |
+        -- NUMERIC_VALUE | BOOLEAN_VALUE | DATETIME_VALUE.
         Type: string
-        -- A referenceId of the source value.
+        -- A referenceId of the source value. Use when Type is OPTION_REF_ID.
         RefId: string
+        -- A string value to compare against the source. Use when Type is
+        -- STRING_VALUE.
+        StringValue: string
+        -- A numeric value to compare against the source. Use when Type is
+        -- NUMERIC_VALUE.
+        NumericValue: number
+        -- A Boolean value to compare against the source. Use when Type is
+        -- BOOLEAN_VALUE.
+        BooleanValue: boolean
+        -- A date and time value to compare against the source. Use when Type is
+        -- DATETIME_VALUE.
+        DateTimeValue: number
     end
 
     -- An expression that defines a basic building block of conditional enablement.
@@ -2312,7 +2409,10 @@ local record M
         Source: EvaluationFormItemEnablementSource
         -- A list of values from source item.
         Values: {EvaluationFormItemEnablementSourceValue}
-        -- A comparator to be used against list of values.
+        -- A comparator to be used against a list of values. IN, NOT_IN, ALL_IN, and
+        -- EXACT compare sets of values. GREATER_THAN, LESS_THAN,
+        -- GREATER_THAN_OR_EQUAL_TO, and LESS_THAN_OR_EQUAL_TO compare a single numeric or date and
+        -- time value. EQUAL_TO and NOT_EQUAL_TO compare a single value.
         Comparator: string
     end
 
@@ -2350,11 +2450,17 @@ local record M
     enum EvaluationFormQuestionAutomationAnswerSourceType
         "CONTACT_LENS_DATA"
         "GEN_AI"
+        "CONDITION"
     end
 
     -- A question automation answer.
     record EvaluationFormQuestionAutomationAnswerSource
-        -- The automation answer source type.
+        -- The automation answer source type. Valid values:
+        -- CONTACT_LENS_DATA - The answer is based on Contact Lens data, such as rule categories and
+        -- metrics.
+        -- GEN_AI - The answer is generated by generative AI.
+        -- CONDITION - The answer is determined by evaluating the conditions defined in the automation
+        -- rules of the question.
         SourceType: string
     end
 
@@ -2385,6 +2491,7 @@ local record M
         Options: {EvaluationFormMultiSelectQuestionAutomationOption}
         -- Reference IDs of default options.
         DefaultOptionRefIds: {string}
+        -- Automation answer source.
         AnswerSource: EvaluationFormQuestionAutomationAnswerSource
     end
 
@@ -2447,9 +2554,21 @@ local record M
         "LONGEST_HOLD_DURATION"
         "NUMBER_OF_HOLDS"
         "AGENT_INTERACTION_AND_HOLD_DURATION"
+        "AI_SESSION_SELF_SERVICE_DURATION"
+        "AI_SESSION_GOAL_SUCCESS_RATE"
+        "AI_SESSION_COMPLETENESS_SCORE"
+        "AI_SESSION_FAITHFULNESS_SCORE"
+        "AI_AGENT_MAX_PROMPT_LATENCY"
+        "AI_TOOL_MAX_LATENCY"
+        "AI_TOOL_SELECTION_ACCURACY"
+        "AI_TOOL_PARAMETER_ACCURACY"
+        "AI_TOOL_UTILIZATION_ACCURACY"
+        "AI_AGENT_CONVERSATION_TURNS"
+        "AI_AGENT_CONTEXT_FIDELITY_SCORE"
+        "LEX_BOT_INTENTS_SUCCESS_RATE"
     end
 
-    -- Information about the property value used in automation of a numeric questions. Label values are associated with
+    -- Information about the property value used in automation of a numeric question. Label values are associated with
     -- minimum and maximum values for the numeric question.
     -- Sentiment scores have a minimum value of -5 and maximum value of 5.
     -- Duration labels, such as NON_TALK_TIME, CONTACT_DURATION,
@@ -2519,24 +2638,6 @@ local record M
         OptionRefId: string
     end
 
-    -- Information about the automation option of a single select question.
-    record EvaluationFormSingleSelectQuestionAutomationOption
-        -- The automation option based on a rule category for the single select question.
-        RuleCategory: SingleSelectQuestionRuleCategoryAutomation
-    end
-
-    -- Information about the automation configuration in single select questions. Automation options are evaluated in
-    -- order, and the first matched option is applied. If no automation option matches, and there is a default option, then
-    -- the default option is applied.
-    record EvaluationFormSingleSelectQuestionAutomation
-        -- The automation options of the single select question.
-        Options: {EvaluationFormSingleSelectQuestionAutomationOption}
-        -- The identifier of the default answer option, when none of the automation options match the criteria.
-        DefaultOptionRefId: string
-        -- Automation answer source.
-        AnswerSource: EvaluationFormQuestionAutomationAnswerSource
-    end
-
     enum EvaluationFormSingleSelectQuestionDisplayMode
         "DROPDOWN"
         "RADIO"
@@ -2559,16 +2660,6 @@ local record M
         PointsConfiguration: QuestionOptionPointsConfiguration
     end
 
-    -- Information about the options in single select questions.
-    record EvaluationFormSingleSelectQuestionProperties
-        -- The answer options of the single select question.
-        Options: {EvaluationFormSingleSelectQuestionOption}
-        -- The display mode of the single select question.
-        DisplayAs: string
-        -- The display mode of the single select question.
-        Automation: EvaluationFormSingleSelectQuestionAutomation
-    end
-
     -- Information about the automation configuration in text questions.
     record EvaluationFormTextQuestionAutomation
         -- Automation answer source.
@@ -2579,19 +2670,6 @@ local record M
     record EvaluationFormTextQuestionProperties
         -- The automation properties of the text question.
         Automation: EvaluationFormTextQuestionAutomation
-    end
-
-    -- Information about properties for a question in an evaluation form. The question type properties must be either
-    -- for a numeric question or a single select question.
-    record EvaluationFormQuestionTypeProperties
-        -- The properties of the numeric question.
-        Numeric: EvaluationFormNumericQuestionProperties
-        -- The properties of the numeric question.
-        SingleSelect: EvaluationFormSingleSelectQuestionProperties
-        -- The properties of the text question.
-        Text: EvaluationFormTextQuestionProperties
-        -- Properties for multi-select question types.
-        MultiSelect: EvaluationFormMultiSelectQuestionProperties
     end
 
     -- Information about the points configuration for a question.
@@ -2791,6 +2869,12 @@ local record M
         ScoreThresholds: {EvaluationFormScoreThreshold}
     end
 
+    enum EvaluationFormAutomatedParticipantRole
+        "LEX_BOT"
+        "AI_AGENT"
+        "SYSTEM"
+    end
+
     enum ContactInteractionType
         "AGENT"
         "AUTOMATED"
@@ -2801,6 +2885,8 @@ local record M
     record EvaluationFormTargetConfiguration
         -- The contact interaction type for this evaluation form.
         ContactInteractionType: string
+        -- The role of the automated participant that this evaluation form targets. This applies when the ContactInteractionType is AUTOMATED, and identifies which automated participant the evaluation is for, such as an Amazon Lex bot (LEX_BOT), an AI agent (AI_AGENT), or the system (SYSTEM).
+        AutomatedParticipantRole: string
     end
 
     record CreateEvaluationFormOutput
@@ -3839,10 +3925,39 @@ local record M
         Exclusion: NotificationRecipientType
     end
 
+    enum AutoEvaluationParticipantType
+        "AI_AGENT"
+        "LEX_BOT"
+    end
+
+    enum AutoEvaluationParticipantSelectionMode
+        "ALL"
+        "SPECIFIC"
+    end
+
+    -- Specifies which automated participants in a contact to evaluate with an automated evaluation.
+    record AutoEvaluationParticipantSelection
+        -- The type of automated participant to evaluate. If the evaluation form specifies an automated participant
+        -- role, this value must match it.
+        ParticipantType: string
+        -- Whether to evaluate all participants of the specified type in the contact (ALL) or only the
+        -- participants listed in ParticipantIdentifiers (SPECIFIC).
+        SelectionMode: string
+        -- The identifiers of the participants to evaluate. Each entry can be a resource ID or an ARN of an AI agent
+        -- or an Amazon Lex bot alias; version qualifiers are ignored. This field is required when
+        -- SelectionMode is SPECIFIC, and is not supported when SelectionMode is
+        -- ALL.
+        ParticipantIdentifiers: {string}
+    end
+
     -- Information about the submit automated evaluation action.
     record SubmitAutoEvaluationActionDefinition
         -- The identifier of the auto-evaluation enabled form.
         EvaluationFormId: string
+        -- The automated participants in the contact to evaluate. Amazon Connect submits one evaluation for each
+        -- selected participant. This field is required when TriggerEventSource is
+        -- OnAIAgentLogAvailable, and is not supported for any other event source.
+        ParticipantSelection: AutoEvaluationParticipantSelection
     end
 
     -- Information about the task action.
@@ -3990,6 +4105,7 @@ local record M
         "OnSchedulePublish"
         "OnScheduleUpdate"
         "OnScheduleTimeOffRequestActivity"
+        "OnAIAgentLogAvailable"
     end
 
     -- The name of the event source. This field is required if TriggerEventSource is one of the following values:
@@ -4294,6 +4410,10 @@ local record M
         DestinationPhoneNumber: string
         -- The flow identifier for the test.
         FlowId: string
+        -- The language codes that Amazon Connect uses to transcribe the voice call during the test, for example
+        -- en-US. You can specify up to 5 unique codes. If you specify more than one code, Amazon Connect
+        -- identifies the language automatically from those codes.
+        TranscriptionLanguageCodes: {string}
     end
 
     -- Defines the starting point for a test case.
@@ -4311,6 +4431,106 @@ local record M
         "SAVED"
     end
 
+    enum PersonaCommunicationStyle
+        "STANDARD"
+        "VERBOSE"
+        "CONCISE"
+        "TERSE"
+    end
+
+    enum PersonaCooperativeness
+        "NEUTRAL"
+        "COOPERATIVE"
+        "UNCOOPERATIVE"
+    end
+
+    enum PersonaEmotionalState
+        "NEUTRAL"
+        "FRUSTRATED"
+        "ANGRY"
+        "ANXIOUS"
+        "HAPPY"
+        "CONFUSED"
+    end
+
+    enum PersonaVoiceEngine
+        "STANDARD"
+        "NEURAL"
+        "GENERATIVE"
+    end
+
+    -- Defines who the synthetic customer is, including how they communicate, what they know, and how they
+    -- behave.
+    record SyntheticCustomerPersona
+        -- The name of the persona.
+        Name: string
+        -- How the synthetic customer communicates.
+        CommunicationStyle: string
+        -- The language that the synthetic customer uses, for example en-US.
+        Language: string
+        -- The Amazon Polly voice for the synthetic customer, for example Joanna.
+        Voice: string
+        -- The Amazon Polly engine that synthesizes the speech of the synthetic customer. Choose an engine that the
+        -- selected Voice supports. If you don't specify an engine, Amazon Polly uses the standard
+        -- engine.
+        VoiceEngine: string
+        -- The background knowledge that the synthetic customer brings to the conversation.
+        DomainKnowledge: string
+        -- How the synthetic customer feels during the conversation.
+        EmotionalState: string
+        -- How cooperative the synthetic customer is.
+        Cooperativeness: string
+    end
+
+    -- Contains a named value that the synthetic customer provides when asked.
+    record ScenarioKnownInput
+        -- The name of the input, for example ReservationId.
+        InputName: string
+        -- The value of the input.
+        InputValue: string
+    end
+
+    -- Contains the limits that end a synthetic customer simulation.
+    record ScenarioStopConditions
+        -- The maximum number of exchanges between the synthetic customer and your flow. If you don't specify a
+        -- value, the default is 50.
+        MaxTurns: number
+    end
+
+    -- Defines the situation of the synthetic customer, what they're trying to accomplish, and the result that
+    -- counts as success.
+    record SyntheticCustomerScenario
+        -- The name of the scenario.
+        Name: string
+        -- What the synthetic customer is trying to accomplish.
+        Goal: string
+        -- The result that counts as a successful test.
+        ExpectedOutcome: string
+        -- The opening message of the synthetic customer.
+        InitialQuery: string
+        -- The limits that end the simulation if the expected outcome isn't reached.
+        StopConditions: ScenarioStopConditions
+        -- The information that the synthetic customer knows and provides when asked, such as a reservation
+        -- number. You can specify up to 20 inputs.
+        KnownInputs: {ScenarioKnownInput}
+    end
+
+    -- Contains the configuration of an AI-driven synthetic customer that you use to simulate the customer side
+    -- of a test case.
+    record SyntheticCustomerConfiguration
+        -- Specifies whether the test case runs with the AI-driven synthetic customer. If you set this to
+        -- true, the synthetic customer interacts with your flow, and you must include a Persona
+        -- with a Name, and a Scenario with a Name, Goal, and
+        -- ExpectedOutcome, before you publish the test case. If you set this to false, the test
+        -- case runs from its observations. Your Persona and Scenario remain part of the test
+        -- case, so you can turn the synthetic customer back on later, but they aren't used in the test.
+        Enabled: boolean
+        -- Who the synthetic customer is.
+        Persona: SyntheticCustomerPersona
+        -- The situation and goal of the synthetic customer.
+        Scenario: SyntheticCustomerScenario
+    end
+
     record CreateTestCaseInput
         -- The identifier of the Amazon Connect instance.
         InstanceId: string
@@ -4324,6 +4544,12 @@ local record M
         EntryPoint: TestCaseEntryPoint
         -- Defines the initial custom attributes for your test.
         InitializationData: string
+        -- The configuration of an AI-driven synthetic customer that you use to simulate the customer side of the
+        -- test. If you set Enabled to true and the test case status to PUBLISHED,
+        -- you must provide a Persona with a Name, and a Scenario with a
+        -- Name, Goal, and ExpectedOutcome. If the test case status is
+        -- SAVED, you can provide a partial configuration.
+        SyntheticCustomerConfiguration: SyntheticCustomerConfiguration
         -- Indicates the test status as either SAVED or PUBLISHED. The PUBLISHED status will initiate validation on the content. The SAVED status does not initiate validation of the content.
         Status: string
         -- Id of the test case if you want to create it in a replica region using Amazon Connect Global Resiliency
@@ -5939,6 +6165,12 @@ local record M
         Name: string
     end
 
+    -- Information about the voicemails recorded for a voice contact.
+    record VoicemailInfo
+        -- The number of voicemails recorded for the contact. Valid range is 1-3.
+        NumberOfVoicemails: number
+    end
+
     -- Information about Connect Customer Wisdom.
     record WisdomInfo
         -- The Amazon Resource Name (ARN) of the Wisdom session.
@@ -6008,6 +6240,7 @@ local record M
     enum EvaluationQuestionAnswerAnalysisType
         "CONTACT_LENS_DATA"
         "GEN_AI"
+        "CONDITION"
     end
 
     enum EvaluationTranscriptType
@@ -6049,7 +6282,8 @@ local record M
         Status: string
         -- Details about the input used to question automation.
         Input: EvaluationQuestionInputDetails
-        -- Type of analysis used to provide suggested answer.
+        -- Type of analysis used to provide suggested answer. Valid values: CONTACT_LENS_DATA |
+        -- GEN_AI | CONDITION.
         AnalysisType: string
         -- Detailed analysis results.
         AnalysisDetails: EvaluationQuestionAnswerAnalysisDetails
@@ -6068,6 +6302,11 @@ local record M
     enum EvaluationType
         "STANDARD"
         "CALIBRATION"
+    end
+
+    enum EvaluationEnablementStatus
+        "ENABLED"
+        "DISABLED"
     end
 
     -- Information about the evaluation acknowledgement.
@@ -6099,6 +6338,8 @@ local record M
         "SYSTEM"
         "CUSTOM_BOT"
         "CUSTOMER"
+        "LEX_BOT"
+        "AI_AGENT"
     end
 
     -- Information about a contact participant in the evaluation.
@@ -6187,6 +6428,27 @@ local record M
         Value: string
     end
 
+    enum EvaluationItemResolutionStatus
+        "PENDING"
+        "RESOLVED"
+        "FAILED"
+    end
+
+    -- The resolved value of an external source that is used by the conditions in an evaluation form.
+    record EvaluationResolvedSource
+        -- The external source, such as contact data, evaluation metadata, form metadata, or AI metrics.
+        Source: EvaluationFormItemEnablementSource
+        -- The status of resolving the source. Valid values:
+        -- PENDING - The source has not been resolved yet.
+        -- RESOLVED - The source has been resolved.
+        -- FAILED - The source could not be resolved.
+        Status: string
+        -- The resolved values of the source. Present when Status is RESOLVED. Contains one value
+        -- for a single-valued source, any number of values for a multi-valued source, and no values when the source is not
+        -- present on the contact.
+        Values: {EvaluationFormItemEnablementSourceValue}
+    end
+
     enum EvaluationStatus
         "DRAFT"
         "SUBMITTED"
@@ -6218,6 +6480,24 @@ local record M
         EvaluationType: string
         -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
         Tags: {string : string}
+        -- A map of item (section or question) identifiers to their enablement status, computed by the service from each
+        -- item's conditional enablement configuration. Disabled items are excluded from scoring. Valid values:
+        -- ENABLED | DISABLED.
+        ItemEnablementStatus: {string : string}
+        -- The aggregate status of resolving the external source data (such as Contact Lens analysis and AI metrics) that is used by
+        -- conditional enablement in the evaluation. Source data is resolved asynchronously after the evaluation is started.
+        -- While a source is pending or after it fails to resolve, conditions that depend on it evaluate to the item's
+        -- DefaultAction. Valid values:
+        -- PENDING - One or more sources have not been resolved yet. Call
+        -- DescribeContactEvaluation again to get updated ItemEnablementStatus values.
+        -- RESOLVED - All sources have been resolved.
+        -- FAILED - One or more sources could not be resolved. Dependent conditions use the item's
+        -- DefaultAction.
+        SourceResolutionStatus: string
+        -- The resolved values of the external sources (such as contact data, evaluation metadata, form metadata, and AI
+        -- metrics) that are used by the conditions in the evaluation form. You can use these values to evaluate the conditions
+        -- against the current answers without calling DescribeContactEvaluation again.
+        SourceValues: {EvaluationResolvedSource}
     end
 
     -- The flow has not been published.
@@ -7599,6 +7879,9 @@ local record M
         EntryPoint: TestCaseEntryPoint
         -- Defines the test attributes for precise data representation. The value must be a valid JSON string.
         InitializationData: string
+        -- The configuration of the AI-driven synthetic customer that you use to simulate the customer side of the
+        -- test.
+        SyntheticCustomerConfiguration: SyntheticCustomerConfiguration
         -- The description of the test case.
         Description: string
         -- Indicates the test status as either SAVED or PUBLISHED.
@@ -7895,13 +8178,15 @@ local record M
     enum Visibility
         "ALL"
         "ASSIGNED"
+        "PUBLIC"
         "NONE"
     end
 
     -- Contains information about a workspace, which defines the user experience by mapping views to pages.
     record Workspace
         -- Controls who can access the workspace. Valid values are: ALL (all users), ASSIGNED
-        -- (only assigned users and routing profiles), and NONE (not visible).
+        -- (only assigned users and routing profiles), PUBLIC (end customers who sign in with a customer
+        -- profile), and NONE (not visible).
         Visibility: string
         -- The unique identifier of the workspace.
         Id: string
@@ -11469,6 +11754,32 @@ local record M
         Value: string
     end
 
+    -- Information about a reference when the referenceType is VOICEMAIL_ANALYSIS or
+    -- VOICEMAIL_ANALYSIS_REDACTED. Otherwise, null.
+    record VoicemailAnalysisReference
+        -- Identifier of the voicemail analysis reference.
+        Name: string
+        -- The location path of the voicemail analysis reference.
+        Value: string
+        -- Status of the voicemail analysis reference type.
+        Status: string
+        -- The Amazon Resource Name (ARN) of the voicemail analysis reference.
+        Arn: string
+    end
+
+    -- Information about a reference when the referenceType is VOICEMAIL_RECORDING or
+    -- VOICEMAIL_RECORDING_REDACTED. Otherwise, null.
+    record VoicemailRecordingReference
+        -- Identifier of the voicemail recording reference.
+        Name: string
+        -- The location path of the voicemail recording reference.
+        Value: string
+        -- Status of the voicemail recording reference type.
+        Status: string
+        -- The Amazon Resource Name (ARN) of the voicemail recording reference.
+        Arn: string
+    end
+
     -- Contains summary information about a reference. ReferenceSummary contains only one non null field
     -- between the URL and attachment based on the reference type.
     record ReferenceSummary
@@ -11493,6 +11804,18 @@ local record M
         -- Information about a reference when the referenceType is EMAIL. Otherwise, null.
         Email: EmailReference
         ContactAnalysis: ContactAnalysisReference
+        -- Information about the reference when the referenceType is VOICEMAIL_RECORDING.
+        -- Otherwise, null.
+        VoicemailRecording: VoicemailRecordingReference
+        -- Information about the reference when the referenceType is
+        -- VOICEMAIL_RECORDING_REDACTED. Otherwise, null.
+        VoicemailRecordingRedacted: VoicemailRecordingReference
+        -- Information about the reference when the referenceType is VOICEMAIL_ANALYSIS.
+        -- Otherwise, null.
+        VoicemailAnalysis: VoicemailAnalysisReference
+        -- Information about the reference when the referenceType is
+        -- VOICEMAIL_ANALYSIS_REDACTED. Otherwise, null.
+        VoicemailAnalysisRedacted: VoicemailAnalysisReference
     end
 
     record ListContactReferencesOutput
@@ -13248,6 +13571,14 @@ local record M
         MaxResults: number
     end
 
+    enum RecordType
+        "INITIATION"
+        "EXECUTION_START"
+        "OBSERVATION"
+        "COMPLETION"
+        "MESSAGE"
+    end
+
     enum ExecutionRecordStatus
         "PASSED"
         "FAILED"
@@ -13265,6 +13596,16 @@ local record M
         Timestamp: number
         -- The details of the executed record.
         Record: string
+        -- The type of the execution record. Valid values:
+        -- INITIATION - The test case execution was requested. If the execution couldn't start, the
+        -- record includes an error message.
+        -- EXECUTION_START - The test case execution started.
+        -- OBSERVATION - An observation in the test case was evaluated.
+        -- MESSAGE - A message was exchanged during the test, such as a turn between the synthetic
+        -- customer and your flow.
+        -- COMPLETION - The test case execution ended. This includes executions that passed, failed,
+        -- timed out, or were stopped. The record includes the final status.
+        RecordType: string
     end
 
     record ListTestCaseExecutionRecordsOutput
@@ -14524,6 +14865,8 @@ local record M
         EvaluationFormLanguage: string
         -- The contact interaction type for this evaluation form.
         ContactInteractionType: string
+        -- The role of the automated participant that this evaluation form targets. This applies when the ContactInteractionType is AUTOMATED, and identifies which automated participant the evaluation is for, such as an Amazon Lex bot (LEX_BOT), an AI agent (AI_AGENT), or the system (SYSTEM).
+        AutomatedParticipantRole: string
         -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
         Tags: {string : string}
         -- The AI version to use for the evaluation form. This specifies which AI model version is used for automated evaluations.
@@ -15725,6 +16068,8 @@ local record M
         ContactId: string
         -- The unique identifier for the evaluation form.
         EvaluationFormId: string
+        -- The target contact participant in this evaluation. Specify this when you need to evaluate a particular automated participant, such as an AI agent or an Amazon Lex bot.
+        ContactParticipant: EvaluationContactParticipant
         -- Whether automated evaluations are enabled.
         AutoEvaluationConfiguration: AutoEvaluationConfiguration
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the
@@ -17385,6 +17730,12 @@ local record M
         EntryPoint: TestCaseEntryPoint
         -- Defines the test attributes for precise data representation.
         InitializationData: string
+        -- The configuration of an AI-driven synthetic customer that you use to simulate the customer side of the
+        -- test. If you specify this parameter, it replaces your entire existing configuration. If you omit it, Amazon
+        -- Connect keeps your existing configuration. If you set Enabled to true and the test
+        -- case status to PUBLISHED, you must provide a Persona with a Name, and a
+        -- Scenario with a Name, Goal, and ExpectedOutcome.
+        SyntheticCustomerConfiguration: SyntheticCustomerConfiguration
         -- The name of the test case.
         Name: string
         -- The description of the test case.
@@ -17667,8 +18018,8 @@ local record M
         -- The identifier of the workspace.
         WorkspaceId: string
         -- The visibility setting for the workspace. Valid values are: ALL (available to all users),
-        -- ASSIGNED (available only to assigned users and routing profiles), and NONE (not visible to
-        -- any users).
+        -- ASSIGNED (available only to assigned users and routing profiles), PUBLIC (available to
+        -- end customers who sign in with a customer profile), and NONE (not visible to any users).
         Visibility: string
     end
 
@@ -17679,7 +18030,7 @@ local record M
     record EvaluationFormItemEnablementCondition
         -- Operands of the enablement condition.
         Operands: {EvaluationFormItemEnablementConditionOperand}
-        -- The operator to be used to be applied to operands if more than one provided.
+        -- The operator to apply to the operands when more than one operand is provided.
         Operator: string
     end
 
@@ -17755,9 +18106,10 @@ local record M
     record EvaluationFormItemEnablementConfiguration
         -- A condition for item enablement configuration.
         Condition: EvaluationFormItemEnablementCondition
-        -- An enablement action that if condition is satisfied.
+        -- The enablement action to apply if the condition is satisfied.
         Action: string
-        -- An enablement action that if condition is not satisfied.
+        -- The enablement action to apply if the condition is not satisfied. This action is also applied when the condition
+        -- depends on an external source that is still pending or could not be resolved.
         DefaultAction: string
     end
 
@@ -17952,6 +18304,16 @@ local record M
         ValueArn: string
     end
 
+    -- Information about a condition-based automation rule for a single select question. When the condition is
+    -- satisfied, the specified answer option is selected.
+    record SingleSelectQuestionAutomationRule
+        -- The condition that must be satisfied for the answer option to be selected. The condition uses the same
+        -- sources, comparators, and operators as item enablement conditions.
+        Condition: EvaluationFormItemEnablementCondition
+        -- The identifier of the answer option to select when the condition is satisfied.
+        OptionRefId: string
+    end
+
     -- The search criteria to be used to return test cases.
     record TestCaseSearchCriteria
         -- A list of conditions which would be applied together with an OR condition.
@@ -18028,29 +18390,13 @@ local record M
         StringCondition: StringCondition
     end
 
-    -- Information about a question from an evaluation form.
-    record EvaluationFormQuestion
-        -- The title of the question.
-        Title: string
-        -- The instructions of the section.
-        Instructions: string
-        -- The identifier of the question. An identifier must be unique within the evaluation form.
-        RefId: string
-        -- The flag to enable not applicable answers to the question.
-        NotApplicableEnabled: boolean
-        -- The type of the question.
-        QuestionType: string
-        -- The properties of the type of question. Text questions do not have to define question type properties.
-        QuestionTypeProperties: EvaluationFormQuestionTypeProperties
-        -- A question conditional enablement.
-        Enablement: EvaluationFormItemEnablementConfiguration
-        -- The scoring weight of the section.
-        Weight: number
-        -- The scoring configuration of the question.
-        ScoringConfiguration: EvaluationFormQuestionScoringConfiguration
-        -- The metric configuration for the question. Use this to associate a business outcome metric with the
-        -- question.
-        MetricConfiguration: EvaluationFormMetricConfiguration
+    -- Information about the automation option of a single select question.
+    record EvaluationFormSingleSelectQuestionAutomationOption
+        -- The automation option based on a rule category for the single select question.
+        RuleCategory: SingleSelectQuestionRuleCategoryAutomation
+        -- The automation option based on a condition for the single select question. Use with the
+        -- CONDITION answer source type.
+        AutomationRule: SingleSelectQuestionAutomationRule
     end
 
     -- Step defines the list of agents to be routed or route based on the agent requirements such as ProficiencyLevel,
@@ -18437,6 +18783,18 @@ local record M
         ValueMap: {string : SegmentAttributeValue}
     end
 
+    -- Information about the automation configuration in single select questions. Automation options are evaluated in
+    -- order, and the first matched option is applied. If no automation option matches, and there is a default option, then
+    -- the default option is applied.
+    record EvaluationFormSingleSelectQuestionAutomation
+        -- The automation options of the single select question.
+        Options: {EvaluationFormSingleSelectQuestionAutomationOption}
+        -- The identifier of the default answer option, when none of the automation options match the criteria.
+        DefaultOptionRefId: string
+        -- Automation answer source.
+        AnswerSource: EvaluationFormQuestionAutomationAnswerSource
+    end
+
     record CreateContactInput
         -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
         InstanceId: string
@@ -18491,6 +18849,16 @@ local record M
         -- audio contacts. For more information, see Integrate Connect Customer Contact Lens with external voice
         -- systems in the Connect Customer Administrator Guide.
         PreviousContactId: string
+    end
+
+    -- Information about the options in single select questions.
+    record EvaluationFormSingleSelectQuestionProperties
+        -- The answer options of the single select question.
+        Options: {EvaluationFormSingleSelectQuestionOption}
+        -- The display mode of the single select question.
+        DisplayAs: string
+        -- The display mode of the single select question.
+        Automation: EvaluationFormSingleSelectQuestionAutomation
     end
 
     record StartChatContactInput
@@ -18822,12 +19190,17 @@ local record M
         AdditionalRecipients: NullableAdditionalRecipients
     end
 
-    -- Information about an item from an evaluation form. The item must be either a section or a question.
-    record EvaluationFormItem
-        -- The information of the section.
-        Section: EvaluationFormSection
-        -- The information of the question.
-        Question: EvaluationFormQuestion
+    -- Information about properties for a question in an evaluation form. The question type properties must be either
+    -- for a numeric question or a single select question.
+    record EvaluationFormQuestionTypeProperties
+        -- The properties of the numeric question.
+        Numeric: EvaluationFormNumericQuestionProperties
+        -- The properties of the numeric question.
+        SingleSelect: EvaluationFormSingleSelectQuestionProperties
+        -- The properties of the text question.
+        Text: EvaluationFormTextQuestionProperties
+        -- Properties for multi-select question types.
+        MultiSelect: EvaluationFormMultiSelectQuestionProperties
     end
 
     -- Latest routing criteria on the contact.
@@ -18852,132 +19225,6 @@ local record M
         Steps: {RoutingCriteriaInputStep}
     end
 
-    -- Information about a section from an evaluation form. A section can contain sections and/or questions. Evaluation
-    -- forms can only contain sections and subsections (two level nesting).
-    record EvaluationFormSection
-        -- The title of the section.
-        Title: string
-        -- The identifier of the section. An identifier must be unique within the evaluation form.
-        RefId: string
-        -- The instructions of the section.
-        Instructions: string
-        -- The items of the section.
-        Items: {EvaluationFormItem}
-        -- The scoring weight of the section.
-        Weight: number
-        -- The flag to exclude the section from scoring.
-        IsExcludedFromScoring: boolean
-        -- The score thresholds for performance categories.
-        ScoreThresholds: {EvaluationFormScoreThreshold}
-    end
-
-    record CreateEvaluationFormInput
-        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
-        InstanceId: string
-        -- A title of the evaluation form.
-        Title: string
-        -- The description of the evaluation form.
-        Description: string
-        -- Items that are part of the evaluation form. The total number of sections and questions must not exceed 100 each. Questions must be contained in a section.
-        Items: {EvaluationFormItem}
-        -- A scoring strategy of the evaluation form.
-        ScoringStrategy: EvaluationFormScoringStrategy
-        -- Configuration information about automated evaluations.
-        AutoEvaluationConfiguration: EvaluationFormAutoEvaluationConfiguration
-        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the
-        -- request. If not provided, the Amazon Web Services
-        -- SDK populates this field. For more information about idempotency, see
-        -- Making retries safe with idempotent APIs.
-        ClientToken: string
-        -- A boolean flag indicating whether to create evaluation form in draft state.
-        AsDraft: boolean
-        -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
-        Tags: {string : string}
-        -- Configuration information about evaluation reviews.
-        ReviewConfiguration: EvaluationReviewConfiguration
-        -- Configuration that specifies the target for the evaluation form.
-        TargetConfiguration: EvaluationFormTargetConfiguration
-        -- Configuration for language settings of the evaluation form.
-        LanguageConfiguration: EvaluationFormLanguageConfiguration
-        -- The AI version to use for the evaluation form. This specifies which AI model version is used for automated evaluations.
-        AIVersion: string
-    end
-
-    -- Information about the evaluation form.
-    record EvaluationForm
-        -- The unique identifier for the evaluation form.
-        EvaluationFormId: string
-        -- A version of the evaluation form.
-        EvaluationFormVersion: number
-        -- The flag indicating whether the evaluation form is locked for changes.
-        Locked: boolean
-        -- The Amazon Resource Name (ARN) for the evaluation form resource.
-        EvaluationFormArn: string
-        -- A title of the evaluation form.
-        Title: string
-        -- The description of the evaluation form.
-        Description: string
-        -- The status of the evaluation form.
-        Status: string
-        -- Items that are part of the evaluation form. The total number of sections and questions must not exceed 100 each. Questions must be contained in a section.
-        Items: {EvaluationFormItem}
-        -- A scoring strategy of the evaluation form.
-        ScoringStrategy: EvaluationFormScoringStrategy
-        -- The timestamp for when the evaluation form was created.
-        CreatedTime: number
-        -- The Amazon Resource Name (ARN) of the user who created the evaluation form.
-        CreatedBy: string
-        -- The timestamp for when the evaluation form was last updated.
-        LastModifiedTime: number
-        -- The Amazon Resource Name (ARN) of the user who last updated the evaluation form.
-        LastModifiedBy: string
-        -- The automatic evaluation configuration of an evaluation form.
-        AutoEvaluationConfiguration: EvaluationFormAutoEvaluationConfiguration
-        -- Configuration for evaluation review settings of this evaluation form.
-        ReviewConfiguration: EvaluationReviewConfiguration
-        -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
-        Tags: {string : string}
-        -- Configuration that specifies the target for this evaluation form.
-        TargetConfiguration: EvaluationFormTargetConfiguration
-        -- Configuration for language settings of this evaluation form.
-        LanguageConfiguration: EvaluationFormLanguageConfiguration
-        -- The status of the most recent validation run for this evaluation form. Valid values:
-        -- IN_PROGRESS, COMPLETED, FAILED.
-        LatestValidationStatus: string
-        -- The timestamp when the most recent validation was started for this evaluation form.
-        LastValidationTime: number
-        -- The AI version to use for the evaluation form. This specifies which AI model version is used for automated evaluations.
-        AIVersion: string
-    end
-
-    -- Information about an evaluation form used in a contact evaluation.
-    record EvaluationFormContent
-        -- A version of the evaluation form.
-        EvaluationFormVersion: number
-        -- The unique identifier for the evaluation form.
-        EvaluationFormId: string
-        -- The Amazon Resource Name (ARN) for the evaluation form resource.
-        EvaluationFormArn: string
-        -- A title of the evaluation form.
-        Title: string
-        -- The description of the evaluation form.
-        Description: string
-        -- Items that are part of the evaluation form. The total number of sections and questions must not exceed 100 each. Questions must be contained in a section.
-        Items: {EvaluationFormItem}
-        -- A scoring strategy of the evaluation form.
-        ScoringStrategy: EvaluationFormScoringStrategy
-        -- The configuration of the automated evaluation.
-        AutoEvaluationConfiguration: EvaluationFormAutoEvaluationConfiguration
-        -- Configuration that specifies the target for this evaluation form content.
-        TargetConfiguration: EvaluationFormTargetConfiguration
-        -- Configuration for language settings of this evaluation form content.
-        LanguageConfiguration: EvaluationFormLanguageConfiguration
-        -- Configuration for evaluation review settings of this evaluation form content.
-        ReviewConfiguration: EvaluationReviewConfiguration
-        -- The AI version to use for the evaluation form. This specifies which AI model version is used for automated evaluations.
-        AIVersion: string
-    end
-
     record UpdateContactRoutingDataInput
         -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
         InstanceId: string
@@ -18995,52 +19242,29 @@ local record M
         RoutingCriteria: RoutingCriteriaInput
     end
 
-    record UpdateEvaluationFormInput
-        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
-        InstanceId: string
-        -- The unique identifier for the evaluation form.
-        EvaluationFormId: string
-        -- A version of the evaluation form to update.
-        EvaluationFormVersion: number
-        -- A flag indicating whether the operation must create a new version.
-        CreateNewVersion: boolean
-        -- A title of the evaluation form.
+    -- Information about a question from an evaluation form.
+    record EvaluationFormQuestion
+        -- The title of the question.
         Title: string
-        -- The description of the evaluation form.
-        Description: string
-        -- Items that are part of the evaluation form. The total number of sections and questions must not exceed 100 each. Questions must be contained in a section.
-        Items: {EvaluationFormItem}
-        -- A scoring strategy of the evaluation form.
-        ScoringStrategy: EvaluationFormScoringStrategy
-        -- Whether automated evaluations are enabled.
-        AutoEvaluationConfiguration: EvaluationFormAutoEvaluationConfiguration
-        -- Configuration for evaluation review settings of the evaluation form.
-        ReviewConfiguration: EvaluationReviewConfiguration
-        -- A boolean flag indicating whether to update evaluation form to draft state.
-        AsDraft: boolean
-        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the
-        -- request. If not provided, the Amazon Web Services
-        -- SDK populates this field. For more information about idempotency, see
-        -- Making retries safe with idempotent APIs.
-        ClientToken: string
-        -- Configuration that specifies the target for the evaluation form.
-        TargetConfiguration: EvaluationFormTargetConfiguration
-        -- Configuration for language settings of the evaluation form.
-        LanguageConfiguration: EvaluationFormLanguageConfiguration
-        -- The AI version to use for the evaluation form. This specifies which AI model version is used for automated evaluations.
-        AIVersion: string
-    end
-
-    record DescribeContactEvaluationOutput
-        -- Information about the evaluation form completed for a specific contact.
-        Evaluation: Evaluation
-        -- Information about the evaluation form.
-        EvaluationForm: EvaluationFormContent
-    end
-
-    record DescribeEvaluationFormOutput
-        -- Information about the evaluation form.
-        EvaluationForm: EvaluationForm
+        -- The instructions of the section.
+        Instructions: string
+        -- The identifier of the question. An identifier must be unique within the evaluation form.
+        RefId: string
+        -- The flag to enable not applicable answers to the question.
+        NotApplicableEnabled: boolean
+        -- The type of the question.
+        QuestionType: string
+        -- The properties of the type of question. Text questions do not have to define question type properties.
+        QuestionTypeProperties: EvaluationFormQuestionTypeProperties
+        -- A question conditional enablement.
+        Enablement: EvaluationFormItemEnablementConfiguration
+        -- The scoring weight of the section.
+        Weight: number
+        -- The scoring configuration of the question.
+        ScoringConfiguration: EvaluationFormQuestionScoringConfiguration
+        -- The metric configuration for the question. Use this to associate a business outcome metric with the
+        -- question.
+        MetricConfiguration: EvaluationFormMetricConfiguration
     end
 
     -- Contains information about a contact.
@@ -19170,6 +19394,9 @@ local record M
         -- Information about the conversational analytics configuration applied to the contact. This field is present only for contacts
         -- where conversational analytics is enabled in the contact flow.
         ContactLens: ContactLens
+        -- If one or more voicemails were recorded for the contact, this contains information about the
+        -- voicemails.
+        VoicemailInfo: VoicemailInfo
     end
 
     -- Information of returned contact.
@@ -19219,6 +19446,36 @@ local record M
         Contact: Contact
     end
 
+    -- Information about an item from an evaluation form. The item must be either a section or a question.
+    record EvaluationFormItem
+        -- The information of the section.
+        Section: EvaluationFormSection
+        -- The information of the question.
+        Question: EvaluationFormQuestion
+    end
+
+    -- Information about a section from an evaluation form. A section can contain sections and/or questions. Evaluation
+    -- forms can only contain sections and subsections (two level nesting).
+    record EvaluationFormSection
+        -- The title of the section.
+        Title: string
+        -- The identifier of the section. An identifier must be unique within the evaluation form.
+        RefId: string
+        -- The instructions of the section.
+        Instructions: string
+        -- The items of the section.
+        Items: {EvaluationFormItem}
+        -- The scoring weight of the section.
+        Weight: number
+        -- The flag to exclude the section from scoring.
+        IsExcludedFromScoring: boolean
+        -- The score thresholds for performance categories.
+        ScoreThresholds: {EvaluationFormScoreThreshold}
+        -- The conditional enablement configuration of the section. Sections use the same enablement model as
+        -- questions.
+        Enablement: EvaluationFormItemEnablementConfiguration
+    end
+
     record SearchContactsOutput
         -- Information about the contacts.
         Contacts: {ContactSearchSummary}
@@ -19226,6 +19483,161 @@ local record M
         NextToken: string
         -- The total number of contacts which matched your search query.
         TotalCount: number
+    end
+
+    record CreateEvaluationFormInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- A title of the evaluation form.
+        Title: string
+        -- The description of the evaluation form.
+        Description: string
+        -- Items that are part of the evaluation form. The total number of sections and questions must not exceed 100 each. Questions must be contained in a section.
+        Items: {EvaluationFormItem}
+        -- A scoring strategy of the evaluation form.
+        ScoringStrategy: EvaluationFormScoringStrategy
+        -- Configuration information about automated evaluations.
+        AutoEvaluationConfiguration: EvaluationFormAutoEvaluationConfiguration
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the
+        -- request. If not provided, the Amazon Web Services
+        -- SDK populates this field. For more information about idempotency, see
+        -- Making retries safe with idempotent APIs.
+        ClientToken: string
+        -- A boolean flag indicating whether to create evaluation form in draft state.
+        AsDraft: boolean
+        -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+        Tags: {string : string}
+        -- Configuration information about evaluation reviews.
+        ReviewConfiguration: EvaluationReviewConfiguration
+        -- Configuration that specifies the target for the evaluation form.
+        TargetConfiguration: EvaluationFormTargetConfiguration
+        -- Configuration for language settings of the evaluation form.
+        LanguageConfiguration: EvaluationFormLanguageConfiguration
+        -- The AI version to use for the evaluation form. This specifies which AI model version is used for automated evaluations.
+        AIVersion: string
+    end
+
+    -- Information about the evaluation form.
+    record EvaluationForm
+        -- The unique identifier for the evaluation form.
+        EvaluationFormId: string
+        -- A version of the evaluation form.
+        EvaluationFormVersion: number
+        -- The flag indicating whether the evaluation form is locked for changes.
+        Locked: boolean
+        -- The Amazon Resource Name (ARN) for the evaluation form resource.
+        EvaluationFormArn: string
+        -- A title of the evaluation form.
+        Title: string
+        -- The description of the evaluation form.
+        Description: string
+        -- The status of the evaluation form.
+        Status: string
+        -- Items that are part of the evaluation form. The total number of sections and questions must not exceed 100 each. Questions must be contained in a section.
+        Items: {EvaluationFormItem}
+        -- A scoring strategy of the evaluation form.
+        ScoringStrategy: EvaluationFormScoringStrategy
+        -- The timestamp for when the evaluation form was created.
+        CreatedTime: number
+        -- The Amazon Resource Name (ARN) of the user who created the evaluation form.
+        CreatedBy: string
+        -- The timestamp for when the evaluation form was last updated.
+        LastModifiedTime: number
+        -- The Amazon Resource Name (ARN) of the user who last updated the evaluation form.
+        LastModifiedBy: string
+        -- The automatic evaluation configuration of an evaluation form.
+        AutoEvaluationConfiguration: EvaluationFormAutoEvaluationConfiguration
+        -- Configuration for evaluation review settings of this evaluation form.
+        ReviewConfiguration: EvaluationReviewConfiguration
+        -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+        Tags: {string : string}
+        -- Configuration that specifies the target for this evaluation form.
+        TargetConfiguration: EvaluationFormTargetConfiguration
+        -- Configuration for language settings of this evaluation form.
+        LanguageConfiguration: EvaluationFormLanguageConfiguration
+        -- The status of the most recent validation run for this evaluation form. Valid values:
+        -- IN_PROGRESS, COMPLETED, FAILED.
+        LatestValidationStatus: string
+        -- The timestamp when the most recent validation was started for this evaluation form.
+        LastValidationTime: number
+        -- The AI version to use for the evaluation form. This specifies which AI model version is used for automated evaluations.
+        AIVersion: string
+    end
+
+    -- Information about an evaluation form used in a contact evaluation.
+    record EvaluationFormContent
+        -- A version of the evaluation form.
+        EvaluationFormVersion: number
+        -- The unique identifier for the evaluation form.
+        EvaluationFormId: string
+        -- The Amazon Resource Name (ARN) for the evaluation form resource.
+        EvaluationFormArn: string
+        -- A title of the evaluation form.
+        Title: string
+        -- The description of the evaluation form.
+        Description: string
+        -- Items that are part of the evaluation form. The total number of sections and questions must not exceed 100 each. Questions must be contained in a section.
+        Items: {EvaluationFormItem}
+        -- A scoring strategy of the evaluation form.
+        ScoringStrategy: EvaluationFormScoringStrategy
+        -- The configuration of the automated evaluation.
+        AutoEvaluationConfiguration: EvaluationFormAutoEvaluationConfiguration
+        -- Configuration that specifies the target for this evaluation form content.
+        TargetConfiguration: EvaluationFormTargetConfiguration
+        -- Configuration for language settings of this evaluation form content.
+        LanguageConfiguration: EvaluationFormLanguageConfiguration
+        -- Configuration for evaluation review settings of this evaluation form content.
+        ReviewConfiguration: EvaluationReviewConfiguration
+        -- The AI version to use for the evaluation form. This specifies which AI model version is used for automated evaluations.
+        AIVersion: string
+    end
+
+    record UpdateEvaluationFormInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The unique identifier for the evaluation form.
+        EvaluationFormId: string
+        -- A version of the evaluation form to update.
+        EvaluationFormVersion: number
+        -- A flag indicating whether the operation must create a new version.
+        CreateNewVersion: boolean
+        -- A title of the evaluation form.
+        Title: string
+        -- The description of the evaluation form.
+        Description: string
+        -- Items that are part of the evaluation form. The total number of sections and questions must not exceed 100 each. Questions must be contained in a section.
+        Items: {EvaluationFormItem}
+        -- A scoring strategy of the evaluation form.
+        ScoringStrategy: EvaluationFormScoringStrategy
+        -- Whether automated evaluations are enabled.
+        AutoEvaluationConfiguration: EvaluationFormAutoEvaluationConfiguration
+        -- Configuration for evaluation review settings of the evaluation form.
+        ReviewConfiguration: EvaluationReviewConfiguration
+        -- A boolean flag indicating whether to update evaluation form to draft state.
+        AsDraft: boolean
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the
+        -- request. If not provided, the Amazon Web Services
+        -- SDK populates this field. For more information about idempotency, see
+        -- Making retries safe with idempotent APIs.
+        ClientToken: string
+        -- Configuration that specifies the target for the evaluation form.
+        TargetConfiguration: EvaluationFormTargetConfiguration
+        -- Configuration for language settings of the evaluation form.
+        LanguageConfiguration: EvaluationFormLanguageConfiguration
+        -- The AI version to use for the evaluation form. This specifies which AI model version is used for automated evaluations.
+        AIVersion: string
+    end
+
+    record DescribeContactEvaluationOutput
+        -- Information about the evaluation form completed for a specific contact.
+        Evaluation: Evaluation
+        -- Information about the evaluation form.
+        EvaluationForm: EvaluationFormContent
+    end
+
+    record DescribeEvaluationFormOutput
+        -- Information about the evaluation form.
+        EvaluationForm: EvaluationForm
     end
 
 end

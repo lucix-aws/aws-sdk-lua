@@ -196,6 +196,45 @@ local record M
         name: string
     end
 
+    enum NetworkOrigin
+        "AWS_NETWORK"
+        "EXTERNAL_NETWORK"
+    end
+
+    record CreateMountSessionInput
+        -- The ID of the S3 File System for which to create the mount session.
+        fileSystemId: string
+        -- The ID of the Availability Zone (for example, use1-az1) in which you prefer the returned endpoints to be located. The Availability Zone must be in the same Amazon Web Services Region as the file system. This preference is best effort: if an endpoint in the preferred Availability Zone isn't available, endpoints in another Availability Zone are returned instead of failing the request. If you don't specify a value, endpoints are returned without an Availability Zone preference.
+        preferredAvailabilityZoneId: string
+        -- Indicates whether the client connects to the file system from within the Amazon Web Services Cloud (AWS_NETWORK). External network (EXTERNAL_NETWORK) connections are not supported.
+        networkOrigin: string
+    end
+
+    -- Describes a single endpoint that a client can use to mount an S3 File System. An endpoint includes the network address, port, and mount token for the connection.
+    record MountSessionEndpoint
+        -- The ID of the Availability Zone in which the endpoint is located.
+        availabilityZoneId: string
+        -- The IPv4 address to connect to for this endpoint.
+        ipv4Address: string
+        -- The IPv6 address to connect to for this endpoint.
+        ipv6Address: string
+        -- The port to connect to for this endpoint.
+        port: number
+        -- An opaque token that the client presents when it connects to this endpoint to mount the file system. Treat the mount token as a credential and keep it secret.
+        mountToken: string
+        -- The time at which this endpoint was issued.
+        issuedAt: number
+    end
+
+    record CreateMountSessionOutput
+        -- The ID of the S3 File System that the mount session applies to.
+        fileSystemId: string
+        -- The ID of the preferred Availability Zone that was specified in the request, if any. The Availability Zone of an individual endpoint can differ from this value.
+        preferredAvailabilityZoneId: string
+        -- The endpoints that you can use to mount the file system. Each endpoint includes an IP address, a port, and a mount token.
+        endpoints: {MountSessionEndpoint}
+    end
+
     enum IpAddressType
         "IPV4_ONLY"
         "IPV6_ONLY"

@@ -23,6 +23,7 @@ local record Client
     createTable: function(Client, types.CreateTableInput, ? base_client.InvokeOptions): async.Operation<types.CreateTableOutput>
     createTableBucket: function(Client, types.CreateTableBucketInput, ? base_client.InvokeOptions): async.Operation<types.CreateTableBucketOutput>
     deleteNamespace: function(Client, types.DeleteNamespaceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteNamespaceOutput>
+    deleteStorageLensConfiguration: function(Client, types.DeleteStorageLensConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteStorageLensConfigurationOutput>
     deleteTable: function(Client, types.DeleteTableInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTableOutput>
     deleteTableBucket: function(Client, types.DeleteTableBucketInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTableBucketOutput>
     deleteTableBucketEncryption: function(Client, types.DeleteTableBucketEncryptionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTableBucketEncryptionOutput>
@@ -31,7 +32,10 @@ local record Client
     deleteTableBucketReplication: function(Client, types.DeleteTableBucketReplicationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTableBucketReplicationOutput>
     deleteTablePolicy: function(Client, types.DeleteTablePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTablePolicyOutput>
     deleteTableReplication: function(Client, types.DeleteTableReplicationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTableReplicationOutput>
+    disassociateTableReplication: function(Client, types.DisassociateTableReplicationInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateTableReplicationOutput>
+    getChannel: function(Client, types.GetChannelInput, ? base_client.InvokeOptions): async.Operation<types.GetChannelOutput>
     getNamespace: function(Client, types.GetNamespaceInput, ? base_client.InvokeOptions): async.Operation<types.GetNamespaceOutput>
+    getStorageLensConfiguration: function(Client, types.GetStorageLensConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetStorageLensConfigurationOutput>
     getTable: function(Client, types.GetTableInput, ? base_client.InvokeOptions): async.Operation<types.GetTableOutput>
     getTableBucket: function(Client, types.GetTableBucketInput, ? base_client.InvokeOptions): async.Operation<types.GetTableBucketOutput>
     getTableBucketEncryption: function(Client, types.GetTableBucketEncryptionInput, ? base_client.InvokeOptions): async.Operation<types.GetTableBucketEncryptionOutput>
@@ -53,10 +57,13 @@ local record Client
     getTableReplicationStatus: function(Client, types.GetTableReplicationStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetTableReplicationStatusOutput>
     getTableStorageClass: function(Client, types.GetTableStorageClassInput, ? base_client.InvokeOptions): async.Operation<types.GetTableStorageClassOutput>
     listNamespaces: function(Client, types.ListNamespacesInput, ? base_client.InvokeOptions): async.Operation<types.ListNamespacesOutput>
+    listStorageLensConfigurations: function(Client, types.ListStorageLensConfigurationsInput, ? base_client.InvokeOptions): async.Operation<types.ListStorageLensConfigurationsOutput>
     listTableBuckets: function(Client, types.ListTableBucketsInput, ? base_client.InvokeOptions): async.Operation<types.ListTableBucketsOutput>
     listTableMigrations: function(Client, types.ListTableMigrationsInput, ? base_client.InvokeOptions): async.Operation<types.ListTableMigrationsOutput>
     listTables: function(Client, types.ListTablesInput, ? base_client.InvokeOptions): async.Operation<types.ListTablesOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    putRows: function(Client, types.PutRowsInput, ? base_client.InvokeOptions): async.Operation<types.PutRowsOutput>
+    putStorageLensConfiguration: function(Client, types.PutStorageLensConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutStorageLensConfigurationOutput>
     putTableBucketEncryption: function(Client, types.PutTableBucketEncryptionInput, ? base_client.InvokeOptions): async.Operation<types.PutTableBucketEncryptionOutput>
     putTableBucketLogging: function(Client, types.PutTableBucketLoggingInput, ? base_client.InvokeOptions): async.Operation<types.PutTableBucketLoggingOutput>
     putTableBucketMaintenanceConfiguration: function(Client, types.PutTableBucketMaintenanceConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutTableBucketMaintenanceConfigurationOutput>
@@ -139,6 +146,10 @@ function C:deleteNamespace(input: types.DeleteNamespaceInput, options?: base_cli
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteNamespace as schema.OperationSchema, input, options) as async.Operation<types.DeleteNamespaceOutput>
 end
 
+function C:deleteStorageLensConfiguration(input: types.DeleteStorageLensConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteStorageLensConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteStorageLensConfiguration as schema.OperationSchema, input, options) as async.Operation<types.DeleteStorageLensConfigurationOutput>
+end
+
 function C:deleteTable(input: types.DeleteTableInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteTableOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteTable as schema.OperationSchema, input, options) as async.Operation<types.DeleteTableOutput>
 end
@@ -171,8 +182,20 @@ function C:deleteTableReplication(input: types.DeleteTableReplicationInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteTableReplication as schema.OperationSchema, input, options) as async.Operation<types.DeleteTableReplicationOutput>
 end
 
+function C:disassociateTableReplication(input: types.DisassociateTableReplicationInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateTableReplicationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateTableReplication as schema.OperationSchema, input, options) as async.Operation<types.DisassociateTableReplicationOutput>
+end
+
+function C:getChannel(input: types.GetChannelInput, options?: base_client.InvokeOptions): async.Operation<types.GetChannelOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetChannel as schema.OperationSchema, input, options) as async.Operation<types.GetChannelOutput>
+end
+
 function C:getNamespace(input: types.GetNamespaceInput, options?: base_client.InvokeOptions): async.Operation<types.GetNamespaceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetNamespace as schema.OperationSchema, input, options) as async.Operation<types.GetNamespaceOutput>
+end
+
+function C:getStorageLensConfiguration(input: types.GetStorageLensConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetStorageLensConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetStorageLensConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetStorageLensConfigurationOutput>
 end
 
 function C:getTable(input: types.GetTableInput, options?: base_client.InvokeOptions): async.Operation<types.GetTableOutput>
@@ -259,6 +282,10 @@ function C:listNamespaces(input: types.ListNamespacesInput, options?: base_clien
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListNamespaces as schema.OperationSchema, input, options) as async.Operation<types.ListNamespacesOutput>
 end
 
+function C:listStorageLensConfigurations(input: types.ListStorageLensConfigurationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListStorageLensConfigurationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListStorageLensConfigurations as schema.OperationSchema, input, options) as async.Operation<types.ListStorageLensConfigurationsOutput>
+end
+
 function C:listTableBuckets(input: types.ListTableBucketsInput, options?: base_client.InvokeOptions): async.Operation<types.ListTableBucketsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTableBuckets as schema.OperationSchema, input, options) as async.Operation<types.ListTableBucketsOutput>
 end
@@ -273,6 +300,14 @@ end
 
 function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
+end
+
+function C:putRows(input: types.PutRowsInput, options?: base_client.InvokeOptions): async.Operation<types.PutRowsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutRows as schema.OperationSchema, input, options) as async.Operation<types.PutRowsOutput>
+end
+
+function C:putStorageLensConfiguration(input: types.PutStorageLensConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutStorageLensConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutStorageLensConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutStorageLensConfigurationOutput>
 end
 
 function C:putTableBucketEncryption(input: types.PutTableBucketEncryptionInput, options?: base_client.InvokeOptions): async.Operation<types.PutTableBucketEncryptionOutput>

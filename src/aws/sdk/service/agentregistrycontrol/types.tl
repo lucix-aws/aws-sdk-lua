@@ -2,30 +2,33 @@
 
 local record M
 
-    -- The configuration for an IAM role credential provider that signs requests to a registry record's source with Amazon Web Services Signature Version 4 (SigV4).
+    -- The configuration for an IAM role credential provider that signs requests to a registry record's source with Amazon Web Services Signature Version 4 (SigV4). For an Amazon S3 skill source (an s3:// URL), Amazon Web Services Agent Registry assumes the role to read the object. The role must be in your Amazon Web Services account.
     record RegistryRecordIamCredentialProvider
         -- The Amazon Resource Name (ARN) of the IAM role to assume for request signing.
         roleArn: string
-        -- The service name to use for request signing, such as execute-api.
+        -- The service name to use for request signing, such as execute-api. For an Amazon S3 skill source, omit it or set it to s3.
         service: string
-        -- The Amazon Web Services Region to use for request signing. If not specified, the Region is derived from the source URL hostname, falling back to the Region of the registry.
+        -- The Amazon Web Services Region to use for request signing. If not specified, the Region is derived from the source URL hostname, falling back to the Region of the registry. For an Amazon S3 skill source, omit it or set it to the Region of the registry.
         region: string
     end
 
     enum RegistryRecordOAuthGrantType
         "CLIENT_CREDENTIALS"
+        "AUTHORIZATION_CODE"
     end
 
     -- The configuration for an OAuth 2.0 credential provider that authenticates requests to a registry record's source.
     record RegistryRecordOAuthCredentialProvider
         -- The Amazon Resource Name (ARN) of the OAuth 2.0 credential provider resource in Amazon Bedrock AgentCore Identity.
         providerArn: string
-        -- The OAuth 2.0 grant type used to obtain access tokens.
+        -- The OAuth 2.0 grant type used to obtain access tokens. A GitHub skill source requires AUTHORIZATION_CODE. Other sources, such as MCP server and A2A agent card sources, use CLIENT_CREDENTIALS. A GitHub source takes exactly one OAuth credential provider, in the registry's Amazon Web Services account and Region. Only an IAM role or IAM user in the account that owns the registry can set, synchronize, or reauthorize it, and the caller needs bedrock-agentcore:GetWorkloadAccessTokenForUserId and bedrock-agentcore:GetResourceOauth2Token on the registry's workload identity, registry- followed by the registry ID.
         grantType: string
         -- The OAuth 2.0 scopes to request when obtaining access tokens.
         scopes: {string}
         -- Additional parameters to include in the OAuth 2.0 token request.
         customParameters: {string : string}
+        -- The URL that the user's browser returns to after the user approves access on GitHub, for the AUTHORIZATION_CODE grant. There, your application completes the authorization by calling the Amazon Bedrock AgentCore Identity CompleteResourceTokenAuth operation with the userId from authorizationData. If you omit it, the user returns to the Amazon Web Services Agent Registry console, which completes the authorization when the user is signed in as the IAM principal that made the request. A request that joins an authorization already in progress uses the return URL of the request that started it.
+        returnUrl: string
     end
 
     -- The credential provider details for a registry record. Exactly one member is populated, matching the configured credential provider type.
@@ -51,7 +54,7 @@ local record M
 
     -- URL-based descriptor source configuration, with credential provider configurations for authenticated URL retrieval.
     record DescriptorSourceFromUrl
-        -- The URL from which the descriptor content is retrieved.
+        -- The URL from which the descriptor content is retrieved. For an agent skill source, specify an s3:// URL of an object in a bucket in the same Amazon Web Services Region as the registry. For a GitHub skill source, specify a GitHub folder URL in the form https://host/owner/repo/tree/branch-or-tag/path. Other descriptor sources use https:// URLs.
         url: string
         -- The credential providers used to authenticate when fetching descriptor content from the source URL.
         credentialProviderConfigurations: {RegistryRecordCredentialProviderConfiguration}
@@ -201,6 +204,8 @@ local record M
         authorizerConfiguration: AuthorizerConfiguration
         -- The workload identity details for the AgentCore Gateway resource. Present when the gateway has a workload identity configured.
         workloadIdentityDetails: WorkloadIdentityDetails
+        -- The Amazon Resource Name (ARN) of the IAM workload identity template associated with the AgentCore Gateway resource. Present when the gateway has a workload identity template configured. Otherwise, this field is absent.
+        workloadIdentityTemplateArn: string
     end
 
     enum AgentCoreRuntimeServerProtocol
@@ -223,6 +228,52 @@ local record M
         authorizerConfiguration: AuthorizerConfiguration
         -- The workload identity details for the AgentCore Runtime resource. Present when the runtime has a workload identity configured.
         workloadIdentityDetails: WorkloadIdentityDetails
+        -- The Amazon Resource Name (ARN) of the IAM workload identity template associated with the AgentCore Runtime resource. Present when the runtime has a workload identity template configured. Otherwise, this field is absent.
+        workloadIdentityTemplateArn: string
+    end
+
+    record AssociatePublisherInput
+        -- The Amazon Resource Name (ARN) of the registry record to associate with the publisher. The registry record must be APPROVED.
+        recordArn: string
+        -- The Amazon Resource Name (ARN) of the publisher to associate the registry record with. The publisher must be ACTIVE.
+        publisherArn: string
+        -- An optional Domain Name System (DNS) label to place in front of the publisher's domain in the public identifier. For example, agents with the domain example.com produces the authority agents.example.com. If you omit it, the public identifier uses the publisher's domain. The label can contain letters, digits, and hyphens, can't start or end with a hyphen, and can be up to 63 characters long.
+        subdomain: string
+        -- An optional ordered list of categories to include in the public identifier, after the domain. You can specify up to 8 categories. Each category can be up to 64 characters long and can contain lowercase letters, digits, periods (.), underscores (_), and hyphens (-).
+        categories: {string}
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the service returns the original association instead of creating a new one.
+        clientToken: string
+    end
+
+    enum AssociationStatus
+        "PENDING_APPROVAL"
+        "APPROVED"
+        "REJECTED"
+        "SUSPENDED"
+    end
+
+    -- The association between the registry record and the publisher, including the record's public identifier. A retry with the original clientToken returns the original association.
+    record AssociatePublisherOutput
+        -- The Amazon Resource Name (ARN) of the associated registry record.
+        recordArn: string
+        -- The public identifier assigned to the registry record. It has the form urn:air:authority:[category/...]name[:kind]: authority - The publisher's domain, prefixed by the subdomain if you specified one, in lowercase. category - The categories that you specified, in order, each followed by /. Absent if you specified none. name - The registry record's name. kind - A suffix derived from the record type: mcp for MCP, agent for AGENT and CUSTOM, skill for SKILL, and webbot for WEB_BOT. Gateway records have no suffix. For example, urn:air:example.com:finance-agent, urn:air:agents.example.com:financial/money/finance-agent, and urn:air:example.com:weather:mcp.
+        publicIdentifier: string
+        -- The Amazon Resource Name (ARN) of the publisher that the registry record is associated with.
+        publisher: string
+        -- The status of the association. A newly created association is PENDING_APPROVAL. A retry with the original clientToken returns the association's current status, which is one of the following: PENDING_APPROVAL - The association is waiting for a curator to approve or reject it. APPROVED - A curator approved the association. REJECTED - A curator rejected the association. SUSPENDED - The association was approved but is suspended, for example because the publisher's domain could no longer be verified. statusReason, when present, describes why.
+        status: string
+        -- The reason for the association's current status. Present only when a reason is available.
+        statusReason: string
+    end
+
+    -- The request conflicts with the current state of the resource.
+    record ConflictException
+        message: string
+    end
+
+    -- A service that the request depends on returned an error or was unavailable. Retry the request.
+    record DependencyException
+        message: string
     end
 
     -- The request failed due to an unexpected internal error; the caller may retry.
@@ -230,18 +281,8 @@ local record M
         message: string
     end
 
-    record ListTagsForResourceInput
-        -- The Amazon Resource Name (ARN) of the resource to list tags for. Supported resources include registries and registry records.
-        resourceArn: string
-    end
-
-    record ListTagsForResourceOutput
-        -- The tags currently associated with the resource, as a map of tag keys to tag values.
-        tags: {string : string}
-    end
-
-    -- The requested resource was not found.
-    record ResourceNotFoundException
+    -- The request would exceed a service quota.
+    record ServiceQuotaExceededException
         message: string
     end
 
@@ -264,6 +305,7 @@ local record M
         "IdempotentParameterMismatchException"
         "EventInOtherSession"
         "ResourceConflict"
+        "UnsupportedInRegion"
     end
 
     -- The request failed validation of one or more input fields.
@@ -275,9 +317,237 @@ local record M
         fieldList: {ValidationExceptionField}
     end
 
-    -- The request conflicts with the current state of the resource.
-    record ConflictException
+    record DisassociatePublisherInput
+        -- The Amazon Resource Name (ARN) of the registry record to disassociate from its publisher.
+        recordArn: string
+    end
+
+    record DisassociatePublisherOutput
+    end
+
+    record ListPublisherAssociationsInput
+        -- The Amazon Resource Name (ARN) of a publisher. If you specify it, only the associations for this publisher are returned.
+        publisherArn: string
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+        -- The token for the next page of results. Use the value returned in the previous response.
+        nextToken: string
+    end
+
+    -- An association between a registry record and a publisher, including the public identifier assigned to the registry record.
+    record PublisherAssociation
+        -- The Amazon Resource Name (ARN) of the associated registry record.
+        recordArn: string
+        -- The public identifier assigned to the registry record. It has the form urn:air:authority:[category/...]name[:kind]: authority - The publisher's domain, prefixed by the subdomain if you specified one, in lowercase. category - The categories that you specified, in order, each followed by /. Absent if you specified none. name - The registry record's name. kind - A suffix derived from the record type: mcp for MCP, agent for AGENT and CUSTOM, skill for SKILL, and webbot for WEB_BOT. Gateway records have no suffix. For example, urn:air:example.com:finance-agent, urn:air:agents.example.com:financial/money/finance-agent, and urn:air:example.com:weather:mcp.
+        publicIdentifier: string
+        -- The Amazon Resource Name (ARN) of the publisher that the registry record is associated with.
+        publisher: string
+        -- The status of the association is one of the following: PENDING_APPROVAL - The association is waiting for a curator to approve or reject it. APPROVED - A curator approved the association. REJECTED - A curator rejected the association. SUSPENDED - The association was approved but is suspended, for example because the publisher's domain could no longer be verified. statusReason, when present, describes why.
+        status: string
+        -- The reason for the association's current status, such as why it is suspended. Present only when a reason is available.
+        statusReason: string
+    end
+
+    record ListPublisherAssociationsOutput
+        -- The publisher associations on this page of results.
+        items: {PublisherAssociation}
+        -- The token to use to get the next page of results. Absent when there are no more results.
+        nextToken: string
+    end
+
+    enum AssociationApprovalStatus
+        "APPROVED"
+        "REJECTED"
+    end
+
+    record UpdatePublisherAssociationApprovalStatusInput
+        -- The Amazon Resource Name (ARN) of the registry record whose publisher association you're deciding on.
+        recordArn: string
+        -- The decision on the association: APPROVED or REJECTED.
+        approvalStatus: string
+        -- The reason for the decision. Can be an empty string, and can be up to 255 characters long.
+        approvalStatusReason: string
+    end
+
+    record UpdatePublisherAssociationApprovalStatusOutput
+    end
+
+    record ListTagsForResourceInput
+        -- The Amazon Resource Name (ARN) of the resource to list tags for. Supported resources include registries and registry records.
+        resourceArn: string
+    end
+
+    record ListTagsForResourceOutput
+        -- The tags currently associated with the resource, as a map of tag keys to tag values.
+        tags: {string : string}
+    end
+
+    -- The requested resource was not found.
+    record ResourceNotFoundException
         message: string
+    end
+
+    -- Identifies a publisher by one of the supported identifier types. A domain name is the only supported type.
+    record Identifier
+        -- The fully qualified domain name of the publisher, such as example.com. The name must have at least two labels and can be up to 253 characters long. Domain names aren't case sensitive.
+        domain: string
+    end
+
+    record CreatePublisherInput
+        -- The domain that the publisher represents.
+        value: Identifier
+        -- The tags to attach to the publisher. Each tag is a key-value pair. You can attach up to 50 tags.
+        tags: {string : string}
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the service returns the existing publisher instead of creating a new one.
+        clientToken: string
+    end
+
+    -- The Domain Name System (DNS) TXT record that you create to prove that you control a publisher's domain.
+    record DomainChallenge
+        -- The name of the DNS TXT record to create, such as _acme-challenge.example.com.
+        recordName: string
+        -- The value to publish in the DNS TXT record. A new value is issued each time verification restarts, and earlier values no longer verify the domain.
+        recordValue: string
+    end
+
+    enum IdentifierType
+        "DOMAIN"
+    end
+
+    enum VerificationStatus
+        "ACTION_REQUIRED"
+        "ACTIVE"
+        "FAILED"
+        "SUSPENDED"
+        "DELETING"
+    end
+
+    -- The new publisher, in ACTION_REQUIRED, with the domainChallenge to publish as a DNS TXT record. A retry with the original clientToken returns the existing publisher.
+    record CreatePublisherOutput
+        -- The domain that the publisher represents.
+        value: Identifier
+        -- The type of the publisher's identifier. DOMAIN is the only supported value.
+        identifierType: string
+        -- The domain verification status of the publisher. A newly created publisher is ACTION_REQUIRED. A retry with the original clientToken returns the publisher's current status.
+        status: string
+        -- The reason for the publisher's current status. Present only when a reason is available.
+        statusReason: string
+        -- The Domain Name System (DNS) TXT record to create to prove that you control the publisher's domain. While the publisher is ACTION_REQUIRED, create a TXT record with this recordName and recordValue. After the registry finds the record, the publisher becomes ACTIVE. You can then associate registry records with it by calling AssociatePublisher.
+        domainChallenge: DomainChallenge
+        -- The tags attached to the publisher.
+        tags: {string : string}
+        -- The date and time that the publisher was created.
+        createdAt: number
+        -- The date and time that the publisher was last updated.
+        updatedAt: number
+        -- The Amazon Resource Name (ARN) of the publisher.
+        publisherArn: string
+    end
+
+    record DeletePublisherInput
+        -- The Amazon Resource Name (ARN) of the publisher to delete.
+        publisherArn: string
+    end
+
+    record DeletePublisherOutput
+    end
+
+    record GetPublisherInput
+        -- The Amazon Resource Name (ARN) of the publisher to get.
+        publisherArn: string
+    end
+
+    -- A publisher, including its verification status and the DNS challenge for its domain.
+    record GetPublisherOutput
+        -- The domain that the publisher represents.
+        value: Identifier
+        -- The type of the publisher's identifier. DOMAIN is the only supported value.
+        identifierType: string
+        -- The domain verification status of the publisher: ACTION_REQUIRED - The registry is waiting to find the DNS TXT record described by domainChallenge. ACTIVE - The domain is verified. You can associate registry records with the publisher. SUSPENDED - The domain was verified, but a later check found the TXT record missing or changed. The publisher returns to ACTIVE when the record is found again, and becomes FAILED if the record stays missing. If you can't restore the record, call ValidatePublisher to restart verification with a new challenge. FAILED - Verification didn't succeed, for example because the TXT record wasn't found in time or another account verified the domain first. Call ValidatePublisher to try again. DELETING - A delete is in progress. You can't associate registry records with the publisher.
+        status: string
+        -- The reason for the publisher's current status, such as why verification failed. Present only when a reason is available.
+        statusReason: string
+        -- The DNS TXT record to create to verify that you control the publisher's domain.
+        domainChallenge: DomainChallenge
+        -- The tags attached to the publisher.
+        tags: {string : string}
+        -- The date and time that the publisher was created.
+        createdAt: number
+        -- The date and time that the publisher was last updated.
+        updatedAt: number
+        -- The Amazon Resource Name (ARN) of the publisher.
+        publisherArn: string
+    end
+
+    record ListPublishersInput
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+        -- The token for the next page of results. Use the value returned in the previous response.
+        nextToken: string
+    end
+
+    -- Summary information about a publisher.
+    record PublisherSummary
+        -- The domain that the publisher represents.
+        value: Identifier
+        -- The type of the publisher's identifier. DOMAIN is the only supported value.
+        identifierType: string
+        -- The domain verification status of the publisher. Only an ACTIVE publisher accepts new registry record associations. The status is one of the following: ACTION_REQUIRED - The registry is waiting to find the Domain Name System (DNS) TXT record described by the publisher's domainChallenge, which GetPublisher returns. ACTIVE - The domain is verified. You can associate registry records with the publisher. SUSPENDED - The domain was verified, but a later check found the TXT record missing or changed. The publisher returns to ACTIVE when the record is found again, and becomes FAILED if the record stays missing. If you can't restore the record, call ValidatePublisher to restart verification with a new challenge. FAILED - Verification didn't succeed, for example because the TXT record wasn't found in time or another account verified the domain first. Call ValidatePublisher to try again. DELETING - A delete is in progress. You can't associate registry records with the publisher.
+        status: string
+        -- The date and time that the publisher was created.
+        createdAt: number
+        -- The Amazon Resource Name (ARN) of the publisher.
+        publisherArn: string
+        -- The number of registry records associated with the publisher, in any association status. Absent when the count isn't available.
+        associationCount: number
+        -- The number of the publisher's associations that are PENDING_APPROVAL. Absent when the count isn't available.
+        pendingAssociationApprovalCount: number
+    end
+
+    record ListPublishersOutput
+        -- Summaries of the publishers on this page of results.
+        items: {PublisherSummary}
+        -- The token to use to get the next page of results. Absent when there are no more results.
+        nextToken: string
+    end
+
+    record ValidatePublisherInput
+        -- The Amazon Resource Name (ARN) of the publisher to verify again.
+        publisherArn: string
+    end
+
+    -- The publisher after verification restarts, in ACTION_REQUIRED with a new domainChallenge.
+    record ValidatePublisherOutput
+        -- The domain that the publisher represents.
+        value: Identifier
+        -- The type of the publisher's identifier. DOMAIN is the only supported value.
+        identifierType: string
+        -- The domain verification status of the publisher. After verification restarts, the status is ACTION_REQUIRED.
+        status: string
+        -- The reason for the publisher's current status. Present only when a reason is available.
+        statusReason: string
+        -- The new DNS TXT record to create to verify that you control the publisher's domain.
+        domainChallenge: DomainChallenge
+        -- The tags attached to the publisher.
+        tags: {string : string}
+        -- The date and time that the publisher was created.
+        createdAt: number
+        -- The date and time that the publisher was last updated.
+        updatedAt: number
+        -- The Amazon Resource Name (ARN) of the publisher.
+        publisherArn: string
+    end
+
+    -- A skill package to upload with a registry record: a ZIP archive of a skill that follows the Agent Skills specification. The registry validates the package asynchronously, stores it, and sets skillMd.data from the package's SKILL.md.
+    record RegistryRecordArtifactUpload
+        -- The ZIP archive of the skill package, up to 5 MiB (5,242,880 bytes). In a JSON request, the content is base64-encoded. The Amazon Web Services SDKs encode it for you.
+        content: string
+        -- The optional SHA-256 checksum of the ZIP archive, as 64 lowercase hexadecimal characters, computed over the archive's bytes rather than its base64 text. If it doesn't match the content, the request fails with a ValidationException.
+        sha256: string
+    end
+
+    enum AgentSkillsRepositoryProvider
+        "GITHUB"
     end
 
     -- Markdown-format descriptor containing an agent skills document.
@@ -286,14 +556,38 @@ local record M
         data: string
         -- The schema version of the descriptor payload.
         dataSchemaVersion: string
-        -- The optional source configuration used to synchronize the agent skills markdown content.
+        -- The optional source of the skill's SKILL.md only. The registry synchronizes the SKILL.md from this source into data. Specify an s3:// URL of a SKILL.md object, or a GitHub folder URL together with repositoryProvider set to GITHUB. The registry rejects a new https:// URL without repositoryProvider, and you can't set both this source and skillPackage.source.
         source: DescriptorSource
     end
 
-    -- Additional data associated with an agent skills definition descriptor.
+    -- Descriptor that names the source that the registry synchronizes a full skill package from. It holds only the source. The record's artifact member returns the package that the registry reads from this source.
+    record AgentSkillsPackageDescriptor
+        -- The source of the skill package. Specify an s3:// URL of a ZIP object, or a GitHub folder URL together with repositoryProvider set to GITHUB. For a GitHub folder, the registry builds the package from every file in the folder.
+        source: DescriptorSource
+    end
+
+    -- The settings of a source that the registry reads from Amazon S3.
+    record S3SourceConfiguration
+        -- The ID of the Amazon Web Services account that owns the source bucket. The registry checks that the bucket belongs to this account each time it reads the source. If you omit it for a source that uses an IAM role, the registry expects the bucket to be in the role's account. If you omit it for a source that has no credential provider, which the registry reads as a public object, the request fails with a ValidationException.
+        bucketOwnerAccountId: string
+    end
+
+    -- The provider-specific settings of a skill source. Specify the member that matches the source's provider, such as s3 for an Amazon S3 source.
+    record AgentSkillsSourceConfiguration
+        -- The settings of an Amazon S3 source.
+        s3: S3SourceConfiguration
+    end
+
+    -- Additional data associated with an agent skills definition descriptor: the skill's SKILL.md and the source that the registry synchronizes the skill from. A record synchronizes from one source at most, either skillMd.source for SKILL.md only or skillPackage.source for the full skill package. When the record has a skill package or a synchronized source, the registry sets skillMd.data from the SKILL.md in that package or source.
     record AgentSkillsAdditionalData
         -- The markdown skill content associated with an agent skills definition.
         skillMd: AgentSkillsMdDescriptor
+        -- The source that the registry synchronizes the full skill package from. The registry validates and stores the package, sets skillMd.data from its SKILL.md, and returns the package in the artifact member of GetRegistryRecord. You can't set both this source and skillMd.source.
+        skillPackage: AgentSkillsPackageDescriptor
+        -- The repository provider of the record's skill source. Set it to GITHUB when skillMd.source or skillPackage.source is a GitHub folder URL. The registry treats an https:// source as a GitHub source only when this member is set. Don't set it for an Amazon S3 source.
+        repositoryProvider: string
+        -- The provider-specific settings of the record's skill source. For an Amazon S3 source, s3.bucketOwnerAccountId specifies the account that owns the source bucket.
+        sourceConfiguration: AgentSkillsSourceConfiguration
     end
 
     -- Descriptor that defines an agent skills registry record and its associated content.
@@ -348,6 +642,45 @@ local record M
         source: DescriptorSource
     end
 
+    enum BotCategory
+        "advertising"
+        "archiver"
+        "content_fetcher"
+        "email_client"
+        "http_library"
+        "link_checker"
+        "miscellaneous"
+        "monitoring"
+        "page_preview"
+        "scraping_framework"
+        "search_engine"
+        "security"
+        "seo"
+        "social_media"
+        "ai_training"
+        "ai_search"
+        "ai_assistant"
+        "ai_content_optimization"
+    end
+
+    -- The additional data for a signature agent card descriptor, such as the bot category of the web bot.
+    record SignatureAgentCardAdditionalData
+        -- The bot category that describes the purpose of the web bot identified by the signature agent card descriptor.
+        category: string
+    end
+
+    -- Descriptor that defines the content of a signature agent card, which identifies a web bot and references the JSON Web Key Set used to verify its HTTP message signatures.
+    record SignatureAgentCardDescriptor
+        -- The signature agent card content, serialized as descriptor payload data.
+        data: string
+        -- The schema version of the descriptor payload.
+        dataSchemaVersion: string
+        -- The optional source configuration used to synchronize the signature agent card descriptor content.
+        source: DescriptorSource
+        -- Additional data associated with the signature agent card descriptor, such as the bot category.
+        additionalData: SignatureAgentCardAdditionalData
+    end
+
     -- The typed set of descriptors for a registry record. Exactly one descriptor field is populated based on the record type.
     record Descriptors
         -- The MCP server descriptor, populated when the record type is MCP.
@@ -362,10 +695,44 @@ local record M
         http: HttpDescriptor
         -- The AG-UI descriptor, populated for records detected from an AG-UI protocol source.
         agui: AgUiDescriptor
+        -- The signature agent card descriptor, populated when the record type is WEB_BOT.
+        signatureAgentCard: SignatureAgentCardDescriptor
     end
 
     enum ProvenanceRelation
         "DETECTED_FROM"
+    end
+
+    -- The source details for a registry record that was auto-detected from an Amazon Web Services DevOps Agent agent space.
+    record DevOpsAgentAgentSpaceSourceDetails
+        -- The timestamp when you created the agent space in Amazon Web Services DevOps Agent. This differs from the creation time of the registry record.
+        createdAt: number
+        -- The timestamp when you last updated the agent space in Amazon Web Services DevOps Agent. This differs from the last update time of the registry record.
+        updatedAt: number
+    end
+
+    -- The source details for a registry record that was auto-detected from an Amazon Elastic Kubernetes Service (Amazon EKS) Deployment.
+    record EksDeploymentSourceDetails
+        -- The Amazon Resource Name (ARN) of the Amazon Elastic Kubernetes Service (Amazon EKS) cluster that runs the Deployment.
+        clusterArn: string
+        -- The Kubernetes namespace of the Deployment.
+        namespace: string
+        -- The name of the Kubernetes Deployment.
+        deploymentName: string
+        -- The Kubernetes service account that the Deployment's pods run as. Absent when the pod template does not set one, in which case the pods run as the namespace's default service account.
+        serviceAccountName: string
+        -- The value of the agent-registry.amazonaws.com/workload-type label on the Deployment. The registry record type is derived from this value.
+        workloadType: string
+        -- The Amazon Resource Name (ARN) of the IAM workload identity template of the Amazon EKS Pod Identity association for the Deployment's service account. Absent when the service account has no association, the association has no template, or its workload identity is disabled.
+        workloadIdentityTemplateArn: string
+    end
+
+    -- The source details for a registry record that was auto-detected from an Amazon Quick agent.
+    record QuickAgentSourceDetails
+        -- The timestamp when you created the agent in Amazon Quick. This differs from the creation time of the registry record.
+        createdAt: number
+        -- The timestamp when you last updated the agent in Amazon Quick. This differs from the last update time of the registry record.
+        updatedAt: number
     end
 
     -- The details about the upstream source from which a registry record was detected. Exactly one member is populated, corresponding to the source type.
@@ -374,11 +741,20 @@ local record M
         agentcoreRuntime: AgentCoreRuntimeSourceDetails
         -- The source details for a registry record that was auto-detected from an Amazon Bedrock AgentCore Gateway resource. Populated when the source type is AWS::BedrockAgentCore::Gateway.
         agentcoreGateway: AgentCoreGatewaySourceDetails
+        -- The source details for a registry record that was auto-detected from an Amazon Quick agent. Populated when the source type is AWS::QuickSight::Agent.
+        quickAgent: QuickAgentSourceDetails
+        -- The source details for a registry record that was auto-detected from an Amazon Web Services DevOps Agent agent space. Populated when the source type is AWS::DevOpsAgent::AgentSpace.
+        devopsAgentAgentSpace: DevOpsAgentAgentSpaceSourceDetails
+        -- The source details for a registry record that was auto-detected from an Amazon Elastic Kubernetes Service (Amazon EKS) Deployment. Populated when the source type is AWS::EKS::Deployment.
+        eksDeployment: EksDeploymentSourceDetails
     end
 
     enum SourceType
         "AWS::BedrockAgentCore::Runtime"
         "AWS::BedrockAgentCore::Gateway"
+        "AWS::QuickSight::Agent"
+        "AWS::DevOpsAgent::AgentSpace"
+        "AWS::EKS::Deployment"
     end
 
     -- A provenance entry that describes the lineage of a registry record. Records that were auto-detected by Amazon Web Services Agent Registry carry a provenance entry that links the record back to its upstream source.
@@ -399,6 +775,7 @@ local record M
         "CUSTOM"
         "SKILL"
         "GATEWAY"
+        "WEB_BOT"
     end
 
     record CreateRegistryRecordInput
@@ -414,6 +791,8 @@ local record M
         recordType: string
         -- The typed descriptor content for the registry record
         descriptors: Descriptors
+        -- The skill package to store with the record, for a record of type SKILL with an agentSkillsDefinition descriptor. The registry validates the package after the operation returns and sets skillMd.data from the package's SKILL.md. A request that uploads a package can't also set a skill source or send new skillMd.data.
+        artifact: RegistryRecordArtifactUpload
         -- The version of the registry record
         recordVersion: string
         -- Client token for idempotency
@@ -426,6 +805,24 @@ local record M
         tags: {string : string}
     end
 
+    -- An OAuth 2.0 authorization that waits for a user's approval. The user opens authorizationUrl and approves access on GitHub. Amazon Bedrock AgentCore Identity then redirects the browser to the source's returnUrl. There, your application completes the authorization by calling the AgentCore Identity CompleteResourceTokenAuth operation with userId. If the source has no returnUrl, the user returns to the Amazon Web Services Agent Registry console, which completes the authorization. After the authorization completes, the registry synchronizes the record without another request. If the user doesn't approve access before expiresAt, the record moves to CREATE_FAILED or UPDATE_FAILED. To start again, call UpdateRegistryRecord with triggerSynchronization.
+    record OAuth2AuthorizationData
+        -- The URL that the user opens to approve access. The link is valid for up to 10 minutes. Treat it as sensitive and give it only to the user who approves access.
+        authorizationUrl: string
+        -- The AgentCore Identity user ID that the authorization is for. Store it with your signed-in user and pass it as userIdentifier.userId when your application calls CompleteResourceTokenAuth.
+        userId: string
+        -- The identifier of this authorization attempt.
+        authorizationAttemptId: string
+        -- The timestamp when the authorization link expires, 10 minutes after the authorization started. A request that joins an authorization in progress gets less time, and the link might stop working shortly before this time.
+        expiresAt: number
+    end
+
+    -- The authorization that a user must complete before a registry record can synchronize from its source. Only CreateRegistryRecord and UpdateRegistryRecord return it. GetRegistryRecord and ListRegistryRecords never do.
+    record AuthorizationData
+        -- The OAuth 2.0 authorization that a GitHub user must approve.
+        oauth2: OAuth2AuthorizationData
+    end
+
     enum RegistryRecordStatus
         "DRAFT"
         "PENDING_APPROVAL"
@@ -436,19 +833,18 @@ local record M
         "UPDATING"
         "CREATE_FAILED"
         "UPDATE_FAILED"
+        "CREATE_PENDING_AUTH"
+        "UPDATE_PENDING_AUTH"
     end
 
     -- Response structure for creating a registry record
     record CreateRegistryRecordOutput
         -- The ARN of the created registry record
         recordArn: string
-        -- The status of the registry record, set to CREATING while the asynchronous workflow is in progress
+        -- The status of the registry record. CREATING means that the asynchronous workflow is in progress. CREATE_PENDING_AUTH means that the record waits for a GitHub user to authorize access before it synchronizes from its GitHub source. For the authorization link, see authorizationData.
         status: string
-    end
-
-    -- The request would exceed a service quota.
-    record ServiceQuotaExceededException
-        message: string
+        -- The authorization that a GitHub user must complete before the record's synchronization starts. Present only in this response, and only while the status is CREATE_PENDING_AUTH. If the status is CREATE_PENDING_AUTH but this member is absent, call UpdateRegistryRecord with triggerSynchronization to get a new authorization link.
+        authorizationData: AuthorizationData
     end
 
     record DeleteRegistryRecordInput
@@ -469,9 +865,65 @@ local record M
         recordId: string
     end
 
+    -- The skill package of a registry record, as a short-lived download URL and the package's SHA-256 checksum. Responses never include the package bytes.
+    record RegistryRecordArtifactDownload
+        -- The SHA-256 checksum of the package, as 64 lowercase hexadecimal characters. The download response carries no signature that you can check, so compare the checksum of the file that you download with this value before you use the package.
+        sha256: string
+        -- A presigned Amazon S3 URL that downloads the package. The URL is valid for up to 5 minutes, and the response doesn't include its expiry time. To get a new URL, call the operation again. Anyone who has the URL can download the package until it expires, so don't log, store, or share it.
+        downloadUrl: string
+    end
+
     enum CustomMetadataSchemaComplianceStatus
         "COMPLIANT"
         "NON_COMPLIANT"
+    end
+
+    -- The association between a registry record and a publisher.
+    record RegistryRecordPublisherAssociation
+        -- The public identifier assigned to the registry record. It has the form urn:air:authority:[category/...]name[:kind]: authority - The publisher's domain, prefixed by the subdomain if you specified one, in lowercase. category - The categories that you specified, in order, each followed by /. Absent if you specified none. name - The registry record's name. kind - A suffix derived from the record type: mcp for MCP, agent for AGENT and CUSTOM, skill for SKILL, and webbot for WEB_BOT. Gateway records have no suffix. For example, urn:air:example.com:finance-agent, urn:air:agents.example.com:financial/money/finance-agent, and urn:air:example.com:weather:mcp.
+        publicIdentifier: string
+        -- The Amazon Resource Name (ARN) of the publisher that the registry record is associated with.
+        publisherArn: string
+        -- The status of the association.
+        status: string
+        -- The reason for the association's current status, such as why it is suspended. Present only when a reason is available.
+        statusReason: string
+    end
+
+    enum QuarantineStatus
+        "QUARANTINING"
+        "QUARANTINED"
+        "UNQUARANTINING"
+    end
+
+    -- A GitHub source that a skill record's content was synchronized from, and the commit that the registry read.
+    record GitHubSynchronizedSource
+        -- The source URL that the registry read.
+        url: string
+        -- The timestamp when the registry read the source.
+        synchronizedAt: number
+        -- The commit that the source's branch or tag pointed to when the registry read it.
+        commitId: string
+    end
+
+    -- An Amazon S3 source that a skill record's content was synchronized from, and the object version that the registry read. At most one of versionId and eTag is set.
+    record S3SynchronizedSource
+        -- The source URL that the registry read.
+        url: string
+        -- The timestamp when the registry read the source.
+        synchronizedAt: number
+        -- The version ID of the object that the registry read. Absent when the bucket isn't versioned.
+        versionId: string
+        -- The entity tag (ETag) of the object that the registry read, without quotes, when the object has no version ID. Not recorded for a SKILL.md source on a registry that is encrypted with a customer managed key.
+        eTag: string
+    end
+
+    -- The source that a skill record's content was last synchronized from. Exactly one member is set, for the source's provider.
+    record RegistryRecordSynchronizedSource
+        -- The Amazon S3 source that the registry read.
+        s3: S3SynchronizedSource
+        -- The GitHub source that the registry read.
+        gitHub: GitHubSynchronizedSource
     end
 
     -- Response structure for retrieving a registry record
@@ -490,7 +942,7 @@ local record M
         description: string
         -- The type of the registry record, such as MCP, AGENT, SKILL, or CUSTOM.
         recordType: string
-        -- The typed descriptors that define the content of the registry record.
+        -- The typed descriptors that define the content of the registry record. For a skill record with a skill package or a synchronized source, skillMd.data contains the SKILL.md that the registry took from the package or the source.
         descriptors: Descriptors
         -- The version identifier of the registry record.
         recordVersion: string
@@ -512,6 +964,20 @@ local record M
         customMetadata: any
         -- Indicates whether this record's custom metadata conforms to the registry's current schema. This status is computed at read time against the latest schema.
         customMetadataSchemaComplianceStatus: string
+        -- The quarantine status of the workload that the record describes. Absent when the workload is not quarantined.
+        quarantineStatus: string
+        -- The Amazon Web Services account ID that quarantined the workload.
+        quarantinedBy: string
+        -- The timestamp when the workload was quarantined.
+        quarantinedAt: number
+        -- The reason that the account in quarantinedBy gave for the quarantine.
+        quarantineReason: string
+        -- The association between the registry record and a publisher. Present only when the registry record is associated with a publisher.
+        publisherAssociation: RegistryRecordPublisherAssociation
+        -- The skill package of the record's latest revision, including a revision in DRAFT or PENDING_APPROVAL status, as a download URL and a SHA-256 checksum. While an update of the record is in progress or after it fails, this is the last package that passed validation, unless the update switches between an uploaded package and a synchronized one: then it is absent until the update succeeds. Absent while the record is being created or after its creation fails, and when the record has no package, for example when its content is inline or it synchronizes only SKILL.md.
+        artifact: RegistryRecordArtifactDownload
+        -- The source that the registry last synchronized the record's skill content from, including when the registry read the source and which version it read. Absent until the first successful synchronization, and after an update replaces the synchronized content, for example with an uploaded package. A failed synchronization leaves this member unchanged. After you change the source, this member shows the previous source until the registry successfully synchronizes from the new source.
+        synchronizedSource: RegistryRecordSynchronizedSource
     end
 
     enum RegistryRecordFilterName
@@ -579,8 +1045,12 @@ local record M
         createdBy: string
         -- The condensed provenance lineage for the registry record. Each entry contains the source relation, source identifier, and source type of an auto-detection lineage entry. Populated for records created by auto-detection.
         provenanceSummaryList: {ProvenanceSummary}
+        -- The association between the registry record and a publisher. Present only when the registry record is associated with a publisher.
+        publisherAssociation: RegistryRecordPublisherAssociation
         -- Indicates whether this record's custom metadata conforms to the registry's current schema.
         customMetadataSchemaComplianceStatus: string
+        -- The quarantine status of the workload that the record describes. Absent when the workload is not quarantined.
+        quarantineStatus: string
     end
 
     -- Response structure for listing registry records
@@ -589,6 +1059,30 @@ local record M
         registryRecords: {RegistryRecordSummary}
         -- Token for next page of results
         nextToken: string
+    end
+
+    record QuarantineRegisteredWorkloadInput
+        -- The identifier of the registry. You can specify: The registry ARN. The registry ID.
+        registryId: string
+        -- The identifier of the registry record. You can specify: The registry record ARN. The registry record ID.
+        recordId: string
+        -- The reason for quarantining the workload.
+        reason: string
+    end
+
+    record QuarantineRegisteredWorkloadOutput
+        -- The ARN of the registry.
+        registryArn: string
+        -- The ARN of the registry record.
+        recordArn: string
+        -- The ID of the registry record.
+        recordId: string
+        -- The quarantine status of the record. Because the operation is asynchronous, this is QUARANTINING.
+        quarantineStatus: string
+        -- The reason you provided for the quarantine.
+        reason: string
+        -- The timestamp when you requested the quarantine.
+        quarantineRequestedAt: number
     end
 
     record SubmitRegistryRecordForApprovalInput
@@ -610,6 +1104,30 @@ local record M
         status: string
         -- The timestamp when the record was last updated
         updatedAt: number
+    end
+
+    record UnquarantineRegisteredWorkloadInput
+        -- The identifier of the registry. You can specify: The registry ARN. The registry ID.
+        registryId: string
+        -- The identifier of the registry record. You can specify: The registry record ARN. The registry record ID.
+        recordId: string
+    end
+
+    record UnquarantineRegisteredWorkloadOutput
+        -- The ARN of the registry.
+        registryArn: string
+        -- The ARN of the registry record.
+        recordArn: string
+        -- The ID of the registry record.
+        recordId: string
+        -- The quarantine status of the record. Because the operation is asynchronous, this is UNQUARANTINING.
+        quarantineStatus: string
+    end
+
+    -- The skill package patch wrapper. Omit to leave the package unchanged; supply an empty object to remove an uploaded package; supply optionalValue to upload a new package.
+    record UpdatedRegistryRecordArtifact
+        -- The skill package to upload. It replaces the record's current package or its synchronized content.
+        optionalValue: RegistryRecordArtifactUpload
     end
 
     -- The custom metadata patch wrapper. Omit to leave the existing metadata unchanged; supply with a null value to clear all metadata; supply with key-value pairs to replace the existing metadata.
@@ -658,6 +1176,12 @@ local record M
         optionalValue: UpdatedA2aAgentCardDescriptorFields
     end
 
+    -- The repository provider patch wrapper. Omit to leave the repository provider unchanged; supply an empty object to remove it; supply optionalValue to set it. When you remove it, also remove or replace the GitHub source in the same request.
+    record UpdatedAgentSkillsRepositoryProvider
+        -- The value to set for this field. Omit the wrapper to leave the field unchanged.
+        optionalValue: string
+    end
+
     -- The set of agent skills markdown descriptor fields that can be individually updated.
     record UpdatedAgentSkillsMdDescriptorFields
         -- The patch for the descriptor's data field.
@@ -674,10 +1198,28 @@ local record M
         optionalValue: UpdatedAgentSkillsMdDescriptorFields
     end
 
+    -- The skill package source patch wrapper. Omit to leave the source unchanged; supply an empty object to remove it and stop synchronizing the package; supply optionalValue to replace it.
+    record UpdatedAgentSkillsPackageDescriptor
+        -- The value to set for this field. Omit the wrapper to leave the field unchanged.
+        optionalValue: AgentSkillsPackageDescriptor
+    end
+
+    -- The source configuration patch wrapper. Omit to leave the configuration unchanged; supply an empty object to remove it; supply optionalValue to replace it. When you move an Amazon S3 source to another bucket, the record keeps its configuration. In the same request, specify the new bucket's owner, or specify an empty object so that the registry expects the bucket in the role's account.
+    record UpdatedAgentSkillsSourceConfiguration
+        -- The value to set for this field. Omit the wrapper to leave the field unchanged.
+        optionalValue: AgentSkillsSourceConfiguration
+    end
+
     -- The set of agent skills additional-data fields that can be individually updated.
     record UpdatedAgentSkillsAdditionalDataFields
         -- The patch for the agent skills markdown descriptor field.
         skillMd: UpdatedAgentSkillsMdDescriptor
+        -- The patch for the skill package source field.
+        skillPackage: UpdatedAgentSkillsPackageDescriptor
+        -- The patch for the repository provider field.
+        repositoryProvider: UpdatedAgentSkillsRepositoryProvider
+        -- The patch for the source configuration field.
+        sourceConfiguration: UpdatedAgentSkillsSourceConfiguration
     end
 
     -- The agent skills additional-data patch wrapper. Omit to leave the additional data unchanged; supply an empty object to remove it; supply optionalValue to patch its fields.
@@ -782,6 +1324,42 @@ local record M
         optionalValue: UpdatedMcpServerDescriptorFields
     end
 
+    -- Leaf patch wrapper for a bot category. Omit to leave unchanged; supply an empty object to unset; supply optionalValue to set.
+    record UpdatedBotCategory
+        -- The value to set for this field. Omit the wrapper to leave the field unchanged.
+        optionalValue: string
+    end
+
+    -- The set of signature agent card additional-data fields that can be individually updated.
+    record UpdatedSignatureAgentCardAdditionalDataFields
+        -- The patch for the bot category field.
+        category: UpdatedBotCategory
+    end
+
+    -- The signature agent card additional-data patch wrapper. Omit to leave the additional data unchanged; supply an empty object to remove it; supply optionalValue to patch its fields.
+    record UpdatedSignatureAgentCardAdditionalData
+        -- The value to set for this field. Omit the wrapper to leave the field unchanged.
+        optionalValue: UpdatedSignatureAgentCardAdditionalDataFields
+    end
+
+    -- The set of signature agent card descriptor fields that can be individually updated.
+    record UpdatedSignatureAgentCardDescriptorFields
+        -- The patch for the descriptor's data field.
+        data: UpdatedDescriptorData
+        -- The patch for the descriptor's data schema version field.
+        dataSchemaVersion: UpdatedDataSchemaVersion
+        -- The patch for the descriptor's source field.
+        source: UpdatedDescriptorSource
+        -- The patch for the descriptor's additional data field.
+        additionalData: UpdatedSignatureAgentCardAdditionalData
+    end
+
+    -- The signature agent card descriptor patch wrapper. Omit to leave the descriptor unchanged; supply an empty object to remove it; supply optionalValue to patch its fields.
+    record UpdatedSignatureAgentCardDescriptor
+        -- The value to set for this field. Omit the wrapper to leave the field unchanged.
+        optionalValue: UpdatedSignatureAgentCardDescriptorFields
+    end
+
     -- The patchable descriptor fields applied during an UpdateRegistryRecord call. Each field is independently patchable.
     record UpdatedDescriptorsFields
         -- The patch for the MCP server descriptor.
@@ -796,6 +1374,8 @@ local record M
         http: UpdatedHttpDescriptor
         -- The patch for the AG-UI descriptor.
         agui: UpdatedAgUiDescriptor
+        -- The patch for the signature agent card descriptor.
+        signatureAgentCard: UpdatedSignatureAgentCardDescriptor
     end
 
     -- The top-level descriptors patch wrapper used in UpdateRegistryRecord. Omit to leave the current descriptors unchanged; supply an empty object to clear them; supply optionalValue to apply a per-field patch.
@@ -825,12 +1405,16 @@ local record M
         recordType: string
         -- The updated typed descriptor content for the registry record. Omit to leave the descriptors unchanged.
         descriptors: UpdatedDescriptors
+        -- The change to the record's uploaded skill package. Omit it to keep the current package, specify an empty object to remove an uploaded package, or specify optionalValue to upload a new package. An empty object doesn't remove a package that the record synchronizes from a source. To stop that synchronization, remove skillPackage. A request that changes skillMd.data replaces the record's package with that text, even if you omit this member.
+        artifact: UpdatedRegistryRecordArtifact
         -- The updated version of the registry record. Omit to leave the version unchanged.
         recordVersion: string
         -- The updated custom metadata for the registry record. Values can be strings (maximum 128 characters) or native JSON booleans (true or false). Omit to leave the existing metadata unchanged. Supply the wrapper with a full replacement set to update, or with a null value to clear all metadata.
         customMetadata: UpdatedCustomMetadataMap
-        -- Whether to trigger synchronization of the record's descriptor content from its source
+        -- Specifies whether to synchronize the record's descriptor content from its source. For a skill record, the registry reads the stored skillMd.source or skillPackage.source again, because it doesn't watch the source for changes. For a GitHub source, the operation also returns a new authorization link when one is needed. An update that sets a different skill source starts a synchronization even if you omit this member.
         triggerSynchronization: boolean
+        -- Specifies whether to ask a GitHub user to authorize access again, even when the current authorization still works, for example to use a different GitHub account. You can use it only together with triggerSynchronization, for a GitHub source whose credential provider uses the AUTHORIZATION_CODE grant. The new authorization also replaces the one that the same IAM principal's other records in the registry use for the same host, credential provider, scopes, and custom parameters.
+        forceAuthentication: boolean
         -- The provenance lineage re-assertion for the registry record. This field is reserved for the Amazon Web Services Agent Registry auto-detection service principal. Requests that include this field from other callers are rejected. The source identity of an existing lineage is immutable; a re-assertion may only refresh the source details.
         provenance: {Provenance}
     end
@@ -855,7 +1439,7 @@ local record M
         descriptors: Descriptors
         -- The version identifier of the registry record.
         recordVersion: string
-        -- The lifecycle status of the registry record.
+        -- The lifecycle status of the registry record. UPDATE_PENDING_AUTH means that the update waits for a GitHub user to authorize access before the record synchronizes from its GitHub source. For the authorization link, see authorizationData.
         status: string
         -- The timestamp when the registry record was created.
         createdAt: number
@@ -873,6 +1457,16 @@ local record M
         customMetadata: any
         -- Indicates whether this record's custom metadata conforms to the registry's current schema. This status is computed at read time against the latest schema.
         customMetadataSchemaComplianceStatus: string
+        -- The quarantine status of the workload that the record describes. Absent when the workload is not quarantined.
+        quarantineStatus: string
+        -- The Amazon Web Services account ID that quarantined the workload.
+        quarantinedBy: string
+        -- The timestamp when the workload was quarantined.
+        quarantinedAt: number
+        -- The reason that the account in quarantinedBy gave for the quarantine.
+        quarantineReason: string
+        -- The authorization that a GitHub user must complete before the record's synchronization starts. Present only in this response, and only while the status is UPDATE_PENDING_AUTH. If the status is UPDATE_PENDING_AUTH but this member is absent, call UpdateRegistryRecord again with triggerSynchronization to get a new authorization link.
+        authorizationData: AuthorizationData
     end
 
     record UpdateRegistryRecordStatusInput
@@ -914,11 +1508,12 @@ local record M
 
     enum AutoDetectionScope
         "ORGANIZATION"
+        "ACCOUNT"
     end
 
     -- The customer-defined auto-detection settings for a registry.
     record AutoDetectionConfiguration
-        -- The source from which resources are detected. For example, ORGANIZATION sources resources from all member accounts of an Amazon Web Services organization.
+        -- The registry detects resources from this source. Valid values are: ORGANIZATION – Sources resources from the management account and all member accounts of an Amazon Web Services organization. ACCOUNT – Sources resources from only the Amazon Web Services account that owns the registry, and doesn't require an organization.
         scope: string
         -- Specifies whether auto-detection is requested for the registry. Setting this to true is necessary but not sufficient for auto-detection to become active; the preconditions of the configured scope must also be met.
         enabled: boolean
@@ -979,6 +1574,8 @@ local record M
         customMetadataSchemaConfiguration: CustomMetadataSchemaConfiguration
         -- The optional auto-detection configuration for the registry. When provided, the registry is automatically populated with resources discovered according to the configuration. Omit this field for registries whose records are managed exclusively through the Agent Registry Control API.
         autoDetectionConfiguration: AutoDetectionConfiguration
+        -- The registry's record visibility configuration, as a stringified JSON object. It controls which records each caller can discover. To use this field, you must also have the agent-registry:PutRecordVisibilityConfiguration permission on registry/*.
+        recordVisibilityConfiguration: string
     end
 
     -- Response structure for creating a registry
@@ -1030,6 +1627,35 @@ local record M
         statusReason: string
     end
 
+    -- The record visibility configuration in force for a registry.
+    record CurrentRecordVisibilityConfiguration
+        -- The configuration document, as a stringified JSON object.
+        document: string
+        -- The revision of the configuration. Pass it as revision in a put or delete to apply the change only if the configuration hasn't changed since you read it.
+        revision: string
+    end
+
+    enum RecordVisibilityConfigurationChange
+        "PUT"
+        "DELETE"
+    end
+
+    -- A record visibility configuration change that hasn't taken effect yet.
+    record PendingRecordVisibilityConfiguration
+        -- The type of change.
+        change: string
+        -- The configuration document to apply, as a stringified JSON object. Present only for a PUT change.
+        document: string
+    end
+
+    -- A registry's record visibility configuration: the configuration in force and any change that hasn't taken effect yet.
+    record RecordVisibilityConfigurationState
+        -- The configuration in force. Absent when the registry has no configuration.
+        current: CurrentRecordVisibilityConfiguration
+        -- The change that hasn't taken effect yet. While the registry is UPDATE_FAILED with this change pending, an UpdateRegistry request without recordVisibilityConfiguration fails with a ConflictException.
+        pending: PendingRecordVisibilityConfiguration
+    end
+
     -- Response structure for getting a registry
     record GetRegistryOutput
         -- The name of the registry
@@ -1054,6 +1680,8 @@ local record M
         statusReason: string
         -- The registry's auto-detection properties, including the requested configuration and the current detection status. Present only when auto-detection was configured for the registry.
         autoDetection: AutoDetection
+        -- The registry's record visibility configuration and any pending change. Only the registry owner's account receives this member. Absent when the registry has no configuration and no pending change.
+        recordVisibilityConfigurationState: RecordVisibilityConfigurationState
         -- The timestamp when the registry was created
         createdAt: number
         -- The timestamp when the registry was last updated
@@ -1145,6 +1773,28 @@ local record M
         authorizerConfiguration: UpdatedAuthorizerConfiguration
     end
 
+    -- Removes a registry's record visibility configuration.
+    record RecordVisibilityConfigurationDelete
+        -- The recordVisibilityConfigurationState.current.revision value from your last read of the registry. If it doesn't match the configuration in force, the request fails with a ConflictException. NO_CONFIG on a delete fails with a ValidationException. Omit the revision to remove the configuration unconditionally.
+        revision: string
+    end
+
+    -- Adds a record visibility configuration or replaces the whole existing configuration.
+    record RecordVisibilityConfigurationPut
+        -- The configuration document, as a stringified JSON object.
+        document: string
+        -- The recordVisibilityConfigurationState.current.revision value from your last read of the registry, or NO_CONFIG to put the configuration only if the registry has none. If the precondition isn't met, the request fails with a ConflictException. Omit the revision to put the configuration unconditionally.
+        revision: string
+    end
+
+    -- A change to a registry's record visibility configuration. Specify exactly one of the following members: put – Adds a configuration or replaces the whole existing configuration. delete – Removes the configuration.
+    record RecordVisibilityConfigurationUpdate
+        -- Adds a record visibility configuration or replaces the whole existing configuration.
+        put: RecordVisibilityConfigurationPut
+        -- Removes the record visibility configuration.
+        delete: RecordVisibilityConfigurationDelete
+    end
+
     -- Request structure for updating a registry
     record UpdateRegistryInput
         -- The identifier of the registry to update (ARN or ID)
@@ -1161,6 +1811,8 @@ local record M
         customMetadataSchemaConfiguration: UpdatedCustomMetadataSchemaConfiguration
         -- The updated auto-detection configuration for the registry, with PATCH semantics. Omit this field to leave the current configuration unchanged. Supply an empty wrapper to unset it. Supply optionalValue to replace it.
         autoDetectionConfiguration: UpdatedAutoDetectionConfiguration
+        -- The change to the registry's record visibility configuration. Omit this field to leave the configuration unchanged, unless a failed update left a pending change. To use this field, you must also have the agent-registry:PutRecordVisibilityConfiguration permission on the registry.
+        recordVisibilityConfiguration: RecordVisibilityConfigurationUpdate
     end
 
     -- Response structure for updating a registry
@@ -1187,6 +1839,8 @@ local record M
         statusReason: string
         -- The registry's auto-detection properties, including the requested configuration and the current detection status. Present only when auto-detection was configured for the registry.
         autoDetection: AutoDetection
+        -- The registry's record visibility configuration and any pending change, as this update leaves them. Absent when the registry has no configuration and no pending change.
+        recordVisibilityConfigurationState: RecordVisibilityConfigurationState
         -- The timestamp when the registry was created
         createdAt: number
         -- The timestamp when the registry was last updated

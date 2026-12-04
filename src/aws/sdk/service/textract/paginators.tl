@@ -40,4 +40,40 @@ function M.items_list_adapters(client, input)
     })
 end
 
+--- Returns a page iterator for listBlueprints.
+function M.pages_list_blueprints(client, input)
+    return paginator.pages(client, "listBlueprints", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Blueprints",
+    })
+end
+
+--- Returns an item iterator for listBlueprints.
+function M.items_list_blueprints(client, input)
+    return paginator.items(client, "listBlueprints", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Blueprints",
+    })
+end
+
+--- Returns a page iterator for listProjects.
+function M.pages_list_projects(client, input)
+    return paginator.pages(client, "listProjects", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Projects",
+    })
+end
+
+--- Returns an item iterator for listProjects.
+function M.items_list_projects(client, input)
+    return paginator.items(client, "listProjects", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Projects",
+    })
+end
+
 return M

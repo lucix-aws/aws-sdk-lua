@@ -24,7 +24,13 @@ M.RequestedTermList = schema.new({ type = "list", list_member = M.RequestedTerm 
 
 M.AgreementEntitlementList = schema.new({ type = "list", list_member = M.AgreementEntitlement })
 
+M.AgreementApprovalPlans = schema.new({ type = "list", list_member = M.AgreementApprovalPlan })
+
+M.AgreementRequestTermList = schema.new({ type = "list", list_member = M.AgreementRequestTerm })
+
 M.AcceptedTermList = schema.new({ type = "list", list_member = M.AcceptedTerm })
+
+M.AgreementApprovalSummaries = schema.new({ type = "list", list_member = M.AgreementApprovalSummary })
 
 M.AgreementCancellationRequestSummaryList = schema.new({ type = "list", list_member = M.AgreementCancellationRequestSummary })
 
@@ -34,11 +40,17 @@ M.AgreementInvoiceLineItemGroupSummaries = schema.new({ type = "list", list_memb
 
 M.PaymentRequestSummaryList = schema.new({ type = "list", list_member = M.PaymentRequestSummary })
 
+M.AgreementRequestSummaryList = schema.new({ type = "list", list_member = M.AgreementRequestSummary })
+
 M.BillingAdjustmentSummaryList = schema.new({ type = "list", list_member = M.BillingAdjustmentSummary })
 
 M.FilterList = schema.new({ type = "list", list_member = M.Filter })
 
 M.AgreementViewSummaryList = schema.new({ type = "list", list_member = M.AgreementViewSummary })
+
+M.AgreementApprovalPlanInputs = schema.new({ type = "list", list_member = M.AgreementApprovalPlanInput })
+
+M.AgreementApprovalPurchaseOrders = schema.new({ type = "list", list_member = M.AgreementApprovalPurchaseOrder })
 
 M.ExpectedChargeList = schema.new({ type = "list", list_member = M.ExpectedCharge })
 
@@ -46,11 +58,21 @@ M.ItemizedChargeList = schema.new({ type = "list", list_member = M.ItemizedCharg
 
 M.Resources = schema.new({ type = "list", list_member = M.Resource })
 
+M.BuyerAgreementApprovalLevels = schema.new({ type = "list", list_member = M.BuyerAgreementApprovalLevel })
+
 M.TaxBreakdown = schema.new({ type = "list", list_member = M.TaxBreakdownItem })
+
+M.AgreementApprovalResources = schema.new({ type = "list", list_member = M.AgreementApprovalResource })
 
 M.FilterValueList = schema.new({ type = "list", list_member = prelude.String })
 
 M.EntitlementList = schema.new({ type = "list", list_member = M.Entitlement })
+
+M.ContactTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.BuyerAgreementApprovalGroups = schema.new({ type = "list", list_member = M.BuyerAgreementApprovalGroup })
+
+M.BuyerAgreementApprovalPlanLevels = schema.new({ type = "list", list_member = M.BuyerAgreementApprovalPlanLevel })
 
 M.DocumentList = schema.new({ type = "list", list_member = M.DocumentItem })
 
@@ -66,82 +88,92 @@ M.GrantList = schema.new({ type = "list", list_member = M.GrantItem })
 
 M.DimensionList = schema.new({ type = "list", list_member = M.Dimension })
 
+M.BuyerApproverOutcomes = schema.new({ type = "list", list_member = M.ApproverOutcome })
+
+M.BuyerAgreementApprovalPlanGroups = schema.new({ type = "list", list_member = M.BuyerAgreementApprovalPlanGroup })
+
 M.RateCardList = schema.new({ type = "list", list_member = M.RateCardItem })
 
 M.PaymentScheduleEntryList = schema.new({ type = "list", list_member = M.PaymentScheduleEntry })
 
-M.AcceptAgreementCancellationRequestInput = schema.new({
-    id = id.from(_N, "AcceptAgreementCancellationRequestInput"),
+M.BuyerApprovers = schema.new({ type = "list", list_member = M.Approver })
+
+M.RegionalPriceList = schema.new({ type = "list", list_member = M.RegionalPrice })
+
+M.AgreementApprovalPurchaseOrder = schema.new({
+    id = id.from(_N, "AgreementApprovalPurchaseOrder"),
     type = "structure",
     members = {
-        agreementId = schema.new({
-            id = id.from(_N, "AcceptAgreementCancellationRequestInput", "agreementId"),
+        chargeId = schema.new({
+            id = id.from(_N, "AgreementApprovalPurchaseOrder", "chargeId"),
             type = "string",
-            name = "agreementId",
+            name = "chargeId",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
         }),
-        agreementCancellationRequestId = schema.new({
-            id = id.from(_N, "AcceptAgreementCancellationRequestInput", "agreementCancellationRequestId"),
+        purchaseOrderReference = schema.new({
+            id = id.from(_N, "AgreementApprovalPurchaseOrder", "purchaseOrderReference"),
             type = "string",
-            name = "agreementCancellationRequestId",
+            name = "purchaseOrderReference",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
     },
 })
 
-M.AcceptAgreementCancellationRequestOutput = schema.new({
-    id = id.from(_N, "AcceptAgreementCancellationRequestOutput"),
+M.BuyerAgreementApprovalApproverInput = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalApproverInput"),
     type = "structure",
     members = {
-        agreementId = schema.new({
-            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "agreementId"),
+        agreementApprovalId = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalApproverInput", "agreementApprovalId"),
             type = "string",
-            name = "agreementId",
+            name = "agreementApprovalId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        purchaseOrders = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalApproverInput", "purchaseOrders"),
+            type = "list",
+            name = "purchaseOrders",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalPurchaseOrder,
+        }),
+        note = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalApproverInput", "note"),
+            type = "string",
+            name = "note",
             target_id = prelude.String.id,
         }),
-        agreementCancellationRequestId = schema.new({
-            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "agreementCancellationRequestId"),
+        approverOutcomeIdToOverride = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalApproverInput", "approverOutcomeIdToOverride"),
             type = "string",
-            name = "agreementCancellationRequestId",
+            name = "approverOutcomeIdToOverride",
             target_id = prelude.String.id,
-        }),
-        status = schema.new({
-            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "status"),
-            type = "string",
-            name = "status",
-            target_id = prelude.String.id,
-        }),
-        reasonCode = schema.new({
-            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "reasonCode"),
-            type = "string",
-            name = "reasonCode",
-            target_id = prelude.String.id,
-        }),
-        description = schema.new({
-            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "description"),
-            type = "string",
-            name = "description",
-            target_id = prelude.String.id,
-        }),
-        createdAt = schema.new({
-            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "createdAt"),
-            type = "timestamp",
-            name = "createdAt",
-            target_id = prelude.Timestamp.id,
-        }),
-        updatedAt = schema.new({
-            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "updatedAt"),
-            type = "timestamp",
-            name = "updatedAt",
-            target_id = prelude.Timestamp.id,
         }),
     },
+})
+
+M.AcceptAgreementApprovalInput = schema.new({
+    id = id.from(_N, "AcceptAgreementApprovalInput"),
+    type = "structure",
+    members = {
+        buyerAgreementApprovalApproverInput = schema.new({
+            id = id.from(_N, "AcceptAgreementApprovalInput", "buyerAgreementApprovalApproverInput"),
+            type = "structure",
+            name = "buyerAgreementApprovalApproverInput",
+            target_id = id.from(_N, "BuyerAgreementApprovalApproverInput"),
+            target = M.BuyerAgreementApprovalApproverInput,
+        }),
+    },
+})
+
+M.AcceptAgreementApprovalOutput = schema.new({
+    id = id.from(_N, "AcceptAgreementApprovalOutput"),
+    type = "structure",
 })
 
 M.AccessDeniedException = schema.new({
@@ -344,6 +376,80 @@ M.ValidationException = schema.new({
     },
 })
 
+M.AcceptAgreementCancellationRequestInput = schema.new({
+    id = id.from(_N, "AcceptAgreementCancellationRequestInput"),
+    type = "structure",
+    members = {
+        agreementId = schema.new({
+            id = id.from(_N, "AcceptAgreementCancellationRequestInput", "agreementId"),
+            type = "string",
+            name = "agreementId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementCancellationRequestId = schema.new({
+            id = id.from(_N, "AcceptAgreementCancellationRequestInput", "agreementCancellationRequestId"),
+            type = "string",
+            name = "agreementCancellationRequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AcceptAgreementCancellationRequestOutput = schema.new({
+    id = id.from(_N, "AcceptAgreementCancellationRequestOutput"),
+    type = "structure",
+    members = {
+        agreementId = schema.new({
+            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "agreementId"),
+            type = "string",
+            name = "agreementId",
+            target_id = prelude.String.id,
+        }),
+        agreementCancellationRequestId = schema.new({
+            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "agreementCancellationRequestId"),
+            type = "string",
+            name = "agreementCancellationRequestId",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        reasonCode = schema.new({
+            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "reasonCode"),
+            type = "string",
+            name = "reasonCode",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "AcceptAgreementCancellationRequestOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
 M.AcceptAgreementPaymentRequestInput = schema.new({
     id = id.from(_N, "AcceptAgreementPaymentRequestInput"),
     type = "structure",
@@ -506,6 +612,52 @@ M.AcceptAgreementRequestOutput = schema.new({
     },
 })
 
+M.ServiceQuotaExceededException = schema.new({
+    id = id.from(_N, "ServiceQuotaExceededException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        requestId = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "requestId"),
+            type = "string",
+            name = "requestId",
+            target_id = prelude.String.id,
+        }),
+        message = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+        quotaCode = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "quotaCode"),
+            type = "string",
+            name = "quotaCode",
+            target_id = prelude.String.id,
+        }),
+        serviceCode = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "serviceCode"),
+            type = "string",
+            name = "serviceCode",
+            target_id = prelude.String.id,
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ByolPricingTerm = schema.new({
     id = id.from(_N, "ByolPricingTerm"),
     type = "structure",
@@ -596,6 +748,31 @@ M.Constraints = schema.new({
     },
 })
 
+M.RegionalPrice = schema.new({
+    id = id.from(_N, "RegionalPrice"),
+    type = "structure",
+    members = {
+        region = schema.new({
+            id = id.from(_N, "RegionalPrice", "region"),
+            type = "string",
+            name = "region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        price = schema.new({
+            id = id.from(_N, "RegionalPrice", "price"),
+            type = "string",
+            name = "price",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.RateCardItem = schema.new({
     id = id.from(_N, "RateCardItem"),
     type = "structure",
@@ -611,6 +788,13 @@ M.RateCardItem = schema.new({
             type = "string",
             name = "price",
             target_id = prelude.String.id,
+        }),
+        regionalPrices = schema.new({
+            id = id.from(_N, "RateCardItem", "regionalPrices"),
+            type = "list",
+            name = "regionalPrices",
+            target_id = prelude.Document.id,
+            list_member = M.RegionalPrice,
         }),
     },
 })
@@ -1428,6 +1612,498 @@ M.Acceptor = schema.new({
     },
 })
 
+M.AcceptorContact = schema.new({
+    id = id.from(_N, "AcceptorContact"),
+    type = "structure",
+    members = {
+        firstName = schema.new({
+            id = id.from(_N, "AcceptorContact", "firstName"),
+            type = "string",
+            name = "firstName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        lastName = schema.new({
+            id = id.from(_N, "AcceptorContact", "lastName"),
+            type = "string",
+            name = "lastName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        emailAddress = schema.new({
+            id = id.from(_N, "AcceptorContact", "emailAddress"),
+            type = "string",
+            name = "emailAddress",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        companyName = schema.new({
+            id = id.from(_N, "AcceptorContact", "companyName"),
+            type = "string",
+            name = "companyName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        countryCode = schema.new({
+            id = id.from(_N, "AcceptorContact", "countryCode"),
+            type = "string",
+            name = "countryCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BuyerAgreementApprovalCriteria = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalCriteria"),
+    type = "structure",
+    members = {
+        requiredApprovalCount = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalCriteria", "requiredApprovalCount"),
+            type = "integer",
+            name = "requiredApprovalCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AwsOrganizationAdminApprover = schema.new({
+    id = id.from(_N, "AwsOrganizationAdminApprover"),
+    type = "structure",
+    members = {
+        organizationId = schema.new({
+            id = id.from(_N, "AwsOrganizationAdminApprover", "organizationId"),
+            type = "string",
+            name = "organizationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.EmailApprover = schema.new({
+    id = id.from(_N, "EmailApprover"),
+    type = "structure",
+    members = {
+        emailAddress = schema.new({
+            id = id.from(_N, "EmailApprover", "emailAddress"),
+            type = "string",
+            name = "emailAddress",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "EmailApprover", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ProcurementToolApprover = schema.new({
+    id = id.from(_N, "ProcurementToolApprover"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "ProcurementToolApprover", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Approver = schema.new({
+    id = id.from(_N, "Approver"),
+    type = "union",
+    members = {
+        emailApprover = schema.new({
+            id = id.from(_N, "Approver", "emailApprover"),
+            type = "structure",
+            name = "emailApprover",
+            target_id = id.from(_N, "EmailApprover"),
+            target = M.EmailApprover,
+        }),
+        procurementToolApprover = schema.new({
+            id = id.from(_N, "Approver", "procurementToolApprover"),
+            type = "structure",
+            name = "procurementToolApprover",
+            target_id = id.from(_N, "ProcurementToolApprover"),
+            target = M.ProcurementToolApprover,
+        }),
+        awsOrganizationAdminApprover = schema.new({
+            id = id.from(_N, "Approver", "awsOrganizationAdminApprover"),
+            type = "structure",
+            name = "awsOrganizationAdminApprover",
+            target_id = id.from(_N, "AwsOrganizationAdminApprover"),
+            target = M.AwsOrganizationAdminApprover,
+        }),
+    },
+})
+
+M.BuyerAgreementApprovalPlanGroup = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalPlanGroup"),
+    type = "structure",
+    members = {
+        approvalCriteria = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlanGroup", "approvalCriteria"),
+            type = "structure",
+            name = "approvalCriteria",
+            target_id = id.from(_N, "BuyerAgreementApprovalCriteria"),
+            target = M.BuyerAgreementApprovalCriteria,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        approvers = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlanGroup", "approvers"),
+            type = "list",
+            name = "approvers",
+            target_id = prelude.Document.id,
+            list_member = M.Approver,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BuyerAgreementApprovalPlanLevel = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalPlanLevel"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlanLevel", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        groups = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlanLevel", "groups"),
+            type = "list",
+            name = "groups",
+            target_id = prelude.Document.id,
+            list_member = M.BuyerAgreementApprovalPlanGroup,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BuyerAgreementApprovalPlan = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalPlan"),
+    type = "structure",
+    members = {
+        planReference = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlan", "planReference"),
+            type = "string",
+            name = "planReference",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlan", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        levels = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlan", "levels"),
+            type = "list",
+            name = "levels",
+            target_id = prelude.Document.id,
+            list_member = M.BuyerAgreementApprovalPlanLevel,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgreementApprovalPlan = schema.new({
+    id = id.from(_N, "AgreementApprovalPlan"),
+    type = "union",
+    members = {
+        buyerAgreementApprovalPlan = schema.new({
+            id = id.from(_N, "AgreementApprovalPlan", "buyerAgreementApprovalPlan"),
+            type = "structure",
+            name = "buyerAgreementApprovalPlan",
+            target_id = id.from(_N, "BuyerAgreementApprovalPlan"),
+            target = M.BuyerAgreementApprovalPlan,
+        }),
+    },
+})
+
+M.BuyerAgreementApprovalPlanInput = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalPlanInput"),
+    type = "structure",
+    members = {
+        planReference = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlanInput", "planReference"),
+            type = "string",
+            name = "planReference",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        requesterNote = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlanInput", "requesterNote"),
+            type = "string",
+            name = "requesterNote",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgreementApprovalPlanInput = schema.new({
+    id = id.from(_N, "AgreementApprovalPlanInput"),
+    type = "union",
+    members = {
+        buyerAgreementApprovalPlanInput = schema.new({
+            id = id.from(_N, "AgreementApprovalPlanInput", "buyerAgreementApprovalPlanInput"),
+            type = "structure",
+            name = "buyerAgreementApprovalPlanInput",
+            target_id = id.from(_N, "BuyerAgreementApprovalPlanInput"),
+            target = M.BuyerAgreementApprovalPlanInput,
+        }),
+    },
+})
+
+M.AgreementApprovalResource = schema.new({
+    id = id.from(_N, "AgreementApprovalResource"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "AgreementApprovalResource", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        type = schema.new({
+            id = id.from(_N, "AgreementApprovalResource", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "AgreementApprovalResource", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        deployedOnAws = schema.new({
+            id = id.from(_N, "AgreementApprovalResource", "deployedOnAws"),
+            type = "string",
+            name = "deployedOnAws",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgreementApprovalProposalSummary = schema.new({
+    id = id.from(_N, "AgreementApprovalProposalSummary"),
+    type = "structure",
+    members = {
+        offerId = schema.new({
+            id = id.from(_N, "AgreementApprovalProposalSummary", "offerId"),
+            type = "string",
+            name = "offerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        offerSetId = schema.new({
+            id = id.from(_N, "AgreementApprovalProposalSummary", "offerSetId"),
+            type = "string",
+            name = "offerSetId",
+            target_id = prelude.String.id,
+        }),
+        resources = schema.new({
+            id = id.from(_N, "AgreementApprovalProposalSummary", "resources"),
+            type = "list",
+            name = "resources",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalResource,
+        }),
+        visibilityScope = schema.new({
+            id = id.from(_N, "AgreementApprovalProposalSummary", "visibilityScope"),
+            type = "string",
+            name = "visibilityScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgreementApprovalProposer = schema.new({
+    id = id.from(_N, "AgreementApprovalProposer"),
+    type = "structure",
+    members = {
+        accountId = schema.new({
+            id = id.from(_N, "AgreementApprovalProposer", "accountId"),
+            type = "string",
+            name = "accountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        legalName = schema.new({
+            id = id.from(_N, "AgreementApprovalProposer", "legalName"),
+            type = "string",
+            name = "legalName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgreementApprovalRequester = schema.new({
+    id = id.from(_N, "AgreementApprovalRequester"),
+    type = "structure",
+    members = {
+        accountId = schema.new({
+            id = id.from(_N, "AgreementApprovalRequester", "accountId"),
+            type = "string",
+            name = "accountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgreementApprovalSummary = schema.new({
+    id = id.from(_N, "AgreementApprovalSummary"),
+    type = "structure",
+    members = {
+        approvalType = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "approvalType"),
+            type = "string",
+            name = "approvalType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementRequestId = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementApprovalId = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "agreementApprovalId"),
+            type = "string",
+            name = "agreementApprovalId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        startedAt = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "startedAt"),
+            type = "timestamp",
+            name = "startedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        expiresAt = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "expiresAt"),
+            type = "timestamp",
+            name = "expiresAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        approvalNeededBy = schema.new({
+            id = id.from(_N, "AgreementApprovalSummary", "approvalNeededBy"),
+            type = "timestamp",
+            name = "approvalNeededBy",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.AgreementCancellationRequestSummary = schema.new({
     id = id.from(_N, "AgreementCancellationRequestSummary"),
     type = "structure",
@@ -1667,19 +2343,6 @@ M.AgreementInvoiceLineItemGroupSummary = schema.new({
     },
 })
 
-M.Entitlement = schema.new({
-    id = id.from(_N, "Entitlement"),
-    type = "structure",
-    members = {
-        licenseArn = schema.new({
-            id = id.from(_N, "Entitlement", "licenseArn"),
-            type = "string",
-            name = "licenseArn",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.ProposalSummary = schema.new({
     id = id.from(_N, "ProposalSummary"),
     type = "structure",
@@ -1701,6 +2364,155 @@ M.ProposalSummary = schema.new({
             id = id.from(_N, "ProposalSummary", "offerSetId"),
             type = "string",
             name = "offerSetId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgreementRequestSummary = schema.new({
+    id = id.from(_N, "AgreementRequestSummary"),
+    type = "structure",
+    members = {
+        agreementRequestId = schema.new({
+            id = id.from(_N, "AgreementRequestSummary", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+        }),
+        agreementType = schema.new({
+            id = id.from(_N, "AgreementRequestSummary", "agreementType"),
+            type = "string",
+            name = "agreementType",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "AgreementRequestSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        agreementId = schema.new({
+            id = id.from(_N, "AgreementRequestSummary", "agreementId"),
+            type = "string",
+            name = "agreementId",
+            target_id = prelude.String.id,
+        }),
+        proposalSummary = schema.new({
+            id = id.from(_N, "AgreementRequestSummary", "proposalSummary"),
+            type = "structure",
+            name = "proposalSummary",
+            target_id = id.from(_N, "ProposalSummary"),
+            target = M.ProposalSummary,
+        }),
+    },
+})
+
+M.AgreementRequestTerm = schema.new({
+    id = id.from(_N, "AgreementRequestTerm"),
+    type = "union",
+    members = {
+        legalTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "legalTerm"),
+            type = "structure",
+            name = "legalTerm",
+            target_id = id.from(_N, "LegalTerm"),
+            target = M.LegalTerm,
+        }),
+        supportTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "supportTerm"),
+            type = "structure",
+            name = "supportTerm",
+            target_id = id.from(_N, "SupportTerm"),
+            target = M.SupportTerm,
+        }),
+        renewalTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "renewalTerm"),
+            type = "structure",
+            name = "renewalTerm",
+            target_id = id.from(_N, "RenewalTerm"),
+            target = M.RenewalTerm,
+        }),
+        usageBasedPricingTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "usageBasedPricingTerm"),
+            type = "structure",
+            name = "usageBasedPricingTerm",
+            target_id = id.from(_N, "UsageBasedPricingTerm"),
+            target = M.UsageBasedPricingTerm,
+        }),
+        configurableUpfrontPricingTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "configurableUpfrontPricingTerm"),
+            type = "structure",
+            name = "configurableUpfrontPricingTerm",
+            target_id = id.from(_N, "ConfigurableUpfrontPricingTerm"),
+            target = M.ConfigurableUpfrontPricingTerm,
+        }),
+        byolPricingTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "byolPricingTerm"),
+            type = "structure",
+            name = "byolPricingTerm",
+            target_id = id.from(_N, "ByolPricingTerm"),
+            target = M.ByolPricingTerm,
+        }),
+        recurringPaymentTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "recurringPaymentTerm"),
+            type = "structure",
+            name = "recurringPaymentTerm",
+            target_id = id.from(_N, "RecurringPaymentTerm"),
+            target = M.RecurringPaymentTerm,
+        }),
+        validityTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "validityTerm"),
+            type = "structure",
+            name = "validityTerm",
+            target_id = id.from(_N, "ValidityTerm"),
+            target = M.ValidityTerm,
+        }),
+        paymentScheduleTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "paymentScheduleTerm"),
+            type = "structure",
+            name = "paymentScheduleTerm",
+            target_id = id.from(_N, "PaymentScheduleTerm"),
+            target = M.PaymentScheduleTerm,
+        }),
+        freeTrialPricingTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "freeTrialPricingTerm"),
+            type = "structure",
+            name = "freeTrialPricingTerm",
+            target_id = id.from(_N, "FreeTrialPricingTerm"),
+            target = M.FreeTrialPricingTerm,
+        }),
+        fixedUpfrontPricingTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "fixedUpfrontPricingTerm"),
+            type = "structure",
+            name = "fixedUpfrontPricingTerm",
+            target_id = id.from(_N, "FixedUpfrontPricingTerm"),
+            target = M.FixedUpfrontPricingTerm,
+        }),
+        variablePaymentTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "variablePaymentTerm"),
+            type = "structure",
+            name = "variablePaymentTerm",
+            target_id = id.from(_N, "VariablePaymentTerm"),
+            target = M.VariablePaymentTerm,
+        }),
+        netPaymentTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "netPaymentTerm"),
+            type = "structure",
+            name = "netPaymentTerm",
+            target_id = id.from(_N, "NetPaymentTerm"),
+            target = M.NetPaymentTerm,
+        }),
+    },
+})
+
+M.Entitlement = schema.new({
+    id = id.from(_N, "Entitlement"),
+    type = "structure",
+    members = {
+        licenseArn = schema.new({
+            id = id.from(_N, "Entitlement", "licenseArn"),
+            type = "string",
+            name = "licenseArn",
             target_id = prelude.String.id,
         }),
     },
@@ -1816,6 +2628,227 @@ M.AgreementViewSummary = schema.new({
             type = "timestamp",
             name = "freeTrialEndTime",
             target_id = prelude.Timestamp.id,
+        }),
+        includesContactOfType = schema.new({
+            id = id.from(_N, "AgreementViewSummary", "includesContactOfType"),
+            type = "list",
+            name = "includesContactOfType",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.AwsOrganizationApproverOutcome = schema.new({
+    id = id.from(_N, "AwsOrganizationApproverOutcome"),
+    type = "structure",
+    members = {
+        note = schema.new({
+            id = id.from(_N, "AwsOrganizationApproverOutcome", "note"),
+            type = "string",
+            name = "note",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "AwsOrganizationApproverOutcome", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "AwsOrganizationApproverOutcome", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        approverOutcomeId = schema.new({
+            id = id.from(_N, "AwsOrganizationApproverOutcome", "approverOutcomeId"),
+            type = "string",
+            name = "approverOutcomeId",
+            target_id = prelude.String.id,
+        }),
+        purchaseOrders = schema.new({
+            id = id.from(_N, "AwsOrganizationApproverOutcome", "purchaseOrders"),
+            type = "list",
+            name = "purchaseOrders",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalPurchaseOrder,
+        }),
+    },
+})
+
+M.CallerIdentity = schema.new({
+    id = id.from(_N, "CallerIdentity"),
+    type = "structure",
+    members = {
+        principalArn = schema.new({
+            id = id.from(_N, "CallerIdentity", "principalArn"),
+            type = "string",
+            name = "principalArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.EmailApproverOutcome = schema.new({
+    id = id.from(_N, "EmailApproverOutcome"),
+    type = "structure",
+    members = {
+        note = schema.new({
+            id = id.from(_N, "EmailApproverOutcome", "note"),
+            type = "string",
+            name = "note",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "EmailApproverOutcome", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "EmailApproverOutcome", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        approverOutcomeId = schema.new({
+            id = id.from(_N, "EmailApproverOutcome", "approverOutcomeId"),
+            type = "string",
+            name = "approverOutcomeId",
+            target_id = prelude.String.id,
+        }),
+        emailAddress = schema.new({
+            id = id.from(_N, "EmailApproverOutcome", "emailAddress"),
+            type = "string",
+            name = "emailAddress",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "EmailApproverOutcome", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        purchaseOrders = schema.new({
+            id = id.from(_N, "EmailApproverOutcome", "purchaseOrders"),
+            type = "list",
+            name = "purchaseOrders",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalPurchaseOrder,
+        }),
+        overriddenBy = schema.new({
+            id = id.from(_N, "EmailApproverOutcome", "overriddenBy"),
+            type = "structure",
+            name = "overriddenBy",
+            target_id = id.from(_N, "CallerIdentity"),
+            target = M.CallerIdentity,
+        }),
+    },
+})
+
+M.ProcurementToolApproverOutcome = schema.new({
+    id = id.from(_N, "ProcurementToolApproverOutcome"),
+    type = "structure",
+    members = {
+        note = schema.new({
+            id = id.from(_N, "ProcurementToolApproverOutcome", "note"),
+            type = "string",
+            name = "note",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "ProcurementToolApproverOutcome", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "ProcurementToolApproverOutcome", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        approverOutcomeId = schema.new({
+            id = id.from(_N, "ProcurementToolApproverOutcome", "approverOutcomeId"),
+            type = "string",
+            name = "approverOutcomeId",
+            target_id = prelude.String.id,
+        }),
+        name = schema.new({
+            id = id.from(_N, "ProcurementToolApproverOutcome", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        purchaseOrders = schema.new({
+            id = id.from(_N, "ProcurementToolApproverOutcome", "purchaseOrders"),
+            type = "list",
+            name = "purchaseOrders",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalPurchaseOrder,
+        }),
+        overriddenBy = schema.new({
+            id = id.from(_N, "ProcurementToolApproverOutcome", "overriddenBy"),
+            type = "structure",
+            name = "overriddenBy",
+            target_id = id.from(_N, "CallerIdentity"),
+            target = M.CallerIdentity,
+        }),
+    },
+})
+
+M.ApproverOutcome = schema.new({
+    id = id.from(_N, "ApproverOutcome"),
+    type = "union",
+    members = {
+        emailApproverOutcome = schema.new({
+            id = id.from(_N, "ApproverOutcome", "emailApproverOutcome"),
+            type = "structure",
+            name = "emailApproverOutcome",
+            target_id = id.from(_N, "EmailApproverOutcome"),
+            target = M.EmailApproverOutcome,
+        }),
+        procurementToolApproverOutcome = schema.new({
+            id = id.from(_N, "ApproverOutcome", "procurementToolApproverOutcome"),
+            type = "structure",
+            name = "procurementToolApproverOutcome",
+            target_id = id.from(_N, "ProcurementToolApproverOutcome"),
+            target = M.ProcurementToolApproverOutcome,
+        }),
+        awsOrganizationApproverOutcome = schema.new({
+            id = id.from(_N, "ApproverOutcome", "awsOrganizationApproverOutcome"),
+            type = "structure",
+            name = "awsOrganizationApproverOutcome",
+            target_id = id.from(_N, "AwsOrganizationApproverOutcome"),
+            target = M.AwsOrganizationApproverOutcome,
         }),
     },
 })
@@ -2186,6 +3219,27 @@ M.CancelAgreementPaymentRequestOutput = schema.new({
     },
 })
 
+M.CancelAgreementRequestInput = schema.new({
+    id = id.from(_N, "CancelAgreementRequestInput"),
+    type = "structure",
+    members = {
+        agreementRequestId = schema.new({
+            id = id.from(_N, "CancelAgreementRequestInput", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CancelAgreementRequestOutput = schema.new({
+    id = id.from(_N, "CancelAgreementRequestOutput"),
+    type = "structure",
+})
+
 M.RequestedTermConfiguration = schema.new({
     id = id.from(_N, "RequestedTermConfiguration"),
     type = "union",
@@ -2304,6 +3358,13 @@ M.CreateAgreementRequestInput = schema.new({
             target_id = id.from(_N, "TaxConfiguration"),
             target = M.TaxConfiguration,
         }),
+        acceptorContact = schema.new({
+            id = id.from(_N, "CreateAgreementRequestInput", "acceptorContact"),
+            type = "structure",
+            name = "acceptorContact",
+            target_id = id.from(_N, "AcceptorContact"),
+            target = M.AcceptorContact,
+        }),
     },
 })
 
@@ -2392,6 +3453,12 @@ M.ExpectedCharge = schema.new({
             name = "estimatedTaxes",
             target_id = id.from(_N, "EstimatedTaxes"),
             target = M.EstimatedTaxes,
+        }),
+        purchaseOrderReference = schema.new({
+            id = id.from(_N, "ExpectedCharge", "purchaseOrderReference"),
+            type = "string",
+            name = "purchaseOrderReference",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -2496,6 +3563,12 @@ M.CreateAgreementRequestOutput = schema.new({
             name = "agreementRequestId",
             target_id = prelude.String.id,
         }),
+        agreementType = schema.new({
+            id = id.from(_N, "CreateAgreementRequestOutput", "agreementType"),
+            type = "string",
+            name = "agreementType",
+            target_id = prelude.String.id,
+        }),
         chargeSummary = schema.new({
             id = id.from(_N, "CreateAgreementRequestOutput", "chargeSummary"),
             type = "structure",
@@ -2503,51 +3576,23 @@ M.CreateAgreementRequestOutput = schema.new({
             target_id = id.from(_N, "ChargeSummary"),
             target = M.ChargeSummary,
         }),
-    },
-})
-
-M.ServiceQuotaExceededException = schema.new({
-    id = id.from(_N, "ServiceQuotaExceededException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        requestId = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "requestId"),
+        status = schema.new({
+            id = id.from(_N, "CreateAgreementRequestOutput", "status"),
             type = "string",
-            name = "requestId",
+            name = "status",
             target_id = prelude.String.id,
         }),
-        message = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "message"),
+        approvalRequirement = schema.new({
+            id = id.from(_N, "CreateAgreementRequestOutput", "approvalRequirement"),
             type = "string",
-            name = "message",
+            name = "approvalRequirement",
             target_id = prelude.String.id,
         }),
-        quotaCode = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "quotaCode"),
-            type = "string",
-            name = "quotaCode",
-            target_id = prelude.String.id,
-        }),
-        serviceCode = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "serviceCode"),
-            type = "string",
-            name = "serviceCode",
-            target_id = prelude.String.id,
-        }),
-        resourceType = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "resourceType"),
-            type = "string",
-            name = "resourceType",
-            target_id = prelude.String.id,
-        }),
-        resourceId = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "resourceId"),
-            type = "string",
-            name = "resourceId",
-            target_id = prelude.String.id,
+        createdAt = schema.new({
+            id = id.from(_N, "CreateAgreementRequestOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
         }),
     },
 })
@@ -2733,6 +3778,227 @@ M.DescribeAgreementOutput = schema.new({
     },
 })
 
+M.GetAgreementApprovalInput = schema.new({
+    id = id.from(_N, "GetAgreementApprovalInput"),
+    type = "structure",
+    members = {
+        agreementApprovalId = schema.new({
+            id = id.from(_N, "GetAgreementApprovalInput", "agreementApprovalId"),
+            type = "string",
+            name = "agreementApprovalId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BuyerAgreementApprovalGroup = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalGroup"),
+    type = "structure",
+    members = {
+        approvalCriteria = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalGroup", "approvalCriteria"),
+            type = "structure",
+            name = "approvalCriteria",
+            target_id = id.from(_N, "BuyerAgreementApprovalCriteria"),
+            target = M.BuyerAgreementApprovalCriteria,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        approvers = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalGroup", "approvers"),
+            type = "list",
+            name = "approvers",
+            target_id = prelude.Document.id,
+            list_member = M.ApproverOutcome,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BuyerAgreementApprovalLevel = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalLevel"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalLevel", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        groups = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalLevel", "groups"),
+            type = "list",
+            name = "groups",
+            target_id = prelude.Document.id,
+            list_member = M.BuyerAgreementApprovalGroup,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BuyerAgreementApproval = schema.new({
+    id = id.from(_N, "BuyerAgreementApproval"),
+    type = "structure",
+    members = {
+        approvalType = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "approvalType"),
+            type = "string",
+            name = "approvalType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementApprovalId = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "agreementApprovalId"),
+            type = "string",
+            name = "agreementApprovalId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementRequestId = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        requester = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "requester"),
+            type = "structure",
+            name = "requester",
+            target_id = id.from(_N, "AgreementApprovalRequester"),
+            target = M.AgreementApprovalRequester,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        startedAt = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "startedAt"),
+            type = "timestamp",
+            name = "startedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        expiresAt = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "expiresAt"),
+            type = "timestamp",
+            name = "expiresAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        approvalNeededBy = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "approvalNeededBy"),
+            type = "timestamp",
+            name = "approvalNeededBy",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        levels = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "levels"),
+            type = "list",
+            name = "levels",
+            target_id = prelude.Document.id,
+            list_member = M.BuyerAgreementApprovalLevel,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        planInput = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "planInput"),
+            type = "structure",
+            name = "planInput",
+            target_id = id.from(_N, "BuyerAgreementApprovalPlanInput"),
+            target = M.BuyerAgreementApprovalPlanInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        proposer = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "proposer"),
+            type = "structure",
+            name = "proposer",
+            target_id = id.from(_N, "AgreementApprovalProposer"),
+            target = M.AgreementApprovalProposer,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        proposalSummary = schema.new({
+            id = id.from(_N, "BuyerAgreementApproval", "proposalSummary"),
+            type = "structure",
+            name = "proposalSummary",
+            target_id = id.from(_N, "AgreementApprovalProposalSummary"),
+            target = M.AgreementApprovalProposalSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetAgreementApprovalOutput = schema.new({
+    id = id.from(_N, "GetAgreementApprovalOutput"),
+    type = "structure",
+    members = {
+        buyerAgreementApproval = schema.new({
+            id = id.from(_N, "GetAgreementApprovalOutput", "buyerAgreementApproval"),
+            type = "structure",
+            name = "buyerAgreementApproval",
+            target_id = id.from(_N, "BuyerAgreementApproval"),
+            target = M.BuyerAgreementApproval,
+        }),
+    },
+})
+
 M.GetAgreementCancellationRequestInput = schema.new({
     id = id.from(_N, "GetAgreementCancellationRequestInput"),
     type = "structure",
@@ -2809,6 +4075,36 @@ M.GetAgreementCancellationRequestOutput = schema.new({
             type = "timestamp",
             name = "updatedAt",
             target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.GetAgreementContactsInput = schema.new({
+    id = id.from(_N, "GetAgreementContactsInput"),
+    type = "structure",
+    members = {
+        agreementId = schema.new({
+            id = id.from(_N, "GetAgreementContactsInput", "agreementId"),
+            type = "string",
+            name = "agreementId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetAgreementContactsOutput = schema.new({
+    id = id.from(_N, "GetAgreementContactsOutput"),
+    type = "structure",
+    members = {
+        acceptorContact = schema.new({
+            id = id.from(_N, "GetAgreementContactsOutput", "acceptorContact"),
+            type = "structure",
+            name = "acceptorContact",
+            target_id = id.from(_N, "AcceptorContact"),
+            target = M.AcceptorContact,
         }),
     },
 })
@@ -2955,6 +4251,194 @@ M.GetAgreementPaymentRequestOutput = schema.new({
             type = "timestamp",
             name = "updatedAt",
             target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.GetAgreementRequestInput = schema.new({
+    id = id.from(_N, "GetAgreementRequestInput"),
+    type = "structure",
+    members = {
+        agreementRequestId = schema.new({
+            id = id.from(_N, "GetAgreementRequestInput", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetAgreementRequestOutput = schema.new({
+    id = id.from(_N, "GetAgreementRequestOutput"),
+    type = "structure",
+    members = {
+        agreementRequestId = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+        }),
+        agreementType = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "agreementType"),
+            type = "string",
+            name = "agreementType",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        approvalRequirement = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "approvalRequirement"),
+            type = "string",
+            name = "approvalRequirement",
+            target_id = prelude.String.id,
+        }),
+        agreementId = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "agreementId"),
+            type = "string",
+            name = "agreementId",
+            target_id = prelude.String.id,
+        }),
+        intent = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "intent"),
+            type = "string",
+            name = "intent",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        chargeSummary = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "chargeSummary"),
+            type = "structure",
+            name = "chargeSummary",
+            target_id = id.from(_N, "ChargeSummary"),
+            target = M.ChargeSummary,
+        }),
+        proposer = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "proposer"),
+            type = "structure",
+            name = "proposer",
+            target_id = id.from(_N, "Proposer"),
+            target = M.Proposer,
+        }),
+        proposalSummary = schema.new({
+            id = id.from(_N, "GetAgreementRequestOutput", "proposalSummary"),
+            type = "structure",
+            name = "proposalSummary",
+            target_id = id.from(_N, "ProposalSummary"),
+            target = M.ProposalSummary,
+        }),
+    },
+})
+
+M.GetAgreementRequestApprovalPlansInput = schema.new({
+    id = id.from(_N, "GetAgreementRequestApprovalPlansInput"),
+    type = "structure",
+    members = {
+        agreementRequestId = schema.new({
+            id = id.from(_N, "GetAgreementRequestApprovalPlansInput", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "GetAgreementRequestApprovalPlansInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "GetAgreementRequestApprovalPlansInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetAgreementRequestApprovalPlansOutput = schema.new({
+    id = id.from(_N, "GetAgreementRequestApprovalPlansOutput"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "GetAgreementRequestApprovalPlansOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalPlan,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "GetAgreementRequestApprovalPlansOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetAgreementRequestTermsInput = schema.new({
+    id = id.from(_N, "GetAgreementRequestTermsInput"),
+    type = "structure",
+    members = {
+        agreementRequestId = schema.new({
+            id = id.from(_N, "GetAgreementRequestTermsInput", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "GetAgreementRequestTermsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "GetAgreementRequestTermsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetAgreementRequestTermsOutput = schema.new({
+    id = id.from(_N, "GetAgreementRequestTermsOutput"),
+    type = "structure",
+    members = {
+        terms = schema.new({
+            id = id.from(_N, "GetAgreementRequestTermsOutput", "terms"),
+            type = "list",
+            name = "terms",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementRequestTerm,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "GetAgreementRequestTermsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3128,6 +4612,81 @@ M.GetBillingAdjustmentRequestOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.ListAgreementApprovalsInput = schema.new({
+    id = id.from(_N, "ListAgreementApprovalsInput"),
+    type = "structure",
+    members = {
+        catalog = schema.new({
+            id = id.from(_N, "ListAgreementApprovalsInput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+        }),
+        partyType = schema.new({
+            id = id.from(_N, "ListAgreementApprovalsInput", "partyType"),
+            type = "string",
+            name = "partyType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementRequestId = schema.new({
+            id = id.from(_N, "ListAgreementApprovalsInput", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+        }),
+        approvalType = schema.new({
+            id = id.from(_N, "ListAgreementApprovalsInput", "approvalType"),
+            type = "string",
+            name = "approvalType",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "ListAgreementApprovalsInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListAgreementApprovalsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgreementApprovalsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgreementApprovalsOutput = schema.new({
+    id = id.from(_N, "ListAgreementApprovalsOutput"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListAgreementApprovalsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgreementApprovalsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3540,6 +5099,63 @@ M.ListAgreementPaymentRequestsOutput = schema.new({
     },
 })
 
+M.ListAgreementRequestsInput = schema.new({
+    id = id.from(_N, "ListAgreementRequestsInput"),
+    type = "structure",
+    members = {
+        catalog = schema.new({
+            id = id.from(_N, "ListAgreementRequestsInput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "ListAgreementRequestsInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ListAgreementRequestsInput", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListAgreementRequestsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgreementRequestsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAgreementRequestsOutput = schema.new({
+    id = id.from(_N, "ListAgreementRequestsOutput"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListAgreementRequestsOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementRequestSummary,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgreementRequestsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListBillingAdjustmentRequestsInput = schema.new({
     id = id.from(_N, "ListBillingAdjustmentRequestsInput"),
     type = "structure",
@@ -3713,6 +5329,56 @@ M.ListBillingAdjustmentRequestsOutput = schema.new({
             },
         }),
     },
+})
+
+M.BuyerAgreementApprovalRejectionInput = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalRejectionInput"),
+    type = "structure",
+    members = {
+        agreementApprovalId = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalRejectionInput", "agreementApprovalId"),
+            type = "string",
+            name = "agreementApprovalId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        note = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalRejectionInput", "note"),
+            type = "string",
+            name = "note",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        approverOutcomeIdToOverride = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalRejectionInput", "approverOutcomeIdToOverride"),
+            type = "string",
+            name = "approverOutcomeIdToOverride",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RejectAgreementApprovalInput = schema.new({
+    id = id.from(_N, "RejectAgreementApprovalInput"),
+    type = "structure",
+    members = {
+        buyerAgreementApprovalRejectionInput = schema.new({
+            id = id.from(_N, "RejectAgreementApprovalInput", "buyerAgreementApprovalRejectionInput"),
+            type = "structure",
+            name = "buyerAgreementApprovalRejectionInput",
+            target_id = id.from(_N, "BuyerAgreementApprovalRejectionInput"),
+            target = M.BuyerAgreementApprovalRejectionInput,
+        }),
+    },
+})
+
+M.RejectAgreementApprovalOutput = schema.new({
+    id = id.from(_N, "RejectAgreementApprovalOutput"),
+    type = "structure",
 })
 
 M.RejectAgreementCancellationRequestInput = schema.new({
@@ -4202,6 +5868,56 @@ M.SendAgreementPaymentRequestOutput = schema.new({
     },
 })
 
+M.StartAgreementApprovalsInput = schema.new({
+    id = id.from(_N, "StartAgreementApprovalsInput"),
+    type = "structure",
+    members = {
+        agreementRequestId = schema.new({
+            id = id.from(_N, "StartAgreementApprovalsInput", "agreementRequestId"),
+            type = "string",
+            name = "agreementRequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        planInputs = schema.new({
+            id = id.from(_N, "StartAgreementApprovalsInput", "planInputs"),
+            type = "list",
+            name = "planInputs",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalPlanInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        purchaseOrders = schema.new({
+            id = id.from(_N, "StartAgreementApprovalsInput", "purchaseOrders"),
+            type = "list",
+            name = "purchaseOrders",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalPurchaseOrder,
+        }),
+    },
+})
+
+M.StartAgreementApprovalsOutput = schema.new({
+    id = id.from(_N, "StartAgreementApprovalsOutput"),
+    type = "structure",
+    members = {
+        approvalSummaries = schema.new({
+            id = id.from(_N, "StartAgreementApprovalsOutput", "approvalSummaries"),
+            type = "list",
+            name = "approvalSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementApprovalSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.UpdatePurchaseOrdersInput = schema.new({
     id = id.from(_N, "UpdatePurchaseOrdersInput"),
     type = "structure",
@@ -4242,6 +5958,17 @@ end
 M.Service = schema.service({
     id = id.from("com.amazonaws.marketplaceagreement", "AWSMPCommerceService_v20200301"),
     version = "2020-03-01",
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.AcceptAgreementApproval = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "AcceptAgreementApproval"),
+    input = M.AcceptAgreementApprovalInput,
+    output = M.AcceptAgreementApprovalOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -4326,6 +6053,17 @@ M.CancelAgreementPaymentRequest = schema.operation({
     },
 })
 
+M.CancelAgreementRequest = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "CancelAgreementRequest"),
+    input = M.CancelAgreementRequestInput,
+    output = M.CancelAgreementRequestOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateAgreementRequest = schema.operation({
     id = id.from("com.amazonaws.marketplaceagreement", "CreateAgreementRequest"),
     input = M.CreateAgreementRequestInput,
@@ -4348,10 +6086,32 @@ M.DescribeAgreement = schema.operation({
     },
 })
 
+M.GetAgreementApproval = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "GetAgreementApproval"),
+    input = M.GetAgreementApprovalInput,
+    output = M.GetAgreementApprovalOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetAgreementCancellationRequest = schema.operation({
     id = id.from("com.amazonaws.marketplaceagreement", "GetAgreementCancellationRequest"),
     input = M.GetAgreementCancellationRequestInput,
     output = M.GetAgreementCancellationRequestOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAgreementContacts = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "GetAgreementContacts"),
+    input = M.GetAgreementContactsInput,
+    output = M.GetAgreementContactsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -4381,6 +6141,39 @@ M.GetAgreementPaymentRequest = schema.operation({
     },
 })
 
+M.GetAgreementRequest = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "GetAgreementRequest"),
+    input = M.GetAgreementRequestInput,
+    output = M.GetAgreementRequestOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAgreementRequestApprovalPlans = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "GetAgreementRequestApprovalPlans"),
+    input = M.GetAgreementRequestApprovalPlansInput,
+    output = M.GetAgreementRequestApprovalPlansOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAgreementRequestTerms = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "GetAgreementRequestTerms"),
+    input = M.GetAgreementRequestTermsInput,
+    output = M.GetAgreementRequestTermsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetAgreementTerms = schema.operation({
     id = id.from("com.amazonaws.marketplaceagreement", "GetAgreementTerms"),
     input = M.GetAgreementTermsInput,
@@ -4396,6 +6189,17 @@ M.GetBillingAdjustmentRequest = schema.operation({
     id = id.from("com.amazonaws.marketplaceagreement", "GetBillingAdjustmentRequest"),
     input = M.GetBillingAdjustmentRequestInput,
     output = M.GetBillingAdjustmentRequestOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAgreementApprovals = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "ListAgreementApprovals"),
+    input = M.ListAgreementApprovalsInput,
+    output = M.ListAgreementApprovalsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -4447,10 +6251,32 @@ M.ListAgreementPaymentRequests = schema.operation({
     },
 })
 
+M.ListAgreementRequests = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "ListAgreementRequests"),
+    input = M.ListAgreementRequestsInput,
+    output = M.ListAgreementRequestsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListBillingAdjustmentRequests = schema.operation({
     id = id.from("com.amazonaws.marketplaceagreement", "ListBillingAdjustmentRequests"),
     input = M.ListBillingAdjustmentRequestsInput,
     output = M.ListBillingAdjustmentRequestsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.RejectAgreementApproval = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "RejectAgreementApproval"),
+    input = M.RejectAgreementApprovalInput,
+    output = M.RejectAgreementApprovalOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -4506,6 +6332,17 @@ M.SendAgreementPaymentRequest = schema.operation({
     id = id.from("com.amazonaws.marketplaceagreement", "SendAgreementPaymentRequest"),
     input = M.SendAgreementPaymentRequestInput,
     output = M.SendAgreementPaymentRequestOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartAgreementApprovals = schema.operation({
+    id = id.from("com.amazonaws.marketplaceagreement", "StartAgreementApprovals"),
+    input = M.StartAgreementApprovalsInput,
+    output = M.StartAgreementApprovalsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

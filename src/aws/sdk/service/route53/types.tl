@@ -19,6 +19,7 @@ local record M
         "MAX_TRAFFIC_POLICY_INSTANCES_BY_OWNER"
         "MAX_REUSABLE_DELEGATION_SETS_BY_OWNER"
         "MAX_TRAFFIC_POLICIES_BY_OWNER"
+        "MAX_HEALTH_CHECK_SOURCES_BY_OWNER"
     end
 
     -- A complex type that contains the type of limit that you specified in the request and
@@ -27,6 +28,8 @@ local record M
         -- The limit that you requested. Valid values include the following:
         -- MAX_HEALTH_CHECKS_BY_OWNER: The maximum
         -- number of health checks that you can create using the current account.
+        -- MAX_HEALTH_CHECK_SOURCES_BY_OWNER: The maximum
+        -- number of health check sources that you can create using the current account.
         -- MAX_HOSTED_ZONES_BY_OWNER: The maximum number
         -- of hosted zones that you can create using the current account.
         -- MAX_REUSABLE_DELEGATION_SETS_BY_OWNER: The
@@ -366,8 +369,8 @@ local record M
         -- CNAME record for the zone apex isn't supported even for an alias
         -- record.
         DNSName: string
-        -- Applies only to alias, failover alias, geolocation alias, latency alias, and
-        -- weighted alias resource record sets: When
+        -- Applies only to alias, az-affinity alias, failover alias, geolocation
+        -- alias, latency alias, and weighted alias resource record sets: When
         -- EvaluateTargetHealth is true, an alias resource record set
         -- inherits the health of the referenced Amazon Web Services resource, such as an ELB load
         -- balancer or another resource record set in the hosted zone.
@@ -657,6 +660,34 @@ local record M
         "CREATE"
         "DELETE"
         "UPSERT"
+    end
+
+    enum AZAffinityLocationType
+        "AvailabilityZone"
+        "AvailabilityZoneGroup"
+        "Region"
+        "Partition"
+        "Global"
+    end
+
+    -- Specifies the location that an AZ-affinity resource record set answers DNS queries from. For the location types, from most to least specific, see LocationType. A query matches a location when Route 53 VPC Resolver reports that the query came from an Availability Zone (AZ) in that location. If Route 53 doesn't know which AZ a query came from, the query matches only the record for the Global location type. AZ-affinity routing chooses which record to return. It doesn't restrict which clients can get a record. You must specify both LocationType and LocationId.
+    -- To have Route 53 fall back to a less specific location when a resource is unhealthy, associate a health check with each record, or set EvaluateTargetHealth to true for alias records. If every record that matches a query is unhealthy, Route 53 responds with the most specific one.
+    record AZAffinity
+        -- The level of the location that LocationId identifies. Valid values, from most to least specific:
+        -- AvailabilityZone: A single Availability Zone.
+        -- AvailabilityZoneGroup: A Zone Group, which is a group of Availability Zones in an Amazon Web Services Region.
+        -- Region: An entire Amazon Web Services Region.
+        -- Partition: An entire Amazon Web Services partition.
+        -- Global: All locations.
+        -- We recommend that you create a record for the Global location type so that every query gets an answer. Route 53 responds with it when a query matches no more specific record, or when it's the only healthy record that matches. Without a Global record, Route 53 returns a "no answer" response to queries that don't match any other record.
+        LocationType: string
+        -- The ID of the location. You can specify only generally available Availability Zones and Zone Groups. Zone Group, Region, and partition IDs must belong to a partition that you can use. Specify the ID in lowercase, in the format that corresponds to LocationType:
+        -- For AvailabilityZone, the Availability Zone ID (not the Availability Zone name or a Local Zone ID), such as use1-az1.
+        -- For AvailabilityZoneGroup, the Zone Group that an Availability Zone belongs to (not a Local Zone group), such as us-east-1-zg-1.
+        -- For Region, the Region code, such as us-east-1.
+        -- For Partition, the partition name, such as aws.
+        -- For Global, the value global.
+        LocationId: string
     end
 
     -- The object that is specified in resource record set object when you are linking a
@@ -1176,6 +1207,9 @@ local record M
         -- Route 53 responds to DNS queries based on the geographic origin of the
         -- query and your resources.
         GeoProximityLocation: GeoProximityLocation
+        -- AZ-affinity resource record sets only: The location that this resource record set answers DNS queries from, such as an Availability Zone (AZ) or an Amazon Web Services Region. For each query, Route 53 starts with the most specific location that the query matches and falls back to a less specific location when there's no record for that location or the record is unhealthy (its health check fails or, for an alias record that has EvaluateTargetHealth set to true, its target is unhealthy). You must also specify SetIdentifier, and you can't specify another routing policy element, such as Weight, in the same resource record set.
+        -- For more information, see AZ-affinity routing in the Amazon Route 53 Developer Guide.
+        AZAffinity: AZAffinity
     end
 
     -- The information for each resource record set that you want to change.
@@ -1270,6 +1304,7 @@ local record M
     enum TagResourceType
         "healthcheck"
         "hostedzone"
+        "healthchecksource"
     end
 
     -- A complex type that contains information about the tags that you want to add, edit, or
@@ -1277,14 +1312,15 @@ local record M
     record ChangeTagsForResourceInput
         -- The type of the resource.
         -- The resource type for health checks is healthcheck.
+        -- The resource type for health check sources is healthchecksource.
         -- The resource type for hosted zones is hostedzone.
         ResourceType: string
         -- The ID of the resource for which you want to add, change, or delete tags.
         ResourceId: string
         -- A complex type that contains a list of the tags that you want to add to the specified
-        -- health check or hosted zone and/or the tags that you want to edit Value
+        -- health check, health check source, or hosted zone and/or the tags that you want to edit Value
         -- for.
-        -- You can add a maximum of 10 tags to a health check or a hosted zone.
+        -- You can add a maximum of 10 tags to a health check, a health check source, or a hosted zone.
         AddTags: {Tag}
         -- A complex type that contains a list of the tags that you want to delete from the
         -- specified health check or hosted zone. You can specify up to 10 keys.
@@ -1293,6 +1329,11 @@ local record M
 
     -- Empty response for the request.
     record ChangeTagsForResourceOutput
+    end
+
+    -- No health check source exists with the specified ID. Verify that the ID is correct and that the health check source hasn't been deleted.
+    record NoSuchHealthCheckSource
+        message: string
     end
 
     -- The limit on the number of requests per second was exceeded.
@@ -1339,6 +1380,11 @@ local record M
         Location: string
     end
 
+    enum EndpointType
+        "PUBLIC"
+        "PRIVATE"
+    end
+
     enum InsufficientDataHealthStatus
         "Healthy"
         "Unhealthy"
@@ -1383,20 +1429,24 @@ local record M
         -- 2001:0db8:85a3:0000:0000:abcd:0001:2345. You can also shorten
         -- IPv6 addresses as described in RFC 5952, for example,
         -- 2001:db8:85a3::abcd:1:2345.
-        -- If the endpoint is an EC2 instance, we recommend that you create an Elastic IP
+        -- For a public health check, if the endpoint is an EC2 instance, we recommend that you create an Elastic IP
         -- address, associate it with your EC2 instance, and specify the Elastic IP address for
         -- IPAddress. This ensures that the IP address of your instance will never
         -- change.
         -- For more information, see FullyQualifiedDomainName.
-        -- Constraints: Route 53 can't check the health of endpoints for which the IP address is
+        -- Constraints: For a public health check (EndpointType of PUBLIC, the
+        -- default), Route 53 can't check the health of endpoints for which the IP address is
         -- in local, private, non-routable, or multicast ranges. For more information about IP
-        -- addresses for which you can't create health checks, see the following documents:
+        -- addresses for which you can't create public health checks, see the following documents:
         -- RFC 5735, Special Use IPv4
         -- Addresses
         -- RFC 6598, IANA-Reserved IPv4
         -- Prefix for Shared Address Space
         -- RFC 5156, Special-Use IPv6
         -- Addresses
+        -- For a private endpoint health check (EndpointType of PRIVATE),
+        -- if you specify IPAddress, it must be a private IPv4 or IPv6 address. Route 53 sends health checks to it from
+        -- the health check source that you specify in HealthCheckSourceId.
         -- When the value of Type is CALCULATED or
         -- CLOUDWATCH_METRIC, omit IPAddress.
         IPAddress: string
@@ -1628,6 +1678,22 @@ local record M
         -- routing control.
         -- For more information about Route 53 Application Recovery Controller, see Route 53 Application Recovery Controller Developer Guide..
         RoutingControlArn: string
+        -- Specifies whether the health check targets a public endpoint or a private endpoint in a
+        -- virtual private cloud (VPC). Valid values:
+        -- PUBLIC: The health check targets an endpoint that is reachable over the
+        -- internet. This is the default.
+        -- PRIVATE: The health check targets a private endpoint in your virtual private cloud. You must also
+        -- specify HealthCheckSourceId. PRIVATE isn't supported for health
+        -- checks with a Type of CALCULATED, CLOUDWATCH_METRIC, or RECOVERY_CONTROL.
+        -- You can't change the value of EndpointType after you create a health
+        -- check.
+        EndpointType: string
+        -- The ID of the health check source that Route 53 uses to send health checks to a private
+        -- endpoint. Required when EndpointType is PRIVATE.
+        -- You can change HealthCheckSourceId on an existing private health check. You can't add it to a public
+        -- health check.
+        -- Each health check source supports a limited number of active health checks. If you reach that limit, specify a different health check source.
+        HealthCheckSourceId: string
     end
 
     -- A complex type that contains the health check request information.
@@ -1774,15 +1840,123 @@ local record M
     end
 
     -- This health check can't be created because the current account has reached the limit
-    -- on the number of active health checks.
+    -- on the number of active health checks, or because the health check source for a private
+    -- health check has reached its limit on active health checks. In the second case,
+    -- specify a different health check source.
     -- For information about default limits, see Limits in the
     -- Amazon Route 53 Developer Guide.
     -- For information about how to get the current limit for an account, see GetAccountLimit. To request a higher limit, create a case with the Amazon Web Services Support
     -- Center.
-    -- You have reached the maximum number of active health checks for an Amazon Web Services account. To request a higher limit, create a case with the Amazon Web Services Support
-    -- Center.
     record TooManyHealthChecks
         message: string
+    end
+
+    -- A complex type that identifies one subnet for a health check source and the security groups that Route 53 associates with the network interfaces that it creates in that subnet.
+    record SubnetConfiguration
+        -- The ID of the subnet that Route 53 uses to send health check requests.
+        SubnetId: string
+        -- The ID of the Availability Zone that contains the subnet, for example use1-az1. Specify the Availability Zone ID, not the Availability Zone name.
+        AvailabilityZoneId: string
+        -- The IDs of the security groups in the same virtual private cloud (VPC) to associate with the network interfaces that Route 53 creates in this subnet. The security groups must allow outbound traffic to the endpoints that the health checks monitor.
+        SecurityGroupIdList: {string}
+    end
+
+    -- A complex type that contains the virtual private cloud (VPC), subnets, and security groups for a health check source. You can't change these values after you create the source.
+    record HealthCheckSourceConfig
+        -- The ID of the virtual private cloud (VPC) that contains the subnets for the health check source. All subnets in SubnetConfigurationList must belong to this VPC.
+        VpcId: string
+        -- A complex type that contains two or three SubnetConfiguration elements, one in each Availability Zone that Route 53 uses for private endpoint health checks in the Amazon Web Services Region. The Availability Zones must be distinct. Route 53 creates network interfaces in each subnet and sends health check requests from all of them.
+        SubnetConfigurationList: {SubnetConfiguration}
+    end
+
+    -- Contains the virtual private cloud (VPC), subnets, and security groups that are required to create a health check source, and a caller reference that identifies the request.
+    record CreateHealthCheckSourceInput
+        -- A unique, case-sensitive identifier that ensures that the operation completes no more than one time. If you retry a CreateHealthCheckSource request with the same CallerReference and the same settings as a previous request, Route 53 returns the existing health check source without creating a duplicate. If that health check source has a status of CREATE_FAILED, Route 53 tries to create it again. To create a new health check source after a failure, specify a new value for CallerReference. If a health check source with the same CallerReference already exists and the settings differ, Route 53 returns a HealthCheckSourceAlreadyExists error.
+        CallerReference: string
+        -- A complex type that contains the virtual private cloud (VPC), subnets, and security groups for the health check source.
+        HealthCheckSourceConfig: HealthCheckSourceConfig
+        -- A complex type that contains a list of the tags that you want to apply to the health check source when you create it.
+        Tags: {Tag}
+    end
+
+    enum HealthCheckSourceStatus
+        "CREATE_PENDING"
+        "CREATE_IN_PROGRESS"
+        "CREATE_COMPLETED"
+        "CREATE_FAILED"
+        "DELETE_PENDING"
+        "DELETE_IN_PROGRESS"
+        "DELETE_COMPLETED"
+        "DELETE_FAILED"
+    end
+
+    -- Returns the ID, status, and location URL of the new health check source.
+    record CreateHealthCheckSourceOutput
+        -- The ID of the new health check source. Route 53 assigns this ID when it creates the source.
+        HealthCheckSourceId: string
+        -- The current status of the health check source. Immediately after you create a health check source, the status is CREATE_PENDING. If the request is a retry with the same CallerReference, the status is the current status of the existing health check source.
+        HealthCheckSourceStatus: string
+        -- The unique URL representing the new health check source.
+        Location: string
+    end
+
+    -- The health check source that you're attempting to create already exists. Route 53 returns this error when you submit a request that has the same value for CallerReference as an existing health check source and one or more values that differ from the existing health check source. To create another health check source, specify a new value for CallerReference. To find the existing health check source, call ListHealthCheckSources.
+    record HealthCheckSourceAlreadyExists
+        message: string
+    end
+
+    -- You can't create this health check source because the current account has reached its maximum number of health check sources. The maximum includes every health check source that hasn't reached DELETE_COMPLETED status, including a health check source with a status of CREATE_FAILED.
+    -- For information about default limits, see Limits in the Amazon Route 53 Developer Guide.
+    -- For information about how to get the current limit for an account, see GetAccountLimit. To request a higher limit, create a case with the Amazon Web Services Support Center.
+    record TooManyHealthCheckSources
+        message: string
+    end
+
+    enum ChangeGuardrailName
+        "NS_FORMAT_CHECK"
+        "NS_DELEGATION_AUTHORITY_CHECK"
+        "NS_OCCLUSION_CHECK"
+        "ALIAS_TARGET_CHECK"
+        "ACTIVE_RECORD_CHECK"
+        "ACTIVE_DELEGATION_CHECK"
+    end
+
+    enum ChangeGuardrailStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- A Change Guardrail and its status. A Change Guardrail checks each change to the records in a hosted zone, and rejects the change if the check fails.
+    -- When you submit a ChangeResourceRecordSets request, Route 53 checks each change against every guardrail that is turned on. If a check fails, Route 53 rejects the whole request and returns an error that identifies the guardrail. If every check passes, Route 53 applies the changes.
+    -- For example, suppose that ALIAS_TARGET_CHECK is turned on, and an alias record points to www.example.com. If you try to delete www.example.com, Route 53 rejects the request. To delete the record, first delete or change the alias record.
+    record ChangeGuardrail
+        -- The name of the guardrail. Valid values are the following:
+        -- NS_FORMAT_CHECK
+        -- This guardrail rejects an NS record whose value looks like a Route 53 name server but isn't one.
+        -- NS_DELEGATION_AUTHORITY_CHECK
+        -- This guardrail rejects an NS record that delegates a subdomain to Route 53 name servers that don't host it.
+        -- This guardrail applies only to public hosted zones.
+        -- NS_OCCLUSION_CHECK
+        -- This guardrail rejects a change that leaves records under a delegated subdomain, where resolvers never use them.
+        -- ALIAS_TARGET_CHECK
+        -- This guardrail rejects deleting a record that an alias record in the same hosted zone points to.
+        -- ACTIVE_RECORD_CHECK
+        -- This guardrail rejects deleting a record that still receives DNS queries, if no other record with the same name and type remains to answer them.
+        -- ACTIVE_DELEGATION_CHECK
+        -- This guardrail rejects deleting the NS record for a subdomain while resolvers are still referred to it.
+        -- The tier of the hosted zone determines which guardrails it includes and which ones you can turn on.
+        Name: string
+        -- The status of the guardrail. Valid values are the following:
+        -- ENABLED
+        -- ENABLED means that the guardrail is turned on.
+        -- DISABLED
+        -- DISABLED means that the guardrail is turned off.
+        Status: string
+    end
+
+    enum HostedZoneTier
+        "STANDARD"
+        "ADVANCED"
     end
 
     -- A complex type that contains an optional comment about your hosted zone. If you don't
@@ -1793,6 +1967,13 @@ local record M
         Comment: string
         -- A value that indicates whether this is a private hosted zone.
         PrivateZone: boolean
+        -- The tier of the hosted zone. The tier controls which features you get and which optional features you can turn on. Valid values are the following:
+        -- STANDARD
+        -- STANDARD is the default tier for new hosted zones.
+        -- ADVANCED
+        -- ADVANCED is a tier that includes Change History and offers more optional features.
+        -- If you don't specify a tier when you create a hosted zone, Route 53 uses STANDARD. Route 53 always returns this value. For pricing information, see Amazon Route 53 pricing on the AWS website.
+        HostedZoneTier: string
     end
 
     -- A complex type that contains information about the request to create a public or
@@ -1836,6 +2017,13 @@ local record M
         -- If you have overlapping nameservers, the operation will cause a
         -- ConflictingDomainsExist error.
         DelegationSetId: string
+        -- Specifies whether to enable public DNS fallback for the hosted zone. When public DNS fallback is enabled and a query for a domain name in the private hosted zone matches no existing name (NXDOMAIN), Route 53 retries the query against public DNS instead of returning a negative response. Fallback does not occur when the name exists but has no record of the requested type.
+        -- Set to true to enable public DNS fallback, or false to disable it. The default is false.
+        -- Public DNS fallback is supported only for private hosted zones. If you specify true for a public hosted zone, the request fails with an InvalidInput error.
+        EnablePublicDNSFallback: boolean
+        -- Specify the optional Change Guardrails to turn on for the hosted zone. Each entry specifies the name and status of a guardrail. For the guardrail names and statuses, see ChangeGuardrail.
+        -- Route 53 turns on the guardrails that the tier of the hosted zone includes, so you don't need to specify them. If you turn on a guardrail that the tier doesn't offer, Route 53 returns an InvalidInput error.
+        ChangeGuardrails: {ChangeGuardrail}
     end
 
     -- A complex type that lists the name servers in a delegation set, as well as the
@@ -1851,18 +2039,51 @@ local record M
         NameServers: {string}
     end
 
+    enum FeatureEnablement
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- The status of Change History for the hosted zone.
+    record ChangeHistoryFeature
+        -- Indicates whether Change History is turned on for the hosted zone. Valid values are the following:
+        -- ENABLED: Change History is turned on for the hosted zone.
+        -- DISABLED: Change History is turned off for the hosted zone.
+        -- Route 53 turns Change History on or off when the hosted zone moves to or from a tier that includes it.
+        Status: string
+        -- The earliest date and time from which you can read the change history of the hosted zone. Route 53 returns this value only when Status is ENABLED.
+        RetentionStartsAt: number
+    end
+
     -- Contains information about why certain features failed to be enabled or configured for the hosted zone.
     record HostedZoneFailureReasons
         -- The reason why accelerated recovery failed to be enabled or disabled for the hosted zone, if applicable.
         AcceleratedRecovery: string
     end
 
+    enum FeatureStatus
+        "ENABLED"
+        "DISABLED"
+        "ENABLING"
+        "DISABLING"
+    end
+
     -- Represents the features configuration for a hosted zone, including the status of various features and any associated failure reasons.
     record HostedZoneFeatures
         -- The current status of accelerated recovery for the hosted zone.
         AcceleratedRecoveryStatus: string
+        -- The current status of public DNS fallback for the hosted zone. Valid values:
+        -- ENABLED: Public DNS fallback is enabled.
+        -- DISABLED: Public DNS fallback is disabled.
+        -- ENABLING: A request to enable public DNS fallback is still propagating.
+        -- DISABLING: A request to disable public DNS fallback is still propagating.
+        PublicDNSFallbackStatus: string
+        -- The status of Change History for the hosted zone, and the earliest time from which you can read its change history.
+        ChangeHistory: ChangeHistoryFeature
         -- Information about any failures that occurred when attempting to enable or configure features for the hosted zone.
         FailureReasons: HostedZoneFailureReasons
+        -- The name and status of each Change Guardrail for the hosted zone. For the guardrail names and statuses, see ChangeGuardrail.
+        ChangeGuardrails: {ChangeGuardrail}
     end
 
     -- A complex type that contains general information about the hosted zone.
@@ -2524,6 +2745,20 @@ local record M
         message: string
     end
 
+    -- Contains the ID of the health check source that you want to delete.
+    record DeleteHealthCheckSourceInput
+        -- The ID of the health check source that you want to delete.
+        HealthCheckSourceId: string
+    end
+
+    -- Contains the ID and status of the health check source that DeleteHealthCheckSource deletes.
+    record DeleteHealthCheckSourceOutput
+        -- The ID of the health check source that is being deleted.
+        HealthCheckSourceId: string
+        -- The status of the health check source after Route 53 accepts the delete request. The value is DELETE_PENDING, or the current status if deletion of the health check source was already in progress.
+        HealthCheckSourceStatus: string
+    end
+
     -- A request to delete a hosted zone.
     record DeleteHostedZoneInput
         -- The ID of the hosted zone you want to delete.
@@ -2731,6 +2966,8 @@ local record M
         -- The limit that you want to get. Valid values include the following:
         -- MAX_HEALTH_CHECKS_BY_OWNER: The maximum
         -- number of health checks that you can create using the current account.
+        -- MAX_HEALTH_CHECK_SOURCES_BY_OWNER: The maximum
+        -- number of health check sources that you can create using the current account.
         -- MAX_HOSTED_ZONES_BY_OWNER: The maximum number
         -- of hosted zones that you can create using the current account.
         -- MAX_REUSABLE_DELEGATION_SETS_BY_OWNER: The
@@ -2970,6 +3207,58 @@ local record M
         HealthCheckObservations: {HealthCheckObservation}
     end
 
+    -- Contains the ID of the health check source that you want to get information about.
+    record GetHealthCheckSourceInput
+        -- The ID of the health check source that you want to get information about.
+        HealthCheckSourceId: string
+    end
+
+    enum HealthCheckSourceStatusReasonCode
+        "INSUFFICIENT_SUBNET_IPS"
+        "EC2_LIMIT_EXCEEDED"
+        "INVALID_SUBNET"
+        "INVALID_SECURITY_GROUP"
+        "INVALID_CONFIGURATION"
+        "SLR_MISSING_OR_NOT_ASSUMABLE"
+        "INTERNAL_ERROR"
+    end
+
+    -- A complex type that contains information about a health check source: its ID, its status, and the virtual private cloud (VPC), subnets, and security groups from which Route 53 sends health check requests to private endpoints.
+    record HealthCheckSource
+        -- The ID of the health check source. Route 53 assigns this ID when it creates the source.
+        HealthCheckSourceId: string
+        -- The current status of the health check source. The health check source status can have one of the following values:
+        -- CREATE_PENDING - Route 53 accepted the request to create the source and hasn't started creating it. You can't use the source in a health check until its status is CREATE_COMPLETED.
+        -- CREATE_IN_PROGRESS - Route 53 is creating the source. You can't use the source in a health check until its status is CREATE_COMPLETED.
+        -- CREATE_COMPLETED - The source is ready to use.
+        -- CREATE_FAILED - Route 53 couldn't create the source. StatusReasonCode and StatusReason explain why.
+        -- DELETE_PENDING - Route 53 accepted the request to delete the source and hasn't started deleting it.
+        -- DELETE_IN_PROGRESS - Route 53 is deleting the source.
+        -- DELETE_COMPLETED - Route 53 has deleted the source. You can't retrieve a health check source in this status: GetHealthCheckSource returns NoSuchHealthCheckSource.
+        -- DELETE_FAILED - Route 53 couldn't delete the source. StatusReasonCode and StatusReason explain why.
+        -- If the status is CREATE_FAILED, fix the cause that StatusReasonCode indicates, and then either retry CreateHealthCheckSource with the same CallerReference and settings, or delete the source and create a new one. If the status is DELETE_FAILED, retry the DeleteHealthCheckSource request.
+        HealthCheckSourceStatus: string
+        -- The virtual private cloud (VPC), subnets, and security groups for the health check source.
+        HealthCheckSourceConfig: HealthCheckSourceConfig
+        -- A code that indicates why the health check source has a status of CREATE_FAILED or DELETE_FAILED. Route 53 returns this member only when the status is one of those values. The code can have one of the following values:
+        -- INSUFFICIENT_SUBNET_IPS - One of the specified subnets doesn't have enough free private IP addresses. Check the available IP addresses in each subnet, and delete network interfaces that you don't need.
+        -- EC2_LIMIT_EXCEEDED - Your account reached an Amazon virtual private cloud (VPC) quota for network interfaces or security groups. Delete network interfaces that you don't need, specify fewer security groups, or request a quota increase.
+        -- INVALID_SUBNET - One of the specified subnets doesn't exist or isn't valid, or an AvailabilityZoneId doesn't match the Availability Zone of its subnet. Check that each subnet ID is correct, that the subnet exists, and that each AvailabilityZoneId matches its subnet.
+        -- INVALID_SECURITY_GROUP - One of the specified security groups doesn't exist or isn't valid. Check that each security group ID is correct and that the security group exists.
+        -- INVALID_CONFIGURATION - The combination of VPC, subnets, and security groups isn't valid. Check that VpcId is correct and exists, that each subnet is in that VPC, and that the security groups for each subnet are in the same VPC as that subnet.
+        -- SLR_MISSING_OR_NOT_ASSUMABLE - Route 53 couldn't assume its service-linked role in your account. In IAM, check that the service-linked role for Route 53 private endpoint health checks exists and that no deletion task for it is in progress.
+        -- INTERNAL_ERROR - Route 53 encountered an internal error. Contact Amazon Web Services Support and provide the health check source ID.
+        StatusReasonCode: string
+        -- A description of why the health check source has a status of CREATE_FAILED or DELETE_FAILED, and what you can do about it. The text corresponds to the value of StatusReasonCode. Route 53 returns this member only when StatusReasonCode is present.
+        StatusReason: string
+    end
+
+    -- Contains the health check source that GetHealthCheckSource returns.
+    record GetHealthCheckSourceOutput
+        -- A complex type that contains information about the specified health check source.
+        HealthCheckSource: HealthCheckSource
+    end
+
     -- A request to get the status for a health check.
     record GetHealthCheckStatusInput
         -- The ID for the health check that you want the current status for. When you created the
@@ -3009,6 +3298,50 @@ local record M
         -- A complex type that contains information about the VPCs that are associated with the
         -- specified hosted zone.
         VPCs: {VPC}
+    end
+
+    -- This error occurs when a feature that the operation requires isn't turned on for the hosted zone. For example, the tier of the hosted zone doesn't include Change History. To resolve this error, turn on the feature, or move the hosted zone to a tier that includes it.
+    record FeatureNotEnabled
+        -- A message that explains which feature isn't turned on.
+        message: string
+    end
+
+    record GetHostedZoneChangeBatchInput
+        -- The ID of the hosted zone that contains the change batch.
+        HostedZoneId: string
+        -- The ID of the change batch that you want to get. This is the ID that ChangeResourceRecordSets returns in ChangeInfo/Id. You can specify the ID with or without the /change/ prefix.
+        ChangeId: string
+    end
+
+    enum ChangeHistoryOperation
+        "CreateHostedZone"
+        "DeleteHostedZone"
+        "ChangeResourceRecordSets"
+    end
+
+    -- A summary of one change batch in the change history of a hosted zone.
+    record ChangeBatchSummary
+        -- The ID of the change batch. This is the same ID that ChangeResourceRecordSets returns in ChangeInfo/Id and that you pass to GetChange.
+        ChangeId: string
+        -- The Route 53 API operation that submitted the change batch: ChangeResourceRecordSets or CreateHostedZone. New values might be added, so ignore values that your code doesn't recognize.
+        Operation: string
+        -- The date and time, in UTC, when the change batch was submitted.
+        SubmittedAt: number
+        -- The Amazon Resource Name of the principal that submitted the request, for example, arn:aws:sts::111122223333:assumed-role/Admin/my-session. This element is absent when Route 53 has no principal to record for the change.
+        SubmittedBy: string
+        -- The request ID of the call that submitted the change batch. CloudTrail records the same value in requestID, so you can use it to find the CloudTrail event for the change. This element is absent when there was no request.
+        RequestId: string
+        -- The comment that was submitted with the change batch, if any.
+        Comment: string
+        -- The number of changes in the change batch. For CreateHostedZone, the value is 0.
+        ChangeCount: number
+    end
+
+    record GetHostedZoneChangeBatchOutput
+        -- A summary of the change batch, including who submitted it and when.
+        ChangeBatchSummary: ChangeBatchSummary
+        -- The changes in the change batch. Each resource record set is in the same form that ListResourceRecordSets returns. For example, the name is in lowercase and ends with a dot.
+        ChangeBatch: ChangeBatch
     end
 
     -- A request to retrieve a count of all the hosted zones that are associated with the
@@ -3382,6 +3715,89 @@ local record M
         MaxItems: number
     end
 
+    -- Contains the parameters for retrieving a list of the health checks that use a specified health check source.
+    record ListHealthChecksBySourceInput
+        -- The ID of the health check source whose health checks you want to list.
+        HealthCheckSourceId: string
+        -- The NextMarker value from the previous response, if the value of IsTruncated was true. Specify it to get the next group of health checks. If IsTruncated was false, there are no more health checks to get.
+        Marker: string
+        -- The maximum number of health checks that you want ListHealthChecksBySource to return. Route 53 returns a maximum of 1000 health checks. If you specify a value greater than 1000, Route 53 returns only the first 1000.
+        MaxItems: number
+    end
+
+    -- Contains the health checks and pagination information that ListHealthChecksBySource returns.
+    record ListHealthChecksBySourceOutput
+        -- A complex type that contains one HealthCheck element for each health check that uses the specified health check source.
+        HealthChecks: {HealthCheck}
+        -- The value that you specified for the marker parameter in the call to ListHealthChecksBySource that produced the current response. This value is present for the second and subsequent calls to ListHealthChecksBySource.
+        Marker: string
+        -- Specifies whether there are more health checks to list. If the value is true, specify the NextMarker value for marker to get the next group of health checks.
+        IsTruncated: boolean
+        -- The identifier of the first health check in the next group of health checks. If IsTruncated is true, specify this value in the marker parameter of another ListHealthChecksBySource request.
+        NextMarker: string
+        -- The value that you specified for the maxitems parameter in the call to ListHealthChecksBySource that produced the current response.
+        MaxItems: number
+    end
+
+    -- Contains the parameters for retrieving a list of the health check sources that are associated with the current Amazon Web Services account.
+    record ListHealthCheckSourcesInput
+        -- The NextToken value from the previous response, if it included one. Specify it to get the next group of health check sources.
+        NextToken: string
+        -- The maximum number of health check sources that you want ListHealthCheckSources to return. Route 53 returns a maximum of 100 health check sources. If you specify a value greater than 100, Route 53 returns only the first 100.
+        MaxResults: number
+    end
+
+    -- Contains the health check sources and pagination information that ListHealthCheckSources returns.
+    record ListHealthCheckSourcesOutput
+        -- A complex type that contains one HealthCheckSource element for each health check source that is associated with the current Amazon Web Services account.
+        HealthCheckSources: {HealthCheckSource}
+        -- A pagination token. If there are more health check sources to list, specify this value for NextToken in the next request.
+        NextToken: string
+    end
+
+    -- The value that you specified to get the second or subsequent page of results is
+    -- invalid.
+    record InvalidPaginationToken
+        message: string
+    end
+
+    enum ChangeHistorySortOrder
+        "ASCENDING"
+        "DESCENDING"
+    end
+
+    record ListHostedZoneChangeBatchesInput
+        -- The ID of the hosted zone that you want to list change batches for.
+        HostedZoneId: string
+        -- The start of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-01T00:00:00Z or 2026-12-01T05:30:00.123+05:30. You can specify up to nine fractional digits. Route 53 rounds a value with more than millisecond precision up to the next millisecond. The range includes SubmittedAfter.
+        -- If you don't specify a value, the range starts at RetentionStartsAt. If you specify a value that's earlier than RetentionStartsAt, Route 53 returns an InvalidInput error that includes the earliest time that you can specify.
+        -- Because submit times can be slightly out of order, a returned SubmittedAt can fall just outside the range that you requested.
+        SubmittedAfter: string
+        -- The end of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-02T00:00:00Z or 2026-12-02T05:30:00.123+05:30. You can specify up to nine fractional digits. Route 53 rounds a value with more than millisecond precision up to the next millisecond. The range excludes SubmittedBefore. The value must be at least one millisecond later than SubmittedAfter, or later than RetentionStartsAt if you omit SubmittedAfter.
+        -- If the range ends within a few seconds of the current time, a later request for the same range might return more change batches.
+        SubmittedBefore: string
+        -- Returns the change batches after the specified change batch, not including it. Use this to read new change batches since the last change batch that you processed.
+        -- If you specify StartAfterChangeId, you must also specify SortOrder
+        -- ASCENDING, and you can't specify SubmittedAfter or SubmittedBefore. If the change batch has expired, is from before RetentionStartsAt, or isn't in the hosted zone, Route 53 returns an InvalidInput error.
+        StartAfterChangeId: string
+        -- The order in which you want Route 53 to return change batches. Valid values:
+        -- DESCENDING – Newest first. This is the default.
+        -- ASCENDING – Oldest first.
+        SortOrder: string
+        -- The maximum number of change batches that you want Route 53 to return in this response. Specify a value from 1 to 1,000. If you don't specify a value, Route 53 returns up to 100 change batches.
+        MaxResults: number
+        -- If the response to a previous ListHostedZoneChangeBatches request included a NextToken element, specify that value here to get the next page of results. If the previous request included any of the following parameters, include them with exactly the same values: SubmittedAfter, SubmittedBefore, SortOrder, and StartAfterChangeId. If you don't, Route 53 returns an InvalidInput error. If you don't specify NextToken, Route 53 returns the first page of results.
+        -- A NextToken expires 24 hours after Route 53 returns it, and you can use it only with the hosted zone that it was returned for.
+        NextToken: string
+    end
+
+    record ListHostedZoneChangeBatchesOutput
+        -- A summary of each change batch on this page of results. The list is empty if there are no change batches in the range that you specified.
+        ChangeBatchSummaries: {ChangeBatchSummary}
+        -- If there might be more change batches to list, a token that you can specify in the NextToken parameter of another request to get the next page of results. If there are no more change batches to list, the response doesn't include NextToken.
+        NextToken: string
+    end
+
     enum HostedZoneType
         "PrivateHostedZone"
     end
@@ -3500,12 +3916,6 @@ local record M
         MaxItems: number
     end
 
-    -- The value that you specified to get the second or subsequent page of results is
-    -- invalid.
-    record InvalidPaginationToken
-        message: string
-    end
-
     -- Lists all the private hosted zones that a specified VPC is associated with, regardless
     -- of which Amazon Web Services account created the hosted zones.
     record ListHostedZonesByVPCInput
@@ -3613,6 +4023,56 @@ local record M
         -- configurations by submitting another ListQueryLoggingConfigs request. Get the value of NextToken
         -- that Amazon Route 53 returned in the previous response and include it in
         -- NextToken in the next request.
+        NextToken: string
+    end
+
+    record ListResourceRecordSetChangesInput
+        -- The ID of the hosted zone that you want to list changes for.
+        HostedZoneId: string
+        -- The name of the resource record sets that you want to list changes for, for example, www.example.com. The name must be the name of the hosted zone or a subdomain of it. If you specify RecordName, you must also specify RecordType. If you specify neither, the results include every change in the hosted zone.
+        RecordName: string
+        -- The DNS record type of the resource record sets that you want to list changes for. If you specify RecordType, you must also specify RecordName.
+        RecordType: string
+        -- The start of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-01T00:00:00Z or 2026-12-01T05:30:00.123+05:30. You can specify up to nine fractional digits. Route 53 rounds a value with more than millisecond precision up to the next millisecond. The range includes SubmittedAfter.
+        -- If you don't specify a value, the range starts at RetentionStartsAt. If you specify a value that's earlier than RetentionStartsAt, Route 53 returns an InvalidInput error that includes the earliest time that you can specify.
+        -- Because submit times can be slightly out of order, a returned SubmittedAt can fall just outside the range that you requested.
+        SubmittedAfter: string
+        -- The end of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-02T00:00:00Z or 2026-12-02T05:30:00.123+05:30. You can specify up to nine fractional digits. Route 53 rounds a value with more than millisecond precision up to the next millisecond. The range excludes SubmittedBefore. The value must be at least one millisecond later than SubmittedAfter, or later than RetentionStartsAt if you omit SubmittedAfter.
+        -- If the range ends within a few seconds of the current time, a later request for the same range might return more changes.
+        SubmittedBefore: string
+        -- The order in which you want Route 53 to return changes. Valid values:
+        -- DESCENDING – Newest first. This is the default.
+        -- ASCENDING – Oldest first.
+        SortOrder: string
+        -- The maximum number of changes that you want Route 53 to return in this response. Specify a value from 1 to 100. If you don't specify a value, Route 53 returns up to 100 changes.
+        MaxResults: number
+        -- If the response to a previous ListResourceRecordSetChanges request included a NextToken element, specify that value here to get the next page of results. If the previous request included any of the following parameters, include them with exactly the same values: SubmittedAfter, SubmittedBefore, SortOrder, RecordName, and RecordType. If you don't, Route 53 returns an InvalidInput error. If you don't specify NextToken, Route 53 returns the first page of results.
+        -- A NextToken expires 24 hours after Route 53 returns it, and you can use it only with the hosted zone that it was returned for.
+        NextToken: string
+    end
+
+    -- One change to a resource record set in the change history of a hosted zone, with the resource record set that the change wrote or deleted.
+    record ResourceRecordSetChange
+        -- The ID of the change batch that contains the change. To get every change in the change batch, specify this ID in GetHostedZoneChangeBatch.
+        ChangeId: string
+        -- The Route 53 API operation that submitted the change. New values might be added, so ignore values that your code doesn't recognize.
+        Operation: string
+        -- The date and time, in UTC, when the change batch that contains the change was submitted.
+        SubmittedAt: number
+        -- The Amazon Resource Name of the principal that submitted the request. This element is absent when Route 53 has no principal to record for the change.
+        SubmittedBy: string
+        -- The request ID of the call that submitted the change. CloudTrail records the same value in requestID. This element is absent when there was no request.
+        RequestId: string
+        -- The action in the change: CREATE, DELETE, or UPSERT.
+        Action: string
+        -- The resource record set that the change wrote or deleted, in the same form that ListResourceRecordSets returns. For example, the name is in lowercase and ends with a dot. For an UPSERT or a DELETE, the response doesn't contain the values that the resource record set had before the change.
+        ResourceRecordSet: ResourceRecordSet
+    end
+
+    record ListResourceRecordSetChangesOutput
+        -- The changes on this page of results. The list is empty if there are no changes that match the request.
+        ResourceRecordSetChanges: {ResourceRecordSetChange}
+        -- If there might be more changes to list, a token that you can specify in the NextToken parameter of another request to get the next page of results. If there are no more changes to list, the response doesn't include NextToken.
         NextToken: string
     end
 
@@ -3768,6 +4228,7 @@ local record M
     record ListTagsForResourceInput
         -- The type of the resource.
         -- The resource type for health checks is healthcheck.
+        -- The resource type for health check sources is healthchecksource.
         -- The resource type for hosted zones is hostedzone.
         ResourceType: string
         -- The ID of the resource for which you want to retrieve tags.
@@ -3778,6 +4239,7 @@ local record M
     record ResourceTagSet
         -- The type of the resource.
         -- The resource type for health checks is healthcheck.
+        -- The resource type for health check sources is healthchecksource.
         -- The resource type for hosted zones is hostedzone.
         ResourceType: string
         -- The ID for the specified resource.
@@ -3799,6 +4261,7 @@ local record M
     record ListTagsForResourcesInput
         -- The type of the resources.
         -- The resource type for health checks is healthcheck.
+        -- The resource type for health check sources is healthchecksource.
         -- The resource type for hosted zones is hostedzone.
         ResourceType: string
         -- A complex type that contains the ResourceId element for each resource for which you
@@ -4278,7 +4741,7 @@ local record M
         -- 2001:0db8:85a3:0000:0000:abcd:0001:2345. You can also shorten
         -- IPv6 addresses as described in RFC 5952, for example,
         -- 2001:db8:85a3::abcd:1:2345.
-        -- If the endpoint is an EC2 instance, we recommend that you create an Elastic IP
+        -- For a public health check, if the endpoint is an EC2 instance, we recommend that you create an Elastic IP
         -- address, associate it with your EC2 instance, and specify the Elastic IP address for
         -- IPAddress. This ensures that the IP address of your instance never
         -- changes. For more information, see the applicable documentation:
@@ -4292,15 +4755,19 @@ local record M
         -- the value. However, you can't update an existing health check to add or remove the
         -- value of IPAddress.
         -- For more information, see FullyQualifiedDomainName.
-        -- Constraints: Route 53 can't check the health of endpoints for which the IP address is
+        -- Constraints: For a public health check (EndpointType of PUBLIC, the
+        -- default), Route 53 can't check the health of endpoints for which the IP address is
         -- in local, private, non-routable, or multicast ranges. For more information about IP
-        -- addresses for which you can't create health checks, see the following documents:
+        -- addresses for which you can't create public health checks, see the following documents:
         -- RFC 5735, Special Use IPv4
         -- Addresses
         -- RFC 6598, IANA-Reserved IPv4
         -- Prefix for Shared Address Space
         -- RFC 5156, Special-Use IPv6
         -- Addresses
+        -- For a private endpoint health check (EndpointType of PRIVATE),
+        -- if you specify IPAddress, it must be a private IPv4 or IPv6 address. Route 53 sends health checks to it from
+        -- the health check source that you specify in HealthCheckSourceId.
         IPAddress: string
         -- The port on the endpoint that you want Amazon Route 53 to perform health checks
         -- on.
@@ -4468,6 +4935,9 @@ local record M
         -- Regions: Route 53 resets the Regions list to the default set of regions.
         -- ResourcePath: Route 53 resets ResourcePath to null.
         ResetElements: {string}
+        -- The ID of the health check source from which Route 53 sends requests to the endpoint. Applies only to health checks that have an EndpointType of PRIVATE. The health check source must be in the same account and have a status of CREATE_COMPLETED.
+        -- Each health check source supports a limited number of active health checks. If you reach that limit, specify a different health check source.
+        HealthCheckSourceId: string
     end
 
     -- A complex type that contains the response to the UpdateHealthCheck
@@ -4501,9 +4971,35 @@ local record M
         HostedZoneId: string
         -- Specifies whether to enable accelerated recovery for the hosted zone. Set to true to enable accelerated recovery, or false to disable it.
         EnableAcceleratedRecovery: boolean
+        -- Specifies whether to enable public DNS fallback for the hosted zone. Set to true to enable public DNS fallback, or false to disable it.
+        -- Public DNS fallback applies to the entire hosted zone and to all VPCs that are associated with it. To check whether a change has propagated, call GetHostedZone and review PublicDNSFallbackStatus in the response.
+        -- Public DNS fallback is supported only for private hosted zones.
+        EnablePublicDNSFallback: boolean
+        -- Specify the Change Guardrails to turn on or off for the hosted zone. Each entry specifies the name of a guardrail and one of the following statuses:
+        -- ENABLED: Turns on the guardrail.
+        -- DISABLED: Turns off the guardrail.
+        -- Guardrails that aren't in the request keep their current status.
+        -- You can turn on an optional guardrail only if the tier of the hosted zone offers it. You can't turn off a guardrail that the tier includes, such as NS_FORMAT_CHECK. In either case, Route 53 returns an InvalidInput error.
+        ChangeGuardrails: {ChangeGuardrail}
+        -- Specifies whether to validate the request without changing any features. Route 53 returns the same errors as for a real request, but doesn't change the hosted zone. The default is false.
+        DryRun: boolean
     end
 
     record UpdateHostedZoneFeaturesOutput
+    end
+
+    record UpdateHostedZoneTierInput
+        -- Specify the ID of the hosted zone whose tier you want to change.
+        HostedZoneId: string
+        -- Specify the tier to move the hosted zone to. Valid values are the following:
+        -- STANDARD: The default tier for new hosted zones.
+        -- ADVANCED: A tier that includes Change History and offers more optional features.
+        HostedZoneTier: string
+        -- Specifies whether to validate the request without changing the tier. Route 53 returns the same errors as for a real request, but doesn't change the hosted zone. The default is false.
+        DryRun: boolean
+    end
+
+    record UpdateHostedZoneTierOutput
     end
 
     -- A complex type that contains information about the traffic policy that you want to

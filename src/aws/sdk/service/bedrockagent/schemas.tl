@@ -46,6 +46,8 @@ M.KnowledgeBaseDocumentDetails = schema.new({ type = "list", list_member = M.Kno
 
 M.KnowledgeBaseDocuments = schema.new({ type = "list", list_member = M.KnowledgeBaseDocument })
 
+M.TrustedIdentitySources = schema.new({ type = "list", list_member = M.TrustedIdentitySource })
+
 M.AgentKnowledgeBaseSummaries = schema.new({ type = "list", list_member = M.AgentKnowledgeBaseSummary })
 
 M.KnowledgeBaseSummaries = schema.new({ type = "list", list_member = M.KnowledgeBaseSummary })
@@ -11502,6 +11504,25 @@ M.StorageConfiguration = schema.new({
     },
 })
 
+M.TrustedIdentitySource = schema.new({
+    id = id.from(_N, "TrustedIdentitySource"),
+    type = "union",
+    members = {
+        identityStoreArn = schema.new({
+            id = id.from(_N, "TrustedIdentitySource", "identityStoreArn"),
+            type = "string",
+            name = "identityStoreArn",
+            target_id = prelude.String.id,
+        }),
+        identityProviderArn = schema.new({
+            id = id.from(_N, "TrustedIdentitySource", "identityProviderArn"),
+            type = "string",
+            name = "identityProviderArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CreateKnowledgeBaseInput = schema.new({
     id = id.from(_N, "CreateKnowledgeBaseRequest"),
     type = "structure",
@@ -11555,6 +11576,19 @@ M.CreateKnowledgeBaseInput = schema.new({
             name = "storageConfiguration",
             target_id = id.from(_N, "StorageConfiguration"),
             target = M.StorageConfiguration,
+        }),
+        userContextModeForRetrieval = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseInput", "userContextModeForRetrieval"),
+            type = "string",
+            name = "userContextModeForRetrieval",
+            target_id = prelude.String.id,
+        }),
+        trustedIdentitySources = schema.new({
+            id = id.from(_N, "CreateKnowledgeBaseInput", "trustedIdentitySources"),
+            type = "list",
+            name = "trustedIdentitySources",
+            target_id = prelude.Document.id,
+            list_member = M.TrustedIdentitySource,
         }),
         tags = schema.new({
             id = id.from(_N, "CreateKnowledgeBaseInput", "tags"),
@@ -11712,6 +11746,19 @@ M.KnowledgeBase = schema.new({
             name = "metadataConfigurations",
             target_id = prelude.Document.id,
             list_member = M.MetadataConfiguration,
+        }),
+        userContextModeForRetrieval = schema.new({
+            id = id.from(_N, "KnowledgeBase", "userContextModeForRetrieval"),
+            type = "string",
+            name = "userContextModeForRetrieval",
+            target_id = prelude.String.id,
+        }),
+        trustedIdentitySources = schema.new({
+            id = id.from(_N, "KnowledgeBase", "trustedIdentitySources"),
+            type = "list",
+            name = "trustedIdentitySources",
+            target_id = prelude.Document.id,
+            list_member = M.TrustedIdentitySource,
         }),
     },
 })
@@ -12189,6 +12236,19 @@ M.UpdateKnowledgeBaseInput = schema.new({
             name = "metadataConfigurations",
             target_id = prelude.Document.id,
             list_member = M.MetadataConfiguration,
+        }),
+        userContextModeForRetrieval = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseInput", "userContextModeForRetrieval"),
+            type = "string",
+            name = "userContextModeForRetrieval",
+            target_id = prelude.String.id,
+        }),
+        trustedIdentitySources = schema.new({
+            id = id.from(_N, "UpdateKnowledgeBaseInput", "trustedIdentitySources"),
+            type = "list",
+            name = "trustedIdentitySources",
+            target_id = prelude.Document.id,
+            list_member = M.TrustedIdentitySource,
         }),
     },
 })

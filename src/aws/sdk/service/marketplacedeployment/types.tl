@@ -7,11 +7,34 @@ local record M
         message: string
     end
 
-    -- The request configuration has conflicts. For details, see the accompanying error message.
-    record ConflictException
-        message: string
-        -- The unique identifier for the resource associated with the error.
-        resourceId: string
+    enum DeliveryOptionType
+        "data-as-a-service"
+    end
+
+    record GetDeploymentConfigurationInput
+        -- The catalog related to the request. Fixed value: AWSMarketplace
+        catalog: string
+        -- The ID of the AWS Marketplace product, for example prod-1234567890abc.
+        productId: string
+        -- The delivery option type of the deployment configuration.
+        deliveryOptionType: string
+    end
+
+    -- Contains the deployment configuration settings for the Data as a Service delivery option, including the fulfillment URL that AWS Marketplace redirects buyers to after they subscribe.
+    record DataAsAServiceConfigurationDetail
+        -- The HTTPS URL that AWS Marketplace redirects buyers to after they subscribe to the product. The value must be a valid URI that uses the HTTPS scheme. Maximum length: 2,048 characters.
+        fulfillmentUrl: string
+    end
+
+    -- The deployment configuration. Exactly one member must be set, and it must match the delivery option type.
+    record DeploymentConfigurationDetail
+        -- The deployment configuration settings for the Data as a Service delivery option, including the fulfillment URL that AWS Marketplace redirects buyers to after they subscribe.
+        dataAsAService: DataAsAServiceConfigurationDetail
+    end
+
+    record GetDeploymentConfigurationOutput
+        -- The active deployment configuration.
+        configuration: DeploymentConfigurationDetail
     end
 
     -- There was an internal service exception.
@@ -19,54 +42,8 @@ local record M
         message: string
     end
 
-    -- The shape containing the requested deployment parameter name and secretString.
-    -- To support AWS CloudFormation dynamic references to this resource using Quick Launch,
-    -- this value must match a parameter defined in the CloudFormation templated provided to
-    -- buyers.
-    record DeploymentParameterInput
-        -- The desired name of the deployment parameter. This is the identifier on which deployment parameters are keyed for a given buyer and product. If this name matches an existing deployment parameter, this request will update the existing resource.
-        name: string
-        -- The text to encrypt and store in the secret.
-        secretString: string
-    end
-
-    record PutDeploymentParameterInput
-        -- The catalog related to the request. Fixed value: AWSMarketplace
-        catalog: string
-        -- The product for which AWS Marketplace will save secrets for the buyer’s account.
-        productId: string
-        -- The unique identifier of the agreement.
-        agreementId: string
-        -- The deployment parameter targeted to the acceptor of an agreement for which to create the AWS Secret Manager resource.
-        deploymentParameter: DeploymentParameterInput
-        -- A map of key-value pairs, where each pair represents a tag saved to the resource. Tags will only be applied for create operations, and they'll be ignored if the resource already exists.
-        tags: {string : string}
-        -- The date when deployment parameters expire and are scheduled for deletion.
-        expirationDate: number
-        -- The idempotency token for deployment parameters. A unique identifier for the new version.
-        -- This field is not required if you're calling using an AWS SDK. Otherwise, a
-        -- clientToken must be provided with the request.
-        clientToken: string
-    end
-
-    record PutDeploymentParameterOutput
-        -- The Amazon Resource Name (ARN) associated with the deployment parameter resource you want to create or update.
-        resourceArn: string
-        -- The unique identifier of the agreement.
-        agreementId: string
-        -- The unique identifier of the deployment parameter.
-        deploymentParameterId: string
-        -- A map of key-value pairs, where each pair represents a tag saved to the resource. Tags will only be applied for create operations, and they'll be ignored if the resource already exists.
-        tags: {string : string}
-    end
-
     -- The specified resource wasn't found.
     record ResourceNotFoundException
-        message: string
-    end
-
-    -- The maximum number of requests per account has been exceeded.
-    record ServiceQuotaExceededException
         message: string
     end
 
@@ -82,14 +59,162 @@ local record M
         fieldName: string
     end
 
+    -- The request configuration has conflicts. For details, see the accompanying error message.
+    record ConflictException
+        message: string
+        -- The unique identifier for the resource associated with the error.
+        resourceId: string
+    end
+
+    -- The shape containing the requested deployment parameter name and secretString. To support AWS CloudFormation dynamic references to this resource using Quick Launch, this value must match a parameter defined in the CloudFormation template provided to buyers.
+    record DeploymentParameterInput
+        -- The desired name of the deployment parameter. This is the identifier on which deployment parameters are keyed for a given buyer and product. If this name matches an existing deployment parameter, this request will update the existing resource.
+        name: string
+        -- The text to encrypt and store in the secret.
+        secretString: string
+    end
+
+    record PutDeploymentParameterInput
+        -- The catalog related to the request. Fixed value: AWSMarketplace
+        catalog: string
+        -- The product for which AWS Marketplace will save secrets for the buyer’s account.
+        productId: string
+        -- The unique identifier of the agreement.
+        agreementId: string
+        -- The deployment parameter targeted to the acceptor of an agreement for which to create the AWS Secrets Manager resource.
+        deploymentParameter: DeploymentParameterInput
+        -- A map of key-value pairs, where each pair represents a tag saved to the resource. Tags will only be applied for create operations, and they'll be ignored if the resource already exists.
+        tags: {string : string}
+        -- The date when deployment parameters expire and are scheduled for deletion.
+        expirationDate: number
+        -- The idempotency token for deployment parameters. A unique identifier for the new version. This field is not required if you're calling using an AWS SDK. Otherwise, a clientToken must be provided with the request.
+        clientToken: string
+    end
+
+    record PutDeploymentParameterOutput
+        -- The Amazon Resource Name (ARN) associated with the deployment parameter resource you want to create or update.
+        resourceArn: string
+        -- The unique identifier of the agreement.
+        agreementId: string
+        -- The unique identifier of the deployment parameter.
+        deploymentParameterId: string
+        -- A map of key-value pairs, where each pair represents a tag saved to the resource. Tags will only be applied for create operations, and they'll be ignored if the resource already exists.
+        tags: {string : string}
+    end
+
+    -- The maximum number of requests per account has been exceeded.
+    record ServiceQuotaExceededException
+        message: string
+    end
+
+    record GetDeploymentConfigurationJobInput
+        -- The catalog related to the request. Fixed value: AWSMarketplace
+        catalog: string
+        -- The ID of the AWS Marketplace product, for example prod-1234567890abc.
+        productId: string
+        -- The delivery option type of the deployment configuration.
+        deliveryOptionType: string
+        -- The unique identifier of the deployment configuration job.
+        jobId: string
+    end
+
+    enum DeploymentConfigurationJobErrorCode
+        "FULFILLMENT_URL_UNREACHABLE"
+        "INTERNAL_ERROR"
+        "ENDPOINT_INVALID"
+    end
+
+    enum DeploymentConfigurationJobStatus
+        "IN_PROGRESS"
+        "SUCCEEDED"
+        "FAILED"
+    end
+
+    record GetDeploymentConfigurationJobOutput
+        -- The unique identifier of the deployment configuration job.
+        jobId: string
+        -- The deployment configuration submitted with the job.
+        configuration: DeploymentConfigurationDetail
+        -- The status of the deployment configuration job.
+        status: string
+        -- The date and time when the job was created.
+        createdAt: number
+        -- The Amazon Resource Name (ARN) of the deployment configuration. This field is present only when the job status is SUCCEEDED.
+        configurationArn: string
+        -- The date and time when the job reached the SUCCEEDED or FAILED status.
+        endedAt: number
+        -- The error code that describes why the job failed. This field is present only when the job status is FAILED.
+        errorCode: string
+        -- A message that describes why the job failed. This field is present only when the job status is FAILED.
+        message: string
+    end
+
+    record ListDeploymentConfigurationJobsInput
+        -- The catalog related to the request. Fixed value: AWSMarketplace
+        catalog: string
+        -- The ID of the AWS Marketplace product, for example prod-1234567890abc.
+        productId: string
+        -- The delivery option type of the deployment configuration.
+        deliveryOptionType: string
+        -- The maximum number of jobs to return in a single page. Valid values are 1 through 100. The default is 20.
+        maxResults: number
+        -- The token for the next page of results. Use the value returned in the previous response.
+        nextToken: string
+    end
+
+    -- Contains summary information about a deployment configuration job, including its identifier, status, configuration, and creation time.
+    record DeploymentConfigurationJobSummary
+        -- The unique identifier of the deployment configuration job.
+        jobId: string
+        -- The status of the deployment configuration job.
+        status: string
+        -- The deployment configuration submitted with the job.
+        configuration: DeploymentConfigurationDetail
+        -- The date and time when the job was created.
+        createdAt: number
+    end
+
+    record ListDeploymentConfigurationJobsOutput
+        -- A list of deployment configuration job summaries, ordered from newest to oldest.
+        jobs: {DeploymentConfigurationJobSummary}
+        -- The token for the next page of results. This value is absent when there are no more results.
+        nextToken: string
+    end
+
     record ListTagsForResourceInput
-        -- The Amazon Resource Name (ARN) associated with the deployment parameter resource you want to list tags on.
+        -- The Amazon Resource Name (ARN) of the resource you want to list tags on.
         resourceArn: string
     end
 
     record ListTagsForResourceOutput
         -- A map of key-value pairs, where each pair represents a tag present on the resource.
         tags: {string : string}
+    end
+
+    record StartDeploymentConfigurationJobInput
+        -- The catalog related to the request. Fixed value: AWSMarketplace
+        catalog: string
+        -- The ID of the AWS Marketplace product, for example prod-1234567890abc.
+        productId: string
+        -- The delivery option type of the deployment configuration.
+        deliveryOptionType: string
+        -- The deployment configuration to publish.
+        configuration: DeploymentConfigurationDetail
+        -- A map of key-value pairs, where each pair represents a tag to apply to the deployment configuration. Only the request that creates the deployment configuration can apply tags. If the deployment configuration already exists, a request that includes one or more tags fails with a ValidationException. To change tags on an existing deployment configuration, use TagResource and UntagResource.
+        tags: {string : string}
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same input, the service returns the original job instead of starting a new one. If you reuse a token with different input, the request fails with a ConflictException. This field is not required if you're calling using an AWS SDK. Otherwise, a clientToken must be provided with the request.
+        clientToken: string
+    end
+
+    record StartDeploymentConfigurationJobOutput
+        -- The unique identifier of the deployment configuration job.
+        jobId: string
+        -- The deployment configuration submitted with the job.
+        configuration: DeploymentConfigurationDetail
+        -- The status of the deployment configuration job. The value is IN_PROGRESS.
+        status: string
+        -- The date and time when the job was created.
+        createdAt: number
     end
 
     record TagResourceInput

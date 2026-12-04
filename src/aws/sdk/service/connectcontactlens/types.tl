@@ -229,6 +229,8 @@ local record M
         Sentiment: string
         -- List of positions where issues were detected on the transcript.
         IssuesDetected: {IssueDetected}
+        -- The language code detected for this piece of transcript, for example, en-US.
+        LanguageCode: string
     end
 
     -- An analyzed segment for a real-time analysis session.

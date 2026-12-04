@@ -16,6 +16,8 @@ M.AdminAccountSummaryList = schema.new({ type = "list", list_member = M.AdminAcc
 
 M.ResourceSynchronizationStatusSummaryList = schema.new({ type = "list", list_member = M.ResourceSynchronizationStatusSummary })
 
+M.ResourceCoverageSummaryList = schema.new({ type = "list", list_member = M.ResourceCoverageSummary })
+
 M.ResourceAssociationList = schema.new({ type = "list", list_member = M.ResourceAssociation })
 
 M.TagMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
@@ -54,6 +56,10 @@ M.RuleReferenceList = schema.new({ type = "list", list_member = M.RuleReference 
 
 M.AssociatedRuleList = schema.new({ type = "list", list_member = M.AssociatedRule })
 
+M.SubnetConnectivityOverrideList = schema.new({ type = "list", list_member = M.SubnetConnectivityOverride })
+
+M.DeploymentArnSet = schema.new({ type = "list", list_member = prelude.String })
+
 M.FirewallTypeList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AccountList = schema.new({ type = "list", list_member = prelude.String })
@@ -72,6 +78,8 @@ M.AccountIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.OrganizationalUnitIdList = schema.new({ type = "list", list_member = prelude.String })
 
+M.SubnetConnectivityScopeArnList = schema.new({ type = "list", list_member = prelude.String })
+
 M.ResourceArnList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AccountReferenceList = schema.new({ type = "list", list_member = M.AccountReference })
@@ -80,9 +88,13 @@ M.OrganizationalUnitReferenceList = schema.new({ type = "list", list_member = M.
 
 M.ResourceLogicalExpressionList = schema.new({ type = "list", list_member = M.ResourceLogicalExpression })
 
+M.InvalidResourcesByType = schema.new({ type = "map", map_key = prelude.String, map_value = M.InvalidResourceIssueList })
+
 M.StringMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.ConfigurationIssueList = schema.new({ type = "list", list_member = M.ConfigurationIssue })
+
+M.InvalidResourceIssueList = schema.new({ type = "list", list_member = M.InvalidResourceIssue })
 
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
@@ -1285,6 +1297,52 @@ M.TemplateOrRuleReference = schema.new({
     },
 })
 
+M.SubnetConnectivityOverride = schema.new({
+    id = id.from(_N, "SubnetConnectivityOverride"),
+    type = "structure",
+    members = {
+        connectivityType = schema.new({
+            id = id.from(_N, "SubnetConnectivityOverride", "connectivityType"),
+            type = "string",
+            name = "connectivityType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        scopes = schema.new({
+            id = id.from(_N, "SubnetConnectivityOverride", "scopes"),
+            type = "list",
+            name = "scopes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IgwFirewallConfig = schema.new({
+    id = id.from(_N, "IgwFirewallConfig"),
+    type = "structure",
+    members = {
+        defaultSubnetConnectivity = schema.new({
+            id = id.from(_N, "IgwFirewallConfig", "defaultSubnetConnectivity"),
+            type = "string",
+            name = "defaultSubnetConnectivity",
+            target_id = prelude.String.id,
+        }),
+        subnetConnectivityOverrides = schema.new({
+            id = id.from(_N, "IgwFirewallConfig", "subnetConnectivityOverrides"),
+            type = "list",
+            name = "subnetConnectivityOverrides",
+            target_id = prelude.Document.id,
+            list_member = M.SubnetConnectivityOverride,
+        }),
+    },
+})
+
 M.WafConfig = schema.new({
     id = id.from(_N, "WafConfig"),
     type = "structure",
@@ -1340,6 +1398,13 @@ M.PolicyConfiguration = schema.new({
             name = "wafConfig",
             target_id = id.from(_N, "WafConfig"),
             target = M.WafConfig,
+        }),
+        igwFirewallConfig = schema.new({
+            id = id.from(_N, "PolicyConfiguration", "igwFirewallConfig"),
+            type = "structure",
+            name = "igwFirewallConfig",
+            target_id = id.from(_N, "IgwFirewallConfig"),
+            target = M.IgwFirewallConfig,
         }),
     },
 })
@@ -2948,6 +3013,31 @@ M.InvalidFirewallReasons = schema.new({
     },
 })
 
+M.InvalidResourceIssue = schema.new({
+    id = id.from(_N, "InvalidResourceIssue"),
+    type = "structure",
+    members = {
+        resourceId = schema.new({
+            id = id.from(_N, "InvalidResourceIssue", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+        }),
+        expectedValue = schema.new({
+            id = id.from(_N, "InvalidResourceIssue", "expectedValue"),
+            type = "string",
+            name = "expectedValue",
+            target_id = prelude.String.id,
+        }),
+        actualValue = schema.new({
+            id = id.from(_N, "InvalidResourceIssue", "actualValue"),
+            type = "string",
+            name = "actualValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.FirewallSyncReason = schema.new({
     id = id.from(_N, "FirewallSyncReason"),
     type = "union",
@@ -2964,6 +3054,14 @@ M.FirewallSyncReason = schema.new({
             name = "invalidFirewall",
             target_id = id.from(_N, "InvalidFirewallReasons"),
             target = M.InvalidFirewallReasons,
+        }),
+        invalidResource = schema.new({
+            id = id.from(_N, "FirewallSyncReason", "invalidResource"),
+            type = "map",
+            name = "invalidResource",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = schema.new({ type = "list", list_member = M.InvalidResourceIssue }),
         }),
     },
 })
@@ -3953,6 +4051,138 @@ M.ListAggregateResourceSynchronizationStatusesOutput = schema.new({
     },
 })
 
+M.ListEntityCoveragesInput = schema.new({
+    id = id.from(_N, "ListEntityCoveragesInput"),
+    type = "structure",
+    members = {
+        entityArn = schema.new({
+            id = id.from(_N, "ListEntityCoveragesInput", "entityArn"),
+            type = "string",
+            name = "entityArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "entityArn" },
+            },
+        }),
+        resourceOwnerAccountId = schema.new({
+            id = id.from(_N, "ListEntityCoveragesInput", "resourceOwnerAccountId"),
+            type = "string",
+            name = "resourceOwnerAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "resourceOwnerAccountId" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListEntityCoveragesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListEntityCoveragesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ResourceCoverageSummary = schema.new({
+    id = id.from(_N, "ResourceCoverageSummary"),
+    type = "structure",
+    members = {
+        resourceArn = schema.new({
+            id = id.from(_N, "ResourceCoverageSummary", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
+            target_id = prelude.String.id,
+        }),
+        entityType = schema.new({
+            id = id.from(_N, "ResourceCoverageSummary", "entityType"),
+            type = "string",
+            name = "entityType",
+            target_id = prelude.String.id,
+        }),
+        entityArn = schema.new({
+            id = id.from(_N, "ResourceCoverageSummary", "entityArn"),
+            type = "string",
+            name = "entityArn",
+            target_id = prelude.String.id,
+        }),
+        resourceOwnerAccountId = schema.new({
+            id = id.from(_N, "ResourceCoverageSummary", "resourceOwnerAccountId"),
+            type = "string",
+            name = "resourceOwnerAccountId",
+            target_id = prelude.String.id,
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "ResourceCoverageSummary", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+        }),
+        firewallType = schema.new({
+            id = id.from(_N, "ResourceCoverageSummary", "firewallType"),
+            type = "string",
+            name = "firewallType",
+            target_id = prelude.String.id,
+        }),
+        coverageStatus = schema.new({
+            id = id.from(_N, "ResourceCoverageSummary", "coverageStatus"),
+            type = "string",
+            name = "coverageStatus",
+            target_id = prelude.String.id,
+        }),
+        deploymentArns = schema.new({
+            id = id.from(_N, "ResourceCoverageSummary", "deploymentArns"),
+            type = "list",
+            name = "deploymentArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "ResourceCoverageSummary", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.ListEntityCoveragesOutput = schema.new({
+    id = id.from(_N, "ListEntityCoveragesOutput"),
+    type = "structure",
+    members = {
+        nextToken = schema.new({
+            id = id.from(_N, "ListEntityCoveragesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        resourceCoverages = schema.new({
+            id = id.from(_N, "ListEntityCoveragesOutput", "resourceCoverages"),
+            type = "list",
+            name = "resourceCoverages",
+            target_id = prelude.Document.id,
+            list_member = M.ResourceCoverageSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ListPoliciesInput = schema.new({
     id = id.from(_N, "ListPoliciesInput"),
     type = "structure",
@@ -4131,6 +4361,73 @@ M.ListPolicySnapshotsOutput = schema.new({
             name = "snapshots",
             target_id = prelude.Document.id,
             list_member = M.PolicySummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListProtectedResourceCoveragesInput = schema.new({
+    id = id.from(_N, "ListProtectedResourceCoveragesInput"),
+    type = "structure",
+    members = {
+        resourceArn = schema.new({
+            id = id.from(_N, "ListProtectedResourceCoveragesInput", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "resourceArn" },
+            },
+        }),
+        entityType = schema.new({
+            id = id.from(_N, "ListProtectedResourceCoveragesInput", "entityType"),
+            type = "string",
+            name = "entityType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "entityType" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListProtectedResourceCoveragesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListProtectedResourceCoveragesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListProtectedResourceCoveragesOutput = schema.new({
+    id = id.from(_N, "ListProtectedResourceCoveragesOutput"),
+    type = "structure",
+    members = {
+        nextToken = schema.new({
+            id = id.from(_N, "ListProtectedResourceCoveragesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        resourceCoverages = schema.new({
+            id = id.from(_N, "ListProtectedResourceCoveragesOutput", "resourceCoverages"),
+            type = "list",
+            name = "resourceCoverages",
+            target_id = prelude.Document.id,
+            list_member = M.ResourceCoverageSummary,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -4471,6 +4768,12 @@ M.ScopeSummary = schema.new({
             name = "scopeName",
             target_id = prelude.String.id,
         }),
+        specializedScopeType = schema.new({
+            id = id.from(_N, "ScopeSummary", "specializedScopeType"),
+            type = "string",
+            name = "specializedScopeType",
+            target_id = prelude.String.id,
+        }),
         status = schema.new({
             id = id.from(_N, "ScopeSummary", "status"),
             type = "string",
@@ -4645,6 +4948,15 @@ M.ListTemplatesInput = schema.new({
                 [traits.HTTP_QUERY] = { name = "status" },
             },
         }),
+        templateOwner = schema.new({
+            id = id.from(_N, "ListTemplatesInput", "templateOwner"),
+            type = "string",
+            name = "templateOwner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "templateOwner" },
+            },
+        }),
     },
 })
 
@@ -4678,6 +4990,12 @@ M.TemplateSummary = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        templateOwner = schema.new({
+            id = id.from(_N, "TemplateSummary", "templateOwner"),
+            type = "string",
+            name = "templateOwner",
+            target_id = prelude.String.id,
         }),
         status = schema.new({
             id = id.from(_N, "TemplateSummary", "status"),
@@ -5576,6 +5894,12 @@ M.CreateScopeInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        specializedScopeType = schema.new({
+            id = id.from(_N, "CreateScopeInput", "specializedScopeType"),
+            type = "string",
+            name = "specializedScopeType",
+            target_id = prelude.String.id,
+        }),
         isPublished = schema.new({
             id = id.from(_N, "CreateScopeInput", "isPublished"),
             type = "boolean",
@@ -5639,6 +5963,12 @@ M.CreateScopeOutput = schema.new({
             name = "scopeConfiguration",
             target_id = id.from(_N, "ScopeConfiguration"),
             target = M.ScopeConfiguration,
+        }),
+        specializedScopeType = schema.new({
+            id = id.from(_N, "CreateScopeOutput", "specializedScopeType"),
+            type = "string",
+            name = "specializedScopeType",
+            target_id = prelude.String.id,
         }),
         status = schema.new({
             id = id.from(_N, "CreateScopeOutput", "status"),
@@ -5732,6 +6062,12 @@ M.CreateScopeSnapshotOutput = schema.new({
             target_id = id.from(_N, "ScopeConfiguration"),
             target = M.ScopeConfiguration,
         }),
+        specializedScopeType = schema.new({
+            id = id.from(_N, "CreateScopeSnapshotOutput", "specializedScopeType"),
+            type = "string",
+            name = "specializedScopeType",
+            target_id = prelude.String.id,
+        }),
         status = schema.new({
             id = id.from(_N, "CreateScopeSnapshotOutput", "status"),
             type = "string",
@@ -5823,6 +6159,12 @@ M.GetScopeOutput = schema.new({
             name = "scopeConfiguration",
             target_id = id.from(_N, "ScopeConfiguration"),
             target = M.ScopeConfiguration,
+        }),
+        specializedScopeType = schema.new({
+            id = id.from(_N, "GetScopeOutput", "specializedScopeType"),
+            type = "string",
+            name = "specializedScopeType",
+            target_id = prelude.String.id,
         }),
         status = schema.new({
             id = id.from(_N, "GetScopeOutput", "status"),
@@ -5972,6 +6314,12 @@ M.UpdateScopeOutput = schema.new({
             name = "scopeConfiguration",
             target_id = id.from(_N, "ScopeConfiguration"),
             target = M.ScopeConfiguration,
+        }),
+        specializedScopeType = schema.new({
+            id = id.from(_N, "UpdateScopeOutput", "specializedScopeType"),
+            type = "string",
+            name = "specializedScopeType",
+            target_id = prelude.String.id,
         }),
         status = schema.new({
             id = id.from(_N, "UpdateScopeOutput", "status"),
@@ -6370,6 +6718,18 @@ M.ListDeploymentSnapshots = schema.operation({
     },
 })
 
+M.ListEntityCoverages = schema.operation({
+    id = id.from("com.amazonaws.networksecuritymanager", "ListEntityCoverages"),
+    input = M.ListEntityCoveragesInput,
+    output = M.ListEntityCoveragesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/resource-coverage/entities" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListPolicies = schema.operation({
     id = id.from("com.amazonaws.networksecuritymanager", "ListPolicies"),
     input = M.ListPoliciesInput,
@@ -6388,6 +6748,18 @@ M.ListPolicySnapshots = schema.operation({
     output = M.ListPolicySnapshotsOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/policies/{policyIdentifier}/snapshots" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListProtectedResourceCoverages = schema.operation({
+    id = id.from("com.amazonaws.networksecuritymanager", "ListProtectedResourceCoverages"),
+    input = M.ListProtectedResourceCoveragesInput,
+    output = M.ListProtectedResourceCoveragesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/resource-coverage/protected-resources" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -275,6 +275,19 @@ local record M
         AcceleratorPartitionTypes: {string}
     end
 
+    enum AccessControlStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- The fine-grained access control (FGAC) configuration for an MLflow App. FGAC is an optional authorization layer that uses workspaces, roles, and permissions to control what an IAM principal can do with MLflow resources in the app. FGAC supplements IAM: a principal must still have sagemaker:CallMlflowAppApi permission to reach the app. For more information, see Manage fine-grained access control for MLflow Apps.
+    record AccessControlConfiguration
+        -- Specifies whether the MLflow App uses fine-grained access control (FGAC). If you don't specify this parameter, the app doesn't use FGAC. Valid values: ENABLED – You must register each principal other than the Platform Admin and grant it access before it has permissions in the app. DISABLED – The app uses IAM-only access.
+        Status: string
+        -- The ARN of the IAM role that you designate as the Platform Admin for the MLflow App. When you use this role while FGAC is enabled, you have unrestricted access inside the app. You can set the Platform Admin only with CreateMlflowApp or UpdateMlflowApp, not from the MLflow UI or MLflow APIs.
+        AdminPrincipalArn: string
+    end
+
     enum AccountDefaultStatus
         "ENABLED"
         "DISABLED"
@@ -360,6 +373,89 @@ local record M
         Message: string
     end
 
+    -- A key-value pair that, together with the other fields of the customer model configuration,
+    -- defines a leaderboard candidate.
+    record LeaderboardCandidateDimension
+        -- The dimension key.
+        Key: string
+        -- The dimension value. The required format depends on the key.
+        Value: string
+    end
+
+    -- The configuration of a candidate that is one of your models. The values of ModelRef, DatasetArn, EvalCriteriaArn, PromptTemplateArn, and Dimensions together identify the candidate. If any of these values differ, the configurations are different candidates. Dimensions supports the following keys. If you specify another key, AddCandidate returns a ValidationException error. RAG_KNOWLEDGE_BASE_ARN - The ARN of the Amazon Bedrock knowledge base used for retrieval, in the format arn:partition:bedrock:region:account-id:knowledge-base/knowledge-base-id. The partition is aws, aws-cn, or aws-us-gov, the account ID is 12 digits, and the knowledge base ID is 10 letters or digits. You can add a revision suffix, a colon followed by 12 lowercase hexadecimal characters. RAG_NUMBER_OF_RESULTS - The number of passages retrieved from the knowledge base, from 1 to 100, with no leading zeros. Required when you specify RAG_KNOWLEDGE_BASE_ARN. Specify the value even if it's the default. RAG_PROMPT_TEMPLATE_ARN - The versioned ARN of the Amazon Bedrock prompt used as the retrieval-augmented generation (RAG) prompt template, in the format arn:partition:bedrock:region:account-id:prompt/prompt-id:version. The prompt ID is 10 letters or digits, and the version number (1 to 5 digits) is required. This key is optional. If you don't specify it, the default RAG prompt template is used. Requires RAG_KNOWLEDGE_BASE_ARN. RAG_KNOWLEDGE_BASE_LAST_MODIFIED_TIME - When the knowledge base's settings or synced content last changed, as an RFC 3339 timestamp in UTC that ends in Z, such as 2026-11-20T18:30:00Z. A fractional second can have 1 to 9 digits, without trailing zeros. Optional. Requires RAG_KNOWLEDGE_BASE_ARN. PROMPT_TEMPLATE_ARN - The ARN of the candidate's prompt template, from 20 to 2048 characters. This is the same as PromptTemplateArn. If you specify both, they must have the same value. You must specify RAG_KNOWLEDGE_BASE_ARN and RAG_NUMBER_OF_RESULTS together. Each key can appear only once. Dimension values can't contain whitespace, control characters, format characters, or the | character.
+    record LeaderboardCustomerModelConfig
+        -- A reference to the model that was evaluated, such as the ARN of a SageMaker model package or a model identifier.
+        ModelRef: string
+        -- The dataset the candidate was evaluated on: the ARN of a SageMaker hub content DataSet, or the S3 URI of the
+        -- dataset. Optional.
+        DatasetArn: string
+        -- The ARN of the evaluation criteria that the candidate was evaluated with. Specify the ARN of a SageMaker hub content document of type JsonDoc, optionally with its version, for example arn:aws:sagemaker:aa-example-3:111122223333:hub-content/my-hub/JsonDoc/my-criteria/1.0.0. For content in a public hub, the account is aws.
+        EvalCriteriaArn: string
+        -- The Amazon Resource Name (ARN) of the prompt template that you use with the model. Optional. Specify the ARN of a SageMaker hub content document or of an Amazon Bedrock prompt, such as a prompt version ARN.
+        PromptTemplateArn: string
+        -- Additional key-value pairs that define the candidate, such as the retrieval-augmented generation
+        -- (RAG) Knowledge Base, RAG prompt template, and RAG number of results. Dimensions are part of the
+        -- candidate's identity: two candidates that differ only in their dimensions are distinct candidates.
+        -- Each key can appear at most once.
+        Dimensions: {LeaderboardCandidateDimension}
+    end
+
+    -- The configuration that identifies a leaderboard candidate.
+    record LeaderboardCandidateConfig
+        -- The configuration of a candidate that is one of your models.
+        CustomerModelConfig: LeaderboardCustomerModelConfig
+    end
+
+    enum LeaderboardCandidateProducer
+        "MLFLOW"
+        "EXTERNAL"
+    end
+
+    -- The result of evaluating a candidate against one evaluation criterion.
+    record LeaderboardEvaluationResult
+        -- The name of the evaluation criterion.
+        CriterionName: string
+        -- The metric values for the criterion, as a map of metric name to value.
+        Metrics: {string : number}
+        -- The source that produced the evaluation result.
+        Producer: string
+        -- The ID that the producer's system, such as MLflow, assigns to the evaluation run that produced the result. The ID must begin with a letter or number and can contain only letters, numbers, hyphens (-), and underscores (_).
+        SourceId: string
+        -- A URL where you can view the evaluation run that produced the result. The URL must begin with https://.
+        SourceUrl: string
+        -- Key-value pairs that link the result to related resources. Keys can contain only Unicode letters, numbers, spaces, and the following characters: _ . : / = + - @. Values can't contain control characters or format characters.
+        References: {string : string}
+        -- When the evaluation result was produced. ListCandidates uses this value to find the candidate's most recent evaluation run.
+        RecordedAt: number
+        -- When SageMaker added the result to the leaderboard. SageMaker sets this value. If you specify it in AddCandidate, SageMaker ignores it.
+        IngestedAt: number
+    end
+
+    record AddCandidateInput
+        -- The Amazon Resource Name (ARN) of the leaderboard to add the candidate to.
+        LeaderboardArn: string
+        -- A display name for the candidate. SageMaker uses this value only when it creates the candidate. If the candidate already exists, SageMaker keeps its existing display name. The display name can't contain control characters or format characters.
+        DisplayName: string
+        -- Key-value pairs that describe the candidate. Labels aren't part of the candidate's identity. If the candidate already exists, these labels replace its existing labels. To remove all labels, specify an empty map. If you don't specify labels, the existing labels are kept. Label keys and values can contain only Unicode letters, numbers, spaces, and the following characters: _ . : / = + - @.
+        Labels: {string : string}
+        -- The configuration that identifies the candidate. Candidates with the same configuration have the same CandidateId.
+        CandidateConfig: LeaderboardCandidateConfig
+        -- The evaluation metrics to add to the candidate, grouped by evaluation criterion.
+        EvaluationResults: {LeaderboardEvaluationResult}
+        -- A unique, case-sensitive identifier for the request. If you don't specify a client token, the Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you.
+        ClientToken: string
+    end
+
+    record AddCandidateOutput
+        -- The ID of the candidate. If the candidate already existed, this is its existing ID.
+        CandidateId: string
+    end
+
+    -- There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
+    record ConflictException
+        Message: string
+    end
+
     -- Specifies an instance group and the number of nodes to add to it.
     record AddClusterNodeSpecification
         -- The name of the instance group to which you want to add nodes.
@@ -370,6 +466,54 @@ local record M
         AvailabilityZones: {string}
         -- The instance types to use when adding nodes. Use this to target specific instance types within a flexible instance group.
         InstanceTypes: {string}
+    end
+
+    record AddInferenceGatewayInput
+        -- The name, Amazon Resource Name (ARN), or ID of the global inference gateway.
+        Identifier: string
+        -- The Amazon Resource Name (ARN) of the SageMaker HyperPod cluster that runs the in-cluster inference gateway. The cluster must be in the same account and partition as the global inference gateway. It can be in a different Region, but not in an opt-in Region.
+        ClusterArn: string
+        -- The Kubernetes namespace of the in-cluster inference gateway.
+        Namespace: string
+        -- The name of the InferenceGatewayConfig resource that defines the in-cluster inference gateway.
+        Name: string
+    end
+
+    -- An in-cluster inference gateway, identified by the SageMaker HyperPod cluster that runs it
+    -- (`ClusterArn`), its Kubernetes namespace (`Namespace`), and the name of the `InferenceGatewayConfig`
+    -- resource that defines it (`Name`).
+    record GlobalInferenceGatewayMember
+        -- The name of the InferenceGatewayConfig resource that defines the in-cluster inference gateway.
+        Name: string
+        -- The Kubernetes namespace of the in-cluster inference gateway.
+        Namespace: string
+        -- The Amazon Resource Name (ARN) of the SageMaker HyperPod cluster that runs the in-cluster inference gateway. The cluster must be in the same account and partition as the global inference gateway. It can be in a different Region, but not in an opt-in Region.
+        ClusterArn: string
+    end
+
+    enum GlobalInferenceGatewayMemberStatus
+        "ADDING"
+        "ACTIVE"
+        "REMOVING"
+        "FAILED"
+    end
+
+    record AddInferenceGatewayOutput
+        -- The Amazon Resource Name (ARN) of the global inference gateway.
+        Arn: string
+        -- The ID of the global inference gateway.
+        Id: string
+        -- The name of the global inference gateway.
+        Name: string
+        -- The in-cluster inference gateway that you added.
+        Gateway: GlobalInferenceGatewayMember
+        -- The status of the in-cluster inference gateway in the global inference gateway.
+        Status: string
+    end
+
+    -- Resource being accessed is in use.
+    record ResourceInUse
+        Message: string
     end
 
     -- Information about additional Elastic Network Interfaces (ENIs) associated with an instance.
@@ -3320,6 +3464,8 @@ local record M
         "SystemUpdating"
         "DeepHealthCheckInProgress"
         "NotFound"
+        "DetachInProgress"
+        "AttachInProgress"
     end
 
     -- Information about a node that was successfully added to the cluster.
@@ -3647,6 +3793,14 @@ local record M
         Arn: string
     end
 
+    -- An Amazon Bedrock model that a model monitor configuration monitors.
+    record BedrockModelSource
+        -- The ID of the Amazon Bedrock model.
+        ModelId: string
+        -- Limits monitoring to the model invocations that carry these Amazon Bedrock request metadata entries. For more information, see request metadata in the Amazon Bedrock User Guide.
+        RequestMetadata: {string : string}
+    end
+
     -- The metadata of the Amazon Bedrock provisioned model throughput.
     record BedrockProvisionedModelThroughputMetadata
         -- The Amazon Resource Name (ARN) of the Amazon Bedrock provisioned model throughput.
@@ -3863,8 +4017,153 @@ local record M
         Type: string
     end
 
+    enum CapacityReservationStatus
+        "Scheduled"
+        "Active"
+        "Expired"
+    end
+
+    -- Details about a SageMaker Capacity Reservation. A SageMaker Capacity Reservation reserves a number of instances of one instance type in one Availability Zone for a period of time.
+    record CapacityReservationDetail
+        -- The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation.
+        SMCapacityReservationArn: string
+        -- The ID of the SageMaker Capacity Reservation. The ID is the last part of the ARN and starts with smcr-.
+        SMCapacityReservationId: string
+        -- The ID of the Amazon Web Services account that owns the SageMaker Capacity Reservation.
+        Owner: string
+        -- The status of the SageMaker Capacity Reservation. SageMaker AI sets the status from the start and end times of the reservation. Valid values: Scheduled The current time is before StartTime. Active The current time is between StartTime and EndTime. You can use the reserved instances. Expired The current time is at or after EndTime.
+        Status: string
+        -- The SageMaker AI instance type of the reserved instances, for example ml.p5.48xlarge.
+        InstanceType: string
+        -- The name of the Availability Zone of the reserved instances, for example us-east-1a. Availability Zone names can map to different physical zones in different accounts. To identify the same zone across accounts, use AvailabilityZoneId.
+        AvailabilityZone: string
+        -- The ID of the Availability Zone of the reserved instances, for example use1-az1. An Availability Zone ID identifies the same physical zone in every account.
+        AvailabilityZoneId: string
+        -- The number of instances in the SageMaker Capacity Reservation.
+        TotalInstanceCount: number
+        -- The time when the reserved instances become available.
+        StartTime: number
+        -- The time when the SageMaker Capacity Reservation ends. This value is not returned if the reservation has no end time.
+        EndTime: number
+        -- The time when the SageMaker Capacity Reservation was created.
+        CreationTime: number
+    end
+
+    enum CapacityReservationEndpointSharing
+        "SingleEndpoint"
+        "MultipleEndpoints"
+    end
+
+    enum CapacityReservationMatchCriteria
+        "Open"
+        "Targeted"
+    end
+
+    enum CapacityReservationOptInStatus
+        "Pending"
+        "Active"
+        "Inactive"
+    end
+
+    -- The association between the SageMaker AI endpoints in your account and a SageMaker Capacity Reservation, through one ML capacity reservation. To use the reserved instances for an endpoint, specify the ML capacity reservation ARN in the MlReservationArn field of ProductionVariantCapacityReservationConfig when you call CreateEndpointConfig.
+    record CapacityReservationEndpointsAssociation
+        -- The name of the ML capacity reservation. The name is the last part of the ML capacity reservation ARN.
+        MlReservationId: string
+        -- The status of the association. Valid values: Pending SageMaker AI is adding or removing the association. Active The resources are associated with the SageMaker Capacity Reservation and can use its instances. Inactive The resources are not associated with the SageMaker Capacity Reservation.
+        Status: string
+        -- How endpoints in your account match the ML capacity reservation. Valid values: Open Endpoints in your account use the ML capacity reservation automatically when their instance type matches. You don't specify the ML capacity reservation ARN when you create the endpoint. Targeted An endpoint uses the ML capacity reservation only when you specify its ARN when you create or update the endpoint.
+        MatchCriteria: string
+        -- Whether one endpoint or multiple endpoints can use the ML capacity reservation. Valid values: SingleEndpoint Only one endpoint can use the ML capacity reservation. MultipleEndpoints Multiple endpoints can use the ML capacity reservation.
+        EndpointSharing: string
+        -- The Amazon Resource Name (ARN) of the ML capacity reservation. Specify this ARN in CreateEndpointConfig to use the reserved instances for an endpoint. For a new ML capacity reservation, this value is returned when the status is Active.
+        MlReservationArn: string
+        -- The reason that the most recent attempt to add or remove the association failed. This value is returned only when the most recent attempt failed. After a failure to add the association, the status is Inactive. After a failure to remove the association, the status is Active.
+        FailureReason: string
+        -- The time when SageMaker AI started the current association. This time resets when you add the association again after it was removed or after it failed.
+        AssociatedTime: number
+    end
+
+    enum CapacityReservationFilterName
+        "Status"
+    end
+
+    -- A filter for the ListCapacityReservations operation. A reservation matches the filter when its value for Name equals any of the values in Values.
+    record CapacityReservationFilter
+        -- The name of the field to filter on. The only supported value is Status.
+        Name: string
+        -- The values to match. For the Status filter, valid values are Scheduled, Active, and Expired. Values are case sensitive. You can specify up to 10 values.
+        Values: {string}
+    end
+
+    -- The association between the SageMaker AI HyperPod clusters in your account and a SageMaker Capacity Reservation.
+    record CapacityReservationHyperPodClustersAssociation
+        -- The status of the association. Valid values: Pending SageMaker AI is adding or removing the association. Active The resources are associated with the SageMaker Capacity Reservation and can use its instances. Inactive The resources are not associated with the SageMaker Capacity Reservation.
+        Status: string
+        -- The reason that the most recent attempt to add or remove the association failed. This value is returned only when the most recent attempt failed. After a failure to add the association, the status is Inactive. After a failure to remove the association, the status is Active.
+        FailureReason: string
+        -- The time when SageMaker AI started the current association. This time resets when you add the association again after it was removed or after it failed.
+        AssociatedTime: number
+    end
+
+    enum CapacityReservationResourceType
+        "HyperPodClusters"
+        "Endpoints"
+    end
+
+    -- The instances from a SageMaker Capacity Reservation that one resource type uses in an account.
+    record CapacityReservationResourceUsage
+        -- The type of resource that uses the instances. Valid values: HyperPodClusters SageMaker AI HyperPod clusters. Endpoints SageMaker AI endpoints.
+        ResourceType: string
+        -- The number of instances from the SageMaker Capacity Reservation that are in use.
+        InUseInstanceCount: number
+    end
+
+    -- The instances from a SageMaker Capacity Reservation that one account uses.
+    record CapacityReservationInstanceUsage
+        -- The ID of the Amazon Web Services account that uses the instances.
+        AccountId: string
+        -- The number of instances that the account uses, across all resource types.
+        InUseInstanceCount: number
+        -- The instance usage for each resource type that has instances in use in the account.
+        ResourcesUsage: {CapacityReservationResourceUsage}
+    end
+
     enum CapacityReservationPreference
         "capacity-reservations-only"
+    end
+
+    -- An association between one type of resource in your account and a SageMaker Capacity Reservation. Each item contains exactly one member.
+    record CapacityReservationResourceAssociation
+        -- The association between the SageMaker AI HyperPod clusters in your account and the SageMaker Capacity Reservation. The association applies to all HyperPod clusters in your account.
+        HyperPodClusters: CapacityReservationHyperPodClustersAssociation
+        -- The association between the SageMaker AI endpoints in your account and the SageMaker Capacity Reservation, through one ML capacity reservation. The response includes one item for each ML capacity reservation.
+        Endpoints: CapacityReservationEndpointsAssociation
+    end
+
+    -- Summary information about a SageMaker Capacity Reservation.
+    record CapacityReservationSummary
+        -- The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation.
+        SMCapacityReservationArn: string
+        -- The ID of the SageMaker Capacity Reservation. The ID is the last part of the ARN and starts with smcr-.
+        SMCapacityReservationId: string
+        -- The ID of the Amazon Web Services account that owns the SageMaker Capacity Reservation.
+        Owner: string
+        -- The status of the SageMaker Capacity Reservation. SageMaker AI sets the status from the start and end times of the reservation. Valid values: Scheduled The current time is before StartTime. Active The current time is between StartTime and EndTime. You can use the reserved instances. Expired The current time is at or after EndTime.
+        Status: string
+        -- The SageMaker AI instance type of the reserved instances, for example ml.p5.48xlarge.
+        InstanceType: string
+        -- The name of the Availability Zone of the reserved instances, for example us-east-1a. Availability Zone names can map to different physical zones in different accounts. To identify the same zone across accounts, use AvailabilityZoneId.
+        AvailabilityZone: string
+        -- The ID of the Availability Zone of the reserved instances, for example use1-az1. An Availability Zone ID identifies the same physical zone in every account.
+        AvailabilityZoneId: string
+        -- The number of instances in the SageMaker Capacity Reservation.
+        TotalInstanceCount: number
+        -- The time when the reserved instances become available.
+        StartTime: number
+        -- The time when the SageMaker Capacity Reservation ends. This value is not returned if the reservation has no end time.
+        EndTime: number
+        -- The time when the SageMaker Capacity Reservation was created.
+        CreationTime: number
     end
 
     enum NodeUnavailabilityType
@@ -4703,6 +5002,7 @@ local record M
         "Failed"
         "RollbackInProgress"
         "RollbackComplete"
+        "PartiallySucceeded"
     end
 
     enum InstanceGroupStatus
@@ -5236,6 +5536,12 @@ local record M
         InstanceMemoryAllocationPercentage: number
     end
 
+    -- Contains the name of an existing Amazon Web Services CodeCommit repository to use for a STANDARD project.
+    record CodeCommitConfig
+        -- The name of an existing CodeCommit repository in your account.
+        RepositoryName: string
+    end
+
     -- A custom SageMaker AI image. For more information, see Bring your own SageMaker AI image.
     record CustomImage
         -- The name of the CustomImage. Must be unique to your account.
@@ -5520,11 +5826,6 @@ local record M
         Outcome: string
     end
 
-    -- There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
-    record ConflictException
-        Message: string
-    end
-
     type MetricPublishFrequencyInSeconds = number
 
     -- Specifies a metrics endpoint for a container, including the path where the container exposes Prometheus-formatted metrics and the frequency at which to publish them to Amazon CloudWatch.
@@ -5723,11 +6024,6 @@ local record M
     record CreateAIBenchmarkJobOutput
         -- The Amazon Resource Name (ARN) of the created benchmark job.
         AIBenchmarkJobArn: string
-    end
-
-    -- Resource being accessed is in use.
-    record ResourceInUse
-        Message: string
     end
 
     record CreateAIRecommendationJobInput
@@ -6831,6 +7127,7 @@ local record M
         "RunningInstances"
         "Datasets"
         "Evaluators"
+        "Optimizer"
     end
 
     enum SageMakerImageName
@@ -7356,6 +7653,18 @@ local record M
         AcceleratorPartitionLayouts: {AcceleratorPartitionLayout}
     end
 
+    -- The Amazon CloudWatch tracing configuration of a SageMaker endpoint. Traces include the request and response payloads, and SageMaker sends them to the Amazon CloudWatch Logs log group /aws/sagemaker/Endpoints/<endpoint-name>/traces. You can't enable tracing together with data capture (EnableCapture set to True in DataCaptureConfig), with serverless variants, or with multi-model endpoints.
+    record TracingConfig
+        -- Specifies whether tracing is enabled. Set to true to send traces to the log group. If you don't specify TracingConfig, tracing is disabled.
+        EnableTracing: boolean
+        -- The percentage of inference requests to trace. Valid values: 0 to 100. With 0, SageMaker traces no requests.
+        InitialSamplingPercentage: number
+        -- The Amazon S3 URI that SageMaker delivers large request and response payloads of traced requests to. SageMaker truncates payloads larger than 512 KiB in the trace and delivers the full payload to the specified S3 URI. If you don't specify one, only the truncated payload is available.
+        LargePayloadDeliveryS3Uri: string
+        -- The ID or ARN of the Key Management Service key that SageMaker uses to encrypt the payloads that it delivers to LargePayloadDeliveryS3Uri. If you specify a key, you also need to specify LargePayloadDeliveryS3Uri. The KmsKeyId can be any of the following formats, in the endpoint's Region: Key ID – the unique identifier of the key Key ARN – the Amazon Resource Name (ARN) of the key Alias name – an alias for the key, starting with alias/ Alias ARN – the ARN of the alias
+        KmsKeyId: string
+    end
+
     record CreateEndpointConfigInput
         -- The name of the endpoint configuration. You specify this name in a CreateEndpoint request.
         EndpointConfigName: string
@@ -7379,6 +7688,8 @@ local record M
         EnableNetworkIsolation: boolean
         -- The configuration parameters for utilization metrics.
         MetricsConfig: MetricsConfig
+        -- The configuration for tracing the inference requests that the endpoint receives.
+        TracingConfig: TracingConfig
         -- The cross-Region traffic cap for the endpoint. The cap limits the requests per second that the endpoint accepts from inference routers in other Amazon Web Services Regions. If you don't specify it, these requests aren't limited. You can't specify it with serverless variants or with AsyncInferenceConfig. For information about the cross-Region traffic cap, see Limit requests from other Regions.
         CrossRegionTrafficConfig: CrossRegionTrafficConfig
     end
@@ -7625,6 +7936,72 @@ local record M
     record CreateFlowDefinitionOutput
         -- The Amazon Resource Name (ARN) of the flow definition you create.
         FlowDefinitionArn: string
+    end
+
+    -- The relative weights of the four routing signals, each from 0 to 1. Specify all four weights or
+    -- none. If you specify them, they must sum to 1.0, within 0.001. If you specify none, the global
+    -- inference gateway uses default weights.
+    record GlobalInferenceGatewayRoutingWeights
+        -- The weight of the free key-value (KV) cache capacity on the cluster.
+        KVHeadroom: number
+        -- The weight of the number of requests that are waiting on the cluster.
+        QueueDepth: number
+        -- The weight of how close the cluster is to the caller.
+        RegionProximity: number
+        -- The weight of the recent error rate of the cluster.
+        ErrorRate: number
+    end
+
+    -- The routing configuration of a global inference gateway. To add or remove in-cluster inference
+    -- gateways, use `AddInferenceGateway` and `RemoveInferenceGateway`.
+    record GlobalInferenceGatewayRouting
+        -- The weights that the global inference gateway applies to each routing signal when it scores the in-cluster inference gateways for a request.
+        Weights: GlobalInferenceGatewayRoutingWeights
+    end
+
+    record CreateGlobalInferenceGatewayInput
+        -- The name of the global inference gateway. The name must be unique in your account in the current Region, and is case-sensitive. The name can't be exactly 12 lowercase letters or digits, because the global inference gateway ID uses that format.
+        Name: string
+        -- The routing configuration of the global inference gateway. If you omit it, the global inference
+        -- gateway uses default routing weights.
+        Routing: GlobalInferenceGatewayRouting
+        -- The Amazon Resource Name (ARN) of the IAM role that the global inference gateway assumes to access your SageMaker HyperPod clusters. The role must be in your account and partition, and you must have iam:PassRole permission for it. You can't change the role after you create the global inference gateway.
+        ExecutionRoleArn: string
+        -- The 1 to 10 in-cluster inference gateways to add to the global inference gateway. A global
+        -- inference gateway must always have at least one in-cluster inference gateway, so
+        -- `RemoveInferenceGateway` can't remove the last one.
+        Gateways: {GlobalInferenceGatewayMember}
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. An idempotent operation completes no more than one time. If you don't specify a client token, the Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you.
+        ClientToken: string
+        -- Custom tags for managing the global inference gateway as an Amazon Web Services resource. You can add tags to your global inference gateway in the same way you add them in other Amazon Web Services services that support tagging. For more information about tagging Amazon Web Services resources, see Tagging your Amazon Web Services resources in the Tagging Amazon Web Services Resources User Guide. The global inference gateway doesn't return tags in its responses. To read the tags, use ListTags.
+        Tags: {Tag}
+    end
+
+    enum GlobalInferenceGatewayStatus
+        "CREATING"
+        "ACTIVE"
+        "UPDATING"
+        "DELETING"
+        "FAILED"
+    end
+
+    -- Contains the identifiers and status of the new global inference gateway, and the parameters from
+    -- the request except `Tags`. To read the tags, use `ListTags`.
+    record CreateGlobalInferenceGatewayOutput
+        -- The Amazon Resource Name (ARN) of the global inference gateway.
+        Arn: string
+        -- The ID of the global inference gateway.
+        Id: string
+        -- The name of the global inference gateway.
+        Name: string
+        -- The status of the global inference gateway. A new global inference gateway starts in the CREATING status.
+        Status: string
+        -- The Amazon Resource Name (ARN) of the IAM role that the global inference gateway assumes to access your SageMaker HyperPod clusters.
+        ExecutionRoleArn: string
+        -- The routing configuration of the global inference gateway.
+        Routing: GlobalInferenceGatewayRouting
+        -- The in-cluster inference gateways that you specified in the request.
+        Gateways: {GlobalInferenceGatewayMember}
     end
 
     -- The Amazon S3 storage configuration of a hub.
@@ -8511,6 +8888,8 @@ local record M
         "SyntheticDataGeneration"
         "DataQualityEvaluation"
         "AgentRFTEvaluation"
+        "GenAIEvaluation"
+        "GapAnalysis"
         "DataTransformation"
     end
 
@@ -8667,6 +9046,38 @@ local record M
         LabelingJobArn: string
     end
 
+    -- The metrics that candidates are expected to report for one evaluation criterion.
+    record LeaderboardRequiredMetric
+        -- The name of the evaluation criterion.
+        CriterionName: string
+        -- The names of the metrics for the criterion.
+        MetricNames: {string}
+    end
+
+    enum LeaderboardType
+        "CUSTOMER_MODEL"
+    end
+
+    record CreateLeaderboardInput
+        -- The name of the leaderboard. The name must be unique in your account in the current Region.
+        Name: string
+        -- The type of the leaderboard. The type determines what kind of candidates the leaderboard ranks.
+        Type: string
+        -- A description of the leaderboard.
+        Description: string
+        -- The metrics that you expect each candidate on the leaderboard to report, grouped by evaluation criterion. SageMaker stores this list with the leaderboard and returns it in GetLeaderboard. AddCandidate doesn't check evaluation metrics against this list. You can't change the list after you create the leaderboard.
+        RequiredMetrics: {LeaderboardRequiredMetric}
+        -- A unique, case-sensitive identifier for the request. If you don't specify a client token, the Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you.
+        ClientToken: string
+        -- Tags to apply to the leaderboard. You can add tags to your leaderboard in the same way you add them in other Amazon Web Services services that support tagging. For more information about tagging Amazon Web Services resources, see Tagging your Amazon Web Services resources in the Tagging Amazon Web Services Resources User Guide.
+        Tags: {Tag}
+    end
+
+    record CreateLeaderboardOutput
+        -- The Amazon Resource Name (ARN) of the leaderboard.
+        Arn: string
+    end
+
     enum ModelRegistrationMode
         "AutoModelRegistrationEnabled"
         "AutoModelRegistrationDisabled"
@@ -8681,6 +9092,8 @@ local record M
         RoleArn: string
         -- The ID of the Amazon Web Services KMS key used to encrypt the data at rest associated with the MLflow App. If you don't specify a value, the MLflow App is not encrypted with a customer-managed key.
         KmsKeyId: string
+        -- Specifies the fine-grained access control (FGAC) configuration for the MLflow App, including whether FGAC is enabled and the Platform Admin. To enable FGAC when you create the app, set Status to ENABLED and specify an AdminPrincipalArn. If you don't specify this parameter, the app doesn't use FGAC.
+        AccessControlConfiguration: AccessControlConfiguration
         -- Whether to enable or disable automatic registration of new MLflow models to the SageMaker Model Registry. To enable automatic model registration, set this value to AutoModelRegistrationEnabled. To disable automatic model registration, set this value to AutoModelRegistrationDisabled. If not specified, AutomaticModelRegistration defaults to AutoModelRegistrationDisabled.
         ModelRegistrationMode: string
         -- The day and time of the week in Coordinated Universal Time (UTC) 24-hour standard time that weekly maintenance updates are scheduled. For example: TUE:03:30.
@@ -8924,6 +9337,76 @@ local record M
     record CreateModelExplainabilityJobDefinitionOutput
         -- The Amazon Resource Name (ARN) of the model explainability job.
         JobDefinitionArn: string
+    end
+
+    -- The settings that determine how many traces a model monitor configuration samples.
+    record ModelMonitorSampling
+        -- The percentage of traces to sample. Valid values are from 0.01 to 100.
+        SamplingPercentage: number
+        -- The maximum number of records to sample. Valid values are from 1 to 5000.
+        MaxRecords: number
+    end
+
+    -- One Eval Criteria and the sampling settings that every evaluator under it shares.
+    record EvalCriteriaConfig
+        -- The Amazon Resource Name (ARN) of the Eval Criteria, a SageMaker AI hub content resource. The ARN can end with a version in the form major.minor.patch.
+        EvalCriteriaArn: string
+        -- The version of the Eval Criteria, in the form major.minor.patch. Each part is 1 to 4 digits.
+        EvalCriteriaVersion: string
+        -- The sampling settings that every evaluator under the Eval Criteria shares.
+        Sampling: ModelMonitorSampling
+    end
+
+    -- The evaluation monitoring settings. Specify exactly one member: EvalCriteria for one Eval Criteria, or EvalCriteriaList for a list of Eval Criteria, each with its own sampling.
+    record EvaluationConfig
+        -- One Eval Criteria and its sampling settings.
+        EvalCriteria: EvalCriteriaConfig
+        -- A list of Eval Criteria, each with its own sampling settings.
+        EvalCriteriaList: {EvalCriteriaConfig}
+    end
+
+    -- A SageMaker AI endpoint that a model monitor configuration monitors.
+    record SageMakerEndpointSource
+        -- The name of the endpoint.
+        EndpointName: string
+        -- The name of the production variant on the endpoint.
+        VariantName: string
+    end
+
+    -- The source that a model monitor configuration monitors. Specify exactly one member.
+    record MonitoringSource
+        -- A SageMaker AI endpoint to monitor.
+        SageMakerEndpoint: SageMakerEndpointSource
+        -- An Amazon Bedrock model to monitor.
+        BedrockModel: BedrockModelSource
+    end
+
+    -- The schedule on which a model monitor configuration runs.
+    record ModelMonitorScheduleConfig
+        -- The schedule expression for the model monitor configuration.
+        ScheduleExpression: string
+    end
+
+    record CreateModelMonitorConfigInput
+        -- The name of the model monitor configuration.
+        ModelMonitorConfigName: string
+        -- The source that the model monitor configuration monitors.
+        MonitoringSource: MonitoringSource
+        -- The evaluation monitoring settings. Specify EvaluationConfig.
+        EvaluationConfig: EvaluationConfig
+        -- The schedule on which the model monitor configuration runs.
+        ScheduleConfig: ModelMonitorScheduleConfig
+        -- The Amazon Resource Name (ARN) of the IAM role that the model monitor configuration uses.
+        RoleArn: string
+        -- A list of key-value pairs to apply to the model monitor configuration. For information about tagging, see Tagging Amazon Web Services resources in the Amazon Web Services General Reference.
+        Tags: {Tag}
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, you get the result of the original request and no error.
+        ClientToken: string
+    end
+
+    record CreateModelMonitorConfigOutput
+        -- The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigArn: string
     end
 
     -- Contains details regarding the file source.
@@ -10210,6 +10693,20 @@ local record M
         ProcessingJobArn: string
     end
 
+    -- The source code repository configuration for a project. Specify exactly one repository type.
+    record RepositoryConfig
+        -- An existing Amazon Web Services CodeCommit repository to use for the project.
+        CodeCommitConfig: CodeCommitConfig
+    end
+
+    -- The configuration for a STANDARD project. STANDARD projects are available only in the US East (N. Virginia) and US West (Oregon) Regions.
+    record ProjectConfig
+        -- The source code repository for the project. If you don't specify a repository, SageMaker creates an Amazon Web Services CodeCommit repository named sagemaker- followed by the project ID.
+        RepositoryConfig: RepositoryConfig
+        -- The Amazon Resource Name (ARN) of an existing leaderboard to use for the project. If you don't specify a leaderboard, SageMaker creates one.
+        LeaderboardArn: string
+    end
+
     -- A key value pair used when you provision a project as a service catalog product. For information, see What is Amazon Web Services Service Catalog.
     record ProvisioningParameter
         -- The key that identifies a provisioning parameter.
@@ -10247,6 +10744,8 @@ local record M
         Tags: {Tag}
         -- An array of template provider configurations for creating infrastructure resources for the project.
         TemplateProviders: {CreateTemplateProvider}
+        -- The configuration for a STANDARD project. Specify this to create a STANDARD project. You can't specify ProjectConfig together with ServiceCatalogProvisioningDetails or TemplateProviders.
+        ProjectConfig: ProjectConfig
     end
 
     record CreateProjectOutput
@@ -11137,6 +11636,16 @@ local record M
         DestinationArn: string
     end
 
+    record DeleteCandidateInput
+        -- The Amazon Resource Name (ARN) of the leaderboard that the candidate belongs to.
+        LeaderboardArn: string
+        -- The ID of the candidate to delete.
+        CandidateId: string
+    end
+
+    record DeleteCandidateOutput
+    end
+
     record DeleteClusterInput
         -- The string name or the Amazon Resource Name (ARN) of the SageMaker HyperPod cluster to delete.
         ClusterName: string
@@ -11306,6 +11815,23 @@ local record M
     record DeleteFlowDefinitionOutput
     end
 
+    record DeleteGlobalInferenceGatewayInput
+        -- The name, Amazon Resource Name (ARN), or ID of the global inference gateway to delete.
+        Identifier: string
+    end
+
+    record DeleteGlobalInferenceGatewayOutput
+        -- Set when a global inference gateway was deleted, and for an already-gone one when the Identifier was an
+        -- ARN or Id.
+        Arn: string
+        -- Set when a global inference gateway was deleted, and for an already-gone one when the Identifier was an
+        -- ARN or Id.
+        Id: string
+        -- Set when a global inference gateway was deleted, and for an already-gone one when the Identifier was a
+        -- name.
+        Name: string
+    end
+
     record DeleteHubInput
         -- The name of the hub to delete.
         HubName: string
@@ -11412,6 +11938,14 @@ local record M
     record DeleteJobOutput
     end
 
+    record DeleteLeaderboardInput
+        -- The Amazon Resource Name (ARN) of the leaderboard to delete.
+        Arn: string
+    end
+
+    record DeleteLeaderboardOutput
+    end
+
     record DeleteMlflowAppInput
         -- The ARN of the MLflow App to delete.
         Arn: string
@@ -11462,6 +11996,14 @@ local record M
     end
 
     record DeleteModelExplainabilityJobDefinitionOutput
+    end
+
+    record DeleteModelMonitorConfigInput
+        -- The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following: The name of the model monitor configuration. The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigNameOrArn: string
+    end
+
+    record DeleteModelMonitorConfigOutput
     end
 
     record DeleteModelPackageInput
@@ -12119,6 +12661,16 @@ local record M
         SecurityConfig: AutoMLSecurityConfig
         -- The compute configuration used for the AutoML job V2.
         AutoMLComputeConfig: AutoMLComputeConfig
+    end
+
+    record DescribeCapacityReservationInput
+        -- The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation. The ARN has the format arn:aws:sagemaker:region:account-id:sm-capacity-reservation/smcr-id.
+        SMCapacityReservationArn: string
+    end
+
+    record DescribeCapacityReservationOutput
+        -- Details about the SageMaker Capacity Reservation.
+        CapacityReservation: CapacityReservationDetail
     end
 
     record DescribeClusterInput
@@ -12912,6 +13464,8 @@ local record M
         ShadowProductionVariants: {ProductionVariantSummary}
         -- The configuration parameters for utilization metrics.
         MetricsConfig: MetricsConfig
+        -- The tracing configuration of the endpoint, if its endpoint configuration sets one.
+        TracingConfig: TracingConfig
         -- The cross-Region traffic cap, if the endpoint configuration sets one.
         CrossRegionTrafficConfig: CrossRegionTrafficConfig
     end
@@ -12946,6 +13500,8 @@ local record M
         EnableNetworkIsolation: boolean
         -- The configuration parameters for utilization metrics.
         MetricsConfig: MetricsConfig
+        -- The tracing configuration, if the endpoint configuration sets one.
+        TracingConfig: TracingConfig
         -- The cross-Region traffic cap, if the endpoint configuration sets one.
         CrossRegionTrafficConfig: CrossRegionTrafficConfig
     end
@@ -13141,6 +13697,39 @@ local record M
         -- The Amazon Resource Name (ARN) of the Amazon Web Services Identity and Access Management (IAM) execution role for the flow definition.
         RoleArn: string
         -- The reason your flow definition failed.
+        FailureReason: string
+    end
+
+    record DescribeGlobalInferenceGatewayInput
+        -- The name, Amazon Resource Name (ARN), or ID of the global inference gateway.
+        Identifier: string
+    end
+
+    record DescribeGlobalInferenceGatewayOutput
+        -- The Amazon Resource Name (ARN) of the global inference gateway.
+        Arn: string
+        -- The ID of the global inference gateway.
+        Id: string
+        -- The name of the global inference gateway.
+        Name: string
+        -- The Amazon Resource Name (ARN) of the IAM role that the global inference gateway assumes to
+        -- access your SageMaker HyperPod clusters. You can't change the role after you create the global
+        -- inference gateway.
+        ExecutionRoleArn: string
+        -- The status of the global inference gateway.
+        Status: string
+        -- The URL that you use to invoke the global inference gateway. This value is set after the global
+        -- inference gateway becomes `ACTIVE`.
+        EndpointUrl: string
+        -- The name of the VPC endpoint service to create an interface VPC endpoint (AWS PrivateLink) from,
+        -- so that you can call `EndpointUrl` without going over the internet. This value is set after the
+        -- global inference gateway becomes `ACTIVE`.
+        VpcEndpointServiceName: string
+        -- The routing configuration of the global inference gateway.
+        Routing: GlobalInferenceGatewayRouting
+        -- The time when the global inference gateway was created.
+        CreationTime: number
+        -- The reason that the global inference gateway failed. SageMaker returns this value only when the status is FAILED.
         FailureReason: string
     end
 
@@ -14130,6 +14719,8 @@ local record M
         RoleArn: string
         -- The ID of the Amazon Web Services KMS key used to encrypt the data at rest associated with the MLflow App. This field is absent if the MLflow App is not encrypted with a customer-managed key.
         KmsKeyId: string
+        -- Contains the fine-grained access control (FGAC) configuration for the MLflow App, including whether FGAC is enabled and the ARN of the Platform Admin.
+        AccessControlConfiguration: AccessControlConfiguration
         -- The current creation status of the described MLflow App.
         Status: string
         -- Whether automatic registration of new MLflow models to the SageMaker Model Registry is enabled.
@@ -15035,6 +15626,18 @@ local record M
         ProjectName: string
     end
 
+    -- The configuration of a STANDARD project.
+    record ProjectConfigDetails
+        -- The source code repository for the project.
+        RepositoryConfig: RepositoryConfig
+        -- The HTTPS clone URL of the project's source code repository.
+        RepositoryUrl: string
+        -- The Amazon Resource Name (ARN) of the project's leaderboard.
+        LeaderboardArn: string
+        -- Why creating the project failed. Set only when creation fails.
+        StatusMessage: string
+    end
+
     enum ProjectStatus
         "Pending"
         "CreateInProgress"
@@ -15046,6 +15649,11 @@ local record M
         "UpdateInProgress"
         "UpdateCompleted"
         "UpdateFailed"
+    end
+
+    enum ProjectType
+        "CLASSIC"
+        "STANDARD"
     end
 
     -- Details of a provisioned service catalog product. For information about service catalog, see What is Amazon Web Services Service Catalog.
@@ -15085,6 +15693,10 @@ local record M
         -- The timestamp when project was last modified.
         LastModifiedTime: number
         LastModifiedBy: UserContext
+        -- The type of the project. If this value is not returned, the project is a CLASSIC project.
+        ProjectType: string
+        -- The configuration of a STANDARD project. Returned only for STANDARD projects.
+        ProjectConfigDetails: ProjectConfigDetails
     end
 
     record DescribeReservedCapacityInput
@@ -15160,6 +15772,26 @@ local record M
         InUseInstanceCount: number
         -- A summary of the UltraServer associated with this reserved capacity.
         UltraServerSummary: UltraServerSummary
+    end
+
+    record DescribeResourceAssociationsInput
+        -- The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation. The ARN has the format arn:aws:sagemaker:region:account-id:sm-capacity-reservation/smcr-id.
+        SMCapacityReservationArn: string
+        -- The maximum number of results to return in the response. If more results are available, the response includes a NextToken value.
+        MaxResults: number
+        -- If the previous response was truncated, the response includes a NextToken value. To retrieve the next set of results, use that token in your next request.
+        NextToken: string
+    end
+
+    record DescribeResourceAssociationsOutput
+        -- The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation.
+        SMCapacityReservationArn: string
+        -- The ID of the SageMaker Capacity Reservation. The ID is the last part of the ARN and starts with smcr-.
+        SMCapacityReservationId: string
+        -- The associations between resources in your account and the SageMaker Capacity Reservation. The list is empty when your account has no associations with the reservation.
+        ResourceAssociations: {CapacityReservationResourceAssociation}
+        -- If the response is truncated, SageMaker AI returns this token. To retrieve the next set of results, use this token in your next request.
+        NextToken: string
     end
 
     record DescribeSpaceInput
@@ -16640,6 +17272,56 @@ local record M
         Selector: ForEachSelectorResult
     end
 
+    record GetCandidateInput
+        -- The Amazon Resource Name (ARN) of the leaderboard that the candidate belongs to.
+        LeaderboardArn: string
+        -- The ID of the candidate.
+        CandidateId: string
+    end
+
+    record GetCandidateOutput
+        -- The ID of the candidate.
+        CandidateId: string
+        -- The Amazon Resource Name (ARN) of the leaderboard that the candidate belongs to.
+        LeaderboardArn: string
+        -- The display name of the candidate.
+        DisplayName: string
+        -- The labels of the candidate.
+        Labels: {string : string}
+        -- The configuration that identifies the candidate.
+        CandidateConfig: LeaderboardCandidateConfig
+        -- All of the evaluation metrics that were added to the candidate, grouped by evaluation criterion.
+        EvaluationResults: {LeaderboardEvaluationResult}
+        -- When the candidate was added to the leaderboard.
+        CreationTime: number
+        -- When the candidate was last modified.
+        LastModifiedTime: number
+    end
+
+    record GetCapacityReservationUsageInput
+        -- The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation. The ARN has the format arn:aws:sagemaker:region:account-id:sm-capacity-reservation/smcr-id.
+        SMCapacityReservationArn: string
+        -- The maximum number of results to return in the response. If more results are available, the response includes a NextToken value.
+        MaxResults: number
+        -- If the previous response was truncated, the response includes a NextToken value. To retrieve the next set of results, use that token in your next request.
+        NextToken: string
+    end
+
+    record GetCapacityReservationUsageOutput
+        -- The ID of the SageMaker Capacity Reservation. The ID is the last part of the ARN and starts with smcr-.
+        SMCapacityReservationId: string
+        -- The number of instances in the SageMaker Capacity Reservation.
+        TotalInstanceCount: number
+        -- The number of instances in the SageMaker Capacity Reservation that are not in use.
+        AvailableInstanceCount: number
+        -- The time when SageMaker AI last refreshed the usage counts in this response.
+        LastRefreshTime: number
+        -- The instance usage for each account that uses instances from the SageMaker Capacity Reservation, sorted by account ID. Each account appears at most once across all pages. The list is empty when no instances are in use.
+        InstanceUsageSet: {CapacityReservationInstanceUsage}
+        -- If the response is truncated, SageMaker AI returns this token. To retrieve the next set of results, use this token in your next request.
+        NextToken: string
+    end
+
     record GetDeviceFleetReportInput
         -- The name of the fleet.
         DeviceFleetName: string
@@ -16678,6 +17360,28 @@ local record M
         ResourcePolicy: string
     end
 
+    record GetLeaderboardInput
+        -- The Amazon Resource Name (ARN) of the leaderboard.
+        Arn: string
+    end
+
+    record GetLeaderboardOutput
+        -- The Amazon Resource Name (ARN) of the leaderboard.
+        Arn: string
+        -- The name of the leaderboard.
+        Name: string
+        -- The type of the leaderboard.
+        Type: string
+        -- The description of the leaderboard.
+        Description: string
+        -- The metrics that you specified for the leaderboard when you created it, grouped by evaluation criterion.
+        RequiredMetrics: {LeaderboardRequiredMetric}
+        -- GetLeaderboard doesn't return this field. To get the tags of a leaderboard, use ListTags.
+        Tags: {Tag}
+        -- When the leaderboard was created.
+        CreationTime: number
+    end
+
     record GetLineageGroupPolicyInput
         -- The name or Amazon Resource Name (ARN) of the lineage group.
         LineageGroupName: string
@@ -16688,6 +17392,124 @@ local record M
         LineageGroupArn: string
         -- The resource policy that gives access to the lineage group in another account.
         ResourcePolicy: string
+    end
+
+    record GetModelMonitorConfigInput
+        -- The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following: The name of the model monitor configuration. The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigNameOrArn: string
+    end
+
+    enum ModelMonitorConfigStatus
+        "Creating"
+        "Active"
+        "Inactive"
+        "Updating"
+        "Deleting"
+        "Failed"
+        "DeleteFailed"
+    end
+
+    record GetModelMonitorConfigOutput
+        -- The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigArn: string
+        -- The name of the model monitor configuration.
+        ModelMonitorConfigName: string
+        -- The source that the model monitor configuration monitors.
+        MonitoringSource: MonitoringSource
+        -- The evaluation monitoring settings. This field is present for an evaluation monitor.
+        EvaluationConfig: EvaluationConfig
+        -- The schedule on which the model monitor configuration runs.
+        ScheduleConfig: ModelMonitorScheduleConfig
+        -- The status of the model monitor configuration.
+        Status: string
+        -- Details about the failure, if the status of the model monitor configuration is Failed or DeleteFailed.
+        StatusReason: string
+        -- The version of the model monitor configuration. The version increments each time you update the configuration, so you can trace results to the configuration that produced them.
+        Version: number
+        -- The Amazon Resource Name (ARN) of the IAM role that the model monitor configuration uses.
+        RoleArn: string
+        -- The date and time that the model monitor configuration was created.
+        CreatedAt: number
+        -- The date and time that the model monitor configuration was last updated.
+        UpdatedAt: number
+    end
+
+    record GetModelMonitorExecutionInput
+        -- The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following: The name of the model monitor configuration. The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigNameOrArn: string
+        -- The date and time that the execution was scheduled to run.
+        ScheduledAt: number
+    end
+
+    -- The invocation counts for one scorer in an execution.
+    record ModelMonitorScorerStat
+        -- The Amazon Resource Name (ARN) of the evaluator.
+        EvaluatorArn: string
+        -- The number of scorer invocations that ran.
+        ScorerInvocationsRun: number
+        -- The number of scorer invocations that succeeded.
+        ScorerInvocationsSucceeded: number
+        -- The number of scorer invocations that failed.
+        ScorerInvocationsFailed: number
+        -- The kind of failure, if the scorer's invocations failed.
+        FailureKind: string
+    end
+
+    enum ModelMonitorExecutionReasonCode
+        "NoTraffic"
+        "MostlyUnparsable"
+        "SpansMissingTraceId"
+        "NoUsableSpans"
+        "TracesIncomplete"
+        "SamplingExcludedAll"
+        "AllUnevaluable"
+        "TraceFormatNotSupported"
+    end
+
+    enum ModelMonitorExecutionStatus
+        "Pending"
+        "InProgress"
+        "Completed"
+        "Failed"
+        "Stopping"
+        "Stopped"
+    end
+
+    record GetModelMonitorExecutionOutput
+        -- The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigArn: string
+        -- The name of the model monitor configuration.
+        ModelMonitorConfigName: string
+        -- The version of the model monitor configuration that the execution used.
+        ConfigVersion: number
+        -- The date and time that the execution was scheduled to run.
+        ScheduledAt: number
+        -- The date and time that the execution started.
+        StartedAt: number
+        -- The date and time that the execution ended.
+        EndedAt: number
+        -- The status of the execution.
+        Status: string
+        -- The reason that the execution failed, if it failed.
+        FailureReason: string
+        -- The reason that the execution produced no scored result. This field is absent when the execution produced a scored result.
+        ReasonCode: string
+        -- The number of traces that the execution read.
+        TracesRead: number
+        -- The number of traces that the execution sampled.
+        TracesSampled: number
+        -- The number of scorers that the execution used.
+        ScorerCount: number
+        -- The number of scorer invocations that ran.
+        ScorerInvocationsRun: number
+        -- The number of scorer invocations that succeeded.
+        ScorerInvocationsSucceeded: number
+        -- The number of scorer invocations that failed.
+        ScorerInvocationsFailed: number
+        -- The invocation counts for each scorer in the execution.
+        PerScorer: {ModelMonitorScorerStat}
+        -- The version of the Eval Criteria that the execution used.
+        EvalCriteriaVersion: string
     end
 
     record GetModelPackageGroupPolicyInput
@@ -16816,6 +17638,63 @@ local record M
     record GitConfigForUpdate
         -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that contains the credentials used to access the git repository. The secret must have a staging label of AWSCURRENT and must be in the following format: {"username": UserName, "password": Password}
         SecretArn: string
+    end
+
+    enum GlobalInferenceGatewayFilterName
+        "Status"
+    end
+
+    -- A filter for `ListGlobalInferenceGateways`. The filter matches the global inference gateways whose
+    -- attribute named by `Name` equals `Value`.
+    record GlobalInferenceGatewayFilter
+        -- The attribute to filter global inference gateways on. The only supported value is Status.
+        Name: string
+        -- The value to match. For the Status filter, specify a global inference gateway status.
+        Value: string
+    end
+
+    enum GlobalInferenceGatewayMemberFilterName
+        "Status"
+        "ClusterArn"
+    end
+
+    -- A filter for `ListInferenceGateways`. The filter matches the in-cluster inference gateways whose
+    -- attribute named by `Name` equals `Value`.
+    record GlobalInferenceGatewayMemberFilter
+        -- The attribute to filter in-cluster inference gateways on. Supported values are Status and ClusterArn.
+        Name: string
+        -- The value to match. For the Status filter, specify a status of an in-cluster inference gateway. For the ClusterArn filter, specify the Amazon Resource Name (ARN) of a SageMaker HyperPod cluster.
+        Value: string
+    end
+
+    -- Summary information about an in-cluster inference gateway in a global inference gateway, including
+    -- its status.
+    record GlobalInferenceGatewayMemberSummary
+        -- The name of the InferenceGatewayConfig resource that defines the in-cluster inference gateway.
+        Name: string
+        -- The Kubernetes namespace of the in-cluster inference gateway.
+        Namespace: string
+        -- The Amazon Resource Name (ARN) of the SageMaker HyperPod cluster that runs the in-cluster inference gateway.
+        ClusterArn: string
+        -- The status of the in-cluster inference gateway in the global inference gateway. This status describes the membership in the global inference gateway, not the health of the in-cluster inference gateway.
+        Status: string
+        -- The reason that adding or removing the in-cluster inference gateway failed. This value is set
+        -- only when the status is `FAILED`.
+        FailureReason: string
+    end
+
+    -- Summary information about a global inference gateway.
+    record GlobalInferenceGatewaySummary
+        -- The Amazon Resource Name (ARN) of the global inference gateway.
+        Arn: string
+        -- The ID of the global inference gateway.
+        Id: string
+        -- The name of the global inference gateway.
+        Name: string
+        -- The status of the global inference gateway.
+        Status: string
+        -- The time when the global inference gateway was created.
+        CreationTime: number
     end
 
     -- Contains information about a hub content resource, including its name, version, type, associated documents, dependencies, and status, as returned by a search result.
@@ -17375,6 +18254,70 @@ local record M
         OutputParameters: {OutputParameter}
     end
 
+    -- The metrics for one evaluation criterion from a candidate's most recent evaluation run, as returned by ListCandidates.
+    record LeaderboardCandidateEvaluationResult
+        -- The name of the evaluation criterion.
+        CriterionName: string
+        -- The metric values for the criterion, as a map of metric name to value.
+        Metrics: {string : number}
+        -- The identifier of the source run that produced the result, such as an MLflow run ID.
+        SourceId: string
+        -- When the evaluation result was produced.
+        RecordedAt: number
+    end
+
+    -- Filters for ListCandidates. If you specify more than one filter, a candidate must match all of them.
+    record LeaderboardCandidateFilters
+        -- Returns only the candidates with this dataset. You can specify: The ARN of a SageMaker hub content document of type DataSet. The S3 URI of the dataset.
+        DatasetArn: string
+        -- Returns only the candidates with this evaluation criteria ARN, the ARN of a SageMaker hub content document of type JsonDoc.
+        EvalCriteriaArn: string
+    end
+
+    -- A candidate in a ListCandidates response.
+    record LeaderboardCandidateSummary
+        -- The ID of the candidate.
+        CandidateId: string
+        -- The display name of the candidate.
+        DisplayName: string
+        -- The labels of the candidate.
+        Labels: {string : string}
+        -- The configuration that identifies the candidate.
+        CandidateConfig: LeaderboardCandidateConfig
+        -- For each evaluation criterion, the metrics from the candidate's most recent evaluation run.
+        EvaluationResults: {LeaderboardCandidateEvaluationResult}
+    end
+
+    enum LeaderboardSortBy
+        "CREATION_TIME"
+        "METRIC"
+    end
+
+    -- The metric to sort candidates by in ListCandidates.
+    record LeaderboardSortMetric
+        -- The name of the evaluation criterion that reports the metric.
+        CriterionName: string
+        -- The name of the metric.
+        MetricName: string
+    end
+
+    enum LeaderboardSortOrder
+        "ASCENDING"
+        "DESCENDING"
+    end
+
+    -- A leaderboard in a ListLeaderboards response.
+    record LeaderboardSummary
+        -- The ARN of the leaderboard.
+        Arn: string
+        -- The name of the leaderboard.
+        Name: string
+        -- When the leaderboard was created.
+        CreationTime: number
+        -- When the leaderboard was last modified.
+        LastModifiedTime: number
+    end
+
     -- Lists a summary of the properties of a lineage group. A lineage group provides a group of shareable lineage entity resources.
     record LineageGroupSummary
         -- The Amazon Resource Name (ARN) of the lineage group resource.
@@ -17733,6 +18676,30 @@ local record M
         NextToken: string
     end
 
+    record ListCandidatesInput
+        -- The Amazon Resource Name (ARN) of the leaderboard.
+        LeaderboardArn: string
+        -- Filters that return only the candidates that match all of the filter values that you specify.
+        Filters: LeaderboardCandidateFilters
+        -- The field to sort the candidates by. If you specify METRIC, you must also specify SortMetric. If you don't specify SortBy, the candidates are sorted by CandidateId.
+        SortBy: string
+        -- The metric to sort the candidates by. Required when SortBy is METRIC. The response includes only the candidates whose most recent evaluation run reports this metric.
+        SortMetric: LeaderboardSortMetric
+        -- The sort order. The default is DESCENDING.
+        SortOrder: string
+        -- The maximum number of candidates to return in the response. The default is 20.
+        MaxResults: number
+        -- If the result of the previous ListCandidates request was truncated, the response includes a NextToken. To retrieve the next set of candidates, use the token in the next request. Use the same Filters, SortBy, SortMetric, and SortOrder as in the previous request. Otherwise, ListCandidates returns a ValidationException error.
+        NextToken: string
+    end
+
+    record ListCandidatesOutput
+        -- The candidates on the leaderboard that match the request.
+        Items: {LeaderboardCandidateSummary}
+        -- If the response is truncated, SageMaker returns this token. To retrieve the next set of candidates, use it in the next request.
+        NextToken: string
+    end
+
     record ListCandidatesForAutoMLJobInput
         -- List the candidates created for the job by providing the job's name.
         AutoMLJobName: string
@@ -17754,6 +18721,22 @@ local record M
         -- Summaries about the AutoMLCandidates.
         Candidates: {AutoMLCandidate}
         -- If the previous response was truncated, you receive this token. Use it in your next request to receive the next set of results.
+        NextToken: string
+    end
+
+    record ListCapacityReservationsInput
+        -- The maximum number of results to return in the response. If more results are available, the response includes a NextToken value.
+        MaxResults: number
+        -- If the previous response was truncated, the response includes a NextToken value. To retrieve the next set of results, use that token in your next request.
+        NextToken: string
+        -- A filter that returns only the reservations that match it. You can specify one filter. If you don't specify a filter, the response includes all reservations in your account.
+        Filters: {CapacityReservationFilter}
+    end
+
+    record ListCapacityReservationsOutput
+        -- Summaries of the SageMaker Capacity Reservations in your account.
+        CapacityReservationSummaries: {CapacityReservationSummary}
+        -- If the response is truncated, SageMaker AI returns this token. To retrieve the next set of results, use this token in your next request.
         NextToken: string
     end
 
@@ -18393,6 +19376,23 @@ local record M
         NextToken: string
     end
 
+    record ListGlobalInferenceGatewaysInput
+        -- The filters to apply to the results. You can filter by `Status`. Multiple filters are combined
+        -- with a logical AND.
+        Filters: {GlobalInferenceGatewayFilter}
+        -- If the result of the previous ListGlobalInferenceGateways request was truncated, the response includes a NextToken. To retrieve the next set of global inference gateways, use the token in the next request.
+        NextToken: string
+        -- The maximum number of global inference gateways to return in the response.
+        MaxResults: number
+    end
+
+    record ListGlobalInferenceGatewaysOutput
+        -- The summaries of the global inference gateways.
+        GlobalInferenceGatewaySummaries: {GlobalInferenceGatewaySummary}
+        -- If the result of the previous ListGlobalInferenceGateways request was truncated, the response includes a NextToken. To retrieve the next set of global inference gateways, use the token in the next request.
+        NextToken: string
+    end
+
     record ListHubContentsInput
         -- The name of the hub to list the contents of.
         HubName: string
@@ -18661,6 +19661,25 @@ local record M
         NextToken: string
     end
 
+    record ListInferenceGatewaysInput
+        -- The name, Amazon Resource Name (ARN), or ID of the global inference gateway.
+        Identifier: string
+        -- The filters to apply to the results. You can filter by `Status` and `ClusterArn`. Multiple
+        -- filters are combined with a logical AND.
+        Filters: {GlobalInferenceGatewayMemberFilter}
+        -- If the result of the previous ListInferenceGateways request was truncated, the response includes a NextToken. To retrieve the next set of in-cluster inference gateways, use the token in the next request.
+        NextToken: string
+        -- The maximum number of in-cluster inference gateways to return in the response.
+        MaxResults: number
+    end
+
+    record ListInferenceGatewaysOutput
+        -- The summaries of the in-cluster inference gateways, in the order that they were added.
+        InferenceGatewaySummaries: {GlobalInferenceGatewayMemberSummary}
+        -- If the result of the previous ListInferenceGateways request was truncated, the response includes a NextToken. To retrieve the next set of in-cluster inference gateways, use the token in the next request.
+        NextToken: string
+    end
+
     enum ListInferenceRecommendationsJobsSortBy
         "Name"
         "CreationTime"
@@ -18846,6 +19865,20 @@ local record M
         -- An array of LabelingJobSummary objects, each describing a labeling job.
         LabelingJobSummaryList: {LabelingJobForWorkteamSummary}
         -- If the response is truncated, SageMaker returns this token. To retrieve the next set of labeling jobs, use it in the subsequent request.
+        NextToken: string
+    end
+
+    record ListLeaderboardsInput
+        -- The maximum number of leaderboards to return in the response. The default is 20.
+        MaxResults: number
+        -- If the result of the previous ListLeaderboards request was truncated, the response includes a NextToken. To retrieve the next set of leaderboards, use the token in the next request.
+        NextToken: string
+    end
+
+    record ListLeaderboardsOutput
+        -- The leaderboards in your account in the current Region.
+        Items: {LeaderboardSummary}
+        -- If the response is truncated, SageMaker returns this token. To retrieve the next set of leaderboards, use it in the next request.
         NextToken: string
     end
 
@@ -19233,6 +20266,89 @@ local record M
         -- A structure that holds model metadata.
         ModelMetadataSummaries: {ModelMetadataSummary}
         -- A token for getting the next set of recommendations, if there are any.
+        NextToken: string
+    end
+
+    enum ModelMonitorTargetType
+        "SageMakerEndpoint"
+        "BedrockModel"
+    end
+
+    record ListModelMonitorConfigsInput
+        -- The type of the target whose model monitor configurations you want to list.
+        TargetType: string
+        -- The name of the target whose model monitor configurations you want to list: the endpoint name or the Amazon Bedrock model ID, depending on TargetType.
+        TargetName: string
+        -- If the previous response was truncated, you receive this token. To get the next set of results, use it in your next request.
+        NextToken: string
+        -- The maximum number of results to return in the response.
+        MaxResults: number
+    end
+
+    -- A monitored target: one SageMaker AI endpoint or Amazon Bedrock model.
+    record ModelMonitorTarget
+        -- The type of the target.
+        TargetType: string
+        -- The name of the target: the endpoint name or the Amazon Bedrock model ID, depending on TargetType.
+        TargetName: string
+    end
+
+    -- Summary information about a model monitor configuration.
+    record ModelMonitorConfigSummary
+        -- The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigArn: string
+        -- The name of the model monitor configuration.
+        ModelMonitorConfigName: string
+        -- The status of the model monitor configuration.
+        Status: string
+        -- The target that the model monitor configuration is attached to.
+        Target: ModelMonitorTarget
+        -- The date and time that the model monitor configuration was created.
+        CreatedAt: number
+    end
+
+    record ListModelMonitorConfigsOutput
+        -- A list of summaries of the model monitor configurations.
+        ModelMonitorConfigSummaries: {ModelMonitorConfigSummary}
+        -- If the response is truncated, SageMaker AI returns this token. To get the next set of results, use it in your next request.
+        NextToken: string
+    end
+
+    record ListModelMonitorExecutionsInput
+        -- The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following: The name of the model monitor configuration. The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigNameOrArn: string
+        -- A filter that returns only executions with the specified status.
+        StatusEquals: string
+        -- A filter that returns only executions that were scheduled to run after the specified time.
+        ScheduledAfter: number
+        -- A filter that returns only executions that were scheduled to run before the specified time.
+        ScheduledBefore: number
+        -- If the previous response was truncated, you receive this token. To get the next set of results, use it in your next request.
+        NextToken: string
+        -- The maximum number of results to return in the response.
+        MaxResults: number
+    end
+
+    -- Summary information about an execution of a model monitor configuration.
+    record ModelMonitorExecutionSummary
+        -- The date and time that the execution was scheduled to run.
+        ScheduledAt: number
+        -- The status of the execution.
+        Status: string
+        -- The date and time that the execution started.
+        StartedAt: number
+        -- The date and time that the execution ended.
+        EndedAt: number
+        -- The number of traces that the execution sampled.
+        TracesSampled: number
+        -- The reason that the execution produced no scored result. This field is absent when the execution produced a scored result.
+        ReasonCode: string
+    end
+
+    record ListModelMonitorExecutionsOutput
+        -- A list of summaries of the executions.
+        ModelMonitorExecutionSummaries: {ModelMonitorExecutionSummary}
+        -- If the response is truncated, SageMaker AI returns this token. To get the next set of results, use it in your next request.
         NextToken: string
     end
 
@@ -20107,7 +21223,7 @@ local record M
         NextToken: string
         -- The maximum number of pipelines to return in the response.
         MaxResults: number
-        -- Filters the pipelines by who manages them. Specify AWS to return pipelines that Amazon Web Services manages, or CUSTOMER to return pipelines that you created. If you don't specify a value, the response includes both.
+        -- Filters the pipelines by who manages them. Specify AWS to return pipelines that Amazon Web Services manages, or CUSTOMER to return pipelines that you created. If you don't specify a value, the response includes only pipelines that you created.
         ManagedBy: string
     end
 
@@ -20253,6 +21369,8 @@ local record M
         SortBy: string
         -- The sort order for results. The default is Ascending.
         SortOrder: string
+        -- A filter that returns only projects of the specified type. A CLASSIC filter also returns projects that have no project type.
+        ProjectType: string
     end
 
     -- Information about a project.
@@ -20269,6 +21387,8 @@ local record M
         CreationTime: number
         -- The status of the project.
         ProjectStatus: string
+        -- The type of the project.
+        ProjectType: string
     end
 
     record ListProjectsOutput
@@ -21250,6 +22370,63 @@ local record M
         "Promote"
     end
 
+    enum MoveClusterNodesErrorCode
+        "NodeIdNotFound"
+        "InvalidNodeStatus"
+        "NodeIdInUse"
+        "NodeInstanceTypeMismatch"
+    end
+
+    -- Describes why a node, identified by its NodeLogicalId, could not be moved in a MoveClusterNodes request. Contains the NodeLogicalId, an error code, and an error message.
+    record MoveClusterNodeLogicalIdsError
+        -- The error code associated with the error encountered when moving the node. The error code is one of the following values: NodeIdNotFound: The node does not exist in the source instance group. InvalidNodeStatus: The node is not in a state that allows the move. For example, the node is not Running, is not in a subnet of the target instance group, or has an attached Amazon EBS volume that you must detach first. NodeIdInUse: Another operation is already in progress for this node. Wait for the operation to complete before retrying. NodeInstanceTypeMismatch: The target instance group does not support the node's instance type.
+        Code: string
+        -- A human-readable message describing the error encountered when moving the node.
+        Message: string
+        -- The NodeLogicalId of the node that could not be moved.
+        NodeLogicalId: string
+    end
+
+    record MoveClusterNodesInput
+        -- The Amazon Resource Name (ARN) of the HyperPod cluster that the nodes are moved from.
+        SourceClusterArn: string
+        -- The name of the instance group in the source cluster that the nodes are moved from.
+        SourceInstanceGroupName: string
+        -- The Amazon Resource Name (ARN) of the HyperPod cluster that the nodes are moved to. The target cluster must be in the same account and Region as the source cluster, and can be the same cluster as the source.
+        TargetClusterArn: string
+        -- The name of the instance group in the target cluster that the nodes are moved to. If the target cluster is the same as the source cluster, the target instance group must be different from the source instance group.
+        TargetInstanceGroupName: string
+        -- The number of nodes to move, from 1 to 50. HyperPod selects the nodes from the source instance group. If fewer than this number of nodes are eligible to move, the request fails and no nodes are moved. Specify exactly one of NodeIds, NodeLogicalIds, or InstanceCount.
+        InstanceCount: number
+        -- A list of instance IDs of the nodes to move. You can specify up to 50 instance IDs. Each node is evaluated separately, so some nodes can be moved while others fail. The request fails if moving the eligible nodes would reduce the source instance group below its minimum instance count. Specify exactly one of NodeIds, NodeLogicalIds, or InstanceCount.
+        NodeIds: {string}
+        -- A list of NodeLogicalIds of the nodes to move. You can specify up to 50 NodeLogicalIds. Each node is evaluated separately, so some nodes can be moved while others fail. The request fails if moving the eligible nodes would reduce the source instance group below its minimum instance count. Specify exactly one of NodeIds, NodeLogicalIds, or InstanceCount.
+        NodeLogicalIds: {string}
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry the request with the same client token and the same parameters within 8 hours, the service returns the original response. It doesn't start a new move. If you reuse a client token with different parameters, the request fails.
+        ClientToken: string
+    end
+
+    -- Describes why a node, identified by its instance ID, could not be moved in a MoveClusterNodes request. Contains the instance ID, an error code, and an error message.
+    record MoveClusterNodesError
+        -- The error code associated with the error encountered when moving the node. The error code is one of the following values: NodeIdNotFound: The node does not exist in the source instance group. InvalidNodeStatus: The node is not in a state that allows the move. For example, the node is not Running, is not in a subnet of the target instance group, or has an attached Amazon EBS volume that you must detach first. NodeIdInUse: Another operation is already in progress for this node. Wait for the operation to complete before retrying. NodeInstanceTypeMismatch: The target instance group does not support the node's instance type.
+        Code: string
+        -- A human-readable message describing the error encountered when moving the node.
+        Message: string
+        -- The instance ID of the node that could not be moved.
+        NodeId: string
+    end
+
+    record MoveClusterNodesOutput
+        -- This list contains the instance IDs of the nodes that were accepted for the move. The response includes this list when you specify NodeIds or InstanceCount.
+        Successful: {string}
+        -- The instance IDs that could not be moved, each with an error code and message. The response includes this list when you specify NodeIds. If none of the specified nodes can be moved, the request fails and no nodes are moved.
+        Failed: {MoveClusterNodesError}
+        -- The NodeLogicalIds of the nodes that were accepted for the move. The response includes this list when you specify NodeLogicalIds.
+        SuccessfulNodeLogicalIds: {string}
+        -- The NodeLogicalIds that could not be moved, each with an error code and message. The response includes this list when you specify NodeLogicalIds. If none of the specified nodes can be moved, the request fails and no nodes are moved.
+        FailedNodeLogicalIds: {MoveClusterNodeLogicalIdsError}
+    end
+
     -- A list of nested Filter objects. A resource must satisfy the conditions of all filters to be included in the results returned from the Search API. For example, to filter on a training job's InputDataConfig property with a specific channel name and S3Uri prefix, define the following filters: '{Name:"InputDataConfig.ChannelName", "Operator":"Equals", "Value":"train"}', '{Name:"InputDataConfig.DataSource.S3DataSource.S3Uri", "Operator":"Contains", "Value":"mybucket/catdata"}'
     record NestedFilters
         -- The name of the property to use in the nested filters. The value must match a listed property name, such as InputDataConfig.
@@ -21440,6 +22617,10 @@ local record M
         -- A timestamp container for when the project was last modified.
         LastModifiedTime: number
         LastModifiedBy: UserContext
+        -- The type of the project. If this value is not returned, the project is a CLASSIC project.
+        ProjectType: string
+        -- The configuration of a STANDARD project. Returned only for STANDARD projects.
+        ProjectConfigDetails: ProjectConfigDetails
     end
 
     record PutEndpointPolicyInput
@@ -21491,6 +22672,8 @@ local record M
         Direction: string
         -- Setting this value to True retrieves not only the entities of interest but also the Associations and lineage entities on the path. Set to False to only return lineage entities that match your query.
         IncludeEdges: boolean
+        -- Set to True to include the Source of each lineage entity in the response. The default is False.
+        IncludeSource: boolean
         -- A set of filtering parameters that allow you to specify which entities should be returned. Properties - Key-value pairs to match on the lineage entities' properties. LineageTypes - A set of lineage entity types to match on. For example: TrialComponent, Artifact, or Context. CreatedBefore - Filter entities created before this date. ModifiedBefore - Filter entities modified before this date. ModifiedAfter - Filter entities modified after this date.
         Filters: QueryFilters
         -- The maximum depth in lineage relationships from the StartArns that are traversed. Depth is a measure of the number of Associations from the StartArn entity to the matched results.
@@ -21501,6 +22684,12 @@ local record M
         NextToken: string
     end
 
+    -- Information about the source of a lineage entity, such as its URI.
+    record VertexSource
+        -- The URI of the source of the lineage entity. For a trial component, this is the ARN of the job that created it.
+        SourceUri: string
+    end
+
     -- A lineage entity connected to the starting entity(ies).
     record Vertex
         -- The Amazon Resource Name (ARN) of the lineage entity resource.
@@ -21509,6 +22698,8 @@ local record M
         Type: string
         -- The type of resource of the lineage entity.
         LineageType: string
+        -- The source of the lineage entity. QueryLineage returns this only when you set IncludeSource to True. QueryLineage doesn't return the source for a deleted entity or for an entity in another account.
+        Source: VertexSource
     end
 
     record QueryLineageOutput
@@ -21541,6 +22732,31 @@ local record M
     record RemoteDebugConfigForUpdate
         -- If set to True, enables remote debugging.
         EnableRemoteDebug: boolean
+    end
+
+    record RemoveInferenceGatewayInput
+        -- The name, Amazon Resource Name (ARN), or ID of the global inference gateway.
+        Identifier: string
+        -- The Amazon Resource Name (ARN) of the SageMaker HyperPod cluster that runs the in-cluster inference gateway.
+        ClusterArn: string
+        -- The Kubernetes namespace of the in-cluster inference gateway.
+        Namespace: string
+        -- The name of the InferenceGatewayConfig resource that defines the in-cluster inference gateway.
+        Name: string
+    end
+
+    record RemoveInferenceGatewayOutput
+        -- The Amazon Resource Name (ARN) of the global inference gateway.
+        Arn: string
+        -- The ID of the global inference gateway.
+        Id: string
+        -- The name of the global inference gateway.
+        Name: string
+        -- The in-cluster inference gateway that you removed.
+        Gateway: GlobalInferenceGatewayMember
+        -- The status of the in-cluster inference gateway in the global inference gateway. This value is
+        -- absent if the in-cluster inference gateway wasn't in the global inference gateway.
+        Status: string
     end
 
     -- Contains input values for a task.
@@ -22583,6 +23799,26 @@ local record M
     record UpdateFeatureMetadataOutput
     end
 
+    record UpdateGlobalInferenceGatewayInput
+        -- The name, Amazon Resource Name (ARN), or ID of the global inference gateway to update.
+        Identifier: string
+        -- The new routing configuration of the global inference gateway.
+        Routing: GlobalInferenceGatewayRouting
+    end
+
+    record UpdateGlobalInferenceGatewayOutput
+        -- The Amazon Resource Name (ARN) of the global inference gateway.
+        Arn: string
+        -- The ID of the global inference gateway.
+        Id: string
+        -- The name of the global inference gateway.
+        Name: string
+        -- The status of the global inference gateway.
+        Status: string
+        -- The routing configuration that you specified in the request.
+        Routing: GlobalInferenceGatewayRouting
+    end
+
     record UpdateHubInput
         -- The name of the hub to update.
         HubName: string
@@ -22772,6 +24008,8 @@ local record M
         DefaultDomainIdList: {string}
         -- Indicates whether this this MLflow App is the default for the account.
         AccountDefaultStatus: string
+        -- Specifies the fine-grained access control (FGAC) configuration for the MLflow App. Use this parameter to enable or disable FGAC, or to change the Platform Admin. Enable FGAC when you need to control which IAM principals can access specific MLflow resources in the app. If you disable FGAC, the app stops enforcing permissions. If you re-enable FGAC, the app enforces the permissions that you configured before you disabled it.
+        AccessControlConfiguration: AccessControlConfiguration
     end
 
     record UpdateMlflowAppOutput
@@ -22813,6 +24051,30 @@ local record M
     record UpdateModelCardOutput
         -- The Amazon Resource Name (ARN) of the updated model card.
         ModelCardArn: string
+    end
+
+    record UpdateModelMonitorConfigInput
+        -- The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following: The name of the model monitor configuration. The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigNameOrArn: string
+        -- The evaluation monitoring settings. The settings that you specify replace the current evaluation settings. If you omit this parameter, the current value doesn't change.
+        EvaluationConfig: EvaluationConfig
+        -- The schedule on which the model monitor configuration runs. If you omit this parameter, the current value doesn't change.
+        ScheduleConfig: ModelMonitorScheduleConfig
+        -- The Amazon Resource Name (ARN) of the IAM role that the model monitor configuration uses. If you omit this parameter, the current value doesn't change.
+        RoleArn: string
+        -- Specifies whether the model monitor configuration is enabled. Use this parameter to pause or resume the configuration. true - Resume the configuration. The status becomes Active, and the configuration runs on its schedule. false - Pause the configuration. The status becomes Inactive. The configuration keeps its schedule but doesn't run. If you omit this parameter, the configuration stays enabled or disabled as it is. You can enable or disable a configuration only when its status is Active or Inactive. Otherwise, you get a ConflictException.
+        Enabled: boolean
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, you get the result of the original request and no error.
+        ClientToken: string
+    end
+
+    record UpdateModelMonitorConfigOutput
+        -- The Amazon Resource Name (ARN) of the model monitor configuration.
+        ModelMonitorConfigArn: string
+        -- The version of the model monitor configuration after the update is applied.
+        Version: number
+        -- The status of the model monitor configuration after the update is applied: Active if the configuration is enabled, or Inactive if it's disabled. Use this field to confirm that a pause or resume took effect.
+        Status: string
     end
 
     record UpdateModelPackageInput

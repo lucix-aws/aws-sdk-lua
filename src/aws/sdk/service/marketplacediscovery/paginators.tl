@@ -40,6 +40,24 @@ function M.items_list_fulfillment_options(client, input)
     })
 end
 
+--- Returns a page iterator for listListingAttributes.
+function M.pages_list_listing_attributes(client, input)
+    return paginator.pages(client, "listListingAttributes", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "listingAttributes",
+    })
+end
+
+--- Returns an item iterator for listListingAttributes.
+function M.items_list_listing_attributes(client, input)
+    return paginator.items(client, "listListingAttributes", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "listingAttributes",
+    })
+end
+
 --- Returns a page iterator for listPurchaseOptions.
 function M.pages_list_purchase_options(client, input)
     return paginator.pages(client, "listPurchaseOptions", input, {

@@ -966,6 +966,7 @@ local record M
         "CLIENT_ERROR"
         "INTERNAL_ERROR"
         "STOPPED_BY_USER"
+        "PAUSED_BY_USER"
     end
 
     -- A finding that failed to disassociate, with the cause of the failure.
@@ -1108,6 +1109,8 @@ local record M
         "IN_PROGRESS"
         "STOPPING"
         "STOPPED"
+        "PAUSING"
+        "PAUSED"
         "FAILED"
         "COMPLETED"
     end
@@ -1329,23 +1332,37 @@ local record M
         "FAILED"
     end
 
+    enum CodeRemediationJobStatus
+        "IN_PROGRESS"
+        "COMPLETED"
+        "FAILED"
+        "NO_CHANGE_REQUIRED"
+        "UNKNOWN"
+    end
+
     -- Contains details about a code remediation task, including links to the code diff and pull request.
     record CodeRemediationTaskDetails
-        -- The name of the repository where the remediation was applied.
+        -- The name of an associated repository where the remediation was applied.
         repoName: string
         -- The link to the code diff for the remediation.
         codeDiffLink: string
         -- The link to the pull request created for the remediation.
         pullRequestLink: string
+        -- The current status of the code remediation task for the particular repository.
+        status: string
+        -- A category classifier if a repository's code remediation fails.
+        statusCode: string
+        -- A descriptive reason when a repository's code remediation fails.
+        statusReason: string
     end
 
     -- Represents a code remediation task that was initiated to fix a security finding.
     record CodeRemediationTask
-        -- The current status of the code remediation task.
+        -- The current status of the overall code remediation task.
         status: string
-        -- The reason for the current status of the code remediation task.
+        -- The reason for the current status of the overall code remediation task.
         statusReason: string
-        -- The list of details for the code remediation task, including repository name, code diff link, and pull request link.
+        -- The list of details for a code remediation task, including repository names, status of code remediation for each associated repository, and generated code diff or pull request links.
         taskDetails: {CodeRemediationTaskDetails}
     end
 
@@ -1557,6 +1574,8 @@ local record M
         scopeChanges: {ScopeChange}
         cicdConfiguration: CiCdConfiguration
         testScope: TestScope
+        -- The version of the pentest job. The version increases each time the job is resumed. This value is absent for jobs created before versions were recorded.
+        version: string
         -- The date and time the pentest job was created, in UTC format.
         createdAt: number
         -- The date and time the pentest job was last updated, in UTC format.
@@ -3495,6 +3514,8 @@ local record M
         jobType: string
         -- The URL to view this pentest job's findings report in the console.
         reportUrl: string
+        -- The version of the pentest job. The version increases each time the job is resumed. This value is absent for jobs created before versions were recorded.
+        version: string
     end
 
     -- Output for the ListPentestJobsForPentest operation.
@@ -3921,6 +3942,42 @@ local record M
         tags: {string : string}
     end
 
+    -- Input for resuming a stopped or paused pentest job.
+    record ResumePentestJobInput
+        -- The unique identifier of the agent space.
+        agentSpaceId: string
+        -- The unique identifier of the pentest job to resume.
+        pentestJobId: string
+        -- The actors to use for the resumed job. When specified, replaces the actors the job used before it stopped.
+        actors: {Actor}
+        -- The network traffic configuration to use for the resumed job. When specified, replaces the configuration the job used before it stopped.
+        networkTrafficConfig: NetworkTrafficConfig
+        -- The VPC configuration to use for the resumed job. When specified, replaces the configuration the job used before it stopped.
+        vpcConfig: VpcConfig
+        -- The maximum number of task hours for the resumed job. To resume a job that stopped because it reached its task hours limit, specify a higher value.
+        maxTaskHours: number
+        -- Specifies whether to copy the current actors, network traffic configuration, VPC configuration, and maximum task hours from the pentest to the resumed job. The job's scope, such as its target endpoints, is never changed. Values you specify in this request take precedence over copied values.
+        copyConfigFromPentest: boolean
+    end
+
+    -- Output for the ResumePentestJob operation.
+    record ResumePentestJobOutput
+        -- The title of the pentest job.
+        title: string
+        -- The current status of the pentest job.
+        status: string
+        -- The date and time the pentest job was created, in UTC format.
+        createdAt: number
+        -- The date and time the pentest job was last updated, in UTC format.
+        updatedAt: number
+        -- The unique identifier of the pentest.
+        pentestId: string
+        -- The unique identifier of the resumed pentest job.
+        pentestJobId: string
+        -- The version of the pentest job that the resume started. The version increases each time the job is resumed.
+        version: string
+    end
+
     record UpdateSecurityRequirementPackInput
         -- The unique identifier of the security requirement pack to update.
         packId: string
@@ -4063,6 +4120,8 @@ local record M
         agentSpaceId: string
         -- The unique identifier of the pentest job to stop.
         pentestJobId: string
+        -- Specifies whether to pause the job instead of stopping it. A paused job moves to PAUSING and then to PAUSED, and you can resume it later with ResumePentestJob. You can pause only a job that is IN_PROGRESS. The default is false.
+        pause: boolean
     end
 
     -- Output for the StopPentestJob operation.

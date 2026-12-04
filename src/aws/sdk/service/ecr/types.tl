@@ -313,6 +313,7 @@ local record M
     enum UpstreamRegistry
         "ecr"
         "ecr-public"
+        "ecr-public-premium"
         "quay"
         "k8s"
         "docker-hub"
@@ -334,6 +335,9 @@ local record M
         -- Amazon ECR (ecr) –
         -- .dkr.ecr..amazonaws.com
         -- Amazon ECR Public (ecr-public) – public.ecr.aws
+        -- Amazon ECR Public Premium (ecr-public-premium) –
+        -- ecr-premium.aws.com, the registry endpoint for Amazon ECR Public Premium
+        -- images
         -- Docker Hub (docker-hub) –
         -- registry-1.docker.io
         -- GitHub Container Registry (github-container-registry) –
@@ -351,12 +355,21 @@ local record M
         -- The name of the upstream registry.
         upstreamRegistry: string
         -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that identifies the credentials to authenticate
-        -- to the upstream registry.
+        -- to the upstream registry. You can't use this parameter with the Amazon ECR Public Premium upstream
+        -- registry.
         credentialArn: string
-        -- Amazon Resource Name (ARN) of the IAM role to be assumed by Amazon ECR to authenticate to
-        -- the ECR upstream registry. This role must be in the same account as the registry that
-        -- you are configuring.
+        -- The Amazon Resource Name (ARN) of the IAM role that Amazon ECR assumes to authenticate to the
+        -- upstream registry. This role must be in the same account as the registry that you are
+        -- configuring.
+        -- For an Amazon ECR Public Premium upstream registry, specify this role together with
+        -- upstreamRoleArn. If you specify neither role, Amazon ECR uses its service-linked
+        -- role.
         customRoleArn: string
+        -- The Amazon Resource Name (ARN) of the IAM role in the aws partition that Amazon ECR
+        -- assumes through customRoleArn to authenticate to the Amazon ECR Public Premium upstream
+        -- registry. You can use this parameter only for the Amazon ECR Public Premium upstream registry, and it
+        -- requires customRoleArn.
+        upstreamRoleArn: string
         -- The repository name prefix of the upstream registry to match with the upstream
         -- repository name. When this field isn't specified, Amazon ECR will use the
         -- ROOT.
@@ -380,6 +393,9 @@ local record M
         credentialArn: string
         -- The ARN of the IAM role associated with the pull through cache rule.
         customRoleArn: string
+        -- The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium
+        -- upstream registry.
+        upstreamRoleArn: string
         -- The upstream repository prefix associated with the pull through cache rule.
         upstreamRepositoryPrefix: string
     end
@@ -759,6 +775,9 @@ local record M
         credentialArn: string
         -- The ARN of the IAM role associated with the pull through cache rule.
         customRoleArn: string
+        -- The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium
+        -- upstream registry.
+        upstreamRoleArn: string
         -- The upstream repository prefix associated with the pull through cache rule.
         upstreamRepositoryPrefix: string
     end
@@ -1053,6 +1072,7 @@ local record M
         "FINDINGS_UNAVAILABLE"
         "LIMIT_EXCEEDED"
         "IMAGE_ARCHIVED"
+        "IMAGE_SIZE_EXCEEDED"
     end
 
     -- The current status of an image scan.
@@ -1486,6 +1506,9 @@ local record M
         credentialArn: string
         -- The ARN of the IAM role associated with the pull through cache rule.
         customRoleArn: string
+        -- The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium
+        -- upstream registry.
+        upstreamRoleArn: string
         -- The upstream repository prefix associated with the pull through cache rule.
         upstreamRepositoryPrefix: string
         -- The name of the upstream source registry associated with the pull through cache
@@ -2768,12 +2791,22 @@ local record M
         -- The repository name prefix to use when caching images from the source registry.
         ecrRepositoryPrefix: string
         -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that identifies the credentials to authenticate
-        -- to the upstream registry.
+        -- to the upstream registry. You can't use this parameter with the Amazon ECR Public Premium upstream
+        -- registry.
         credentialArn: string
-        -- Amazon Resource Name (ARN) of the IAM role to be assumed by Amazon ECR to authenticate to
-        -- the ECR upstream registry. This role must be in the same account as the registry that
-        -- you are configuring.
+        -- The Amazon Resource Name (ARN) of the IAM role that Amazon ECR assumes to authenticate to the
+        -- upstream registry. This role must be in the same account as the registry that you are
+        -- configuring.
+        -- For an Amazon ECR Public Premium upstream registry, specify this role together with
+        -- upstreamRoleArn. If you specify neither role, Amazon ECR uses its service-linked
+        -- role.
         customRoleArn: string
+        -- The Amazon Resource Name (ARN) of the IAM role in the aws partition that Amazon ECR
+        -- assumes through customRoleArn to authenticate to the Amazon ECR Public Premium upstream
+        -- registry. You can use this parameter only for the Amazon ECR Public Premium upstream registry, and it
+        -- requires customRoleArn. If you omit both customRoleArn and
+        -- upstreamRoleArn, Amazon ECR uses its service-linked role.
+        upstreamRoleArn: string
     end
 
     record UpdatePullThroughCacheRuleOutput
@@ -2789,6 +2822,9 @@ local record M
         credentialArn: string
         -- The ARN of the IAM role associated with the pull through cache rule.
         customRoleArn: string
+        -- The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium
+        -- upstream registry.
+        upstreamRoleArn: string
         -- The upstream repository prefix associated with the pull through cache rule.
         upstreamRepositoryPrefix: string
     end
@@ -2906,6 +2942,9 @@ local record M
         credentialArn: string
         -- The ARN of the IAM role associated with the pull through cache rule.
         customRoleArn: string
+        -- The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium
+        -- upstream registry.
+        upstreamRoleArn: string
         -- The upstream repository prefix associated with the pull through cache rule.
         upstreamRepositoryPrefix: string
         -- Whether or not the pull through cache rule was validated. If true, Amazon ECR

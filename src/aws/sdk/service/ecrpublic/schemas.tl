@@ -22,17 +22,29 @@ M.ImageFailureList = schema.new({ type = "list", list_member = M.ImageFailure })
 
 M.LayerDigestList = schema.new({ type = "list", list_member = prelude.String })
 
+M.MarketplaceProductIdList = schema.new({ type = "list", list_member = prelude.String })
+
 M.TagList = schema.new({ type = "list", list_member = M.Tag })
+
+M.EntitledImageDetailList = schema.new({ type = "list", list_member = M.EntitledImageDetail })
+
+M.EntitledImageTagDetailList = schema.new({ type = "list", list_member = M.EntitledImageTagDetail })
+
+M.EntitledRepositoryList = schema.new({ type = "list", list_member = M.EntitledRepository })
 
 M.ImageDetailList = schema.new({ type = "list", list_member = M.ImageDetail })
 
 M.ImageTagDetailList = schema.new({ type = "list", list_member = M.ImageTagDetail })
 
-M.RegistryList = schema.new({ type = "list", list_member = M.Registry })
-
 M.RepositoryNameList = schema.new({ type = "list", list_member = prelude.String })
 
+M.PremiumRepositoryList = schema.new({ type = "list", list_member = M.PremiumRepository })
+
+M.RegistryList = schema.new({ type = "list", list_member = M.Registry })
+
 M.RepositoryList = schema.new({ type = "list", list_member = M.Repository })
+
+M.PublisherReportList = schema.new({ type = "list", list_member = M.PublisherReport })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -40,9 +52,252 @@ M.ArchitectureList = schema.new({ type = "list", list_member = prelude.String })
 
 M.OperatingSystemList = schema.new({ type = "list", list_member = prelude.String })
 
+M.CategoryList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AssociatedRepositoryList = schema.new({ type = "list", list_member = M.AssociatedRepository })
+
+M.BadgeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.RepositoryArtifactTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.FindingSeverityCounts = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.Integer })
+
+M.ImageScanFindingList = schema.new({ type = "list", list_member = M.ImageScanFinding })
+
 M.ImageTagList = schema.new({ type = "list", list_member = prelude.String })
 
 M.RegistryAliasList = schema.new({ type = "list", list_member = M.RegistryAlias })
+
+M.ResourceList = schema.new({ type = "list", list_member = M.Resource })
+
+M.CvssScoreList = schema.new({ type = "list", list_member = M.CvssScore })
+
+M.ReferenceUrlsList = schema.new({ type = "list", list_member = prelude.String })
+
+M.RelatedVulnerabilitiesList = schema.new({ type = "list", list_member = prelude.String })
+
+M.VulnerablePackagesList = schema.new({ type = "list", list_member = M.VulnerablePackage })
+
+M.CvssScoreAdjustmentList = schema.new({ type = "list", list_member = M.CvssScoreAdjustment })
+
+M.ImageTagsList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AssociatedRepository = schema.new({
+    id = id.from(_N, "AssociatedRepository"),
+    type = "structure",
+    members = {
+        repositoryName = schema.new({
+            id = id.from(_N, "AssociatedRepository", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "AssociatedRepository", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssociateRepositoriesInput = schema.new({
+    id = id.from(_N, "AssociateRepositoriesRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "AssociateRepositoriesInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "AssociateRepositoriesInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "AssociateRepositoriesInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        associatedRepositoryName = schema.new({
+            id = id.from(_N, "AssociateRepositoriesInput", "associatedRepositoryName"),
+            type = "string",
+            name = "associatedRepositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        associatedRepositoryType = schema.new({
+            id = id.from(_N, "AssociateRepositoriesInput", "associatedRepositoryType"),
+            type = "string",
+            name = "associatedRepositoryType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateRepositoriesOutput = schema.new({
+    id = id.from(_N, "AssociateRepositoriesResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "AssociateRepositoriesOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "AssociateRepositoriesOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "AssociateRepositoriesOutput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
+        associatedRepositoryName = schema.new({
+            id = id.from(_N, "AssociateRepositoriesOutput", "associatedRepositoryName"),
+            type = "string",
+            name = "associatedRepositoryName",
+            target_id = prelude.String.id,
+        }),
+        associatedRepositoryType = schema.new({
+            id = id.from(_N, "AssociateRepositoriesOutput", "associatedRepositoryType"),
+            type = "string",
+            name = "associatedRepositoryType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssociationAlreadyExistsException = schema.new({
+    id = id.from(_N, "AssociationAlreadyExistsException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "AssociationAlreadyExistsException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InvalidParameterException = schema.new({
+    id = id.from(_N, "InvalidParameterException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidParameterException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.LimitExceededException = schema.new({
+    id = id.from(_N, "LimitExceededException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "LimitExceededException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RepositoryNotFoundException = schema.new({
+    id = id.from(_N, "RepositoryNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "RepositoryNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ServerException = schema.new({
+    id = id.from(_N, "ServerException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "server" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ServerException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UnsupportedCommandException = schema.new({
+    id = id.from(_N, "UnsupportedCommandException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "UnsupportedCommandException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssociationNotFoundException = schema.new({
+    id = id.from(_N, "AssociationNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "AssociationNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
 
 M.AuthorizationData = schema.new({
     id = id.from(_N, "AuthorizationData"),
@@ -81,6 +336,12 @@ M.BatchCheckLayerAvailabilityInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "BatchCheckLayerAvailabilityInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
         }),
         layerDigests = schema.new({
             id = id.from(_N, "BatchCheckLayerAvailabilityInput", "layerDigests"),
@@ -172,22 +433,6 @@ M.BatchCheckLayerAvailabilityOutput = schema.new({
     },
 })
 
-M.InvalidParameterException = schema.new({
-    id = id.from(_N, "InvalidParameterException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InvalidParameterException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.RegistryNotFoundException = schema.new({
     id = id.from(_N, "RegistryNotFoundException"),
     type = "structure",
@@ -197,54 +442,6 @@ M.RegistryNotFoundException = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "RegistryNotFoundException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.RepositoryNotFoundException = schema.new({
-    id = id.from(_N, "RepositoryNotFoundException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "RepositoryNotFoundException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.ServerException = schema.new({
-    id = id.from(_N, "ServerException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "server" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ServerException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.UnsupportedCommandException = schema.new({
-    id = id.from(_N, "UnsupportedCommandException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "UnsupportedCommandException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -289,6 +486,12 @@ M.BatchDeleteImageInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "BatchDeleteImageInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
         }),
         imageIds = schema.new({
             id = id.from(_N, "BatchDeleteImageInput", "imageIds"),
@@ -350,6 +553,22 @@ M.BatchDeleteImageOutput = schema.new({
     },
 })
 
+M.DeletionNotAllowedException = schema.new({
+    id = id.from(_N, "DeletionNotAllowedException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DeletionNotAllowedException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CompleteLayerUploadInput = schema.new({
     id = id.from(_N, "CompleteLayerUploadRequest"),
     type = "structure",
@@ -368,6 +587,12 @@ M.CompleteLayerUploadInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "CompleteLayerUploadInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
         }),
         uploadId = schema.new({
             id = id.from(_N, "CompleteLayerUploadInput", "uploadId"),
@@ -405,6 +630,12 @@ M.CompleteLayerUploadOutput = schema.new({
             id = id.from(_N, "CompleteLayerUploadOutput", "repositoryName"),
             type = "string",
             name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "CompleteLayerUploadOutput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
             target_id = prelude.String.id,
         }),
         uploadId = schema.new({
@@ -502,6 +733,78 @@ M.UploadNotFoundException = schema.new({
     },
 })
 
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConflictException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ContainerImageDetails = schema.new({
+    id = id.from(_N, "ContainerImageDetails"),
+    type = "structure",
+    members = {
+        architecture = schema.new({
+            id = id.from(_N, "ContainerImageDetails", "architecture"),
+            type = "string",
+            name = "architecture",
+            target_id = prelude.String.id,
+        }),
+        author = schema.new({
+            id = id.from(_N, "ContainerImageDetails", "author"),
+            type = "string",
+            name = "author",
+            target_id = prelude.String.id,
+        }),
+        imageHash = schema.new({
+            id = id.from(_N, "ContainerImageDetails", "imageHash"),
+            type = "string",
+            name = "imageHash",
+            target_id = prelude.String.id,
+        }),
+        imageTags = schema.new({
+            id = id.from(_N, "ContainerImageDetails", "imageTags"),
+            type = "list",
+            name = "imageTags",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        platform = schema.new({
+            id = id.from(_N, "ContainerImageDetails", "platform"),
+            type = "string",
+            name = "platform",
+            target_id = prelude.String.id,
+        }),
+        pushedAt = schema.new({
+            id = id.from(_N, "ContainerImageDetails", "pushedAt"),
+            type = "timestamp",
+            name = "pushedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        registry = schema.new({
+            id = id.from(_N, "ContainerImageDetails", "registry"),
+            type = "string",
+            name = "registry",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "ContainerImageDetails", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.RepositoryCatalogDataInput = schema.new({
     id = id.from(_N, "RepositoryCatalogDataInput"),
     type = "structure",
@@ -544,6 +847,13 @@ M.RepositoryCatalogDataInput = schema.new({
             name = "usageText",
             target_id = prelude.String.id,
         }),
+        categories = schema.new({
+            id = id.from(_N, "RepositoryCatalogDataInput", "categories"),
+            type = "list",
+            name = "categories",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
     },
 })
 
@@ -566,12 +876,12 @@ M.Tag = schema.new({
     },
 })
 
-M.CreateRepositoryInput = schema.new({
-    id = id.from(_N, "CreateRepositoryRequest"),
+M.CreatePremiumRepositoryInput = schema.new({
+    id = id.from(_N, "CreatePremiumRepositoryRequest"),
     type = "structure",
     members = {
         repositoryName = schema.new({
-            id = id.from(_N, "CreateRepositoryInput", "repositoryName"),
+            id = id.from(_N, "CreatePremiumRepositoryInput", "repositoryName"),
             type = "string",
             name = "repositoryName",
             target_id = prelude.String.id,
@@ -580,14 +890,24 @@ M.CreateRepositoryInput = schema.new({
             },
         }),
         catalogData = schema.new({
-            id = id.from(_N, "CreateRepositoryInput", "catalogData"),
+            id = id.from(_N, "CreatePremiumRepositoryInput", "catalogData"),
             type = "structure",
             name = "catalogData",
             target_id = id.from(_N, "RepositoryCatalogDataInput"),
             target = M.RepositoryCatalogDataInput,
         }),
+        marketplaceProducts = schema.new({
+            id = id.from(_N, "CreatePremiumRepositoryInput", "marketplaceProducts"),
+            type = "list",
+            name = "marketplaceProducts",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
         tags = schema.new({
-            id = id.from(_N, "CreateRepositoryInput", "tags"),
+            id = id.from(_N, "CreatePremiumRepositoryInput", "tags"),
             type = "list",
             name = "tags",
             target_id = prelude.Document.id,
@@ -644,6 +964,199 @@ M.RepositoryCatalogData = schema.new({
             name = "marketplaceCertified",
             target_id = prelude.Boolean.id,
         }),
+        categories = schema.new({
+            id = id.from(_N, "RepositoryCatalogData", "categories"),
+            type = "list",
+            name = "categories",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        badges = schema.new({
+            id = id.from(_N, "RepositoryCatalogData", "badges"),
+            type = "list",
+            name = "badges",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        artifactTypes = schema.new({
+            id = id.from(_N, "RepositoryCatalogData", "artifactTypes"),
+            type = "list",
+            name = "artifactTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.PremiumRepository = schema.new({
+    id = id.from(_N, "PremiumRepository"),
+    type = "structure",
+    members = {
+        repositoryArn = schema.new({
+            id = id.from(_N, "PremiumRepository", "repositoryArn"),
+            type = "string",
+            name = "repositoryArn",
+            target_id = prelude.String.id,
+        }),
+        registryId = schema.new({
+            id = id.from(_N, "PremiumRepository", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "PremiumRepository", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        repositoryUri = schema.new({
+            id = id.from(_N, "PremiumRepository", "repositoryUri"),
+            type = "string",
+            name = "repositoryUri",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "PremiumRepository", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        marketplaceProducts = schema.new({
+            id = id.from(_N, "PremiumRepository", "marketplaceProducts"),
+            type = "list",
+            name = "marketplaceProducts",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        associatedRepositories = schema.new({
+            id = id.from(_N, "PremiumRepository", "associatedRepositories"),
+            type = "list",
+            name = "associatedRepositories",
+            target_id = prelude.Document.id,
+            list_member = M.AssociatedRepository,
+        }),
+        state = schema.new({
+            id = id.from(_N, "PremiumRepository", "state"),
+            type = "string",
+            name = "state",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreatePremiumRepositoryOutput = schema.new({
+    id = id.from(_N, "CreatePremiumRepositoryResponse"),
+    type = "structure",
+    members = {
+        premiumRepository = schema.new({
+            id = id.from(_N, "CreatePremiumRepositoryOutput", "premiumRepository"),
+            type = "structure",
+            name = "premiumRepository",
+            target_id = id.from(_N, "PremiumRepository"),
+            target = M.PremiumRepository,
+        }),
+        catalogData = schema.new({
+            id = id.from(_N, "CreatePremiumRepositoryOutput", "catalogData"),
+            type = "structure",
+            name = "catalogData",
+            target_id = id.from(_N, "RepositoryCatalogData"),
+            target = M.RepositoryCatalogData,
+        }),
+    },
+})
+
+M.InvalidTagParameterException = schema.new({
+    id = id.from(_N, "InvalidTagParameterException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InvalidTagParameterException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RepositoryAlreadyExistsException = schema.new({
+    id = id.from(_N, "RepositoryAlreadyExistsException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "RepositoryAlreadyExistsException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.TooManyTagsException = schema.new({
+    id = id.from(_N, "TooManyTagsException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "TooManyTagsException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ValidationException = schema.new({
+    id = id.from(_N, "ValidationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ValidationException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateRepositoryInput = schema.new({
+    id = id.from(_N, "CreateRepositoryRequest"),
+    type = "structure",
+    members = {
+        repositoryName = schema.new({
+            id = id.from(_N, "CreateRepositoryInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        catalogData = schema.new({
+            id = id.from(_N, "CreateRepositoryInput", "catalogData"),
+            type = "structure",
+            name = "catalogData",
+            target_id = id.from(_N, "RepositoryCatalogDataInput"),
+            target = M.RepositoryCatalogDataInput,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateRepositoryInput", "tags"),
+            type = "list",
+            name = "tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
     },
 })
 
@@ -681,6 +1194,13 @@ M.Repository = schema.new({
             name = "createdAt",
             target_id = prelude.Timestamp.id,
         }),
+        associatedRepositories = schema.new({
+            id = id.from(_N, "Repository", "associatedRepositories"),
+            type = "list",
+            name = "associatedRepositories",
+            target_id = prelude.Document.id,
+            list_member = M.AssociatedRepository,
+        }),
     },
 })
 
@@ -705,15 +1225,145 @@ M.CreateRepositoryOutput = schema.new({
     },
 })
 
-M.InvalidTagParameterException = schema.new({
-    id = id.from(_N, "InvalidTagParameterException"),
+M.CvssScore = schema.new({
+    id = id.from(_N, "CvssScore"),
+    type = "structure",
+    members = {
+        baseScore = schema.new({
+            id = id.from(_N, "CvssScore", "baseScore"),
+            type = "double",
+            name = "baseScore",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        scoringVector = schema.new({
+            id = id.from(_N, "CvssScore", "scoringVector"),
+            type = "string",
+            name = "scoringVector",
+            target_id = prelude.String.id,
+        }),
+        source = schema.new({
+            id = id.from(_N, "CvssScore", "source"),
+            type = "string",
+            name = "source",
+            target_id = prelude.String.id,
+        }),
+        version = schema.new({
+            id = id.from(_N, "CvssScore", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CvssScoreAdjustment = schema.new({
+    id = id.from(_N, "CvssScoreAdjustment"),
+    type = "structure",
+    members = {
+        metric = schema.new({
+            id = id.from(_N, "CvssScoreAdjustment", "metric"),
+            type = "string",
+            name = "metric",
+            target_id = prelude.String.id,
+        }),
+        reason = schema.new({
+            id = id.from(_N, "CvssScoreAdjustment", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CvssScoreDetails = schema.new({
+    id = id.from(_N, "CvssScoreDetails"),
+    type = "structure",
+    members = {
+        adjustments = schema.new({
+            id = id.from(_N, "CvssScoreDetails", "adjustments"),
+            type = "list",
+            name = "adjustments",
+            target_id = prelude.Document.id,
+            list_member = M.CvssScoreAdjustment,
+        }),
+        score = schema.new({
+            id = id.from(_N, "CvssScoreDetails", "score"),
+            type = "double",
+            name = "score",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        scoreSource = schema.new({
+            id = id.from(_N, "CvssScoreDetails", "scoreSource"),
+            type = "string",
+            name = "scoreSource",
+            target_id = prelude.String.id,
+        }),
+        scoringVector = schema.new({
+            id = id.from(_N, "CvssScoreDetails", "scoringVector"),
+            type = "string",
+            name = "scoringVector",
+            target_id = prelude.String.id,
+        }),
+        version = schema.new({
+            id = id.from(_N, "CvssScoreDetails", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeletePremiumRepositoryInput = schema.new({
+    id = id.from(_N, "DeletePremiumRepositoryRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "DeletePremiumRepositoryInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "DeletePremiumRepositoryInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeletePremiumRepositoryOutput = schema.new({
+    id = id.from(_N, "DeletePremiumRepositoryResponse"),
+    type = "structure",
+    members = {
+        premiumRepository = schema.new({
+            id = id.from(_N, "DeletePremiumRepositoryOutput", "premiumRepository"),
+            type = "structure",
+            name = "premiumRepository",
+            target_id = id.from(_N, "PremiumRepository"),
+            target = M.PremiumRepository,
+        }),
+    },
+})
+
+M.RepositoryNotEmptyException = schema.new({
+    id = id.from(_N, "RepositoryNotEmptyException"),
     type = "structure",
     traits = {
         [traits.ERROR] = { value = "client" },
     },
     members = {
         message = schema.new({
-            id = id.from(_N, "InvalidTagParameterException", "message"),
+            id = id.from(_N, "RepositoryNotEmptyException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -721,47 +1371,62 @@ M.InvalidTagParameterException = schema.new({
     },
 })
 
-M.LimitExceededException = schema.new({
-    id = id.from(_N, "LimitExceededException"),
+M.DeletePremiumRepositoryPolicyInput = schema.new({
+    id = id.from(_N, "DeletePremiumRepositoryPolicyRequest"),
     type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
     members = {
-        message = schema.new({
-            id = id.from(_N, "LimitExceededException", "message"),
+        registryId = schema.new({
+            id = id.from(_N, "DeletePremiumRepositoryPolicyInput", "registryId"),
             type = "string",
-            name = "message",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "DeletePremiumRepositoryPolicyInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeletePremiumRepositoryPolicyOutput = schema.new({
+    id = id.from(_N, "DeletePremiumRepositoryPolicyResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "DeletePremiumRepositoryPolicyOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "DeletePremiumRepositoryPolicyOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        policyText = schema.new({
+            id = id.from(_N, "DeletePremiumRepositoryPolicyOutput", "policyText"),
+            type = "string",
+            name = "policyText",
             target_id = prelude.String.id,
         }),
     },
 })
 
-M.RepositoryAlreadyExistsException = schema.new({
-    id = id.from(_N, "RepositoryAlreadyExistsException"),
+M.RepositoryPolicyNotFoundException = schema.new({
+    id = id.from(_N, "RepositoryPolicyNotFoundException"),
     type = "structure",
     traits = {
         [traits.ERROR] = { value = "client" },
     },
     members = {
         message = schema.new({
-            id = id.from(_N, "RepositoryAlreadyExistsException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.TooManyTagsException = schema.new({
-    id = id.from(_N, "TooManyTagsException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "TooManyTagsException", "message"),
+            id = id.from(_N, "RepositoryPolicyNotFoundException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -814,22 +1479,6 @@ M.DeleteRepositoryOutput = schema.new({
     },
 })
 
-M.RepositoryNotEmptyException = schema.new({
-    id = id.from(_N, "RepositoryNotEmptyException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "RepositoryNotEmptyException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.DeleteRepositoryPolicyInput = schema.new({
     id = id.from(_N, "DeleteRepositoryPolicyRequest"),
     type = "structure",
@@ -877,34 +1526,12 @@ M.DeleteRepositoryPolicyOutput = schema.new({
     },
 })
 
-M.RepositoryPolicyNotFoundException = schema.new({
-    id = id.from(_N, "RepositoryPolicyNotFoundException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "RepositoryPolicyNotFoundException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.DescribeImagesInput = schema.new({
-    id = id.from(_N, "DescribeImagesRequest"),
+M.DescribeEntitledImagesInput = schema.new({
+    id = id.from(_N, "DescribeEntitledImagesRequest"),
     type = "structure",
     members = {
-        registryId = schema.new({
-            id = id.from(_N, "DescribeImagesInput", "registryId"),
-            type = "string",
-            name = "registryId",
-            target_id = prelude.String.id,
-        }),
         repositoryName = schema.new({
-            id = id.from(_N, "DescribeImagesInput", "repositoryName"),
+            id = id.from(_N, "DescribeEntitledImagesInput", "repositoryName"),
             type = "string",
             name = "repositoryName",
             target_id = prelude.String.id,
@@ -912,21 +1539,30 @@ M.DescribeImagesInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        registryAlias = schema.new({
+            id = id.from(_N, "DescribeEntitledImagesInput", "registryAlias"),
+            type = "string",
+            name = "registryAlias",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
         imageIds = schema.new({
-            id = id.from(_N, "DescribeImagesInput", "imageIds"),
+            id = id.from(_N, "DescribeEntitledImagesInput", "imageIds"),
             type = "list",
             name = "imageIds",
             target_id = prelude.Document.id,
             list_member = M.ImageIdentifier,
         }),
         nextToken = schema.new({
-            id = id.from(_N, "DescribeImagesInput", "nextToken"),
+            id = id.from(_N, "DescribeEntitledImagesInput", "nextToken"),
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
         }),
         maxResults = schema.new({
-            id = id.from(_N, "DescribeImagesInput", "maxResults"),
+            id = id.from(_N, "DescribeEntitledImagesInput", "maxResults"),
             type = "integer",
             name = "maxResults",
             target_id = prelude.Integer.id,
@@ -934,77 +1570,114 @@ M.DescribeImagesInput = schema.new({
     },
 })
 
-M.ImageDetail = schema.new({
-    id = id.from(_N, "ImageDetail"),
+M.EntitledImageDetail = schema.new({
+    id = id.from(_N, "EntitledImageDetail"),
     type = "structure",
     members = {
-        registryId = schema.new({
-            id = id.from(_N, "ImageDetail", "registryId"),
-            type = "string",
-            name = "registryId",
-            target_id = prelude.String.id,
-        }),
         repositoryName = schema.new({
-            id = id.from(_N, "ImageDetail", "repositoryName"),
+            id = id.from(_N, "EntitledImageDetail", "repositoryName"),
             type = "string",
             name = "repositoryName",
             target_id = prelude.String.id,
         }),
         imageDigest = schema.new({
-            id = id.from(_N, "ImageDetail", "imageDigest"),
+            id = id.from(_N, "EntitledImageDetail", "imageDigest"),
             type = "string",
             name = "imageDigest",
             target_id = prelude.String.id,
         }),
         imageTags = schema.new({
-            id = id.from(_N, "ImageDetail", "imageTags"),
+            id = id.from(_N, "EntitledImageDetail", "imageTags"),
             type = "list",
             name = "imageTags",
             target_id = prelude.Document.id,
             list_member = prelude.String,
         }),
         imageSizeInBytes = schema.new({
-            id = id.from(_N, "ImageDetail", "imageSizeInBytes"),
+            id = id.from(_N, "EntitledImageDetail", "imageSizeInBytes"),
             type = "long",
             name = "imageSizeInBytes",
             target_id = prelude.Long.id,
         }),
         imagePushedAt = schema.new({
-            id = id.from(_N, "ImageDetail", "imagePushedAt"),
+            id = id.from(_N, "EntitledImageDetail", "imagePushedAt"),
             type = "timestamp",
             name = "imagePushedAt",
             target_id = prelude.Timestamp.id,
         }),
         imageManifestMediaType = schema.new({
-            id = id.from(_N, "ImageDetail", "imageManifestMediaType"),
+            id = id.from(_N, "EntitledImageDetail", "imageManifestMediaType"),
             type = "string",
             name = "imageManifestMediaType",
             target_id = prelude.String.id,
         }),
         artifactMediaType = schema.new({
-            id = id.from(_N, "ImageDetail", "artifactMediaType"),
+            id = id.from(_N, "EntitledImageDetail", "artifactMediaType"),
             type = "string",
             name = "artifactMediaType",
+            target_id = prelude.String.id,
+        }),
+        imageStatus = schema.new({
+            id = id.from(_N, "EntitledImageDetail", "imageStatus"),
+            type = "string",
+            name = "imageStatus",
+            target_id = prelude.String.id,
+        }),
+        scheduledDeletionAt = schema.new({
+            id = id.from(_N, "EntitledImageDetail", "scheduledDeletionAt"),
+            type = "timestamp",
+            name = "scheduledDeletionAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.DescribeEntitledImagesOutput = schema.new({
+    id = id.from(_N, "DescribeEntitledImagesResponse"),
+    type = "structure",
+    members = {
+        repositoryName = schema.new({
+            id = id.from(_N, "DescribeEntitledImagesOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        registryAlias = schema.new({
+            id = id.from(_N, "DescribeEntitledImagesOutput", "registryAlias"),
+            type = "string",
+            name = "registryAlias",
+            target_id = prelude.String.id,
+        }),
+        imageDetails = schema.new({
+            id = id.from(_N, "DescribeEntitledImagesOutput", "imageDetails"),
+            type = "list",
+            name = "imageDetails",
+            target_id = prelude.Document.id,
+            list_member = M.EntitledImageDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribeEntitledImagesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
             target_id = prelude.String.id,
         }),
     },
 })
 
-M.DescribeImagesOutput = schema.new({
-    id = id.from(_N, "DescribeImagesResponse"),
+M.EntitlementNotFoundException = schema.new({
+    id = id.from(_N, "EntitlementNotFoundException"),
     type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
     members = {
-        imageDetails = schema.new({
-            id = id.from(_N, "DescribeImagesOutput", "imageDetails"),
-            type = "list",
-            name = "imageDetails",
-            target_id = prelude.Document.id,
-            list_member = M.ImageDetail,
-        }),
-        nextToken = schema.new({
-            id = id.from(_N, "DescribeImagesOutput", "nextToken"),
+        message = schema.new({
+            id = id.from(_N, "EntitlementNotFoundException", "message"),
             type = "string",
-            name = "nextToken",
+            name = "message",
             target_id = prelude.String.id,
         }),
     },
@@ -1026,18 +1699,12 @@ M.ImageNotFoundException = schema.new({
     },
 })
 
-M.DescribeImageTagsInput = schema.new({
-    id = id.from(_N, "DescribeImageTagsRequest"),
+M.DescribeEntitledImageTagsInput = schema.new({
+    id = id.from(_N, "DescribeEntitledImageTagsRequest"),
     type = "structure",
     members = {
-        registryId = schema.new({
-            id = id.from(_N, "DescribeImageTagsInput", "registryId"),
-            type = "string",
-            name = "registryId",
-            target_id = prelude.String.id,
-        }),
         repositoryName = schema.new({
-            id = id.from(_N, "DescribeImageTagsInput", "repositoryName"),
+            id = id.from(_N, "DescribeEntitledImageTagsInput", "repositoryName"),
             type = "string",
             name = "repositoryName",
             target_id = prelude.String.id,
@@ -1045,14 +1712,23 @@ M.DescribeImageTagsInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        registryAlias = schema.new({
+            id = id.from(_N, "DescribeEntitledImageTagsInput", "registryAlias"),
+            type = "string",
+            name = "registryAlias",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
         nextToken = schema.new({
-            id = id.from(_N, "DescribeImageTagsInput", "nextToken"),
+            id = id.from(_N, "DescribeEntitledImageTagsInput", "nextToken"),
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
         }),
         maxResults = schema.new({
-            id = id.from(_N, "DescribeImageTagsInput", "maxResults"),
+            id = id.from(_N, "DescribeEntitledImageTagsInput", "maxResults"),
             type = "integer",
             name = "maxResults",
             target_id = prelude.Integer.id,
@@ -1093,6 +1769,854 @@ M.ReferencedImageDetail = schema.new({
             type = "string",
             name = "artifactMediaType",
             target_id = prelude.String.id,
+        }),
+        imageStatus = schema.new({
+            id = id.from(_N, "ReferencedImageDetail", "imageStatus"),
+            type = "string",
+            name = "imageStatus",
+            target_id = prelude.String.id,
+        }),
+        scheduledDeletionAt = schema.new({
+            id = id.from(_N, "ReferencedImageDetail", "scheduledDeletionAt"),
+            type = "timestamp",
+            name = "scheduledDeletionAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.EntitledImageTagDetail = schema.new({
+    id = id.from(_N, "EntitledImageTagDetail"),
+    type = "structure",
+    members = {
+        imageTag = schema.new({
+            id = id.from(_N, "EntitledImageTagDetail", "imageTag"),
+            type = "string",
+            name = "imageTag",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "EntitledImageTagDetail", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        imageDetail = schema.new({
+            id = id.from(_N, "EntitledImageTagDetail", "imageDetail"),
+            type = "structure",
+            name = "imageDetail",
+            target_id = id.from(_N, "ReferencedImageDetail"),
+            target = M.ReferencedImageDetail,
+        }),
+    },
+})
+
+M.DescribeEntitledImageTagsOutput = schema.new({
+    id = id.from(_N, "DescribeEntitledImageTagsResponse"),
+    type = "structure",
+    members = {
+        repositoryName = schema.new({
+            id = id.from(_N, "DescribeEntitledImageTagsOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        registryAlias = schema.new({
+            id = id.from(_N, "DescribeEntitledImageTagsOutput", "registryAlias"),
+            type = "string",
+            name = "registryAlias",
+            target_id = prelude.String.id,
+        }),
+        imageTagDetails = schema.new({
+            id = id.from(_N, "DescribeEntitledImageTagsOutput", "imageTagDetails"),
+            type = "list",
+            name = "imageTagDetails",
+            target_id = prelude.Document.id,
+            list_member = M.EntitledImageTagDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribeEntitledImageTagsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeEntitledRepositoriesInput = schema.new({
+    id = id.from(_N, "DescribeEntitledRepositoriesRequest"),
+    type = "structure",
+    members = {
+        nextToken = schema.new({
+            id = id.from(_N, "DescribeEntitledRepositoriesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "DescribeEntitledRepositoriesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.EntitledRepository = schema.new({
+    id = id.from(_N, "EntitledRepository"),
+    type = "structure",
+    members = {
+        registryAlias = schema.new({
+            id = id.from(_N, "EntitledRepository", "registryAlias"),
+            type = "string",
+            name = "registryAlias",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "EntitledRepository", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        repositoryArn = schema.new({
+            id = id.from(_N, "EntitledRepository", "repositoryArn"),
+            type = "string",
+            name = "repositoryArn",
+            target_id = prelude.String.id,
+        }),
+        repositoryUri = schema.new({
+            id = id.from(_N, "EntitledRepository", "repositoryUri"),
+            type = "string",
+            name = "repositoryUri",
+            target_id = prelude.String.id,
+        }),
+        state = schema.new({
+            id = id.from(_N, "EntitledRepository", "state"),
+            type = "string",
+            name = "state",
+            target_id = prelude.String.id,
+        }),
+        entitledViaProductId = schema.new({
+            id = id.from(_N, "EntitledRepository", "entitledViaProductId"),
+            type = "string",
+            name = "entitledViaProductId",
+            target_id = prelude.String.id,
+        }),
+        registryDisplayName = schema.new({
+            id = id.from(_N, "EntitledRepository", "registryDisplayName"),
+            type = "string",
+            name = "registryDisplayName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeEntitledRepositoriesOutput = schema.new({
+    id = id.from(_N, "DescribeEntitledRepositoriesResponse"),
+    type = "structure",
+    members = {
+        repositories = schema.new({
+            id = id.from(_N, "DescribeEntitledRepositoriesOutput", "repositories"),
+            type = "list",
+            name = "repositories",
+            target_id = prelude.Document.id,
+            list_member = M.EntitledRepository,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribeEntitledRepositoriesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeImagesInput = schema.new({
+    id = id.from(_N, "DescribeImagesRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "DescribeImagesInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "DescribeImagesInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "DescribeImagesInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
+        imageIds = schema.new({
+            id = id.from(_N, "DescribeImagesInput", "imageIds"),
+            type = "list",
+            name = "imageIds",
+            target_id = prelude.Document.id,
+            list_member = M.ImageIdentifier,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribeImagesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "DescribeImagesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ImageDetail = schema.new({
+    id = id.from(_N, "ImageDetail"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "ImageDetail", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "ImageDetail", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "ImageDetail", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
+        imageDigest = schema.new({
+            id = id.from(_N, "ImageDetail", "imageDigest"),
+            type = "string",
+            name = "imageDigest",
+            target_id = prelude.String.id,
+        }),
+        imageTags = schema.new({
+            id = id.from(_N, "ImageDetail", "imageTags"),
+            type = "list",
+            name = "imageTags",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        imageSizeInBytes = schema.new({
+            id = id.from(_N, "ImageDetail", "imageSizeInBytes"),
+            type = "long",
+            name = "imageSizeInBytes",
+            target_id = prelude.Long.id,
+        }),
+        imagePushedAt = schema.new({
+            id = id.from(_N, "ImageDetail", "imagePushedAt"),
+            type = "timestamp",
+            name = "imagePushedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        imageManifestMediaType = schema.new({
+            id = id.from(_N, "ImageDetail", "imageManifestMediaType"),
+            type = "string",
+            name = "imageManifestMediaType",
+            target_id = prelude.String.id,
+        }),
+        artifactMediaType = schema.new({
+            id = id.from(_N, "ImageDetail", "artifactMediaType"),
+            type = "string",
+            name = "artifactMediaType",
+            target_id = prelude.String.id,
+        }),
+        subjectManifestDigest = schema.new({
+            id = id.from(_N, "ImageDetail", "subjectManifestDigest"),
+            type = "string",
+            name = "subjectManifestDigest",
+            target_id = prelude.String.id,
+        }),
+        imageStatus = schema.new({
+            id = id.from(_N, "ImageDetail", "imageStatus"),
+            type = "string",
+            name = "imageStatus",
+            target_id = prelude.String.id,
+        }),
+        scheduledDeletionAt = schema.new({
+            id = id.from(_N, "ImageDetail", "scheduledDeletionAt"),
+            type = "timestamp",
+            name = "scheduledDeletionAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.DescribeImagesOutput = schema.new({
+    id = id.from(_N, "DescribeImagesResponse"),
+    type = "structure",
+    members = {
+        imageDetails = schema.new({
+            id = id.from(_N, "DescribeImagesOutput", "imageDetails"),
+            type = "list",
+            name = "imageDetails",
+            target_id = prelude.Document.id,
+            list_member = M.ImageDetail,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribeImagesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeImageScanFindingsInput = schema.new({
+    id = id.from(_N, "DescribeImageScanFindingsRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
+        imageId = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsInput", "imageId"),
+            type = "structure",
+            name = "imageId",
+            target_id = id.from(_N, "ImageIdentifier"),
+            target = M.ImageIdentifier,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.VulnerablePackage = schema.new({
+    id = id.from(_N, "VulnerablePackage"),
+    type = "structure",
+    members = {
+        arch = schema.new({
+            id = id.from(_N, "VulnerablePackage", "arch"),
+            type = "string",
+            name = "arch",
+            target_id = prelude.String.id,
+        }),
+        epoch = schema.new({
+            id = id.from(_N, "VulnerablePackage", "epoch"),
+            type = "integer",
+            name = "epoch",
+            target_id = prelude.Integer.id,
+        }),
+        filePath = schema.new({
+            id = id.from(_N, "VulnerablePackage", "filePath"),
+            type = "string",
+            name = "filePath",
+            target_id = prelude.String.id,
+        }),
+        name = schema.new({
+            id = id.from(_N, "VulnerablePackage", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        packageManager = schema.new({
+            id = id.from(_N, "VulnerablePackage", "packageManager"),
+            type = "string",
+            name = "packageManager",
+            target_id = prelude.String.id,
+        }),
+        release = schema.new({
+            id = id.from(_N, "VulnerablePackage", "release"),
+            type = "string",
+            name = "release",
+            target_id = prelude.String.id,
+        }),
+        sourceLayerHash = schema.new({
+            id = id.from(_N, "VulnerablePackage", "sourceLayerHash"),
+            type = "string",
+            name = "sourceLayerHash",
+            target_id = prelude.String.id,
+        }),
+        version = schema.new({
+            id = id.from(_N, "VulnerablePackage", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+        }),
+        fixedInVersion = schema.new({
+            id = id.from(_N, "VulnerablePackage", "fixedInVersion"),
+            type = "string",
+            name = "fixedInVersion",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PackageVulnerabilityDetails = schema.new({
+    id = id.from(_N, "PackageVulnerabilityDetails"),
+    type = "structure",
+    members = {
+        cvss = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "cvss"),
+            type = "list",
+            name = "cvss",
+            target_id = prelude.Document.id,
+            list_member = M.CvssScore,
+        }),
+        referenceUrls = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "referenceUrls"),
+            type = "list",
+            name = "referenceUrls",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        relatedVulnerabilities = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "relatedVulnerabilities"),
+            type = "list",
+            name = "relatedVulnerabilities",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        source = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "source"),
+            type = "string",
+            name = "source",
+            target_id = prelude.String.id,
+        }),
+        sourceUrl = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "sourceUrl"),
+            type = "string",
+            name = "sourceUrl",
+            target_id = prelude.String.id,
+        }),
+        vendorCreatedAt = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "vendorCreatedAt"),
+            type = "timestamp",
+            name = "vendorCreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        vendorSeverity = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "vendorSeverity"),
+            type = "string",
+            name = "vendorSeverity",
+            target_id = prelude.String.id,
+        }),
+        vendorUpdatedAt = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "vendorUpdatedAt"),
+            type = "timestamp",
+            name = "vendorUpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        vulnerabilityId = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "vulnerabilityId"),
+            type = "string",
+            name = "vulnerabilityId",
+            target_id = prelude.String.id,
+        }),
+        vulnerablePackages = schema.new({
+            id = id.from(_N, "PackageVulnerabilityDetails", "vulnerablePackages"),
+            type = "list",
+            name = "vulnerablePackages",
+            target_id = prelude.Document.id,
+            list_member = M.VulnerablePackage,
+        }),
+    },
+})
+
+M.Recommendation = schema.new({
+    id = id.from(_N, "Recommendation"),
+    type = "structure",
+    members = {
+        url = schema.new({
+            id = id.from(_N, "Recommendation", "url"),
+            type = "string",
+            name = "url",
+            target_id = prelude.String.id,
+        }),
+        text = schema.new({
+            id = id.from(_N, "Recommendation", "text"),
+            type = "string",
+            name = "text",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.Remediation = schema.new({
+    id = id.from(_N, "Remediation"),
+    type = "structure",
+    members = {
+        recommendation = schema.new({
+            id = id.from(_N, "Remediation", "recommendation"),
+            type = "structure",
+            name = "recommendation",
+            target_id = id.from(_N, "Recommendation"),
+            target = M.Recommendation,
+        }),
+    },
+})
+
+M.ResourceDetails = schema.new({
+    id = id.from(_N, "ResourceDetails"),
+    type = "structure",
+    members = {
+        containerImage = schema.new({
+            id = id.from(_N, "ResourceDetails", "containerImage"),
+            type = "structure",
+            name = "containerImage",
+            target_id = id.from(_N, "ContainerImageDetails"),
+            target = M.ContainerImageDetails,
+        }),
+    },
+})
+
+M.Resource = schema.new({
+    id = id.from(_N, "Resource"),
+    type = "structure",
+    members = {
+        details = schema.new({
+            id = id.from(_N, "Resource", "details"),
+            type = "structure",
+            name = "details",
+            target_id = id.from(_N, "ResourceDetails"),
+            target = M.ResourceDetails,
+        }),
+        type = schema.new({
+            id = id.from(_N, "Resource", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ScoreDetails = schema.new({
+    id = id.from(_N, "ScoreDetails"),
+    type = "structure",
+    members = {
+        cvss = schema.new({
+            id = id.from(_N, "ScoreDetails", "cvss"),
+            type = "structure",
+            name = "cvss",
+            target_id = id.from(_N, "CvssScoreDetails"),
+            target = M.CvssScoreDetails,
+        }),
+    },
+})
+
+M.ImageScanFinding = schema.new({
+    id = id.from(_N, "ImageScanFinding"),
+    type = "structure",
+    members = {
+        awsAccountId = schema.new({
+            id = id.from(_N, "ImageScanFinding", "awsAccountId"),
+            type = "string",
+            name = "awsAccountId",
+            target_id = prelude.String.id,
+        }),
+        findingId = schema.new({
+            id = id.from(_N, "ImageScanFinding", "findingId"),
+            type = "string",
+            name = "findingId",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "ImageScanFinding", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        firstObservedAt = schema.new({
+            id = id.from(_N, "ImageScanFinding", "firstObservedAt"),
+            type = "timestamp",
+            name = "firstObservedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        lastObservedAt = schema.new({
+            id = id.from(_N, "ImageScanFinding", "lastObservedAt"),
+            type = "timestamp",
+            name = "lastObservedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        packageVulnerabilityDetails = schema.new({
+            id = id.from(_N, "ImageScanFinding", "packageVulnerabilityDetails"),
+            type = "structure",
+            name = "packageVulnerabilityDetails",
+            target_id = id.from(_N, "PackageVulnerabilityDetails"),
+            target = M.PackageVulnerabilityDetails,
+        }),
+        remediation = schema.new({
+            id = id.from(_N, "ImageScanFinding", "remediation"),
+            type = "structure",
+            name = "remediation",
+            target_id = id.from(_N, "Remediation"),
+            target = M.Remediation,
+        }),
+        resources = schema.new({
+            id = id.from(_N, "ImageScanFinding", "resources"),
+            type = "list",
+            name = "resources",
+            target_id = prelude.Document.id,
+            list_member = M.Resource,
+        }),
+        score = schema.new({
+            id = id.from(_N, "ImageScanFinding", "score"),
+            type = "double",
+            name = "score",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        scoreDetails = schema.new({
+            id = id.from(_N, "ImageScanFinding", "scoreDetails"),
+            type = "structure",
+            name = "scoreDetails",
+            target_id = id.from(_N, "ScoreDetails"),
+            target = M.ScoreDetails,
+        }),
+        severity = schema.new({
+            id = id.from(_N, "ImageScanFinding", "severity"),
+            type = "string",
+            name = "severity",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "ImageScanFinding", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        title = schema.new({
+            id = id.from(_N, "ImageScanFinding", "title"),
+            type = "string",
+            name = "title",
+            target_id = prelude.String.id,
+        }),
+        type = schema.new({
+            id = id.from(_N, "ImageScanFinding", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "ImageScanFinding", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        fixAvailable = schema.new({
+            id = id.from(_N, "ImageScanFinding", "fixAvailable"),
+            type = "string",
+            name = "fixAvailable",
+            target_id = prelude.String.id,
+        }),
+        exploitAvailable = schema.new({
+            id = id.from(_N, "ImageScanFinding", "exploitAvailable"),
+            type = "string",
+            name = "exploitAvailable",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ImageScanFindings = schema.new({
+    id = id.from(_N, "ImageScanFindings"),
+    type = "structure",
+    members = {
+        imageScanCompletedAt = schema.new({
+            id = id.from(_N, "ImageScanFindings", "imageScanCompletedAt"),
+            type = "timestamp",
+            name = "imageScanCompletedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        vulnerabilitySourceUpdatedAt = schema.new({
+            id = id.from(_N, "ImageScanFindings", "vulnerabilitySourceUpdatedAt"),
+            type = "timestamp",
+            name = "vulnerabilitySourceUpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        findingSeverityCounts = schema.new({
+            id = id.from(_N, "ImageScanFindings", "findingSeverityCounts"),
+            type = "map",
+            name = "findingSeverityCounts",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Integer,
+        }),
+        findings = schema.new({
+            id = id.from(_N, "ImageScanFindings", "findings"),
+            type = "list",
+            name = "findings",
+            target_id = prelude.Document.id,
+            list_member = M.ImageScanFinding,
+        }),
+    },
+})
+
+M.ImageScanStatus = schema.new({
+    id = id.from(_N, "ImageScanStatus"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "ImageScanStatus", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "ImageScanStatus", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeImageScanFindingsOutput = schema.new({
+    id = id.from(_N, "DescribeImageScanFindingsResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        imageId = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsOutput", "imageId"),
+            type = "structure",
+            name = "imageId",
+            target_id = id.from(_N, "ImageIdentifier"),
+            target = M.ImageIdentifier,
+        }),
+        imageScanStatus = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsOutput", "imageScanStatus"),
+            type = "structure",
+            name = "imageScanStatus",
+            target_id = id.from(_N, "ImageScanStatus"),
+            target = M.ImageScanStatus,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        imageScanFindings = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsOutput", "imageScanFindings"),
+            type = "structure",
+            name = "imageScanFindings",
+            target_id = id.from(_N, "ImageScanFindings"),
+            target = M.ImageScanFindings,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribeImageScanFindingsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ScanNotFoundException = schema.new({
+    id = id.from(_N, "ScanNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ScanNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeImageTagsInput = schema.new({
+    id = id.from(_N, "DescribeImageTagsRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "DescribeImageTagsInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "DescribeImageTagsInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "DescribeImageTagsInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribeImageTagsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "DescribeImageTagsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
         }),
     },
 })
@@ -1136,6 +2660,61 @@ M.DescribeImageTagsOutput = schema.new({
         }),
         nextToken = schema.new({
             id = id.from(_N, "DescribeImageTagsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribePremiumRepositoriesInput = schema.new({
+    id = id.from(_N, "DescribePremiumRepositoriesRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "DescribePremiumRepositoriesInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryNames = schema.new({
+            id = id.from(_N, "DescribePremiumRepositoriesInput", "repositoryNames"),
+            type = "list",
+            name = "repositoryNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "DescribePremiumRepositoriesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribePremiumRepositoriesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribePremiumRepositoriesOutput = schema.new({
+    id = id.from(_N, "DescribePremiumRepositoriesResponse"),
+    type = "structure",
+    members = {
+        repositories = schema.new({
+            id = id.from(_N, "DescribePremiumRepositoriesOutput", "repositories"),
+            type = "list",
+            name = "repositories",
+            target_id = prelude.Document.id,
+            list_member = M.PremiumRepository,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "DescribePremiumRepositoriesOutput", "nextToken"),
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
@@ -1257,6 +2836,18 @@ M.Registry = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        premiumStatus = schema.new({
+            id = id.from(_N, "Registry", "premiumStatus"),
+            type = "string",
+            name = "premiumStatus",
+            target_id = prelude.String.id,
+        }),
+        premiumRegistryUri = schema.new({
+            id = id.from(_N, "Registry", "premiumRegistryUri"),
+            type = "string",
+            name = "premiumRegistryUri",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1335,6 +2926,92 @@ M.DescribeRepositoriesOutput = schema.new({
     },
 })
 
+M.DisassociateRepositoriesInput = schema.new({
+    id = id.from(_N, "DisassociateRepositoriesRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        associatedRepositoryName = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesInput", "associatedRepositoryName"),
+            type = "string",
+            name = "associatedRepositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        associatedRepositoryType = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesInput", "associatedRepositoryType"),
+            type = "string",
+            name = "associatedRepositoryType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociateRepositoriesOutput = schema.new({
+    id = id.from(_N, "DisassociateRepositoriesResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesOutput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
+        associatedRepositoryName = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesOutput", "associatedRepositoryName"),
+            type = "string",
+            name = "associatedRepositoryName",
+            target_id = prelude.String.id,
+        }),
+        associatedRepositoryType = schema.new({
+            id = id.from(_N, "DisassociateRepositoriesOutput", "associatedRepositoryType"),
+            type = "string",
+            name = "associatedRepositoryType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.GetAuthorizationTokenInput = schema.new({
     id = id.from(_N, "GetAuthorizationTokenRequest"),
     type = "structure",
@@ -1354,6 +3031,174 @@ M.GetAuthorizationTokenOutput = schema.new({
     },
 })
 
+M.GetDownloadUrlForPublisherReportInput = schema.new({
+    id = id.from(_N, "GetDownloadUrlForPublisherReportRequest"),
+    type = "structure",
+    members = {
+        reportId = schema.new({
+            id = id.from(_N, "GetDownloadUrlForPublisherReportInput", "reportId"),
+            type = "string",
+            name = "reportId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetDownloadUrlForPublisherReportOutput = schema.new({
+    id = id.from(_N, "GetDownloadUrlForPublisherReportResponse"),
+    type = "structure",
+    members = {
+        reportId = schema.new({
+            id = id.from(_N, "GetDownloadUrlForPublisherReportOutput", "reportId"),
+            type = "string",
+            name = "reportId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        downloadUrl = schema.new({
+            id = id.from(_N, "GetDownloadUrlForPublisherReportOutput", "downloadUrl"),
+            type = "string",
+            name = "downloadUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PublisherReportNotFoundException = schema.new({
+    id = id.from(_N, "PublisherReportNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "PublisherReportNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetPremiumRepositoryCatalogDataInput = schema.new({
+    id = id.from(_N, "GetPremiumRepositoryCatalogDataRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryCatalogDataInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryCatalogDataInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetPremiumRepositoryCatalogDataOutput = schema.new({
+    id = id.from(_N, "GetPremiumRepositoryCatalogDataResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryCatalogDataOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryCatalogDataOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        catalogData = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryCatalogDataOutput", "catalogData"),
+            type = "structure",
+            name = "catalogData",
+            target_id = id.from(_N, "RepositoryCatalogData"),
+            target = M.RepositoryCatalogData,
+        }),
+    },
+})
+
+M.RepositoryCatalogDataNotFoundException = schema.new({
+    id = id.from(_N, "RepositoryCatalogDataNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "RepositoryCatalogDataNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetPremiumRepositoryPolicyInput = schema.new({
+    id = id.from(_N, "GetPremiumRepositoryPolicyRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryPolicyInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryPolicyInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetPremiumRepositoryPolicyOutput = schema.new({
+    id = id.from(_N, "GetPremiumRepositoryPolicyResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryPolicyOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryPolicyOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        policyText = schema.new({
+            id = id.from(_N, "GetPremiumRepositoryPolicyOutput", "policyText"),
+            type = "string",
+            name = "policyText",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.GetRegistryCatalogDataInput = schema.new({
     id = id.from(_N, "GetRegistryCatalogDataRequest"),
     type = "structure",
@@ -1367,6 +3212,18 @@ M.RegistryCatalogData = schema.new({
             id = id.from(_N, "RegistryCatalogData", "displayName"),
             type = "string",
             name = "displayName",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "RegistryCatalogData", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        logoUrl = schema.new({
+            id = id.from(_N, "RegistryCatalogData", "logoUrl"),
+            type = "string",
+            name = "logoUrl",
             target_id = prelude.String.id,
         }),
     },
@@ -1421,22 +3278,6 @@ M.GetRepositoryCatalogDataOutput = schema.new({
             name = "catalogData",
             target_id = id.from(_N, "RepositoryCatalogData"),
             target = M.RepositoryCatalogData,
-        }),
-    },
-})
-
-M.RepositoryCatalogDataNotFoundException = schema.new({
-    id = id.from(_N, "RepositoryCatalogDataNotFoundException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "RepositoryCatalogDataNotFoundException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
         }),
     },
 })
@@ -1504,6 +3345,12 @@ M.Image = schema.new({
             name = "repositoryName",
             target_id = prelude.String.id,
         }),
+        repositoryType = schema.new({
+            id = id.from(_N, "Image", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
         imageId = schema.new({
             id = id.from(_N, "Image", "imageId"),
             type = "structure",
@@ -1521,6 +3368,12 @@ M.Image = schema.new({
             id = id.from(_N, "Image", "imageManifestMediaType"),
             type = "string",
             name = "imageManifestMediaType",
+            target_id = prelude.String.id,
+        }),
+        subjectManifestDigest = schema.new({
+            id = id.from(_N, "Image", "subjectManifestDigest"),
+            type = "string",
+            name = "subjectManifestDigest",
             target_id = prelude.String.id,
         }),
     },
@@ -1592,6 +3445,12 @@ M.InitiateLayerUploadInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "InitiateLayerUploadInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1671,6 +3530,147 @@ M.LayersNotFoundException = schema.new({
     },
 })
 
+M.ListPublisherReportsInput = schema.new({
+    id = id.from(_N, "ListPublisherReportsRequest"),
+    type = "structure",
+    members = {
+        reportType = schema.new({
+            id = id.from(_N, "ListPublisherReportsInput", "reportType"),
+            type = "string",
+            name = "reportType",
+            target_id = prelude.String.id,
+        }),
+        granularity = schema.new({
+            id = id.from(_N, "ListPublisherReportsInput", "granularity"),
+            type = "string",
+            name = "granularity",
+            target_id = prelude.String.id,
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListPublisherReportsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListPublisherReportsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PublisherReportPeriod = schema.new({
+    id = id.from(_N, "PublisherReportPeriod"),
+    type = "structure",
+    members = {
+        startDate = schema.new({
+            id = id.from(_N, "PublisherReportPeriod", "startDate"),
+            type = "string",
+            name = "startDate",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        endDate = schema.new({
+            id = id.from(_N, "PublisherReportPeriod", "endDate"),
+            type = "string",
+            name = "endDate",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PublisherReport = schema.new({
+    id = id.from(_N, "PublisherReport"),
+    type = "structure",
+    members = {
+        reportId = schema.new({
+            id = id.from(_N, "PublisherReport", "reportId"),
+            type = "string",
+            name = "reportId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        reportType = schema.new({
+            id = id.from(_N, "PublisherReport", "reportType"),
+            type = "string",
+            name = "reportType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        granularity = schema.new({
+            id = id.from(_N, "PublisherReport", "granularity"),
+            type = "string",
+            name = "granularity",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        period = schema.new({
+            id = id.from(_N, "PublisherReport", "period"),
+            type = "structure",
+            name = "period",
+            target_id = id.from(_N, "PublisherReportPeriod"),
+            target = M.PublisherReportPeriod,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        sizeInBytes = schema.new({
+            id = id.from(_N, "PublisherReport", "sizeInBytes"),
+            type = "long",
+            name = "sizeInBytes",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "PublisherReport", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListPublisherReportsOutput = schema.new({
+    id = id.from(_N, "ListPublisherReportsResponse"),
+    type = "structure",
+    members = {
+        reports = schema.new({
+            id = id.from(_N, "ListPublisherReportsOutput", "reports"),
+            type = "list",
+            name = "reports",
+            target_id = prelude.Document.id,
+            list_member = M.PublisherReport,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListPublisherReportsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListTagsForResourceInput = schema.new({
     id = id.from(_N, "ListTagsForResourceRequest"),
     type = "structure",
@@ -1719,6 +3719,12 @@ M.PutImageInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "PutImageInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
         }),
         imageManifest = schema.new({
             id = id.from(_N, "PutImageInput", "imageManifest"),
@@ -1780,6 +3786,122 @@ M.ReferencedImagesNotFoundException = schema.new({
     },
 })
 
+M.PutPremiumRepositoryCatalogDataInput = schema.new({
+    id = id.from(_N, "PutPremiumRepositoryCatalogDataRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryCatalogDataInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryCatalogDataInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        catalogData = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryCatalogDataInput", "catalogData"),
+            type = "structure",
+            name = "catalogData",
+            target_id = id.from(_N, "RepositoryCatalogDataInput"),
+            target = M.RepositoryCatalogDataInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutPremiumRepositoryCatalogDataOutput = schema.new({
+    id = id.from(_N, "PutPremiumRepositoryCatalogDataResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryCatalogDataOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryCatalogDataOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        catalogData = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryCatalogDataOutput", "catalogData"),
+            type = "structure",
+            name = "catalogData",
+            target_id = id.from(_N, "RepositoryCatalogData"),
+            target = M.RepositoryCatalogData,
+        }),
+    },
+})
+
+M.PutPremiumRepositoryProductsInput = schema.new({
+    id = id.from(_N, "PutPremiumRepositoryProductsRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryProductsInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryProductsInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        marketplaceProducts = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryProductsInput", "marketplaceProducts"),
+            type = "list",
+            name = "marketplaceProducts",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutPremiumRepositoryProductsOutput = schema.new({
+    id = id.from(_N, "PutPremiumRepositoryProductsResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryProductsOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryProductsOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        marketplaceProducts = schema.new({
+            id = id.from(_N, "PutPremiumRepositoryProductsOutput", "marketplaceProducts"),
+            type = "list",
+            name = "marketplaceProducts",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.PutRegistryCatalogDataInput = schema.new({
     id = id.from(_N, "PutRegistryCatalogDataRequest"),
     type = "structure",
@@ -1789,6 +3911,18 @@ M.PutRegistryCatalogDataInput = schema.new({
             type = "string",
             name = "displayName",
             target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "PutRegistryCatalogDataInput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        logoImageBlob = schema.new({
+            id = id.from(_N, "PutRegistryCatalogDataInput", "logoImageBlob"),
+            type = "blob",
+            name = "logoImageBlob",
+            target_id = prelude.Blob.id,
         }),
     },
 })
@@ -1856,6 +3990,165 @@ M.PutRepositoryCatalogDataOutput = schema.new({
     },
 })
 
+M.SetImageStatusInput = schema.new({
+    id = id.from(_N, "SetImageStatusRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "SetImageStatusInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "SetImageStatusInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "SetImageStatusInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        imageId = schema.new({
+            id = id.from(_N, "SetImageStatusInput", "imageId"),
+            type = "structure",
+            name = "imageId",
+            target_id = id.from(_N, "ImageIdentifier"),
+            target = M.ImageIdentifier,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "SetImageStatusInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        deprecationPeriodDays = schema.new({
+            id = id.from(_N, "SetImageStatusInput", "deprecationPeriodDays"),
+            type = "integer",
+            name = "deprecationPeriodDays",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.SetImageStatusOutput = schema.new({
+    id = id.from(_N, "SetImageStatusResponse"),
+    type = "structure",
+    members = {
+        repositoryName = schema.new({
+            id = id.from(_N, "SetImageStatusOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "SetImageStatusOutput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
+        imageId = schema.new({
+            id = id.from(_N, "SetImageStatusOutput", "imageId"),
+            type = "structure",
+            name = "imageId",
+            target_id = id.from(_N, "ImageIdentifier"),
+            target = M.ImageIdentifier,
+        }),
+        status = schema.new({
+            id = id.from(_N, "SetImageStatusOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        scheduledDeletionAt = schema.new({
+            id = id.from(_N, "SetImageStatusOutput", "scheduledDeletionAt"),
+            type = "timestamp",
+            name = "scheduledDeletionAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.SetPremiumRepositoryPolicyInput = schema.new({
+    id = id.from(_N, "SetPremiumRepositoryPolicyRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "SetPremiumRepositoryPolicyInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "SetPremiumRepositoryPolicyInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        policyText = schema.new({
+            id = id.from(_N, "SetPremiumRepositoryPolicyInput", "policyText"),
+            type = "string",
+            name = "policyText",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        force = schema.new({
+            id = id.from(_N, "SetPremiumRepositoryPolicyInput", "force"),
+            type = "boolean",
+            name = "force",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+    },
+})
+
+M.SetPremiumRepositoryPolicyOutput = schema.new({
+    id = id.from(_N, "SetPremiumRepositoryPolicyResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "SetPremiumRepositoryPolicyOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "SetPremiumRepositoryPolicyOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        policyText = schema.new({
+            id = id.from(_N, "SetPremiumRepositoryPolicyOutput", "policyText"),
+            type = "string",
+            name = "policyText",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.SetRepositoryPolicyInput = schema.new({
     id = id.from(_N, "SetRepositoryPolicyRequest"),
     type = "structure",
@@ -1916,6 +4209,77 @@ M.SetRepositoryPolicyOutput = schema.new({
             id = id.from(_N, "SetRepositoryPolicyOutput", "policyText"),
             type = "string",
             name = "policyText",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SetRepositoryStateInput = schema.new({
+    id = id.from(_N, "SetRepositoryStateRequest"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "SetRepositoryStateInput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "SetRepositoryStateInput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "SetRepositoryStateInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        state = schema.new({
+            id = id.from(_N, "SetRepositoryStateInput", "state"),
+            type = "string",
+            name = "state",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SetRepositoryStateOutput = schema.new({
+    id = id.from(_N, "SetRepositoryStateResponse"),
+    type = "structure",
+    members = {
+        registryId = schema.new({
+            id = id.from(_N, "SetRepositoryStateOutput", "registryId"),
+            type = "string",
+            name = "registryId",
+            target_id = prelude.String.id,
+        }),
+        repositoryName = schema.new({
+            id = id.from(_N, "SetRepositoryStateOutput", "repositoryName"),
+            type = "string",
+            name = "repositoryName",
+            target_id = prelude.String.id,
+        }),
+        repositoryType = schema.new({
+            id = id.from(_N, "SetRepositoryStateOutput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
+        state = schema.new({
+            id = id.from(_N, "SetRepositoryStateOutput", "state"),
+            type = "string",
+            name = "state",
             target_id = prelude.String.id,
         }),
     },
@@ -2002,6 +4366,12 @@ M.UploadLayerPartInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        repositoryType = schema.new({
+            id = id.from(_N, "UploadLayerPartInput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
         uploadId = schema.new({
             id = id.from(_N, "UploadLayerPartInput", "uploadId"),
             type = "string",
@@ -2057,6 +4427,12 @@ M.UploadLayerPartOutput = schema.new({
             name = "repositoryName",
             target_id = prelude.String.id,
         }),
+        repositoryType = schema.new({
+            id = id.from(_N, "UploadLayerPartOutput", "repositoryType"),
+            type = "string",
+            name = "repositoryType",
+            target_id = prelude.String.id,
+        }),
         uploadId = schema.new({
             id = id.from(_N, "UploadLayerPartOutput", "uploadId"),
             type = "string",
@@ -2097,6 +4473,17 @@ M.Service = schema.service({
     },
 })
 
+M.AssociateRepositories = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "AssociateRepositories"),
+    input = M.AssociateRepositoriesInput,
+    output = M.AssociateRepositoriesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.BatchCheckLayerAvailability = schema.operation({
     id = id.from("com.amazonaws.ecrpublic", "BatchCheckLayerAvailability"),
     input = M.BatchCheckLayerAvailabilityInput,
@@ -2130,10 +4517,43 @@ M.CompleteLayerUpload = schema.operation({
     },
 })
 
+M.CreatePremiumRepository = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "CreatePremiumRepository"),
+    input = M.CreatePremiumRepositoryInput,
+    output = M.CreatePremiumRepositoryOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateRepository = schema.operation({
     id = id.from("com.amazonaws.ecrpublic", "CreateRepository"),
     input = M.CreateRepositoryInput,
     output = M.CreateRepositoryOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeletePremiumRepository = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "DeletePremiumRepository"),
+    input = M.DeletePremiumRepositoryInput,
+    output = M.DeletePremiumRepositoryOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeletePremiumRepositoryPolicy = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "DeletePremiumRepositoryPolicy"),
+    input = M.DeletePremiumRepositoryPolicyInput,
+    output = M.DeletePremiumRepositoryPolicyOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -2163,6 +4583,39 @@ M.DeleteRepositoryPolicy = schema.operation({
     },
 })
 
+M.DescribeEntitledImages = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "DescribeEntitledImages"),
+    input = M.DescribeEntitledImagesInput,
+    output = M.DescribeEntitledImagesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeEntitledImageTags = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "DescribeEntitledImageTags"),
+    input = M.DescribeEntitledImageTagsInput,
+    output = M.DescribeEntitledImageTagsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeEntitledRepositories = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "DescribeEntitledRepositories"),
+    input = M.DescribeEntitledRepositoriesInput,
+    output = M.DescribeEntitledRepositoriesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DescribeImages = schema.operation({
     id = id.from("com.amazonaws.ecrpublic", "DescribeImages"),
     input = M.DescribeImagesInput,
@@ -2174,10 +4627,32 @@ M.DescribeImages = schema.operation({
     },
 })
 
+M.DescribeImageScanFindings = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "DescribeImageScanFindings"),
+    input = M.DescribeImageScanFindingsInput,
+    output = M.DescribeImageScanFindingsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DescribeImageTags = schema.operation({
     id = id.from("com.amazonaws.ecrpublic", "DescribeImageTags"),
     input = M.DescribeImageTagsInput,
     output = M.DescribeImageTagsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribePremiumRepositories = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "DescribePremiumRepositories"),
+    input = M.DescribePremiumRepositoriesInput,
+    output = M.DescribePremiumRepositoriesOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -2207,10 +4682,54 @@ M.DescribeRepositories = schema.operation({
     },
 })
 
+M.DisassociateRepositories = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "DisassociateRepositories"),
+    input = M.DisassociateRepositoriesInput,
+    output = M.DisassociateRepositoriesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetAuthorizationToken = schema.operation({
     id = id.from("com.amazonaws.ecrpublic", "GetAuthorizationToken"),
     input = M.GetAuthorizationTokenInput,
     output = M.GetAuthorizationTokenOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetDownloadUrlForPublisherReport = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "GetDownloadUrlForPublisherReport"),
+    input = M.GetDownloadUrlForPublisherReportInput,
+    output = M.GetDownloadUrlForPublisherReportOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetPremiumRepositoryCatalogData = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "GetPremiumRepositoryCatalogData"),
+    input = M.GetPremiumRepositoryCatalogDataInput,
+    output = M.GetPremiumRepositoryCatalogDataOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetPremiumRepositoryPolicy = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "GetPremiumRepositoryPolicy"),
+    input = M.GetPremiumRepositoryPolicyInput,
+    output = M.GetPremiumRepositoryPolicyOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -2262,6 +4781,17 @@ M.InitiateLayerUpload = schema.operation({
     },
 })
 
+M.ListPublisherReports = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "ListPublisherReports"),
+    input = M.ListPublisherReportsInput,
+    output = M.ListPublisherReportsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListTagsForResource = schema.operation({
     id = id.from("com.amazonaws.ecrpublic", "ListTagsForResource"),
     input = M.ListTagsForResourceInput,
@@ -2277,6 +4807,28 @@ M.PutImage = schema.operation({
     id = id.from("com.amazonaws.ecrpublic", "PutImage"),
     input = M.PutImageInput,
     output = M.PutImageOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutPremiumRepositoryCatalogData = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "PutPremiumRepositoryCatalogData"),
+    input = M.PutPremiumRepositoryCatalogDataInput,
+    output = M.PutPremiumRepositoryCatalogDataOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutPremiumRepositoryProducts = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "PutPremiumRepositoryProducts"),
+    input = M.PutPremiumRepositoryProductsInput,
+    output = M.PutPremiumRepositoryProductsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -2306,10 +4858,43 @@ M.PutRepositoryCatalogData = schema.operation({
     },
 })
 
+M.SetImageStatus = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "SetImageStatus"),
+    input = M.SetImageStatusInput,
+    output = M.SetImageStatusOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.SetPremiumRepositoryPolicy = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "SetPremiumRepositoryPolicy"),
+    input = M.SetPremiumRepositoryPolicyInput,
+    output = M.SetPremiumRepositoryPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.SetRepositoryPolicy = schema.operation({
     id = id.from("com.amazonaws.ecrpublic", "SetRepositoryPolicy"),
     input = M.SetRepositoryPolicyInput,
     output = M.SetRepositoryPolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.SetRepositoryState = schema.operation({
+    id = id.from("com.amazonaws.ecrpublic", "SetRepositoryState"),
+    input = M.SetRepositoryStateInput,
+    output = M.SetRepositoryStateOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

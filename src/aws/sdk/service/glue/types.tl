@@ -245,10 +245,90 @@ local record M
         Content: string
     end
 
-    -- A reference to a form type that is included in an asset type.
-    record AssetTypeFormReference
-        -- The identifier of the referenced form type.
+    -- A form to set on an asset, consisting of the form type identifier and its JSON content.
+    record AssetFormInput
+        -- The identifier of the form type that defines this form's schema. This field is required.
         FormTypeIdentifier: string
+        -- The JSON content of the form, conforming to the schema of the specified form type.
+        Content: string
+    end
+
+    enum ExportSetting
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- The export setting for asset metadata.
+    record AssetsExport
+        -- Whether asset metadata is exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        S3TablesExport: string
+    end
+
+    enum ExportStatus
+        "ENABLING"
+        "ENABLED"
+        "DISABLING"
+        "DISABLED"
+        "FAILED"
+    end
+
+    -- The state of an export to S3 Tables. Glue sets this state.
+    record S3TablesExportState
+        -- The current status of the export. Valid values are ENABLING, ENABLED, DISABLING, DISABLED, and FAILED.
+        Status: string
+    end
+
+    -- The export setting and current export state for asset metadata.
+    record AssetsExportResult
+        -- Whether asset metadata is exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        S3TablesExport: string
+        -- The current state of the asset metadata export to S3 Tables.
+        S3TablesExportState: S3TablesExportState
+    end
+
+    -- Contains details about an error.
+    record ErrorDetail
+        -- The code associated with this error.
+        ErrorCode: string
+        -- A message describing the error.
+        ErrorMessage: string
+    end
+
+    enum CrawlerProvisioningStatus
+        "PROVISIONING"
+        "PROVISIONED"
+        "FAILED"
+    end
+
+    -- Details of a crawler that Glue creates and manages to synchronize a federated catalog.
+    record ManagedCrawlerDetails
+        -- The ARN of the managed crawler.
+        CrawlerArn: string
+        -- The provisioning status of the managed crawler: PROVISIONING, PROVISIONED, or FAILED.
+        Status: string
+        -- The error that occurred when provisioning the managed crawler failed.
+        Error: ErrorDetail
+    end
+
+    enum SyncStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- Configuration for synchronizing assets from the external data source.
+    record AssetsSyncConfiguration
+        -- Whether assets synchronization is ENABLED or DISABLED.
+        Status: string
+        -- How often assets are synchronized, in minutes. The minimum is 1440 (one day) and the maximum is 10080 (seven days).
+        RefreshIntervalMinutes: number
+        -- Details of the managed crawler that performs assets synchronization.
+        ManagedCrawlerDetails: ManagedCrawlerDetails
+    end
+
+    -- A form that is included in an asset type, identified by the form type that defines its schema.
+    record AssetTypeFormOutput
+        -- The identifier of the form type that defines the form's schema.
+        FormTypeId: string
     end
 
     -- A summary of an asset type.
@@ -274,11 +354,11 @@ local record M
 
     record AssociateGlossaryTermsOutput
         -- The unique identifier of the asset.
-        AssetIdentifier: string
+        AssetId: string
         -- The name of the iterable form, if the association targets an item.
         IterableFormName: string
         -- The identifier of the item within the iterable form, if applicable.
-        ItemIdentifier: string
+        ItemId: string
         -- The glossary terms now associated with the asset.
         GlossaryTerms: {string}
     end
@@ -424,19 +504,30 @@ local record M
         "IAM"
     end
 
+    enum OAuth2GrantType
+        "AUTHORIZATION_CODE"
+        "CLIENT_CREDENTIALS"
+        "JWT_BEARER"
+        "REFRESH_TOKEN"
+        "TOKEN_EXCHANGE"
+    end
+
+    -- Credential broker settings used to obtain OAuth tokens for a connection.
+    record CredentialBrokerProperties
+        -- The Amazon Resource Name (ARN) of the credential broker OAuth credential provider used to obtain credentials for this connection.
+        CredentialProviderArn: string
+        -- The OAuth2 grant type the credential broker uses to obtain tokens. Must be one of CLIENT_CREDENTIALS, TOKEN_EXCHANGE, JWT_BEARER, or AUTHORIZATION_CODE.
+        OAuth2GrantType: string
+        -- The list of OAuth scopes requested from the credential broker. If omitted, the credential provider's default scopes are used.
+        Scopes: {string}
+    end
+
     -- The OAuth2 client app used for the connection.
     record OAuth2ClientApplication
         -- The client application clientID if the ClientAppType is USER_MANAGED.
         UserManagedClientApplicationClientId: string
         -- The reference to the SaaS-side client app that is Amazon Web Services managed.
         AWSManagedClientApplicationReference: string
-    end
-
-    enum OAuth2GrantType
-        "AUTHORIZATION_CODE"
-        "CLIENT_CREDENTIALS"
-        "JWT_BEARER"
-        "REFRESH_TOKEN"
     end
 
     -- A structure containing properties for OAuth2 authentication.
@@ -460,6 +551,8 @@ local record M
         -- The Amazon Resource Name (ARN) of the KMS key used to encrypt sensitive authentication information. This key is used to protect credentials
         -- and other sensitive data stored within the authentication configuration.
         KmsKeyArn: string
+        -- Credential broker settings used to obtain OAuth tokens for this connection.
+        CredentialBrokerProperties: CredentialBrokerProperties
         -- The properties for OAuth2 authentication.
         OAuth2Properties: OAuth2Properties
     end
@@ -518,6 +611,8 @@ local record M
         SecretArn: string
         -- The ARN of the KMS key used to encrypt the connection. Only taken an as input in the request and stored in the Secret Manager.
         KmsKeyArn: string
+        -- Credential broker settings used to obtain OAuth tokens for this connection.
+        CredentialBrokerProperties: CredentialBrokerProperties
         -- The credentials used when the authentication type is basic authentication.
         BasicAuthenticationCredentials: BasicAuthenticationCredentials
         -- The credentials used when the authentication type is custom authentication.
@@ -687,14 +782,6 @@ local record M
         -- A list of PartitionInput structures that define
         -- the partitions to be created.
         PartitionInputList: {PartitionInput}
-    end
-
-    -- Contains details about an error.
-    record ErrorDetail
-        -- The code associated with this error.
-        ErrorCode: string
-        -- A message describing the error.
-        ErrorMessage: string
     end
 
     -- Contains information about a partition error.
@@ -1086,6 +1173,12 @@ local record M
         EnableAdditionalMetadata: {string}
     end
 
+    -- Specifies a lineage source from which the crawler synchronizes lineage.
+    record LineageTarget
+        -- The name of the connection to use to connect to the lineage source.
+        ConnectionName: string
+    end
+
     -- Specifies an Amazon DocumentDB or MongoDB data store to crawl.
     record MongoDBTarget
         -- The name of the connection to use to connect to the Amazon DocumentDB or MongoDB target.
@@ -1132,6 +1225,8 @@ local record M
         IcebergTargets: {IcebergTarget}
         -- Specifies Apache Hudi data store targets.
         HudiTargets: {HudiTarget}
+        -- Specifies lineage targets.
+        LineageTargets: {LineageTarget}
     end
 
     -- Specifies a crawler program that examines a data source and uses classifiers to try to
@@ -1640,6 +1735,16 @@ local record M
         "R.2X"
         "R.4X"
         "R.8X"
+        "G.1X.GRAVITON"
+        "G.2X.GRAVITON"
+        "G.4X.GRAVITON"
+        "G.8X.GRAVITON"
+        "G.12X.GRAVITON"
+        "G.16X.GRAVITON"
+        "R.1X.GRAVITON"
+        "R.2X.GRAVITON"
+        "R.4X.GRAVITON"
+        "R.8X.GRAVITON"
     end
 
     -- A development endpoint where a developer can remotely debug extract, transform, and load
@@ -4754,6 +4859,26 @@ local record M
         Permissions: {string}
     end
 
+    -- Configuration for synchronizing lineage from the external data source.
+    record LineageSyncConfiguration
+        -- Whether lineage synchronization is ENABLED or DISABLED.
+        Status: string
+        -- How often lineage is synchronized, in minutes. The minimum is 1440 (one day) and the maximum is 10080 (seven days).
+        RefreshIntervalMinutes: number
+        -- Details of the managed crawler that performs lineage synchronization.
+        ManagedCrawlerDetails: ManagedCrawlerDetails
+    end
+
+    -- Configures how a federated catalog is kept in sync with its external data source.
+    record SyncConfiguration
+        -- The ARN of the IAM role that Glue assumes to synchronize the federated catalog.
+        RoleArn: string
+        -- Configuration for synchronizing assets, such as databases and tables.
+        AssetsSyncConfiguration: AssetsSyncConfiguration
+        -- Configuration for synchronizing lineage.
+        LineageSyncConfiguration: LineageSyncConfiguration
+    end
+
     -- A catalog that points to an entity outside the Glue Data Catalog.
     record FederatedCatalog
         -- A unique identifier for the federated catalog.
@@ -4763,6 +4888,8 @@ local record M
         -- The type of connection used to access the federated catalog, specifying the protocol or method for connection to the
         -- external data source.
         ConnectionType: string
+        -- Configuration for synchronizing assets and lineage from the external data source into the federated catalog.
+        SyncConfiguration: SyncConfiguration
     end
 
     enum OverwriteChildResourcePermissionsWithDefaultEnum
@@ -6931,14 +7058,6 @@ local record M
     record DeleteAssetOutput
     end
 
-    record DeleteAssetTypeInput
-        -- The identifier of the asset type to delete.
-        Identifier: string
-    end
-
-    record DeleteAssetTypeOutput
-    end
-
     record DeleteAttachmentInput
         -- The unique identifier of the asset from which to delete the attachment.
         AssetIdentifier: string
@@ -6952,11 +7071,13 @@ local record M
 
     record DeleteAttachmentOutput
         -- The unique identifier of the asset.
-        AssetIdentifier: string
+        AssetId: string
         -- The name of the iterable form, if the deletion targets an item.
         IterableFormName: string
         -- The identifier of the item within the iterable form, if applicable.
-        ItemIdentifier: string
+        ItemId: string
+        -- The name of the attachment that was deleted.
+        AttachmentName: string
     end
 
     record DeleteBlueprintInput
@@ -7922,11 +8043,11 @@ local record M
 
     record DisassociateGlossaryTermsOutput
         -- The unique identifier of the asset.
-        AssetIdentifier: string
+        AssetId: string
         -- The name of the iterable form, if the disassociation targets an item.
         IterableFormName: string
         -- The identifier of the item within the iterable form, if applicable.
-        ItemIdentifier: string
+        ItemId: string
         -- The remaining glossary terms associated with the asset.
         GlossaryTerms: {string}
     end
@@ -7977,7 +8098,7 @@ local record M
         -- The name of the asset type.
         Name: string
         -- The forms that make up the asset type, keyed by form name.
-        Forms: {string : AssetTypeFormReference}
+        Forms: {string : AssetTypeFormOutput}
     end
 
     record GetBlueprintInput
@@ -8141,6 +8262,30 @@ local record M
     record GetCatalogOutput
         -- A Catalog object. The definition of the specified catalog in the Glue Data Catalog.
         Catalog: Catalog
+    end
+
+    record GetCatalogDiscoveryInput
+    end
+
+    -- A problem with a change to the catalog discovery mode.
+    record CatalogDiscoveryError
+        -- The code that identifies the problem.
+        ErrorCode: string
+        -- A description of the problem.
+        ErrorMessage: string
+    end
+
+    enum CatalogDiscoveryMode
+        "OPTED_IN"
+        "OPTED_OUT"
+    end
+
+    -- The catalog discovery mode returned by the GetCatalogDiscovery operation.
+    record GetCatalogDiscoveryOutput
+        -- Whether business context and search is turned on for the Data Catalog. Valid values are OPTED_IN and OPTED_OUT.
+        Mode: string
+        -- The problems with the last change to the catalog discovery mode. This includes the work that Glue runs in the background after the change. The list is empty when nothing failed.
+        Errors: {CatalogDiscoveryError}
     end
 
     record GetCatalogImportStatusInput
@@ -8843,6 +8988,12 @@ local record M
         TablesUpdated: number
         -- The number of tables deleted by this crawler.
         TablesDeleted: number
+        -- The number of assets created by this crawler.
+        AssetsCreated: number
+        -- The number of assets updated by this crawler.
+        AssetsUpdated: number
+        -- The number of assets deleted by this crawler.
+        AssetsDeleted: number
     end
 
     record GetCrawlerMetricsOutput
@@ -9039,6 +9190,22 @@ local record M
     record GetDataCatalogExportConfigurationInput
     end
 
+    -- The export setting and current export state for data quality results.
+    record DataQualityExportResult
+        -- Whether data quality results are exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        S3TablesExport: string
+        -- The current state of the data quality results export to S3 Tables. Data quality results are exported as they are produced, so this export has no ENABLING state.
+        S3TablesExportState: S3TablesExportState
+    end
+
+    -- The export setting and current export state for lineage events.
+    record LineageExportResult
+        -- Whether lineage events are exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        S3TablesExport: string
+        -- The current state of the lineage events export to S3 Tables.
+        S3TablesExportState: S3TablesExportState
+    end
+
     -- The encryption configuration for exported data catalog metadata.
     record ExportEncryptionConfiguration
         -- The server-side encryption algorithm used for the exported data. Valid values are AES256 and aws:kms.
@@ -9047,33 +9214,28 @@ local record M
         KmsKeyArn: string
     end
 
-    enum ExportSetting
-        "ENABLED"
-        "DISABLED"
-    end
-
-    enum ExportStatus
-        "ENABLING"
-        "ENABLED"
-        "DISABLING"
-        "DISABLED"
-        "FAILED"
+    -- The S3 Tables configuration for a data catalog export, including the table bucket that holds the exported catalog metadata.
+    record S3TablesConfigurationResult
+        -- The ARN of the S3 table bucket that holds the exported catalog metadata.
+        TableBucketArn: string
+        -- The encryption configuration for the table bucket that holds the exported catalog metadata.
+        EncryptionConfiguration: ExportEncryptionConfiguration
     end
 
     -- The export configuration returned by the GetDataCatalogExportConfiguration operation.
     record GetDataCatalogExportConfigurationOutput
-        -- The export setting for the data catalog. Valid values are ENABLED and DISABLED.
-        ExportSetting: string
-        -- The current status of the export. Valid values are ENABLING, ENABLED, DISABLING, DISABLED, and FAILED.
-        Status: string
-        -- The encryption configuration for the exported data.
-        EncryptionConfiguration: ExportEncryptionConfiguration
-        -- The ARN of the S3 Tables bucket where catalog metadata is exported.
-        S3TableBucketArn: string
         -- The timestamp at which the export configuration was created.
         CreatedAt: number
         -- The timestamp at which the export configuration was last updated.
         UpdatedAt: number
+        -- The S3 Tables configuration for the export, including the table bucket that holds the exported catalog metadata and its encryption configuration.
+        S3TablesConfiguration: S3TablesConfigurationResult
+        -- The export setting and current export state for asset metadata.
+        Assets: AssetsExportResult
+        -- The export setting and current export state for lineage events.
+        Lineage: LineageExportResult
+        -- The export setting and current export state for data quality results.
+        DataQuality: DataQualityExportResult
     end
 
     record GetDataflowGraphInput
@@ -9462,6 +9624,8 @@ local record M
         Name: string
         -- The Smithy IDL schema of the form type.
         Schema: string
+        -- The timestamp at which the form type was last updated. This value is not returned for built-in form types.
+        UpdatedAt: number
     end
 
     record GetGlossaryInput
@@ -9476,6 +9640,10 @@ local record M
         Name: string
         -- The description of the glossary.
         Description: string
+        -- The timestamp at which the glossary was created.
+        CreatedAt: number
+        -- The timestamp at which the glossary was last updated.
+        UpdatedAt: number
     end
 
     record GetGlossaryTermInput
@@ -9494,6 +9662,10 @@ local record M
         ShortDescription: string
         -- The long description of the glossary term.
         LongDescription: string
+        -- The timestamp at which the glossary term was created.
+        CreatedAt: number
+        -- The timestamp at which the glossary term was last updated.
+        UpdatedAt: number
     end
 
     -- Request to retrieve the Glue Identity Center configuration.
@@ -9667,6 +9839,47 @@ local record M
         -- WAITING_FOR_CONSENT and in all subsequent states. The URL expires after
         -- 1 hour. Calling GetJobUpgradeAnalysis again returns a new URL.
         autoUpgradeEligibilitySummary: string
+    end
+
+    record GetLineageNodeInput
+        -- The identifier of the lineage node that you want to get. Both a lineage node identifier and the SourceIdentifier of the lineage node are supported.
+        Identifier: string
+    end
+
+    -- A reference to a lineage node, returned in the upstream and downstream node lists. Use its ID with GetLineageNode to retrieve the full node.
+    record LineageNodeReference
+        -- The ID of the referenced lineage node.
+        Id: string
+    end
+
+    -- The details of a metadata form on a lineage node.
+    record LineageForm
+        -- The name of the metadata form type.
+        TypeName: string
+        -- The content of the metadata form, as a JSON string.
+        Content: string
+    end
+
+    -- The lineage node returned by the GetLineageNode operation.
+    record GetLineageNodeOutput
+        -- The ID of the lineage node.
+        Id: string
+        -- The name of the type of the specified lineage node.
+        TypeName: string
+        -- The source identifier of the lineage node, such as the ARN of a Data Catalog table.
+        SourceIdentifier: string
+        -- The timestamp of the event described in the lineage node.
+        EventTimestamp: number
+        -- The name of the lineage node.
+        Name: string
+        -- The description of the lineage node.
+        Description: string
+        -- The upstream nodes of the specified lineage node.
+        UpstreamNodes: {LineageNodeReference}
+        -- The downstream nodes of the specified lineage node.
+        DownstreamNodes: {LineageNodeReference}
+        -- The metadata of the specified lineage node, as a list of forms.
+        FormsOutput: {LineageForm}
     end
 
     -- The location of resources.
@@ -10737,6 +10950,39 @@ local record M
     record GetSystemLogsForSessionOutput
         -- The URL to download the system logs for the session.
         SystemLogsUrl: string
+    end
+
+    record GetSystemTableInput
+        -- The type of the system table to retrieve. Valid values are GLUE_JOB_RUNS and GLUE_SESSIONS.
+        SystemTableType: string
+    end
+
+    -- Specifies the encryption configuration for an Glue system table.
+    record SystemTableEncryptionConfiguration
+        -- The type of encryption to use for the system table. Valid values are SSE_S3 and SSE_KMS.
+        EncryptionType: string
+        -- The Amazon Resource Name (ARN) of the KMS key used to encrypt the system table. This field is required when EncryptionType is SSE_KMS, and must not be specified when EncryptionType is SSE_S3.
+        KmsKeyArn: string
+    end
+
+    record GetSystemTableOutput
+        -- The type of the system table.
+        SystemTableType: string
+        -- The current status of the system table. Valid values are:
+        -- ENABLED – The table has been enabled, but provisioning has not yet started.
+        -- IN_PROGRESS – The table is being provisioned.
+        -- ACTIVE – The table is provisioned and data is being published to it.
+        -- FAILED – Provisioning failed. See StatusDetails for the reason.
+        -- INACTIVE – The table is no longer receiving data.
+        Status: string
+        -- The Amazon Resource Name (ARN) of the system table. This field is not returned until the table has been provisioned.
+        TableArn: string
+        -- Additional details about the status of the system table, such as the reason for a FAILED status.
+        StatusDetails: string
+        -- The encryption configuration of the system table.
+        EncryptionConfiguration: SystemTableEncryptionConfiguration
+        -- A map of additional configuration properties for the system table.
+        AdditionalConfiguration: {string : string}
     end
 
     enum TableAttributes
@@ -12017,6 +12263,8 @@ local record M
         Id: string
         -- The name of the form type.
         Name: string
+        -- The timestamp at which the form type was last updated. This value is not returned for built-in form types.
+        UpdatedAt: number
     end
 
     record ListFormTypesOutput
@@ -12041,6 +12289,10 @@ local record M
         Name: string
         -- The description of the glossary.
         Description: string
+        -- The timestamp at which the glossary was created.
+        CreatedAt: number
+        -- The timestamp at which the glossary was last updated.
+        UpdatedAt: number
     end
 
     record ListGlossariesOutput
@@ -12067,6 +12319,10 @@ local record M
         Name: string
         -- The short description of the glossary term.
         ShortDescription: string
+        -- The timestamp at which the glossary term was created.
+        CreatedAt: number
+        -- The timestamp at which the glossary term was last updated.
+        UpdatedAt: number
     end
 
     record ListGlossaryTermsOutput
@@ -12507,6 +12763,15 @@ local record M
         IntegrationConfig: IntegrationConfig
     end
 
+    record PostLineageEventInput
+        -- The lineage event that you want to post, in OpenLineage format. Supported event types are run events and dataset events.
+        Event: string
+    end
+
+    -- The response of the PostLineageEvent operation. The operation returns no data.
+    record PostLineageEventOutput
+    end
+
     -- The run configuration for a data quality result.
     record DataQualityConfigurationV2
         -- Whether observations are enabled for the run. Valid values are:
@@ -12575,8 +12840,8 @@ local record M
     end
 
     record PutAssetInput
-        -- The identifier of the asset type for the asset.
-        AssetTypeId: string
+        -- The identifier of the asset type for the asset. This field is required.
+        AssetTypeIdentifier: string
         -- The unique identifier of the asset. If an asset with this identifier already exists, it is updated.
         Identifier: string
         -- The name of the asset.
@@ -12584,7 +12849,7 @@ local record M
         -- The description of the asset.
         Description: string
         -- The forms to set on the asset, keyed by form name. Each entry specifies the form type and its JSON content.
-        Forms: {string : AssetFormEntry}
+        Forms: {string : AssetFormInput}
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         ClientToken: string
     end
@@ -12596,28 +12861,12 @@ local record M
         Name: string
         -- The description of the asset.
         Description: string
+        -- The identifier of the asset type for this asset.
+        AssetTypeId: string
         -- The timestamp at which the asset was created.
         CreatedAt: number
         -- The forms attached to the asset, keyed by form name.
         Forms: {string : AssetFormEntry}
-    end
-
-    record PutAssetTypeInput
-        -- The name of the asset type.
-        Name: string
-        -- The forms that make up the asset type, keyed by form name. Each entry references the form type that defines the form's schema.
-        Forms: {string : AssetTypeFormReference}
-        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
-        ClientToken: string
-    end
-
-    record PutAssetTypeOutput
-        -- The identifier of the asset type.
-        Id: string
-        -- The name of the asset type.
-        Name: string
-        -- The forms that make up the asset type, keyed by form name.
-        Forms: {string : AssetTypeFormReference}
     end
 
     record PutAttachmentInput
@@ -12631,23 +12880,38 @@ local record M
         AttachmentName: string
         -- The JSON content of the form, conforming to the schema of the specified form type.
         Content: string
-        -- The identifier of the form type for this attachment.
-        FormTypeId: string
+        -- The identifier of the form type for this attachment. This field is required.
+        FormTypeIdentifier: string
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         ClientToken: string
     end
 
     record PutAttachmentOutput
         -- The unique identifier of the asset.
-        AssetIdentifier: string
+        AssetId: string
         -- The name of the iterable form, if the attachment targets an item.
         IterableFormName: string
         -- The identifier of the item within the iterable form, if applicable.
-        ItemIdentifier: string
+        ItemId: string
         -- The name of the attachment.
         AttachmentName: string
+        -- The JSON content of the form that was attached.
+        Content: string
         -- The identifier of the form type for this attachment.
         FormTypeId: string
+    end
+
+    record PutCatalogDiscoveryInput
+        -- The catalog discovery mode to set. Valid values are OPTED_IN and OPTED_OUT. This field is required.
+        Mode: string
+    end
+
+    -- The catalog discovery mode returned by the PutCatalogDiscovery operation.
+    record PutCatalogDiscoveryOutput
+        -- The catalog discovery mode that is set.
+        Mode: string
+        -- The problems that occurred while Glue set up the change and that you can fix, such as a missing permission. The mode is still set. After you fix a problem, call PutCatalogDiscovery again with the same mode to run the setup again. The list is empty when nothing failed.
+        Errors: {CatalogDiscoveryError}
     end
 
     record PutDataCatalogEncryptionSettingsInput
@@ -12661,21 +12925,47 @@ local record M
     record PutDataCatalogEncryptionSettingsOutput
     end
 
-    record PutDataCatalogExportConfigurationInput
-        -- The export setting for the data catalog. Specify ENABLED to start exporting catalog metadata to S3 Tables, or DISABLED to stop exporting. This field is required.
-        ExportSetting: string
-        -- The encryption configuration for the exported data. If not specified, the default encryption settings are used.
+    -- The export setting for data quality results.
+    record DataQualityExport
+        -- Whether data quality results are exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        S3TablesExport: string
+    end
+
+    -- The export setting for lineage events.
+    record LineageExport
+        -- Whether lineage events are exported to S3 Tables. Valid values are ENABLED and DISABLED.
+        S3TablesExport: string
+    end
+
+    -- The S3 Tables configuration for a data catalog export.
+    record S3TablesConfiguration
+        -- The encryption configuration for the table bucket that holds the exported catalog metadata. It applies only when Glue creates the table bucket.
         EncryptionConfiguration: ExportEncryptionConfiguration
+    end
+
+    record PutDataCatalogExportConfigurationInput
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         ClientToken: string
+        -- The S3 Tables configuration for the export. The encryption configuration applies only when Glue creates the table bucket that holds the exported catalog metadata. If not specified, the default encryption settings are used.
+        S3TablesConfiguration: S3TablesConfiguration
+        -- The export setting for asset metadata. Set S3TablesExport to ENABLED to start exporting asset metadata to S3 Tables, or to DISABLED to stop exporting.
+        Assets: AssetsExport
+        -- The export setting for lineage events. Set S3TablesExport to ENABLED to start exporting lineage events to the lineage.events table in the same aws-catalog table bucket and with the same encryption configuration as the catalog metadata export, or to DISABLED to stop exporting.
+        Lineage: LineageExport
+        -- The export setting for data quality results. Set S3TablesExport to ENABLED to start exporting Glue Data Quality results to tables in the same aws-catalog table bucket and with the same encryption configuration as the catalog metadata export, or to DISABLED to stop exporting. Results produced before the export is enabled are not exported.
+        DataQuality: DataQualityExport
     end
 
     -- The export configuration returned by the PutDataCatalogExportConfiguration operation.
     record PutDataCatalogExportConfigurationOutput
-        -- The export setting for the data catalog.
-        ExportSetting: string
-        -- The encryption configuration for the exported data.
-        EncryptionConfiguration: ExportEncryptionConfiguration
+        -- The S3 Tables configuration for the export.
+        S3TablesConfiguration: S3TablesConfiguration
+        -- The export setting for asset metadata.
+        Assets: AssetsExport
+        -- The export setting for lineage events.
+        Lineage: LineageExport
+        -- The export setting for data quality results.
+        DataQuality: DataQualityExport
     end
 
     record PutDataQualityProfileAnnotationInput
@@ -13087,13 +13377,13 @@ local record M
         Message: string
     end
 
-    enum SearchFilterOperator
-        "equals"
-        "greaterThan"
-        "greaterThanOrEquals"
-        "lessThan"
-        "lessThanOrEquals"
-        "notExists"
+    enum SearchFilterComparator
+        "EQUALS"
+        "GREATER_THAN"
+        "GREATER_THAN_OR_EQUALS"
+        "LESS_THAN"
+        "LESS_THAN_OR_EQUALS"
+        "NOT_EXISTS"
     end
 
     -- A filter value. Exactly one of stringValue or longValue must be specified.
@@ -13108,8 +13398,8 @@ local record M
     record SearchAttributeFilter
         -- The attribute name to filter on.
         Attribute: string
-        -- The comparison operator. Valid values are equals, greaterThan, greaterThanOrEquals, lessThan, lessThanOrEquals, and notExists.
-        Operator: string
+        -- The comparison operator. Valid values are EQUALS, GREATER_THAN, GREATER_THAN_OR_EQUALS, LESS_THAN, LESS_THAN_OR_EQUALS, and NOT_EXISTS. This field is required.
+        Comparator: string
         -- The value to compare against.
         Value: SearchFilterValue
     end
@@ -13148,9 +13438,11 @@ local record M
         -- The unique identifier of the matched asset.
         Id: string
         -- The name of the matched asset.
-        AssetName: string
+        Name: string
         -- The description of the matched asset.
-        AssetDescription: string
+        Description: string
+        -- The timestamp at which the matched asset was created.
+        CreatedAt: number
         -- The timestamp at which the matched asset was last updated.
         UpdatedAt: number
         -- The identifier of the asset type for the matched asset.
@@ -14180,7 +14472,7 @@ local record M
         Identifier: string
         -- The updated name of the glossary.
         Name: string
-        -- The updated description of the glossary.
+        -- The new description. Omit it to keep the current description; set it to an empty string to clear it.
         Description: string
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         ClientToken: string
@@ -14200,9 +14492,9 @@ local record M
         Identifier: string
         -- The updated name of the glossary term.
         Name: string
-        -- The updated short description of the glossary term.
+        -- The new short description. Omit it to keep the current one; set it to an empty string to clear it.
         ShortDescription: string
-        -- The updated long description of the glossary term.
+        -- The new long description. Omit it to keep the current one; set it to an empty string to clear it.
         LongDescription: string
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         ClientToken: string
@@ -14420,6 +14712,20 @@ local record M
     record UpdateSourceControlFromJobOutput
         -- The name of the Glue job.
         JobName: string
+    end
+
+    record UpdateSystemTableInput
+        -- The type of the system table to update. Valid values are GLUE_JOB_RUNS and GLUE_SESSIONS.
+        SystemTableType: string
+        -- The action to perform on the system table. Valid values are ENABLE and DISABLE.
+        Action: string
+        -- The encryption configuration to apply to the system table. This field is valid only when Action is ENABLE. If you don't specify it, the table is encrypted using SSE_S3.
+        EncryptionConfiguration: SystemTableEncryptionConfiguration
+        -- A map of additional configuration properties to apply to the system table.
+        AdditionalConfiguration: {string : string}
+    end
+
+    record UpdateSystemTableOutput
     end
 
     enum IcebergUpdateAction

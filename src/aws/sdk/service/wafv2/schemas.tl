@@ -50,6 +50,16 @@ M.ManagedRuleGroupSummaries = schema.new({ type = "list", list_member = M.Manage
 
 M.ManagedRuleGroupVersions = schema.new({ type = "list", list_member = M.ManagedRuleGroupVersion })
 
+M.EventActorSummaryList = schema.new({ type = "list", list_member = M.EventActorSummary })
+
+M.EventFilterList = schema.new({ type = "list", list_member = M.EventFilter })
+
+M.ApiPatternFilterList = schema.new({ type = "list", list_member = M.ApiPatternFilter })
+
+M.EventIncludeFieldList = schema.new({ type = "list", list_member = prelude.String })
+
+M.EventDetailSummaryList = schema.new({ type = "list", list_member = M.EventDetailSummary })
+
 M.IPSetSummaries = schema.new({ type = "list", list_member = M.IPSetSummary })
 
 M.LoggingConfigurations = schema.new({ type = "list", list_member = M.LoggingConfiguration })
@@ -82,6 +92,10 @@ M.ChallengeJavascriptSdkInjection = schema.new({ type = "map", map_key = prelude
 
 M.ApplicationAttributes = schema.new({ type = "list", list_member = M.ApplicationAttribute })
 
+M.RelatedEventList = schema.new({ type = "list", list_member = M.RelatedEvent })
+
+M.EventActorChangeList = schema.new({ type = "list", list_member = M.EventActorChange })
+
 M.LogDestinationConfigs = schema.new({ type = "list", list_member = prelude.String })
 
 M.RedactedFields = schema.new({ type = "list", list_member = M.FieldToMatch })
@@ -94,6 +108,12 @@ M.Labels = schema.new({ type = "list", list_member = M.Label })
 
 M.PaymentNetworks = schema.new({ type = "list", list_member = M.PaymentNetwork })
 
+M.ApiPatternList = schema.new({ type = "list", list_member = M.ApiPattern })
+
+M.EventActorReferenceList = schema.new({ type = "list", list_member = M.EventActorReference })
+
+M.EventTimelineEntryList = schema.new({ type = "list", list_member = M.EventTimelineEntry })
+
 M.Filters = schema.new({ type = "list", list_member = M.Filter })
 
 M.MonetizationFilterValueList = schema.new({ type = "list", list_member = prelude.String })
@@ -101,6 +121,10 @@ M.MonetizationFilterValueList = schema.new({ type = "list", list_member = prelud
 M.HTTPHeaders = schema.new({ type = "list", list_member = M.HTTPHeader })
 
 M.BotStatisticsList = schema.new({ type = "list", list_member = M.BotStatistics })
+
+M.FilterValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ApiPatternDomainList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ConnectedAccountPaymentNetworks = schema.new({ type = "list", list_member = M.ConnectedAccountChainConfig })
 
@@ -129,6 +153,8 @@ M.AsnList = schema.new({ type = "list", list_member = prelude.Long })
 M.Prices = schema.new({ type = "list", list_member = M.Price })
 
 M.FieldToProtectKeys = schema.new({ type = "list", list_member = prelude.String })
+
+M.DomainList = schema.new({ type = "list", list_member = prelude.String })
 
 M.Conditions = schema.new({ type = "list", list_member = M.Condition })
 
@@ -256,6 +282,22 @@ M.AllowAction = schema.new({
 M.AllQueryArguments = schema.new({
     id = id.from(_N, "AllQueryArguments"),
     type = "structure",
+})
+
+M.AnalyticsConfig = schema.new({
+    id = id.from(_N, "AnalyticsConfig"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "AnalyticsConfig", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
 })
 
 M.ForwardedIPConfig = schema.new({
@@ -1268,6 +1310,88 @@ M.AWSManagedRulesACFPRuleSet = schema.new({
     },
 })
 
+M.DisableBedrockGuardrails = schema.new({
+    id = id.from(_N, "DisableBedrockGuardrails"),
+    type = "structure",
+})
+
+M.BedrockGuardrailsRequestAndResponse = schema.new({
+    id = id.from(_N, "BedrockGuardrailsRequestAndResponse"),
+    type = "structure",
+    members = {
+        RoleArn = schema.new({
+            id = id.from(_N, "BedrockGuardrailsRequestAndResponse", "RoleArn"),
+            type = "string",
+            name = "RoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BedrockGuardrailsRequestOnly = schema.new({
+    id = id.from(_N, "BedrockGuardrailsRequestOnly"),
+    type = "structure",
+    members = {
+        RoleArn = schema.new({
+            id = id.from(_N, "BedrockGuardrailsRequestOnly", "RoleArn"),
+            type = "string",
+            name = "RoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BedrockGuardrails = schema.new({
+    id = id.from(_N, "BedrockGuardrails"),
+    type = "structure",
+    members = {
+        Disable = schema.new({
+            id = id.from(_N, "BedrockGuardrails", "Disable"),
+            type = "structure",
+            name = "Disable",
+            target_id = id.from(_N, "DisableBedrockGuardrails"),
+            target = M.DisableBedrockGuardrails,
+        }),
+        ProtectRequestOnly = schema.new({
+            id = id.from(_N, "BedrockGuardrails", "ProtectRequestOnly"),
+            type = "structure",
+            name = "ProtectRequestOnly",
+            target_id = id.from(_N, "BedrockGuardrailsRequestOnly"),
+            target = M.BedrockGuardrailsRequestOnly,
+        }),
+        ProtectRequestAndResponse = schema.new({
+            id = id.from(_N, "BedrockGuardrails", "ProtectRequestAndResponse"),
+            type = "structure",
+            name = "ProtectRequestAndResponse",
+            target_id = id.from(_N, "BedrockGuardrailsRequestAndResponse"),
+            target = M.BedrockGuardrailsRequestAndResponse,
+        }),
+    },
+})
+
+M.AWSManagedRulesAISecurityRuleSet = schema.new({
+    id = id.from(_N, "AWSManagedRulesAISecurityRuleSet"),
+    type = "structure",
+    members = {
+        BedrockGuardrails = schema.new({
+            id = id.from(_N, "AWSManagedRulesAISecurityRuleSet", "BedrockGuardrails"),
+            type = "structure",
+            name = "BedrockGuardrails",
+            target_id = id.from(_N, "BedrockGuardrails"),
+            target = M.BedrockGuardrails,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.Regex = schema.new({
     id = id.from(_N, "Regex"),
     type = "structure",
@@ -1507,6 +1631,13 @@ M.ManagedRuleGroupConfig = schema.new({
             name = "AWSManagedRulesAntiDDoSRuleSet",
             target_id = id.from(_N, "AWSManagedRulesAntiDDoSRuleSet"),
             target = M.AWSManagedRulesAntiDDoSRuleSet,
+        }),
+        AWSManagedRulesAISecurityRuleSet = schema.new({
+            id = id.from(_N, "ManagedRuleGroupConfig", "AWSManagedRulesAISecurityRuleSet"),
+            type = "structure",
+            name = "AWSManagedRulesAISecurityRuleSet",
+            target_id = id.from(_N, "AWSManagedRulesAISecurityRuleSet"),
+            target = M.AWSManagedRulesAISecurityRuleSet,
         }),
     },
 })
@@ -2229,6 +2360,173 @@ M.APIKeySummary = schema.new({
             traits = {
                 [traits.DEFAULT] = { value = 0 },
             },
+        }),
+    },
+})
+
+M.ApiPattern = schema.new({
+    id = id.from(_N, "ApiPattern"),
+    type = "structure",
+    members = {
+        Method = schema.new({
+            id = id.from(_N, "ApiPattern", "Method"),
+            type = "string",
+            name = "Method",
+            target_id = prelude.String.id,
+        }),
+        PathPattern = schema.new({
+            id = id.from(_N, "ApiPattern", "PathPattern"),
+            type = "string",
+            name = "PathPattern",
+            target_id = prelude.String.id,
+        }),
+        Port = schema.new({
+            id = id.from(_N, "ApiPattern", "Port"),
+            type = "integer",
+            name = "Port",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        Domains = schema.new({
+            id = id.from(_N, "ApiPattern", "Domains"),
+            type = "list",
+            name = "Domains",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.ApiPatternFilter = schema.new({
+    id = id.from(_N, "ApiPatternFilter"),
+    type = "structure",
+    members = {
+        Method = schema.new({
+            id = id.from(_N, "ApiPatternFilter", "Method"),
+            type = "string",
+            name = "Method",
+            target_id = prelude.String.id,
+        }),
+        PathPattern = schema.new({
+            id = id.from(_N, "ApiPatternFilter", "PathPattern"),
+            type = "string",
+            name = "PathPattern",
+            target_id = prelude.String.id,
+        }),
+        Port = schema.new({
+            id = id.from(_N, "ApiPatternFilter", "Port"),
+            type = "integer",
+            name = "Port",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        Domains = schema.new({
+            id = id.from(_N, "ApiPatternFilter", "Domains"),
+            type = "list",
+            name = "Domains",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.EventActorReference = schema.new({
+    id = id.from(_N, "EventActorReference"),
+    type = "structure",
+    members = {
+        EventActorId = schema.new({
+            id = id.from(_N, "EventActorReference", "EventActorId"),
+            type = "string",
+            name = "EventActorId",
+            target_id = prelude.String.id,
+        }),
+        EventActorValue = schema.new({
+            id = id.from(_N, "EventActorReference", "EventActorValue"),
+            type = "string",
+            name = "EventActorValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.EventTimelineEntry = schema.new({
+    id = id.from(_N, "EventTimelineEntry"),
+    type = "structure",
+    members = {
+        ChangeTime = schema.new({
+            id = id.from(_N, "EventTimelineEntry", "ChangeTime"),
+            type = "timestamp",
+            name = "ChangeTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        Label = schema.new({
+            id = id.from(_N, "EventTimelineEntry", "Label"),
+            type = "string",
+            name = "Label",
+            target_id = prelude.String.id,
+        }),
+        Confidence = schema.new({
+            id = id.from(_N, "EventTimelineEntry", "Confidence"),
+            type = "string",
+            name = "Confidence",
+            target_id = prelude.String.id,
+        }),
+        ApiPatterns = schema.new({
+            id = id.from(_N, "EventTimelineEntry", "ApiPatterns"),
+            type = "list",
+            name = "ApiPatterns",
+            target_id = prelude.Document.id,
+            list_member = M.ApiPattern,
+        }),
+    },
+})
+
+M.ApiSecurityEventDetail = schema.new({
+    id = id.from(_N, "ApiSecurityEventDetail"),
+    type = "structure",
+    members = {
+        Label = schema.new({
+            id = id.from(_N, "ApiSecurityEventDetail", "Label"),
+            type = "string",
+            name = "Label",
+            target_id = prelude.String.id,
+        }),
+        Category = schema.new({
+            id = id.from(_N, "ApiSecurityEventDetail", "Category"),
+            type = "string",
+            name = "Category",
+            target_id = prelude.String.id,
+        }),
+        Confidence = schema.new({
+            id = id.from(_N, "ApiSecurityEventDetail", "Confidence"),
+            type = "string",
+            name = "Confidence",
+            target_id = prelude.String.id,
+        }),
+        ApiPatterns = schema.new({
+            id = id.from(_N, "ApiSecurityEventDetail", "ApiPatterns"),
+            type = "list",
+            name = "ApiPatterns",
+            target_id = prelude.Document.id,
+            list_member = M.ApiPattern,
+        }),
+        EventActors = schema.new({
+            id = id.from(_N, "ApiSecurityEventDetail", "EventActors"),
+            type = "list",
+            name = "EventActors",
+            target_id = prelude.Document.id,
+            list_member = M.EventActorReference,
+        }),
+        Timeline = schema.new({
+            id = id.from(_N, "ApiSecurityEventDetail", "Timeline"),
+            type = "list",
+            name = "Timeline",
+            target_id = prelude.Document.id,
+            list_member = M.EventTimelineEntry,
         }),
     },
 })
@@ -4160,6 +4458,334 @@ M.GetDecryptedAPIKeyOutput = schema.new({
             type = "timestamp",
             name = "CreationTimestamp",
             target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.GetEventInput = schema.new({
+    id = id.from(_N, "GetEventRequest"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "GetEventInput", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EventId = schema.new({
+            id = id.from(_N, "GetEventInput", "EventId"),
+            type = "string",
+            name = "EventId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WebAclArn = schema.new({
+            id = id.from(_N, "GetEventInput", "WebAclArn"),
+            type = "string",
+            name = "WebAclArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.EventDetailSummary = schema.new({
+    id = id.from(_N, "EventDetailSummary"),
+    type = "structure",
+    members = {
+        EventId = schema.new({
+            id = id.from(_N, "EventDetailSummary", "EventId"),
+            type = "string",
+            name = "EventId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EventStatus = schema.new({
+            id = id.from(_N, "EventDetailSummary", "EventStatus"),
+            type = "string",
+            name = "EventStatus",
+            target_id = prelude.String.id,
+        }),
+        EventCategory = schema.new({
+            id = id.from(_N, "EventDetailSummary", "EventCategory"),
+            type = "string",
+            name = "EventCategory",
+            target_id = prelude.String.id,
+        }),
+        StartTime = schema.new({
+            id = id.from(_N, "EventDetailSummary", "StartTime"),
+            type = "timestamp",
+            name = "StartTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "EventDetailSummary", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        EndTime = schema.new({
+            id = id.from(_N, "EventDetailSummary", "EndTime"),
+            type = "timestamp",
+            name = "EndTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        ResourceArn = schema.new({
+            id = id.from(_N, "EventDetailSummary", "ResourceArn"),
+            type = "string",
+            name = "ResourceArn",
+            target_id = prelude.String.id,
+        }),
+        WebAclArn = schema.new({
+            id = id.from(_N, "EventDetailSummary", "WebAclArn"),
+            type = "string",
+            name = "WebAclArn",
+            target_id = prelude.String.id,
+        }),
+        ApiSecurityEventDetail = schema.new({
+            id = id.from(_N, "EventDetailSummary", "ApiSecurityEventDetail"),
+            type = "structure",
+            name = "ApiSecurityEventDetail",
+            target_id = id.from(_N, "ApiSecurityEventDetail"),
+            target = M.ApiSecurityEventDetail,
+        }),
+    },
+})
+
+M.GetEventOutput = schema.new({
+    id = id.from(_N, "GetEventResponse"),
+    type = "structure",
+    members = {
+        Event = schema.new({
+            id = id.from(_N, "GetEventOutput", "Event"),
+            type = "structure",
+            name = "Event",
+            target_id = id.from(_N, "EventDetailSummary"),
+            target = M.EventDetailSummary,
+        }),
+    },
+})
+
+M.GetEventActorInput = schema.new({
+    id = id.from(_N, "GetEventActorRequest"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "GetEventActorInput", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EventActorId = schema.new({
+            id = id.from(_N, "GetEventActorInput", "EventActorId"),
+            type = "string",
+            name = "EventActorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.EventActorChange = schema.new({
+    id = id.from(_N, "EventActorChange"),
+    type = "structure",
+    members = {
+        ChangeTime = schema.new({
+            id = id.from(_N, "EventActorChange", "ChangeTime"),
+            type = "timestamp",
+            name = "ChangeTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        ClientIp = schema.new({
+            id = id.from(_N, "EventActorChange", "ClientIp"),
+            type = "string",
+            name = "ClientIp",
+            target_id = prelude.String.id,
+        }),
+        TlsFingerprint = schema.new({
+            id = id.from(_N, "EventActorChange", "TlsFingerprint"),
+            type = "string",
+            name = "TlsFingerprint",
+            target_id = prelude.String.id,
+        }),
+        Asn = schema.new({
+            id = id.from(_N, "EventActorChange", "Asn"),
+            type = "string",
+            name = "Asn",
+            target_id = prelude.String.id,
+        }),
+        AsnOrganization = schema.new({
+            id = id.from(_N, "EventActorChange", "AsnOrganization"),
+            type = "string",
+            name = "AsnOrganization",
+            target_id = prelude.String.id,
+        }),
+        Country = schema.new({
+            id = id.from(_N, "EventActorChange", "Country"),
+            type = "string",
+            name = "Country",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RelatedEvent = schema.new({
+    id = id.from(_N, "RelatedEvent"),
+    type = "structure",
+    members = {
+        EventId = schema.new({
+            id = id.from(_N, "RelatedEvent", "EventId"),
+            type = "string",
+            name = "EventId",
+            target_id = prelude.String.id,
+        }),
+        StartTime = schema.new({
+            id = id.from(_N, "RelatedEvent", "StartTime"),
+            type = "timestamp",
+            name = "StartTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        Label = schema.new({
+            id = id.from(_N, "RelatedEvent", "Label"),
+            type = "string",
+            name = "Label",
+            target_id = prelude.String.id,
+        }),
+        Category = schema.new({
+            id = id.from(_N, "RelatedEvent", "Category"),
+            type = "string",
+            name = "Category",
+            target_id = prelude.String.id,
+        }),
+        Confidence = schema.new({
+            id = id.from(_N, "RelatedEvent", "Confidence"),
+            type = "string",
+            name = "Confidence",
+            target_id = prelude.String.id,
+        }),
+        ApiPatterns = schema.new({
+            id = id.from(_N, "RelatedEvent", "ApiPatterns"),
+            type = "list",
+            name = "ApiPatterns",
+            target_id = prelude.Document.id,
+            list_member = M.ApiPattern,
+        }),
+    },
+})
+
+M.EventActorDetailSummary = schema.new({
+    id = id.from(_N, "EventActorDetailSummary"),
+    type = "structure",
+    members = {
+        EventActorId = schema.new({
+            id = id.from(_N, "EventActorDetailSummary", "EventActorId"),
+            type = "string",
+            name = "EventActorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientIp = schema.new({
+            id = id.from(_N, "EventActorDetailSummary", "ClientIp"),
+            type = "string",
+            name = "ClientIp",
+            target_id = prelude.String.id,
+        }),
+        TlsFingerprint = schema.new({
+            id = id.from(_N, "EventActorDetailSummary", "TlsFingerprint"),
+            type = "string",
+            name = "TlsFingerprint",
+            target_id = prelude.String.id,
+        }),
+        Asn = schema.new({
+            id = id.from(_N, "EventActorDetailSummary", "Asn"),
+            type = "string",
+            name = "Asn",
+            target_id = prelude.String.id,
+        }),
+        AsnOrganization = schema.new({
+            id = id.from(_N, "EventActorDetailSummary", "AsnOrganization"),
+            type = "string",
+            name = "AsnOrganization",
+            target_id = prelude.String.id,
+        }),
+        Country = schema.new({
+            id = id.from(_N, "EventActorDetailSummary", "Country"),
+            type = "string",
+            name = "Country",
+            target_id = prelude.String.id,
+        }),
+        AuthFingerprint = schema.new({
+            id = id.from(_N, "EventActorDetailSummary", "AuthFingerprint"),
+            type = "string",
+            name = "AuthFingerprint",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "EventActorDetailSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.EventActorDetail = schema.new({
+    id = id.from(_N, "EventActorDetail"),
+    type = "structure",
+    members = {
+        Summary = schema.new({
+            id = id.from(_N, "EventActorDetail", "Summary"),
+            type = "structure",
+            name = "Summary",
+            target_id = id.from(_N, "EventActorDetailSummary"),
+            target = M.EventActorDetailSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Events = schema.new({
+            id = id.from(_N, "EventActorDetail", "Events"),
+            type = "list",
+            name = "Events",
+            target_id = prelude.Document.id,
+            list_member = M.RelatedEvent,
+        }),
+        Changes = schema.new({
+            id = id.from(_N, "EventActorDetail", "Changes"),
+            type = "list",
+            name = "Changes",
+            target_id = prelude.Document.id,
+            list_member = M.EventActorChange,
+        }),
+    },
+})
+
+M.GetEventActorOutput = schema.new({
+    id = id.from(_N, "GetEventActorResponse"),
+    type = "structure",
+    members = {
+        EventActor = schema.new({
+            id = id.from(_N, "GetEventActorOutput", "EventActor"),
+            type = "structure",
+            name = "EventActor",
+            target_id = id.from(_N, "EventActorDetail"),
+            target = M.EventActorDetail,
         }),
     },
 })
@@ -6293,6 +6919,357 @@ M.ListAvailableManagedRuleGroupVersionsOutput = schema.new({
     },
 })
 
+M.ListEventActorsInput = schema.new({
+    id = id.from(_N, "ListEventActorsRequest"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "ListEventActorsInput", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TimeWindow = schema.new({
+            id = id.from(_N, "ListEventActorsInput", "TimeWindow"),
+            type = "structure",
+            name = "TimeWindow",
+            target_id = id.from(_N, "TimeWindow"),
+            target = M.TimeWindow,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SortBy = schema.new({
+            id = id.from(_N, "ListEventActorsInput", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+        }),
+        Limit = schema.new({
+            id = id.from(_N, "ListEventActorsInput", "Limit"),
+            type = "integer",
+            name = "Limit",
+            target_id = prelude.Integer.id,
+        }),
+        NextMarker = schema.new({
+            id = id.from(_N, "ListEventActorsInput", "NextMarker"),
+            type = "string",
+            name = "NextMarker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.EventActorSummary = schema.new({
+    id = id.from(_N, "EventActorSummary"),
+    type = "structure",
+    members = {
+        EventActorId = schema.new({
+            id = id.from(_N, "EventActorSummary", "EventActorId"),
+            type = "string",
+            name = "EventActorId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientIp = schema.new({
+            id = id.from(_N, "EventActorSummary", "ClientIp"),
+            type = "string",
+            name = "ClientIp",
+            target_id = prelude.String.id,
+        }),
+        TlsFingerprint = schema.new({
+            id = id.from(_N, "EventActorSummary", "TlsFingerprint"),
+            type = "string",
+            name = "TlsFingerprint",
+            target_id = prelude.String.id,
+        }),
+        Asn = schema.new({
+            id = id.from(_N, "EventActorSummary", "Asn"),
+            type = "string",
+            name = "Asn",
+            target_id = prelude.String.id,
+        }),
+        AsnOrganization = schema.new({
+            id = id.from(_N, "EventActorSummary", "AsnOrganization"),
+            type = "string",
+            name = "AsnOrganization",
+            target_id = prelude.String.id,
+        }),
+        Country = schema.new({
+            id = id.from(_N, "EventActorSummary", "Country"),
+            type = "string",
+            name = "Country",
+            target_id = prelude.String.id,
+        }),
+        AuthFingerprint = schema.new({
+            id = id.from(_N, "EventActorSummary", "AuthFingerprint"),
+            type = "string",
+            name = "AuthFingerprint",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "EventActorSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        EventCount = schema.new({
+            id = id.from(_N, "EventActorSummary", "EventCount"),
+            type = "integer",
+            name = "EventCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+    },
+})
+
+M.ListEventActorsOutput = schema.new({
+    id = id.from(_N, "ListEventActorsResponse"),
+    type = "structure",
+    members = {
+        EventActors = schema.new({
+            id = id.from(_N, "ListEventActorsOutput", "EventActors"),
+            type = "list",
+            name = "EventActors",
+            target_id = prelude.Document.id,
+            list_member = M.EventActorSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextMarker = schema.new({
+            id = id.from(_N, "ListEventActorsOutput", "NextMarker"),
+            type = "string",
+            name = "NextMarker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.EventFilter = schema.new({
+    id = id.from(_N, "EventFilter"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "EventFilter", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "EventFilter", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListEventsInput = schema.new({
+    id = id.from(_N, "ListEventsRequest"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "ListEventsInput", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TimeWindow = schema.new({
+            id = id.from(_N, "ListEventsInput", "TimeWindow"),
+            type = "structure",
+            name = "TimeWindow",
+            target_id = id.from(_N, "TimeWindow"),
+            target = M.TimeWindow,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "ListEventsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = M.EventFilter,
+        }),
+        ApiPatternFilters = schema.new({
+            id = id.from(_N, "ListEventsInput", "ApiPatternFilters"),
+            type = "list",
+            name = "ApiPatternFilters",
+            target_id = prelude.Document.id,
+            list_member = M.ApiPatternFilter,
+        }),
+        Limit = schema.new({
+            id = id.from(_N, "ListEventsInput", "Limit"),
+            type = "integer",
+            name = "Limit",
+            target_id = prelude.Integer.id,
+        }),
+        NextMarker = schema.new({
+            id = id.from(_N, "ListEventsInput", "NextMarker"),
+            type = "string",
+            name = "NextMarker",
+            target_id = prelude.String.id,
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "ListEventsInput", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+        }),
+        SortBy = schema.new({
+            id = id.from(_N, "ListEventsInput", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+        }),
+        Include = schema.new({
+            id = id.from(_N, "ListEventsInput", "Include"),
+            type = "list",
+            name = "Include",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.ListEventsOutput = schema.new({
+    id = id.from(_N, "ListEventsResponse"),
+    type = "structure",
+    members = {
+        Events = schema.new({
+            id = id.from(_N, "ListEventsOutput", "Events"),
+            type = "list",
+            name = "Events",
+            target_id = prelude.Document.id,
+            list_member = M.EventDetailSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextMarker = schema.new({
+            id = id.from(_N, "ListEventsOutput", "NextMarker"),
+            type = "string",
+            name = "NextMarker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListEventsByWebACLInput = schema.new({
+    id = id.from(_N, "ListEventsByWebACLRequest"),
+    type = "structure",
+    members = {
+        Scope = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WebAclArn = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "WebAclArn"),
+            type = "string",
+            name = "WebAclArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TimeWindow = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "TimeWindow"),
+            type = "structure",
+            name = "TimeWindow",
+            target_id = id.from(_N, "TimeWindow"),
+            target = M.TimeWindow,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = M.EventFilter,
+        }),
+        ApiPatternFilters = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "ApiPatternFilters"),
+            type = "list",
+            name = "ApiPatternFilters",
+            target_id = prelude.Document.id,
+            list_member = M.ApiPatternFilter,
+        }),
+        Limit = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "Limit"),
+            type = "integer",
+            name = "Limit",
+            target_id = prelude.Integer.id,
+        }),
+        NextMarker = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "NextMarker"),
+            type = "string",
+            name = "NextMarker",
+            target_id = prelude.String.id,
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+        }),
+        SortBy = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+        }),
+        Include = schema.new({
+            id = id.from(_N, "ListEventsByWebACLInput", "Include"),
+            type = "list",
+            name = "Include",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.ListEventsByWebACLOutput = schema.new({
+    id = id.from(_N, "ListEventsByWebACLResponse"),
+    type = "structure",
+    members = {
+        Events = schema.new({
+            id = id.from(_N, "ListEventsByWebACLOutput", "Events"),
+            type = "list",
+            name = "Events",
+            target_id = prelude.Document.id,
+            list_member = M.EventDetailSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextMarker = schema.new({
+            id = id.from(_N, "ListEventsByWebACLOutput", "NextMarker"),
+            type = "string",
+            name = "NextMarker",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListIPSetsInput = schema.new({
     id = id.from(_N, "ListIPSetsRequest"),
     type = "structure",
@@ -8197,6 +9174,13 @@ M.CreateWebACLInput = schema.new({
             target_id = id.from(_N, "MonetizationConfig"),
             target = M.MonetizationConfig,
         }),
+        AnalyticsConfig = schema.new({
+            id = id.from(_N, "CreateWebACLInput", "AnalyticsConfig"),
+            type = "structure",
+            name = "AnalyticsConfig",
+            target_id = id.from(_N, "AnalyticsConfig"),
+            target = M.AnalyticsConfig,
+        }),
     },
 })
 
@@ -8519,6 +9503,13 @@ M.UpdateWebACLInput = schema.new({
             target_id = id.from(_N, "MonetizationConfig"),
             target = M.MonetizationConfig,
         }),
+        AnalyticsConfig = schema.new({
+            id = id.from(_N, "UpdateWebACLInput", "AnalyticsConfig"),
+            type = "structure",
+            name = "AnalyticsConfig",
+            target_id = id.from(_N, "AnalyticsConfig"),
+            target = M.AnalyticsConfig,
+        }),
     },
 })
 
@@ -8716,6 +9707,13 @@ M.WebACL = schema.new({
             name = "MonetizationConfig",
             target_id = id.from(_N, "MonetizationConfig"),
             target = M.MonetizationConfig,
+        }),
+        AnalyticsConfig = schema.new({
+            id = id.from(_N, "WebACL", "AnalyticsConfig"),
+            type = "structure",
+            name = "AnalyticsConfig",
+            target_id = id.from(_N, "AnalyticsConfig"),
+            target = M.AnalyticsConfig,
         }),
     },
 })
@@ -9016,6 +10014,28 @@ M.GetDecryptedAPIKey = schema.operation({
     },
 })
 
+M.GetEvent = schema.operation({
+    id = id.from("com.amazonaws.wafv2", "GetEvent"),
+    input = M.GetEventInput,
+    output = M.GetEventOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetEventActor = schema.operation({
+    id = id.from("com.amazonaws.wafv2", "GetEventActor"),
+    input = M.GetEventActorInput,
+    output = M.GetEventActorOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetIPSet = schema.operation({
     id = id.from("com.amazonaws.wafv2", "GetIPSet"),
     input = M.GetIPSetInput,
@@ -9207,6 +10227,39 @@ M.ListAvailableManagedRuleGroupVersions = schema.operation({
     id = id.from("com.amazonaws.wafv2", "ListAvailableManagedRuleGroupVersions"),
     input = M.ListAvailableManagedRuleGroupVersionsInput,
     output = M.ListAvailableManagedRuleGroupVersionsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListEventActors = schema.operation({
+    id = id.from("com.amazonaws.wafv2", "ListEventActors"),
+    input = M.ListEventActorsInput,
+    output = M.ListEventActorsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListEvents = schema.operation({
+    id = id.from("com.amazonaws.wafv2", "ListEvents"),
+    input = M.ListEventsInput,
+    output = M.ListEventsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListEventsByWebACL = schema.operation({
+    id = id.from("com.amazonaws.wafv2", "ListEventsByWebACL"),
+    input = M.ListEventsByWebACLInput,
+    output = M.ListEventsByWebACLOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

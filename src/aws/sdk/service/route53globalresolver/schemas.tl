@@ -10,13 +10,13 @@ local _N = "com.amazonaws.route53globalresolver"
 
 local M: {string:any} = {}
 
+M.Regions = schema.new({ type = "list", list_member = prelude.String })
+
 M.Domains = schema.new({ type = "list", list_member = prelude.String })
 
 M.IPv4Addresses = schema.new({ type = "list", list_member = prelude.String })
 
 M.IPv6Addresses = schema.new({ type = "list", list_member = prelude.String })
-
-M.Regions = schema.new({ type = "list", list_member = prelude.String })
 
 M.ValidationExceptionFieldList = schema.new({ type = "list", list_member = M.ValidationExceptionField })
 
@@ -31,6 +31,14 @@ M.Filters = schema.new({ type = "map", map_key = prelude.String, map_value = M.S
 M.AccessSources = schema.new({ type = "list", list_member = M.AccessSourcesItem })
 
 M.AccessTokens = schema.new({ type = "list", list_member = M.AccessTokenItem })
+
+M.CoreNetworkEndpoints = schema.new({ type = "list", list_member = M.CoreNetworkEndpointsItem })
+
+M.CoreNetworkEndpointDnsIpInputItems = schema.new({ type = "list", list_member = M.CoreNetworkEndpointDnsIpInputItem })
+
+M.CoreNetworkEndpointDnsIpItems = schema.new({ type = "list", list_member = M.CoreNetworkEndpointDnsIpItem })
+
+M.UpdateIpAddressList = schema.new({ type = "list", list_member = M.UpdateIpAddressEntry })
 
 M.DNSViews = schema.new({ type = "list", list_member = M.DNSViewSummary })
 
@@ -120,9 +128,6 @@ M.CreateAccessSourceInput = schema.new({
             type = "string",
             name = "cidr",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         clientToken = schema.new({
             id = id.from(_N, "CreateAccessSourceInput", "clientToken"),
@@ -146,6 +151,18 @@ M.CreateAccessSourceInput = schema.new({
             id = id.from(_N, "CreateAccessSourceInput", "name"),
             type = "string",
             name = "name",
+            target_id = prelude.String.id,
+        }),
+        coreNetworkEndpointId = schema.new({
+            id = id.from(_N, "CreateAccessSourceInput", "coreNetworkEndpointId"),
+            type = "string",
+            name = "coreNetworkEndpointId",
+            target_id = prelude.String.id,
+        }),
+        segment = schema.new({
+            id = id.from(_N, "CreateAccessSourceInput", "segment"),
+            type = "string",
+            name = "segment",
             target_id = prelude.String.id,
         }),
         dnsViewId = schema.new({
@@ -196,7 +213,7 @@ M.CreateAccessSourceOutput = schema.new({
             name = "cidr",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "" },
             },
         }),
         createdAt = schema.new({
@@ -227,8 +244,20 @@ M.CreateAccessSourceOutput = schema.new({
             name = "ipAddressType",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NONE" },
             },
+        }),
+        coreNetworkEndpointId = schema.new({
+            id = id.from(_N, "CreateAccessSourceOutput", "coreNetworkEndpointId"),
+            type = "string",
+            name = "coreNetworkEndpointId",
+            target_id = prelude.String.id,
+        }),
+        segment = schema.new({
+            id = id.from(_N, "CreateAccessSourceOutput", "segment"),
+            type = "string",
+            name = "segment",
+            target_id = prelude.String.id,
         }),
         name = schema.new({
             id = id.from(_N, "CreateAccessSourceOutput", "name"),
@@ -523,8 +552,14 @@ M.DeleteAccessSourceOutput = schema.new({
             name = "cidr",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "" },
             },
+        }),
+        coreNetworkEndpointId = schema.new({
+            id = id.from(_N, "DeleteAccessSourceOutput", "coreNetworkEndpointId"),
+            type = "string",
+            name = "coreNetworkEndpointId",
+            target_id = prelude.String.id,
         }),
         createdAt = schema.new({
             id = id.from(_N, "DeleteAccessSourceOutput", "createdAt"),
@@ -554,7 +589,7 @@ M.DeleteAccessSourceOutput = schema.new({
             name = "ipAddressType",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NONE" },
             },
         }),
         name = schema.new({
@@ -580,6 +615,12 @@ M.DeleteAccessSourceOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        segment = schema.new({
+            id = id.from(_N, "DeleteAccessSourceOutput", "segment"),
+            type = "string",
+            name = "segment",
+            target_id = prelude.String.id,
         }),
         status = schema.new({
             id = id.from(_N, "DeleteAccessSourceOutput", "status"),
@@ -642,8 +683,14 @@ M.GetAccessSourceOutput = schema.new({
             name = "cidr",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "" },
             },
+        }),
+        coreNetworkEndpointId = schema.new({
+            id = id.from(_N, "GetAccessSourceOutput", "coreNetworkEndpointId"),
+            type = "string",
+            name = "coreNetworkEndpointId",
+            target_id = prelude.String.id,
         }),
         createdAt = schema.new({
             id = id.from(_N, "GetAccessSourceOutput", "createdAt"),
@@ -673,7 +720,7 @@ M.GetAccessSourceOutput = schema.new({
             name = "ipAddressType",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NONE" },
             },
         }),
         name = schema.new({
@@ -699,6 +746,12 @@ M.GetAccessSourceOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        segment = schema.new({
+            id = id.from(_N, "GetAccessSourceOutput", "segment"),
+            type = "string",
+            name = "segment",
+            target_id = prelude.String.id,
         }),
         status = schema.new({
             id = id.from(_N, "GetAccessSourceOutput", "status"),
@@ -780,8 +833,14 @@ M.AccessSourcesItem = schema.new({
             name = "cidr",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "" },
             },
+        }),
+        coreNetworkEndpointId = schema.new({
+            id = id.from(_N, "AccessSourcesItem", "coreNetworkEndpointId"),
+            type = "string",
+            name = "coreNetworkEndpointId",
+            target_id = prelude.String.id,
         }),
         createdAt = schema.new({
             id = id.from(_N, "AccessSourcesItem", "createdAt"),
@@ -811,7 +870,7 @@ M.AccessSourcesItem = schema.new({
             name = "ipAddressType",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NONE" },
             },
         }),
         name = schema.new({
@@ -837,6 +896,12 @@ M.AccessSourcesItem = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        segment = schema.new({
+            id = id.from(_N, "AccessSourcesItem", "segment"),
+            type = "string",
+            name = "segment",
+            target_id = prelude.String.id,
         }),
         status = schema.new({
             id = id.from(_N, "AccessSourcesItem", "status"),
@@ -906,6 +971,12 @@ M.UpdateAccessSourceInput = schema.new({
             name = "cidr",
             target_id = prelude.String.id,
         }),
+        dnsViewId = schema.new({
+            id = id.from(_N, "UpdateAccessSourceInput", "dnsViewId"),
+            type = "string",
+            name = "dnsViewId",
+            target_id = prelude.String.id,
+        }),
         ipAddressType = schema.new({
             id = id.from(_N, "UpdateAccessSourceInput", "ipAddressType"),
             type = "string",
@@ -946,8 +1017,14 @@ M.UpdateAccessSourceOutput = schema.new({
             name = "cidr",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "" },
             },
+        }),
+        coreNetworkEndpointId = schema.new({
+            id = id.from(_N, "UpdateAccessSourceOutput", "coreNetworkEndpointId"),
+            type = "string",
+            name = "coreNetworkEndpointId",
+            target_id = prelude.String.id,
         }),
         createdAt = schema.new({
             id = id.from(_N, "UpdateAccessSourceOutput", "createdAt"),
@@ -977,7 +1054,7 @@ M.UpdateAccessSourceOutput = schema.new({
             name = "ipAddressType",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NONE" },
             },
         }),
         name = schema.new({
@@ -1003,6 +1080,12 @@ M.UpdateAccessSourceOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        segment = schema.new({
+            id = id.from(_N, "UpdateAccessSourceOutput", "segment"),
+            type = "string",
+            name = "segment",
+            target_id = prelude.String.id,
         }),
         status = schema.new({
             id = id.from(_N, "UpdateAccessSourceOutput", "status"),
@@ -2408,6 +2491,848 @@ M.BatchUpdateFirewallRuleOutput = schema.new({
     },
 })
 
+M.CoreNetworkEndpointDnsIpInputItem = schema.new({
+    id = id.from(_N, "CoreNetworkEndpointDnsIpInputItem"),
+    type = "structure",
+    members = {
+        ipv4Address = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpInputItem", "ipv4Address"),
+            type = "string",
+            name = "ipv4Address",
+            target_id = prelude.String.id,
+        }),
+        ipv6Address = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpInputItem", "ipv6Address"),
+            type = "string",
+            name = "ipv6Address",
+            target_id = prelude.String.id,
+        }),
+        dnsLabel = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpInputItem", "dnsLabel"),
+            type = "string",
+            name = "dnsLabel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        regionScope = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpInputItem", "regionScope"),
+            type = "string",
+            name = "regionScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        regions = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpInputItem", "regions"),
+            type = "list",
+            name = "regions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.CreateCoreNetworkEndpointInput = schema.new({
+    id = id.from(_N, "CreateCoreNetworkEndpointInput"),
+    type = "structure",
+    members = {
+        clientToken = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        coreNetworkArn = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointInput", "coreNetworkArn"),
+            type = "string",
+            name = "coreNetworkArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        globalResolverId = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointInput", "globalResolverId"),
+            type = "string",
+            name = "globalResolverId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ipAddresses = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointInput", "ipAddresses"),
+            type = "list",
+            name = "ipAddresses",
+            target_id = prelude.Document.id,
+            list_member = M.CoreNetworkEndpointDnsIpInputItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointInput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CoreNetworkEndpointDnsIpItem = schema.new({
+    id = id.from(_N, "CoreNetworkEndpointDnsIpItem"),
+    type = "structure",
+    members = {
+        ipv4Address = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpItem", "ipv4Address"),
+            type = "string",
+            name = "ipv4Address",
+            target_id = prelude.String.id,
+        }),
+        ipv6Address = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpItem", "ipv6Address"),
+            type = "string",
+            name = "ipv6Address",
+            target_id = prelude.String.id,
+        }),
+        dnsLabel = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpItem", "dnsLabel"),
+            type = "string",
+            name = "dnsLabel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        dnsName = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpItem", "dnsName"),
+            type = "string",
+            name = "dnsName",
+            target_id = prelude.String.id,
+        }),
+        regionScope = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpItem", "regionScope"),
+            type = "string",
+            name = "regionScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        regions = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointDnsIpItem", "regions"),
+            type = "list",
+            name = "regions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.CreateCoreNetworkEndpointOutput = schema.new({
+    id = id.from(_N, "CreateCoreNetworkEndpointOutput"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        availableRegions = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "availableRegions"),
+            type = "list",
+            name = "availableRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        coreNetworkArn = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "coreNetworkArn"),
+            type = "string",
+            name = "coreNetworkArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        globalResolverId = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "globalResolverId"),
+            type = "string",
+            name = "globalResolverId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        id = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ipAddresses = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "ipAddresses"),
+            type = "list",
+            name = "ipAddresses",
+            target_id = prelude.Document.id,
+            list_member = M.CoreNetworkEndpointDnsIpItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "CreateCoreNetworkEndpointOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteCoreNetworkEndpointInput = schema.new({
+    id = id.from(_N, "DeleteCoreNetworkEndpointInput"),
+    type = "structure",
+    members = {
+        coreNetworkEndpointId = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointInput", "coreNetworkEndpointId"),
+            type = "string",
+            name = "coreNetworkEndpointId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteCoreNetworkEndpointOutput = schema.new({
+    id = id.from(_N, "DeleteCoreNetworkEndpointOutput"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        availableRegions = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "availableRegions"),
+            type = "list",
+            name = "availableRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        coreNetworkArn = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "coreNetworkArn"),
+            type = "string",
+            name = "coreNetworkArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        globalResolverId = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "globalResolverId"),
+            type = "string",
+            name = "globalResolverId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        id = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ipAddresses = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "ipAddresses"),
+            type = "list",
+            name = "ipAddresses",
+            target_id = prelude.Document.id,
+            list_member = M.CoreNetworkEndpointDnsIpItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "DeleteCoreNetworkEndpointOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetCoreNetworkEndpointInput = schema.new({
+    id = id.from(_N, "GetCoreNetworkEndpointInput"),
+    type = "structure",
+    members = {
+        coreNetworkEndpointId = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointInput", "coreNetworkEndpointId"),
+            type = "string",
+            name = "coreNetworkEndpointId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetCoreNetworkEndpointOutput = schema.new({
+    id = id.from(_N, "GetCoreNetworkEndpointOutput"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        availableRegions = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "availableRegions"),
+            type = "list",
+            name = "availableRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        coreNetworkArn = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "coreNetworkArn"),
+            type = "string",
+            name = "coreNetworkArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        globalResolverId = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "globalResolverId"),
+            type = "string",
+            name = "globalResolverId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        id = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ipAddresses = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "ipAddresses"),
+            type = "list",
+            name = "ipAddresses",
+            target_id = prelude.Document.id,
+            list_member = M.CoreNetworkEndpointDnsIpItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetCoreNetworkEndpointOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListCoreNetworkEndpointsInput = schema.new({
+    id = id.from(_N, "ListCoreNetworkEndpointsInput"),
+    type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListCoreNetworkEndpointsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "max_results" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListCoreNetworkEndpointsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "next_token" },
+            },
+        }),
+        filters = schema.new({
+            id = id.from(_N, "ListCoreNetworkEndpointsInput", "filters"),
+            type = "map",
+            name = "filters",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = schema.new({ type = "list", list_member = prelude.String }),
+            traits = {
+                [traits.HTTP_QUERY_PARAMS] = {},
+            },
+        }),
+    },
+})
+
+M.CoreNetworkEndpointsItem = schema.new({
+    id = id.from(_N, "CoreNetworkEndpointsItem"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        availableRegions = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "availableRegions"),
+            type = "list",
+            name = "availableRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        coreNetworkArn = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "coreNetworkArn"),
+            type = "string",
+            name = "coreNetworkArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        globalResolverId = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "globalResolverId"),
+            type = "string",
+            name = "globalResolverId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        id = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ipAddresses = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "ipAddresses"),
+            type = "list",
+            name = "ipAddresses",
+            target_id = prelude.Document.id,
+            list_member = M.CoreNetworkEndpointDnsIpItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "CoreNetworkEndpointsItem", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListCoreNetworkEndpointsOutput = schema.new({
+    id = id.from(_N, "ListCoreNetworkEndpointsOutput"),
+    type = "structure",
+    members = {
+        nextToken = schema.new({
+            id = id.from(_N, "ListCoreNetworkEndpointsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        coreNetworkEndpoints = schema.new({
+            id = id.from(_N, "ListCoreNetworkEndpointsOutput", "coreNetworkEndpoints"),
+            type = "list",
+            name = "coreNetworkEndpoints",
+            target_id = prelude.Document.id,
+            list_member = M.CoreNetworkEndpointsItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateIpAddressEntry = schema.new({
+    id = id.from(_N, "UpdateIpAddressEntry"),
+    type = "structure",
+    members = {
+        operation = schema.new({
+            id = id.from(_N, "UpdateIpAddressEntry", "operation"),
+            type = "string",
+            name = "operation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ipv4Address = schema.new({
+            id = id.from(_N, "UpdateIpAddressEntry", "ipv4Address"),
+            type = "string",
+            name = "ipv4Address",
+            target_id = prelude.String.id,
+        }),
+        ipv6Address = schema.new({
+            id = id.from(_N, "UpdateIpAddressEntry", "ipv6Address"),
+            type = "string",
+            name = "ipv6Address",
+            target_id = prelude.String.id,
+        }),
+        dnsLabel = schema.new({
+            id = id.from(_N, "UpdateIpAddressEntry", "dnsLabel"),
+            type = "string",
+            name = "dnsLabel",
+            target_id = prelude.String.id,
+        }),
+        regionScope = schema.new({
+            id = id.from(_N, "UpdateIpAddressEntry", "regionScope"),
+            type = "string",
+            name = "regionScope",
+            target_id = prelude.String.id,
+        }),
+        regions = schema.new({
+            id = id.from(_N, "UpdateIpAddressEntry", "regions"),
+            type = "list",
+            name = "regions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.UpdateCoreNetworkEndpointInput = schema.new({
+    id = id.from(_N, "UpdateCoreNetworkEndpointInput"),
+    type = "structure",
+    members = {
+        coreNetworkEndpointId = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointInput", "coreNetworkEndpointId"),
+            type = "string",
+            name = "coreNetworkEndpointId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointInput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        updateIpAddresses = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointInput", "updateIpAddresses"),
+            type = "list",
+            name = "updateIpAddresses",
+            target_id = prelude.Document.id,
+            list_member = M.UpdateIpAddressEntry,
+        }),
+    },
+})
+
+M.UpdateCoreNetworkEndpointOutput = schema.new({
+    id = id.from(_N, "UpdateCoreNetworkEndpointOutput"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        availableRegions = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "availableRegions"),
+            type = "list",
+            name = "availableRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        coreNetworkArn = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "coreNetworkArn"),
+            type = "string",
+            name = "coreNetworkArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        globalResolverId = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "globalResolverId"),
+            type = "string",
+            name = "globalResolverId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        id = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ipAddresses = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "ipAddresses"),
+            type = "list",
+            name = "ipAddresses",
+            target_id = prelude.Document.id,
+            list_member = M.CoreNetworkEndpointDnsIpItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "UpdateCoreNetworkEndpointOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CreateDNSViewInput = schema.new({
     id = id.from(_N, "CreateDNSViewInput"),
     type = "structure",
@@ -3012,6 +3937,12 @@ M.CreateGlobalResolverInput = schema.new({
             name = "ipAddressType",
             target_id = prelude.String.id,
         }),
+        publicIpStatus = schema.new({
+            id = id.from(_N, "CreateGlobalResolverInput", "publicIpStatus"),
+            type = "string",
+            name = "publicIpStatus",
+            target_id = prelude.String.id,
+        }),
         name = schema.new({
             id = id.from(_N, "CreateGlobalResolverInput", "name"),
             type = "string",
@@ -3111,6 +4042,12 @@ M.CreateGlobalResolverOutput = schema.new({
             id = id.from(_N, "CreateGlobalResolverOutput", "ipAddressType"),
             type = "string",
             name = "ipAddressType",
+            target_id = prelude.String.id,
+        }),
+        publicIpStatus = schema.new({
+            id = id.from(_N, "CreateGlobalResolverOutput", "publicIpStatus"),
+            type = "string",
+            name = "publicIpStatus",
             target_id = prelude.String.id,
         }),
         ipv4Addresses = schema.new({
@@ -5741,6 +6678,12 @@ M.GetGlobalResolverOutput = schema.new({
             name = "ipAddressType",
             target_id = prelude.String.id,
         }),
+        publicIpStatus = schema.new({
+            id = id.from(_N, "GetGlobalResolverOutput", "publicIpStatus"),
+            type = "string",
+            name = "publicIpStatus",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5898,6 +6841,12 @@ M.GlobalResolversItem = schema.new({
             name = "ipAddressType",
             target_id = prelude.String.id,
         }),
+        publicIpStatus = schema.new({
+            id = id.from(_N, "GlobalResolversItem", "publicIpStatus"),
+            type = "string",
+            name = "publicIpStatus",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5960,6 +6909,12 @@ M.UpdateGlobalResolverInput = schema.new({
             id = id.from(_N, "UpdateGlobalResolverInput", "ipAddressType"),
             type = "string",
             name = "ipAddressType",
+            target_id = prelude.String.id,
+        }),
+        publicIpStatus = schema.new({
+            id = id.from(_N, "UpdateGlobalResolverInput", "publicIpStatus"),
+            type = "string",
+            name = "publicIpStatus",
             target_id = prelude.String.id,
         }),
         regions = schema.new({
@@ -6099,6 +7054,12 @@ M.UpdateGlobalResolverOutput = schema.new({
             id = id.from(_N, "UpdateGlobalResolverOutput", "ipAddressType"),
             type = "string",
             name = "ipAddressType",
+            target_id = prelude.String.id,
+        }),
+        publicIpStatus = schema.new({
+            id = id.from(_N, "UpdateGlobalResolverOutput", "publicIpStatus"),
+            type = "string",
+            name = "publicIpStatus",
             target_id = prelude.String.id,
         }),
     },
@@ -6985,6 +7946,18 @@ M.CreateAccessToken = schema.operation({
     },
 })
 
+M.CreateCoreNetworkEndpoint = schema.operation({
+    id = id.from("com.amazonaws.route53globalresolver", "CreateCoreNetworkEndpoint"),
+    input = M.CreateCoreNetworkEndpointInput,
+    output = M.CreateCoreNetworkEndpointOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/core-network-endpoints" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateDNSView = schema.operation({
     id = id.from("com.amazonaws.route53globalresolver", "CreateDNSView"),
     input = M.CreateDNSViewInput,
@@ -7051,6 +8024,18 @@ M.DeleteAccessToken = schema.operation({
     output = M.DeleteAccessTokenOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/tokens/{accessTokenId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteCoreNetworkEndpoint = schema.operation({
+    id = id.from("com.amazonaws.route53globalresolver", "DeleteCoreNetworkEndpoint"),
+    input = M.DeleteCoreNetworkEndpointInput,
+    output = M.DeleteCoreNetworkEndpointOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/core-network-endpoints/{coreNetworkEndpointId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -7165,6 +8150,18 @@ M.GetAccessToken = schema.operation({
     },
 })
 
+M.GetCoreNetworkEndpoint = schema.operation({
+    id = id.from("com.amazonaws.route53globalresolver", "GetCoreNetworkEndpoint"),
+    input = M.GetCoreNetworkEndpointInput,
+    output = M.GetCoreNetworkEndpointOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/core-network-endpoints/{coreNetworkEndpointId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetDNSView = schema.operation({
     id = id.from("com.amazonaws.route53globalresolver", "GetDNSView"),
     input = M.GetDNSViewInput,
@@ -7267,6 +8264,18 @@ M.ListAccessTokens = schema.operation({
     output = M.ListAccessTokensOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/tokens/dns-view/{dnsViewId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListCoreNetworkEndpoints = schema.operation({
+    id = id.from("com.amazonaws.route53globalresolver", "ListCoreNetworkEndpoints"),
+    input = M.ListCoreNetworkEndpointsInput,
+    output = M.ListCoreNetworkEndpointsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/core-network-endpoints" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -7423,6 +8432,18 @@ M.UpdateAccessToken = schema.operation({
     output = M.UpdateAccessTokenOutput,
     traits = {
         [traits.HTTP] = { method = "PATCH", path = "/tokens/{accessTokenId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateCoreNetworkEndpoint = schema.operation({
+    id = id.from("com.amazonaws.route53globalresolver", "UpdateCoreNetworkEndpoint"),
+    input = M.UpdateCoreNetworkEndpointInput,
+    output = M.UpdateCoreNetworkEndpointOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/core-network-endpoints/{coreNetworkEndpointId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

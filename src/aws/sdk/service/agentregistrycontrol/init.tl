@@ -18,21 +18,32 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    associatePublisher: function(Client, types.AssociatePublisherInput, ? base_client.InvokeOptions): async.Operation<types.AssociatePublisherOutput>
+    createPublisher: function(Client, types.CreatePublisherInput, ? base_client.InvokeOptions): async.Operation<types.CreatePublisherOutput>
     createRegistry: function(Client, types.CreateRegistryInput, ? base_client.InvokeOptions): async.Operation<types.CreateRegistryOutput>
     createRegistryRecord: function(Client, types.CreateRegistryRecordInput, ? base_client.InvokeOptions): async.Operation<types.CreateRegistryRecordOutput>
+    deletePublisher: function(Client, types.DeletePublisherInput, ? base_client.InvokeOptions): async.Operation<types.DeletePublisherOutput>
     deleteRegistry: function(Client, types.DeleteRegistryInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRegistryOutput>
     deleteRegistryRecord: function(Client, types.DeleteRegistryRecordInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRegistryRecordOutput>
+    disassociatePublisher: function(Client, types.DisassociatePublisherInput, ? base_client.InvokeOptions): async.Operation<types.DisassociatePublisherOutput>
+    getPublisher: function(Client, types.GetPublisherInput, ? base_client.InvokeOptions): async.Operation<types.GetPublisherOutput>
     getRegistry: function(Client, types.GetRegistryInput, ? base_client.InvokeOptions): async.Operation<types.GetRegistryOutput>
     getRegistryRecord: function(Client, types.GetRegistryRecordInput, ? base_client.InvokeOptions): async.Operation<types.GetRegistryRecordOutput>
+    listPublisherAssociations: function(Client, types.ListPublisherAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListPublisherAssociationsOutput>
+    listPublishers: function(Client, types.ListPublishersInput, ? base_client.InvokeOptions): async.Operation<types.ListPublishersOutput>
     listRegistries: function(Client, types.ListRegistriesInput, ? base_client.InvokeOptions): async.Operation<types.ListRegistriesOutput>
     listRegistryRecords: function(Client, types.ListRegistryRecordsInput, ? base_client.InvokeOptions): async.Operation<types.ListRegistryRecordsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    quarantineRegisteredWorkload: function(Client, types.QuarantineRegisteredWorkloadInput, ? base_client.InvokeOptions): async.Operation<types.QuarantineRegisteredWorkloadOutput>
     submitRegistryRecordForApproval: function(Client, types.SubmitRegistryRecordForApprovalInput, ? base_client.InvokeOptions): async.Operation<types.SubmitRegistryRecordForApprovalOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
+    unquarantineRegisteredWorkload: function(Client, types.UnquarantineRegisteredWorkloadInput, ? base_client.InvokeOptions): async.Operation<types.UnquarantineRegisteredWorkloadOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    updatePublisherAssociationApprovalStatus: function(Client, types.UpdatePublisherAssociationApprovalStatusInput, ? base_client.InvokeOptions): async.Operation<types.UpdatePublisherAssociationApprovalStatusOutput>
     updateRegistry: function(Client, types.UpdateRegistryInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRegistryOutput>
     updateRegistryRecord: function(Client, types.UpdateRegistryRecordInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRegistryRecordOutput>
     updateRegistryRecordStatus: function(Client, types.UpdateRegistryRecordStatusInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRegistryRecordStatusOutput>
+    validatePublisher: function(Client, types.ValidatePublisherInput, ? base_client.InvokeOptions): async.Operation<types.ValidatePublisherOutput>
 end
 
 local record M
@@ -77,12 +88,24 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:associatePublisher(input: types.AssociatePublisherInput, options?: base_client.InvokeOptions): async.Operation<types.AssociatePublisherOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociatePublisher as schema.OperationSchema, input, options) as async.Operation<types.AssociatePublisherOutput>
+end
+
+function C:createPublisher(input: types.CreatePublisherInput, options?: base_client.InvokeOptions): async.Operation<types.CreatePublisherOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreatePublisher as schema.OperationSchema, input, options) as async.Operation<types.CreatePublisherOutput>
+end
+
 function C:createRegistry(input: types.CreateRegistryInput, options?: base_client.InvokeOptions): async.Operation<types.CreateRegistryOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateRegistry as schema.OperationSchema, input, options) as async.Operation<types.CreateRegistryOutput>
 end
 
 function C:createRegistryRecord(input: types.CreateRegistryRecordInput, options?: base_client.InvokeOptions): async.Operation<types.CreateRegistryRecordOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateRegistryRecord as schema.OperationSchema, input, options) as async.Operation<types.CreateRegistryRecordOutput>
+end
+
+function C:deletePublisher(input: types.DeletePublisherInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePublisherOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeletePublisher as schema.OperationSchema, input, options) as async.Operation<types.DeletePublisherOutput>
 end
 
 function C:deleteRegistry(input: types.DeleteRegistryInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteRegistryOutput>
@@ -93,12 +116,28 @@ function C:deleteRegistryRecord(input: types.DeleteRegistryRecordInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteRegistryRecord as schema.OperationSchema, input, options) as async.Operation<types.DeleteRegistryRecordOutput>
 end
 
+function C:disassociatePublisher(input: types.DisassociatePublisherInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociatePublisherOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociatePublisher as schema.OperationSchema, input, options) as async.Operation<types.DisassociatePublisherOutput>
+end
+
+function C:getPublisher(input: types.GetPublisherInput, options?: base_client.InvokeOptions): async.Operation<types.GetPublisherOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPublisher as schema.OperationSchema, input, options) as async.Operation<types.GetPublisherOutput>
+end
+
 function C:getRegistry(input: types.GetRegistryInput, options?: base_client.InvokeOptions): async.Operation<types.GetRegistryOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetRegistry as schema.OperationSchema, input, options) as async.Operation<types.GetRegistryOutput>
 end
 
 function C:getRegistryRecord(input: types.GetRegistryRecordInput, options?: base_client.InvokeOptions): async.Operation<types.GetRegistryRecordOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetRegistryRecord as schema.OperationSchema, input, options) as async.Operation<types.GetRegistryRecordOutput>
+end
+
+function C:listPublisherAssociations(input: types.ListPublisherAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPublisherAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPublisherAssociations as schema.OperationSchema, input, options) as async.Operation<types.ListPublisherAssociationsOutput>
+end
+
+function C:listPublishers(input: types.ListPublishersInput, options?: base_client.InvokeOptions): async.Operation<types.ListPublishersOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPublishers as schema.OperationSchema, input, options) as async.Operation<types.ListPublishersOutput>
 end
 
 function C:listRegistries(input: types.ListRegistriesInput, options?: base_client.InvokeOptions): async.Operation<types.ListRegistriesOutput>
@@ -113,6 +152,10 @@ function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
 end
 
+function C:quarantineRegisteredWorkload(input: types.QuarantineRegisteredWorkloadInput, options?: base_client.InvokeOptions): async.Operation<types.QuarantineRegisteredWorkloadOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.QuarantineRegisteredWorkload as schema.OperationSchema, input, options) as async.Operation<types.QuarantineRegisteredWorkloadOutput>
+end
+
 function C:submitRegistryRecordForApproval(input: types.SubmitRegistryRecordForApprovalInput, options?: base_client.InvokeOptions): async.Operation<types.SubmitRegistryRecordForApprovalOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SubmitRegistryRecordForApproval as schema.OperationSchema, input, options) as async.Operation<types.SubmitRegistryRecordForApprovalOutput>
 end
@@ -121,8 +164,16 @@ function C:tagResource(input: types.TagResourceInput, options?: base_client.Invo
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TagResource as schema.OperationSchema, input, options) as async.Operation<types.TagResourceOutput>
 end
 
+function C:unquarantineRegisteredWorkload(input: types.UnquarantineRegisteredWorkloadInput, options?: base_client.InvokeOptions): async.Operation<types.UnquarantineRegisteredWorkloadOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UnquarantineRegisteredWorkload as schema.OperationSchema, input, options) as async.Operation<types.UnquarantineRegisteredWorkloadOutput>
+end
+
 function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
+end
+
+function C:updatePublisherAssociationApprovalStatus(input: types.UpdatePublisherAssociationApprovalStatusInput, options?: base_client.InvokeOptions): async.Operation<types.UpdatePublisherAssociationApprovalStatusOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdatePublisherAssociationApprovalStatus as schema.OperationSchema, input, options) as async.Operation<types.UpdatePublisherAssociationApprovalStatusOutput>
 end
 
 function C:updateRegistry(input: types.UpdateRegistryInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateRegistryOutput>
@@ -135,6 +186,10 @@ end
 
 function C:updateRegistryRecordStatus(input: types.UpdateRegistryRecordStatusInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateRegistryRecordStatusOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateRegistryRecordStatus as schema.OperationSchema, input, options) as async.Operation<types.UpdateRegistryRecordStatusOutput>
+end
+
+function C:validatePublisher(input: types.ValidatePublisherInput, options?: base_client.InvokeOptions): async.Operation<types.ValidatePublisherOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ValidatePublisher as schema.OperationSchema, input, options) as async.Operation<types.ValidatePublisherOutput>
 end
 
 return M

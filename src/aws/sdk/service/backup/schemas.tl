@@ -36,6 +36,8 @@ M.ResourceTypeOptInPreference = schema.new({ type = "map", map_key = prelude.Str
 
 M.ResourceTypeManagementPreference = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.Boolean })
 
+M.ResourceTypeOptInIncremental = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.Boolean })
+
 M.ScheduledRunsPreview = schema.new({ type = "list", list_member = M.ScheduledPlanExecutionMember })
 
 M.BackupVaultEvents = schema.new({ type = "list", list_member = prelude.String })
@@ -919,6 +921,34 @@ M.IndexAction = schema.new({
     },
 })
 
+M.LocalBackupConfiguration = schema.new({
+    id = id.from(_N, "LocalBackupConfiguration"),
+    type = "structure",
+    members = {
+        BackupToLocalVaultOnly = schema.new({
+            id = id.from(_N, "LocalBackupConfiguration", "BackupToLocalVaultOnly"),
+            type = "boolean",
+            name = "BackupToLocalVaultOnly",
+            target_id = prelude.Boolean.id,
+        }),
+        DeleteAfterDays = schema.new({
+            id = id.from(_N, "LocalBackupConfiguration", "DeleteAfterDays"),
+            type = "long",
+            name = "DeleteAfterDays",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeleteAfterNextBackup = schema.new({
+            id = id.from(_N, "LocalBackupConfiguration", "DeleteAfterNextBackup"),
+            type = "boolean",
+            name = "DeleteAfterNextBackup",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
 M.ScanAction = schema.new({
     id = id.from(_N, "ScanAction"),
     type = "structure",
@@ -1037,6 +1067,13 @@ M.BackupRule = schema.new({
             name = "ScanActions",
             target_id = prelude.Document.id,
             list_member = M.ScanAction,
+        }),
+        LocalBackupConfiguration = schema.new({
+            id = id.from(_N, "BackupRule", "LocalBackupConfiguration"),
+            type = "structure",
+            name = "LocalBackupConfiguration",
+            target_id = id.from(_N, "LocalBackupConfiguration"),
+            target = M.LocalBackupConfiguration,
         }),
     },
 })
@@ -1200,6 +1237,13 @@ M.BackupRuleInput = schema.new({
             name = "ScanActions",
             target_id = prelude.Document.id,
             list_member = M.ScanAction,
+        }),
+        LocalBackupConfiguration = schema.new({
+            id = id.from(_N, "BackupRuleInput", "LocalBackupConfiguration"),
+            type = "structure",
+            name = "LocalBackupConfiguration",
+            target_id = id.from(_N, "LocalBackupConfiguration"),
+            target = M.LocalBackupConfiguration,
         }),
     },
 })
@@ -1592,6 +1636,12 @@ M.BackupVaultListMember = schema.new({
             id = id.from(_N, "BackupVaultListMember", "EncryptionKeyType"),
             type = "string",
             name = "EncryptionKeyType",
+            target_id = prelude.String.id,
+        }),
+        ApplianceArn = schema.new({
+            id = id.from(_N, "BackupVaultListMember", "ApplianceArn"),
+            type = "string",
+            name = "ApplianceArn",
             target_id = prelude.String.id,
         }),
     },
@@ -2558,6 +2608,83 @@ M.CreateLegalHoldOutput = schema.new({
             name = "RecoveryPointSelection",
             target_id = id.from(_N, "RecoveryPointSelection"),
             target = M.RecoveryPointSelection,
+        }),
+    },
+})
+
+M.CreateLocalBackupVaultInput = schema.new({
+    id = id.from(_N, "CreateLocalBackupVaultInput"),
+    type = "structure",
+    members = {
+        ApplianceArn = schema.new({
+            id = id.from(_N, "CreateLocalBackupVaultInput", "ApplianceArn"),
+            type = "string",
+            name = "ApplianceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BackupVaultName = schema.new({
+            id = id.from(_N, "CreateLocalBackupVaultInput", "BackupVaultName"),
+            type = "string",
+            name = "BackupVaultName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        BackupVaultTags = schema.new({
+            id = id.from(_N, "CreateLocalBackupVaultInput", "BackupVaultTags"),
+            type = "map",
+            name = "BackupVaultTags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        EncryptionKeyArn = schema.new({
+            id = id.from(_N, "CreateLocalBackupVaultInput", "EncryptionKeyArn"),
+            type = "string",
+            name = "EncryptionKeyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatorRequestId = schema.new({
+            id = id.from(_N, "CreateLocalBackupVaultInput", "CreatorRequestId"),
+            type = "string",
+            name = "CreatorRequestId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CreateLocalBackupVaultOutput = schema.new({
+    id = id.from(_N, "CreateLocalBackupVaultOutput"),
+    type = "structure",
+    members = {
+        BackupVaultName = schema.new({
+            id = id.from(_N, "CreateLocalBackupVaultOutput", "BackupVaultName"),
+            type = "string",
+            name = "BackupVaultName",
+            target_id = prelude.String.id,
+        }),
+        BackupVaultArn = schema.new({
+            id = id.from(_N, "CreateLocalBackupVaultOutput", "BackupVaultArn"),
+            type = "string",
+            name = "BackupVaultArn",
+            target_id = prelude.String.id,
+        }),
+        CreationDate = schema.new({
+            id = id.from(_N, "CreateLocalBackupVaultOutput", "CreationDate"),
+            type = "timestamp",
+            name = "CreationDate",
+            target_id = prelude.Timestamp.id,
         }),
     },
 })
@@ -4051,6 +4178,12 @@ M.DescribeBackupJobOutput = schema.new({
             name = "MessageCategory",
             target_id = prelude.String.id,
         }),
+        JobStatusCode = schema.new({
+            id = id.from(_N, "DescribeBackupJobOutput", "JobStatusCode"),
+            type = "string",
+            name = "JobStatusCode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -4225,6 +4358,12 @@ M.DescribeBackupVaultOutput = schema.new({
             id = id.from(_N, "DescribeBackupVaultOutput", "EncryptionKeyType"),
             type = "string",
             name = "EncryptionKeyType",
+            target_id = prelude.String.id,
+        }),
+        ApplianceArn = schema.new({
+            id = id.from(_N, "DescribeBackupVaultOutput", "ApplianceArn"),
+            type = "string",
+            name = "ApplianceArn",
             target_id = prelude.String.id,
         }),
     },
@@ -4718,6 +4857,14 @@ M.DescribeRegionSettingsOutput = schema.new({
             id = id.from(_N, "DescribeRegionSettingsOutput", "ResourceTypeManagementPreference"),
             type = "map",
             name = "ResourceTypeManagementPreference",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Boolean,
+        }),
+        ResourceTypeOptInIncremental = schema.new({
+            id = id.from(_N, "DescribeRegionSettingsOutput", "ResourceTypeOptInIncremental"),
+            type = "map",
+            name = "ResourceTypeOptInIncremental",
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.Boolean,
@@ -5796,6 +5943,47 @@ M.GetBackupVaultNotificationsInput = schema.new({
     },
 })
 
+M.ReportsInS3Configuration = schema.new({
+    id = id.from(_N, "ReportsInS3Configuration"),
+    type = "structure",
+    members = {
+        BucketName = schema.new({
+            id = id.from(_N, "ReportsInS3Configuration", "BucketName"),
+            type = "string",
+            name = "BucketName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KeyPrefix = schema.new({
+            id = id.from(_N, "ReportsInS3Configuration", "KeyPrefix"),
+            type = "string",
+            name = "KeyPrefix",
+            target_id = prelude.String.id,
+        }),
+        ExpectedBucketOwner = schema.new({
+            id = id.from(_N, "ReportsInS3Configuration", "ExpectedBucketOwner"),
+            type = "string",
+            name = "ExpectedBucketOwner",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceTypes = schema.new({
+            id = id.from(_N, "ReportsInS3Configuration", "ResourceTypes"),
+            type = "list",
+            name = "ResourceTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetBackupVaultNotificationsOutput = schema.new({
     id = id.from(_N, "GetBackupVaultNotificationsOutput"),
     type = "structure",
@@ -5824,6 +6012,13 @@ M.GetBackupVaultNotificationsOutput = schema.new({
             name = "BackupVaultEvents",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+        ReportsInS3 = schema.new({
+            id = id.from(_N, "GetBackupVaultNotificationsOutput", "ReportsInS3"),
+            type = "structure",
+            name = "ReportsInS3",
+            target_id = id.from(_N, "ReportsInS3Configuration"),
+            target = M.ReportsInS3Configuration,
         }),
     },
 })
@@ -10296,6 +10491,13 @@ M.PutBackupVaultNotificationsInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        ReportsInS3 = schema.new({
+            id = id.from(_N, "PutBackupVaultNotificationsInput", "ReportsInS3"),
+            type = "structure",
+            name = "ReportsInS3",
+            target_id = id.from(_N, "ReportsInS3Configuration"),
+            target = M.ReportsInS3Configuration,
+        }),
     },
 })
 
@@ -11188,6 +11390,14 @@ M.UpdateRegionSettingsInput = schema.new({
             map_key = prelude.String,
             map_value = prelude.Boolean,
         }),
+        ResourceTypeOptInIncremental = schema.new({
+            id = id.from(_N, "UpdateRegionSettingsInput", "ResourceTypeOptInIncremental"),
+            type = "map",
+            name = "ResourceTypeOptInIncremental",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Boolean,
+        }),
     },
 })
 
@@ -11701,6 +11911,18 @@ M.CreateLegalHold = schema.operation({
     output = M.CreateLegalHoldOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/legal-holds" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateLocalBackupVault = schema.operation({
+    id = id.from("com.amazonaws.backup", "CreateLocalBackupVault"),
+    input = M.CreateLocalBackupVaultInput,
+    output = M.CreateLocalBackupVaultOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/local-backup-vaults/{BackupVaultName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -2,6 +2,12 @@
 
 local record M
 
+    -- You do not have sufficient permissions to perform this operation.
+    record AccessDeniedException
+        -- The message associated with the exception.
+        Message: string
+    end
+
     enum ActionOnFailure
         "TERMINATE_JOB_FLOW"
         "TERMINATE_CLUSTER"
@@ -1047,6 +1053,12 @@ local record M
         -- instance fleets. The core units are not allowed to scale beyond this boundary. The
         -- parameter is used to split capacity allocation between core and task nodes.
         MaximumCoreCapacityUnits: number
+    end
+
+    -- The request conflicts with the current state of the resource.
+    record ConflictException
+        -- The message associated with the exception.
+        Message: string
     end
 
     -- The EMR container configuration.
@@ -2200,6 +2212,89 @@ local record M
         SessionMapping: SessionMappingDetail
     end
 
+    enum SystemTablesPlatform
+        "EMR_EC2"
+        "EMR_SERVERLESS"
+        "EMR_EKS"
+    end
+
+    -- Input to the GetSystemTablesConfiguration operation.
+    record GetSystemTablesConfigurationInput
+        -- The platform to return. If you omit it, the response includes every platform.
+        Platform: string
+    end
+
+    -- The encryption configuration of the system tables. If you specify a KmsKeyArn, the tables are encrypted with that customer managed KMS key. Otherwise, service-managed encryption is used. You can't change the encryption of tables that already exist.
+    record SystemTablesEncryptionConfiguration
+        -- The Amazon Resource Name (ARN) of the customer managed KMS key that encrypts the system tables. Specify the full key ARN; key aliases and key IDs are not accepted.
+        KmsKeyArn: string
+    end
+
+    enum SystemTablesMode
+        "ALL"
+        "NONE"
+    end
+
+    -- Specifies which system tables are enabled for a platform.
+    record SystemTablesSelection
+        -- ALL enables every system table type and NONE disables every system table type.
+        Mode: string
+    end
+
+    enum SystemTableStatus
+        "DISABLED"
+        "PROVISIONING"
+        "ACTIVE"
+        "FAILED"
+    end
+
+    enum SystemTableType
+        "JOB_RUNS"
+        "JOB_LIFECYCLE"
+        "SESSIONS"
+        "SESSION_LIFECYCLE"
+    end
+
+    -- A system table and its status for a platform.
+    record SystemTable
+        -- The type of the system table.
+        TableType: string
+        -- The status of the system table for the platform.
+        Status: string
+        -- Why the table is FAILED. Present only when Status is FAILED.
+        StatusReason: string
+    end
+
+    -- The current system tables configuration of one Amazon EMR platform, with the status of each system table.
+    record SystemTablesConfigurationSummary
+        -- The platform that the configuration applies to.
+        Platform: string
+        -- The system tables that are enabled for the platform. Mode is ALL when the platform's tables are enabled and NONE otherwise.
+        SystemTables: SystemTablesSelection
+        -- The encryption of the system tables. Present only when the tables are encrypted with a customer managed KMS key.
+        EncryptionConfiguration: SystemTablesEncryptionConfiguration
+        -- The status of each system table type for the platform, including table types that the platform doesn't enable.
+        Tables: {SystemTable}
+    end
+
+    -- Output of the GetSystemTablesConfiguration operation.
+    record GetSystemTablesConfigurationOutput
+        -- The system tables configuration of every platform, or of the platform that you requested. A platform that has never been configured has a Mode of NONE, and each of its tables is DISABLED.
+        Configurations: {SystemTablesConfigurationSummary}
+    end
+
+    -- The request was denied because of request throttling. Retry the request after a delay.
+    record ThrottlingException
+        -- The message associated with the exception.
+        Message: string
+    end
+
+    -- The request failed because an input parameter is not valid.
+    record ValidationException
+        -- The message associated with the exception.
+        Message: string
+    end
+
     -- This input determines which bootstrap actions to retrieve.
     record ListBootstrapActionsInput
         -- The cluster identifier for the bootstrap actions to list.
@@ -2894,6 +2989,28 @@ local record M
     end
 
     record PutManagedScalingPolicyOutput
+    end
+
+    -- The system tables configuration to apply to one Amazon EMR platform.
+    record SystemTablesConfiguration
+        -- The platform that the configuration applies to.
+        Platform: string
+        -- The system tables to enable for the platform.
+        SystemTables: SystemTablesSelection
+        -- The encryption of the system tables. Valid only when Mode is ALL. System tables are shared across platforms, so a KmsKeyArn that you specify for any platform applies to every platform that the request enables, and all platforms that specify a key must use the same KmsKeyArn.
+        EncryptionConfiguration: SystemTablesEncryptionConfiguration
+    end
+
+    -- Input to the PutSystemTablesConfiguration operation.
+    record PutSystemTablesConfigurationInput
+        -- The system tables configuration to apply to each platform. Specify each platform at most once.
+        Platforms: {SystemTablesConfiguration}
+    end
+
+    -- Output of the PutSystemTablesConfiguration operation.
+    record PutSystemTablesConfigurationOutput
+        -- The resulting system tables configuration of every platform, including platforms that the request didn't change.
+        Configurations: {SystemTablesConfigurationSummary}
     end
 
     record RemoveAutoScalingPolicyInput

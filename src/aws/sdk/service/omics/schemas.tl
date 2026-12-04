@@ -4794,6 +4794,12 @@ M.DefaultRunSetting = schema.new({
             name = "scratchStorageMode",
             target_id = prelude.String.id,
         }),
+        requesterPaysEnabled = schema.new({
+            id = id.from(_N, "DefaultRunSetting", "requesterPaysEnabled"),
+            type = "boolean",
+            name = "requesterPaysEnabled",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 
@@ -7130,6 +7136,18 @@ M.GetRunOutput = schema.new({
             id = id.from(_N, "GetRunOutput", "outputUriPrefixMode"),
             type = "string",
             name = "outputUriPrefixMode",
+            target_id = prelude.String.id,
+        }),
+        requesterPaysEnabled = schema.new({
+            id = id.from(_N, "GetRunOutput", "requesterPaysEnabled"),
+            type = "boolean",
+            name = "requesterPaysEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        parametersUri = schema.new({
+            id = id.from(_N, "GetRunOutput", "parametersUri"),
+            type = "string",
+            name = "parametersUri",
             target_id = prelude.String.id,
         }),
     },
@@ -12047,6 +12065,18 @@ M.StartRunInput = schema.new({
             id = id.from(_N, "StartRunInput", "outputUriPrefixMode"),
             type = "string",
             name = "outputUriPrefixMode",
+            target_id = prelude.String.id,
+        }),
+        requesterPaysEnabled = schema.new({
+            id = id.from(_N, "StartRunInput", "requesterPaysEnabled"),
+            type = "boolean",
+            name = "requesterPaysEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        parametersUri = schema.new({
+            id = id.from(_N, "StartRunInput", "parametersUri"),
+            type = "string",
+            name = "parametersUri",
             target_id = prelude.String.id,
         }),
     },

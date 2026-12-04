@@ -18,10 +18,13 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    createVoice: function(Client, types.CreateVoiceInput, ? base_client.InvokeOptions): async.Operation<types.CreateVoiceOutput>
     deleteLexicon: function(Client, types.DeleteLexiconInput, ? base_client.InvokeOptions): async.Operation<types.DeleteLexiconOutput>
+    deleteVoice: function(Client, types.DeleteVoiceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVoiceOutput>
     describeVoices: function(Client, types.DescribeVoicesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVoicesOutput>
     getLexicon: function(Client, types.GetLexiconInput, ? base_client.InvokeOptions): async.Operation<types.GetLexiconOutput>
     getSpeechSynthesisTask: function(Client, types.GetSpeechSynthesisTaskInput, ? base_client.InvokeOptions): async.Operation<types.GetSpeechSynthesisTaskOutput>
+    getVoice: function(Client, types.GetVoiceInput, ? base_client.InvokeOptions): async.Operation<types.GetVoiceOutput>
     listLexicons: function(Client, types.ListLexiconsInput, ? base_client.InvokeOptions): async.Operation<types.ListLexiconsOutput>
     listSpeechSynthesisTasks: function(Client, types.ListSpeechSynthesisTasksInput, ? base_client.InvokeOptions): async.Operation<types.ListSpeechSynthesisTasksOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
@@ -75,8 +78,16 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:createVoice(input: types.CreateVoiceInput, options?: base_client.InvokeOptions): async.Operation<types.CreateVoiceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVoice as schema.OperationSchema, input, options) as async.Operation<types.CreateVoiceOutput>
+end
+
 function C:deleteLexicon(input: types.DeleteLexiconInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteLexiconOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteLexicon as schema.OperationSchema, input, options) as async.Operation<types.DeleteLexiconOutput>
+end
+
+function C:deleteVoice(input: types.DeleteVoiceInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVoiceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVoice as schema.OperationSchema, input, options) as async.Operation<types.DeleteVoiceOutput>
 end
 
 function C:describeVoices(input: types.DescribeVoicesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVoicesOutput>
@@ -89,6 +100,10 @@ end
 
 function C:getSpeechSynthesisTask(input: types.GetSpeechSynthesisTaskInput, options?: base_client.InvokeOptions): async.Operation<types.GetSpeechSynthesisTaskOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSpeechSynthesisTask as schema.OperationSchema, input, options) as async.Operation<types.GetSpeechSynthesisTaskOutput>
+end
+
+function C:getVoice(input: types.GetVoiceInput, options?: base_client.InvokeOptions): async.Operation<types.GetVoiceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetVoice as schema.OperationSchema, input, options) as async.Operation<types.GetVoiceOutput>
 end
 
 function C:listLexicons(input: types.ListLexiconsInput, options?: base_client.InvokeOptions): async.Operation<types.ListLexiconsOutput>

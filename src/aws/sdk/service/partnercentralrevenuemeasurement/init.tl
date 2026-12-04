@@ -34,6 +34,7 @@ local record Client
     startRevenueAttributionAllocationsTask: function(Client, types.StartRevenueAttributionAllocationsTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartRevenueAttributionAllocationsTaskOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    updateMarketplaceRevenueShare: function(Client, types.UpdateMarketplaceRevenueShareInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMarketplaceRevenueShareOutput>
     updateMarketplaceRevenueShareAllocation: function(Client, types.UpdateMarketplaceRevenueShareAllocationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMarketplaceRevenueShareAllocationOutput>
     updateRevenueAttribution: function(Client, types.UpdateRevenueAttributionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRevenueAttributionOutput>
 end
@@ -142,6 +143,10 @@ end
 
 function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
+end
+
+function C:updateMarketplaceRevenueShare(input: types.UpdateMarketplaceRevenueShareInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateMarketplaceRevenueShareOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateMarketplaceRevenueShare as schema.OperationSchema, input, options) as async.Operation<types.UpdateMarketplaceRevenueShareOutput>
 end
 
 function C:updateMarketplaceRevenueShareAllocation(input: types.UpdateMarketplaceRevenueShareAllocationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateMarketplaceRevenueShareAllocationOutput>

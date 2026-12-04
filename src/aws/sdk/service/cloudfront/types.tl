@@ -834,6 +834,11 @@ local record M
         Items: {OriginCustomHeader}
     end
 
+    enum OriginHttpVersion
+        "http1.1"
+        "http2"
+    end
+
     -- Configures mutual TLS authentication between CloudFront and your origin server.
     record OriginMtlsConfig
         -- The Amazon Resource Name (ARN) of the client certificate stored in Amazon Web Services Certificate Manager (ACM) that CloudFront uses to authenticate with your origin using Mutual TLS.
@@ -879,6 +884,8 @@ local record M
         IpAddressType: string
         -- Configures mutual TLS authentication between CloudFront and your origin server.
         OriginMtlsConfig: OriginMtlsConfig
+        -- The HTTP version that CloudFront uses for requests to your custom origin. Valid values are http1.1 and http2. If you don't specify a value, CloudFront uses HTTP/1.1. When you specify http2, CloudFront offers HTTP/2 to the origin by using ALPN. If the origin doesn't negotiate HTTP/2, CloudFront uses HTTP/1.1. CloudFront uses HTTP/2 only over Transport Layer Security (TLS) 1.2 or later. Otherwise, it uses HTTP/1.1. If you use a version of an AWS SDK or the AWS CLI that doesn't support this field, an update that sends back a configuration you got from CloudFront removes the value, and CloudFront then uses HTTP/1.1. For more information, see Origin HTTP version in the Amazon CloudFront Developer Guide.
+        OriginHttpVersion: string
     end
 
     -- CloudFront Origin Shield. Using Origin Shield can help reduce the load on your origin. For more information, see Using Origin Shield in the Amazon CloudFront Developer Guide.
@@ -907,6 +914,8 @@ local record M
         OriginReadTimeout: number
         -- Specifies how long, in seconds, CloudFront persists its connection to the origin. The minimum timeout is 1 second, the maximum is 120 seconds, and the default (if you don't specify otherwise) is 5 seconds. For more information, see Keep-alive timeout (custom origins only) in the Amazon CloudFront Developer Guide.
         OriginKeepaliveTimeout: number
+        -- The HTTP version that CloudFront uses for requests to the VPC origin for this distribution. Valid values are http1.1 and http2. If you don't specify a value, CloudFront uses HTTP/1.1. When you specify http2, CloudFront offers HTTP/2 to the origin by using ALPN. If the origin doesn't negotiate HTTP/2, CloudFront uses HTTP/1.1. CloudFront uses HTTP/2 only over Transport Layer Security (TLS) 1.2 or later. Otherwise, it uses HTTP/1.1. If you use a version of an AWS SDK or the AWS CLI that doesn't support this field, an update that sends back a configuration you got from CloudFront removes the value, and CloudFront then uses HTTP/1.1. For more information, see Origin HTTP version in the Amazon CloudFront Developer Guide.
+        OriginHttpVersion: string
     end
 
     -- An origin. An origin is the location where content is stored, and from which CloudFront gets content to serve to viewers. To specify an origin: Use S3OriginConfig to specify an Amazon S3 bucket that is not configured with static website hosting. Use VpcOriginConfig to specify a VPC origin. Use CustomOriginConfig to specify all other kinds of origins, including: An Amazon S3 bucket that is configured with static website hosting An Elastic Load Balancing load balancer An Elemental MediaPackage endpoint An Elemental MediaStore container Any other HTTP server, running on an Amazon EC2 instance or any other kind of host For the current maximum number of origins that you can specify per distribution, see General Quotas on Web Distributions in the Amazon CloudFront Developer Guide (quotas were formerly referred to as limits).
@@ -1637,6 +1646,12 @@ local record M
         Message: string
     end
 
+    -- The distribution whose certificate CloudFront uses for viewer requests that arrive on the connection group's Anycast static IPs without Server Name Indication (SNI). You can specify one distribution per Anycast static IP list.
+    record ViewerFallback
+        -- The ID of the distribution whose certificate CloudFront uses to establish TLS connections for viewer requests that don't include SNI.
+        DistributionId: string
+    end
+
     record CreateConnectionGroupInput
         -- The name of the connection group. Enter a friendly identifier that is unique within your Amazon Web Services account. This name can't be updated after you create the connection group.
         Name: string
@@ -1647,6 +1662,8 @@ local record M
         AnycastIpListId: string
         -- Enable the connection group.
         Enabled: boolean
+        -- The distribution whose certificate CloudFront uses for viewer requests that arrive on the connection group's Anycast static IPs without Server Name Indication (SNI).
+        ViewerFallback: ViewerFallback
     end
 
     -- The connection group for your distribution tenants. When you first create a distribution tenant and you don't specify a connection group, CloudFront will automatically create a default connection group for you. When you create a new distribution tenant and don't specify a connection group, the default one will be associated with your distribution tenant.
@@ -1674,6 +1691,8 @@ local record M
         Enabled: boolean
         -- Whether the connection group is the default connection group for the distribution tenants.
         IsDefault: boolean
+        -- The distribution whose certificate CloudFront uses for viewer requests that arrive on the connection group's Anycast static IPs without Server Name Indication (SNI).
+        ViewerFallback: ViewerFallback
     end
 
     record CreateConnectionGroupOutput
@@ -1844,10 +1863,17 @@ local record M
         GeoRestrictions: GeoRestrictionCustomization
     end
 
+    enum ServeOn
+        "any"
+        "anycast-ip-list-only"
+    end
+
     -- The domain for the specified distribution tenant.
     record DomainItem
         -- The domain name.
         Domain: string
+        -- Specifies which requests for this domain CloudFront routes to the distribution tenant. Valid values are: any – CloudFront routes requests for this domain to the distribution tenant regardless of the IP address that they arrive on. This is the default if you don't specify a value. anycast-ip-list-only – CloudFront routes requests for this domain to the distribution tenant only when they arrive on the Anycast static IPs of the distribution tenant's connection group. CloudFront treats requests that arrive on other IP addresses as requests for an unknown domain.
+        ServeOn: string
     end
 
     enum ValidationTokenHost
@@ -1863,6 +1889,11 @@ local record M
         PrimaryDomainName: string
         -- You can opt out of certificate transparency logging by specifying the disabled option. Opt in by specifying enabled. For more information, see Certificate Transparency Logging in the Certificate Manager User Guide.
         CertificateTransparencyLoggingPreference: string
+    end
+
+    enum OnDomainTakeover
+        "allow"
+        "reject"
     end
 
     -- A list of parameter values to add to the resource. A parameter is specified as a key-value pair. A valid parameter value must exist for any parameter that is marked as required in the multi-tenant distribution.
@@ -1891,6 +1922,8 @@ local record M
         ManagedCertificateRequest: ManagedCertificateRequest
         -- Indicates whether the distribution tenant should be enabled when created. If the distribution tenant is disabled, the distribution tenant won't serve traffic.
         Enabled: boolean
+        -- Specifies whether CloudFront moves a domain in this request to this distribution tenant when the domain is already associated with another standard distribution or distribution tenant. Valid values are: allow – CloudFront moves the domain to this distribution tenant when the domain's DNS points to this distribution tenant. reject – CloudFront doesn't move the domain, and the request fails if the domain is associated with another resource. This is the default if you don't specify a value.
+        OnDomainTakeover: string
     end
 
     enum DomainStatus
@@ -1904,6 +1937,8 @@ local record M
         Domain: string
         -- Whether the domain is active or inactive.
         Status: string
+        -- Specifies which requests for this domain CloudFront routes to the distribution tenant. Valid values are: any – CloudFront routes requests for this domain to the distribution tenant regardless of the IP address that they arrive on. This is the default if you don't specify a value. anycast-ip-list-only – CloudFront routes requests for this domain to the distribution tenant only when they arrive on the Anycast static IPs of the distribution tenant's connection group. CloudFront treats requests that arrive on other IP addresses as requests for an unknown domain.
+        ServeOn: string
     end
 
     -- The distribution tenant.
@@ -4237,6 +4272,8 @@ local record M
         Status: string
         -- Whether the connection group is the default connection group for the distribution tenants.
         IsDefault: boolean
+        -- The distribution whose certificate CloudFront uses for viewer requests that arrive on the connection group's Anycast static IPs without Server Name Indication (SNI).
+        ViewerFallback: ViewerFallback
     end
 
     record ListConnectionGroupsOutput
@@ -5437,6 +5474,8 @@ local record M
         AnycastIpListId: string
         -- Whether the connection group is enabled.
         Enabled: boolean
+        -- The distribution whose certificate CloudFront uses for viewer requests that arrive on the connection group's Anycast static IPs without Server Name Indication (SNI).
+        ViewerFallback: ViewerFallback
     end
 
     record UpdateConnectionGroupOutput
@@ -5499,6 +5538,8 @@ local record M
         ManagedCertificateRequest: ManagedCertificateRequest
         -- Indicates whether the distribution tenant should be updated to an enabled state. If you update the distribution tenant and it's not enabled, the distribution tenant won't serve traffic.
         Enabled: boolean
+        -- Specifies whether CloudFront moves a domain in this request to this distribution tenant when the domain is already associated with another standard distribution or distribution tenant. Valid values are: allow – CloudFront moves the domain to this distribution tenant when the domain's DNS points to this distribution tenant. reject – CloudFront doesn't move the domain, and the request fails if the domain is associated with another resource. This is the default if you don't specify a value.
+        OnDomainTakeover: string
     end
 
     record UpdateDistributionTenantOutput

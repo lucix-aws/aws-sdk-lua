@@ -10151,6 +10151,8 @@ local record M
         CodeRepository: CodeRepositoryDetails
         -- Details about an Azure resource that is related to a finding.
         AzureResource: any
+        -- Details about a GCP resource that is related to a finding.
+        GcpResource: any
     end
 
     -- Information about the account that owns a resource, for example, an Azure Subscription or Amazon Web Services Account.
@@ -10185,6 +10187,7 @@ local record M
     enum CloudProviderName
         "Azure"
         "AWS"
+        "GCP"
     end
 
     -- A resource related to a finding.
@@ -11045,6 +11048,7 @@ local record M
     enum StandardsProvider
         "AWS"
         "Azure"
+        "GCP"
     end
 
     enum StandardsControlsUpdatable
@@ -11097,7 +11101,7 @@ local record M
         StandardsControlsUpdatable: string
         -- The reason for the current status.
         StandardsStatusReason: StandardsStatusReason
-        -- The cloud provider whose resources the standard evaluates. For example, AWS or Azure.
+        -- The cloud provider whose resources the standard evaluates. For example, AWS, Azure, or GCP.
         Provider: string
     end
 
@@ -11263,6 +11267,7 @@ local record M
     enum SecurityControlsProvider
         "AWS"
         "Azure"
+        "GCP"
     end
 
     enum ControlStatus
@@ -11318,7 +11323,7 @@ local record M
         -- reason for updating the enablement status of a control. This field accepts alphanumeric
         -- characters in addition to white spaces, dashes, and underscores.
         LastUpdateReason: string
-        -- The cloud provider whose resources the security control evaluates. For example, AWS or Azure.
+        -- The cloud provider whose resources the security control evaluates. For example, AWS, Azure, or GCP.
         Provider: string
     end
 
@@ -12025,6 +12030,7 @@ local record M
         "JIRA_CLOUD"
         "SERVICENOW"
         "AZURE"
+        "GCP"
     end
 
     enum ConnectorStatus
@@ -12044,6 +12050,29 @@ local record M
         "FAILED_TO_UPDATE"
         "PENDING_DELETION"
         "FAILED_TO_DELETE"
+    end
+
+    enum GcpScopeType
+        "PROJECT"
+        "ORGANIZATION"
+    end
+
+    -- The scope configuration for a GCP connector, defining the organization or project scope.
+    record GcpScopeConfiguration
+        -- The type of scope. Valid values are ORGANIZATION and PROJECT.
+        ScopeType: string
+        -- The list of scope values. Use an organization ID when the scope type is ORGANIZATION, or project IDs when the scope type is PROJECT.
+        ScopeValues: {string}
+    end
+
+    -- The detailed GCP configuration for a connector.
+    record GcpDetail
+        -- The ARN of the multi-cloud configuration connector used to establish the connection to GCP.
+        AWSConfigConnectorArn: string
+        -- The scope configuration that defines which GCP resources are monitored.
+        ScopeConfiguration: GcpScopeConfiguration
+        -- The list of GCP regions being monitored.
+        GCPRegions: {string}
     end
 
     -- Information about the configuration and status of a Jira Cloud integration.
@@ -12078,6 +12107,8 @@ local record M
         ServiceNow: ServiceNowDetail
         -- Details about a Microsoft Azure CSPM integration.
         Azure: AzureDetail
+        -- Details about a Google Cloud Platform (GCP) CSPM integration.
+        GCP: GcpDetail
     end
 
     -- The connectorV2 third-party provider configuration summary.
@@ -12373,10 +12404,22 @@ local record M
         ConfigurationPolicy: Policy
     end
 
-    -- The cloud provider configuration for creating a connector. This is a union type that currently supports Azure.
+    -- The configuration for connecting to a GCP environment.
+    record GcpProviderConfiguration
+        -- The ARN of the multi-cloud configuration connector used to establish the connection to GCP.
+        AWSConfigConnectorArn: string
+        -- The scope configuration that defines which GCP resources are monitored.
+        ScopeConfiguration: GcpScopeConfiguration
+        -- The list of GCP regions to monitor.
+        GCPRegions: {string}
+    end
+
+    -- The cloud provider configuration for creating a connector. This is a union type that currently supports Azure and GCP.
     record CspmProviderConfiguration
         -- The Azure provider configuration.
         Azure: AzureProviderConfiguration
+        -- The GCP provider configuration.
+        GCP: GcpProviderConfiguration
     end
 
     record CreateConnectorInput
@@ -12439,6 +12482,8 @@ local record M
         ServiceNow: ServiceNowProviderConfiguration
         -- The configuration settings required to establish a CSPM integration with Microsoft Azure.
         Azure: AzureProviderConfiguration
+        -- The configuration settings required to establish a CSPM integration with Google Cloud Platform (GCP).
+        GCP: GcpProviderConfiguration
     end
 
     record CreateConnectorV2Input
@@ -12560,6 +12605,8 @@ local record M
         "AutomationRule"
         "ResourceName"
         "TagInference"
+        "CloudWatchTelemetryInference"
+        "InstalledSoftwareAndPackageInference"
     end
 
     -- Details the source and reason of a criticality.
@@ -12572,12 +12619,15 @@ local record M
 
     enum CspmConnectorProviderName
         "AZURE"
+        "GCP"
     end
 
-    -- The detailed cloud provider configuration for a connector. This is a union type that currently supports Azure.
+    -- The detailed cloud provider configuration for a connector. This is a union type that currently supports Azure and GCP.
     record CspmProviderDetail
         -- The Azure provider detail.
         Azure: AzureDetail
+        -- The GCP provider detail.
+        GCP: GcpDetail
     end
 
     -- A summary of the cloud provider configuration for a connector.
@@ -12640,10 +12690,20 @@ local record M
         Issues: {HealthIssue}
     end
 
-    -- The cloud provider configuration for updating a connector. This is a union type that currently supports Azure.
+    -- The configuration for updating a GCP connector's scope and regions.
+    record GcpUpdateConfiguration
+        -- The updated scope configuration.
+        ScopeConfiguration: GcpScopeConfiguration
+        -- The updated list of GCP regions to monitor.
+        GCPRegions: {string}
+    end
+
+    -- The cloud provider configuration for updating a connector. This is a union type that currently supports Azure and GCP.
     record CspmProviderUpdateConfiguration
         -- The Azure update configuration.
         Azure: AzureUpdateConfiguration
+        -- The GCP update configuration.
+        GCP: GcpUpdateConfiguration
     end
 
     enum SecurityControlProperty
@@ -13006,7 +13066,7 @@ local record M
         NextToken: string
         -- The maximum number of standards to return.
         MaxResults: number
-        -- A list of cloud providers to filter the standards by. For example, specify Azure to return only standards that evaluate Azure resources.
+        -- A list of cloud providers to filter the standards by. For example, specify Azure to return only standards that evaluate Azure resources, or GCP to return only standards that evaluate GCP resources.
         Providers: {string}
     end
 
@@ -13036,7 +13096,7 @@ local record M
         -- standard is enabled by default unless EnableDefaultStandards is set to
         -- false.
         EnabledByDefault: boolean
-        -- The cloud provider whose resources the standard evaluates. For example, AWS or Azure.
+        -- The cloud provider whose resources the standard evaluates. For example, AWS, Azure, or GCP.
         Provider: string
         -- Provides details about the management of a standard.
         StandardsManagedBy: StandardsManagedBy
@@ -13768,7 +13828,7 @@ local record M
         NextToken: string
         -- The maximum number of results to return in the response.
         MaxResults: number
-        -- A list of cloud providers to filter the enabled standards by. For example, specify Azure to return only enabled standards that evaluate Azure resources.
+        -- A list of cloud providers to filter the enabled standards by. For example, specify Azure to return only enabled standards that evaluate Azure resources, or GCP to return only enabled standards that evaluate GCP resources.
         Providers: {string}
     end
 
@@ -14785,7 +14845,7 @@ local record M
         -- An object that provides a security control parameter name, description, and the options for customizing it. This
         -- object is excluded for a control that doesn't support custom parameters.
         ParameterDefinitions: {string : ParameterDefinition}
-        -- The cloud provider whose resources the security control evaluates. For example, AWS or Azure.
+        -- The cloud provider whose resources the security control evaluates. For example, AWS, Azure, or GCP.
         Provider: string
     end
 
@@ -15232,7 +15292,7 @@ local record M
         -- NextToken parameter that you can use in a subsequent API call to get the
         -- next 25 controls. This repeats until all controls for the standard are returned.
         MaxResults: number
-        -- A list of cloud providers to filter the security control definitions by. For example, specify Azure to return only controls that evaluate Azure resources.
+        -- A list of cloud providers to filter the security control definitions by. For example, specify Azure to return only controls that evaluate Azure resources, or GCP to return only controls that evaluate GCP resources.
         Providers: {string}
     end
 
@@ -15320,6 +15380,8 @@ local record M
         ServiceNow: ServiceNowUpdateConfiguration
         -- The parameters required to update the configuration for a Microsoft Azure CSPM integration.
         Azure: AzureUpdateConfiguration
+        -- The parameters required to update the configuration for a Google Cloud Platform (GCP) CSPM integration.
+        GCP: GcpUpdateConfiguration
     end
 
     record RegisterConnectorV2Input

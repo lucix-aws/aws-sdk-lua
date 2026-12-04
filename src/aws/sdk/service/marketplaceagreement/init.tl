@@ -18,6 +18,7 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    acceptAgreementApproval: function(Client, types.AcceptAgreementApprovalInput, ? base_client.InvokeOptions): async.Operation<types.AcceptAgreementApprovalOutput>
     acceptAgreementCancellationRequest: function(Client, types.AcceptAgreementCancellationRequestInput, ? base_client.InvokeOptions): async.Operation<types.AcceptAgreementCancellationRequestOutput>
     acceptAgreementPaymentRequest: function(Client, types.AcceptAgreementPaymentRequestInput, ? base_client.InvokeOptions): async.Operation<types.AcceptAgreementPaymentRequestOutput>
     acceptAgreementRequest: function(Client, types.AcceptAgreementRequestInput, ? base_client.InvokeOptions): async.Operation<types.AcceptAgreementRequestOutput>
@@ -25,23 +26,33 @@ local record Client
     cancelAgreement: function(Client, types.CancelAgreementInput, ? base_client.InvokeOptions): async.Operation<types.CancelAgreementOutput>
     cancelAgreementCancellationRequest: function(Client, types.CancelAgreementCancellationRequestInput, ? base_client.InvokeOptions): async.Operation<types.CancelAgreementCancellationRequestOutput>
     cancelAgreementPaymentRequest: function(Client, types.CancelAgreementPaymentRequestInput, ? base_client.InvokeOptions): async.Operation<types.CancelAgreementPaymentRequestOutput>
+    cancelAgreementRequest: function(Client, types.CancelAgreementRequestInput, ? base_client.InvokeOptions): async.Operation<types.CancelAgreementRequestOutput>
     createAgreementRequest: function(Client, types.CreateAgreementRequestInput, ? base_client.InvokeOptions): async.Operation<types.CreateAgreementRequestOutput>
     describeAgreement: function(Client, types.DescribeAgreementInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAgreementOutput>
+    getAgreementApproval: function(Client, types.GetAgreementApprovalInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementApprovalOutput>
     getAgreementCancellationRequest: function(Client, types.GetAgreementCancellationRequestInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementCancellationRequestOutput>
+    getAgreementContacts: function(Client, types.GetAgreementContactsInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementContactsOutput>
     getAgreementEntitlements: function(Client, types.GetAgreementEntitlementsInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementEntitlementsOutput>
     getAgreementPaymentRequest: function(Client, types.GetAgreementPaymentRequestInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementPaymentRequestOutput>
+    getAgreementRequest: function(Client, types.GetAgreementRequestInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementRequestOutput>
+    getAgreementRequestApprovalPlans: function(Client, types.GetAgreementRequestApprovalPlansInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementRequestApprovalPlansOutput>
+    getAgreementRequestTerms: function(Client, types.GetAgreementRequestTermsInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementRequestTermsOutput>
     getAgreementTerms: function(Client, types.GetAgreementTermsInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementTermsOutput>
     getBillingAdjustmentRequest: function(Client, types.GetBillingAdjustmentRequestInput, ? base_client.InvokeOptions): async.Operation<types.GetBillingAdjustmentRequestOutput>
+    listAgreementApprovals: function(Client, types.ListAgreementApprovalsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgreementApprovalsOutput>
     listAgreementCancellationRequests: function(Client, types.ListAgreementCancellationRequestsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgreementCancellationRequestsOutput>
     listAgreementCharges: function(Client, types.ListAgreementChargesInput, ? base_client.InvokeOptions): async.Operation<types.ListAgreementChargesOutput>
     listAgreementInvoiceLineItems: function(Client, types.ListAgreementInvoiceLineItemsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgreementInvoiceLineItemsOutput>
     listAgreementPaymentRequests: function(Client, types.ListAgreementPaymentRequestsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgreementPaymentRequestsOutput>
+    listAgreementRequests: function(Client, types.ListAgreementRequestsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgreementRequestsOutput>
     listBillingAdjustmentRequests: function(Client, types.ListBillingAdjustmentRequestsInput, ? base_client.InvokeOptions): async.Operation<types.ListBillingAdjustmentRequestsOutput>
+    rejectAgreementApproval: function(Client, types.RejectAgreementApprovalInput, ? base_client.InvokeOptions): async.Operation<types.RejectAgreementApprovalOutput>
     rejectAgreementCancellationRequest: function(Client, types.RejectAgreementCancellationRequestInput, ? base_client.InvokeOptions): async.Operation<types.RejectAgreementCancellationRequestOutput>
     rejectAgreementPaymentRequest: function(Client, types.RejectAgreementPaymentRequestInput, ? base_client.InvokeOptions): async.Operation<types.RejectAgreementPaymentRequestOutput>
     searchAgreements: function(Client, types.SearchAgreementsInput, ? base_client.InvokeOptions): async.Operation<types.SearchAgreementsOutput>
     sendAgreementCancellationRequest: function(Client, types.SendAgreementCancellationRequestInput, ? base_client.InvokeOptions): async.Operation<types.SendAgreementCancellationRequestOutput>
     sendAgreementPaymentRequest: function(Client, types.SendAgreementPaymentRequestInput, ? base_client.InvokeOptions): async.Operation<types.SendAgreementPaymentRequestOutput>
+    startAgreementApprovals: function(Client, types.StartAgreementApprovalsInput, ? base_client.InvokeOptions): async.Operation<types.StartAgreementApprovalsOutput>
     updatePurchaseOrders: function(Client, types.UpdatePurchaseOrdersInput, ? base_client.InvokeOptions): async.Operation<types.UpdatePurchaseOrdersOutput>
 end
 
@@ -87,6 +98,10 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:acceptAgreementApproval(input: types.AcceptAgreementApprovalInput, options?: base_client.InvokeOptions): async.Operation<types.AcceptAgreementApprovalOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AcceptAgreementApproval as schema.OperationSchema, input, options) as async.Operation<types.AcceptAgreementApprovalOutput>
+end
+
 function C:acceptAgreementCancellationRequest(input: types.AcceptAgreementCancellationRequestInput, options?: base_client.InvokeOptions): async.Operation<types.AcceptAgreementCancellationRequestOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AcceptAgreementCancellationRequest as schema.OperationSchema, input, options) as async.Operation<types.AcceptAgreementCancellationRequestOutput>
 end
@@ -115,6 +130,10 @@ function C:cancelAgreementPaymentRequest(input: types.CancelAgreementPaymentRequ
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelAgreementPaymentRequest as schema.OperationSchema, input, options) as async.Operation<types.CancelAgreementPaymentRequestOutput>
 end
 
+function C:cancelAgreementRequest(input: types.CancelAgreementRequestInput, options?: base_client.InvokeOptions): async.Operation<types.CancelAgreementRequestOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelAgreementRequest as schema.OperationSchema, input, options) as async.Operation<types.CancelAgreementRequestOutput>
+end
+
 function C:createAgreementRequest(input: types.CreateAgreementRequestInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAgreementRequestOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAgreementRequest as schema.OperationSchema, input, options) as async.Operation<types.CreateAgreementRequestOutput>
 end
@@ -123,8 +142,16 @@ function C:describeAgreement(input: types.DescribeAgreementInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeAgreement as schema.OperationSchema, input, options) as async.Operation<types.DescribeAgreementOutput>
 end
 
+function C:getAgreementApproval(input: types.GetAgreementApprovalInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementApprovalOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreementApproval as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementApprovalOutput>
+end
+
 function C:getAgreementCancellationRequest(input: types.GetAgreementCancellationRequestInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementCancellationRequestOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreementCancellationRequest as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementCancellationRequestOutput>
+end
+
+function C:getAgreementContacts(input: types.GetAgreementContactsInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementContactsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreementContacts as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementContactsOutput>
 end
 
 function C:getAgreementEntitlements(input: types.GetAgreementEntitlementsInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementEntitlementsOutput>
@@ -135,12 +162,28 @@ function C:getAgreementPaymentRequest(input: types.GetAgreementPaymentRequestInp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreementPaymentRequest as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementPaymentRequestOutput>
 end
 
+function C:getAgreementRequest(input: types.GetAgreementRequestInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementRequestOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreementRequest as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementRequestOutput>
+end
+
+function C:getAgreementRequestApprovalPlans(input: types.GetAgreementRequestApprovalPlansInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementRequestApprovalPlansOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreementRequestApprovalPlans as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementRequestApprovalPlansOutput>
+end
+
+function C:getAgreementRequestTerms(input: types.GetAgreementRequestTermsInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementRequestTermsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreementRequestTerms as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementRequestTermsOutput>
+end
+
 function C:getAgreementTerms(input: types.GetAgreementTermsInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementTermsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreementTerms as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementTermsOutput>
 end
 
 function C:getBillingAdjustmentRequest(input: types.GetBillingAdjustmentRequestInput, options?: base_client.InvokeOptions): async.Operation<types.GetBillingAdjustmentRequestOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBillingAdjustmentRequest as schema.OperationSchema, input, options) as async.Operation<types.GetBillingAdjustmentRequestOutput>
+end
+
+function C:listAgreementApprovals(input: types.ListAgreementApprovalsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgreementApprovalsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgreementApprovals as schema.OperationSchema, input, options) as async.Operation<types.ListAgreementApprovalsOutput>
 end
 
 function C:listAgreementCancellationRequests(input: types.ListAgreementCancellationRequestsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgreementCancellationRequestsOutput>
@@ -159,8 +202,16 @@ function C:listAgreementPaymentRequests(input: types.ListAgreementPaymentRequest
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgreementPaymentRequests as schema.OperationSchema, input, options) as async.Operation<types.ListAgreementPaymentRequestsOutput>
 end
 
+function C:listAgreementRequests(input: types.ListAgreementRequestsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgreementRequestsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgreementRequests as schema.OperationSchema, input, options) as async.Operation<types.ListAgreementRequestsOutput>
+end
+
 function C:listBillingAdjustmentRequests(input: types.ListBillingAdjustmentRequestsInput, options?: base_client.InvokeOptions): async.Operation<types.ListBillingAdjustmentRequestsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBillingAdjustmentRequests as schema.OperationSchema, input, options) as async.Operation<types.ListBillingAdjustmentRequestsOutput>
+end
+
+function C:rejectAgreementApproval(input: types.RejectAgreementApprovalInput, options?: base_client.InvokeOptions): async.Operation<types.RejectAgreementApprovalOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RejectAgreementApproval as schema.OperationSchema, input, options) as async.Operation<types.RejectAgreementApprovalOutput>
 end
 
 function C:rejectAgreementCancellationRequest(input: types.RejectAgreementCancellationRequestInput, options?: base_client.InvokeOptions): async.Operation<types.RejectAgreementCancellationRequestOutput>
@@ -181,6 +232,10 @@ end
 
 function C:sendAgreementPaymentRequest(input: types.SendAgreementPaymentRequestInput, options?: base_client.InvokeOptions): async.Operation<types.SendAgreementPaymentRequestOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SendAgreementPaymentRequest as schema.OperationSchema, input, options) as async.Operation<types.SendAgreementPaymentRequestOutput>
+end
+
+function C:startAgreementApprovals(input: types.StartAgreementApprovalsInput, options?: base_client.InvokeOptions): async.Operation<types.StartAgreementApprovalsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartAgreementApprovals as schema.OperationSchema, input, options) as async.Operation<types.StartAgreementApprovalsOutput>
 end
 
 function C:updatePurchaseOrders(input: types.UpdatePurchaseOrdersInput, options?: base_client.InvokeOptions): async.Operation<types.UpdatePurchaseOrdersOutput>

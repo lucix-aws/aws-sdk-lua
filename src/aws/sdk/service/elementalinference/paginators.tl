@@ -40,6 +40,60 @@ function M.items_list_feeds(client, input)
     })
 end
 
+--- Returns a page iterator for listFunctions.
+function M.pages_list_functions(client, input)
+    return paginator.pages(client, "listFunctions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "functions",
+    })
+end
+
+--- Returns an item iterator for listFunctions.
+function M.items_list_functions(client, input)
+    return paginator.items(client, "listFunctions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "functions",
+    })
+end
+
+--- Returns a page iterator for listQuestionSetVersions.
+function M.pages_list_question_set_versions(client, input)
+    return paginator.pages(client, "listQuestionSetVersions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "versions",
+    })
+end
+
+--- Returns an item iterator for listQuestionSetVersions.
+function M.items_list_question_set_versions(client, input)
+    return paginator.items(client, "listQuestionSetVersions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "versions",
+    })
+end
+
+--- Returns a page iterator for listQuestionSets.
+function M.pages_list_question_sets(client, input)
+    return paginator.pages(client, "listQuestionSets", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "questionSets",
+    })
+end
+
+--- Returns an item iterator for listQuestionSets.
+function M.items_list_question_sets(client, input)
+    return paginator.items(client, "listQuestionSets", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "questionSets",
+    })
+end
+
 --- Returns a page iterator for listScheduleActions.
 function M.pages_list_schedule_actions(client, input)
     return paginator.pages(client, "listScheduleActions", input, {

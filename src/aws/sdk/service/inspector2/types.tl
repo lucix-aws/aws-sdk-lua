@@ -56,6 +56,9 @@ local record M
         "Microsoft.Compute/virtualMachines"
         "Microsoft.ContainerRegistry/registry/containerImage"
         "Microsoft.Web/sites"
+        "cloudfunctions.googleapis.com/Function"
+        "compute.googleapis.com/Instance"
+        "artifactregistry.googleapis.com/DockerImage"
     end
 
     enum AccountSortBy
@@ -73,7 +76,7 @@ local record M
     record AccountAggregation
         -- The type of finding.
         findingType: string
-        -- The type of resource.
+        -- The type of resource. For Google Cloud Platform (GCP) resources, the resource type is compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         resourceType: string
         -- The sort order (ascending or descending).
         sortOrder: string
@@ -301,11 +304,11 @@ local record M
         architectures: {StringFilter}
         -- The image tags to aggregate findings for.
         imageTags: {StringFilter}
-        -- The cloud providers to aggregate findings for. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud providers to aggregate findings for. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProviders: {StringFilter}
         -- The cloud partitions to aggregate findings for. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartitions: {StringFilter}
-        -- The cloud regions to aggregate findings for. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud regions to aggregate findings for. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegions: {StringFilter}
         -- The cloud organization IDs to aggregate findings for.
         cloudOrgIds: {StringFilter}
@@ -368,7 +371,7 @@ local record M
     record FindingTypeAggregation
         -- The finding type to aggregate.
         findingType: string
-        -- The resource type to aggregate.
+        -- The resource type to aggregate. For Google Cloud Platform (GCP) resources, the resource type is compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         resourceType: string
         -- The order to sort results by.
         sortOrder: string
@@ -390,13 +393,13 @@ local record M
         resourceIds: {StringFilter}
         -- The hashes associated with the layers.
         layerHashes: {StringFilter}
-        -- The cloud providers to aggregate findings for. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud providers to aggregate findings for. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProviders: {StringFilter}
         -- The cloud account IDs to aggregate findings for.
         cloudAccountIds: {StringFilter}
         -- The cloud organization IDs to aggregate findings for.
         cloudOrgIds: {StringFilter}
-        -- The cloud regions to aggregate findings for. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud regions to aggregate findings for. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegions: {StringFilter}
         -- The cloud partitions to aggregate findings for. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartitions: {StringFilter}
@@ -497,11 +500,11 @@ local record M
         runtimes: {StringFilter}
         -- The function tags to aggregate findings for.
         functionTags: {MapFilter}
-        -- The cloud providers to aggregate findings for. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud providers to aggregate findings for. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProviders: {StringFilter}
         -- The cloud partitions to aggregate findings for. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartitions: {StringFilter}
-        -- The cloud regions to aggregate findings for. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud regions to aggregate findings for. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegions: {StringFilter}
         -- The cloud organization IDs to aggregate findings for.
         cloudOrgIds: {StringFilter}
@@ -525,7 +528,7 @@ local record M
         titles: {StringFilter}
         -- The vulnerability IDs of the findings.
         vulnerabilityIds: {StringFilter}
-        -- The resource type to aggregate on.
+        -- The resource type to aggregate on. For Google Cloud Platform (GCP) resources, the resource type is compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         resourceType: string
         -- The type of finding to aggregate on.
         findingType: string
@@ -552,11 +555,11 @@ local record M
         instanceTags: {MapFilter}
         -- The VM image references to aggregate findings for.
         vmImageReferences: {StringFilter}
-        -- The cloud providers to aggregate findings for. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud providers to aggregate findings for. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProviders: {StringFilter}
         -- The cloud partitions to aggregate findings for. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartitions: {StringFilter}
-        -- The cloud regions to aggregate findings for. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud regions to aggregate findings for. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegions: {StringFilter}
         -- The cloud organization IDs to aggregate findings for.
         cloudOrgIds: {StringFilter}
@@ -605,6 +608,7 @@ local record M
     enum Provider
         "AWS"
         "AZURE"
+        "GCP"
     end
 
     -- A response that contains the results of a finding aggregation by AMI.
@@ -613,11 +617,11 @@ local record M
         ami: string
         -- The Amazon Web Services account ID for the AMI.
         accountId: string
-        -- The cloud service provider associated with this Amazon Machine Image (AMI) aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud service provider associated with this Amazon Machine Image (AMI) aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProvider: string
         -- The cloud infrastructure partition associated with this AMI aggregation. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartition: string
-        -- The cloud Region associated with this AMI aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud Region associated with this AMI aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegion: string
         -- The cloud organization ID for the AMI aggregation.
         cloudOrgId: string
@@ -674,13 +678,13 @@ local record M
     record ContainerImageAggregationResponse
         -- The resource ID for the container image.
         resourceId: string
-        -- The cloud service provider associated with this container image aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud service provider associated with this container image aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProvider: string
         -- The cloud account ID for the container image aggregation.
         cloudAccountId: string
         -- The cloud infrastructure partition associated with this container image aggregation. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartition: string
-        -- The cloud Region associated with this container image aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud Region associated with this container image aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegion: string
         -- The cloud organization ID for the container image aggregation.
         cloudOrgId: string
@@ -735,13 +739,13 @@ local record M
         exploitAvailableCount: number
         -- Details about the number of fixes.
         fixAvailableCount: number
-        -- The cloud service provider associated with this finding type aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud service provider associated with this finding type aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProvider: string
         -- The cloud account ID for the finding type aggregation.
         cloudAccountId: string
         -- The cloud organization ID for the finding type aggregation.
         cloudOrgId: string
-        -- The cloud Region associated with this finding type aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud Region associated with this finding type aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegion: string
         -- The cloud infrastructure partition associated with this finding type aggregation. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartition: string
@@ -757,13 +761,13 @@ local record M
         layerHash: string
         -- The ID of the Amazon Web Services account that owns the container image hosting the layer image.
         accountId: string
-        -- The cloud service provider associated with this image layer aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud service provider associated with this image layer aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProvider: string
         -- The cloud account ID for the image layer aggregation.
         cloudAccountId: string
         -- The cloud organization ID for the image layer aggregation.
         cloudOrgId: string
-        -- The cloud Region associated with this image layer aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud Region associated with this image layer aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegion: string
         -- The cloud infrastructure partition associated with this image layer aggregation. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartition: string
@@ -819,11 +823,11 @@ local record M
         repository: string
         -- The ID of the Amazon Web Services account associated with the findings.
         accountId: string
-        -- The cloud service provider associated with this repository aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud service provider associated with this repository aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProvider: string
         -- The cloud infrastructure partition associated with this repository aggregation. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartition: string
-        -- The cloud Region associated with this repository aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud Region associated with this repository aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegion: string
         -- The cloud organization ID for the repository aggregation.
         cloudOrgId: string
@@ -839,13 +843,13 @@ local record M
     record ServerlessFunctionAggregationResponse
         -- The resource ID for the serverless function.
         resourceId: string
-        -- The cloud service provider associated with this serverless function aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud service provider associated with this serverless function aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProvider: string
         -- The cloud account ID for the serverless function aggregation.
         cloudAccountId: string
         -- The cloud infrastructure partition associated with this serverless function aggregation. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartition: string
-        -- The cloud Region associated with this serverless function aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud Region associated with this serverless function aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegion: string
         -- The cloud organization ID for the serverless function aggregation.
         cloudOrgId: string
@@ -882,13 +886,13 @@ local record M
     record VmInstanceAggregationResponse
         -- The resource ID for the VM instance.
         resourceId: string
-        -- The cloud service provider associated with this VM instance aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources.
+        -- The cloud service provider associated with this VM instance aggregation. Valid values: AWS – Findings from Amazon Web Services resources. AZURE – Findings from Microsoft Azure resources. GCP – Findings from Google Cloud Platform (GCP) resources.
         cloudProvider: string
         -- The cloud account ID for the VM instance aggregation.
         cloudAccountId: string
         -- The cloud infrastructure partition associated with this VM instance aggregation. Valid values: aws – Amazon Web Services commercial Regions. aws-cn – Amazon Web Services China Regions. aws-us-gov – Amazon Web Services GovCloud (US) Regions. AzureCloud – Azure commercial Regions.
         cloudPartition: string
-        -- The cloud Region associated with this VM instance aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus.
+        -- The cloud Region associated with this VM instance aggregation. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudRegion: string
         -- The cloud organization ID for the VM instance aggregation.
         cloudOrgId: string
@@ -1291,11 +1295,13 @@ local record M
     enum ScopeType
         "TENANT"
         "SUBSCRIPTION"
+        "ORGANIZATION"
+        "PROJECT"
     end
 
     -- The scope of resources to scan for a single scanning type. Provide this as part of an AzureScopeConfigurationInput when you create or update a connector.
     record ScopeConfigurationInput
-        -- The type of scope. Valid values are TENANT, which scans all resources in the Azure tenant, and SUBSCRIPTION, which scans only the resources in the specified Azure subscriptions.
+        -- The type of scope: TENANT, which scans all resources in the Azure tenant, or SUBSCRIPTION, which scans only the resources in the specified Azure subscriptions.
         scopeType: string
         -- The list of scope values. For subscription-level scope, these are Azure subscription IDs.
         scopeValues: {string}
@@ -1604,6 +1610,7 @@ local record M
     enum CloudProvider
         "AWS"
         "AZURE"
+        "GCP"
         "NOT_APPLICABLE"
     end
 
@@ -1630,7 +1637,7 @@ local record M
         start: number
         -- The order to sort results by.
         status: string
-        -- The cloud provider associated with the free trial information.
+        -- The cloud provider associated with the free trial information. Valid values: AWS – Amazon Web Services resources. AZURE – Microsoft Azure resources. GCP – Google Cloud Platform (GCP) resources.
         cloudProvider: string
     end
 
@@ -2366,11 +2373,18 @@ local record M
         "ACTIVE"
         "INACTIVE"
         "DISABLING"
+        "ESTABLISHING_CONNECTION_IN_PROGRESS"
+        "ESTABLISHING_CONNECTION_COMPLETED"
+        "ESTABLISHING_CONNECTION_FAILED"
+        "PENDING_MANIFEST_CODE"
+        "DELETE_IN_PROGRESS"
+        "DELETE_FAILED"
     end
 
     enum IntegrationType
         "GITLAB_SELF_MANAGED"
         "GITHUB"
+        "GITHUB_ENTERPRISE_SERVER"
     end
 
     -- A summary of information about a code security integration.
@@ -2387,6 +2401,22 @@ local record M
         createdOn: number
         -- The timestamp when the code security integration was last updated.
         lastUpdateOn: number
+    end
+
+    -- The VPC configuration that Amazon Inspector uses to connect to a source code repository provider that is hosted in a private network.
+    record CodeSecurityIntegrationVpcConfiguration
+        -- The ID of the VPC that Amazon Inspector connects through to reach the repository provider.
+        vpcId: string
+        -- The ID of the VPC endpoint used for the connection.
+        vpcEndpointId: string
+        -- The Amazon Resource Name (ARN) of the AWS CodeConnections host used for the connection.
+        codeConnectionsHostArn: string
+        -- The IDs of the subnets used for the connection.
+        subnetIds: {string}
+        -- The IDs of the security groups used for the connection.
+        securityGroups: {string}
+        -- The TLS certificate used to establish a trusted connection to the repository provider.
+        tlsCertificate: string
     end
 
     -- Configuration settings for continuous integration scans that run automatically when code changes are made.
@@ -2500,6 +2530,28 @@ local record M
         "FAILED_TO_DELETE"
     end
 
+    -- The scope of Google Cloud Platform (GCP) resources that Amazon Inspector scans for a single scanning type, including the scope level, the targeted resources, and the current state.
+    record GcpCapabilityScope
+        -- The type of scope: ORGANIZATION, which scans all projects in the GCP organization, or PROJECT, which scans only the specified GCP projects.
+        scopeType: string
+        -- The GCP project IDs to scan when scopeType is PROJECT. Not used when scopeType is ORGANIZATION. Amazon Inspector scans the organization of the Amazon Web Services Config connector.
+        scopeValues: {string}
+        -- The current state of the scope configuration.
+        state: string
+        -- The reason for the current state of the scope configuration.
+        stateReason: string
+    end
+
+    -- The scope of Google Cloud Platform (GCP) resources that Amazon Inspector scans, defined separately for VM, container image, and serverless scanning. Returned as part of a connector's configuration.
+    record GcpScopeConfiguration
+        -- The scope configuration for VM scanning.
+        vmScanning: GcpCapabilityScope
+        -- The scope configuration for container image scanning.
+        containerImageScanning: GcpCapabilityScope
+        -- The scope configuration for serverless scanning.
+        serverlessScanning: GcpCapabilityScope
+    end
+
     enum ConnectorHealthStatus
         "CONNECTED"
         "DEGRADED"
@@ -2521,6 +2573,7 @@ local record M
 
     enum ConnectorCloudProvider
         "AZURE"
+        "GCP"
     end
 
     -- Describes a connector that links an external cloud provider to Amazon Inspector for vulnerability scanning.
@@ -2553,6 +2606,10 @@ local record M
         tags: {string : string}
         -- Specifies whether the VM scanner is automatically installed on connected resources.
         autoInstallVMScanner: boolean
+        -- The Google Cloud Platform (GCP) locations configured for the connector.
+        gcpRegions: {string}
+        -- The Google Cloud Platform (GCP) scope configuration for the connector.
+        gcpScopeConfiguration: GcpScopeConfiguration
     end
 
     enum ConnectorArnComparison
@@ -2754,7 +2811,7 @@ local record M
         accountId: {CoverageStringFilter}
         -- An array of Amazon Web Services resource IDs to return coverage statistics for.
         resourceId: {CoverageStringFilter}
-        -- An array of Amazon Web Services resource types to return coverage statistics for. The values can be AWS_EC2_INSTANCE, AWS_LAMBDA_FUNCTION, AWS_ECR_CONTAINER_IMAGE, AWS_ECR_REPOSITORY or AWS_ACCOUNT.
+        -- An array of resource types to return coverage statistics for. Valid values: Amazon Web Services – AWS_EC2_INSTANCE, AWS_LAMBDA_FUNCTION, AWS_ECR_CONTAINER_IMAGE, AWS_ECR_REPOSITORY, MACHINE_IMAGE, CODE_REPOSITORY, or AWS_ACCOUNT. Microsoft Azure – Microsoft.Compute/virtualMachines, Microsoft.ContainerRegistry/registries, Microsoft.ContainerRegistry/registry/containerRepository, Microsoft.ContainerRegistry/registry/containerImage, or Microsoft.Web/sites. Google Cloud Platform (GCP) – compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, artifactregistry.googleapis.com/Repository, or artifactregistry.googleapis.com/DockerImage.
         resourceType: {CoverageStringFilter}
         -- An array of Amazon Inspector scan types to return coverage statistics for.
         scanType: {CoverageStringFilter}
@@ -2790,11 +2847,11 @@ local record M
         codeRepositoryProviderTypeVisibility: {CoverageStringFilter}
         -- Filter criteria for code repositories based on the ID of the last scanned commit.
         lastScannedCommitId: {CoverageStringFilter}
-        -- The cloud provider to filter coverage results by.
+        -- The cloud provider to filter coverage results by. Valid values: AWS – Amazon Web Services resources. AZURE – Microsoft Azure resources. GCP – Google Cloud Platform (GCP) resources.
         cloudProvider: {CoverageStringFilter}
-        -- The cloud provider account ID to filter coverage results by.
+        -- The cloud provider account ID to filter coverage results by. The value format depends on the cloud provider: An Amazon Web Services account ID. An Azure subscription ID. A Google Cloud Platform (GCP) project ID, such as my-project.
         cloudProviderAccountId: {CoverageStringFilter}
-        -- The cloud provider region to filter coverage results by.
+        -- The cloud provider region to filter coverage results by. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudProviderRegion: {CoverageStringFilter}
         -- The cloud VM instance tags to filter coverage results by.
         cloudVmInstanceTags: {CoverageMapFilter}
@@ -2810,7 +2867,7 @@ local record M
         cloudServerlessFunctionRuntime: {CoverageStringFilter}
         -- The cloud serverless function tags to filter coverage results by.
         cloudServerlessFunctionTags: {CoverageMapFilter}
-        -- The cloud provider organization ID to filter coverage results by.
+        -- The cloud provider organization ID to filter coverage results by. The value format depends on the cloud provider: An Amazon Web Services Organizations organization ID. An Azure tenant ID. A numeric Google Cloud Platform (GCP) organization ID.
         cloudProviderOrgId: {CoverageStringFilter}
     end
 
@@ -2826,6 +2883,10 @@ local record M
         "Microsoft.Web/sites"
         "Microsoft.ContainerRegistry/registries"
         "MACHINE_IMAGE"
+        "cloudfunctions.googleapis.com/Function"
+        "compute.googleapis.com/Instance"
+        "artifactregistry.googleapis.com/Repository"
+        "artifactregistry.googleapis.com/DockerImage"
     end
 
     enum Ec2Platform
@@ -2966,7 +3027,7 @@ local record M
 
     -- An object that contains details about a resource covered by Amazon Inspector.
     record CoveredResource
-        -- The type of the covered resource.
+        -- The type of the covered resource. Valid values: Amazon Web Services – AWS_EC2_INSTANCE, AWS_LAMBDA_FUNCTION, AWS_ECR_CONTAINER_IMAGE, AWS_ECR_REPOSITORY, MACHINE_IMAGE, CODE_REPOSITORY, or AWS_ACCOUNT. Microsoft Azure – Microsoft.Compute/virtualMachines, Microsoft.ContainerRegistry/registries, Microsoft.ContainerRegistry/registry/containerRepository, Microsoft.ContainerRegistry/registry/containerImage, or Microsoft.Web/sites. Google Cloud Platform (GCP) – compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, artifactregistry.googleapis.com/Repository, or artifactregistry.googleapis.com/DockerImage.
         resourceType: string
         -- The ID of the covered resource.
         resourceId: string
@@ -2982,13 +3043,13 @@ local record M
         lastScannedAt: number
         -- The scan method that is applied to the instance.
         scanMode: string
-        -- The cloud provider of the covered resource.
+        -- The cloud provider of the covered resource. Valid values: AWS – Amazon Web Services resources. AZURE – Microsoft Azure resources. GCP – Google Cloud Platform (GCP) resources.
         provider: string
-        -- The cloud provider account ID of the covered resource.
+        -- The cloud provider account ID of the covered resource. The value format depends on the cloud provider: An Amazon Web Services account ID. An Azure subscription ID. A Google Cloud Platform (GCP) project ID, such as my-project.
         providerAccountId: string
-        -- The cloud provider organization ID of the covered resource.
+        -- The cloud provider organization ID of the covered resource. The value format depends on the cloud provider: An Amazon Web Services Organizations organization ID. An Azure tenant ID. A numeric Google Cloud Platform (GCP) organization ID.
         providerOrgId: string
-        -- The cloud provider region of the covered resource.
+        -- The cloud provider region of the covered resource. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         providerRegion: string
         -- The cloud provider partition of the covered resource.
         providerPartition: string
@@ -3020,18 +3081,30 @@ local record M
         scanConfigurationArn: string
     end
 
+    -- Contains the details required to create an integration with a GitHub Enterprise Server instance.
+    record CreateGitHubEnterpriseIntegrationDetail
+        -- The URL of the GitHub Enterprise Server instance.
+        instanceUrl: string
+        -- The VPC configuration used to connect to the GitHub Enterprise Server instance in a private network. For publicly accessible instances, omit this field.
+        vpcConfiguration: CodeSecurityIntegrationVpcConfiguration
+    end
+
     -- Contains details required to create an integration with a self-managed GitLab instance.
     record CreateGitLabSelfManagedIntegrationDetail
         -- The URL of the self-managed GitLab instance.
         instanceUrl: string
         -- The personal access token used to authenticate with the self-managed GitLab instance.
         accessToken: string
+        -- The VPC configuration used to connect to the self-managed GitLab instance in a private network. For publicly accessible instances, omit this field.
+        vpcConfiguration: CodeSecurityIntegrationVpcConfiguration
     end
 
     -- Contains details required to create a code security integration with a specific repository provider.
     record CreateIntegrationDetail
         -- Details specific to creating an integration with a self-managed GitLab instance.
         gitlabSelfManaged: CreateGitLabSelfManagedIntegrationDetail
+        -- Details specific to creating an integration with a GitHub Enterprise Server instance.
+        githubEnterprise: CreateGitHubEnterpriseIntegrationDetail
     end
 
     record CreateCodeSecurityIntegrationInput
@@ -3070,10 +3143,42 @@ local record M
         scanConfigurationArn: string
     end
 
+    -- The scope of Google Cloud Platform (GCP) resources to scan for a single scanning type. Provide this as part of a GcpScopeConfigurationInput when you create or update a connector.
+    record GcpCapabilityScopeInput
+        -- The type of scope: ORGANIZATION, which scans all projects in the GCP organization, or PROJECT, which scans only the specified GCP projects.
+        scopeType: string
+        -- The GCP project IDs to scan. Required when scopeType is PROJECT. Don't specify scope values when scopeType is ORGANIZATION. Amazon Inspector scans the organization of the Amazon Web Services Config connector.
+        scopeValues: {string}
+    end
+
+    -- The scope of Google Cloud Platform (GCP) resources to scan, defined separately for VM, container image, and serverless scanning. Provide this when you create or update a GCP connector.
+    record GcpScopeConfigurationInput
+        -- The scope configuration input for VM scanning.
+        vmScanning: GcpCapabilityScopeInput
+        -- The scope configuration input for container image scanning.
+        containerImageScanning: GcpCapabilityScopeInput
+        -- The scope configuration input for serverless scanning.
+        serverlessScanning: GcpCapabilityScopeInput
+    end
+
+    -- The configuration details specific to Google Cloud Platform (GCP) for creating a connector, including the Amazon Web Services Config connector association, scan scope, and locations to scan.
+    record GcpProviderDetailCreate
+        -- The ARN of the Amazon Web Services Config connector to associate with this connector.
+        awsConfigConnectorArn: string
+        -- The scope configuration that defines which GCP resources to scan.
+        scopeConfiguration: GcpScopeConfigurationInput
+        -- The GCP locations to scan, such as regions, zones, multi-regions, or dual-regions. Specify ALL to scan all locations.
+        gcpRegions: {string}
+        -- Specifies whether to automatically install the VM scanner on connected GCP resources. Defaults to true.
+        autoInstallVMScanner: boolean
+    end
+
     -- The provider-specific configuration details for creating a connector.
     record ProviderDetailCreate
         -- The Azure-specific details for creating a connector.
         azure: AzureProviderDetailCreate
+        -- The details specific to Google Cloud Platform (GCP) for creating a connector.
+        gcp: GcpProviderDetailCreate
     end
 
     record CreateConnectorInput
@@ -3109,6 +3214,69 @@ local record M
         endInclusive: number
     end
 
+    enum PurlQualifierKey
+        "arch"
+        "collector"
+        "dev_dependency"
+        "distro"
+        "epoch"
+        "go_toolchain"
+        "hardened"
+        "private"
+        "rust_toolchain"
+        "scope"
+        "skip_chromium_download"
+        "source"
+        "stream"
+        "transitive_dependency"
+        "unresolved"
+        "vendor"
+    end
+
+    -- An object that describes the details of a package URL (purl) qualifier filter.
+    record PurlQualifierFilter
+        -- The operator to use when comparing values in the filter.
+        comparison: string
+        -- The package URL (purl) qualifier key to filter on.
+        key: string
+        -- The package URL (purl) qualifier value to filter on.
+        value: string
+    end
+
+    enum RuntimeReachabilityComparison
+        "EQUALS"
+        "NOT_EQUALS"
+    end
+
+    enum RuntimeReachability
+        "REACHABLE"
+        "NOT_REACHABLE"
+        "UNKNOWN"
+    end
+
+    -- An object that describes the details of a runtime reachability filter.
+    record RuntimeReachabilityFilter
+        -- The operator to use when comparing values in the filter.
+        comparison: string
+        -- The runtime reachability status to filter on.
+        value: string
+    end
+
+    enum RuntimeReachabilityReason
+        "PACKAGE_IN_DOCKERFILE_WORKLOAD_PATH"
+        "PACKAGE_NOT_IN_DOCKERFILE_WORKLOAD_PATH"
+        "PROCESS_OBSERVED_IN_EC2_RUNTIME"
+        "PROCESS_NOT_OBSERVED_IN_EC2_RUNTIME"
+    end
+
+    -- An object that describes the details of a runtime reachability reason filter.
+    record RuntimeReachabilityReasonFilter
+        -- The operator to use when comparing values in the filter.
+        comparison: string
+        -- The runtime reachability reason to filter on.
+        value: string
+    end
+
     -- Contains information on the details of a package filter.
     record PackageFilter
         -- An object that contains details on the name of the package to filter on.
@@ -3127,6 +3295,12 @@ local record M
         sourceLambdaLayerArn: StringFilter
         -- An object that contains details on the package file path to filter on.
         filePath: StringFilter
+        -- An object that contains details on the runtime reachability status of the package to filter on. For more information, see Understanding runtime reachability in the Amazon Inspector user guide.
+        runtimeReachability: RuntimeReachabilityFilter
+        -- An object that contains details on the runtime reachability reason of the package to filter on. For more information, see Understanding runtime reachability in the Amazon Inspector user guide.
+        runtimeReachabilityReason: RuntimeReachabilityReasonFilter
+        -- An object that contains details on the package URL (purl) qualifier to filter on.
+        purlQualifier: PurlQualifierFilter
     end
 
     -- Details on the criteria used to define the filter.
@@ -3151,7 +3325,7 @@ local record M
         title: {StringFilter}
         -- The Amazon Inspector score to filter on.
         inspectorScore: {NumberFilter}
-        -- Details on the resource types used to filter findings.
+        -- Details on the resource types used to filter findings. For Google Cloud Platform (GCP) resources, the resource type is compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         resourceType: {StringFilter}
         -- Details on the resource IDs used to filter findings.
         resourceId: {StringFilter}
@@ -3360,7 +3534,7 @@ local record M
         accountId: {ResourceStringFilter}
         -- The resource IDs used as resource filter criteria.
         resourceId: {ResourceStringFilter}
-        -- The resource types used as resource filter criteria.
+        -- The resource types used as resource filter criteria. Valid values: Amazon Web Services – AWS_EC2_INSTANCE, AWS_ECR_CONTAINER_IMAGE, AWS_LAMBDA_FUNCTION, or MACHINE_IMAGE. Microsoft Azure – Microsoft.Compute/virtualMachines, Microsoft.ContainerRegistry/registry/containerImage, or Microsoft.Web/sites. Google Cloud Platform (GCP) – compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         resourceType: {ResourceStringFilter}
         -- The ECR repository names used as resource filter criteria.
         ecrRepositoryName: {ResourceStringFilter}
@@ -3372,13 +3546,13 @@ local record M
         ec2InstanceTags: {ResourceMapFilter}
         -- The Amazon Web Services Lambda function tags used as resource filter criteria.
         lambdaFunctionTags: {ResourceMapFilter}
-        -- The cloud providers used as resource filter criteria.
+        -- The cloud providers used as resource filter criteria. Valid values: AWS – Amazon Web Services resources. AZURE – Microsoft Azure resources. GCP – Google Cloud Platform (GCP) resources.
         cloudProvider: {ResourceStringFilter}
-        -- The cloud provider account IDs used as resource filter criteria.
+        -- The cloud provider account IDs used as resource filter criteria. The value format depends on the cloud provider: An Amazon Web Services account ID. An Azure subscription ID. A Google Cloud Platform (GCP) project ID.
         cloudProviderAccountId: {ResourceStringFilter}
-        -- The cloud provider organization IDs used as resource filter criteria.
+        -- The cloud provider organization IDs used as resource filter criteria. The value format depends on the cloud provider: An Amazon Web Services Organizations organization ID. An Azure tenant ID. A Google Cloud Platform (GCP) organization ID.
         cloudProviderOrgId: {ResourceStringFilter}
-        -- The cloud provider regions used as resource filter criteria.
+        -- The cloud provider regions used as resource filter criteria. The value format depends on the cloud provider: An Amazon Web Services Region, such as us-east-1. An Azure region, such as eastus. A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         cloudProviderRegion: {ResourceStringFilter}
         -- The cloud VM instance tags used as resource filter criteria.
         cloudVmInstanceTags: {ResourceMapFilter}
@@ -3898,6 +4072,12 @@ local record M
         remediation: string
         -- The Amazon Resource Number (ARN) of the Amazon Web Services Lambda function affected by a finding.
         sourceLambdaLayerArn: string
+        -- The runtime reachability status of the vulnerable package. For more information, see Understanding runtime reachability in the Amazon Inspector user guide.
+        runtimeReachability: string
+        -- The reason for the runtime reachability status of the vulnerable package. For more information, see Understanding runtime reachability in the Amazon Inspector user guide.
+        runtimeReachabilityReason: string
+        -- The package URL (purl) of the vulnerable package.
+        purl: string
     end
 
     -- Information about a package vulnerability finding.
@@ -3962,29 +4142,29 @@ local record M
         platform: string
     end
 
-    -- Details about a machine image resource scanned directly by Inspector.
+    -- Contains details about an Amazon Machine Image (AMI) that Amazon Inspector scanned directly.
     record MachineImageDetails
-        -- The machine image ID (e.g., ami-0abcdef1234567890)
+        -- The ID of the machine image, for example ami-0abcdef1234567890.
         machineImageId: string
-        -- Human-readable image name
+        -- The name of the machine image.
         name: string
-        -- Account ID that owns the image
+        -- The ID of the account that owns the machine image.
         ownerAccountId: string
-        -- OS platform (Linux/Windows)
+        -- The operating system platform of the machine image.
         platform: string
-        -- CPU architecture (x86_64/arm64)
+        -- The CPU architecture of the machine image, for example x86_64 or arm64.
         architecture: string
-        -- When the image was created
+        -- The date and time that the machine image was created.
         creationDate: number
-        -- Image state (available/pending/deregistered)
+        -- The state of the machine image, for example available, pending, or deregistered.
         state: string
-        -- Whether the image is publicly shared
+        -- Indicates whether the machine image is shared publicly.
         isPublic: boolean
-        -- Root device type (ebs/instance-store) — AWS-specific
+        -- The root device type of the machine image, either ebs or instance-store.
         rootDeviceType: string
-        -- Virtualization type (hvm/paravirtual) — AWS-specific
+        -- The virtualization type of the machine image, either hvm or paravirtual.
         virtualizationType: string
-        -- Source resource the image was created from (nullable)
+        -- The ID of the Amazon EC2 instance that the machine image was created from, if available.
         sourceResourceId: string
     end
 
@@ -4052,6 +4232,7 @@ local record M
         awsLambdaFunction: AwsLambdaFunctionDetails
         -- Contains details about a code repository resource associated with a finding.
         codeRepository: CodeRepositoryDetails
+        -- An object that contains details about the Amazon Machine Image (AMI) involved in the finding.
         machineImage: MachineImageDetails
         -- An object that contains details about a VM instance involved in the finding.
         vm: Vm
@@ -4071,6 +4252,9 @@ local record M
         "Microsoft.ContainerRegistry/registry/containerImage"
         "Microsoft.Web/sites"
         "MACHINE_IMAGE"
+        "cloudfunctions.googleapis.com/Function"
+        "compute.googleapis.com/Instance"
+        "artifactregistry.googleapis.com/DockerImage"
     end
 
     -- Details about the resource involved in a finding.
@@ -4085,11 +4269,11 @@ local record M
         tags: {string : string}
         -- An object that contains details about the resource involved in a finding.
         details: ResourceDetails
-        -- The cloud provider of the resource.
+        -- The cloud provider of the resource. Valid values: AWS – Amazon Web Services resources. AZURE – Microsoft Azure resources. GCP – Google Cloud Platform (GCP) resources.
         provider: string
-        -- The cloud provider account ID of the resource.
+        -- The cloud provider account ID of the resource. The value format depends on the cloud provider: An Amazon Web Services account ID. An Azure subscription ID. A Google Cloud Platform (GCP) project ID, such as my-project.
         providerAccountId: string
-        -- The cloud provider organization ID of the resource.
+        -- The cloud provider organization ID of the resource. The value format depends on the cloud provider: An Amazon Web Services Organizations organization ID. An Azure tenant ID. A numeric Google Cloud Platform (GCP) organization ID.
         providerOrgId: string
     end
 
@@ -4156,6 +4340,16 @@ local record M
         codeVulnerabilityDetails: CodeVulnerabilityDetails
         -- The finding's EPSS score.
         epss: EpssDetails
+    end
+
+    -- The configuration details specific to Google Cloud Platform (GCP) for updating a connector, including the scan scope and locations to scan.
+    record GcpProviderDetailUpdate
+        -- The updated GCP locations to scan, such as regions, zones, multi-regions, or dual-regions. Specify ALL to scan all locations.
+        gcpRegions: {string}
+        -- The updated scope configuration that defines which GCP resources to scan.
+        scopeConfiguration: GcpScopeConfigurationInput
+        -- Specifies whether to automatically install the VM scanner on connected GCP resources.
+        autoInstallVMScanner: boolean
     end
 
     record GetCisScanReportInput
@@ -4238,6 +4432,10 @@ local record M
         lastUpdateOn: number
         -- The URL used to authorize the integration with the repository provider. This is only returned if reauthorization is required to fix a connection issue. Otherwise, it is null.
         authorizationUrl: string
+        -- The VPC configuration associated with the integration, if it connects to a repository provider in a private network.
+        vpcConfiguration: CodeSecurityIntegrationVpcConfiguration
+        -- The URL of the self-managed GitLab or GitHub Enterprise Server instance associated with the integration.
+        instanceUrl: string
         -- The tags associated with the code security integration.
         tags: {string : string}
     end
@@ -4456,6 +4654,12 @@ local record M
         s3Destination: Destination
         -- Contains details about the resource filter criteria used for the software bill of materials (SBOM) report.
         filterCriteria: ResourceFilterCriteria
+    end
+
+    -- Contains the details required to register the GitHub App on the GitHub Enterprise Server instance.
+    record GitHubEnterpriseServerAppRegistrationDetail
+        -- The manifest code used to register the GitHub App on the GitHub Enterprise Server instance.
+        manifestCode: string
     end
 
     enum InheritanceMode
@@ -4726,7 +4930,7 @@ local record M
     record ListCoverageStatisticsInput
         -- An object that contains details on the filters to apply to the coverage data for your environment.
         filterCriteria: CoverageFilterCriteria
-        -- The value to group the results by.
+        -- The value to group the results by. For multi-cloud resources, use PROVIDER, PROVIDER_ACCOUNT_ID (Azure subscription ID or Google Cloud Platform (GCP) project ID), PROVIDER_ORG_ID (Azure tenant ID or Google Cloud Platform (GCP) organization ID), or PROVIDER_REGION.
         groupBy: string
         -- A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request to a list action. For subsequent calls, use the NextToken value returned from the previous request to continue listing results after the first page.
         nextToken: string
@@ -4927,6 +5131,11 @@ local record M
         "AZURE_VM_AGENT_BASED_INSTANCE_HOURS"
         "AZURE_SERVERLESS_FUNCTION_HOURS"
         "EC2_AMI_HOURS"
+        "EC2_AMI_ONE_SHOT_SCAN"
+        "GCP_VM_AGENT_BASED_INSTANCE_HOURS"
+        "GCP_CLOUD_RUN_HOURS"
+        "GCP_CONTAINER_IMAGE_INITIAL_SCAN"
+        "GCP_CONTAINER_IMAGE_RESCAN"
     end
 
     -- Contains usage information about the cost of Amazon Inspector operation.
@@ -4937,7 +5146,7 @@ local record M
         estimatedMonthlyCost: number
         -- The currency type used when calculating usage data.
         currency: string
-        -- The cloud provider associated with the usage information.
+        -- The cloud provider associated with the usage information. Valid values: AWS – Amazon Web Services resources. AZURE – Microsoft Azure resources. GCP – Google Cloud Platform (GCP) resources.
         cloudProvider: string
     end
 
@@ -5203,12 +5412,34 @@ local record M
         code: string
         -- The installation ID of the GitHub App associated with the integration.
         installationId: string
+        -- The PKCE state token used to validate the authorization request.
+        stateToken: string
+    end
+
+    -- Contains the details required to complete the GitHub App installation for a GitHub Enterprise Server integration.
+    record UpdateGitHubEnterpriseServerAppInstallationDetail
+        -- The authorization code received from GitHub Enterprise Server.
+        code: string
+        -- The installation ID of the GitHub App associated with the integration.
+        installationId: string
+        -- The PKCE state token used to validate the authorization request.
+        stateToken: string
+    end
+
+    -- Contains the details required to update an integration with a GitHub Enterprise Server instance. Provide one of the following, depending on the step of the setup flow.
+    record UpdateGitHubEnterpriseServerIntegrationDetail
+        -- Details for completing the GitHub App installation step of the GitHub Enterprise Server integration.
+        appInstallation: UpdateGitHubEnterpriseServerAppInstallationDetail
+        -- Details for completing the GitHub App manifest registration step of the GitHub Enterprise Server integration.
+        appRegistration: GitHubEnterpriseServerAppRegistrationDetail
     end
 
     -- Contains details required to update an integration with a self-managed GitLab instance.
     record UpdateGitLabSelfManagedIntegrationDetail
         -- The authorization code received from the self-managed GitLab instance to update the integration.
         authCode: string
+        -- The PKCE state token used to validate the authorization request.
+        stateToken: string
     end
 
     -- Contains details required to update a code security integration with a specific repository provider.
@@ -5217,6 +5448,8 @@ local record M
         gitlabSelfManaged: UpdateGitLabSelfManagedIntegrationDetail
         -- Details specific to updating an integration with GitHub.
         github: UpdateGitHubIntegrationDetail
+        -- Details specific to updating an integration with a GitHub Enterprise Server instance.
+        githubEnterpriseServer: UpdateGitHubEnterpriseServerIntegrationDetail
     end
 
     record UpdateCodeSecurityIntegrationInput
@@ -5274,6 +5507,8 @@ local record M
     record ProviderDetailUpdate
         -- The Azure-specific details for updating a connector.
         azure: AzureProviderDetailUpdate
+        -- The details specific to Google Cloud Platform (GCP) for updating a connector.
+        gcp: GcpProviderDetailUpdate
     end
 
     record UpdateConnectorInput

@@ -2315,6 +2315,234 @@ local record M
         updatedAt: number
     end
 
+    enum DataRetentionStorageModelProvider
+        "anthropic"
+        "openai"
+    end
+
+    -- Identifies the model provider whose account retention storage configuration to delete.
+    record DeleteAccountDataRetentionStorageInput
+        -- The model provider whose retention storage configuration is addressed by this request.
+        modelProvider: string
+    end
+
+    -- A successful deletion returns no response fields.
+    record DeleteAccountDataRetentionStorageOutput
+    end
+
+    -- Identifies the model provider whose organization retention storage configuration to delete.
+    record DeleteOrganizationDataRetentionStorageInput
+        -- The model provider whose retention storage configuration is addressed by this request.
+        modelProvider: string
+    end
+
+    -- A successful deletion returns no response fields.
+    record DeleteOrganizationDataRetentionStorageOutput
+    end
+
+    -- Identifies the project and model provider whose retention storage configuration to delete.
+    record DeleteProjectDataRetentionStorageInput
+        -- The ID or ARN of a named project owned by the calling account in this AWS Region. The default project is not supported; use the account-level retention storage operations instead.
+        projectIdentifier: string
+        -- The model provider whose retention storage configuration is addressed by this request.
+        modelProvider: string
+    end
+
+    -- A successful deletion returns no response fields.
+    record DeleteProjectDataRetentionStorageOutput
+    end
+
+    -- Identifies the model provider whose account retention storage configuration to retrieve.
+    record GetAccountDataRetentionStorageInput
+        -- The model provider whose retention storage configuration is addressed by this request.
+        modelProvider: string
+    end
+
+    enum DataRetentionStorageResourceStatus
+        "pending"
+        "active"
+        "access_denied"
+    end
+
+    enum DataRetentionStorageScope
+        "account"
+        "organization"
+        "project"
+    end
+
+    -- You provide the Amazon S3 destination and AWS Key Management Service (AWS KMS) key for retained data. Before saving a customer-managed destination, Amazon Bedrock validates that you can use the bucket and key and that their resource policies permit the required Amazon Bedrock access. If validation fails, Amazon Bedrock rejects the configuration without saving it. You need s3:PutObject, s3:GetObject, kms:GenerateDataKey, and kms:Decrypt permissions. The Amazon S3 bucket policy must allow the Amazon Bedrock service principal, bedrock.amazonaws.com, to put, get, and delete objects with conditions appropriate to the configuration scope. Use aws:SourceAccount for account scope, aws:SourceOrgID for organization scope, and both aws:SourceAccount and the project's aws:SourceArn for project scope. Validation rejects resource policies that allow the service principal to access the destination without the required scope conditions. The key policy must permit kms:GenerateDataKey and kms:Decrypt for both uses of the key: direct use by Amazon Bedrock with the scope conditions, and use through Amazon S3 with a kms:ViaService condition for the bucket's Region and kms:EncryptionContext:aws:s3:arn scoped to the bucket.
+    record DataRetentionStorageConfiguration
+        -- The Amazon Resource Name (ARN) of the customer managed AWS Key Management Service (AWS KMS) key you use to encrypt retained data. Specify an enabled symmetric encryption key in the AWS Region where you register the configuration. You cannot specify a key alias.
+        kmsKeyArn: string
+        -- The Amazon Resource Name (ARN) of the Amazon S3 bucket that receives retained data. The bucket must be in the AWS Region where you register the configuration.
+        s3BucketArn: string
+        -- The AWS account ID of the destination bucket's owner. You must specify the owner, even when the bucket belongs to another account. Amazon Bedrock uses this ID to verify bucket ownership for each delivery request.
+        s3BucketOwner: string
+    end
+
+    enum DataRetentionStorageDestination
+        "customer_managed"
+        "amazon_managed"
+    end
+
+    -- The calling account's stored retention storage configuration for the requested model provider.
+    record GetAccountDataRetentionStorageOutput
+        -- Scope addressed by the operation that returned this record.
+        scope: string
+        -- Model provider this configuration applies to.
+        modelProvider: string
+        -- Where this record delivers retained data.
+        storageDestination: string
+        -- The stored destination and key. Present only when storageDestination is customer_managed.
+        storageConfiguration: DataRetentionStorageConfiguration
+        -- Time the stored record last changed.
+        updatedAt: number
+        -- Validation state of the KMS key. Present only when storageDestination is customer_managed.
+        kmsKeyStatus: string
+        -- Validation state of the bucket. Present only when storageDestination is customer_managed.
+        s3BucketStatus: string
+    end
+
+    -- Identifies the model provider whose organization retention storage configuration to retrieve.
+    record GetOrganizationDataRetentionStorageInput
+        -- The model provider whose retention storage configuration is addressed by this request.
+        modelProvider: string
+    end
+
+    -- The organization's stored retention storage configuration for the requested model provider.
+    record GetOrganizationDataRetentionStorageOutput
+        -- Scope addressed by the operation that returned this record.
+        scope: string
+        -- Model provider this configuration applies to.
+        modelProvider: string
+        -- Where this record delivers retained data.
+        storageDestination: string
+        -- The stored destination and key. Present only when storageDestination is customer_managed.
+        storageConfiguration: DataRetentionStorageConfiguration
+        -- Time the stored record last changed.
+        updatedAt: number
+        -- Validation state of the KMS key. Present only when storageDestination is customer_managed.
+        kmsKeyStatus: string
+        -- Validation state of the bucket. Present only when storageDestination is customer_managed.
+        s3BucketStatus: string
+    end
+
+    -- Identifies the project and model provider whose retention storage configuration to retrieve.
+    record GetProjectDataRetentionStorageInput
+        -- The ID or ARN of a named project owned by the calling account in this AWS Region. The default project is not supported; use the account-level retention storage operations instead.
+        projectIdentifier: string
+        -- The model provider whose retention storage configuration is addressed by this request.
+        modelProvider: string
+    end
+
+    -- The project's stored retention storage configuration for the requested model provider.
+    record GetProjectDataRetentionStorageOutput
+        -- Scope addressed by the operation that returned this record.
+        scope: string
+        -- Model provider this configuration applies to.
+        modelProvider: string
+        -- Where this record delivers retained data.
+        storageDestination: string
+        -- The stored destination and key. Present only when storageDestination is customer_managed.
+        storageConfiguration: DataRetentionStorageConfiguration
+        -- Time the stored record last changed.
+        updatedAt: number
+        -- Validation state of the KMS key. Present only when storageDestination is customer_managed.
+        kmsKeyStatus: string
+        -- Validation state of the bucket. Present only when storageDestination is customer_managed.
+        s3BucketStatus: string
+        -- ARN of the configured project.
+        projectArn: string
+    end
+
+    -- The model provider and retention storage destination to configure for the calling account.
+    record PutAccountDataRetentionStorageInput
+        -- The model provider whose retention storage configuration is addressed by this request.
+        modelProvider: string
+        -- Where retained data is delivered for this scope. customer_managed requires storageConfiguration; amazon_managed forbids it.
+        storageDestination: string
+        -- Destination bucket and key. Required when storageDestination is customer_managed; rejected with ValidationException when amazon_managed.
+        storageConfiguration: DataRetentionStorageConfiguration
+    end
+
+    -- The stored configuration after the write.
+    record PutAccountDataRetentionStorageOutput
+        -- Scope addressed by the operation that returned this record.
+        scope: string
+        -- Model provider this configuration applies to.
+        modelProvider: string
+        -- Where this record delivers retained data.
+        storageDestination: string
+        -- The stored destination and key. Present only when storageDestination is customer_managed.
+        storageConfiguration: DataRetentionStorageConfiguration
+        -- Time the stored record last changed.
+        updatedAt: number
+        -- Validation state of the KMS key. Present only when storageDestination is customer_managed.
+        kmsKeyStatus: string
+        -- Validation state of the bucket. Present only when storageDestination is customer_managed.
+        s3BucketStatus: string
+    end
+
+    -- The model provider and retention storage destination to configure for the organization.
+    record PutOrganizationDataRetentionStorageInput
+        -- The model provider whose retention storage configuration is addressed by this request.
+        modelProvider: string
+        -- Where retained data is delivered for this scope. customer_managed requires storageConfiguration; amazon_managed forbids it.
+        storageDestination: string
+        -- Destination bucket and key. Required when storageDestination is customer_managed; rejected with ValidationException when amazon_managed.
+        storageConfiguration: DataRetentionStorageConfiguration
+    end
+
+    -- The organization's stored retention storage configuration after the write.
+    record PutOrganizationDataRetentionStorageOutput
+        -- Scope addressed by the operation that returned this record.
+        scope: string
+        -- Model provider this configuration applies to.
+        modelProvider: string
+        -- Where this record delivers retained data.
+        storageDestination: string
+        -- The stored destination and key. Present only when storageDestination is customer_managed.
+        storageConfiguration: DataRetentionStorageConfiguration
+        -- Time the stored record last changed.
+        updatedAt: number
+        -- Validation state of the KMS key. Present only when storageDestination is customer_managed.
+        kmsKeyStatus: string
+        -- Validation state of the bucket. Present only when storageDestination is customer_managed.
+        s3BucketStatus: string
+    end
+
+    -- The project, model provider, and retention storage destination to configure.
+    record PutProjectDataRetentionStorageInput
+        -- The ID or ARN of a named project owned by the calling account in this AWS Region. The default project is not supported; use the account-level retention storage operations instead.
+        projectIdentifier: string
+        -- The model provider whose retention storage configuration is addressed by this request.
+        modelProvider: string
+        -- Where retained data is delivered for this scope. customer_managed requires storageConfiguration; amazon_managed forbids it.
+        storageDestination: string
+        -- Destination bucket and key. Required when storageDestination is customer_managed; rejected with ValidationException when amazon_managed.
+        storageConfiguration: DataRetentionStorageConfiguration
+    end
+
+    -- The project's stored retention storage configuration after the write.
+    record PutProjectDataRetentionStorageOutput
+        -- Scope addressed by the operation that returned this record.
+        scope: string
+        -- Model provider this configuration applies to.
+        modelProvider: string
+        -- Where this record delivers retained data.
+        storageDestination: string
+        -- The stored destination and key. Present only when storageDestination is customer_managed.
+        storageConfiguration: DataRetentionStorageConfiguration
+        -- Time the stored record last changed.
+        updatedAt: number
+        -- Validation state of the KMS key. Present only when storageDestination is customer_managed.
+        kmsKeyStatus: string
+        -- Validation state of the bucket. Present only when storageDestination is customer_managed.
+        s3BucketStatus: string
+        -- ARN of the configured project.
+        projectArn: string
+    end
+
     record DeleteEnforcedGuardrailConfigurationInput
         -- Unique ID for the account enforced configuration.
         configId: string
@@ -3625,6 +3853,8 @@ local record M
     record GetInferenceProfileInput
         -- The ID or Amazon Resource Name (ARN) of the inference profile.
         inferenceProfileIdentifier: string
+        -- The ID or Amazon Resource Name (ARN) of a project. Amazon Bedrock uses the project's trusted access program participation when determining whether to return a system-defined inference profile. The project must belong to your account in the same AWS Region and partition as the request. If you omit this parameter or specify default, Amazon Bedrock uses your account's participation, including organization inheritance. A project that doesn't exist or is archived causes a ValidationException. Specifying a project other than default for an application inference profile also causes a ValidationException.
+        projectIdentifier: string
     end
 
     -- Contains information about a model.
@@ -3664,6 +3894,8 @@ local record M
         nextToken: string
         -- Filters for inference profiles that match the type you specify. SYSTEM_DEFINED – The inference profile is defined by Amazon Bedrock. You can route inference requests across regions with these inference profiles. APPLICATION – The inference profile was created by a user. This type of inference profile can track metrics and costs when invoking the model in it. The inference profile may route requests to one or multiple regions.
         typeEquals: string
+        -- The ID or Amazon Resource Name (ARN) of a project. Amazon Bedrock uses the project's trusted access program participation when determining which system-defined inference profiles to return. The project must belong to your account in the same AWS Region and partition as the request. If you omit this parameter or specify default, Amazon Bedrock uses your account's participation, including organization inheritance. A project that doesn't exist or is archived causes a ValidationException. Specifying a project other than default with typeEquals set to APPLICATION also causes a ValidationException. Omit typeEquals or set it to SYSTEM_DEFINED to list system-defined inference profiles for the project.
+        projectIdentifier: string
     end
 
     -- Contains information about an inference profile.
@@ -4266,6 +4498,8 @@ local record M
     record GetFoundationModelInput
         -- The model identifier.
         modelIdentifier: string
+        -- The ID or Amazon Resource Name (ARN) of a project. Amazon Bedrock uses the project's trusted access program participation when determining whether to return the model. The project must belong to your account in the same AWS Region and partition as the request. If you omit this parameter or specify default, Amazon Bedrock uses your account's participation, including organization inheritance. A project that doesn't exist or is archived causes a ValidationException. A model outside the project's available model catalog causes a ResourceNotFoundException.
+        projectIdentifier: string
     end
 
     enum ModelCustomization
@@ -4342,6 +4576,8 @@ local record M
         byOutputModality: string
         -- Return models that support the inference type that you specify. For more information, see Provisioned Throughput in the Amazon Bedrock User Guide.
         byInferenceType: string
+        -- The ID or Amazon Resource Name (ARN) of a project. Amazon Bedrock uses the project's trusted access program participation when determining which models to return. The project must belong to your account in the same AWS Region and partition as the request. If you omit this parameter or specify default, Amazon Bedrock uses your account's participation, including organization inheritance. A project that doesn't exist or is archived causes a ValidationException.
+        projectIdentifier: string
     end
 
     -- Summary information for a foundation model.
@@ -4371,6 +4607,157 @@ local record M
     record ListFoundationModelsOutput
         -- A list of Amazon Bedrock foundation models.
         modelSummaries: {FoundationModelSummary}
+    end
+
+    -- Identifies the project to archive.
+    record ArchiveProjectInput
+        -- The id or ARN of the project to archive.
+        projectIdentifier: string
+    end
+
+    -- A project's data-retention setting: the project-scope mode, which may be inherit to defer to the account scope or the model default. Uses the same mode space as the account-level data-retention operations; the effective mode for a request resolves project, then account, then model default.
+    record ProjectDataRetention
+        -- The project's data retention mode. Use inherit to defer to the account setting or model default.
+        mode: string
+    end
+
+    enum ProjectStatus
+        "active"
+        "archived"
+    end
+
+    -- The project after the archive operation.
+    record ArchiveProjectOutput
+        -- The project ID. The account's default project uses default; a named project's generated ID starts with proj_.
+        id: string
+        -- The Amazon Resource Name (ARN) of the project.
+        arn: string
+        -- The project's display name. Project names do not have to be unique.
+        name: string
+        -- The project's lifecycle status.
+        status: string
+        -- The time the project was created.
+        createdAt: number
+        -- The time the project was archived.
+        archivedAt: number
+        -- The project's data retention setting. A mode of inherit defers to the account setting or model default.
+        dataRetention: ProjectDataRetention
+    end
+
+    -- The display name, optional tags, and optional data retention setting for the new project.
+    record CreateProjectInput
+        -- The display name for the project. Project names do not have to be unique.
+        name: string
+        -- The tags to associate with the project.
+        tags: {Tag}
+        -- The project's data-retention mode. If you omit this field, Amazon Bedrock sets the mode to inherit. The project then uses the account setting or the model default.
+        dataRetention: ProjectDataRetention
+    end
+
+    -- The newly created project.
+    record CreateProjectOutput
+        -- The project ID. The account's default project uses default; a named project's generated ID starts with proj_.
+        id: string
+        -- The Amazon Resource Name (ARN) of the project.
+        arn: string
+        -- The project's display name. Project names do not have to be unique.
+        name: string
+        -- The project's lifecycle status.
+        status: string
+        -- The time the project was created.
+        createdAt: number
+        -- The time the project was archived.
+        archivedAt: number
+        -- The project's data retention setting. A mode of inherit defers to the account setting or model default.
+        dataRetention: ProjectDataRetention
+    end
+
+    -- Identifies the project to retrieve.
+    record GetProjectInput
+        -- The id or ARN of the project to retrieve.
+        projectIdentifier: string
+    end
+
+    -- The requested project's details and data retention setting.
+    record GetProjectOutput
+        -- The project ID. The account's default project uses default; a named project's generated ID starts with proj_.
+        id: string
+        -- The Amazon Resource Name (ARN) of the project.
+        arn: string
+        -- The project's display name. Project names do not have to be unique.
+        name: string
+        -- The project's lifecycle status.
+        status: string
+        -- The time the project was created.
+        createdAt: number
+        -- The time the project was archived.
+        archivedAt: number
+        -- The project's data retention setting. A mode of inherit defers to the account setting or model default.
+        dataRetention: ProjectDataRetention
+    end
+
+    -- The page size, continuation token, and optional lifecycle status filter for listing projects.
+    record ListProjectsInput
+        -- Continuation token from a previous ListProjects response.
+        nextToken: string
+        -- The maximum number of projects to return in one response, from 1 to 100. The default is 20.
+        maxResults: number
+        -- Returns only the projects in this lifecycle status. When absent, no status filtering is applied and every project is returned. New lifecycle states extend the ProjectStatus enum, and with it this filter, compatibly.
+        statusFilter: string
+    end
+
+    -- A project. The same field set every project-returning operation uses: create, get, update, and archive all return the full project, and list returns one per project.
+    record ProjectSummary
+        -- The project ID. The account's default project uses default; a named project's generated ID starts with proj_.
+        id: string
+        -- The Amazon Resource Name (ARN) of the project.
+        arn: string
+        -- The project's display name. Project names do not have to be unique.
+        name: string
+        -- The project's lifecycle status.
+        status: string
+        -- The time the project was created.
+        createdAt: number
+        -- The time the project was archived.
+        archivedAt: number
+        -- The project's data retention setting. A mode of inherit defers to the account setting or model default.
+        dataRetention: ProjectDataRetention
+    end
+
+    -- A page of projects and a continuation token when more results are available.
+    record ListProjectsOutput
+        -- The projects returned for this page, including their details and data retention settings.
+        projectSummaries: {ProjectSummary}
+        -- Continuation token; present only when more results exist. Pass it in the next request to fetch the following page.
+        nextToken: string
+    end
+
+    -- Identifies the project and the field to update. Specify exactly one of name or dataRetention.
+    record UpdateProjectInput
+        -- The id or ARN of the project to update.
+        projectIdentifier: string
+        -- The project's new display name. Specify this field only when dataRetention is omitted. Project names do not have to be unique.
+        name: string
+        -- The project's new data-retention mode. Must be set on its own.
+        dataRetention: ProjectDataRetention
+    end
+
+    -- The project after the update.
+    record UpdateProjectOutput
+        -- The project ID. The account's default project uses default; a named project's generated ID starts with proj_.
+        id: string
+        -- The Amazon Resource Name (ARN) of the project.
+        arn: string
+        -- The project's display name. Project names do not have to be unique.
+        name: string
+        -- The project's lifecycle status.
+        status: string
+        -- The time the project was created.
+        createdAt: number
+        -- The time the project was archived.
+        archivedAt: number
+        -- The project's data retention setting. A mode of inherit defers to the account setting or model default.
+        dataRetention: ProjectDataRetention
     end
 
     -- The target model for a prompt router.
@@ -5036,6 +5423,269 @@ local record M
     end
 
     record StopModelCustomizationJobOutput
+    end
+
+    -- Identifies the trusted access program and optional named project for which to resolve participation.
+    record GetTrustedAccessProgramInput
+        -- Identifier of the trusted access program.
+        programIdentifier: string
+        -- The ID or ARN of a named Bedrock project owned by the calling account in this Region. When omitted, resolves participation for the calling account, including participation inherited from its current organization. When specified, resolves participation for the project, including participation inherited from the account and its current organization. You cannot specify the default project. Omit this field to resolve its inherited participation. An ARN from another account, Region, or partition returns ValidationException. A project that does not exist in the calling account returns ResourceNotFoundException.
+        projectIdentifier: string
+    end
+
+    enum TrustedAccessProgramScope
+        "organization"
+        "account"
+        "project"
+        "program_default"
+    end
+
+    enum TrustedAccessProgramOptIn
+        "inherit"
+        "enabled"
+        "disabled"
+    end
+
+    -- Account and optional project context evaluated when resolving a trusted access program's status.
+    record TrustedAccessResolutionContext
+        -- AWS account for which the program status was resolved, including applicable organization settings.
+        accountId: string
+        -- The canonical ARN of the authorized named project for which participation was resolved. Omitted when the request has no project context.
+        projectArn: string
+    end
+
+    enum TrustedAccessProgramStatus
+        "requestable"
+        "eligible"
+        "enabled"
+        "disabled"
+        "revoked"
+    end
+
+    -- The program's details and participation resolved for the calling account or requested project.
+    record GetTrustedAccessProgramOutput
+        -- Identifier of the trusted access program.
+        programId: string
+        -- Display name of the program.
+        name: string
+        -- Description of the program and its effects on model access or data handling.
+        description: string
+        -- Name of the model provider offering the program.
+        providerName: string
+        -- URL with program details, terms, and instructions for obtaining access.
+        detailsUrl: string
+        -- Provider application intake URL. Omitted when the program has no customer-facing intake URL.
+        enrollmentUrl: string
+        -- Participation status resolved for the account and optional project context.
+        status: string
+        -- Nonempty explanation for requestable or revoked status. Omitted for other statuses.
+        statusReason: string
+        -- Scope deciding the status. This can differ from the scope supplying the resolved opt-in preference and enrollment timestamps.
+        source: string
+        -- Scope supplying the applicable approval or most-specific revocation. Omitted when no approval or revocation applies.
+        eligibilityScope: string
+        -- Account and optional project context for which participation was resolved.
+        resolvedFor: TrustedAccessResolutionContext
+        -- Resolved customer preference, preserved independently of eligibility, including while revoked.
+        optIn: string
+        -- Last change to the enrollment supplying the resolved opt-in. Present for enabled or disabled, including while revoked; omitted for inherit.
+        updatedAt: number
+    end
+
+    -- Identifies the trusted access program whose saved account enrollment preference to retrieve.
+    record GetTrustedAccessProgramAccountEnrollmentInput
+        -- The identifier of the trusted access program.
+        programIdentifier: string
+    end
+
+    -- The account's stored enrollment. updatedAt is present whenever a row exists, including an explicit inherit setting.
+    record GetTrustedAccessProgramAccountEnrollmentOutput
+        -- Stored preference at the addressed scope. A missing enrollment returns inherit without updatedAt.
+        optIn: string
+        -- Last change to the stored enrollment. Present whenever a row exists, including an explicitly stored inherit setting.
+        updatedAt: number
+    end
+
+    -- Identifies the trusted access program whose saved organization enrollment preference to retrieve.
+    record GetTrustedAccessProgramOrganizationEnrollmentInput
+        -- The identifier of the trusted access program.
+        programIdentifier: string
+    end
+
+    -- The organization's stored enrollment. updatedAt is present whenever a row exists, including an explicit inherit setting.
+    record GetTrustedAccessProgramOrganizationEnrollmentOutput
+        -- Stored preference at the addressed scope. A missing enrollment returns inherit without updatedAt.
+        optIn: string
+        -- Last change to the stored enrollment. Present whenever a row exists, including an explicitly stored inherit setting.
+        updatedAt: number
+    end
+
+    -- Identifies the trusted access program and named project whose saved enrollment preference to retrieve.
+    record GetTrustedAccessProgramProjectEnrollmentInput
+        -- The identifier of the trusted access program.
+        programIdentifier: string
+        -- The id or ARN of the named Bedrock project. The default project is not supported; use GetTrustedAccessProgramAccountEnrollment for account-level enrollment. An ARN from another account, Region, or partition returns ValidationException. A project that does not exist in the calling account returns ResourceNotFoundException.
+        projectIdentifier: string
+    end
+
+    -- The project's stored enrollment. updatedAt is present whenever a row exists, including an explicit inherit setting.
+    record GetTrustedAccessProgramProjectEnrollmentOutput
+        -- Stored preference at the addressed scope. A missing enrollment returns inherit without updatedAt.
+        optIn: string
+        -- Last change to the stored enrollment. Present whenever a row exists, including an explicitly stored inherit setting.
+        updatedAt: number
+    end
+
+    -- The optional named project for which to resolve participation in visible trusted access programs.
+    record ListTrustedAccessProgramsInput
+        -- The ID or ARN of a named Bedrock project owned by the calling account in this Region. When omitted, resolves participation for the calling account, including participation inherited from its current organization. When specified, resolves participation for the project, including participation inherited from the account and its current organization. You cannot specify the default project. Omit this field to resolve its inherited participation. An ARN from another account, Region, or partition returns ValidationException. A project that does not exist in the calling account returns ResourceNotFoundException.
+        projectIdentifier: string
+        -- Reserved for future pagination support. Currently ignored; the response includes all visible programs.
+        maxResults: number
+        -- Reserved for future pagination support. Omit this field.
+        nextToken: string
+    end
+
+    -- Program details and participation resolved for the calling account and optional named project.
+    record TrustedAccessProgramSummary
+        -- Identifier of the trusted access program.
+        programId: string
+        -- Display name of the program.
+        name: string
+        -- Description of the program and its effects on model access or data handling.
+        description: string
+        -- Name of the model provider offering the program.
+        providerName: string
+        -- URL with program details, terms, and instructions for obtaining access.
+        detailsUrl: string
+        -- Provider application intake URL. Omitted when the program has no customer-facing intake URL.
+        enrollmentUrl: string
+        -- Participation status resolved for the account and optional project context.
+        status: string
+        -- Nonempty explanation for requestable or revoked status. Omitted for other statuses.
+        statusReason: string
+        -- Scope deciding the status. This can differ from the scope supplying the resolved opt-in preference and enrollment timestamps.
+        source: string
+        -- Scope supplying the applicable approval or most-specific revocation. Omitted when no approval or revocation applies.
+        eligibilityScope: string
+        -- Account and optional project context for which participation was resolved.
+        resolvedFor: TrustedAccessResolutionContext
+        -- Resolved customer preference, preserved independently of eligibility, including while revoked.
+        optIn: string
+        -- Last change to the enrollment supplying the resolved opt-in. Present for enabled or disabled, including while revoked; omitted for inherit.
+        updatedAt: number
+    end
+
+    -- The visible trusted access programs and their resolved participation statuses.
+    record ListTrustedAccessProgramsOutput
+        -- All visible programs with resolved participation, ordered by program ID. Always present, including an empty array when no programs are visible.
+        programSummaries: {TrustedAccessProgramSummary}
+        -- Reserved for future pagination support. Currently omitted because the response contains the complete list.
+        nextToken: string
+    end
+
+    -- The trusted access program and enrollment preference to save for the calling account.
+    record PutTrustedAccessProgramAccountEnrollmentInput
+        -- The identifier of the trusted access program.
+        programIdentifier: string
+        -- The enrollment preference to store. A transition to enabled accepts the program's terms. Changing the preference records a new updatedAt. Repeating the same stored preference preserves updatedAt.
+        optIn: string
+    end
+
+    -- The account's resulting stored enrollment setting. An initial inherit write creates a stored setting with updatedAt.
+    record PutTrustedAccessProgramAccountEnrollmentOutput
+        -- Stored preference at the addressed scope. A missing enrollment returns inherit without updatedAt.
+        optIn: string
+        -- The time the stored enrollment setting last changed.
+        updatedAt: number
+    end
+
+    -- The trusted access program and enrollment preference to save for the organization.
+    record PutTrustedAccessProgramOrganizationEnrollmentInput
+        -- The identifier of the trusted access program.
+        programIdentifier: string
+        -- The enrollment preference to store for the organization. A transition to enabled accepts the program's terms. Changing the preference records a new updatedAt. Repeating the same stored preference preserves updatedAt.
+        optIn: string
+    end
+
+    -- The organization's resulting stored enrollment setting. An initial inherit write creates a stored setting with updatedAt.
+    record PutTrustedAccessProgramOrganizationEnrollmentOutput
+        -- Stored preference at the addressed scope. A missing enrollment returns inherit without updatedAt.
+        optIn: string
+        -- The time the stored enrollment setting last changed.
+        updatedAt: number
+    end
+
+    -- The trusted access program, named project, and enrollment preference to save.
+    record PutTrustedAccessProgramProjectEnrollmentInput
+        -- The identifier of the trusted access program.
+        programIdentifier: string
+        -- The id or ARN of the named Bedrock project. The default project is not supported; use PutTrustedAccessProgramAccountEnrollment for account-level enrollment. An ARN from another account, Region, or partition returns ValidationException. A project that does not exist in the calling account returns ResourceNotFoundException.
+        projectIdentifier: string
+        -- The enrollment preference to store. A transition to enabled accepts the program's terms. Changing the preference records a new updatedAt. Repeating the same stored preference preserves updatedAt.
+        optIn: string
+    end
+
+    -- The project's resulting stored enrollment setting. An initial inherit write creates a stored setting with updatedAt.
+    record PutTrustedAccessProgramProjectEnrollmentOutput
+        -- Stored preference at the addressed scope. A missing enrollment returns inherit without updatedAt.
+        optIn: string
+        -- The time the stored enrollment setting last changed.
+        updatedAt: number
+    end
+
+    -- Identifies the trusted access program for which to prepare an account application handoff.
+    record StartTrustedAccessProgramAccountApplicationInput
+        -- Identifier of the trusted access program.
+        programIdentifier: string
+    end
+
+    -- Information needed to continue an application with the provider.
+    record TrustedAccessProgramProviderHandoff
+        -- Provider intake URL. When present, open it and paste the complete application token into the provider's token field. Omitted when the provider receives the application token through a separate integration.
+        enrollmentUrl: string
+        -- Opaque token binding the application to the authenticated customer, requested program, and scope.
+        applicationToken: string
+        -- Deadline for the provider to accept the application context. Start another application handoff if the token expires before acceptance.
+        applicationTokenExpiresAt: number
+    end
+
+    -- Result of preparing an application. A provider handoff does not submit an application, grant eligibility, or change enrollment. Clients must tolerate unknown union members.
+    record TrustedAccessProgramApplicationResult
+        -- Information for continuing the application with the provider.
+        providerHandoff: TrustedAccessProgramProviderHandoff
+    end
+
+    -- The information needed to continue the account's application with the provider.
+    record StartTrustedAccessProgramAccountApplicationOutput
+        -- Provider handoff for the calling account.
+        result: TrustedAccessProgramApplicationResult
+    end
+
+    -- Identifies the trusted access program for which to prepare an organization application handoff.
+    record StartTrustedAccessProgramOrganizationApplicationInput
+        -- Identifier of the trusted access program.
+        programIdentifier: string
+    end
+
+    -- The information needed to continue the organization's application with the provider.
+    record StartTrustedAccessProgramOrganizationApplicationOutput
+        -- Provider handoff for the calling account's current organization.
+        result: TrustedAccessProgramApplicationResult
+    end
+
+    -- Identifies the trusted access program and named project for which to prepare an application handoff.
+    record StartTrustedAccessProgramProjectApplicationInput
+        -- Identifier of the trusted access program.
+        programIdentifier: string
+        -- The id or ARN of the named Bedrock project. The default project is not supported; use StartTrustedAccessProgramAccountApplication for an account-level application. An ARN from another account, Region, or partition returns ValidationException. A project that does not exist in the calling account returns ResourceNotFoundException.
+        projectIdentifier: string
+    end
+
+    -- The information needed to continue the project's application with the provider.
+    record StartTrustedAccessProgramProjectApplicationOutput
+        -- Provider handoff for the named project.
+        result: TrustedAccessProgramApplicationResult
     end
 
     -- Specifies the filters to use on the metadata attributes/fields in the knowledge base data sources before returning results.

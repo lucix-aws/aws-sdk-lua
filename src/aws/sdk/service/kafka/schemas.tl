@@ -26,9 +26,15 @@ M.__listOfKafkaClusterDescription = schema.new({ type = "list", list_member = M.
 
 M.__listOfReplicationInfoDescription = schema.new({ type = "list", list_member = M.ReplicationInfoDescription })
 
+M.__listOf__integer = schema.new({ type = "list", list_member = prelude.Integer })
+
 M.__listOfTopicPartitionInfo = schema.new({ type = "list", list_member = M.TopicPartitionInfo })
 
 M.__listOfCompatibleKafkaVersion = schema.new({ type = "list", list_member = M.CompatibleKafkaVersion })
+
+M.__listOfAssessmentFinding = schema.new({ type = "list", list_member = M.AssessmentFinding })
+
+M.__listOfAssessmentInfo = schema.new({ type = "list", list_member = M.AssessmentInfo })
 
 M.__listOfChannelInfo = schema.new({ type = "list", list_member = M.ChannelInfo })
 
@@ -52,9 +58,13 @@ M.__listOfNodeInfo = schema.new({ type = "list", list_member = M.NodeInfo })
 
 M.__listOfReplicatorSummary = schema.new({ type = "list", list_member = M.ReplicatorSummary })
 
+M.__listOfTopicReassignmentInfo = schema.new({ type = "list", list_member = M.TopicReassignmentInfo })
+
 M.__listOfTopicInfo = schema.new({ type = "list", list_member = M.TopicInfo })
 
 M.__listOfVpcConnection = schema.new({ type = "list", list_member = M.VpcConnection })
+
+M.__listOf__stringMin1Max256 = schema.new({ type = "list", list_member = prelude.String })
 
 M.__listOfBrokerEBSVolumeInfo = schema.new({ type = "list", list_member = M.BrokerEBSVolumeInfo })
 
@@ -62,13 +72,13 @@ M.__listOfDestinationTable = schema.new({ type = "list", list_member = M.Destina
 
 M.__listOfVpcConfig = schema.new({ type = "list", list_member = M.VpcConfig })
 
+M.__mapOf__integer = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.Integer })
+
 M.__listOfClusterOperationStep = schema.new({ type = "list", list_member = M.ClusterOperationStep })
 
 M.__listOf__stringMax256 = schema.new({ type = "list", list_member = prelude.String })
 
 M.__listOf__stringMax249 = schema.new({ type = "list", list_member = prelude.String })
-
-M.__listOf__integer = schema.new({ type = "list", list_member = prelude.Integer })
 
 M.__listOfKafkaClusterSummary = schema.new({ type = "list", list_member = M.KafkaClusterSummary })
 
@@ -77,6 +87,164 @@ M.__listOfReplicationInfoSummary = schema.new({ type = "list", list_member = M.R
 M.__listOf__double = schema.new({ type = "list", list_member = prelude.Double })
 
 M.__listOfPartitionSource = schema.new({ type = "list", list_member = M.PartitionSource })
+
+M.FindingRemediation = schema.new({
+    id = id.from(_N, "FindingRemediation"),
+    type = "structure",
+    members = {
+        Action = schema.new({
+            id = id.from(_N, "FindingRemediation", "Action"),
+            type = "string",
+            name = "Action",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "action" },
+            },
+        }),
+        DocumentationUrl = schema.new({
+            id = id.from(_N, "FindingRemediation", "DocumentationUrl"),
+            type = "string",
+            name = "DocumentationUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "documentationUrl" },
+            },
+        }),
+    },
+})
+
+M.AssessmentFinding = schema.new({
+    id = id.from(_N, "AssessmentFinding"),
+    type = "structure",
+    members = {
+        Category = schema.new({
+            id = id.from(_N, "AssessmentFinding", "Category"),
+            type = "string",
+            name = "Category",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "category" },
+            },
+        }),
+        FindingId = schema.new({
+            id = id.from(_N, "AssessmentFinding", "FindingId"),
+            type = "string",
+            name = "FindingId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "findingId" },
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "AssessmentFinding", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "message" },
+            },
+        }),
+        Remediation = schema.new({
+            id = id.from(_N, "AssessmentFinding", "Remediation"),
+            type = "structure",
+            name = "Remediation",
+            target_id = id.from(_N, "FindingRemediation"),
+            target = M.FindingRemediation,
+            traits = {
+                [traits.JSON_NAME] = { name = "remediation" },
+            },
+        }),
+        Resource = schema.new({
+            id = id.from(_N, "AssessmentFinding", "Resource"),
+            type = "string",
+            name = "Resource",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "resource" },
+            },
+        }),
+        Severity = schema.new({
+            id = id.from(_N, "AssessmentFinding", "Severity"),
+            type = "string",
+            name = "Severity",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "severity" },
+            },
+        }),
+    },
+})
+
+M.AssessmentInfo = schema.new({
+    id = id.from(_N, "AssessmentInfo"),
+    type = "structure",
+    members = {
+        AssessmentArn = schema.new({
+            id = id.from(_N, "AssessmentInfo", "AssessmentArn"),
+            type = "string",
+            name = "AssessmentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessmentArn" },
+            },
+        }),
+        AssessmentType = schema.new({
+            id = id.from(_N, "AssessmentInfo", "AssessmentType"),
+            type = "string",
+            name = "AssessmentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessmentType" },
+            },
+        }),
+        ClusterArn = schema.new({
+            id = id.from(_N, "AssessmentInfo", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "clusterArn" },
+            },
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "AssessmentInfo", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AssessmentInfo", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "status" },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "AssessmentInfo", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+            traits = {
+                [traits.JSON_NAME] = { name = "tags" },
+            },
+        }),
+    },
+})
 
 M.ProvisionedThroughput = schema.new({
     id = id.from(_N, "ProvisionedThroughput"),
@@ -1761,6 +1929,31 @@ M.ClusterInfo = schema.new({
     },
 })
 
+M.BrokerTypeUpgradeInfo = schema.new({
+    id = id.from(_N, "BrokerTypeUpgradeInfo"),
+    type = "structure",
+    members = {
+        TopicReassignmentMode = schema.new({
+            id = id.from(_N, "BrokerTypeUpgradeInfo", "TopicReassignmentMode"),
+            type = "string",
+            name = "TopicReassignmentMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicReassignmentMode" },
+            },
+        }),
+        TopicReassignmentOperationArn = schema.new({
+            id = id.from(_N, "BrokerTypeUpgradeInfo", "TopicReassignmentOperationArn"),
+            type = "string",
+            name = "TopicReassignmentOperationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicReassignmentOperationArn" },
+            },
+        }),
+    },
+})
+
 M.ErrorInfo = schema.new({
     id = id.from(_N, "ErrorInfo"),
     type = "structure",
@@ -2127,6 +2320,16 @@ M.ClusterOperationInfo = schema.new({
     id = id.from(_N, "ClusterOperationInfo"),
     type = "structure",
     members = {
+        BrokerTypeUpgradeInfo = schema.new({
+            id = id.from(_N, "ClusterOperationInfo", "BrokerTypeUpgradeInfo"),
+            type = "structure",
+            name = "BrokerTypeUpgradeInfo",
+            target_id = id.from(_N, "BrokerTypeUpgradeInfo"),
+            target = M.BrokerTypeUpgradeInfo,
+            traits = {
+                [traits.JSON_NAME] = { name = "brokerTypeUpgradeInfo" },
+            },
+        }),
         ClientRequestId = schema.new({
             id = id.from(_N, "ClusterOperationInfo", "ClientRequestId"),
             type = "string",
@@ -3107,6 +3310,15 @@ M.BrokerNodeInfo = schema.new({
                 [traits.JSON_NAME] = { name = "brokerId" },
             },
         }),
+        BrokerNodeType = schema.new({
+            id = id.from(_N, "BrokerNodeInfo", "BrokerNodeType"),
+            type = "string",
+            name = "BrokerNodeType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "brokerNodeType" },
+            },
+        }),
         ClientSubnet = schema.new({
             id = id.from(_N, "BrokerNodeInfo", "ClientSubnet"),
             type = "string",
@@ -3822,6 +4034,16 @@ M.TopicInfo = schema.new({
                 [traits.JSON_NAME] = { name = "outOfSyncReplicaCount" },
             },
         }),
+        ReplicaIds = schema.new({
+            id = id.from(_N, "TopicInfo", "ReplicaIds"),
+            type = "list",
+            name = "ReplicaIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.Integer,
+            traits = {
+                [traits.JSON_NAME] = { name = "replicaIds" },
+            },
+        }),
     },
 })
 
@@ -3865,6 +4087,71 @@ M.TopicPartitionInfo = schema.new({
             list_member = prelude.Integer,
             traits = {
                 [traits.JSON_NAME] = { name = "isr" },
+            },
+        }),
+    },
+})
+
+M.TopicReassignmentInfo = schema.new({
+    id = id.from(_N, "TopicReassignmentInfo"),
+    type = "structure",
+    members = {
+        CompletedTopics = schema.new({
+            id = id.from(_N, "TopicReassignmentInfo", "CompletedTopics"),
+            type = "integer",
+            name = "CompletedTopics",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "completedTopics" },
+            },
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "TopicReassignmentInfo", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "TopicReassignmentInfo", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "status" },
+            },
+        }),
+        TargetInstanceType = schema.new({
+            id = id.from(_N, "TopicReassignmentInfo", "TargetInstanceType"),
+            type = "string",
+            name = "TargetInstanceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "targetInstanceType" },
+            },
+        }),
+        TopicReassignmentOperationArn = schema.new({
+            id = id.from(_N, "TopicReassignmentInfo", "TopicReassignmentOperationArn"),
+            type = "string",
+            name = "TopicReassignmentOperationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicReassignmentOperationArn" },
+            },
+        }),
+        TotalTopics = schema.new({
+            id = id.from(_N, "TopicReassignmentInfo", "TotalTopics"),
+            type = "integer",
+            name = "TotalTopics",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "totalTopics" },
             },
         }),
     },
@@ -3966,6 +4253,78 @@ M.VpcConnection = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "state" },
+            },
+        }),
+    },
+})
+
+M.AssessmentParameters = schema.new({
+    id = id.from(_N, "AssessmentParameters"),
+    type = "structure",
+    members = {
+        TargetInstanceType = schema.new({
+            id = id.from(_N, "AssessmentParameters", "TargetInstanceType"),
+            type = "string",
+            name = "TargetInstanceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "targetInstanceType" },
+            },
+        }),
+    },
+})
+
+M.AssessmentSummary = schema.new({
+    id = id.from(_N, "AssessmentSummary"),
+    type = "structure",
+    members = {
+        ByCategory = schema.new({
+            id = id.from(_N, "AssessmentSummary", "ByCategory"),
+            type = "map",
+            name = "ByCategory",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Integer,
+            traits = {
+                [traits.JSON_NAME] = { name = "byCategory" },
+            },
+        }),
+        BySeverity = schema.new({
+            id = id.from(_N, "AssessmentSummary", "BySeverity"),
+            type = "map",
+            name = "BySeverity",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Integer,
+            traits = {
+                [traits.JSON_NAME] = { name = "bySeverity" },
+            },
+        }),
+        FindingsCapped = schema.new({
+            id = id.from(_N, "AssessmentSummary", "FindingsCapped"),
+            type = "boolean",
+            name = "FindingsCapped",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "findingsCapped" },
+            },
+        }),
+        HasBlockingFindings = schema.new({
+            id = id.from(_N, "AssessmentSummary", "HasBlockingFindings"),
+            type = "boolean",
+            name = "HasBlockingFindings",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "hasBlockingFindings" },
+            },
+        }),
+        TotalFindings = schema.new({
+            id = id.from(_N, "AssessmentSummary", "TotalFindings"),
+            type = "integer",
+            name = "TotalFindings",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "totalFindings" },
             },
         }),
     },
@@ -4394,6 +4753,16 @@ M.ClusterOperationV2Provisioned = schema.new({
     id = id.from(_N, "ClusterOperationV2Provisioned"),
     type = "structure",
     members = {
+        BrokerTypeUpgradeInfo = schema.new({
+            id = id.from(_N, "ClusterOperationV2Provisioned", "BrokerTypeUpgradeInfo"),
+            type = "structure",
+            name = "BrokerTypeUpgradeInfo",
+            target_id = id.from(_N, "BrokerTypeUpgradeInfo"),
+            target = M.BrokerTypeUpgradeInfo,
+            traits = {
+                [traits.JSON_NAME] = { name = "brokerTypeUpgradeInfo" },
+            },
+        }),
         OperationSteps = schema.new({
             id = id.from(_N, "ClusterOperationV2Provisioned", "OperationSteps"),
             type = "list",
@@ -4730,6 +5099,110 @@ M.ControllerMovedException = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "message" },
+            },
+        }),
+    },
+})
+
+M.CreateAssessmentInput = schema.new({
+    id = id.from(_N, "CreateAssessmentRequest"),
+    type = "structure",
+    members = {
+        AssessmentParameters = schema.new({
+            id = id.from(_N, "CreateAssessmentInput", "AssessmentParameters"),
+            type = "structure",
+            name = "AssessmentParameters",
+            target_id = id.from(_N, "AssessmentParameters"),
+            target = M.AssessmentParameters,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessmentParameters" },
+            },
+        }),
+        AssessmentType = schema.new({
+            id = id.from(_N, "CreateAssessmentInput", "AssessmentType"),
+            type = "string",
+            name = "AssessmentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "assessmentType" },
+            },
+        }),
+        ClusterArn = schema.new({
+            id = id.from(_N, "CreateAssessmentInput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateAssessmentInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+            traits = {
+                [traits.JSON_NAME] = { name = "tags" },
+            },
+        }),
+    },
+})
+
+M.CreateAssessmentOutput = schema.new({
+    id = id.from(_N, "CreateAssessmentResponse"),
+    type = "structure",
+    members = {
+        AssessmentArn = schema.new({
+            id = id.from(_N, "CreateAssessmentOutput", "AssessmentArn"),
+            type = "string",
+            name = "AssessmentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessmentArn" },
+            },
+        }),
+        AssessmentType = schema.new({
+            id = id.from(_N, "CreateAssessmentOutput", "AssessmentType"),
+            type = "string",
+            name = "AssessmentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessmentType" },
+            },
+        }),
+        ClusterArn = schema.new({
+            id = id.from(_N, "CreateAssessmentOutput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "clusterArn" },
+            },
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "CreateAssessmentOutput", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CreateAssessmentOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "status" },
             },
         }),
     },
@@ -6351,6 +6824,58 @@ M.CreateVpcConnectionOutput = schema.new({
     },
 })
 
+M.DeleteAssessmentInput = schema.new({
+    id = id.from(_N, "DeleteAssessmentRequest"),
+    type = "structure",
+    members = {
+        AssessmentArn = schema.new({
+            id = id.from(_N, "DeleteAssessmentInput", "AssessmentArn"),
+            type = "string",
+            name = "AssessmentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClusterArn = schema.new({
+            id = id.from(_N, "DeleteAssessmentInput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteAssessmentOutput = schema.new({
+    id = id.from(_N, "DeleteAssessmentResponse"),
+    type = "structure",
+    members = {
+        AssessmentArn = schema.new({
+            id = id.from(_N, "DeleteAssessmentOutput", "AssessmentArn"),
+            type = "string",
+            name = "AssessmentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessmentArn" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DeleteAssessmentOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "status" },
+            },
+        }),
+    },
+})
+
 M.DeleteChannelInput = schema.new({
     id = id.from(_N, "DeleteChannelRequest"),
     type = "structure",
@@ -6668,6 +7193,142 @@ M.DeleteVpcConnectionOutput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "state" },
+            },
+        }),
+    },
+})
+
+M.DescribeAssessmentInput = schema.new({
+    id = id.from(_N, "DescribeAssessmentRequest"),
+    type = "structure",
+    members = {
+        AssessmentArn = schema.new({
+            id = id.from(_N, "DescribeAssessmentInput", "AssessmentArn"),
+            type = "string",
+            name = "AssessmentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClusterArn = schema.new({
+            id = id.from(_N, "DescribeAssessmentInput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DescribeAssessmentOutput = schema.new({
+    id = id.from(_N, "DescribeAssessmentResponse"),
+    type = "structure",
+    members = {
+        AssessmentArn = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "AssessmentArn"),
+            type = "string",
+            name = "AssessmentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessmentArn" },
+            },
+        }),
+        AssessmentParameters = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "AssessmentParameters"),
+            type = "structure",
+            name = "AssessmentParameters",
+            target_id = id.from(_N, "AssessmentParameters"),
+            target = M.AssessmentParameters,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessmentParameters" },
+            },
+        }),
+        AssessmentType = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "AssessmentType"),
+            type = "string",
+            name = "AssessmentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessmentType" },
+            },
+        }),
+        ClusterArn = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "clusterArn" },
+            },
+        }),
+        CompletionTime = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "CompletionTime"),
+            type = "timestamp",
+            name = "CompletionTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "completionTime" },
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.JSON_NAME] = { name = "completionTime" },
+            },
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "status" },
+            },
+        }),
+        StatusMessage = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "StatusMessage"),
+            type = "string",
+            name = "StatusMessage",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "statusMessage" },
+            },
+        }),
+        Summary = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "Summary"),
+            type = "structure",
+            name = "Summary",
+            target_id = id.from(_N, "AssessmentSummary"),
+            target = M.AssessmentSummary,
+            traits = {
+                [traits.JSON_NAME] = { name = "summary" },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "DescribeAssessmentOutput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+            traits = {
+                [traits.JSON_NAME] = { name = "tags" },
             },
         }),
     },
@@ -7425,6 +8086,16 @@ M.DescribeTopicOutput = schema.new({
                 [traits.JSON_NAME] = { name = "status" },
             },
         }),
+        ReplicaIds = schema.new({
+            id = id.from(_N, "DescribeTopicOutput", "ReplicaIds"),
+            type = "list",
+            name = "ReplicaIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.Integer,
+            traits = {
+                [traits.JSON_NAME] = { name = "replicaIds" },
+            },
+        }),
     },
 })
 
@@ -7494,6 +8165,168 @@ M.DescribeTopicPartitionsOutput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeTopicReassignmentInput = schema.new({
+    id = id.from(_N, "DescribeTopicReassignmentRequest"),
+    type = "structure",
+    members = {
+        ClusterArn = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentInput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        TopicReassignmentOperationArn = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentInput", "TopicReassignmentOperationArn"),
+            type = "string",
+            name = "TopicReassignmentOperationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DescribeTopicReassignmentOutput = schema.new({
+    id = id.from(_N, "DescribeTopicReassignmentResponse"),
+    type = "structure",
+    members = {
+        ClusterArn = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "clusterArn" },
+            },
+        }),
+        CompletedTopics = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "CompletedTopics"),
+            type = "integer",
+            name = "CompletedTopics",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "completedTopics" },
+            },
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.JSON_NAME] = { name = "creationTime" },
+            },
+        }),
+        ErrorInfo = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "ErrorInfo"),
+            type = "structure",
+            name = "ErrorInfo",
+            target_id = id.from(_N, "ErrorInfo"),
+            target = M.ErrorInfo,
+            traits = {
+                [traits.JSON_NAME] = { name = "errorInfo" },
+            },
+        }),
+        LastUpdateTime = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "LastUpdateTime"),
+            type = "timestamp",
+            name = "LastUpdateTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "lastUpdateTime" },
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.JSON_NAME] = { name = "lastUpdateTime" },
+            },
+        }),
+        MigratedPartitions = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "MigratedPartitions"),
+            type = "integer",
+            name = "MigratedPartitions",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "migratedPartitions" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "status" },
+            },
+        }),
+        TargetInstanceType = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "TargetInstanceType"),
+            type = "string",
+            name = "TargetInstanceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "targetInstanceType" },
+            },
+        }),
+        TopicReassignmentOperationArn = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "TopicReassignmentOperationArn"),
+            type = "string",
+            name = "TopicReassignmentOperationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicReassignmentOperationArn" },
+            },
+        }),
+        TopicsToExclude = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "TopicsToExclude"),
+            type = "list",
+            name = "TopicsToExclude",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicsToExclude" },
+            },
+        }),
+        TopicsToInclude = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "TopicsToInclude"),
+            type = "list",
+            name = "TopicsToInclude",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicsToInclude" },
+            },
+        }),
+        TotalPartitions = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "TotalPartitions"),
+            type = "integer",
+            name = "TotalPartitions",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "totalPartitions" },
+            },
+        }),
+        TotalTopics = schema.new({
+            id = id.from(_N, "DescribeTopicReassignmentOutput", "TotalTopics"),
+            type = "integer",
+            name = "TotalTopics",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "totalTopics" },
             },
         }),
     },
@@ -7849,6 +8682,165 @@ M.IcebergDestinationUpdate = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.JSON_NAME] = { name = "dataFreshnessInSeconds" },
+            },
+        }),
+    },
+})
+
+M.ListAssessmentFindingsInput = schema.new({
+    id = id.from(_N, "ListAssessmentFindingsRequest"),
+    type = "structure",
+    members = {
+        AssessmentArn = schema.new({
+            id = id.from(_N, "ListAssessmentFindingsInput", "AssessmentArn"),
+            type = "string",
+            name = "AssessmentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Category = schema.new({
+            id = id.from(_N, "ListAssessmentFindingsInput", "Category"),
+            type = "string",
+            name = "Category",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "category" },
+            },
+        }),
+        ClusterArn = schema.new({
+            id = id.from(_N, "ListAssessmentFindingsInput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAssessmentFindingsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAssessmentFindingsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+        Severity = schema.new({
+            id = id.from(_N, "ListAssessmentFindingsInput", "Severity"),
+            type = "string",
+            name = "Severity",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "severity" },
+            },
+        }),
+    },
+})
+
+M.ListAssessmentFindingsOutput = schema.new({
+    id = id.from(_N, "ListAssessmentFindingsResponse"),
+    type = "structure",
+    members = {
+        Findings = schema.new({
+            id = id.from(_N, "ListAssessmentFindingsOutput", "Findings"),
+            type = "list",
+            name = "Findings",
+            target_id = prelude.Document.id,
+            list_member = M.AssessmentFinding,
+            traits = {
+                [traits.JSON_NAME] = { name = "findings" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAssessmentFindingsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListAssessmentsInput = schema.new({
+    id = id.from(_N, "ListAssessmentsRequest"),
+    type = "structure",
+    members = {
+        AssessmentType = schema.new({
+            id = id.from(_N, "ListAssessmentsInput", "AssessmentType"),
+            type = "string",
+            name = "AssessmentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "assessmentType" },
+            },
+        }),
+        ClusterArn = schema.new({
+            id = id.from(_N, "ListAssessmentsInput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAssessmentsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAssessmentsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListAssessmentsOutput = schema.new({
+    id = id.from(_N, "ListAssessmentsResponse"),
+    type = "structure",
+    members = {
+        Assessments = schema.new({
+            id = id.from(_N, "ListAssessmentsOutput", "Assessments"),
+            type = "list",
+            name = "Assessments",
+            target_id = prelude.Document.id,
+            list_member = M.AssessmentInfo,
+            traits = {
+                [traits.JSON_NAME] = { name = "assessments" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAssessmentsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "nextToken" },
             },
         }),
     },
@@ -8616,6 +9608,76 @@ M.ListTagsForResourceOutput = schema.new({
     },
 })
 
+M.ListTopicReassignmentsInput = schema.new({
+    id = id.from(_N, "ListTopicReassignmentsRequest"),
+    type = "structure",
+    members = {
+        ClusterArn = schema.new({
+            id = id.from(_N, "ListTopicReassignmentsInput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListTopicReassignmentsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListTopicReassignmentsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+        StatusFilter = schema.new({
+            id = id.from(_N, "ListTopicReassignmentsInput", "StatusFilter"),
+            type = "string",
+            name = "StatusFilter",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "statusFilter" },
+            },
+        }),
+    },
+})
+
+M.ListTopicReassignmentsOutput = schema.new({
+    id = id.from(_N, "ListTopicReassignmentsResponse"),
+    type = "structure",
+    members = {
+        NextToken = schema.new({
+            id = id.from(_N, "ListTopicReassignmentsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "nextToken" },
+            },
+        }),
+        Reassignments = schema.new({
+            id = id.from(_N, "ListTopicReassignmentsOutput", "Reassignments"),
+            type = "list",
+            name = "Reassignments",
+            target_id = prelude.Document.id,
+            list_member = M.TopicReassignmentInfo,
+            traits = {
+                [traits.JSON_NAME] = { name = "reassignments" },
+            },
+        }),
+    },
+})
+
 M.ListTopicsInput = schema.new({
     id = id.from(_N, "ListTopicsRequest"),
     type = "structure",
@@ -8874,6 +9936,149 @@ M.RejectClientVpcConnectionOutput = schema.new({
     type = "structure",
 })
 
+M.StartTopicReassignmentInput = schema.new({
+    id = id.from(_N, "StartTopicReassignmentRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "StartTopicReassignmentInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "clientToken" },
+            },
+        }),
+        ClusterArn = schema.new({
+            id = id.from(_N, "StartTopicReassignmentInput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        TargetInstanceType = schema.new({
+            id = id.from(_N, "StartTopicReassignmentInput", "TargetInstanceType"),
+            type = "string",
+            name = "TargetInstanceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "targetInstanceType" },
+            },
+        }),
+        TopicsToExclude = schema.new({
+            id = id.from(_N, "StartTopicReassignmentInput", "TopicsToExclude"),
+            type = "list",
+            name = "TopicsToExclude",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicsToExclude" },
+            },
+        }),
+        TopicsToInclude = schema.new({
+            id = id.from(_N, "StartTopicReassignmentInput", "TopicsToInclude"),
+            type = "list",
+            name = "TopicsToInclude",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "topicsToInclude" },
+            },
+        }),
+    },
+})
+
+M.StartTopicReassignmentOutput = schema.new({
+    id = id.from(_N, "StartTopicReassignmentResponse"),
+    type = "structure",
+    members = {
+        ClusterArn = schema.new({
+            id = id.from(_N, "StartTopicReassignmentOutput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "clusterArn" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "StartTopicReassignmentOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "status" },
+            },
+        }),
+        TopicReassignmentOperationArn = schema.new({
+            id = id.from(_N, "StartTopicReassignmentOutput", "TopicReassignmentOperationArn"),
+            type = "string",
+            name = "TopicReassignmentOperationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicReassignmentOperationArn" },
+            },
+        }),
+    },
+})
+
+M.StopTopicReassignmentInput = schema.new({
+    id = id.from(_N, "StopTopicReassignmentRequest"),
+    type = "structure",
+    members = {
+        ClusterArn = schema.new({
+            id = id.from(_N, "StopTopicReassignmentInput", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        TopicReassignmentOperationArn = schema.new({
+            id = id.from(_N, "StopTopicReassignmentInput", "TopicReassignmentOperationArn"),
+            type = "string",
+            name = "TopicReassignmentOperationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.StopTopicReassignmentOutput = schema.new({
+    id = id.from(_N, "StopTopicReassignmentResponse"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "StopTopicReassignmentOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "status" },
+            },
+        }),
+        TopicReassignmentOperationArn = schema.new({
+            id = id.from(_N, "StopTopicReassignmentOutput", "TopicReassignmentOperationArn"),
+            type = "string",
+            name = "TopicReassignmentOperationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicReassignmentOperationArn" },
+            },
+        }),
+    },
+})
+
 M.TagResourceInput = schema.new({
     id = id.from(_N, "TagResourceRequest"),
     type = "structure",
@@ -9092,6 +10297,15 @@ M.UpdateBrokerTypeInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.JSON_NAME] = { name = "targetInstanceType" },
+            },
+        }),
+        TopicReassignment = schema.new({
+            id = id.from(_N, "UpdateBrokerTypeInput", "TopicReassignment"),
+            type = "string",
+            name = "TopicReassignment",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "topicReassignment" },
             },
         }),
     },
@@ -10082,6 +11296,18 @@ M.BatchDisassociateScramSecret = schema.operation({
     },
 })
 
+M.CreateAssessment = schema.operation({
+    id = id.from("com.amazonaws.kafka", "CreateAssessment"),
+    input = M.CreateAssessmentInput,
+    output = M.CreateAssessmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v1/clusters/{ClusterArn}/assessments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateChannel = schema.operation({
     id = id.from("com.amazonaws.kafka", "CreateChannel"),
     input = M.CreateChannelInput,
@@ -10166,6 +11392,18 @@ M.CreateVpcConnection = schema.operation({
     },
 })
 
+M.DeleteAssessment = schema.operation({
+    id = id.from("com.amazonaws.kafka", "DeleteAssessment"),
+    input = M.DeleteAssessmentInput,
+    output = M.DeleteAssessmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/v1/clusters/{ClusterArn}/assessments/{AssessmentArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteChannel = schema.operation({
     id = id.from("com.amazonaws.kafka", "DeleteChannel"),
     input = M.DeleteChannelInput,
@@ -10244,6 +11482,18 @@ M.DeleteVpcConnection = schema.operation({
     output = M.DeleteVpcConnectionOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/v1/vpc-connection/{Arn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeAssessment = schema.operation({
+    id = id.from("com.amazonaws.kafka", "DescribeAssessment"),
+    input = M.DescribeAssessmentInput,
+    output = M.DescribeAssessmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/clusters/{ClusterArn}/assessments/{AssessmentArn}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -10370,6 +11620,18 @@ M.DescribeTopicPartitions = schema.operation({
     },
 })
 
+M.DescribeTopicReassignment = schema.operation({
+    id = id.from("com.amazonaws.kafka", "DescribeTopicReassignment"),
+    input = M.DescribeTopicReassignmentInput,
+    output = M.DescribeTopicReassignmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/clusters/{ClusterArn}/topic-reassignments/{TopicReassignmentOperationArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DescribeVpcConnection = schema.operation({
     id = id.from("com.amazonaws.kafka", "DescribeVpcConnection"),
     input = M.DescribeVpcConnectionInput,
@@ -10412,6 +11674,30 @@ M.GetCompatibleKafkaVersions = schema.operation({
     output = M.GetCompatibleKafkaVersionsOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/v1/compatible-kafka-versions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAssessmentFindings = schema.operation({
+    id = id.from("com.amazonaws.kafka", "ListAssessmentFindings"),
+    input = M.ListAssessmentFindingsInput,
+    output = M.ListAssessmentFindingsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/clusters/{ClusterArn}/assessments/{AssessmentArn}/findings" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAssessments = schema.operation({
+    id = id.from("com.amazonaws.kafka", "ListAssessments"),
+    input = M.ListAssessmentsInput,
+    output = M.ListAssessmentsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/clusters/{ClusterArn}/assessments" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -10574,6 +11860,18 @@ M.ListTagsForResource = schema.operation({
     },
 })
 
+M.ListTopicReassignments = schema.operation({
+    id = id.from("com.amazonaws.kafka", "ListTopicReassignments"),
+    input = M.ListTopicReassignmentsInput,
+    output = M.ListTopicReassignmentsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/clusters/{ClusterArn}/topic-reassignments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListTopics = schema.operation({
     id = id.from("com.amazonaws.kafka", "ListTopics"),
     input = M.ListTopicsInput,
@@ -10628,6 +11926,30 @@ M.RejectClientVpcConnection = schema.operation({
     output = M.RejectClientVpcConnectionOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/v1/clusters/{ClusterArn}/client-vpc-connection" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartTopicReassignment = schema.operation({
+    id = id.from("com.amazonaws.kafka", "StartTopicReassignment"),
+    input = M.StartTopicReassignmentInput,
+    output = M.StartTopicReassignmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v1/clusters/{ClusterArn}/topic-reassignments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StopTopicReassignment = schema.operation({
+    id = id.from("com.amazonaws.kafka", "StopTopicReassignment"),
+    input = M.StopTopicReassignmentInput,
+    output = M.StopTopicReassignmentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v1/clusters/{ClusterArn}/topic-reassignments/{TopicReassignmentOperationArn}/stop" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

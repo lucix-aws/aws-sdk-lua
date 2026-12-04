@@ -146,6 +146,8 @@ M.RollbackTriggers = schema.new({ type = "list", list_member = M.RollbackTrigger
 
 M.StackSetARNList = schema.new({ type = "list", list_member = prelude.String })
 
+M.RegionalStatusDetails = schema.new({ type = "map", map_key = prelude.String, map_value = M.RegionalStatusDetail })
+
 M.PhysicalResourceIdContext = schema.new({ type = "list", list_member = M.PhysicalResourceIdContextKeyValuePair })
 
 M.PropertyDifferences = schema.new({ type = "list", list_member = M.PropertyDifference })
@@ -2362,6 +2364,24 @@ M.CreateStackSetInput = schema.new({
             name = "ManagedExecution",
             target_id = id.from(_N, "ManagedExecution"),
             target = M.ManagedExecution,
+        }),
+        ExecutionRoleTemplateBody = schema.new({
+            id = id.from(_N, "CreateStackSetInput", "ExecutionRoleTemplateBody"),
+            type = "string",
+            name = "ExecutionRoleTemplateBody",
+            target_id = prelude.String.id,
+        }),
+        ExecutionRoleTemplateUrl = schema.new({
+            id = id.from(_N, "CreateStackSetInput", "ExecutionRoleTemplateUrl"),
+            type = "string",
+            name = "ExecutionRoleTemplateUrl",
+            target_id = prelude.String.id,
+        }),
+        StackSetOutputBucket = schema.new({
+            id = id.from(_N, "CreateStackSetInput", "StackSetOutputBucket"),
+            type = "string",
+            name = "StackSetOutputBucket",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -5176,6 +5196,12 @@ M.StackSet = schema.new({
             target_id = prelude.Document.id,
             list_member = prelude.String,
         }),
+        StackSetOutputBucketPath = schema.new({
+            id = id.from(_N, "StackSet", "StackSetOutputBucketPath"),
+            type = "string",
+            name = "StackSetOutputBucketPath",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5224,10 +5250,237 @@ M.DescribeStackSetOperationInput = schema.new({
     },
 })
 
+M.RegionalStackInstancesDeployment = schema.new({
+    id = id.from(_N, "RegionalStackInstancesDeployment"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "RegionalStackInstancesDeployment", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        SucceededStackInstancesCount = schema.new({
+            id = id.from(_N, "RegionalStackInstancesDeployment", "SucceededStackInstancesCount"),
+            type = "integer",
+            name = "SucceededStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        FailedStackInstancesCount = schema.new({
+            id = id.from(_N, "RegionalStackInstancesDeployment", "FailedStackInstancesCount"),
+            type = "integer",
+            name = "FailedStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        CompletedStackInstancesCount = schema.new({
+            id = id.from(_N, "RegionalStackInstancesDeployment", "CompletedStackInstancesCount"),
+            type = "integer",
+            name = "CompletedStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        PendingStackInstancesCount = schema.new({
+            id = id.from(_N, "RegionalStackInstancesDeployment", "PendingStackInstancesCount"),
+            type = "integer",
+            name = "PendingStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        CancelledStackInstancesCount = schema.new({
+            id = id.from(_N, "RegionalStackInstancesDeployment", "CancelledStackInstancesCount"),
+            type = "integer",
+            name = "CancelledStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        SkippedStackInstancesCount = schema.new({
+            id = id.from(_N, "RegionalStackInstancesDeployment", "SkippedStackInstancesCount"),
+            type = "integer",
+            name = "SkippedStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        TotalStackInstancesCount = schema.new({
+            id = id.from(_N, "RegionalStackInstancesDeployment", "TotalStackInstancesCount"),
+            type = "integer",
+            name = "TotalStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        PercentageCompleted = schema.new({
+            id = id.from(_N, "RegionalStackInstancesDeployment", "PercentageCompleted"),
+            type = "double",
+            name = "PercentageCompleted",
+            target_id = prelude.Double.id,
+        }),
+    },
+})
+
+M.RegionalStages = schema.new({
+    id = id.from(_N, "RegionalStages"),
+    type = "structure",
+    members = {
+        RegionalStackInstancesDeployment = schema.new({
+            id = id.from(_N, "RegionalStages", "RegionalStackInstancesDeployment"),
+            type = "structure",
+            name = "RegionalStackInstancesDeployment",
+            target_id = id.from(_N, "RegionalStackInstancesDeployment"),
+            target = M.RegionalStackInstancesDeployment,
+        }),
+    },
+})
+
+M.RegionalStatusDetail = schema.new({
+    id = id.from(_N, "RegionalStatusDetail"),
+    type = "structure",
+    members = {
+        Stages = schema.new({
+            id = id.from(_N, "RegionalStatusDetail", "Stages"),
+            type = "structure",
+            name = "Stages",
+            target_id = id.from(_N, "RegionalStages"),
+            target = M.RegionalStages,
+        }),
+    },
+})
+
+M.RoleProvisioning = schema.new({
+    id = id.from(_N, "RoleProvisioning"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "RoleProvisioning", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        SucceededAccountsCount = schema.new({
+            id = id.from(_N, "RoleProvisioning", "SucceededAccountsCount"),
+            type = "integer",
+            name = "SucceededAccountsCount",
+            target_id = prelude.Integer.id,
+        }),
+        FailedAccountsCount = schema.new({
+            id = id.from(_N, "RoleProvisioning", "FailedAccountsCount"),
+            type = "integer",
+            name = "FailedAccountsCount",
+            target_id = prelude.Integer.id,
+        }),
+        CompletedAccountsCount = schema.new({
+            id = id.from(_N, "RoleProvisioning", "CompletedAccountsCount"),
+            type = "integer",
+            name = "CompletedAccountsCount",
+            target_id = prelude.Integer.id,
+        }),
+        PendingAccountsCount = schema.new({
+            id = id.from(_N, "RoleProvisioning", "PendingAccountsCount"),
+            type = "integer",
+            name = "PendingAccountsCount",
+            target_id = prelude.Integer.id,
+        }),
+        PercentageCompleted = schema.new({
+            id = id.from(_N, "RoleProvisioning", "PercentageCompleted"),
+            type = "double",
+            name = "PercentageCompleted",
+            target_id = prelude.Double.id,
+        }),
+    },
+})
+
+M.StackInstancesDeployment = schema.new({
+    id = id.from(_N, "StackInstancesDeployment"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "StackInstancesDeployment", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        SucceededStackInstancesCount = schema.new({
+            id = id.from(_N, "StackInstancesDeployment", "SucceededStackInstancesCount"),
+            type = "integer",
+            name = "SucceededStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        FailedStackInstancesCount = schema.new({
+            id = id.from(_N, "StackInstancesDeployment", "FailedStackInstancesCount"),
+            type = "integer",
+            name = "FailedStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        CompletedStackInstancesCount = schema.new({
+            id = id.from(_N, "StackInstancesDeployment", "CompletedStackInstancesCount"),
+            type = "integer",
+            name = "CompletedStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        PendingStackInstancesCount = schema.new({
+            id = id.from(_N, "StackInstancesDeployment", "PendingStackInstancesCount"),
+            type = "integer",
+            name = "PendingStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        CancelledStackInstancesCount = schema.new({
+            id = id.from(_N, "StackInstancesDeployment", "CancelledStackInstancesCount"),
+            type = "integer",
+            name = "CancelledStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        SkippedStackInstancesCount = schema.new({
+            id = id.from(_N, "StackInstancesDeployment", "SkippedStackInstancesCount"),
+            type = "integer",
+            name = "SkippedStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
+        PercentageCompleted = schema.new({
+            id = id.from(_N, "StackInstancesDeployment", "PercentageCompleted"),
+            type = "double",
+            name = "PercentageCompleted",
+            target_id = prelude.Double.id,
+        }),
+    },
+})
+
+M.Stages = schema.new({
+    id = id.from(_N, "Stages"),
+    type = "structure",
+    members = {
+        RoleProvisioning = schema.new({
+            id = id.from(_N, "Stages", "RoleProvisioning"),
+            type = "structure",
+            name = "RoleProvisioning",
+            target_id = id.from(_N, "RoleProvisioning"),
+            target = M.RoleProvisioning,
+        }),
+        StackInstancesDeployment = schema.new({
+            id = id.from(_N, "Stages", "StackInstancesDeployment"),
+            type = "structure",
+            name = "StackInstancesDeployment",
+            target_id = id.from(_N, "StackInstancesDeployment"),
+            target = M.StackInstancesDeployment,
+        }),
+    },
+})
+
 M.StackSetOperationStatusDetails = schema.new({
     id = id.from(_N, "StackSetOperationStatusDetails"),
     type = "structure",
     members = {
+        Stages = schema.new({
+            id = id.from(_N, "StackSetOperationStatusDetails", "Stages"),
+            type = "structure",
+            name = "Stages",
+            target_id = id.from(_N, "Stages"),
+            target = M.Stages,
+        }),
+        TotalAccountsCount = schema.new({
+            id = id.from(_N, "StackSetOperationStatusDetails", "TotalAccountsCount"),
+            type = "integer",
+            name = "TotalAccountsCount",
+            target_id = prelude.Integer.id,
+        }),
+        TotalStackInstancesCount = schema.new({
+            id = id.from(_N, "StackSetOperationStatusDetails", "TotalStackInstancesCount"),
+            type = "integer",
+            name = "TotalStackInstancesCount",
+            target_id = prelude.Integer.id,
+        }),
         FailedStackInstancesCount = schema.new({
             id = id.from(_N, "StackSetOperationStatusDetails", "FailedStackInstancesCount"),
             type = "integer",
@@ -5328,6 +5581,14 @@ M.StackSetOperation = schema.new({
             name = "StatusDetails",
             target_id = id.from(_N, "StackSetOperationStatusDetails"),
             target = M.StackSetOperationStatusDetails,
+        }),
+        RegionalStatusDetails = schema.new({
+            id = id.from(_N, "StackSetOperation", "RegionalStatusDetails"),
+            type = "map",
+            name = "RegionalStatusDetails",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = M.RegionalStatusDetail,
         }),
     },
 })
@@ -6687,6 +6948,12 @@ M.ListHookResultsInput = schema.new({
             name = "NextToken",
             target_id = prelude.String.id,
         }),
+        HookCategory = schema.new({
+            id = id.from(_N, "ListHookResultsInput", "HookCategory"),
+            type = "string",
+            name = "HookCategory",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -6770,6 +7037,12 @@ M.HookResultSummary = schema.new({
             id = id.from(_N, "HookResultSummary", "HookExecutionTarget"),
             type = "string",
             name = "HookExecutionTarget",
+            target_id = prelude.String.id,
+        }),
+        HookCategory = schema.new({
+            id = id.from(_N, "HookResultSummary", "HookCategory"),
+            type = "string",
+            name = "HookCategory",
             target_id = prelude.String.id,
         }),
     },
@@ -9837,6 +10110,30 @@ M.UpdateStackSetInput = schema.new({
             name = "ManagedExecution",
             target_id = id.from(_N, "ManagedExecution"),
             target = M.ManagedExecution,
+        }),
+        ExecutionRoleTemplateBody = schema.new({
+            id = id.from(_N, "UpdateStackSetInput", "ExecutionRoleTemplateBody"),
+            type = "string",
+            name = "ExecutionRoleTemplateBody",
+            target_id = prelude.String.id,
+        }),
+        ExecutionRoleTemplateUrl = schema.new({
+            id = id.from(_N, "UpdateStackSetInput", "ExecutionRoleTemplateUrl"),
+            type = "string",
+            name = "ExecutionRoleTemplateUrl",
+            target_id = prelude.String.id,
+        }),
+        UseAdminExecutionRole = schema.new({
+            id = id.from(_N, "UpdateStackSetInput", "UseAdminExecutionRole"),
+            type = "boolean",
+            name = "UseAdminExecutionRole",
+            target_id = prelude.Boolean.id,
+        }),
+        StackSetOutputBucket = schema.new({
+            id = id.from(_N, "UpdateStackSetInput", "StackSetOutputBucket"),
+            type = "string",
+            name = "StackSetOutputBucket",
+            target_id = prelude.String.id,
         }),
     },
 })

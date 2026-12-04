@@ -18,6 +18,7 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    archiveProject: function(Client, types.ArchiveProjectInput, ? base_client.InvokeOptions): async.Operation<types.ArchiveProjectOutput>
     batchDeleteAdvancedPromptOptimizationJob: function(Client, types.BatchDeleteAdvancedPromptOptimizationJobInput, ? base_client.InvokeOptions): async.Operation<types.BatchDeleteAdvancedPromptOptimizationJobOutput>
     batchDeleteEvaluationJob: function(Client, types.BatchDeleteEvaluationJobInput, ? base_client.InvokeOptions): async.Operation<types.BatchDeleteEvaluationJobOutput>
     cancelAutomatedReasoningPolicyBuildWorkflow: function(Client, types.CancelAutomatedReasoningPolicyBuildWorkflowInput, ? base_client.InvokeOptions): async.Operation<types.CancelAutomatedReasoningPolicyBuildWorkflowOutput>
@@ -37,8 +38,10 @@ local record Client
     createModelCustomizationJob: function(Client, types.CreateModelCustomizationJobInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelCustomizationJobOutput>
     createModelImportJob: function(Client, types.CreateModelImportJobInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelImportJobOutput>
     createModelInvocationJob: function(Client, types.CreateModelInvocationJobInput, ? base_client.InvokeOptions): async.Operation<types.CreateModelInvocationJobOutput>
+    createProject: function(Client, types.CreateProjectInput, ? base_client.InvokeOptions): async.Operation<types.CreateProjectOutput>
     createPromptRouter: function(Client, types.CreatePromptRouterInput, ? base_client.InvokeOptions): async.Operation<types.CreatePromptRouterOutput>
     createProvisionedModelThroughput: function(Client, types.CreateProvisionedModelThroughputInput, ? base_client.InvokeOptions): async.Operation<types.CreateProvisionedModelThroughputOutput>
+    deleteAccountDataRetentionStorage: function(Client, types.DeleteAccountDataRetentionStorageInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAccountDataRetentionStorageOutput>
     deleteAutomatedReasoningPolicy: function(Client, types.DeleteAutomatedReasoningPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAutomatedReasoningPolicyOutput>
     deleteAutomatedReasoningPolicyBuildWorkflow: function(Client, types.DeleteAutomatedReasoningPolicyBuildWorkflowInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAutomatedReasoningPolicyBuildWorkflowOutput>
     deleteAutomatedReasoningPolicyTestCase: function(Client, types.DeleteAutomatedReasoningPolicyTestCaseInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAutomatedReasoningPolicyTestCaseOutput>
@@ -51,12 +54,15 @@ local record Client
     deleteInferenceProfile: function(Client, types.DeleteInferenceProfileInput, ? base_client.InvokeOptions): async.Operation<types.DeleteInferenceProfileOutput>
     deleteMarketplaceModelEndpoint: function(Client, types.DeleteMarketplaceModelEndpointInput, ? base_client.InvokeOptions): async.Operation<types.DeleteMarketplaceModelEndpointOutput>
     deleteModelInvocationLoggingConfiguration: function(Client, types.DeleteModelInvocationLoggingConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteModelInvocationLoggingConfigurationOutput>
+    deleteOrganizationDataRetentionStorage: function(Client, types.DeleteOrganizationDataRetentionStorageInput, ? base_client.InvokeOptions): async.Operation<types.DeleteOrganizationDataRetentionStorageOutput>
+    deleteProjectDataRetentionStorage: function(Client, types.DeleteProjectDataRetentionStorageInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProjectDataRetentionStorageOutput>
     deletePromptRouter: function(Client, types.DeletePromptRouterInput, ? base_client.InvokeOptions): async.Operation<types.DeletePromptRouterOutput>
     deleteProvisionedModelThroughput: function(Client, types.DeleteProvisionedModelThroughputInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProvisionedModelThroughputOutput>
     deleteResourcePolicy: function(Client, types.DeleteResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteResourcePolicyOutput>
     deregisterMarketplaceModelEndpoint: function(Client, types.DeregisterMarketplaceModelEndpointInput, ? base_client.InvokeOptions): async.Operation<types.DeregisterMarketplaceModelEndpointOutput>
     exportAutomatedReasoningPolicyVersion: function(Client, types.ExportAutomatedReasoningPolicyVersionInput, ? base_client.InvokeOptions): async.Operation<types.ExportAutomatedReasoningPolicyVersionOutput>
     getAccountDataRetention: function(Client, types.GetAccountDataRetentionInput, ? base_client.InvokeOptions): async.Operation<types.GetAccountDataRetentionOutput>
+    getAccountDataRetentionStorage: function(Client, types.GetAccountDataRetentionStorageInput, ? base_client.InvokeOptions): async.Operation<types.GetAccountDataRetentionStorageOutput>
     getAdvancedPromptOptimizationJob: function(Client, types.GetAdvancedPromptOptimizationJobInput, ? base_client.InvokeOptions): async.Operation<types.GetAdvancedPromptOptimizationJobOutput>
     getAutomatedReasoningPolicy: function(Client, types.GetAutomatedReasoningPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetAutomatedReasoningPolicyOutput>
     getAutomatedReasoningPolicyAnnotations: function(Client, types.GetAutomatedReasoningPolicyAnnotationsInput, ? base_client.InvokeOptions): async.Operation<types.GetAutomatedReasoningPolicyAnnotationsOutput>
@@ -79,9 +85,16 @@ local record Client
     getModelImportJob: function(Client, types.GetModelImportJobInput, ? base_client.InvokeOptions): async.Operation<types.GetModelImportJobOutput>
     getModelInvocationJob: function(Client, types.GetModelInvocationJobInput, ? base_client.InvokeOptions): async.Operation<types.GetModelInvocationJobOutput>
     getModelInvocationLoggingConfiguration: function(Client, types.GetModelInvocationLoggingConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetModelInvocationLoggingConfigurationOutput>
+    getOrganizationDataRetentionStorage: function(Client, types.GetOrganizationDataRetentionStorageInput, ? base_client.InvokeOptions): async.Operation<types.GetOrganizationDataRetentionStorageOutput>
+    getProject: function(Client, types.GetProjectInput, ? base_client.InvokeOptions): async.Operation<types.GetProjectOutput>
+    getProjectDataRetentionStorage: function(Client, types.GetProjectDataRetentionStorageInput, ? base_client.InvokeOptions): async.Operation<types.GetProjectDataRetentionStorageOutput>
     getPromptRouter: function(Client, types.GetPromptRouterInput, ? base_client.InvokeOptions): async.Operation<types.GetPromptRouterOutput>
     getProvisionedModelThroughput: function(Client, types.GetProvisionedModelThroughputInput, ? base_client.InvokeOptions): async.Operation<types.GetProvisionedModelThroughputOutput>
     getResourcePolicy: function(Client, types.GetResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetResourcePolicyOutput>
+    getTrustedAccessProgram: function(Client, types.GetTrustedAccessProgramInput, ? base_client.InvokeOptions): async.Operation<types.GetTrustedAccessProgramOutput>
+    getTrustedAccessProgramAccountEnrollment: function(Client, types.GetTrustedAccessProgramAccountEnrollmentInput, ? base_client.InvokeOptions): async.Operation<types.GetTrustedAccessProgramAccountEnrollmentOutput>
+    getTrustedAccessProgramOrganizationEnrollment: function(Client, types.GetTrustedAccessProgramOrganizationEnrollmentInput, ? base_client.InvokeOptions): async.Operation<types.GetTrustedAccessProgramOrganizationEnrollmentOutput>
+    getTrustedAccessProgramProjectEnrollment: function(Client, types.GetTrustedAccessProgramProjectEnrollmentInput, ? base_client.InvokeOptions): async.Operation<types.GetTrustedAccessProgramProjectEnrollmentOutput>
     getUseCaseForModelAccess: function(Client, types.GetUseCaseForModelAccessInput, ? base_client.InvokeOptions): async.Operation<types.GetUseCaseForModelAccessOutput>
     listAdvancedPromptOptimizationJobs: function(Client, types.ListAdvancedPromptOptimizationJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListAdvancedPromptOptimizationJobsOutput>
     listAutomatedReasoningPolicies: function(Client, types.ListAutomatedReasoningPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.ListAutomatedReasoningPoliciesOutput>
@@ -102,17 +115,28 @@ local record Client
     listModelCustomizationJobs: function(Client, types.ListModelCustomizationJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListModelCustomizationJobsOutput>
     listModelImportJobs: function(Client, types.ListModelImportJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListModelImportJobsOutput>
     listModelInvocationJobs: function(Client, types.ListModelInvocationJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListModelInvocationJobsOutput>
+    listProjects: function(Client, types.ListProjectsInput, ? base_client.InvokeOptions): async.Operation<types.ListProjectsOutput>
     listPromptRouters: function(Client, types.ListPromptRoutersInput, ? base_client.InvokeOptions): async.Operation<types.ListPromptRoutersOutput>
     listProvisionedModelThroughputs: function(Client, types.ListProvisionedModelThroughputsInput, ? base_client.InvokeOptions): async.Operation<types.ListProvisionedModelThroughputsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    listTrustedAccessPrograms: function(Client, types.ListTrustedAccessProgramsInput, ? base_client.InvokeOptions): async.Operation<types.ListTrustedAccessProgramsOutput>
     putAccountDataRetention: function(Client, types.PutAccountDataRetentionInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountDataRetentionOutput>
+    putAccountDataRetentionStorage: function(Client, types.PutAccountDataRetentionStorageInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountDataRetentionStorageOutput>
     putEnforcedGuardrailConfiguration: function(Client, types.PutEnforcedGuardrailConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutEnforcedGuardrailConfigurationOutput>
     putModelInvocationLoggingConfiguration: function(Client, types.PutModelInvocationLoggingConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutModelInvocationLoggingConfigurationOutput>
+    putOrganizationDataRetentionStorage: function(Client, types.PutOrganizationDataRetentionStorageInput, ? base_client.InvokeOptions): async.Operation<types.PutOrganizationDataRetentionStorageOutput>
+    putProjectDataRetentionStorage: function(Client, types.PutProjectDataRetentionStorageInput, ? base_client.InvokeOptions): async.Operation<types.PutProjectDataRetentionStorageOutput>
     putResourcePolicy: function(Client, types.PutResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
+    putTrustedAccessProgramAccountEnrollment: function(Client, types.PutTrustedAccessProgramAccountEnrollmentInput, ? base_client.InvokeOptions): async.Operation<types.PutTrustedAccessProgramAccountEnrollmentOutput>
+    putTrustedAccessProgramOrganizationEnrollment: function(Client, types.PutTrustedAccessProgramOrganizationEnrollmentInput, ? base_client.InvokeOptions): async.Operation<types.PutTrustedAccessProgramOrganizationEnrollmentOutput>
+    putTrustedAccessProgramProjectEnrollment: function(Client, types.PutTrustedAccessProgramProjectEnrollmentInput, ? base_client.InvokeOptions): async.Operation<types.PutTrustedAccessProgramProjectEnrollmentOutput>
     putUseCaseForModelAccess: function(Client, types.PutUseCaseForModelAccessInput, ? base_client.InvokeOptions): async.Operation<types.PutUseCaseForModelAccessOutput>
     registerMarketplaceModelEndpoint: function(Client, types.RegisterMarketplaceModelEndpointInput, ? base_client.InvokeOptions): async.Operation<types.RegisterMarketplaceModelEndpointOutput>
     startAutomatedReasoningPolicyBuildWorkflow: function(Client, types.StartAutomatedReasoningPolicyBuildWorkflowInput, ? base_client.InvokeOptions): async.Operation<types.StartAutomatedReasoningPolicyBuildWorkflowOutput>
     startAutomatedReasoningPolicyTestWorkflow: function(Client, types.StartAutomatedReasoningPolicyTestWorkflowInput, ? base_client.InvokeOptions): async.Operation<types.StartAutomatedReasoningPolicyTestWorkflowOutput>
+    startTrustedAccessProgramAccountApplication: function(Client, types.StartTrustedAccessProgramAccountApplicationInput, ? base_client.InvokeOptions): async.Operation<types.StartTrustedAccessProgramAccountApplicationOutput>
+    startTrustedAccessProgramOrganizationApplication: function(Client, types.StartTrustedAccessProgramOrganizationApplicationInput, ? base_client.InvokeOptions): async.Operation<types.StartTrustedAccessProgramOrganizationApplicationOutput>
+    startTrustedAccessProgramProjectApplication: function(Client, types.StartTrustedAccessProgramProjectApplicationInput, ? base_client.InvokeOptions): async.Operation<types.StartTrustedAccessProgramProjectApplicationOutput>
     stopAdvancedPromptOptimizationJob: function(Client, types.StopAdvancedPromptOptimizationJobInput, ? base_client.InvokeOptions): async.Operation<types.StopAdvancedPromptOptimizationJobOutput>
     stopEvaluationJob: function(Client, types.StopEvaluationJobInput, ? base_client.InvokeOptions): async.Operation<types.StopEvaluationJobOutput>
     stopModelCustomizationJob: function(Client, types.StopModelCustomizationJobInput, ? base_client.InvokeOptions): async.Operation<types.StopModelCustomizationJobOutput>
@@ -125,6 +149,7 @@ local record Client
     updateCustomModelDeployment: function(Client, types.UpdateCustomModelDeploymentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCustomModelDeploymentOutput>
     updateGuardrail: function(Client, types.UpdateGuardrailInput, ? base_client.InvokeOptions): async.Operation<types.UpdateGuardrailOutput>
     updateMarketplaceModelEndpoint: function(Client, types.UpdateMarketplaceModelEndpointInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMarketplaceModelEndpointOutput>
+    updateProject: function(Client, types.UpdateProjectInput, ? base_client.InvokeOptions): async.Operation<types.UpdateProjectOutput>
     updateProvisionedModelThroughput: function(Client, types.UpdateProvisionedModelThroughputInput, ? base_client.InvokeOptions): async.Operation<types.UpdateProvisionedModelThroughputOutput>
 end
 
@@ -168,6 +193,10 @@ function M.new(cfg?: base_client.ClientConfig): Client
     sdk_defaults.resolve_identity_resolver(c)
     local self = setmetatable(base_client.new(c) as Client, Client_mt)
     return self
+end
+
+function C:archiveProject(input: types.ArchiveProjectInput, options?: base_client.InvokeOptions): async.Operation<types.ArchiveProjectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ArchiveProject as schema.OperationSchema, input, options) as async.Operation<types.ArchiveProjectOutput>
 end
 
 function C:batchDeleteAdvancedPromptOptimizationJob(input: types.BatchDeleteAdvancedPromptOptimizationJobInput, options?: base_client.InvokeOptions): async.Operation<types.BatchDeleteAdvancedPromptOptimizationJobOutput>
@@ -246,12 +275,20 @@ function C:createModelInvocationJob(input: types.CreateModelInvocationJobInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateModelInvocationJob as schema.OperationSchema, input, options) as async.Operation<types.CreateModelInvocationJobOutput>
 end
 
+function C:createProject(input: types.CreateProjectInput, options?: base_client.InvokeOptions): async.Operation<types.CreateProjectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateProject as schema.OperationSchema, input, options) as async.Operation<types.CreateProjectOutput>
+end
+
 function C:createPromptRouter(input: types.CreatePromptRouterInput, options?: base_client.InvokeOptions): async.Operation<types.CreatePromptRouterOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreatePromptRouter as schema.OperationSchema, input, options) as async.Operation<types.CreatePromptRouterOutput>
 end
 
 function C:createProvisionedModelThroughput(input: types.CreateProvisionedModelThroughputInput, options?: base_client.InvokeOptions): async.Operation<types.CreateProvisionedModelThroughputOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateProvisionedModelThroughput as schema.OperationSchema, input, options) as async.Operation<types.CreateProvisionedModelThroughputOutput>
+end
+
+function C:deleteAccountDataRetentionStorage(input: types.DeleteAccountDataRetentionStorageInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAccountDataRetentionStorageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAccountDataRetentionStorage as schema.OperationSchema, input, options) as async.Operation<types.DeleteAccountDataRetentionStorageOutput>
 end
 
 function C:deleteAutomatedReasoningPolicy(input: types.DeleteAutomatedReasoningPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAutomatedReasoningPolicyOutput>
@@ -302,6 +339,14 @@ function C:deleteModelInvocationLoggingConfiguration(input: types.DeleteModelInv
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteModelInvocationLoggingConfiguration as schema.OperationSchema, input, options) as async.Operation<types.DeleteModelInvocationLoggingConfigurationOutput>
 end
 
+function C:deleteOrganizationDataRetentionStorage(input: types.DeleteOrganizationDataRetentionStorageInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteOrganizationDataRetentionStorageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteOrganizationDataRetentionStorage as schema.OperationSchema, input, options) as async.Operation<types.DeleteOrganizationDataRetentionStorageOutput>
+end
+
+function C:deleteProjectDataRetentionStorage(input: types.DeleteProjectDataRetentionStorageInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteProjectDataRetentionStorageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteProjectDataRetentionStorage as schema.OperationSchema, input, options) as async.Operation<types.DeleteProjectDataRetentionStorageOutput>
+end
+
 function C:deletePromptRouter(input: types.DeletePromptRouterInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePromptRouterOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeletePromptRouter as schema.OperationSchema, input, options) as async.Operation<types.DeletePromptRouterOutput>
 end
@@ -324,6 +369,10 @@ end
 
 function C:getAccountDataRetention(input: types.GetAccountDataRetentionInput, options?: base_client.InvokeOptions): async.Operation<types.GetAccountDataRetentionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAccountDataRetention as schema.OperationSchema, input, options) as async.Operation<types.GetAccountDataRetentionOutput>
+end
+
+function C:getAccountDataRetentionStorage(input: types.GetAccountDataRetentionStorageInput, options?: base_client.InvokeOptions): async.Operation<types.GetAccountDataRetentionStorageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAccountDataRetentionStorage as schema.OperationSchema, input, options) as async.Operation<types.GetAccountDataRetentionStorageOutput>
 end
 
 function C:getAdvancedPromptOptimizationJob(input: types.GetAdvancedPromptOptimizationJobInput, options?: base_client.InvokeOptions): async.Operation<types.GetAdvancedPromptOptimizationJobOutput>
@@ -414,6 +463,18 @@ function C:getModelInvocationLoggingConfiguration(input: types.GetModelInvocatio
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetModelInvocationLoggingConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetModelInvocationLoggingConfigurationOutput>
 end
 
+function C:getOrganizationDataRetentionStorage(input: types.GetOrganizationDataRetentionStorageInput, options?: base_client.InvokeOptions): async.Operation<types.GetOrganizationDataRetentionStorageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetOrganizationDataRetentionStorage as schema.OperationSchema, input, options) as async.Operation<types.GetOrganizationDataRetentionStorageOutput>
+end
+
+function C:getProject(input: types.GetProjectInput, options?: base_client.InvokeOptions): async.Operation<types.GetProjectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetProject as schema.OperationSchema, input, options) as async.Operation<types.GetProjectOutput>
+end
+
+function C:getProjectDataRetentionStorage(input: types.GetProjectDataRetentionStorageInput, options?: base_client.InvokeOptions): async.Operation<types.GetProjectDataRetentionStorageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetProjectDataRetentionStorage as schema.OperationSchema, input, options) as async.Operation<types.GetProjectDataRetentionStorageOutput>
+end
+
 function C:getPromptRouter(input: types.GetPromptRouterInput, options?: base_client.InvokeOptions): async.Operation<types.GetPromptRouterOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPromptRouter as schema.OperationSchema, input, options) as async.Operation<types.GetPromptRouterOutput>
 end
@@ -424,6 +485,22 @@ end
 
 function C:getResourcePolicy(input: types.GetResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetResourcePolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.GetResourcePolicyOutput>
+end
+
+function C:getTrustedAccessProgram(input: types.GetTrustedAccessProgramInput, options?: base_client.InvokeOptions): async.Operation<types.GetTrustedAccessProgramOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetTrustedAccessProgram as schema.OperationSchema, input, options) as async.Operation<types.GetTrustedAccessProgramOutput>
+end
+
+function C:getTrustedAccessProgramAccountEnrollment(input: types.GetTrustedAccessProgramAccountEnrollmentInput, options?: base_client.InvokeOptions): async.Operation<types.GetTrustedAccessProgramAccountEnrollmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetTrustedAccessProgramAccountEnrollment as schema.OperationSchema, input, options) as async.Operation<types.GetTrustedAccessProgramAccountEnrollmentOutput>
+end
+
+function C:getTrustedAccessProgramOrganizationEnrollment(input: types.GetTrustedAccessProgramOrganizationEnrollmentInput, options?: base_client.InvokeOptions): async.Operation<types.GetTrustedAccessProgramOrganizationEnrollmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetTrustedAccessProgramOrganizationEnrollment as schema.OperationSchema, input, options) as async.Operation<types.GetTrustedAccessProgramOrganizationEnrollmentOutput>
+end
+
+function C:getTrustedAccessProgramProjectEnrollment(input: types.GetTrustedAccessProgramProjectEnrollmentInput, options?: base_client.InvokeOptions): async.Operation<types.GetTrustedAccessProgramProjectEnrollmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetTrustedAccessProgramProjectEnrollment as schema.OperationSchema, input, options) as async.Operation<types.GetTrustedAccessProgramProjectEnrollmentOutput>
 end
 
 function C:getUseCaseForModelAccess(input: types.GetUseCaseForModelAccessInput, options?: base_client.InvokeOptions): async.Operation<types.GetUseCaseForModelAccessOutput>
@@ -506,6 +583,10 @@ function C:listModelInvocationJobs(input: types.ListModelInvocationJobsInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListModelInvocationJobs as schema.OperationSchema, input, options) as async.Operation<types.ListModelInvocationJobsOutput>
 end
 
+function C:listProjects(input: types.ListProjectsInput, options?: base_client.InvokeOptions): async.Operation<types.ListProjectsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListProjects as schema.OperationSchema, input, options) as async.Operation<types.ListProjectsOutput>
+end
+
 function C:listPromptRouters(input: types.ListPromptRoutersInput, options?: base_client.InvokeOptions): async.Operation<types.ListPromptRoutersOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPromptRouters as schema.OperationSchema, input, options) as async.Operation<types.ListPromptRoutersOutput>
 end
@@ -518,8 +599,16 @@ function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
 end
 
+function C:listTrustedAccessPrograms(input: types.ListTrustedAccessProgramsInput, options?: base_client.InvokeOptions): async.Operation<types.ListTrustedAccessProgramsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTrustedAccessPrograms as schema.OperationSchema, input, options) as async.Operation<types.ListTrustedAccessProgramsOutput>
+end
+
 function C:putAccountDataRetention(input: types.PutAccountDataRetentionInput, options?: base_client.InvokeOptions): async.Operation<types.PutAccountDataRetentionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAccountDataRetention as schema.OperationSchema, input, options) as async.Operation<types.PutAccountDataRetentionOutput>
+end
+
+function C:putAccountDataRetentionStorage(input: types.PutAccountDataRetentionStorageInput, options?: base_client.InvokeOptions): async.Operation<types.PutAccountDataRetentionStorageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAccountDataRetentionStorage as schema.OperationSchema, input, options) as async.Operation<types.PutAccountDataRetentionStorageOutput>
 end
 
 function C:putEnforcedGuardrailConfiguration(input: types.PutEnforcedGuardrailConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutEnforcedGuardrailConfigurationOutput>
@@ -530,8 +619,28 @@ function C:putModelInvocationLoggingConfiguration(input: types.PutModelInvocatio
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutModelInvocationLoggingConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutModelInvocationLoggingConfigurationOutput>
 end
 
+function C:putOrganizationDataRetentionStorage(input: types.PutOrganizationDataRetentionStorageInput, options?: base_client.InvokeOptions): async.Operation<types.PutOrganizationDataRetentionStorageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutOrganizationDataRetentionStorage as schema.OperationSchema, input, options) as async.Operation<types.PutOrganizationDataRetentionStorageOutput>
+end
+
+function C:putProjectDataRetentionStorage(input: types.PutProjectDataRetentionStorageInput, options?: base_client.InvokeOptions): async.Operation<types.PutProjectDataRetentionStorageOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutProjectDataRetentionStorage as schema.OperationSchema, input, options) as async.Operation<types.PutProjectDataRetentionStorageOutput>
+end
+
 function C:putResourcePolicy(input: types.PutResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.PutResourcePolicyOutput>
+end
+
+function C:putTrustedAccessProgramAccountEnrollment(input: types.PutTrustedAccessProgramAccountEnrollmentInput, options?: base_client.InvokeOptions): async.Operation<types.PutTrustedAccessProgramAccountEnrollmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutTrustedAccessProgramAccountEnrollment as schema.OperationSchema, input, options) as async.Operation<types.PutTrustedAccessProgramAccountEnrollmentOutput>
+end
+
+function C:putTrustedAccessProgramOrganizationEnrollment(input: types.PutTrustedAccessProgramOrganizationEnrollmentInput, options?: base_client.InvokeOptions): async.Operation<types.PutTrustedAccessProgramOrganizationEnrollmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutTrustedAccessProgramOrganizationEnrollment as schema.OperationSchema, input, options) as async.Operation<types.PutTrustedAccessProgramOrganizationEnrollmentOutput>
+end
+
+function C:putTrustedAccessProgramProjectEnrollment(input: types.PutTrustedAccessProgramProjectEnrollmentInput, options?: base_client.InvokeOptions): async.Operation<types.PutTrustedAccessProgramProjectEnrollmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutTrustedAccessProgramProjectEnrollment as schema.OperationSchema, input, options) as async.Operation<types.PutTrustedAccessProgramProjectEnrollmentOutput>
 end
 
 function C:putUseCaseForModelAccess(input: types.PutUseCaseForModelAccessInput, options?: base_client.InvokeOptions): async.Operation<types.PutUseCaseForModelAccessOutput>
@@ -548,6 +657,18 @@ end
 
 function C:startAutomatedReasoningPolicyTestWorkflow(input: types.StartAutomatedReasoningPolicyTestWorkflowInput, options?: base_client.InvokeOptions): async.Operation<types.StartAutomatedReasoningPolicyTestWorkflowOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartAutomatedReasoningPolicyTestWorkflow as schema.OperationSchema, input, options) as async.Operation<types.StartAutomatedReasoningPolicyTestWorkflowOutput>
+end
+
+function C:startTrustedAccessProgramAccountApplication(input: types.StartTrustedAccessProgramAccountApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.StartTrustedAccessProgramAccountApplicationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartTrustedAccessProgramAccountApplication as schema.OperationSchema, input, options) as async.Operation<types.StartTrustedAccessProgramAccountApplicationOutput>
+end
+
+function C:startTrustedAccessProgramOrganizationApplication(input: types.StartTrustedAccessProgramOrganizationApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.StartTrustedAccessProgramOrganizationApplicationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartTrustedAccessProgramOrganizationApplication as schema.OperationSchema, input, options) as async.Operation<types.StartTrustedAccessProgramOrganizationApplicationOutput>
+end
+
+function C:startTrustedAccessProgramProjectApplication(input: types.StartTrustedAccessProgramProjectApplicationInput, options?: base_client.InvokeOptions): async.Operation<types.StartTrustedAccessProgramProjectApplicationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartTrustedAccessProgramProjectApplication as schema.OperationSchema, input, options) as async.Operation<types.StartTrustedAccessProgramProjectApplicationOutput>
 end
 
 function C:stopAdvancedPromptOptimizationJob(input: types.StopAdvancedPromptOptimizationJobInput, options?: base_client.InvokeOptions): async.Operation<types.StopAdvancedPromptOptimizationJobOutput>
@@ -596,6 +717,10 @@ end
 
 function C:updateMarketplaceModelEndpoint(input: types.UpdateMarketplaceModelEndpointInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateMarketplaceModelEndpointOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateMarketplaceModelEndpoint as schema.OperationSchema, input, options) as async.Operation<types.UpdateMarketplaceModelEndpointOutput>
+end
+
+function C:updateProject(input: types.UpdateProjectInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateProjectOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateProject as schema.OperationSchema, input, options) as async.Operation<types.UpdateProjectOutput>
 end
 
 function C:updateProvisionedModelThroughput(input: types.UpdateProvisionedModelThroughputInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateProvisionedModelThroughputOutput>

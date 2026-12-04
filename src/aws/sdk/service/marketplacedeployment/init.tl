@@ -18,8 +18,12 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    getDeploymentConfiguration: function(Client, types.GetDeploymentConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetDeploymentConfigurationOutput>
+    getDeploymentConfigurationJob: function(Client, types.GetDeploymentConfigurationJobInput, ? base_client.InvokeOptions): async.Operation<types.GetDeploymentConfigurationJobOutput>
+    listDeploymentConfigurationJobs: function(Client, types.ListDeploymentConfigurationJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListDeploymentConfigurationJobsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     putDeploymentParameter: function(Client, types.PutDeploymentParameterInput, ? base_client.InvokeOptions): async.Operation<types.PutDeploymentParameterOutput>
+    startDeploymentConfigurationJob: function(Client, types.StartDeploymentConfigurationJobInput, ? base_client.InvokeOptions): async.Operation<types.StartDeploymentConfigurationJobOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
 end
@@ -66,12 +70,28 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:getDeploymentConfiguration(input: types.GetDeploymentConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetDeploymentConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDeploymentConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetDeploymentConfigurationOutput>
+end
+
+function C:getDeploymentConfigurationJob(input: types.GetDeploymentConfigurationJobInput, options?: base_client.InvokeOptions): async.Operation<types.GetDeploymentConfigurationJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDeploymentConfigurationJob as schema.OperationSchema, input, options) as async.Operation<types.GetDeploymentConfigurationJobOutput>
+end
+
+function C:listDeploymentConfigurationJobs(input: types.ListDeploymentConfigurationJobsInput, options?: base_client.InvokeOptions): async.Operation<types.ListDeploymentConfigurationJobsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDeploymentConfigurationJobs as schema.OperationSchema, input, options) as async.Operation<types.ListDeploymentConfigurationJobsOutput>
+end
+
 function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
 end
 
 function C:putDeploymentParameter(input: types.PutDeploymentParameterInput, options?: base_client.InvokeOptions): async.Operation<types.PutDeploymentParameterOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutDeploymentParameter as schema.OperationSchema, input, options) as async.Operation<types.PutDeploymentParameterOutput>
+end
+
+function C:startDeploymentConfigurationJob(input: types.StartDeploymentConfigurationJobInput, options?: base_client.InvokeOptions): async.Operation<types.StartDeploymentConfigurationJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartDeploymentConfigurationJob as schema.OperationSchema, input, options) as async.Operation<types.StartDeploymentConfigurationJobOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>

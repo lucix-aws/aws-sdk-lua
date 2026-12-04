@@ -489,6 +489,12 @@ M.Transcript = schema.new({
             target_id = prelude.Document.id,
             list_member = M.IssueDetected,
         }),
+        LanguageCode = schema.new({
+            id = id.from(_N, "Transcript", "LanguageCode"),
+            type = "string",
+            name = "LanguageCode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 

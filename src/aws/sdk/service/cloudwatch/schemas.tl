@@ -4007,6 +4007,12 @@ M.GetOTelEnrichmentOutput = schema.new({
             name = "UpdatedAt",
             target_id = prelude.Timestamp.id,
         }),
+        EnableTagEnrichment = schema.new({
+            id = id.from(_N, "GetOTelEnrichmentOutput", "EnableTagEnrichment"),
+            type = "boolean",
+            name = "EnableTagEnrichment",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 
@@ -5574,6 +5580,12 @@ M.StartOTelEnrichmentInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.OTelEnrichmentMetricSelector,
         }),
+        EnableTagEnrichment = schema.new({
+            id = id.from(_N, "StartOTelEnrichmentInput", "EnableTagEnrichment"),
+            type = "boolean",
+            name = "EnableTagEnrichment",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 
@@ -5606,6 +5618,12 @@ M.StartOTelEnrichmentOutput = schema.new({
             type = "timestamp",
             name = "UpdatedAt",
             target_id = prelude.Timestamp.id,
+        }),
+        EnableTagEnrichment = schema.new({
+            id = id.from(_N, "StartOTelEnrichmentOutput", "EnableTagEnrichment"),
+            type = "boolean",
+            name = "EnableTagEnrichment",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -5739,6 +5757,12 @@ M.UpdateOTelEnrichmentInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.OTelEnrichmentMetricSelector,
         }),
+        EnableTagEnrichment = schema.new({
+            id = id.from(_N, "UpdateOTelEnrichmentInput", "EnableTagEnrichment"),
+            type = "boolean",
+            name = "EnableTagEnrichment",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 
@@ -5771,6 +5795,12 @@ M.UpdateOTelEnrichmentOutput = schema.new({
             type = "timestamp",
             name = "UpdatedAt",
             target_id = prelude.Timestamp.id,
+        }),
+        EnableTagEnrichment = schema.new({
+            id = id.from(_N, "UpdateOTelEnrichmentOutput", "EnableTagEnrichment"),
+            type = "boolean",
+            name = "EnableTagEnrichment",
+            target_id = prelude.Boolean.id,
         }),
     },
 })

@@ -1374,7 +1374,7 @@ describe("endpoint rules", function()
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_nil(result, "expected error but got result")
         assert.is_not_nil(err, "expected error but got nil")
-        assert.are.equal("Invalid ARN: Unsupported resource type `accesspoint`. Expected: stream or channel", err)
+        assert.are.equal("Invalid ARN: Unsupported resource type `accesspoint`. Expected: stream, channel, or queue.", err)
     end)
 
     it("ResourceARN as StreamARN test: OperationType not set", function()
@@ -1702,7 +1702,7 @@ describe("endpoint rules", function()
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_nil(result, "expected error but got result")
         assert.is_not_nil(err, "expected error but got nil")
-        assert.are.equal("Invalid ARN: Unsupported resource type `accesspoint`. Expected: stream or channel", err)
+        assert.are.equal("Invalid ARN: Unsupported resource type `accesspoint`. Expected: stream, channel, or queue.", err)
     end)
 
     it("ResourceARN as ConsumerARN test: OperationType not set", function()
@@ -1938,7 +1938,7 @@ describe("endpoint rules", function()
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_nil(result, "expected error but got result")
         assert.is_not_nil(err, "expected error but got nil")
-        assert.are.equal("Invalid ARN: Unsupported resource type `accesspoint`. Expected: stream or channel", err)
+        assert.are.equal("Invalid ARN: Unsupported resource type `accesspoint`. Expected: stream, channel, or queue.", err)
     end)
 
     it("ResourceARN as ChannelARN test: Invalid ARN: Not Kinesis", function()
@@ -3039,6 +3039,58 @@ describe("endpoint rules", function()
         assert.are.equal("https://af4lwng4k01746835071.xyz.control-kinesis.us-west-2.amazonaws.com", result.url)
     end)
 
+    it("ResourceARN with queue type: basic control endpoint", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://myQueueId.control-kinesis-queues.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("ResourceARN with queue type: FIPS", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://myQueueId.control-kinesis-queues-fips.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("ResourceARN with queue type: DualStack", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = false,
+            UseDualStack = true,
+            OperationType = "control",
+            ResourceARN = "arn:aws:kinesis:us-west-2:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://myQueueId.control-kinesis-queues.us-west-2.api.aws", result.url)
+    end)
+
+    it("ResourceARN with channel type: basic control endpoint", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws:kinesis:us-east-1:298091445058:channel/apu0zt8ge6utbndxe",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://apu0zt8ge6utbndxe.control-kinesis.us-east-1.amazonaws.com", result.url)
+    end)
+
     it("Account Id with account id endpoint mode disabled", function()
         local params = {
             Region = "us-west-2",
@@ -3835,6 +3887,908 @@ describe("endpoint rules", function()
         local result, err = endpoint.resolve(ruleset, params)
         assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
         assert.are.equal("https://kinesis.us-west-2.amazonaws.com", result.url)
+    end)
+
+    it("QueueARN: basic endpoint resolution with control operation type", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://myQueueId.control-kinesis-queues.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("QueueARN: endpoint with FIPS", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://myQueueId.control-kinesis-queues-fips.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("QueueARN: endpoint with DualStack", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://myQueueId.control-kinesis-queues.us-east-1.api.aws", result.url)
+    end)
+
+    it("QueueARN: endpoint with FIPS and DualStack", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://myQueueId.control-kinesis-queues-fips.us-east-1.api.aws", result.url)
+    end)
+
+    it("QueueARN: data operation type", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "data",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-west-2:123456789012:queue/abc123def456",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://abc123def456.data-kinesis-queues.us-west-2.amazonaws.com", result.url)
+    end)
+
+    it("QueueARN: data operation type with FIPS", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "data",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/abc123def456",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://abc123def456.data-kinesis-queues-fips.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("QueueARN: data operation type with DualStack", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = false,
+            UseDualStack = true,
+            OperationType = "data",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-west-2:123456789012:queue/abc123def456",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://abc123def456.data-kinesis-queues.us-west-2.api.aws", result.url)
+    end)
+
+    it("QueueARN: VPCE endpoint override is respected as-is", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+            Endpoint = "https://my-vpce-xyz.vpce.amazonaws.com",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://my-vpce-xyz.vpce.amazonaws.com", result.url)
+    end)
+
+    it("Invalid QueueARN: wrong arn type", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:stream/test-stream",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: QueueARN only supports `queue` ARN types, found: `stream`.", err)
+    end)
+
+    it("Invalid QueueARN: missing queue id", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: Missing queue id.", err)
+    end)
+
+    it("Invalid QueueARN: non-kinesis service", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:sqs:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: The ARN was not for the Kinesis service, found: sqs.", err)
+    end)
+
+    it("Queue AccountId: basic endpoint with AccountId", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "preferred",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.control-kinesis-queues.us-east-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            metricValues = {
+            "O",
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("Queue AccountId: endpoint with FIPS", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "preferred",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.control-kinesis-queues-fips.us-east-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            metricValues = {
+            "O",
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("Queue AccountId: endpoint with DualStack", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = false,
+            UseDualStack = true,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "preferred",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.control-kinesis-queues.us-west-2.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            metricValues = {
+            "O",
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("Queue AccountId: endpoint with FIPS and DualStack", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "preferred",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.control-kinesis-queues-fips.us-east-1.api.aws", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            metricValues = {
+            "O",
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("QueueARN: regular endpoint override is respected as-is", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+            Endpoint = "https://kinesis-queues.us-east-1.amazonaws.com",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("Queue AccountId: disabled mode falls back to regional queue endpoint", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "disabled",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("Queue AccountId: disabled mode with FIPS falls back to regional queue FIPS endpoint", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "disabled",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues-fips.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("Queue AccountId: disabled mode with DualStack falls back to regional queue DualStack endpoint", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "disabled",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-east-1.api.aws", result.url)
+    end)
+
+    it("Queue AccountId: disabled mode with FIPS and DualStack falls back to regional queue FIPS DualStack endpoint", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "disabled",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues-fips.us-east-1.api.aws", result.url)
+    end)
+
+    it("ResourceARN with queue type: missing queue id errors", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws:kinesis:us-east-1:123456789012:queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: Missing queue id.", err)
+    end)
+
+    it("ResourceARN with channel type: missing channel id errors", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws:kinesis:us-east-1:123456789012:channel",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: Missing channel id.", err)
+    end)
+
+    it("ResourceARN with unsupported type: consumer type is rejected", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws:kinesis:us-east-1:123456789012:consumer/test-consumer",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: Unsupported resource type `consumer`. Expected: stream, channel, or queue.", err)
+    end)
+
+    it("QueueARN and StreamARN both set: StreamARN wins by rule ordering today (ResourceType is not yet authoritative on the stream path; revisit if a both-ARN API is introduced)", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            StreamARN = "arn:aws:kinesis:us-east-1:123:stream/test-stream",
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123.control-kinesis.us-east-1.amazonaws.com", result.url)
+    end)
+
+    it("QueueARN set but ResourceType absent: errors instead of misrouting to the default kinesis endpoint", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid Configuration: ResourceType must be \"queue\" when QueueARN is set.", err)
+    end)
+
+    it("QueueARN set but ResourceType is not queue:  errors instead of misrouting to the default kinesis endpoint", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "stream",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid Configuration: ResourceType must be \"queue\" when QueueARN is set.", err)
+    end)
+
+    it("AccountId without ResourceType: non-queue account endpoint is unchanged (no -queues suffix)", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "preferred",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://123456789012.control-kinesis.us-east-1.amazonaws.com", result.url)
+        assert.is_not_nil(result.properties, "missing properties")
+        local expected_props = {
+            metricValues = {
+            "O",
+        },
+        }
+        local function deep_eq(a, b)
+            if type(a) ~= type(b) then return false end
+            if type(a) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not deep_eq(v, b[k]) then return false end end
+            for k, _ in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        assert.is_true(deep_eq(result.properties, expected_props), "properties mismatch")
+    end)
+
+    it("Queue AccountId: required mode with no AccountId errors", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountIdEndpointMode = "required",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("AccountIdEndpointMode is required but no AccountID was provided or able to be loaded", err)
+    end)
+
+    it("QueueARN: OperationType not set errors", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            ResourceType = "queue",
+            QueueARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Operation Type is not set. Please contact service team for resolution.", err)
+    end)
+
+    it("QueueARN: aws-iso region falls back to regional queue endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("QueueARN: aws-iso-b region falls back to regional queue endpoint", function()
+        local params = {
+            Region = "us-isob-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws-iso-b:kinesis:us-isob-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-isob-east-1.sc2s.sgov.gov", result.url)
+    end)
+
+    it("Queue AccountId in aws-iso: disabled mode falls back to regional queue endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "disabled",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("ResourceARN with queue type in aws-iso: falls back to regional queue endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("ResourceARN with queue type in aws-iso-b: falls back to regional queue endpoint", function()
+        local params = {
+            Region = "us-isob-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso-b:kinesis:us-isob-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-isob-east-1.sc2s.sgov.gov", result.url)
+    end)
+
+    it("Queue AccountId in aws-iso: preferred mode falls back to regional queue endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "preferred",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("QueueARN: aws-iso region with FIPS falls back to regional queue FIPS endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues-fips.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("ResourceARN with queue type in aws-iso with FIPS: falls back to regional queue FIPS endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues-fips.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("QueueARN: aws-iso region with DualStack falls back to regional queue DualStack endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-iso-east-1.api.aws.ic.gov", result.url)
+    end)
+
+    it("QueueARN: aws-iso region with FIPS and DualStack falls back to regional queue FIPS DualStack endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues-fips.us-iso-east-1.api.aws.ic.gov", result.url)
+    end)
+
+    it("ResourceARN with queue type in aws-iso with DualStack: falls back to regional queue DualStack endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues.us-iso-east-1.api.aws.ic.gov", result.url)
+    end)
+
+    it("ResourceARN with queue type in aws-iso with FIPS and DualStack: falls back to regional queue FIPS DualStack endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues-fips.us-iso-east-1.api.aws.ic.gov", result.url)
+    end)
+
+    it("Queue AccountId in aws-iso: preferred mode with FIPS falls back to regional queue FIPS endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "preferred",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues-fips.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("Queue AccountId in aws-iso: disabled mode with FIPS falls back to regional queue FIPS endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            AccountId = "123456789012",
+            AccountIdEndpointMode = "disabled",
+            ResourceType = "queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-queues-fips.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("ResourceARN with channel type in aws-iso: falls back to default kinesis endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:channel/myChannelId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("ResourceARN with channel type in aws-iso with FIPS: falls back to default kinesis FIPS endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:channel/myChannelId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-fips.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("ChannelARN in aws-iso: falls back to default kinesis endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ChannelARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:channel/myChannelId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("ChannelARN in aws-iso with FIPS: falls back to default kinesis FIPS endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = true,
+            UseDualStack = false,
+            OperationType = "control",
+            ChannelARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:channel/myChannelId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-fips.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("ResourceARN queue in aws-iso: non-kinesis service should error", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:sqs:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: The ARN was not for the Kinesis service, found: sqs.", err)
+    end)
+
+    it("ResourceARN queue in aws-iso: partition mismatch should error", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Partition: aws from ARN doesn't match with partition name: aws-iso.", err)
+    end)
+
+    it("ResourceARN queue in aws-iso: missing queue id should error", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: Missing queue id.", err)
+    end)
+
+    it("ResourceARN queue in aws-iso: invalid account id should error", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:invalid..account:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: Invalid account id.", err)
+    end)
+
+    it("ResourceARN queue in aws-iso: OperationType not set should error", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Operation Type is not set. Please contact service team for resolution.", err)
+    end)
+
+    it("ResourceARN queue in aws-iso: invalid queue id should error", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:queue/invalid.queue.id",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Invalid ARN: Invalid queue id.", err)
+    end)
+
+    it("StreamARN in aws-iso with DualStack: falls back to default kinesis DualStack endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = true,
+            OperationType = "control",
+            StreamARN = "arn:aws-iso:kinesis:us-iso-east-1:123:stream/test-stream",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis.us-iso-east-1.api.aws.ic.gov", result.url)
+    end)
+
+    it("StreamARN in aws-iso with FIPS and DualStack: falls back to default kinesis FIPS DualStack endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            OperationType = "control",
+            StreamARN = "arn:aws-iso:kinesis:us-iso-east-1:123:stream/test-stream",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis-fips.us-iso-east-1.api.aws.ic.gov", result.url)
+    end)
+
+    it("StreamARN in aws-iso: missing ARN type falls back to default kinesis endpoint", function()
+        local params = {
+            Region = "us-iso-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            StreamARN = "arn:aws-iso:kinesis:us-iso-east-1:123456789012:",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://kinesis.us-iso-east-1.c2s.ic.gov", result.url)
+    end)
+
+    it("QueueARN: partition mismatch errors", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "control",
+            ResourceType = "queue",
+            QueueARN = "arn:aws-cn:kinesis:cn-north-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_nil(result, "expected error but got result")
+        assert.is_not_nil(err, "expected error but got nil")
+        assert.are.equal("Partition: aws-cn from ARN doesn't match with partition name: aws.", err)
+    end)
+
+    it("ResourceARN with queue type: FIPS and DualStack", function()
+        local params = {
+            Region = "us-east-1",
+            UseFIPS = true,
+            UseDualStack = true,
+            OperationType = "control",
+            ResourceARN = "arn:aws:kinesis:us-east-1:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://myQueueId.control-kinesis-queues-fips.us-east-1.api.aws", result.url)
+    end)
+
+    it("ResourceARN with queue type: data operation type", function()
+        local params = {
+            Region = "us-west-2",
+            UseFIPS = false,
+            UseDualStack = false,
+            OperationType = "data",
+            ResourceARN = "arn:aws:kinesis:us-west-2:123456789012:queue/myQueueId",
+        }
+        local result, err = endpoint.resolve(ruleset, params)
+        assert.is_not_nil(result, "expected endpoint but got error: " .. tostring(err))
+        assert.are.equal("https://myQueueId.data-kinesis-queues.us-west-2.amazonaws.com", result.url)
     end)
 
 end)

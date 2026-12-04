@@ -8,6 +8,12 @@ local record M
         message: string
     end
 
+    -- Contains the configuration details for a service of type AgentSpace that has been registered.
+    record RegisteredAgentSpaceServiceDetails
+        -- The Amazon Resource Name (ARN) of the IAM role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+        assumableRoleArn: string
+    end
+
     -- Details specific to a registered Azure DevOps service.
     record RegisteredAzureDevOpsServiceDetails
         -- The Azure DevOps Organization name associated with the service.
@@ -203,6 +209,8 @@ local record M
         remoteagent: RegisteredRemoteAgentDetails
         -- Remote A2A agent-specific service details (SigV4 auth).
         remoteagentsigv4: RegisteredRemoteAgentSigV4Details
+        -- The registered AgentSpace service details. This member is present when the associated or registered service is of type AgentSpace.
+        agentspace: RegisteredAgentSpaceServiceDetails
     end
 
     -- Details for completing OAuth authorization step.
@@ -215,6 +223,11 @@ local record M
     record AdditionalServiceRegistrationStep
         -- OAuth authorization step required.
         oauth: OAuthAdditionalStepDetails
+    end
+
+    enum AwsSourceMode
+        "standalone"
+        "organization"
     end
 
     enum AgentSpacePreferenceKey
@@ -239,11 +252,34 @@ local record M
         agentSpaceId: string
         -- The preferences configured on the agent space. Preferences that are not set take their default values.
         preferences: {string : boolean}
+        -- The Amazon Web Services source mode for the AgentSpace, indicating whether its Amazon Web Services source configuration targets an individual Amazon Web Services account or an Amazon Web Services Organization.
+        awsSourceMode: string
+    end
+
+    enum AgentSpaceRelationshipType
+        "lead"
+        "member"
+        "dependency"
+        "consumer"
+    end
+
+    -- Configuration for linking this AgentSpace to another AgentSpace. Specify the target AgentSpace and the type of relationship to establish.
+    record AgentSpaceConfiguration
+        -- The Amazon Resource Name (ARN) of the target AgentSpace resource to associate.
+        targetAgentSpaceArn: string
+        -- The type of relationship to establish with the target AgentSpace.
+        relationshipType: string
+        -- The name of the target AgentSpace resource.
+        targetAgentSpaceName: string
+        -- The description of the target AgentSpace resource.
+        targetAgentSpaceDescription: string
     end
 
     enum CapabilityType
         "RELEASE_READINESS_REVIEW"
         "RELEASE_READINESS_REVIEW_AUTOMATED_TESTING"
+        "CODE_CHANGE_RISK_ANALYSIS"
+        "CODE_CHANGE_RISK_ANALYSIS_AUTOMATED_TESTING"
     end
 
     enum TriggerEvent
@@ -295,6 +331,8 @@ local record M
         agentElevatedRoleArn: string
         -- Validation status of the agentElevatedRoleArn. Updated asynchronously after the customer registers an elevated role. Possible values: PENDING_CONFIRMATION (validation in progress), VALID (role validated), INVALID (validation failed).
         agentElevatedRoleArnStatus: string
+        -- The Amazon Resource Name (ARN) of the Organizations service-managed role that AIDevOps uses to deploy and manage resources across the accounts in your Amazon Web Services Organization.
+        serviceManagementRoleArn: string
     end
 
     -- Configuration for Azure subscription integration.
@@ -554,10 +592,62 @@ local record M
         agentElevatedRoleArnStatus: string
     end
 
+    enum OrgSourceAccountReasonCode
+        "accountSuspended"
+        "accountNotInScope"
+        "managementAccountNotSupported"
+        "stackInstanceInoperable"
+        "accessDenied"
+        "deploymentFailed"
+        "secondaryAccountLimitExceeded"
+    end
+
+    -- Describes an issue encountered while deploying or evaluating an Amazon Web Services Organization source configuration.
+    record OrgSourceIssue
+        -- A code that identifies the reason for the issue.
+        reasonCode: string
+        -- The number of accounts affected by this issue.
+        accountCount: number
+        -- The Amazon Web Services account IDs affected by this issue.
+        accountIds: {string}
+        -- A description of the issue.
+        message: string
+    end
+
+    -- Describes the current rollout state of an Amazon Web Services Organization source configuration, including the number of accounts that have been deployed to and any issues encountered during deployment.
+    record OrgSourceDeploymentState
+        -- The number of accounts in the targeted Amazon Web Services Organization or organizational unit that have successfully been deployed to.
+        deployedAccountCount: number
+        -- The issues encountered while deploying the source configuration across the accounts in the Amazon Web Services Organization.
+        issues: {OrgSourceIssue}
+        -- The timestamp of the most recent evaluation of the organization-wide deployment state.
+        lastEvaluatedAt: number
+    end
+
+    -- Identifies an Organizations organizational unit and its member accounts that are targeted for source monitoring.
+    record SourceAwsOrgUnit
+        -- The identifier of the Organizations organizational unit.
+        organizationalUnitId: string
+        -- The Amazon Web Services account IDs that belong to this organizational unit and are targeted for source monitoring.
+        accountIds: {string}
+    end
+
+    -- Configuration for Amazon Web Services Organization-wide source account integration. Use this configuration to monitor Amazon Web Services resources across multiple accounts within an organization or within targeted organizational units.
+    record SourceAwsOrgConfiguration
+        -- The account type for this configuration. For Amazon Web Services Organization-level configurations, this value is source.
+        accountType: string
+        -- The organizational units within the Amazon Web Services Organization that are targeted for source monitoring.
+        organizationalUnit: SourceAwsOrgUnit
+        -- The current deployment state of the Amazon Web Services Organization-wide source configuration.
+        deploymentState: OrgSourceDeploymentState
+    end
+
     -- Union of all supported service configuration types. Each service has its own specific configuration structure.
     record ServiceConfiguration
         -- AWS source account configuration for monitoring resources.
         sourceAws: SourceAwsConfiguration
+        -- The Amazon Web Services Organization source configuration used to monitor resources across an entire Amazon Web Services Organization or specified organizational units.
+        sourceAwsOrg: SourceAwsOrgConfiguration
         -- AWS monitor account configuration.
         aws: AWSConfiguration
         -- GitHub repository integration configuration.
@@ -596,6 +686,8 @@ local record M
         remoteagentsigv4: RemoteAgentSigV4Configuration
         -- The configuration for connecting a Microsoft Teams team to the DevOps Agent service.
         msteams: MSTeamsConfiguration
+        -- The configuration for a service of type AgentSpace. Specify this configuration when associating or registering another AgentSpace as a service.
+        agentspace: AgentSpaceConfiguration
         -- Release management network environment configuration
         releaseManagement: ReleaseManagementConfiguration
     end
@@ -660,10 +752,16 @@ local record M
         webhook: GenericWebhook
     end
 
+    enum ConflictExceptionReason
+        "CHAT_ARCHIVED"
+    end
+
     -- The request conflicts with the current state of the resource.
     record ConflictException
         -- Detailed error message describing the conflict.
         message: string
+        -- A machine-readable reason code that explains why the request conflicted with the current state of the resource. For example, CHAT_ARCHIVED indicates that the request acted on a chat that is archived. This field is absent when no specific reason applies.
+        reason: string
     end
 
     -- This exception is thrown when the content size exceeds the allowed limit.
@@ -830,6 +928,8 @@ local record M
         tags: {string : string}
         -- The preferences to configure on the agent space. Preferences not provided take their default values.
         preferences: {string : boolean}
+        -- Specifies whether the AgentSpace's Amazon Web Services source configuration targets an individual Amazon Web Services account or an Amazon Web Services Organization.
+        awsSourceMode: string
     end
 
     -- Output containing the newly created AgentSpace.
@@ -1010,6 +1110,8 @@ local record M
         locale: string
         -- The preferences to configure on the agent space. When provided, this replaces the full set of configured preferences; preferences not included revert to their default values. When omitted, the current preferences are left unchanged.
         preferences: {string : boolean}
+        -- Specifies whether the AgentSpace's Amazon Web Services source configuration targets an individual Amazon Web Services account or an Amazon Web Services Organization. Use this parameter to switch an existing AgentSpace between source modes.
+        awsSourceMode: string
     end
 
     -- Output containing the updated AgentSpace.
@@ -1030,6 +1132,12 @@ local record M
         -- The unique identifier of the AgentSpace
         agentSpaceId: string
         idp: IdpAuthConfiguration
+    end
+
+    -- Contains the service details for an AgentSpace integration, including the role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+    record AgentSpaceServiceDetails
+        -- The Amazon Resource Name (ARN) of the IAM role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+        assumableRoleArn: string
     end
 
     enum ApprovalActionType
@@ -1177,6 +1285,11 @@ local record M
         toolUse: any
     end
 
+    enum ChatArchiveStatus
+        "ACTIVE"
+        "ARCHIVED"
+    end
+
     -- A single chat execution summary
     record ChatExecution
         -- The unique identifier for the execution
@@ -1187,6 +1300,8 @@ local record M
         updatedAt: number
         -- Summary or title of the chat
         summary: string
+        -- Indicates whether the chat execution is archived or active.
+        archiveStatus: string
     end
 
     -- Request structure for creating a new asset
@@ -1258,6 +1373,7 @@ local record M
         "EVALUATION"
         "RELEASE_READINESS_REVIEW"
         "RELEASE_TESTING"
+        "CODE_CHANGE_RISK_ANALYSIS"
     end
 
     -- Request structure for creating a new backlog task
@@ -1791,6 +1907,26 @@ local record M
         task: Task
     end
 
+    record GetChatInput
+        -- The unique identifier of the agent space that contains the chat execution.
+        agentSpaceId: string
+        -- The unique identifier of the chat execution to retrieve.
+        executionId: string
+    end
+
+    record GetChatOutput
+        -- The unique identifier of the chat execution.
+        executionId: string
+        -- The summary of the chat execution.
+        summary: string
+        -- The date and time at which the chat execution was created.
+        createdAt: number
+        -- The date and time at which the chat execution was last updated.
+        updatedAt: number
+        -- Indicates whether the chat execution is archived or active.
+        archiveStatus: string
+    end
+
     -- Request structure for retrieving a specific recommendation
     record GetRecommendationInput
         -- The unique identifier for the agent space containing the recommendation
@@ -2020,6 +2156,8 @@ local record M
         maxResults: number
         -- Token for pagination
         nextToken: string
+        -- The archive status to filter by. Use this parameter to list only archived chat executions or only active ones.
+        archiveStatus: string
     end
 
     -- Response structure for listing chats
@@ -2578,6 +2716,7 @@ local record M
         "mcpserversigv4"
         "remoteagent"
         "remoteagentsigv4"
+        "agentspace"
     end
 
     -- Represents a registered service with its configuration and accessible resources.
@@ -2641,6 +2780,7 @@ local record M
         "mcpserversigv4"
         "remoteagent"
         "remoteagentsigv4"
+        "agentspace"
     end
 
     -- OAuth client credentials configuration for Dynatrace.
@@ -3000,6 +3140,8 @@ local record M
         remoteagent: RemoteAgentServiceDetails
         -- Remote A2A agent service details (SigV4 auth).
         remoteagentsigv4: RemoteAgentSigV4ServiceDetails
+        -- The service-specific configuration details to use when registering a service of type AgentSpace.
+        agentspace: AgentSpaceServiceDetails
     end
 
     -- Input for registering a new service with the platform.
@@ -3139,6 +3281,30 @@ local record M
     record UpdateBacklogTaskOutput
         -- The updated task object
         task: Task
+    end
+
+    record UpdateChatInput
+        -- The unique identifier of the agent space that contains the chat execution to update.
+        agentSpaceId: string
+        -- The unique identifier of the chat execution to update.
+        executionId: string
+        -- The new summary to set for the chat execution.
+        summary: string
+        -- The archive status to set for the chat execution. Use this parameter to archive the chat execution, hiding it from the default chat list, or to unarchive it, restoring it to the default chat list.
+        archiveStatus: string
+        -- A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request, the service ignores the request, but does not return an error.
+        clientToken: string
+    end
+
+    record UpdateChatOutput
+        -- The unique identifier of the updated chat execution.
+        executionId: string
+        -- The summary of the chat execution after the update.
+        summary: string
+        -- The date and time at which the chat execution was last updated.
+        updatedAt: number
+        -- The archive status of the chat execution after the update.
+        archiveStatus: string
     end
 
     -- Schedule configuration for updating goal evaluations

@@ -4,6 +4,24 @@ local paginator = require("smithy.paginator")
 
 local M = {}
 
+--- Returns a page iterator for listChannelContracts.
+function M.pages_list_channel_contracts(client, input)
+    return paginator.pages(client, "listChannelContracts", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listChannelContracts.
+function M.items_list_channel_contracts(client, input)
+    return paginator.items(client, "listChannelContracts", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
 --- Returns a page iterator for listChannelHandshakes.
 function M.pages_list_channel_handshakes(client, input)
     return paginator.pages(client, "listChannelHandshakes", input, {

@@ -18,15 +18,27 @@ M.Subscribers = schema.new({ type = "list", list_member = M.Subscriber })
 
 M.ActionHistories = schema.new({ type = "list", list_member = M.ActionHistory })
 
+M.MetricsFilter = schema.new({ type = "list", list_member = prelude.String })
+
 M.Actions = schema.new({ type = "list", list_member = M.Action })
 
 M.BudgetNotificationsForAccountList = schema.new({ type = "list", list_member = M.BudgetNotificationsForAccount })
 
 M.Budgets = schema.new({ type = "list", list_member = M.Budget })
 
+M.GroupDefinitions = schema.new({ type = "list", list_member = M.GroupDefinition })
+
+M.BudgetLimitDimensions = schema.new({ type = "list", list_member = M.BudgetLimitDimension })
+
+M.SpendGroupList = schema.new({ type = "list", list_member = M.SpendGroup })
+
+M.PerBudgetSpendItemList = schema.new({ type = "list", list_member = M.PerBudgetSpendItem })
+
 M.Notifications = schema.new({ type = "list", list_member = M.Notification })
 
 M.ResourceTagKeyList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SpendAttributions = schema.new({ type = "list", list_member = prelude.String })
 
 M.PlannedBudgetLimits = schema.new({ type = "map", map_key = prelude.String, map_value = M.Spend })
 
@@ -36,9 +48,9 @@ M.Metrics = schema.new({ type = "list", list_member = prelude.String })
 
 M.BudgetedAndActualAmountsList = schema.new({ type = "list", list_member = M.BudgetedAndActualAmounts })
 
-M.DimensionValues = schema.new({ type = "list", list_member = prelude.String })
-
 M.Expressions = schema.new({ type = "list", list_member = M.Expression })
+
+M.DimensionValues = schema.new({ type = "list", list_member = prelude.String })
 
 M.Roles = schema.new({ type = "list", list_member = prelude.String })
 
@@ -53,6 +65,10 @@ M.InstanceIds = schema.new({ type = "list", list_member = prelude.String })
 M.Values = schema.new({ type = "list", list_member = prelude.String })
 
 M.MatchOptions = schema.new({ type = "list", list_member = prelude.String })
+
+M.IdentityCenterAttributeValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SpendGroupKeys = schema.new({ type = "list", list_member = prelude.String })
 
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
@@ -88,6 +104,22 @@ M.ActionThreshold = schema.new({
             id = id.from(_N, "ActionThreshold", "ActionThresholdType"),
             type = "string",
             name = "ActionThresholdType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BlockServiceActionDefinition = schema.new({
+    id = id.from(_N, "BlockServiceActionDefinition"),
+    type = "structure",
+    members = {
+        Service = schema.new({
+            id = id.from(_N, "BlockServiceActionDefinition", "Service"),
+            type = "string",
+            name = "Service",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -218,6 +250,13 @@ M.Definition = schema.new({
             name = "SsmActionDefinition",
             target_id = id.from(_N, "SsmActionDefinition"),
             target = M.SsmActionDefinition,
+        }),
+        BlockServiceActionDefinition = schema.new({
+            id = id.from(_N, "Definition", "BlockServiceActionDefinition"),
+            type = "structure",
+            name = "BlockServiceActionDefinition",
+            target_id = id.from(_N, "BlockServiceActionDefinition"),
+            target = M.BlockServiceActionDefinition,
         }),
     },
 })
@@ -509,6 +548,31 @@ M.Spend = schema.new({
     },
 })
 
+M.BudgetLimitDimension = schema.new({
+    id = id.from(_N, "BudgetLimitDimension"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "BudgetLimitDimension", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Key = schema.new({
+            id = id.from(_N, "BudgetLimitDimension", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CalculatedSpend = schema.new({
     id = id.from(_N, "CalculatedSpend"),
     type = "structure",
@@ -666,6 +730,36 @@ M.ExpressionDimensionValues = schema.new({
     },
 })
 
+M.IdentityCenterAttributeValues = schema.new({
+    id = id.from(_N, "IdentityCenterAttributeValues"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "IdentityCenterAttributeValues", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "IdentityCenterAttributeValues", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        MatchOptions = schema.new({
+            id = id.from(_N, "IdentityCenterAttributeValues", "MatchOptions"),
+            type = "list",
+            name = "MatchOptions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
 M.ProductAttributeValues = schema.new({
     id = id.from(_N, "ProductAttributeValues"),
     type = "structure",
@@ -748,6 +842,38 @@ M.HealthStatus = schema.new({
     },
 })
 
+M.SpendSummary = schema.new({
+    id = id.from(_N, "SpendSummary"),
+    type = "structure",
+    members = {
+        PrincipalsWithSpend = schema.new({
+            id = id.from(_N, "SpendSummary", "PrincipalsWithSpend"),
+            type = "integer",
+            name = "PrincipalsWithSpend",
+            target_id = prelude.Integer.id,
+        }),
+        LimitsReached = schema.new({
+            id = id.from(_N, "SpendSummary", "LimitsReached"),
+            type = "integer",
+            name = "LimitsReached",
+            target_id = prelude.Integer.id,
+        }),
+        TotalSpend = schema.new({
+            id = id.from(_N, "SpendSummary", "TotalSpend"),
+            type = "structure",
+            name = "TotalSpend",
+            target_id = id.from(_N, "Spend"),
+            target = M.Spend,
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "SpendSummary", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
 M.TimePeriod = schema.new({
     id = id.from(_N, "TimePeriod"),
     type = "structure",
@@ -810,6 +936,12 @@ M.Notification = schema.new({
             type = "string",
             name = "NotificationState",
             target_id = prelude.String.id,
+        }),
+        InAlarmCount = schema.new({
+            id = id.from(_N, "Notification", "InAlarmCount"),
+            type = "integer",
+            name = "InAlarmCount",
+            target_id = prelude.Integer.id,
         }),
     },
 })
@@ -1637,6 +1769,13 @@ M.DescribeBudgetActionsForAccountInput = schema.new({
             name = "NextToken",
             target_id = prelude.String.id,
         }),
+        Metrics = schema.new({
+            id = id.from(_N, "DescribeBudgetActionsForAccountInput", "Metrics"),
+            type = "list",
+            name = "Metrics",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
     },
 })
 
@@ -1747,6 +1886,13 @@ M.DescribeBudgetNotificationsForAccountInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+        }),
+        Metrics = schema.new({
+            id = id.from(_N, "DescribeBudgetNotificationsForAccountInput", "Metrics"),
+            type = "list",
+            name = "Metrics",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
     },
 })
@@ -1909,6 +2055,277 @@ M.DescribeBudgetsInput = schema.new({
             type = "boolean",
             name = "ShowFilterExpression",
             target_id = prelude.Boolean.id,
+        }),
+        Metrics = schema.new({
+            id = id.from(_N, "DescribeBudgetsInput", "Metrics"),
+            type = "list",
+            name = "Metrics",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.GroupDefinition = schema.new({
+    id = id.from(_N, "GroupDefinition"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "GroupDefinition", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Key = schema.new({
+            id = id.from(_N, "GroupDefinition", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SpendGroup = schema.new({
+    id = id.from(_N, "SpendGroup"),
+    type = "structure",
+    members = {
+        Keys = schema.new({
+            id = id.from(_N, "SpendGroup", "Keys"),
+            type = "list",
+            name = "Keys",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Spend = schema.new({
+            id = id.from(_N, "SpendGroup", "Spend"),
+            type = "structure",
+            name = "Spend",
+            target_id = id.from(_N, "Spend"),
+            target = M.Spend,
+        }),
+        LimitStatus = schema.new({
+            id = id.from(_N, "SpendGroup", "LimitStatus"),
+            type = "string",
+            name = "LimitStatus",
+            target_id = prelude.String.id,
+        }),
+        LastUsageTime = schema.new({
+            id = id.from(_N, "SpendGroup", "LastUsageTime"),
+            type = "timestamp",
+            name = "LastUsageTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.DescribeBudgetSpendOutput = schema.new({
+    id = id.from(_N, "DescribeBudgetSpendResponse"),
+    type = "structure",
+    members = {
+        BudgetLimit = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendOutput", "BudgetLimit"),
+            type = "structure",
+            name = "BudgetLimit",
+            target_id = id.from(_N, "Spend"),
+            target = M.Spend,
+        }),
+        BudgetLimitDimensions = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendOutput", "BudgetLimitDimensions"),
+            type = "list",
+            name = "BudgetLimitDimensions",
+            target_id = prelude.Document.id,
+            list_member = M.BudgetLimitDimension,
+        }),
+        GroupDefinitions = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendOutput", "GroupDefinitions"),
+            type = "list",
+            name = "GroupDefinitions",
+            target_id = prelude.Document.id,
+            list_member = M.GroupDefinition,
+        }),
+        SpendByGroup = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendOutput", "SpendByGroup"),
+            type = "list",
+            name = "SpendByGroup",
+            target_id = prelude.Document.id,
+            list_member = M.SpendGroup,
+        }),
+        TimePeriod = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendOutput", "TimePeriod"),
+            type = "structure",
+            name = "TimePeriod",
+            target_id = id.from(_N, "TimePeriod"),
+            target = M.TimePeriod,
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendOutput", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SpendPrincipal = schema.new({
+    id = id.from(_N, "SpendPrincipal"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "SpendPrincipal", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "SpendPrincipal", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DescribeBudgetSpendForPrincipalInput = schema.new({
+    id = id.from(_N, "DescribeBudgetSpendForPrincipalRequest"),
+    type = "structure",
+    members = {
+        AccountId = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendForPrincipalInput", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Principal = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendForPrincipalInput", "Principal"),
+            type = "structure",
+            name = "Principal",
+            target_id = id.from(_N, "SpendPrincipal"),
+            target = M.SpendPrincipal,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendForPrincipalInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendForPrincipalInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PerBudgetSpendItem = schema.new({
+    id = id.from(_N, "PerBudgetSpendItem"),
+    type = "structure",
+    members = {
+        BudgetName = schema.new({
+            id = id.from(_N, "PerBudgetSpendItem", "BudgetName"),
+            type = "string",
+            name = "BudgetName",
+            target_id = prelude.String.id,
+        }),
+        BudgetLimit = schema.new({
+            id = id.from(_N, "PerBudgetSpendItem", "BudgetLimit"),
+            type = "structure",
+            name = "BudgetLimit",
+            target_id = id.from(_N, "Spend"),
+            target = M.Spend,
+        }),
+        TimePeriod = schema.new({
+            id = id.from(_N, "PerBudgetSpendItem", "TimePeriod"),
+            type = "structure",
+            name = "TimePeriod",
+            target_id = id.from(_N, "TimePeriod"),
+            target = M.TimePeriod,
+        }),
+        Spend = schema.new({
+            id = id.from(_N, "PerBudgetSpendItem", "Spend"),
+            type = "structure",
+            name = "Spend",
+            target_id = id.from(_N, "Spend"),
+            target = M.Spend,
+        }),
+        LimitStatus = schema.new({
+            id = id.from(_N, "PerBudgetSpendItem", "LimitStatus"),
+            type = "string",
+            name = "LimitStatus",
+            target_id = prelude.String.id,
+        }),
+        LastUsageTime = schema.new({
+            id = id.from(_N, "PerBudgetSpendItem", "LastUsageTime"),
+            type = "timestamp",
+            name = "LastUsageTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        BudgetLimitDimensions = schema.new({
+            id = id.from(_N, "PerBudgetSpendItem", "BudgetLimitDimensions"),
+            type = "list",
+            name = "BudgetLimitDimensions",
+            target_id = prelude.Document.id,
+            list_member = M.BudgetLimitDimension,
+        }),
+        LastUpdatedTime = schema.new({
+            id = id.from(_N, "PerBudgetSpendItem", "LastUpdatedTime"),
+            type = "timestamp",
+            name = "LastUpdatedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        Keys = schema.new({
+            id = id.from(_N, "PerBudgetSpendItem", "Keys"),
+            type = "list",
+            name = "Keys",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.DescribeBudgetSpendForPrincipalOutput = schema.new({
+    id = id.from(_N, "DescribeBudgetSpendForPrincipalResponse"),
+    type = "structure",
+    members = {
+        SpendByBudget = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendForPrincipalOutput", "SpendByBudget"),
+            type = "list",
+            name = "SpendByBudget",
+            target_id = prelude.Document.id,
+            list_member = M.PerBudgetSpendItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendForPrincipalOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -2480,6 +2897,13 @@ M.Expression = schema.new({
             target_id = id.from(_N, "ExpressionDimensionValues"),
             target = M.ExpressionDimensionValues,
         }),
+        IdentityCenterAttributes = schema.new({
+            id = id.from(_N, "Expression", "IdentityCenterAttributes"),
+            type = "structure",
+            name = "IdentityCenterAttributes",
+            target_id = id.from(_N, "IdentityCenterAttributeValues"),
+            target = M.IdentityCenterAttributeValues,
+        }),
         Tags = schema.new({
             id = id.from(_N, "Expression", "Tags"),
             type = "structure",
@@ -2523,6 +2947,20 @@ M.Budget = schema.new({
             name = "BudgetLimit",
             target_id = id.from(_N, "Spend"),
             target = M.Spend,
+        }),
+        BudgetLimitDimensions = schema.new({
+            id = id.from(_N, "Budget", "BudgetLimitDimensions"),
+            type = "list",
+            name = "BudgetLimitDimensions",
+            target_id = prelude.Document.id,
+            list_member = M.BudgetLimitDimension,
+        }),
+        SpendAttributions = schema.new({
+            id = id.from(_N, "Budget", "SpendAttributions"),
+            type = "list",
+            name = "SpendAttributions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
         PlannedBudgetLimits = schema.new({
             id = id.from(_N, "Budget", "PlannedBudgetLimits"),
@@ -2619,6 +3057,13 @@ M.Budget = schema.new({
             target_id = id.from(_N, "HealthStatus"),
             target = M.HealthStatus,
         }),
+        SpendSummary = schema.new({
+            id = id.from(_N, "Budget", "SpendSummary"),
+            type = "structure",
+            name = "SpendSummary",
+            target_id = id.from(_N, "SpendSummary"),
+            target = M.SpendSummary,
+        }),
     },
 })
 
@@ -2685,6 +3130,57 @@ M.BudgetPerformanceHistory = schema.new({
             name = "Metrics",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+    },
+})
+
+M.DescribeBudgetSpendInput = schema.new({
+    id = id.from(_N, "DescribeBudgetSpendRequest"),
+    type = "structure",
+    members = {
+        AccountId = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendInput", "AccountId"),
+            type = "string",
+            name = "AccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BudgetName = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendInput", "BudgetName"),
+            type = "string",
+            name = "BudgetName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        GroupBy = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendInput", "GroupBy"),
+            type = "list",
+            name = "GroupBy",
+            target_id = prelude.Document.id,
+            list_member = M.GroupDefinition,
+        }),
+        FilterExpression = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendInput", "FilterExpression"),
+            type = "structure",
+            name = "FilterExpression",
+            target_id = id.from(_N, "Expression"),
+            target = M.Expression,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeBudgetSpendInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3003,6 +3499,28 @@ M.DescribeBudgets = schema.operation({
     id = id.from("com.amazonaws.budgets", "DescribeBudgets"),
     input = M.DescribeBudgetsInput,
     output = M.DescribeBudgetsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeBudgetSpend = schema.operation({
+    id = id.from("com.amazonaws.budgets", "DescribeBudgetSpend"),
+    input = M.DescribeBudgetSpendInput,
+    output = M.DescribeBudgetSpendOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeBudgetSpendForPrincipal = schema.operation({
+    id = id.from("com.amazonaws.budgets", "DescribeBudgetSpendForPrincipal"),
+    input = M.DescribeBudgetSpendForPrincipalInput,
+    output = M.DescribeBudgetSpendForPrincipalOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

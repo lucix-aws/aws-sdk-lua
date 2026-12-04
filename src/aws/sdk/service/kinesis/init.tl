@@ -18,17 +18,22 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    acknowledgeDeadLetterQueueRecords: function(Client, types.AcknowledgeDeadLetterQueueRecordsInput, ? base_client.InvokeOptions): async.Operation<types.AcknowledgeDeadLetterQueueRecordsOutput>
+    acknowledgeQueueRecords: function(Client, types.AcknowledgeQueueRecordsInput, ? base_client.InvokeOptions): async.Operation<types.AcknowledgeQueueRecordsOutput>
     addTagsToStream: function(Client, types.AddTagsToStreamInput, ? base_client.InvokeOptions): async.Operation<types.AddTagsToStreamOutput>
     createChannel: function(Client, types.CreateChannelInput, ? base_client.InvokeOptions): async.Operation<types.CreateChannelOutput>
+    createQueue: function(Client, types.CreateQueueInput, ? base_client.InvokeOptions): async.Operation<types.CreateQueueOutput>
     createStream: function(Client, types.CreateStreamInput, ? base_client.InvokeOptions): async.Operation<types.CreateStreamOutput>
     decreaseStreamRetentionPeriod: function(Client, types.DecreaseStreamRetentionPeriodInput, ? base_client.InvokeOptions): async.Operation<types.DecreaseStreamRetentionPeriodOutput>
     deleteChannel: function(Client, types.DeleteChannelInput, ? base_client.InvokeOptions): async.Operation<types.DeleteChannelOutput>
+    deleteQueue: function(Client, types.DeleteQueueInput, ? base_client.InvokeOptions): async.Operation<types.DeleteQueueOutput>
     deleteResourcePolicy: function(Client, types.DeleteResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteResourcePolicyOutput>
     deleteStream: function(Client, types.DeleteStreamInput, ? base_client.InvokeOptions): async.Operation<types.DeleteStreamOutput>
     deregisterStreamConsumer: function(Client, types.DeregisterStreamConsumerInput, ? base_client.InvokeOptions): async.Operation<types.DeregisterStreamConsumerOutput>
     describeAccountSettings: function(Client, types.DescribeAccountSettingsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAccountSettingsOutput>
     describeChannel: function(Client, types.DescribeChannelInput, ? base_client.InvokeOptions): async.Operation<types.DescribeChannelOutput>
     describeLimits: function(Client, types.DescribeLimitsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeLimitsOutput>
+    describeQueue: function(Client, types.DescribeQueueInput, ? base_client.InvokeOptions): async.Operation<types.DescribeQueueOutput>
     describeStream: function(Client, types.DescribeStreamInput, ? base_client.InvokeOptions): async.Operation<types.DescribeStreamOutput>
     describeStreamConsumer: function(Client, types.DescribeStreamConsumerInput, ? base_client.InvokeOptions): async.Operation<types.DescribeStreamConsumerOutput>
     describeStreamSummary: function(Client, types.DescribeStreamSummaryInput, ? base_client.InvokeOptions): async.Operation<types.DescribeStreamSummaryOutput>
@@ -39,6 +44,7 @@ local record Client
     getShardIterator: function(Client, types.GetShardIteratorInput, ? base_client.InvokeOptions): async.Operation<types.GetShardIteratorOutput>
     increaseStreamRetentionPeriod: function(Client, types.IncreaseStreamRetentionPeriodInput, ? base_client.InvokeOptions): async.Operation<types.IncreaseStreamRetentionPeriodOutput>
     listChannels: function(Client, types.ListChannelsInput, ? base_client.InvokeOptions): async.Operation<types.ListChannelsOutput>
+    listQueues: function(Client, types.ListQueuesInput, ? base_client.InvokeOptions): async.Operation<types.ListQueuesOutput>
     listShards: function(Client, types.ListShardsInput, ? base_client.InvokeOptions): async.Operation<types.ListShardsOutput>
     listStreamConsumers: function(Client, types.ListStreamConsumersInput, ? base_client.InvokeOptions): async.Operation<types.ListStreamConsumersOutput>
     listStreams: function(Client, types.ListStreamsInput, ? base_client.InvokeOptions): async.Operation<types.ListStreamsOutput>
@@ -48,8 +54,11 @@ local record Client
     putRecord: function(Client, types.PutRecordInput, ? base_client.InvokeOptions): async.Operation<types.PutRecordOutput>
     putRecords: function(Client, types.PutRecordsInput, ? base_client.InvokeOptions): async.Operation<types.PutRecordsOutput>
     putResourcePolicy: function(Client, types.PutResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
+    receiveDeadLetterQueueRecords: function(Client, types.ReceiveDeadLetterQueueRecordsInput, ? base_client.InvokeOptions): async.Operation<types.ReceiveDeadLetterQueueRecordsOutput>
+    receiveQueueRecords: function(Client, types.ReceiveQueueRecordsInput, ? base_client.InvokeOptions): async.Operation<types.ReceiveQueueRecordsOutput>
     registerStreamConsumer: function(Client, types.RegisterStreamConsumerInput, ? base_client.InvokeOptions): async.Operation<types.RegisterStreamConsumerOutput>
     removeTagsFromStream: function(Client, types.RemoveTagsFromStreamInput, ? base_client.InvokeOptions): async.Operation<types.RemoveTagsFromStreamOutput>
+    restoreDeadLetterQueueRecords: function(Client, types.RestoreDeadLetterQueueRecordsInput, ? base_client.InvokeOptions): async.Operation<types.RestoreDeadLetterQueueRecordsOutput>
     splitShard: function(Client, types.SplitShardInput, ? base_client.InvokeOptions): async.Operation<types.SplitShardOutput>
     startStreamEncryption: function(Client, types.StartStreamEncryptionInput, ? base_client.InvokeOptions): async.Operation<types.StartStreamEncryptionOutput>
     stopStreamEncryption: function(Client, types.StopStreamEncryptionInput, ? base_client.InvokeOptions): async.Operation<types.StopStreamEncryptionOutput>
@@ -58,7 +67,10 @@ local record Client
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateAccountSettings: function(Client, types.UpdateAccountSettingsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAccountSettingsOutput>
     updateChannel: function(Client, types.UpdateChannelInput, ? base_client.InvokeOptions): async.Operation<types.UpdateChannelOutput>
+    updateDeadLetterQueueRecordsVisibility: function(Client, types.UpdateDeadLetterQueueRecordsVisibilityInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDeadLetterQueueRecordsVisibilityOutput>
     updateMaxRecordSize: function(Client, types.UpdateMaxRecordSizeInput, ? base_client.InvokeOptions): async.Operation<types.UpdateMaxRecordSizeOutput>
+    updateQueue: function(Client, types.UpdateQueueInput, ? base_client.InvokeOptions): async.Operation<types.UpdateQueueOutput>
+    updateQueueRecordsVisibility: function(Client, types.UpdateQueueRecordsVisibilityInput, ? base_client.InvokeOptions): async.Operation<types.UpdateQueueRecordsVisibilityOutput>
     updateShardCount: function(Client, types.UpdateShardCountInput, ? base_client.InvokeOptions): async.Operation<types.UpdateShardCountOutput>
     updateStreamMode: function(Client, types.UpdateStreamModeInput, ? base_client.InvokeOptions): async.Operation<types.UpdateStreamModeOutput>
     updateStreamRecordDistributionStrategy: function(Client, types.UpdateStreamRecordDistributionStrategyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateStreamRecordDistributionStrategyOutput>
@@ -107,12 +119,24 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:acknowledgeDeadLetterQueueRecords(input: types.AcknowledgeDeadLetterQueueRecordsInput, options?: base_client.InvokeOptions): async.Operation<types.AcknowledgeDeadLetterQueueRecordsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AcknowledgeDeadLetterQueueRecords as schema.OperationSchema, input, options) as async.Operation<types.AcknowledgeDeadLetterQueueRecordsOutput>
+end
+
+function C:acknowledgeQueueRecords(input: types.AcknowledgeQueueRecordsInput, options?: base_client.InvokeOptions): async.Operation<types.AcknowledgeQueueRecordsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AcknowledgeQueueRecords as schema.OperationSchema, input, options) as async.Operation<types.AcknowledgeQueueRecordsOutput>
+end
+
 function C:addTagsToStream(input: types.AddTagsToStreamInput, options?: base_client.InvokeOptions): async.Operation<types.AddTagsToStreamOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AddTagsToStream as schema.OperationSchema, input, options) as async.Operation<types.AddTagsToStreamOutput>
 end
 
 function C:createChannel(input: types.CreateChannelInput, options?: base_client.InvokeOptions): async.Operation<types.CreateChannelOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateChannel as schema.OperationSchema, input, options) as async.Operation<types.CreateChannelOutput>
+end
+
+function C:createQueue(input: types.CreateQueueInput, options?: base_client.InvokeOptions): async.Operation<types.CreateQueueOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateQueue as schema.OperationSchema, input, options) as async.Operation<types.CreateQueueOutput>
 end
 
 function C:createStream(input: types.CreateStreamInput, options?: base_client.InvokeOptions): async.Operation<types.CreateStreamOutput>
@@ -125,6 +149,10 @@ end
 
 function C:deleteChannel(input: types.DeleteChannelInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteChannelOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteChannel as schema.OperationSchema, input, options) as async.Operation<types.DeleteChannelOutput>
+end
+
+function C:deleteQueue(input: types.DeleteQueueInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteQueueOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteQueue as schema.OperationSchema, input, options) as async.Operation<types.DeleteQueueOutput>
 end
 
 function C:deleteResourcePolicy(input: types.DeleteResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteResourcePolicyOutput>
@@ -149,6 +177,10 @@ end
 
 function C:describeLimits(input: types.DescribeLimitsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeLimitsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeLimits as schema.OperationSchema, input, options) as async.Operation<types.DescribeLimitsOutput>
+end
+
+function C:describeQueue(input: types.DescribeQueueInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeQueueOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeQueue as schema.OperationSchema, input, options) as async.Operation<types.DescribeQueueOutput>
 end
 
 function C:describeStream(input: types.DescribeStreamInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeStreamOutput>
@@ -191,6 +223,10 @@ function C:listChannels(input: types.ListChannelsInput, options?: base_client.In
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListChannels as schema.OperationSchema, input, options) as async.Operation<types.ListChannelsOutput>
 end
 
+function C:listQueues(input: types.ListQueuesInput, options?: base_client.InvokeOptions): async.Operation<types.ListQueuesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListQueues as schema.OperationSchema, input, options) as async.Operation<types.ListQueuesOutput>
+end
+
 function C:listShards(input: types.ListShardsInput, options?: base_client.InvokeOptions): async.Operation<types.ListShardsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListShards as schema.OperationSchema, input, options) as async.Operation<types.ListShardsOutput>
 end
@@ -227,12 +263,24 @@ function C:putResourcePolicy(input: types.PutResourcePolicyInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.PutResourcePolicyOutput>
 end
 
+function C:receiveDeadLetterQueueRecords(input: types.ReceiveDeadLetterQueueRecordsInput, options?: base_client.InvokeOptions): async.Operation<types.ReceiveDeadLetterQueueRecordsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ReceiveDeadLetterQueueRecords as schema.OperationSchema, input, options) as async.Operation<types.ReceiveDeadLetterQueueRecordsOutput>
+end
+
+function C:receiveQueueRecords(input: types.ReceiveQueueRecordsInput, options?: base_client.InvokeOptions): async.Operation<types.ReceiveQueueRecordsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ReceiveQueueRecords as schema.OperationSchema, input, options) as async.Operation<types.ReceiveQueueRecordsOutput>
+end
+
 function C:registerStreamConsumer(input: types.RegisterStreamConsumerInput, options?: base_client.InvokeOptions): async.Operation<types.RegisterStreamConsumerOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RegisterStreamConsumer as schema.OperationSchema, input, options) as async.Operation<types.RegisterStreamConsumerOutput>
 end
 
 function C:removeTagsFromStream(input: types.RemoveTagsFromStreamInput, options?: base_client.InvokeOptions): async.Operation<types.RemoveTagsFromStreamOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RemoveTagsFromStream as schema.OperationSchema, input, options) as async.Operation<types.RemoveTagsFromStreamOutput>
+end
+
+function C:restoreDeadLetterQueueRecords(input: types.RestoreDeadLetterQueueRecordsInput, options?: base_client.InvokeOptions): async.Operation<types.RestoreDeadLetterQueueRecordsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RestoreDeadLetterQueueRecords as schema.OperationSchema, input, options) as async.Operation<types.RestoreDeadLetterQueueRecordsOutput>
 end
 
 function C:splitShard(input: types.SplitShardInput, options?: base_client.InvokeOptions): async.Operation<types.SplitShardOutput>
@@ -267,8 +315,20 @@ function C:updateChannel(input: types.UpdateChannelInput, options?: base_client.
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateChannel as schema.OperationSchema, input, options) as async.Operation<types.UpdateChannelOutput>
 end
 
+function C:updateDeadLetterQueueRecordsVisibility(input: types.UpdateDeadLetterQueueRecordsVisibilityInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateDeadLetterQueueRecordsVisibilityOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateDeadLetterQueueRecordsVisibility as schema.OperationSchema, input, options) as async.Operation<types.UpdateDeadLetterQueueRecordsVisibilityOutput>
+end
+
 function C:updateMaxRecordSize(input: types.UpdateMaxRecordSizeInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateMaxRecordSizeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateMaxRecordSize as schema.OperationSchema, input, options) as async.Operation<types.UpdateMaxRecordSizeOutput>
+end
+
+function C:updateQueue(input: types.UpdateQueueInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateQueueOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateQueue as schema.OperationSchema, input, options) as async.Operation<types.UpdateQueueOutput>
+end
+
+function C:updateQueueRecordsVisibility(input: types.UpdateQueueRecordsVisibilityInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateQueueRecordsVisibilityOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateQueueRecordsVisibility as schema.OperationSchema, input, options) as async.Operation<types.UpdateQueueRecordsVisibilityOutput>
 end
 
 function C:updateShardCount(input: types.UpdateShardCountInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateShardCountOutput>

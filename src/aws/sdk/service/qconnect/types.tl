@@ -205,6 +205,80 @@ local record M
         locale: string
     end
 
+    enum DataRequestType
+        "CUSTOMER_PROFILE"
+        "CASES"
+        "EMAIL"
+        "TASK"
+    end
+
+    -- The fulfillment configuration for context that is fetched by the system-provided context fetch API.
+    record DataRequestFulfillmentConfiguration
+        -- The data source that the context is fetched from.
+        dataRequestType: string
+        -- Maximum size in characters of this context when it is referenced individually in the prompt. Absent means the service per-context default of 100000 characters applies
+        maxSingleContextCharacters: number
+    end
+
+    -- How the context is fetched.
+    record ContextFulfillmentConfiguration
+        -- 1P fulfillment via the system-provided context-fetch API.
+        dataRequestFulfillmentConfiguration: DataRequestFulfillmentConfiguration
+    end
+
+    enum ContextFulfillmentTiming
+        "SESSION_INITIALIZATION"
+        "BEFORE_EACH_TURN"
+    end
+
+    -- The timing and the fulfillment method for a context source.
+    record DataConfiguration
+        -- When the context is hydrated. Context can be hydrated once when the session is initialized, or before each turn.
+        contextFulfillmentTiming: string
+        -- How the context is fetched.
+        contextFulfillmentConfiguration: ContextFulfillmentConfiguration
+    end
+
+    -- The destination configuration for context that is written to session data.
+    record ContextDataDestinationConfiguration
+        -- The SessionData system-variable name this context is written under.
+        key: string
+    end
+
+    -- A union that specifies where hydrated context is written. Specify exactly one member.
+    record DestinationTypeConfiguration
+        -- The configuration for context that is written to session data.
+        contextData: ContextDataDestinationConfiguration
+    end
+
+    enum DestinationType
+        "CONTEXT_DATA"
+    end
+
+    -- Where hydrated context is written.
+    record DestinationConfiguration
+        -- The type of destination that the hydrated context is written to.
+        destinationType: string
+        -- The destination that the hydrated context is written to.
+        destination: DestinationTypeConfiguration
+    end
+
+    -- A single self-contained context source: its destination, fulfillment timing, and fulfillment.
+    record ContextConfigurationEntry
+        -- The destination that this hydrated context is written to.
+        destinationConfiguration: DestinationConfiguration
+        -- The timing and the fulfillment method for this context source.
+        dataConfiguration: DataConfiguration
+    end
+
+    -- Agent-level context configuration: the set of context sources plus list-level settings such as the merged context size cap.
+    record ContextConfiguration
+        -- The context sources for the AI Agent. You can configure between 1 and 20 context sources.
+        entries: {ContextConfigurationEntry}
+        -- Maximum size in characters of the merged context. Absent means the service merged-context default of 150000 characters applies
+        maxMergedContextCharacters: number
+    end
+
     -- The instruction that guides how the Orchestration AI Agent works with a collaborator agent.
     record MultiAgentInstruction
         -- The natural-language instruction that tells the Orchestration AI Agent when and how to engage the collaborator agent.
@@ -347,6 +421,8 @@ local record M
         orchestrationAIGuardrailId: string
         -- The tool configurations used by the Orchestration AI Agent.
         toolConfigurations: {ToolConfiguration}
+        -- The context sources that are hydrated before the reasoning loop runs.
+        contextConfiguration: ContextConfiguration
         -- The collaborator agents that the Orchestration AI Agent can work with. Each entry defines another agent that the orchestrator either delegates to or hands the conversation off to.
         multiAgentConfigurations: {MultiAgentConfiguration}
         -- The Amazon Resource Name (ARN) of the Amazon Connect instance used by the Orchestration AI Agent.

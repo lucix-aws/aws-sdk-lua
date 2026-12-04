@@ -2,9 +2,7 @@
 
 local record M
 
-    -- The caller does not have the permissions required to perform the operation.
-    -- This error is also returned when the operation cannot use the AWS KMS key for
-    -- the event bus.
+    -- The caller does not have the permissions required to perform the operation. This error is also returned when the operation cannot use the AWS KMS key for the event bus.
     record AccessDeniedException
         Message: string
     end
@@ -16,20 +14,28 @@ local record M
 
     -- Encryption configuration for an event bus.
     record EncryptionConfiguration
+        -- Identifier of the AWS KMS customer managed key used to encrypt events: a key ID, key ARN, alias name, or alias ARN. When absent, events are encrypted with an AWS owned key.
         KmsKeyIdentifier: string
     end
 
     -- Event storage configuration for an event bus.
     record StorageConfiguration
+        -- Number of days events are retained on the event bus.
         RetentionPeriodInDays: number
     end
 
     record CreateEventBusInput
+        -- Name of an event bus. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'. The grammar matches the name segment of EventBusArn (event-busv2/<name>/<id>), so every valid name can be represented in the bus's ARN. The same type is used everywhere a bus name appears.
         Name: string
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
+        -- Encryption configuration for an event bus.
         EncryptionConfiguration: EncryptionConfiguration
+        -- Event storage configuration for an event bus.
         StorageConfiguration: StorageConfiguration
+        -- Tags attached to a resource, as key-value pairs.
         Tags: {string : string}
+        -- Unique, case-sensitive identifier that ensures the idempotency of the request. The SDK generates one automatically when the field is omitted.
         ClientToken: string
     end
 
@@ -45,26 +51,32 @@ local record M
 
     -- Event storage configuration of an event bus, as returned on reads.
     record StorageConfigurationOutput
+        -- Number of days events are retained on the event bus.
         RetentionPeriodInDays: number
-        -- The earliest point in time from which stored events are available. Events
-        -- older than this have expired from retention.
+        -- The earliest point in time from which stored events are available. Events older than this have expired from retention.
         RetentionWindowStartTime: number
     end
 
     record CreateEventBusOutput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Name of an event bus. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'. The grammar matches the name segment of EventBusArn (event-busv2/<name>/<id>), so every valid name can be represented in the bus's ARN. The same type is used everywhere a bus name appears.
         Name: string
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
+        -- Encryption configuration for an event bus.
         EncryptionConfiguration: EncryptionConfiguration
+        -- Event storage configuration of an event bus, as returned on reads.
         StorageConfiguration: StorageConfigurationOutput
+        -- Lifecycle state of an event bus. CREATING: Bus creation is in progress. CREATE_FAILED: Bus creation failed; see StateReason. The bus cannot be recovered or recreated in place: delete it with DeleteEventBus, then create a new bus. ACTIVE: Bus is fully operational and can accept events. UPDATING: Bus update is in progress. UPDATE_FAILED: Bus update failed; the bus remains operational with its previous configuration. DELETING: Bus deletion is actively in progress. DELETE_FAILED: Bus deletion failed; see StateReason. Retry DeleteEventBus after removing subscribers and event sources.
         State: string
+        -- Human-readable explanation of why an event bus is in its current State. Omitted when the bus is in a normal operational state (ACTIVE). It stands in for the error response an asynchronous failure cannot return, so it applies only to resources with an asynchronous lifecycle: event buses. EventSources and subscribers are provisioned synchronously and report failures directly on the request.
         StateReason: string
         -- The time the event bus was created.
         CreationTime: number
     end
 
-    -- The request reuses the client token of an earlier request with different
-    -- parameters. Use a new client token, or resend the earlier request unchanged.
+    -- The request reuses the client token of an earlier request with different parameters. Use a new client token, or resend the earlier request unchanged.
     record IdempotentParameterMismatchException
         Message: string
     end
@@ -79,8 +91,7 @@ local record M
         Message: string
     end
 
-    -- The resource is not in a state that allows the operation. For example, an
-    -- event bus that is still being created cannot accept events.
+    -- The resource is not in a state that allows the operation. For example, an event bus that is still being created cannot accept events.
     record InvalidStateException
         Message: string
     end
@@ -95,26 +106,22 @@ local record M
         Message: string
     end
 
-    -- The request was throttled because it exceeds a request rate limit. Retry the
-    -- request with backoff.
+    -- The request was throttled because it exceeds a request rate limit. Retry the request with backoff.
     record ThrottlingException
         Message: string
     end
 
-    -- On-failure configuration: where a failed delivery is sent. Shared by the subscriber and the
-    -- EventSource.
+    -- On-failure configuration: where a failed delivery is sent. Shared by the subscriber and the EventSource.
     record OnFailureConfiguration
-        -- The ARN of the destination that receives events that could not be delivered.
-        -- An Amazon SQS queue is the supported destination.
+        -- The ARN of the destination that receives events that could not be delivered. An Amazon SQS queue is the supported destination.
         Arn: string
     end
 
     -- Configuration for forwarding a single AWS service's events from the account's default event bus.
     record AwsServiceEventsSourceConfiguration
+        -- A single AWS service source identifier, e.g. "aws.s3". Wildcards and lists are rejected.
         AwsService: string
-        -- A filter pattern, as a JSON string, that defines which of the service's events are
-        -- forwarded to the event bus. Do not include source, account, or region as top-level
-        -- fields. If no pattern is specified, all events from the service are forwarded.
+        -- A filter pattern, as a JSON string, that defines which of the service's events are forwarded to the event bus. Do not include source, account, or region as top-level fields. If no pattern is specified, all events from the service are forwarded.
         Pattern: string
         -- The destination for events that could not be forwarded.
         OnFailureConfiguration: OnFailureConfiguration
@@ -122,271 +129,99 @@ local record M
 
     -- Configuration for forwarding a partner event source's events through a managed partner event bus.
     record PartnerEventsSourceConfiguration
+        -- ARN of the partner event source to forward. It is a partner-owned resource, so the account segment is empty: arn:aws:events:<region>::event-source/aws.partner/<name>.
         PartnerEventSourceArn: string
-        -- A filter pattern, as a JSON string, that defines which of the partner event source's
-        -- events are forwarded to the event bus. If no pattern is specified, all events from the
-        -- partner event source are forwarded.
+        -- A filter pattern, as a JSON string, that defines which of the partner event source's events are forwarded to the event bus. If no pattern is specified, all events from the partner event source are forwarded.
         Pattern: string
+        -- Identifier of the AWS KMS customer managed key used to encrypt events: a key ID, key ARN, alias name, or alias ARN. When absent, events are encrypted with an AWS owned key.
         PartnerBusKmsKeyIdentifier: string
-        -- The destination for events that could not be forwarded, covering both the forwarding
-        -- target and the managed partner event bus.
+        -- The destination for events that could not be forwarded, covering both the forwarding target and the managed partner event bus.
         OnFailureConfiguration: OnFailureConfiguration
     end
 
-    -- Discriminated EventSource configuration. Exactly one variant must be set.
-    record EventSourceConfiguration
-        AwsServiceEventsConfiguration: AwsServiceEventsSourceConfiguration
-        PartnerEventsConfiguration: PartnerEventsSourceConfiguration
+    -- The provider sends HTTP Basic authentication credentials: an Authorization header with the value "Basic " followed by the Base64 encoding of username:password. Supply both Username and Password, or omit both so that EventBridge generates the pair. Supplying only one fails with InvalidInputException. EventBridge stores both only in AWS Secrets Manager and never returns them, including from DescribeEventSource.
+    record WebhookBasicHttpAuthConfiguration
+        -- The username.
+        Username: string
+        -- The password.
+        Password: string
     end
 
-    record CreateEventSourceInput
-        Name: string
-        EventBusArn: string
-        Configuration: EventSourceConfiguration
-        Description: string
-        Tags: {string : string}
-        ClientToken: string
+    enum WebhookHmacAlgorithm
+        "SHA256"
+        "SHA1"
     end
 
-    enum EventSourceState
-        "CREATING"
-        "ACTIVE"
-        "UPDATING"
-        "CREATE_FAILED"
-        "UPDATE_FAILED"
-        "DELETING"
-        "DELETE_FAILED"
+    enum WebhookHmacEncoding
+        "HEX"
+        "BASE64"
     end
 
-    record CreateEventSourceOutput
-        EventSourceArn: string
-        Name: string
-        EventBusArn: string
-        State: string
-        -- The time the EventSource was created.
-        CreationTime: number
+    enum WebhookSecretEncoding
+        "RAW"
+        "BASE64"
     end
 
-    -- The resource does not exist.
-    record ResourceNotFoundException
-        Message: string
+    enum WebhookSignedMessageComposition
+        "BODY"
+        "TIMESTAMP_DOT_BODY"
+        "MESSAGE_ID_DOT_TIMESTAMP_DOT_BODY"
     end
 
-    -- Batching configuration for a subscriber.
-    record BatchConfiguration
-        -- The maximum number of events to include in a single batch delivered to the target.
-        -- The service delivers up to this many events per batch; fewer may be delivered when
-        -- the batch window elapses or the target's per-batch limit is smaller. This is a
-        -- maximum, not a guaranteed count. Valid range is 1-500 (default: 10, or the
-        -- target API's per-batch maximum). The resolved value applied by the service is returned on read.
-        MaxBatchSize: number
-        -- The maximum time in seconds to wait for a batch to fill before delivering it to
-        -- the target. This is a maximum; a batch may be delivered sooner if it reaches
-        -- MaxBatchSize or another delivery condition is met. Valid range is 0-300
-        -- (default: 0, meaning no wait). The resolved value applied by the service is
-        -- always returned on read.
-        MaxBatchWindowInSeconds: number
+    -- The provider signs each request with a hash-based message authentication code (HMAC) of the secret. Amazon EventBridge accepts the request if any signature in SignatureHttpHeader matches.
+    record WebhookHmacAuthConfiguration
+        -- The hash algorithm the provider uses to compute the signature.
+        Algorithm: string
+        -- How the provider encodes the signature in the header.
+        Encoding: string
+        -- The name of the header that carries the signature, for example X-Hub-Signature-256. When TimestampHttpHeader names the same header, Delimiter, SignaturePrefix and TimestampPrefix are all required. Reserved names are rejected, as described on StaticTokenAuthConfiguration's TokenHttpHeader.
+        SignatureHttpHeader: string
+        -- The text that precedes the signature in the header value, for example sha256=. Required when TimestampHttpHeader is the same header as SignatureHttpHeader.
+        SignaturePrefix: string
+        -- The separator between parts of the signature header value, for example a comma for a header value of t=1727816400,v1=<signature>, or a space when the header carries several signatures. Required when TimestampHttpHeader is the same header as SignatureHttpHeader.
+        Delimiter: string
+        -- The name of the header that carries the request timestamp. Required when SignedMessageComposition is TIMESTAMP_DOT_BODY or MESSAGE_ID_DOT_TIMESTAMP_DOT_BODY, or when TimestampToleranceInSeconds is set. Not allowed when SignedMessageComposition is BODY, because BODY does not sign the timestamp. Reserved names are rejected, as described on StaticTokenAuthConfiguration's TokenHttpHeader.
+        TimestampHttpHeader: string
+        -- The text that precedes the timestamp in the header value, for example t=. Required when TimestampHttpHeader is the same header as SignatureHttpHeader.
+        TimestampPrefix: string
+        -- The maximum difference, in seconds, allowed between the request timestamp and the time EventBridge receives the request. Requests outside this window are rejected. The default is 300 seconds. Requires TimestampHttpHeader. Not allowed when SignedMessageComposition is BODY, because BODY does not sign the timestamp.
+        TimestampToleranceInSeconds: number
+        -- The name of the header that carries the message ID. Required when SignedMessageComposition is MESSAGE_ID_DOT_TIMESTAMP_DOT_BODY. Requests whose message ID contains a period (.) are rejected. Reserved names are rejected, as described on StaticTokenAuthConfiguration's TokenHttpHeader.
+        MessageIdHttpHeader: string
+        -- How the provider assembles the message it signs from the request. BODY - The request body alone. BODY provides no replay protection. TIMESTAMP_DOT_BODY - <timestamp>.<body>. Requires TimestampHttpHeader. MESSAGE_ID_DOT_TIMESTAMP_DOT_BODY - <messageId>.<timestamp>.<body>, as in the Standard Webhooks specification. Requires TimestampHttpHeader and MessageIdHttpHeader.
+        SignedMessageComposition: string
+        -- The signing key shared with the provider. If you omit it, EventBridge generates one. EventBridge stores the key only in AWS Secrets Manager and never returns it, including from DescribeEventSource. The key must be 16 to 512 bytes; with BASE64 SecretEncoding, this is measured after decoding.
+        SecretValue: string
+        -- How the secret is encoded. RAW uses the secret's characters as the signing key. BASE64 decodes the secret first, as providers that follow the Standard Webhooks specification require. The default is RAW.
+        SecretEncoding: string
     end
 
-    enum FilterScope
-        "DATA"
-        "METADATA"
-        "SYSTEM_METADATA"
+    -- The provider sends the secret as the value of an HTTP header.
+    record WebhookStaticTokenAuthConfiguration
+        -- The name of the header that carries the secret, for example X-Webhook-Secret. Reserved names are rejected: the names EventBridge's edge writes, such as Host and the X-Forwarded-* family, and the hop-by-hop and framing names an HTTP intermediary may rewrite, such as Connection and Content-Length. Authorization is allowed.
+        TokenHttpHeader: string
+        -- The token the provider sends in the header. If you omit it, EventBridge generates one. EventBridge stores the token only in AWS Secrets Manager and never returns it, including from DescribeEventSource. EventBridge compares it against the entire header value, so a provider that sends Authorization: Bearer <token> needs SecretValue to include the "Bearer " prefix.
+        SecretValue: string
     end
 
-    -- A single filter entry within a FilterConfiguration.
-    record Filter
-        Pattern: string
-        Scope: string
+    -- How the provider authenticates its webhook requests. Exactly one variant must be set.
+    record WebhookAuthConfiguration
+        -- The provider sends a static token in an HTTP header.
+        StaticTokenAuthConfiguration: WebhookStaticTokenAuthConfiguration
+        -- The provider uses HTTP Basic authentication.
+        BasicHttpAuthConfiguration: WebhookBasicHttpAuthConfiguration
+        -- The provider signs each request with an HMAC of the secret.
+        HmacAuthConfiguration: WebhookHmacAuthConfiguration
     end
 
-    enum FilterLanguage
-        "EVENT_BRIDGE_PATTERN"
-    end
-
-    -- Configuration for filtering events delivered to a subscriber.
-    -- On CreateSubscriber, Filters is required and must contain at least one Filter with a non-empty Pattern.
-    -- On UpdateSubscriber, an empty `FilterConfiguration:{}` clears the existing filter.
-    -- Any non-empty shape (including `{Language:X}` without Filters) must contain a valid Filters list
-    -- — same contract as CreateSubscriber. A non-empty Filters list overwrites; an omitted
-    -- FilterConfiguration preserves existing state.
-    -- All Filters are implicitly ANDed — an event must match every Filter to be delivered.
-    record FilterConfiguration
-        -- Defaults to EVENT_BRIDGE_PATTERN when not specified.
-        Language: string
-        Filters: {Filter}
-    end
-
-    enum DeduplicationType
+    enum WebhookDeduplicationType
         "CONTENT_BASED"
     end
 
-    -- Deduplication settings for a publish request.
-    record DeduplicationConfiguration
+    -- Deduplication settings for a webhook EventSource's events.
+    record WebhookDeduplicationConfiguration
+        -- How duplicate events are detected.
         DeduplicationType: string
-    end
-
-    -- Customer-controllable system metadata attached to events forwarded to the downstream event bus.
-    record EventBusV2SystemMetadata
-        -- Event group ID for FIFO ordering on the downstream bus. Accepts a literal
-        -- or a JSONata expression.
-        EventGroupId: string
-        -- Deduplication ID for FIFO deduplication on the downstream bus. Accepts a
-        -- literal or a JSONata expression.
-        DeduplicationId: string
-    end
-
-    -- Parameters for forwarding events to another EventBridge event bus.
-    record EventBusV2Parameters
-        -- Customer-defined metadata forwarded with each event.
-        Metadata: {string : string}
-        -- Customer-controllable system metadata attached to each forwarded event.
-        SystemMetadata: EventBusV2SystemMetadata
-        -- Deduplication settings applied to the forwarded events on the downstream bus.
-        DeduplicationConfiguration: DeduplicationConfiguration
-    end
-
-    -- HTTP invocation parameters for subscribers (API Gateway / API Destination). Values are
-    -- forwarded to the HTTP endpoint.
-    record HttpParameters
-        PathParameterValues: {string}
-        HeaderParameters: {string : string}
-        QueryStringParameters: {string : string}
-        -- Timeout in seconds for each invocation of the target (1-30). String-typed
-        -- (not integer) so the value may be a JSONata expression.
-        InvocationTimeoutSeconds: string
-    end
-
-    -- Kinesis Data Streams invocation parameters for subscribers. Values are forwarded to the
-    -- Kinesis PutRecords API.
-    -- All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.partitionKey %}").
-    record KinesisParameters
-        -- Required by PutRecords even when an explicit hash key is supplied. Accepts JSONata expression.
-        PartitionKey: string
-        -- Explicit hash key forwarded to PutRecords unchanged. Accepts JSONata expression.
-        ExplicitHashKey: string
-    end
-
-    enum InvocationType
-        "EVENT"
-        "REQUEST_RESPONSE"
-    end
-
-    -- Lambda invocation parameters for subscribers. Values are forwarded to the Lambda Invoke API.
-    -- Every string member accepts a literal or a JSONata expression (e.g. "{% $events.Data.qualifier %}").
-    record LambdaParameters
-        -- Lambda invocation type. EVENT invokes the function asynchronously; REQUEST_RESPONSE waits for
-        -- its result.
-        InvocationType: string
-        -- Lambda qualifier: $LATEST, $LATEST.PUBLISHED, a numeric version, or an alias. Accepts a
-        -- JSONata expression.
-        Qualifier: string
-        -- Durable execution name. Accepts a JSONata expression.
-        DurableExecutionName: string
-        -- Tenant identifier. Accepts a JSONata expression.
-        TenantId: string
-        -- Timeout in seconds for each invocation of the target. String-typed so the value
-        -- may be a JSONata expression.
-        InvocationTimeoutSeconds: string
-    end
-
-    -- A custom SNS message attribute (data type plus string or binary value).
-    record SnsMessageAttributeValue
-        -- Attribute data type. Requiredness and the accepted vocabulary belong to SNS, which rejects
-        -- an attribute without a data type on delivery.
-        DataType: string
-        -- String attribute value. A JSONata expression resolves once per delivered event.
-        StringValue: string
-        -- Base64-encoded literal binary attribute value.
-        BinaryValue: string
-    end
-
-    -- SNS invocation parameters for subscribers. Values are forwarded to the SNS PublishBatch API.
-    -- All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.groupId %}").
-    record SnsParameters
-        -- Message group ID for FIFO topics. Accepts JSONata expression.
-        MessageGroupId: string
-        -- Message deduplication ID for FIFO topics. Accepts JSONata expression.
-        MessageDeduplicationId: string
-        -- Subject line for email protocol subscriptions. Accepts JSONata expression.
-        Subject: string
-        -- Per-protocol message formatting mode, forwarded to SNS Publish unchanged. Accepts JSONata
-        -- expression.
-        MessageStructure: string
-        -- Custom message attributes for SNS filtering.
-        MessageAttributes: {string : SnsMessageAttributeValue}
-    end
-
-    -- A custom SQS message attribute (data type plus string or binary value).
-    record SqsMessageAttributeValue
-        -- Attribute data type. Requiredness, the accepted vocabulary, and any custom label belong to
-        -- SQS, which rejects an attribute without a data type on delivery.
-        DataType: string
-        -- String attribute value. A JSONata expression resolves once per delivered event.
-        StringValue: string
-        -- Base64-encoded literal binary attribute value.
-        BinaryValue: string
-    end
-
-    -- SQS invocation parameters for subscribers. Values are forwarded to the SQS SendMessageBatch API.
-    -- All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.groupId %}").
-    record SqsParameters
-        -- Message group ID for FIFO queues. Accepts JSONata expression.
-        MessageGroupId: string
-        -- Message deduplication ID for FIFO queues. Accepts JSONata expression.
-        MessageDeduplicationId: string
-        -- Delay in seconds before the message becomes visible, standard queues only. Accepts JSONata
-        -- expression.
-        DelaySeconds: string
-        -- Custom message attributes (name/type/value).
-        MessageAttributes: {string : SqsMessageAttributeValue}
-        -- System message attributes (e.g., AWSTraceHeader).
-        MessageSystemAttributes: {string : SqsMessageAttributeValue}
-    end
-
-    -- Step Functions invocation parameters for subscribers. Values are forwarded to the
-    -- Step Functions StartExecution or StartSyncExecution API.
-    -- Every string member accepts a literal or a JSONata expression (e.g. "{% $events.Data.executionName %}").
-    record StepFunctionsParameters
-        -- Selects StartExecution (EVENT) or StartSyncExecution (REQUEST_RESPONSE) at delivery.
-        InvocationType: string
-        -- Name for the execution. Must be unique per account/region/state machine. Accepts JSONata expression.
-        Name: string
-        -- X-Ray trace header for distributed tracing. Accepts JSONata expression.
-        TraceHeader: string
-        -- Timeout in seconds for each invocation of the target (1-30). String-typed
-        -- (not integer) so the value may be a JSONata expression.
-        InvocationTimeoutSeconds: string
-    end
-
-    -- Parameters for USI (Universal Service Integration) targets.
-    -- Used when TargetArn is in the format arn:aws:events:::aws-sdk:{service}:{apiAction}
-    record UniversalTargetParameters
-        -- JSON string or JSONata expression that produces the API request.
-        -- Supports {% ... %} JSONata expressions for dynamic values from the event.
-        Input: string
-        -- Timeout in seconds for each invocation of the target (1-30, default 30).
-        -- Accepts a literal integer or a {% ... %} JSONata expression evaluated against the event
-        -- at invocation time. A JSONata expression is syntax-checked at create time. Resolved values
-        -- outside of the range [1, 30] will be constrained to the nearest bound at delivery time.
-        -- Defaults to 30 seconds when unset.
-        InvocationTimeoutSeconds: string
-    end
-
-    -- Configuration for how the subscriber invokes its target.
-    record InvokeConfiguration
-        -- IAM role the service assumes to invoke the target. Must belong to the
-        -- calling account.
-        RoleArn: string
-        LambdaParameters: LambdaParameters
-        SqsParameters: SqsParameters
-        SnsParameters: SnsParameters
-        KinesisParameters: KinesisParameters
-        StepFunctionsParameters: StepFunctionsParameters
-        HttpParameters: HttpParameters
-        UniversalTargetParameters: UniversalTargetParameters
-        EventBusV2Parameters: EventBusV2Parameters
-        TargetArn: string
     end
 
     enum IncludePayload
@@ -400,7 +235,7 @@ local record M
         "INFO"
     end
 
-    -- Log configuration for a subscriber.
+    -- Log configuration for a resource that delivers vended logs: a subscriber or a webhook EventSource.
     record LogConfiguration
         -- Minimum log level. Records below this level are not emitted. Defaults to OFF.
         Level: string
@@ -408,13 +243,336 @@ local record M
         IncludePayload: string
     end
 
+    -- Configuration for receiving events from an external provider, such as a SaaS application, that sends them as HTTPS POST requests to a webhook URL. The provider authenticates with an HTTP scheme instead of AWS credentials.
+    record WebhookEventsSourceConfiguration
+        -- How the provider authenticates its requests. Exactly one authentication type must be set, and it can't be changed after the EventSource is created.
+        AuthConfiguration: WebhookAuthConfiguration
+        -- Optional. The AWS KMS key that encrypts the EventSource's secret in AWS Secrets Manager. Omit it to encrypt the secret with the AWS managed key aws/secretsmanager. A key you supply must be an enabled customer managed key in your account and Region. Changing it re-encrypts the secret under the new key. The previous key can still decrypt the stored versions until the credential is next rotated.
+        KmsKeyIdentifier: string
+        -- IAM role the service assumes to put the webhook's events on the event bus. Must belong to the calling account.
+        RoleArn: string
+        -- The HTTP request headers to add to each event's metadata, up to 20. Header names are case-insensitive and can't repeat. Each header is added under its lowercase name. Omit the list to add no headers. Headers that carry credentials or that describe the network path, and the header that carries the static token, can't be listed.
+        MetadataHttpHeaders: {string}
+        -- Optional. Deduplicates this EventSource's events on the event bus. Omit it to deduplicate nothing.
+        DeduplicationConfiguration: WebhookDeduplicationConfiguration
+        -- Optional. Controls the log records EventBridge delivers for this EventSource's webhook requests. Omit it to deliver no logs. Logs are delivered to the destinations you configure with Amazon CloudWatch Logs vended log delivery.
+        LogConfiguration: LogConfiguration
+    end
+
+    -- Discriminated EventSource configuration. Exactly one variant must be set.
+    record EventSourceConfiguration
+        -- Configuration for forwarding a single AWS service's events from the account's default event bus.
+        AwsServiceEventsConfiguration: AwsServiceEventsSourceConfiguration
+        -- Configuration for forwarding a partner event source's events through a managed partner event bus.
+        PartnerEventsConfiguration: PartnerEventsSourceConfiguration
+        -- Configuration for receiving events that a third-party provider sends to an HTTPS webhook URL.
+        WebhookEventsConfiguration: WebhookEventsSourceConfiguration
+    end
+
+    record CreateEventSourceInput
+        -- EventSource name. First character alphanumeric; the rest may add '.', '-', '_'. Names may not begin with the reserved "aws." prefix. The grammar matches the ARN local-name segment in EventSourceArn (event-sourcev2/<type>/<name>/<id>), mirroring EventBusName, so a name the ARN cannot represent cannot be created.
+        Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
+        EventBusArn: string
+        -- Discriminated EventSource configuration. Exactly one variant must be set.
+        Configuration: EventSourceConfiguration
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
+        Description: string
+        -- Tags attached to a resource, as key-value pairs.
+        Tags: {string : string}
+        -- Unique, case-sensitive identifier that ensures the idempotency of the request. The SDK generates one automatically when the field is omitted.
+        ClientToken: string
+    end
+
+    -- Values EventBridge generated for a webhook EventSource.
+    record WebhookDetails
+        -- The HTTPS URL to configure in the provider. The URL doesn't change for the life of the EventSource.
+        WebhookUrl: string
+        -- The ARN of the AWS Secrets Manager secret, in your account, that holds the secret.
+        SecretArn: string
+    end
+
+    -- Values EventBridge generated for an EventSource that depend on its type. Only the member for the EventSource's type is set. Returned in responses only. You never supply these values.
+    record EventSourceDetails
+        -- Values generated for a webhook EventSource.
+        WebhookDetails: WebhookDetails
+    end
+
+    enum EventSourceState
+        "CREATING"
+        "ACTIVE"
+        "UPDATING"
+        "CREATE_FAILED"
+        "UPDATE_FAILED"
+        "DELETING"
+        "DELETE_FAILED"
+    end
+
+    record CreateEventSourceOutput
+        -- EventSource ARN: event-sourcev2/<type>/<name>/<id>. The type segment is set by the service (aws.service for AWS service events, aws.partner for partner events, webhook for webhook events) and is not part of the resource's name. The id segment is a 25-character identifier generated by the service.
+        EventSourceArn: string
+        -- EventSource name. First character alphanumeric; the rest may add '.', '-', '_'. Names may not begin with the reserved "aws." prefix. The grammar matches the ARN local-name segment in EventSourceArn (event-sourcev2/<type>/<name>/<id>), mirroring EventBusName, so a name the ARN cannot represent cannot be created.
+        Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
+        EventBusArn: string
+        -- Lifecycle state of an EventSource. Revocation is reported by the Revoked flag.
+        State: string
+        -- Values EventBridge generated for this EventSource type, such as a webhook's URL and the ARN of its secret. Absent for EventSource types that have no generated values.
+        EventSourceDetails: EventSourceDetails
+        -- The time the EventSource was created.
+        CreationTime: number
+    end
+
+    -- The resource does not exist.
+    record ResourceNotFoundException
+        Message: string
+    end
+
+    -- Batching configuration for a subscriber.
+    record BatchConfiguration
+        -- The maximum number of events to include in a single batch delivered to the target. The service delivers up to this many events per batch; fewer may be delivered when the batch window elapses or the target's per-batch limit is smaller. This is a maximum, not a guaranteed count. Valid range is 1-500 (default: 10, or the target API's per-batch maximum). The resolved value applied by the service is returned on read.
+        MaxBatchSize: number
+        -- The maximum time in seconds to wait for a batch to fill before delivering it to the target. This is a maximum; a batch may be delivered sooner if it reaches MaxBatchSize or another delivery condition is met. Valid range is 0-300 (default: 0, meaning no wait). The resolved value applied by the service is always returned on read.
+        MaxBatchWindowInSeconds: number
+    end
+
+    enum FilterScope
+        "DATA"
+        "METADATA"
+        "SYSTEM_METADATA"
+    end
+
+    -- A single filter entry within a FilterConfiguration.
+    record Filter
+        -- An event pattern, as a JSON string, that selects which events match.
+        Pattern: string
+        -- Scope of a filter pattern within a FilterConfiguration.
+        Scope: string
+    end
+
+    enum FilterLanguage
+        "EVENT_BRIDGE_PATTERN"
+    end
+
+    -- Configuration for filtering events delivered to a subscriber. On CreateSubscriber, Filters is required and must contain at least one Filter with a non-empty Pattern. On UpdateSubscriber, an empty FilterConfiguration:{} clears the existing filter. Any non-empty shape (including {Language:X} without Filters) must contain a valid Filters list — same contract as CreateSubscriber. A non-empty Filters list overwrites; an omitted FilterConfiguration preserves existing state. All Filters are implicitly ANDed — an event must match every Filter to be delivered.
+    record FilterConfiguration
+        -- Defaults to EVENT_BRIDGE_PATTERN when not specified.
+        Language: string
+        -- List of filters. An event must match every filter to be delivered.
+        Filters: {Filter}
+    end
+
+    enum DeduplicationType
+        "CONTENT_BASED"
+    end
+
+    -- Deduplication settings for a publish request.
+    record DeduplicationConfiguration
+        -- How duplicate events are detected: by a hash of the event content (CONTENT_BASED). To deduplicate by a caller-supplied token instead, omit DeduplicationConfiguration and set DeduplicationId on each entry.
+        DeduplicationType: string
+    end
+
+    -- Customer-controllable system metadata attached to events forwarded to the downstream event bus.
+    record EventBusV2SystemMetadata
+        -- Event group ID for FIFO ordering on the downstream bus. Accepts a literal or a JSONata expression.
+        EventGroupId: string
+        -- Deduplication ID for FIFO deduplication on the downstream bus. Accepts a literal or a JSONata expression.
+        DeduplicationId: string
+    end
+
+    -- Parameters for forwarding events to another EventBridge event bus.
+    record EventBusV2Parameters
+        -- Customer-defined metadata forwarded with each event.
+        Metadata: {string : string}
+        -- Customer-controllable system metadata attached to each forwarded event.
+        SystemMetadata: EventBusV2SystemMetadata
+        -- Deduplication settings applied to the forwarded events on the downstream bus.
+        DeduplicationConfiguration: DeduplicationConfiguration
+    end
+
+    -- HTTP invocation parameters for subscribers (API Gateway / API Destination). Values are forwarded to the HTTP endpoint.
+    record HttpParameters
+        -- Values substituted, in order, for the path-parameter placeholders in an HTTP target's endpoint path.
+        PathParameterValues: {string}
+        -- Map of HTTP header names to values, sent with the request to an HTTP target.
+        HeaderParameters: {string : string}
+        -- Map of query-string parameter names to values, appended to the request to an HTTP target.
+        QueryStringParameters: {string : string}
+        -- Timeout in seconds for each invocation of the target (1-30). String-typed (not integer) so the value may be a JSONata expression.
+        InvocationTimeoutSeconds: string
+    end
+
+    -- Kinesis Data Streams invocation parameters for subscribers. Values are forwarded to the Kinesis PutRecords API. All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.partitionKey %}").
+    record KinesisParameters
+        -- Required by PutRecords even when an explicit hash key is supplied. Accepts JSONata expression.
+        PartitionKey: string
+        -- Explicit hash key forwarded to PutRecords unchanged. Accepts JSONata expression.
+        ExplicitHashKey: string
+    end
+
+    enum InvocationType
+        "EVENT"
+        "REQUEST_RESPONSE"
+    end
+
+    -- Lambda invocation parameters for subscribers. Values are forwarded to the Lambda Invoke API. Every string member accepts a literal or a JSONata expression (e.g. "{% $events.Data.qualifier %}").
+    record LambdaParameters
+        -- Lambda invocation type. EVENT invokes the function asynchronously; REQUEST_RESPONSE waits for its result.
+        InvocationType: string
+        -- Lambda qualifier: $LATEST, $LATEST.PUBLISHED, a numeric version, or an alias. Accepts a JSONata expression.
+        Qualifier: string
+        -- Durable execution name. Accepts a JSONata expression.
+        DurableExecutionName: string
+        -- Tenant identifier. Accepts a JSONata expression.
+        TenantId: string
+        -- Timeout in seconds for each invocation of the target. String-typed so the value may be a JSONata expression.
+        InvocationTimeoutSeconds: string
+    end
+
+    enum MskAcks
+        "ALL"
+        "LEADER"
+    end
+
+    enum MskCompression
+        "NONE"
+        "GZIP"
+        "SNAPPY"
+        "LZ4"
+        "ZSTD"
+    end
+
+    enum MskConnectivity
+        "PUBLIC"
+        "PRIVATE"
+    end
+
+    -- A single Kafka record header. Both Key and Value accept a literal or a JSONata expression (e.g. "{% $events.metadata.source %}") resolved once per delivered event.
+    record MskHeader
+        -- The header key. Accepts a literal or a JSONata expression.
+        Key: string
+        -- The header value. Accepts a literal or a JSONata expression.
+        Value: string
+    end
+
+    -- MSK (Apache Kafka) invocation parameters for subscribers targeting an Amazon MSK cluster.
+    record MskParameters
+        -- Name of the Kafka topic events are produced to. Accepts a literal or a JSONata expression resolved once per delivered event.
+        TopicName: string
+        -- Producer compression codec applied to the record batch. Defaults to NONE.
+        Compression: string
+        -- Producer acknowledgement mode. Defaults to ALL.
+        Acks: string
+        -- Kafka record key. Accepts a literal or a JSONata expression (e.g. "{% $events.data.customerId %}") resolved once per delivered event; the resolved value selects the destination partition. If you omit it, the producer selects the partition; on an ordered (FIFO) subscriber, EventBridge instead uses the event group ID as the record key to preserve ordering.
+        PartitionKey: string
+        -- Kafka record headers attached to each produced record.
+        Headers: {MskHeader}
+        -- Producer client.id passed to the Kafka broker. Identifies the producer in broker-side logs, metrics, and quota enforcement. A literal, not a JSONata expression: it is a connection-level setting resolved once when the producer is created, not per event. If you do not set it, EventBridge uses the subscriber ARN.
+        ClientId: string
+        -- How the service connects to the cluster. A cluster can have public access and multi-VPC private connectivity turned on at the same time, so the subscriber names the one to use. That path must be turned on, with IAM access control, on the cluster.
+        Connectivity: string
+    end
+
+    -- A custom SNS message attribute (data type plus string or binary value).
+    record SnsMessageAttributeValue
+        -- Attribute data type. Requiredness and the accepted vocabulary belong to SNS, which rejects an attribute without a data type on delivery.
+        DataType: string
+        -- String attribute value. A JSONata expression resolves once per delivered event.
+        StringValue: string
+        -- Base64-encoded literal binary attribute value.
+        BinaryValue: string
+    end
+
+    -- SNS invocation parameters for subscribers. Values are forwarded to the SNS PublishBatch API. All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.groupId %}").
+    record SnsParameters
+        -- Message group ID for FIFO topics. Accepts JSONata expression.
+        MessageGroupId: string
+        -- Message deduplication ID for FIFO topics. Accepts JSONata expression.
+        MessageDeduplicationId: string
+        -- Subject line for email protocol subscriptions. Accepts JSONata expression.
+        Subject: string
+        -- Per-protocol message formatting mode, forwarded to SNS Publish unchanged. Accepts JSONata expression.
+        MessageStructure: string
+        -- Custom message attributes for SNS filtering.
+        MessageAttributes: {string : SnsMessageAttributeValue}
+    end
+
+    -- A custom SQS message attribute (data type plus string or binary value).
+    record SqsMessageAttributeValue
+        -- Attribute data type. Requiredness, the accepted vocabulary, and any custom label belong to SQS, which rejects an attribute without a data type on delivery.
+        DataType: string
+        -- String attribute value. A JSONata expression resolves once per delivered event.
+        StringValue: string
+        -- Base64-encoded literal binary attribute value.
+        BinaryValue: string
+    end
+
+    -- SQS invocation parameters for subscribers. Values are forwarded to the SQS SendMessageBatch API. All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.groupId %}").
+    record SqsParameters
+        -- Message group ID for FIFO queues. Accepts JSONata expression.
+        MessageGroupId: string
+        -- Message deduplication ID for FIFO queues. Accepts JSONata expression.
+        MessageDeduplicationId: string
+        -- Delay in seconds before the message becomes visible, standard queues only. Accepts JSONata expression.
+        DelaySeconds: string
+        -- Custom message attributes (name/type/value).
+        MessageAttributes: {string : SqsMessageAttributeValue}
+        -- System message attributes (e.g., AWSTraceHeader).
+        MessageSystemAttributes: {string : SqsMessageAttributeValue}
+    end
+
+    -- Step Functions invocation parameters for subscribers. Values are forwarded to the Step Functions StartExecution or StartSyncExecution API. Every string member accepts a literal or a JSONata expression (e.g. "{% $events.Data.executionName %}").
+    record StepFunctionsParameters
+        -- Selects StartExecution (EVENT) or StartSyncExecution (REQUEST_RESPONSE) at delivery.
+        InvocationType: string
+        -- Name for the execution. Must be unique per account/region/state machine. Accepts JSONata expression.
+        Name: string
+        -- X-Ray trace header for distributed tracing. Accepts JSONata expression.
+        TraceHeader: string
+        -- Timeout in seconds for each invocation of the target (1-30). String-typed (not integer) so the value may be a JSONata expression.
+        InvocationTimeoutSeconds: string
+    end
+
+    -- Parameters for USI (Universal Service Integration) targets. Used when TargetArn is in the format arn:aws:events:::aws-sdk:{service}:{apiAction}
+    record UniversalTargetParameters
+        -- JSON string or JSONata expression that produces the API request. Supports {% ... %} JSONata expressions for dynamic values from the event.
+        Input: string
+        -- Timeout in seconds for each invocation of the target (1-30, default 30). Must be a literal integer; JSONata expressions are not supported for this field. String-typed to match the other targets' timeout fields. Defaults to 30s when unset.
+        InvocationTimeoutSeconds: string
+    end
+
+    -- Configuration for how the subscriber invokes its target.
+    record InvokeConfiguration
+        -- IAM role the service assumes to invoke the target. Must belong to the calling account.
+        RoleArn: string
+        -- Lambda invocation parameters for subscribers. Values are forwarded to the Lambda Invoke API. Every string member accepts a literal or a JSONata expression (e.g. "{% $events.Data.qualifier %}").
+        LambdaParameters: LambdaParameters
+        -- SQS invocation parameters for subscribers. Values are forwarded to the SQS SendMessageBatch API. All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.groupId %}").
+        SqsParameters: SqsParameters
+        -- SNS invocation parameters for subscribers. Values are forwarded to the SNS PublishBatch API. All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.groupId %}").
+        SnsParameters: SnsParameters
+        -- Kinesis Data Streams invocation parameters for subscribers. Values are forwarded to the Kinesis PutRecords API. All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.partitionKey %}").
+        KinesisParameters: KinesisParameters
+        -- Step Functions invocation parameters for subscribers. Values are forwarded to the Step Functions StartExecution or StartSyncExecution API. Every string member accepts a literal or a JSONata expression (e.g. "{% $events.Data.executionName %}").
+        StepFunctionsParameters: StepFunctionsParameters
+        -- HTTP invocation parameters for subscribers (API Gateway / API Destination). Values are forwarded to the HTTP endpoint.
+        HttpParameters: HttpParameters
+        -- Parameters for USI (Universal Service Integration) targets. Used when TargetArn is in the format arn:aws:events:::aws-sdk:{service}:{apiAction}
+        UniversalTargetParameters: UniversalTargetParameters
+        -- Parameters for forwarding events to another EventBridge event bus.
+        EventBusV2Parameters: EventBusV2Parameters
+        -- MSK (Apache Kafka) invocation parameters for subscribers targeting an Amazon MSK cluster.
+        MskParameters: MskParameters
+        -- ARN of the target a subscriber invokes. The resource grammar is service-neutral because target services use different separators and the USI form omits region and account.
+        TargetArn: string
+    end
+
     enum PointType
         "HORIZON"
         "TIMESTAMP"
     end
 
-    -- Point-in-time configuration for a subscriber.
-    -- Only applicable when StartingPosition is POINT_IN_TIME.
+    -- Point-in-time configuration for a subscriber. Only applicable when StartingPosition is POINT_IN_TIME.
     record PointInTimeConfiguration
         -- Whether to start from the horizon or a specific timestamp.
         PointType: string
@@ -474,88 +632,114 @@ local record M
     end
 
     record CreateSubscriberInput
+        -- Name of a subscriber. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'.
         Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Configuration for how the subscriber invokes its target.
         InvokeConfiguration: InvokeConfiguration
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
+        -- Configuration for filtering events delivered to a subscriber. On CreateSubscriber, Filters is required and must contain at least one Filter with a non-empty Pattern. On UpdateSubscriber, an empty FilterConfiguration:{} clears the existing filter. Any non-empty shape (including {Language:X} without Filters) must contain a valid Filters list — same contract as CreateSubscriber. A non-empty Filters list overwrites; an omitted FilterConfiguration preserves existing state. All Filters are implicitly ANDed — an event must match every Filter to be delivered.
         FilterConfiguration: FilterConfiguration
+        -- Delivery ordering mode of a subscriber: FIFO delivers events in order within an event group; UNORDERED delivers without an ordering guarantee.
         Type: string
+        -- Starting position for a subscriber.
         StartingPosition: string
+        -- Point-in-time configuration for a subscriber. Only applicable when StartingPosition is POINT_IN_TIME.
         PointInTimeConfiguration: PointInTimeConfiguration
+        -- Batching configuration for a subscriber.
         BatchConfiguration: BatchConfiguration
-        -- Not applicable to universal (aws-sdk) targets, whose input transformation is UniversalTargetParameters.Input; a Transformer on such a target is rejected.
+        -- Transformer configuration for a subscriber.
         Transformer: Transformer
+        -- Retry policy for a subscriber.
         RetryPolicy: RetryPolicy
+        -- On-failure configuration: where a failed delivery is sent. Shared by the subscriber and the EventSource.
         OnFailureConfiguration: OnFailureConfiguration
+        -- Log configuration for a subscriber.
         LogConfiguration: LogConfiguration
+        -- Customer-controlled run state of a subscriber, set on create or update. Distinct from the bus lifecycle vocabulary, where ACTIVE means "provisioned and healthy". Delivery requires State RUNNING on a subscriber that is not revoked.
         State: string
+        -- Tags attached to a resource, as key-value pairs.
         Tags: {string : string}
+        -- Unique, case-sensitive identifier that ensures the idempotency of the request. The SDK generates one automatically when the field is omitted.
         ClientToken: string
     end
 
+    enum ConnectivityState
+        "PROVISIONING"
+        "PROVISION_FAILED"
+        "ACTIVE"
+    end
+
+    -- Values EventBridge manages for a subscriber that targets an Amazon MSK cluster.
+    record MskDetails
+        -- Provisioning state of the connectivity EventBridge sets up to the cluster. Distinct from the subscriber's State, which the customer controls.
+        ConnectivityState: string
+        -- Why provisioning failed. Present only when ConnectivityState is PROVISION_FAILED.
+        StateReason: string
+        -- ARN of the VPC connection EventBridge uses to reach the cluster. Present only for PRIVATE connectivity, once the connection exists. It is the connection the cluster owner sees through the MSK ListClientVpcConnections API.
+        VpcConnectionArn: string
+    end
+
+    -- Values EventBridge manages for a subscriber that depend on its target type. Only the member for the subscriber's target type is set. Returned in responses only; the customer never supplies these values.
+    record SubscriberDetails
+        -- Values EventBridge manages for a subscriber that targets an Amazon MSK cluster.
+        MskDetails: MskDetails
+    end
+
     record CreateSubscriberOutput
+        -- The Amazon Resource Name (ARN) that uniquely identifies a subscriber.
         SubscriberArn: string
+        -- Name of a subscriber. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'.
         Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Delivery ordering mode of a subscriber: FIFO delivers events in order within an event group; UNORDERED delivers without an ordering guarantee.
         Type: string
+        -- Starting position for a subscriber.
         StartingPosition: string
+        -- Point-in-time configuration for a subscriber. Only applicable when StartingPosition is POINT_IN_TIME.
         PointInTimeConfiguration: PointInTimeConfiguration
+        -- Customer-controlled run state of a subscriber, set on create or update. Distinct from the bus lifecycle vocabulary, where ACTIVE means "provisioned and healthy". Delivery requires State RUNNING on a subscriber that is not revoked.
         State: string
         -- The time the subscriber was created.
         CreationTime: number
+        SubscriberDetails: SubscriberDetails
     end
 
     record DeleteEventBusInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
     end
 
     record DeleteEventBusOutput
     end
 
-    -- The resource is in use and cannot be deleted. For example, an event bus with
-    -- subscribers or event sources cannot be deleted until they are deleted.
+    -- The resource is in use and cannot be deleted. For example, an event bus with subscribers or event sources cannot be deleted until they are deleted.
     record ResourceInUseException
         Message: string
     end
 
     record DeleteEventSourceInput
+        -- EventSource ARN: event-sourcev2/<type>/<name>/<id>. The type segment is set by the service (aws.service for AWS service events, aws.partner for partner events, webhook for webhook events) and is not part of the resource's name. The id segment is a 25-character identifier generated by the service.
         EventSourceArn: string
     end
 
     record DeleteEventSourceOutput
     end
 
-    -- A client-supplied precondition (e.g. ExpectedRevisionId on a resource-policy
-    -- write) did not match the current state of the resource. Retrying the same
-    -- request will fail again; re-read the resource and re-evaluate before retrying.
-    -- A conditional request is not retry-safe on its own. If an earlier attempt
-    -- committed but its response never reached the caller, retrying fails with this
-    -- error, which is indistinguishable from another writer having won. Compare the
-    -- resource's current contents with what the request intended: a successful
-    -- attempt stores a revision ID the caller never saw, so the revision alone
-    -- cannot tell the two apart, but matching contents mean the change took effect.
+    -- A client-supplied precondition (e.g. ExpectedRevisionId on a resource-policy write) did not match the current state of the resource. Retrying the same request will fail again; re-read the resource and re-evaluate before retrying. A conditional request is not retry-safe on its own. If an earlier attempt committed but its response never reached the caller, retrying fails with this error, which is indistinguishable from another writer having won. Compare the resource's current contents with what the request intended: a successful attempt stores a revision ID the caller never saw, so the revision alone cannot tell the two apart, but matching contents mean the change took effect.
     record ConflictException
         Message: string
     end
 
     record DeleteResourcePolicyInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         ResourceArn: string
-        -- Which named policy to delete. Defaults to "default" when omitted (a delete AWS
-        -- Resource Access Manager makes on the owner's behalf resolves to "AWS_RAM" instead).
-        -- The two writers are exclusive in both directions — only Resource Access Manager can
-        -- delete "AWS_RAM", and only the bus owner can delete "default" — so naming the other
-        -- party's policy fails with AccessDeniedException. A well-formed name that is neither
-        -- of the two fails with InvalidInputException.
+        -- Which named policy to delete. Defaults to "default" when omitted (a delete AWS Resource Access Manager makes on the owner's behalf resolves to "AWS_RAM" instead). The two writers are exclusive in both directions — only Resource Access Manager can delete "AWS_RAM", and only the bus owner can delete "default" — so naming the other party's policy fails with AccessDeniedException. A well-formed name that is neither of the two fails with InvalidInputException.
         PolicyName: string
-        -- The delete succeeds only if the named policy's current revision ID matches
-        -- this value; if it differs or the policy does not exist, the operation fails
-        -- with ConflictException. The "NO_POLICY" sentinel is not valid here. When
-        -- omitted, deleting an absent policy is an idempotent success. Supplying this
-        -- value makes the delete non-idempotent: once it succeeds the expected
-        -- revision no longer exists, so retrying an unanswered request fails with
-        -- ConflictException even though the policy was deleted. To establish the
-        -- outcome, read the policy back: ResourceNotFoundException means the delete
-        -- took effect.
+        -- The delete succeeds only if the named policy's current revision ID matches this value; if it differs or the policy does not exist, the operation fails with ConflictException. The "NO_POLICY" sentinel is not valid here. When omitted, deleting an absent policy is an idempotent success. Supplying this value makes the delete non-idempotent: once it succeeds the expected revision no longer exists, so retrying an unanswered request fails with ConflictException even though the policy was deleted. To establish the outcome, read the policy back: ResourceNotFoundException means the delete took effect.
         ExpectedRevisionId: string
     end
 
@@ -565,6 +749,7 @@ local record M
     end
 
     record DeleteSubscriberInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies a subscriber.
         SubscriberArn: string
     end
 
@@ -572,40 +757,53 @@ local record M
     end
 
     record DescribeEventBusInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
     end
 
     record DescribeEventBusOutput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Name of an event bus. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'. The grammar matches the name segment of EventBusArn (event-busv2/<name>/<id>), so every valid name can be represented in the bus's ARN. The same type is used everywhere a bus name appears.
         Name: string
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
+        -- Encryption configuration for an event bus.
         EncryptionConfiguration: EncryptionConfiguration
+        -- Event storage configuration of an event bus, as returned on reads.
         StorageConfiguration: StorageConfigurationOutput
         -- The time the event bus was created.
         CreationTime: number
         -- The time the event bus was last modified.
         LastModifiedTime: number
+        -- Lifecycle state of an event bus. CREATING: Bus creation is in progress. CREATE_FAILED: Bus creation failed; see StateReason. The bus cannot be recovered or recreated in place: delete it with DeleteEventBus, then create a new bus. ACTIVE: Bus is fully operational and can accept events. UPDATING: Bus update is in progress. UPDATE_FAILED: Bus update failed; the bus remains operational with its previous configuration. DELETING: Bus deletion is actively in progress. DELETE_FAILED: Bus deletion failed; see StateReason. Retry DeleteEventBus after removing subscribers and event sources.
         State: string
+        -- Human-readable explanation of why an event bus is in its current State. Omitted when the bus is in a normal operational state (ACTIVE). It stands in for the error response an asynchronous failure cannot return, so it applies only to resources with an asynchronous lifecycle: event buses. EventSources and subscribers are provisioned synchronously and report failures directly on the request.
         StateReason: string
     end
 
     record DescribeEventSourceInput
+        -- EventSource ARN: event-sourcev2/<type>/<name>/<id>. The type segment is set by the service (aws.service for AWS service events, aws.partner for partner events, webhook for webhook events) and is not part of the resource's name. The id segment is a 25-character identifier generated by the service.
         EventSourceArn: string
     end
 
     record DescribeEventSourceOutput
+        -- EventSource ARN: event-sourcev2/<type>/<name>/<id>. The type segment is set by the service (aws.service for AWS service events, aws.partner for partner events, webhook for webhook events) and is not part of the resource's name. The id segment is a 25-character identifier generated by the service.
         EventSourceArn: string
+        -- EventSource name. First character alphanumeric; the rest may add '.', '-', '_'. Names may not begin with the reserved "aws." prefix. The grammar matches the ARN local-name segment in EventSourceArn (event-sourcev2/<type>/<name>/<id>), mirroring EventBusName, so a name the ARN cannot represent cannot be created.
         Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Discriminated EventSource configuration. Exactly one variant must be set.
         Configuration: EventSourceConfiguration
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
+        -- Lifecycle state of an EventSource. Revocation is reported by the Revoked flag.
         State: string
-        -- True when the bus owner has withdrawn this EventSource. Present only when true, so an
-        -- absent member means the EventSource is not revoked. Revocation is terminal: it never
-        -- returns to false. Mutating operations on a revoked EventSource fail with
-        -- InvalidStateException, except DeleteEventSource, which stays available so a revoked
-        -- EventSource can still be cleaned up.
+        -- True when the bus owner has withdrawn this EventSource. Present only when true, so an absent member means the EventSource is not revoked. Revocation is terminal: it never returns to false. Mutating operations on a revoked EventSource fail with InvalidStateException, except DeleteEventSource, which stays available so a revoked EventSource can still be cleaned up.
         Revoked: boolean
+        -- Values EventBridge generated for this EventSource type, such as a webhook's URL and the ARN of its secret. Absent for EventSource types that have no generated values.
+        EventSourceDetails: EventSourceDetails
         -- The time the EventSource was created.
         CreationTime: number
         -- The time the EventSource was last modified.
@@ -613,181 +811,231 @@ local record M
     end
 
     record DescribeSubscriberInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies a subscriber.
         SubscriberArn: string
     end
 
     record DescribeSubscriberOutput
+        -- The Amazon Resource Name (ARN) that uniquely identifies a subscriber.
         SubscriberArn: string
+        -- Name of a subscriber. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'.
         Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Configuration for how the subscriber invokes its target.
         InvokeConfiguration: InvokeConfiguration
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
+        -- Configuration for filtering events delivered to a subscriber. On CreateSubscriber, Filters is required and must contain at least one Filter with a non-empty Pattern. On UpdateSubscriber, an empty FilterConfiguration:{} clears the existing filter. Any non-empty shape (including {Language:X} without Filters) must contain a valid Filters list — same contract as CreateSubscriber. A non-empty Filters list overwrites; an omitted FilterConfiguration preserves existing state. All Filters are implicitly ANDed — an event must match every Filter to be delivered.
         FilterConfiguration: FilterConfiguration
+        -- Delivery ordering mode of a subscriber: FIFO delivers events in order within an event group; UNORDERED delivers without an ordering guarantee.
         Type: string
+        -- Starting position for a subscriber.
         StartingPosition: string
+        -- Point-in-time configuration for a subscriber. Only applicable when StartingPosition is POINT_IN_TIME.
         PointInTimeConfiguration: PointInTimeConfiguration
+        -- Batching configuration for a subscriber.
         BatchConfiguration: BatchConfiguration
-        -- Absent for universal (aws-sdk) targets, whose input transformation is UniversalTargetParameters.Input.
+        -- Transformer configuration for a subscriber.
         Transformer: Transformer
+        -- Retry policy for a subscriber.
         RetryPolicy: RetryPolicy
+        -- On-failure configuration: where a failed delivery is sent. Shared by the subscriber and the EventSource.
         OnFailureConfiguration: OnFailureConfiguration
+        -- Log configuration for a subscriber.
         LogConfiguration: LogConfiguration
+        -- Customer-controlled run state of a subscriber, set on create or update. Distinct from the bus lifecycle vocabulary, where ACTIVE means "provisioned and healthy". Delivery requires State RUNNING on a subscriber that is not revoked.
         State: string
-        -- True when the bus owner has revoked this subscriber. Present only when true, so an
-        -- absent member means the subscriber is not revoked. Revocation is terminal: it never
-        -- returns to false. Mutating operations on a revoked subscriber fail with
-        -- InvalidStateException, except DeleteSubscriber, which stays available so a revoked
-        -- subscriber can still be cleaned up.
+        -- True when the bus owner has revoked this subscriber. Present only when true, so an absent member means the subscriber is not revoked. Revocation is terminal: it never returns to false. Mutating operations on a revoked subscriber fail with InvalidStateException, except DeleteSubscriber, which stays available so a revoked subscriber can still be cleaned up.
         Revoked: boolean
         -- The time the subscriber was created.
         CreationTime: number
         -- The time the subscriber was last modified.
         LastModifiedTime: number
+        SubscriberDetails: SubscriberDetails
     end
 
     record GetResourcePolicyInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         ResourceArn: string
-        -- Which named policy to read. Defaults to "default" when omitted (a read AWS Resource Access
-        -- Manager makes on the owner's behalf resolves to "AWS_RAM" instead). Unlike writing, neither
-        -- name is reserved on a read: the bus owner can read both. There is no fallback between the
-        -- two, so a bus shared only through Resource Access Manager fails with
-        -- ResourceNotFoundException until "AWS_RAM" is named explicitly. A well-formed name that is
-        -- neither of the two fails with InvalidInputException.
+        -- Which named policy to read. Defaults to "default" when omitted (a read AWS Resource Access Manager makes on the owner's behalf resolves to "AWS_RAM" instead). Unlike writing, neither name is reserved on a read: the bus owner can read both. There is no fallback between the two, so a bus shared only through Resource Access Manager fails with ResourceNotFoundException until "AWS_RAM" is named explicitly. A well-formed name that is neither of the two fails with InvalidInputException.
         PolicyName: string
     end
 
-    -- Returned only when the named policy exists. A missing event bus or a missing
-    -- named policy fails with ResourceNotFoundException rather than returning an
-    -- empty or null policy document. Every member is therefore always present on a
-    -- successful response.
+    -- Returned only when the named policy exists. A missing event bus or a missing named policy fails with ResourceNotFoundException rather than returning an empty or null policy document. Every member is therefore always present on a successful response.
     record GetResourcePolicyOutput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         ResourceArn: string
+        -- A resource policy document, as a JSON string. The maximum size is 389,120 bytes of UTF-8; the byte limit is enforced by the service.
         PolicyDocument: string
+        -- Name of a policy attached to a resource. Valid values: "default" (the customer-managed policy) and "AWS_RAM" (managed exclusively by AWS Resource Access Manager). Any other value is rejected.
         PolicyName: string
+        -- Revision ID of a resource policy. A new revision ID is generated on every successful write.
         RevisionId: string
     end
 
     record ListEventBusesInput
+        -- Name of an event bus. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'. The grammar matches the name segment of EventBusArn (event-busv2/<name>/<id>), so every valid name can be represented in the bus's ARN. The same type is used everywhere a bus name appears.
         NamePrefix: string
+        -- AWS Account Id.
         EventBusAccountId: string
+        -- Opaque pagination token returned by a List operation. Pass it back in the next request to retrieve the next page of results.
         NextToken: string
+        -- Maximum number of results to return in one page of a List operation.
         MaxResults: number
     end
 
     -- Summary of an event bus, as returned by ListEventBuses.
     record EventBusSummary
+        -- Name of an event bus. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'. The grammar matches the name segment of EventBusArn (event-busv2/<name>/<id>), so every valid name can be represented in the bus's ARN. The same type is used everywhere a bus name appears.
         Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
         -- The time the event bus was created.
         CreationTime: number
         -- The time the event bus was last modified.
         LastModifiedTime: number
+        -- Lifecycle state of an event bus. CREATING: Bus creation is in progress. CREATE_FAILED: Bus creation failed; see StateReason. The bus cannot be recovered or recreated in place: delete it with DeleteEventBus, then create a new bus. ACTIVE: Bus is fully operational and can accept events. UPDATING: Bus update is in progress. UPDATE_FAILED: Bus update failed; the bus remains operational with its previous configuration. DELETING: Bus deletion is actively in progress. DELETE_FAILED: Bus deletion failed; see StateReason. Retry DeleteEventBus after removing subscribers and event sources.
         State: string
+        -- Human-readable explanation of why an event bus is in its current State. Omitted when the bus is in a normal operational state (ACTIVE). It stands in for the error response an asynchronous failure cannot return, so it applies only to resources with an asynchronous lifecycle: event buses. EventSources and subscribers are provisioned synchronously and report failures directly on the request.
         StateReason: string
+        -- AWS Account Id.
         EventBusAccountId: string
     end
 
     record ListEventBusesOutput
+        -- List of event bus summaries.
         EventBuses: {EventBusSummary}
+        -- Opaque pagination token returned by a List operation. Pass it back in the next request to retrieve the next page of results.
         NextToken: string
     end
 
     record ListEventSourcesInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- EventSource name. First character alphanumeric; the rest may add '.', '-', '_'. Names may not begin with the reserved "aws." prefix. The grammar matches the ARN local-name segment in EventSourceArn (event-sourcev2/<type>/<name>/<id>), mirroring EventBusName, so a name the ARN cannot represent cannot be created.
         NamePrefix: string
+        -- Opaque pagination token returned by a List operation. Pass it back in the next request to retrieve the next page of results.
         NextToken: string
+        -- Maximum number of results to return in one page of a List operation.
         MaxResults: number
     end
 
     enum EventSourceType
         "AWS_SERVICE_EVENTS"
         "PARTNER_EVENTS"
+        "WEBHOOK_EVENTS"
     end
 
     -- Summary of an EventSource, as returned by ListEventSources.
     record EventSourceSummary
+        -- EventSource ARN: event-sourcev2/<type>/<name>/<id>. The type segment is set by the service (aws.service for AWS service events, aws.partner for partner events, webhook for webhook events) and is not part of the resource's name. The id segment is a 25-character identifier generated by the service.
         EventSourceArn: string
+        -- EventSource name. First character alphanumeric; the rest may add '.', '-', '_'. Names may not begin with the reserved "aws." prefix. The grammar matches the ARN local-name segment in EventSourceArn (event-sourcev2/<type>/<name>/<id>), mirroring EventBusName, so a name the ARN cannot represent cannot be created.
         Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Origin type of an EventSource. AWS_SERVICE_EVENTS - Events from an AWS service. PARTNER_EVENTS - Events from a partner event source. WEBHOOK_EVENTS - Events that a third-party provider sends to a webhook URL.
         Type: string
+        -- Lifecycle state of an EventSource. Revocation is reported by the Revoked flag.
         State: string
-        -- True when the bus owner has withdrawn this EventSource. Present only when true, so a bus
-        -- owner listing EventSources sees at a glance which ones they revoked. See
-        -- DescribeEventSourceResponse$Revoked.
+        -- True when the bus owner has withdrawn this EventSource. Present only when true, so a bus owner listing EventSources sees at a glance which ones they revoked. See DescribeEventSourceResponse$Revoked.
         Revoked: boolean
         -- The time the EventSource was created.
         CreationTime: number
         -- The time the EventSource was last modified.
         LastModifiedTime: number
+        -- AWS Account Id.
         EventSourceAccountId: string
     end
 
     record ListEventSourcesOutput
+        -- List of EventSource summaries.
         EventSources: {EventSourceSummary}
+        -- Opaque pagination token returned by a List operation. Pass it back in the next request to retrieve the next page of results.
         NextToken: string
     end
 
     record ListResourcePoliciesInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         ResourceArn: string
+        -- Opaque pagination token returned by a List operation. Pass it back in the next request to retrieve the next page of results.
         NextToken: string
+        -- Maximum number of results to return in one page of a List operation.
         MaxResults: number
     end
 
     -- Summary of a policy attached to a resource: its name and revision ID.
     record ResourcePolicySummary
+        -- Name of a policy attached to a resource. Valid values: "default" (the customer-managed policy) and "AWS_RAM" (managed exclusively by AWS Resource Access Manager). Any other value is rejected.
         PolicyName: string
+        -- Revision ID of a resource policy. A new revision ID is generated on every successful write.
         RevisionId: string
     end
 
-    -- Summaries only (policy name and revision ID). Use GetResourcePolicy to
-    -- retrieve a policy document.
+    -- Summaries only (policy name and revision ID). Use GetResourcePolicy to retrieve a policy document.
     record ListResourcePoliciesOutput
+        -- List of resource policy summaries.
         PolicySummaries: {ResourcePolicySummary}
+        -- Opaque pagination token returned by a List operation. Pass it back in the next request to retrieve the next page of results.
         NextToken: string
     end
 
     record ListSubscribersInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Name of a subscriber. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'.
         NamePrefix: string
+        -- Opaque pagination token returned by a List operation. Pass it back in the next request to retrieve the next page of results.
         NextToken: string
+        -- Maximum number of results to return in one page of a List operation.
         MaxResults: number
     end
 
     -- Summary of a subscriber, as returned by ListSubscribers.
     record SubscriberSummary
+        -- The Amazon Resource Name (ARN) that uniquely identifies a subscriber.
         SubscriberArn: string
+        -- Name of a subscriber. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'.
         Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- ARN of the target a subscriber invokes. The resource grammar is service-neutral because target services use different separators and the USI form omits region and account.
         TargetArn: string
+        -- Delivery ordering mode of a subscriber: FIFO delivers events in order within an event group; UNORDERED delivers without an ordering guarantee.
         Type: string
-        -- True when the bus owner has revoked this subscriber. Present only when true, so a bus
-        -- owner listing subscribers sees at a glance which ones they revoked. See
-        -- DescribeSubscriberResponse$Revoked.
+        -- True when the bus owner has revoked this subscriber. Present only when true, so a bus owner listing subscribers sees at a glance which ones they revoked. See DescribeSubscriberResponse$Revoked.
         Revoked: boolean
+        -- Customer-controlled run state of a subscriber, set on create or update. Distinct from the bus lifecycle vocabulary, where ACTIVE means "provisioned and healthy". Delivery requires State RUNNING on a subscriber that is not revoked.
         State: string
         -- The time the subscriber was created.
         CreationTime: number
         -- The time the subscriber was last modified.
         LastModifiedTime: number
+        -- AWS Account Id.
         SubscriberAccountId: string
     end
 
     record ListSubscribersOutput
+        -- List of subscriber summaries.
         Subscribers: {SubscriberSummary}
+        -- Opaque pagination token returned by a List operation. Pass it back in the next request to retrieve the next page of results.
         NextToken: string
     end
 
     record ListTagsForResourceInput
+        -- ARN for an EventBridge resource that supports tagging: event buses, subscribers, and event sources.
         ResourceArn: string
     end
 
     record ListTagsForResourceOutput
+        -- Tags attached to a resource, as key-value pairs.
         Tags: {string : string}
     end
 
-    -- System metadata for PutEvents entries. ContentType is not applicable
-    -- (always application/eventbridge+json, set server-side).
+    -- System metadata for PutEvents entries. ContentType is not applicable (always application/eventbridge+json, set server-side).
     record PutEventsSystemMetadata
         -- Event group ID for FIFO ordering.
         EventGroupId: string
@@ -797,23 +1045,24 @@ local record M
 
     -- A single event entry in a PutEvents request.
     record PutEventsRequestEntry
-        -- The source of the event. The `aws.` value prefix is service-reserved and
-        -- cannot be used as a value.
+        -- The source of the event. The aws. value prefix is service-reserved and cannot be used as a value.
         Source: string
+        -- Free-form detail-type classifying an event within its source.
         DetailType: string
         -- The event payload, as a valid JSON string.
         Detail: string
-        -- ARNs of resources the event concerns. Included in the event delivered to
-        -- subscribers.
+        -- ARNs of resources the event concerns. Included in the event delivered to subscribers.
         Resources: {string}
-        -- The time the event occurred. Defaults to the time the service receives the
-        -- event when omitted.
+        -- The time the event occurred. Defaults to the time the service receives the event when omitted.
         Time: number
+        -- System metadata for PutEvents entries. ContentType is not applicable (always application/eventbridge+json, set server-side).
         SystemMetadata: PutEventsSystemMetadata
     end
 
     record PutEventsInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- List of event entries to publish. Must contain at least one entry.
         Entries: {PutEventsRequestEntry}
         -- Request-level deduplication settings, applied to every entry in the batch.
         DeduplicationConfiguration: DeduplicationConfiguration
@@ -824,26 +1073,30 @@ local record M
         "DEDUPLICATED"
     end
 
-    -- Result entry for a published event. The position of each entry in the response
-    -- list aligns 1:1 with the corresponding request entry.
+    -- Result entry for a published event. The position of each entry in the response list aligns 1:1 with the corresponding request entry.
     record PutEventsResultEntry
+        -- Unique event ID assigned by the service.
         EventId: string
+        -- Sequence number assigned to the message for ordering within the message group.
         SequenceNumber: string
+        -- Indicates the outcome for a successfully processed publish entry.
         SuccessCode: string
+        -- Error code if the entry failed.
         ErrorCode: string
+        -- Error message if the entry failed.
         ErrorMessage: string
     end
 
     record PutEventsOutput
         -- The number of entries in the batch that failed to be published.
         FailedEntryCount: number
+        -- List of per-entry publish results, in the same order as the request entries.
         Entries: {PutEventsResultEntry}
     end
 
-    -- System metadata for PutRawEvents entries. ContentType is required because
-    -- PutRawEvents supports arbitrary binary formats.
+    -- System metadata for PutRawEvents entries. ContentType is required because PutRawEvents supports arbitrary binary formats.
     record PutRawEventsSystemMetadata
-        -- Content type of the event data (e.g., "application/cloudevents+json").
+        -- Content type of the event data. Valid values: application/json, application/avro, application/protobuf, application/octet-stream.
         ContentType: string
         -- Deduplication ID for FIFO deduplication.
         DeduplicationId: string
@@ -876,19 +1129,17 @@ local record M
     end
 
     record PutRawEventsInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- List of event entries to publish. Must contain at least one entry.
         Entries: {PutRawEventsRequestEntry}
-        -- Schema-registry settings for encoding open-format (Avro/Protobuf) events.
-        -- Required for open-format entries; ignored for JSON entries. The registry
-        -- is read with the caller's credentials, so the caller needs read
-        -- access to the registry it references.
+        -- Schema-registry settings for encoding open-format (Avro/Protobuf) events. Required for open-format entries; ignored for JSON entries. The registry is read with the caller's credentials, so the caller needs read access to the registry it references.
         SchemaRegistryConfiguration: SchemaRegistryConfiguration
         -- Request-level deduplication settings, applied to every entry in the batch.
         DeduplicationConfiguration: DeduplicationConfiguration
     end
 
-    -- Result entry for a published event. The position of each entry in the response list
-    -- aligns 1:1 with the corresponding request entry, enabling co-location by index.
+    -- Result entry for a published event. The position of each entry in the response list aligns 1:1 with the corresponding request entry, enabling co-location by index.
     record PutRawEventsResultEntry
         -- Unique event ID assigned by the service. Present on successful entries.
         EventId: string
@@ -905,6 +1156,7 @@ local record M
     record PutRawEventsOutput
         -- The number of entries in the batch that failed to be published.
         FailedEntryCount: number
+        -- List of per-entry publish results, in the same order as the request entries.
         Entries: {PutRawEventsResultEntry}
     end
 
@@ -913,63 +1165,74 @@ local record M
         Message: string
     end
 
-    -- The policy document is larger than the account's resource policy size quota, or
-    -- larger than the service maximum.
+    -- The policy document exceeds the maximum allowed size.
     record PolicyLengthExceededException
         Message: string
     end
 
-    -- The policy was rejected because it would grant public access to the event bus.
-    -- A statement grants public access when its principal is a wildcard and no
-    -- condition limits the callers to specific AWS accounts or principals. To fix
-    -- it, replace the wildcard principal with specific principals, or add a
-    -- condition that limits the callers to specific AWS accounts. Conditions on
-    -- event content (events:source, events:detail-type, events:Metadata/*) do not
-    -- identify the caller and do not make a wildcard principal non-public. Returned
-    -- only for the "default" policy; the "AWS_RAM" policy is composed by AWS
-    -- Resource Access Manager and never grants public access.
+    -- The policy was rejected because it would grant public access to the event bus. A statement grants public access when its principal is a wildcard and no condition limits the callers to specific AWS accounts or principals. To fix it, replace the wildcard principal with specific principals, or add a condition that limits the callers to specific AWS accounts. Conditions on event content (events:source, events:detail-type, events:Metadata/*) do not identify the caller and do not make a wildcard principal non-public. Returned only for the "default" policy; the "AWS_RAM" policy is composed by AWS Resource Access Manager and never grants public access.
     record PublicPolicyException
         Message: string
     end
 
     record PutResourcePolicyInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         ResourceArn: string
+        -- A resource policy document, as a JSON string. The maximum size is 389,120 bytes of UTF-8; the byte limit is enforced by the service.
         PolicyDocument: string
-        -- Which named policy to write. Defaults to "default", the customer-managed policy,
-        -- when omitted (a write AWS Resource Access Manager makes on the owner's behalf
-        -- resolves to "AWS_RAM" instead). The two writers are exclusive in both directions —
-        -- only Resource Access Manager can write "AWS_RAM", and only the bus owner can write
-        -- "default" — so naming the other party's policy fails with AccessDeniedException.
-        -- A well-formed name that is neither of the two fails with InvalidInputException.
+        -- Which named policy to write. Defaults to "default", the customer-managed policy, when omitted (a write AWS Resource Access Manager makes on the owner's behalf resolves to "AWS_RAM" instead). The two writers are exclusive in both directions — only Resource Access Manager can write "AWS_RAM", and only the bus owner can write "default" — so naming the other party's policy fails with AccessDeniedException. A well-formed name that is neither of the two fails with InvalidInputException.
         PolicyName: string
-        -- The write succeeds only if the named policy's current revision ID matches
-        -- this value; a policy that does not exist yet matches only the sentinel
-        -- "NO_POLICY" (create-only). On mismatch the operation fails with
-        -- ConflictException. When omitted, the write is unconditional. Every attempt
-        -- stores a newly generated revision ID, so retrying an unanswered request can
-        -- conflict with the caller's own earlier attempt; read the policy back and
-        -- compare it with the one you intended before treating a conflict as another
-        -- writer's change.
+        -- The write succeeds only if the named policy's current revision ID matches this value; a policy that does not exist yet matches only the sentinel "NO_POLICY" (create-only). On mismatch the operation fails with ConflictException. When omitted, the write is unconditional. Every attempt stores a newly generated revision ID, so retrying an unanswered request can conflict with the caller's own earlier attempt; read the policy back and compare it with the one you intended before treating a conflict as another writer's change.
         ExpectedRevisionId: string
     end
 
     record PutResourcePolicyOutput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         ResourceArn: string
+        -- Name of a policy attached to a resource. Valid values: "default" (the customer-managed policy) and "AWS_RAM" (managed exclusively by AWS Resource Access Manager). Any other value is rejected.
         PolicyName: string
         -- Absent when the write removed the policy; a removal produces no new revision.
         RevisionId: string
     end
 
     record RevokeResourceInput
+        -- ARN of a resource a bus owner can revoke: a subscriber or an EventSource. The pattern is the revocable subset of TaggableResourceArn; buses are not revocable.
         Arn: string
     end
 
     record RevokeResourceOutput
+        -- ARN of a resource a bus owner can revoke: a subscriber or an EventSource. The pattern is the revocable subset of TaggableResourceArn; buses are not revocable.
         Arn: string
     end
 
+    -- A new webhook credential. Exactly one variant must be set.
+    record WebhookCredential
+        -- The new token for static token authentication.
+        StaticTokenSecretValue: string
+        -- The new password for HTTP Basic authentication. The username does not change.
+        BasicHttpPassword: string
+        -- The new HMAC secret, in the SecretEncoding of the EventSource. With BASE64, EventBridge removes a leading "whsec_". The key must be 16 to 512 bytes; with BASE64 SecretEncoding, this is measured after decoding.
+        HmacSecretValue: string
+    end
+
+    record RotateWebhookCredentialsInput
+        -- The ARN of the webhook EventSource.
+        EventSourceArn: string
+        -- The new credential. Set the member that matches the authentication type of the EventSource. If you set a member that does not match the authentication type, EventBridge returns InvalidInputException. If you omit Credential, EventBridge generates a value.
+        Credential: WebhookCredential
+        -- Unique, case-sensitive identifier that ensures the idempotency of the request. The SDK generates one automatically when the field is omitted.
+        ClientToken: string
+    end
+
+    record RotateWebhookCredentialsOutput
+        -- The ARN of the AWS Secrets Manager secret that holds the credential. It doesn't change when the credential is rotated.
+        SecretArn: string
+    end
+
     record TagResourceInput
+        -- ARN for an EventBridge resource that supports tagging: event buses, subscribers, and event sources.
         ResourceArn: string
+        -- Tags attached to a resource, as key-value pairs.
         Tags: {string : string}
     end
 
@@ -977,7 +1240,9 @@ local record M
     end
 
     record UntagResourceInput
+        -- ARN for an EventBridge resource that supports tagging: event buses, subscribers, and event sources.
         ResourceArn: string
+        -- List of tag keys.
         TagKeys: {string}
     end
 
@@ -985,34 +1250,52 @@ local record M
     end
 
     record UpdateEventBusInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
+        -- Encryption configuration for an event bus.
         EncryptionConfiguration: EncryptionConfiguration
+        -- Event storage configuration for an event bus.
         StorageConfiguration: StorageConfiguration
     end
 
     record UpdateEventBusOutput
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Name of an event bus. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'. The grammar matches the name segment of EventBusArn (event-busv2/<name>/<id>), so every valid name can be represented in the bus's ARN. The same type is used everywhere a bus name appears.
         Name: string
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
+        -- Encryption configuration for an event bus.
         EncryptionConfiguration: EncryptionConfiguration
+        -- Event storage configuration of an event bus, as returned on reads.
         StorageConfiguration: StorageConfigurationOutput
+        -- Lifecycle state of an event bus. CREATING: Bus creation is in progress. CREATE_FAILED: Bus creation failed; see StateReason. The bus cannot be recovered or recreated in place: delete it with DeleteEventBus, then create a new bus. ACTIVE: Bus is fully operational and can accept events. UPDATING: Bus update is in progress. UPDATE_FAILED: Bus update failed; the bus remains operational with its previous configuration. DELETING: Bus deletion is actively in progress. DELETE_FAILED: Bus deletion failed; see StateReason. Retry DeleteEventBus after removing subscribers and event sources.
         State: string
+        -- Human-readable explanation of why an event bus is in its current State. Omitted when the bus is in a normal operational state (ACTIVE). It stands in for the error response an asynchronous failure cannot return, so it applies only to resources with an asynchronous lifecycle: event buses. EventSources and subscribers are provisioned synchronously and report failures directly on the request.
         StateReason: string
         -- The time the event bus was last modified.
         LastModifiedTime: number
     end
 
     record UpdateEventSourceInput
+        -- EventSource ARN: event-sourcev2/<type>/<name>/<id>. The type segment is set by the service (aws.service for AWS service events, aws.partner for partner events, webhook for webhook events) and is not part of the resource's name. The id segment is a 25-character identifier generated by the service.
         EventSourceArn: string
+        -- Discriminated EventSource configuration. Exactly one variant must be set.
         Configuration: EventSourceConfiguration
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
     end
 
     record UpdateEventSourceOutput
+        -- EventSource ARN: event-sourcev2/<type>/<name>/<id>. The type segment is set by the service (aws.service for AWS service events, aws.partner for partner events, webhook for webhook events) and is not part of the resource's name. The id segment is a 25-character identifier generated by the service.
         EventSourceArn: string
+        -- EventSource name. First character alphanumeric; the rest may add '.', '-', '_'. Names may not begin with the reserved "aws." prefix. The grammar matches the ARN local-name segment in EventSourceArn (event-sourcev2/<type>/<name>/<id>), mirroring EventBusName, so a name the ARN cannot represent cannot be created.
         Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Lifecycle state of an EventSource. Revocation is reported by the Revoked flag.
         State: string
         -- The time the EventSource was last modified.
         LastModifiedTime: number
@@ -1020,17 +1303,26 @@ local record M
 
     -- Update-able configuration for how the subscriber invokes its target.
     record UpdateInvokeConfiguration
-        -- IAM role the service assumes to invoke the target. Must belong to the
-        -- calling account.
+        -- IAM role the service assumes to invoke the target. Must belong to the calling account.
         RoleArn: string
+        -- Lambda invocation parameters for subscribers. Values are forwarded to the Lambda Invoke API. Every string member accepts a literal or a JSONata expression (e.g. "{% $events.Data.qualifier %}").
         LambdaParameters: LambdaParameters
+        -- SQS invocation parameters for subscribers. Values are forwarded to the SQS SendMessageBatch API. All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.groupId %}").
         SqsParameters: SqsParameters
+        -- SNS invocation parameters for subscribers. Values are forwarded to the SNS PublishBatch API. All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.groupId %}").
         SnsParameters: SnsParameters
+        -- Kinesis Data Streams invocation parameters for subscribers. Values are forwarded to the Kinesis PutRecords API. All scalar values accept a literal or a JSONata expression (e.g. "{% $events.Data.partitionKey %}").
         KinesisParameters: KinesisParameters
+        -- Step Functions invocation parameters for subscribers. Values are forwarded to the Step Functions StartExecution or StartSyncExecution API. Every string member accepts a literal or a JSONata expression (e.g. "{% $events.Data.executionName %}").
         StepFunctionsParameters: StepFunctionsParameters
+        -- HTTP invocation parameters for subscribers (API Gateway / API Destination). Values are forwarded to the HTTP endpoint.
         HttpParameters: HttpParameters
+        -- Parameters for USI (Universal Service Integration) targets. Used when TargetArn is in the format arn:aws:events:::aws-sdk:{service}:{apiAction}
         UniversalTargetParameters: UniversalTargetParameters
+        -- Parameters for forwarding events to another EventBridge event bus.
         EventBusV2Parameters: EventBusV2Parameters
+        -- MSK (Apache Kafka) invocation parameters for subscribers targeting an Amazon MSK cluster.
+        MskParameters: MskParameters
     end
 
     enum ResumePosition
@@ -1039,30 +1331,48 @@ local record M
     end
 
     record UpdateSubscriberInput
+        -- The Amazon Resource Name (ARN) that uniquely identifies a subscriber.
         SubscriberArn: string
+        -- Free-text description. Used by every resource type that has one: event buses, subscribers, and event sources.
         Description: string
+        -- Customer-controlled run state of a subscriber, set on create or update. Distinct from the bus lifecycle vocabulary, where ACTIVE means "provisioned and healthy". Delivery requires State RUNNING on a subscriber that is not revoked.
         State: string
+        -- Position from which delivery resumes when a subscriber is unpaused. Honored only on an UpdateSubscriber call that transitions State from STOPPED to RUNNING (unpause); ignored on any other call and not accepted on Create. Defaults to LAST_PROCESSED when omitted.
         ResumePosition: string
+        -- Update-able configuration for how the subscriber invokes its target.
         InvokeConfiguration: UpdateInvokeConfiguration
+        -- Configuration for filtering events delivered to a subscriber. On CreateSubscriber, Filters is required and must contain at least one Filter with a non-empty Pattern. On UpdateSubscriber, an empty FilterConfiguration:{} clears the existing filter. Any non-empty shape (including {Language:X} without Filters) must contain a valid Filters list — same contract as CreateSubscriber. A non-empty Filters list overwrites; an omitted FilterConfiguration preserves existing state. All Filters are implicitly ANDed — an event must match every Filter to be delivered.
         FilterConfiguration: FilterConfiguration
+        -- Batching configuration for a subscriber.
         BatchConfiguration: BatchConfiguration
-        -- Not applicable to universal (aws-sdk) targets, whose input transformation is UniversalTargetParameters.Input; a Transformer on such a target is rejected.
+        -- Transformer configuration for a subscriber.
         Transformer: Transformer
+        -- Retry policy for a subscriber.
         RetryPolicy: RetryPolicy
+        -- On-failure configuration: where a failed delivery is sent. Shared by the subscriber and the EventSource.
         OnFailureConfiguration: OnFailureConfiguration
+        -- Log configuration for a subscriber.
         LogConfiguration: LogConfiguration
     end
 
     record UpdateSubscriberOutput
+        -- The Amazon Resource Name (ARN) that uniquely identifies a subscriber.
         SubscriberArn: string
+        -- Name of a subscriber. The first character must be alphanumeric; the remaining characters may also include '.', '-', and '_'.
         Name: string
+        -- The Amazon Resource Name (ARN) that uniquely identifies an event bus.
         EventBusArn: string
+        -- Delivery ordering mode of a subscriber: FIFO delivers events in order within an event group; UNORDERED delivers without an ordering guarantee.
         Type: string
+        -- Starting position for a subscriber.
         StartingPosition: string
+        -- Point-in-time configuration for a subscriber. Only applicable when StartingPosition is POINT_IN_TIME.
         PointInTimeConfiguration: PointInTimeConfiguration
+        -- Customer-controlled run state of a subscriber, set on create or update. Distinct from the bus lifecycle vocabulary, where ACTIVE means "provisioned and healthy". Delivery requires State RUNNING on a subscriber that is not revoked.
         State: string
         -- The time the subscriber was last modified.
         LastModifiedTime: number
+        SubscriberDetails: SubscriberDetails
     end
 
 end

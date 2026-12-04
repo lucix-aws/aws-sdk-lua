@@ -20,6 +20,7 @@ local record Client
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     batchAssociateScramSecret: function(Client, types.BatchAssociateScramSecretInput, ? base_client.InvokeOptions): async.Operation<types.BatchAssociateScramSecretOutput>
     batchDisassociateScramSecret: function(Client, types.BatchDisassociateScramSecretInput, ? base_client.InvokeOptions): async.Operation<types.BatchDisassociateScramSecretOutput>
+    createAssessment: function(Client, types.CreateAssessmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateAssessmentOutput>
     createChannel: function(Client, types.CreateChannelInput, ? base_client.InvokeOptions): async.Operation<types.CreateChannelOutput>
     createCluster: function(Client, types.CreateClusterInput, ? base_client.InvokeOptions): async.Operation<types.CreateClusterOutput>
     createClusterV2: function(Client, types.CreateClusterV2Input, ? base_client.InvokeOptions): async.Operation<types.CreateClusterV2Output>
@@ -27,6 +28,7 @@ local record Client
     createReplicator: function(Client, types.CreateReplicatorInput, ? base_client.InvokeOptions): async.Operation<types.CreateReplicatorOutput>
     createTopic: function(Client, types.CreateTopicInput, ? base_client.InvokeOptions): async.Operation<types.CreateTopicOutput>
     createVpcConnection: function(Client, types.CreateVpcConnectionInput, ? base_client.InvokeOptions): async.Operation<types.CreateVpcConnectionOutput>
+    deleteAssessment: function(Client, types.DeleteAssessmentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAssessmentOutput>
     deleteChannel: function(Client, types.DeleteChannelInput, ? base_client.InvokeOptions): async.Operation<types.DeleteChannelOutput>
     deleteCluster: function(Client, types.DeleteClusterInput, ? base_client.InvokeOptions): async.Operation<types.DeleteClusterOutput>
     deleteClusterPolicy: function(Client, types.DeleteClusterPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteClusterPolicyOutput>
@@ -34,6 +36,7 @@ local record Client
     deleteReplicator: function(Client, types.DeleteReplicatorInput, ? base_client.InvokeOptions): async.Operation<types.DeleteReplicatorOutput>
     deleteTopic: function(Client, types.DeleteTopicInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTopicOutput>
     deleteVpcConnection: function(Client, types.DeleteVpcConnectionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVpcConnectionOutput>
+    describeAssessment: function(Client, types.DescribeAssessmentInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAssessmentOutput>
     describeChannel: function(Client, types.DescribeChannelInput, ? base_client.InvokeOptions): async.Operation<types.DescribeChannelOutput>
     describeCluster: function(Client, types.DescribeClusterInput, ? base_client.InvokeOptions): async.Operation<types.DescribeClusterOutput>
     describeClusterOperation: function(Client, types.DescribeClusterOperationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeClusterOperationOutput>
@@ -44,10 +47,13 @@ local record Client
     describeReplicator: function(Client, types.DescribeReplicatorInput, ? base_client.InvokeOptions): async.Operation<types.DescribeReplicatorOutput>
     describeTopic: function(Client, types.DescribeTopicInput, ? base_client.InvokeOptions): async.Operation<types.DescribeTopicOutput>
     describeTopicPartitions: function(Client, types.DescribeTopicPartitionsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeTopicPartitionsOutput>
+    describeTopicReassignment: function(Client, types.DescribeTopicReassignmentInput, ? base_client.InvokeOptions): async.Operation<types.DescribeTopicReassignmentOutput>
     describeVpcConnection: function(Client, types.DescribeVpcConnectionInput, ? base_client.InvokeOptions): async.Operation<types.DescribeVpcConnectionOutput>
     getBootstrapBrokers: function(Client, types.GetBootstrapBrokersInput, ? base_client.InvokeOptions): async.Operation<types.GetBootstrapBrokersOutput>
     getClusterPolicy: function(Client, types.GetClusterPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetClusterPolicyOutput>
     getCompatibleKafkaVersions: function(Client, types.GetCompatibleKafkaVersionsInput, ? base_client.InvokeOptions): async.Operation<types.GetCompatibleKafkaVersionsOutput>
+    listAssessmentFindings: function(Client, types.ListAssessmentFindingsInput, ? base_client.InvokeOptions): async.Operation<types.ListAssessmentFindingsOutput>
+    listAssessments: function(Client, types.ListAssessmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListAssessmentsOutput>
     listChannels: function(Client, types.ListChannelsInput, ? base_client.InvokeOptions): async.Operation<types.ListChannelsOutput>
     listClientVpcConnections: function(Client, types.ListClientVpcConnectionsInput, ? base_client.InvokeOptions): async.Operation<types.ListClientVpcConnectionsOutput>
     listClusterOperations: function(Client, types.ListClusterOperationsInput, ? base_client.InvokeOptions): async.Operation<types.ListClusterOperationsOutput>
@@ -61,11 +67,14 @@ local record Client
     listReplicators: function(Client, types.ListReplicatorsInput, ? base_client.InvokeOptions): async.Operation<types.ListReplicatorsOutput>
     listScramSecrets: function(Client, types.ListScramSecretsInput, ? base_client.InvokeOptions): async.Operation<types.ListScramSecretsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    listTopicReassignments: function(Client, types.ListTopicReassignmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListTopicReassignmentsOutput>
     listTopics: function(Client, types.ListTopicsInput, ? base_client.InvokeOptions): async.Operation<types.ListTopicsOutput>
     listVpcConnections: function(Client, types.ListVpcConnectionsInput, ? base_client.InvokeOptions): async.Operation<types.ListVpcConnectionsOutput>
     putClusterPolicy: function(Client, types.PutClusterPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutClusterPolicyOutput>
     rebootBroker: function(Client, types.RebootBrokerInput, ? base_client.InvokeOptions): async.Operation<types.RebootBrokerOutput>
     rejectClientVpcConnection: function(Client, types.RejectClientVpcConnectionInput, ? base_client.InvokeOptions): async.Operation<types.RejectClientVpcConnectionOutput>
+    startTopicReassignment: function(Client, types.StartTopicReassignmentInput, ? base_client.InvokeOptions): async.Operation<types.StartTopicReassignmentOutput>
+    stopTopicReassignment: function(Client, types.StopTopicReassignmentInput, ? base_client.InvokeOptions): async.Operation<types.StopTopicReassignmentOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateBrokerCount: function(Client, types.UpdateBrokerCountInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBrokerCountOutput>
@@ -134,6 +143,10 @@ function C:batchDisassociateScramSecret(input: types.BatchDisassociateScramSecre
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchDisassociateScramSecret as schema.OperationSchema, input, options) as async.Operation<types.BatchDisassociateScramSecretOutput>
 end
 
+function C:createAssessment(input: types.CreateAssessmentInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAssessmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAssessment as schema.OperationSchema, input, options) as async.Operation<types.CreateAssessmentOutput>
+end
+
 function C:createChannel(input: types.CreateChannelInput, options?: base_client.InvokeOptions): async.Operation<types.CreateChannelOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateChannel as schema.OperationSchema, input, options) as async.Operation<types.CreateChannelOutput>
 end
@@ -162,6 +175,10 @@ function C:createVpcConnection(input: types.CreateVpcConnectionInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateVpcConnection as schema.OperationSchema, input, options) as async.Operation<types.CreateVpcConnectionOutput>
 end
 
+function C:deleteAssessment(input: types.DeleteAssessmentInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAssessmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAssessment as schema.OperationSchema, input, options) as async.Operation<types.DeleteAssessmentOutput>
+end
+
 function C:deleteChannel(input: types.DeleteChannelInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteChannelOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteChannel as schema.OperationSchema, input, options) as async.Operation<types.DeleteChannelOutput>
 end
@@ -188,6 +205,10 @@ end
 
 function C:deleteVpcConnection(input: types.DeleteVpcConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteVpcConnectionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteVpcConnection as schema.OperationSchema, input, options) as async.Operation<types.DeleteVpcConnectionOutput>
+end
+
+function C:describeAssessment(input: types.DescribeAssessmentInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeAssessmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeAssessment as schema.OperationSchema, input, options) as async.Operation<types.DescribeAssessmentOutput>
 end
 
 function C:describeChannel(input: types.DescribeChannelInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeChannelOutput>
@@ -230,6 +251,10 @@ function C:describeTopicPartitions(input: types.DescribeTopicPartitionsInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeTopicPartitions as schema.OperationSchema, input, options) as async.Operation<types.DescribeTopicPartitionsOutput>
 end
 
+function C:describeTopicReassignment(input: types.DescribeTopicReassignmentInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeTopicReassignmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeTopicReassignment as schema.OperationSchema, input, options) as async.Operation<types.DescribeTopicReassignmentOutput>
+end
+
 function C:describeVpcConnection(input: types.DescribeVpcConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeVpcConnectionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeVpcConnection as schema.OperationSchema, input, options) as async.Operation<types.DescribeVpcConnectionOutput>
 end
@@ -244,6 +269,14 @@ end
 
 function C:getCompatibleKafkaVersions(input: types.GetCompatibleKafkaVersionsInput, options?: base_client.InvokeOptions): async.Operation<types.GetCompatibleKafkaVersionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetCompatibleKafkaVersions as schema.OperationSchema, input, options) as async.Operation<types.GetCompatibleKafkaVersionsOutput>
+end
+
+function C:listAssessmentFindings(input: types.ListAssessmentFindingsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAssessmentFindingsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAssessmentFindings as schema.OperationSchema, input, options) as async.Operation<types.ListAssessmentFindingsOutput>
+end
+
+function C:listAssessments(input: types.ListAssessmentsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAssessmentsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAssessments as schema.OperationSchema, input, options) as async.Operation<types.ListAssessmentsOutput>
 end
 
 function C:listChannels(input: types.ListChannelsInput, options?: base_client.InvokeOptions): async.Operation<types.ListChannelsOutput>
@@ -298,6 +331,10 @@ function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
 end
 
+function C:listTopicReassignments(input: types.ListTopicReassignmentsInput, options?: base_client.InvokeOptions): async.Operation<types.ListTopicReassignmentsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTopicReassignments as schema.OperationSchema, input, options) as async.Operation<types.ListTopicReassignmentsOutput>
+end
+
 function C:listTopics(input: types.ListTopicsInput, options?: base_client.InvokeOptions): async.Operation<types.ListTopicsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTopics as schema.OperationSchema, input, options) as async.Operation<types.ListTopicsOutput>
 end
@@ -316,6 +353,14 @@ end
 
 function C:rejectClientVpcConnection(input: types.RejectClientVpcConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.RejectClientVpcConnectionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RejectClientVpcConnection as schema.OperationSchema, input, options) as async.Operation<types.RejectClientVpcConnectionOutput>
+end
+
+function C:startTopicReassignment(input: types.StartTopicReassignmentInput, options?: base_client.InvokeOptions): async.Operation<types.StartTopicReassignmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartTopicReassignment as schema.OperationSchema, input, options) as async.Operation<types.StartTopicReassignmentOutput>
+end
+
+function C:stopTopicReassignment(input: types.StopTopicReassignmentInput, options?: base_client.InvokeOptions): async.Operation<types.StopTopicReassignmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopTopicReassignment as schema.OperationSchema, input, options) as async.Operation<types.StopTopicReassignmentOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>

@@ -405,10 +405,21 @@ local record M
     -- Automation only, to target Microsoft Azure or Google Cloud Platform (GCP) resources:
     -- Key=CloudConnector,Values=cloud-connector-id
     -- Key=CloudConnector,Values={"CloudConnectorId":"cloud-connector-id","SsmManagedNodeFilter":"MANAGED","CloudProviderRegions":["eastus"]}
-    -- Supported JSON keys: CloudConnectorId (required),
-    -- SsmManagedNodeFilter, CloudProviderRegions, and, for GCP,
-    -- IncludesLabels, ExcludesLabels,
-    -- OsPolicyComplianceFilter, and OsPolicyOrchestratorId.
+    -- Instead of CloudConnector, you can use AzureCloudConnector or
+    -- GcpCloudConnector for a cloud connector to that provider. You must specify
+    -- exactly one value. A cloud connector ID alone targets every running virtual machine (VM) in the
+    -- cloud connector's scope. In the JSON value, CloudConnectorId is required, and the
+    -- following optional keys narrow that scope:
+    -- For both providers: SsmManagedNodeFilter, which filters VMs by whether
+    -- they are Systems Manager managed nodes.
+    -- For Microsoft Azure: CloudProviderRegions,
+    -- AzureSubscriptions, AzureResourceGroups, AzureTag,
+    -- AzureVmPowerStates, and AzureResourceType.
+    -- For GCP: Zones, GcpProjects, IncludesLabels,
+    -- ExcludesLabels, GcpInstanceStates,
+    -- OsPolicyComplianceFilter, OsPolicyOrchestratorName,
+    -- OsPolicyOrchestratorId, and GcpAssetType.
+    -- For descriptions, valid values, and defaults of these keys, see Cloud Connector target reference in the Amazon Web Services Systems Manager User Guide.
     -- For Run Command and Maintenance Windows:
     -- Key=InstanceIds,Values=instance-id-1,instance-id-2,instance-id-3
     -- Key=tag:tag-key,Values=tag-value-1,tag-value-2
@@ -1095,6 +1106,12 @@ local record M
         Name: string
     end
 
+    enum CloudProvider
+        "AWS"
+        "Azure"
+        "GCP"
+    end
+
     enum DocumentFormat
         "YAML"
         "JSON"
@@ -1199,6 +1216,13 @@ local record M
         -- To add tags to an existing SSM document, use the AddTagsToResource
         -- operation.
         Tags: {Tag}
+        -- The cloud providers that the document can run against. Valid values include the
+        -- following:
+        -- AWS - The document runs against Amazon Web Services resources.
+        -- Azure - The document runs against Microsoft Azure resources.
+        -- GCP - The document runs against Google Cloud resources.
+        -- If you don't specify a value, the default is AWS.
+        CloudProviders: {string}
     end
 
     -- An attribute of an attachment, such as the attachment name.
@@ -1334,6 +1358,9 @@ local record M
         Category: {string}
         -- The value that identifies a document's category.
         CategoryEnum: {string}
+        -- This field specifies the cloud providers that the returned version of the document can run
+        -- against.
+        CloudProviders: {string}
     end
 
     record CreateDocumentOutput
@@ -7688,6 +7715,14 @@ local record M
     -- For keys, you can specify one or more tags that have been applied to a document.
     -- You can also use Amazon Web Services-provided keys, some of which have specific allowed values. These keys
     -- and their associated values are as follows:
+    -- CloudProviders
+    -- Returns documents whose default version can run against any of the specified cloud
+    -- providers. The CloudProviders key supports the following values:
+    -- AWS - Documents that run against Amazon Web Services resources.
+    -- Azure - Documents that run against Microsoft Azure resources.
+    -- GCP - Documents that run against Google Cloud resources.
+    -- If you created a document before Systems Manager supported cloud providers, the document runs
+    -- against AWS.
     -- DocumentType
     -- ApplicationConfiguration
     -- ApplicationConfigurationSchema
@@ -7737,7 +7772,8 @@ local record M
         -- One or more DocumentKeyValuesFilter objects. Use a filter to return a more
         -- specific list of results. For keys, you can specify one or more key-value pair tags that have
         -- been applied to a document. Other valid keys include Owner, Name,
-        -- PlatformTypes, DocumentType, and TargetType. For example,
+        -- PlatformTypes, DocumentType, TargetType, and
+        -- CloudProviders. For example,
         -- to return documents you own use Key=Owner,Values=Self. To specify a custom key-value
         -- pair, use the format Key=tag:tagName,Values=valueName.
         -- This API operation only supports filtering documents by using a single tag key and one or
@@ -7790,6 +7826,9 @@ local record M
         ReviewStatus: string
         -- The user in your organization who created the document.
         Author: string
+        -- This field specifies the cloud providers that the default version of the document can run
+        -- against.
+        CloudProviders: {string}
     end
 
     record ListDocumentsOutput
@@ -7838,6 +7877,9 @@ local record M
         StatusInformation: string
         -- The current status of the approval review for the latest version of the document.
         ReviewStatus: string
+        -- This field specifies the cloud providers that this version of the document can run
+        -- against.
+        CloudProviders: {string}
     end
 
     record ListDocumentVersionsOutput
@@ -9872,6 +9914,14 @@ local record M
         DocumentFormat: string
         -- Specify a new target type for the document.
         TargetType: string
+        -- The cloud providers that the new document version can run against. Valid values include
+        -- the following:
+        -- AWS - The document runs against Amazon Web Services resources.
+        -- Azure - The document runs against Microsoft Azure resources.
+        -- GCP - The document runs against Google Cloud resources.
+        -- If you don't specify a value, the new version uses the cloud providers of the latest
+        -- version.
+        CloudProviders: {string}
     end
 
     record UpdateDocumentOutput

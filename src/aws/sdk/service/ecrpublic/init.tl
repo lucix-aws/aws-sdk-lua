@@ -18,26 +18,45 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    associateRepositories: function(Client, types.AssociateRepositoriesInput, ? base_client.InvokeOptions): async.Operation<types.AssociateRepositoriesOutput>
     batchCheckLayerAvailability: function(Client, types.BatchCheckLayerAvailabilityInput, ? base_client.InvokeOptions): async.Operation<types.BatchCheckLayerAvailabilityOutput>
     batchDeleteImage: function(Client, types.BatchDeleteImageInput, ? base_client.InvokeOptions): async.Operation<types.BatchDeleteImageOutput>
     completeLayerUpload: function(Client, types.CompleteLayerUploadInput, ? base_client.InvokeOptions): async.Operation<types.CompleteLayerUploadOutput>
+    createPremiumRepository: function(Client, types.CreatePremiumRepositoryInput, ? base_client.InvokeOptions): async.Operation<types.CreatePremiumRepositoryOutput>
     createRepository: function(Client, types.CreateRepositoryInput, ? base_client.InvokeOptions): async.Operation<types.CreateRepositoryOutput>
+    deletePremiumRepository: function(Client, types.DeletePremiumRepositoryInput, ? base_client.InvokeOptions): async.Operation<types.DeletePremiumRepositoryOutput>
+    deletePremiumRepositoryPolicy: function(Client, types.DeletePremiumRepositoryPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeletePremiumRepositoryPolicyOutput>
     deleteRepository: function(Client, types.DeleteRepositoryInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRepositoryOutput>
     deleteRepositoryPolicy: function(Client, types.DeleteRepositoryPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteRepositoryPolicyOutput>
+    describeEntitledImages: function(Client, types.DescribeEntitledImagesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeEntitledImagesOutput>
+    describeEntitledImageTags: function(Client, types.DescribeEntitledImageTagsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeEntitledImageTagsOutput>
+    describeEntitledRepositories: function(Client, types.DescribeEntitledRepositoriesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeEntitledRepositoriesOutput>
     describeImages: function(Client, types.DescribeImagesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeImagesOutput>
+    describeImageScanFindings: function(Client, types.DescribeImageScanFindingsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeImageScanFindingsOutput>
     describeImageTags: function(Client, types.DescribeImageTagsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeImageTagsOutput>
+    describePremiumRepositories: function(Client, types.DescribePremiumRepositoriesInput, ? base_client.InvokeOptions): async.Operation<types.DescribePremiumRepositoriesOutput>
     describeRegistries: function(Client, types.DescribeRegistriesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeRegistriesOutput>
     describeRepositories: function(Client, types.DescribeRepositoriesInput, ? base_client.InvokeOptions): async.Operation<types.DescribeRepositoriesOutput>
+    disassociateRepositories: function(Client, types.DisassociateRepositoriesInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateRepositoriesOutput>
     getAuthorizationToken: function(Client, types.GetAuthorizationTokenInput, ? base_client.InvokeOptions): async.Operation<types.GetAuthorizationTokenOutput>
+    getDownloadUrlForPublisherReport: function(Client, types.GetDownloadUrlForPublisherReportInput, ? base_client.InvokeOptions): async.Operation<types.GetDownloadUrlForPublisherReportOutput>
+    getPremiumRepositoryCatalogData: function(Client, types.GetPremiumRepositoryCatalogDataInput, ? base_client.InvokeOptions): async.Operation<types.GetPremiumRepositoryCatalogDataOutput>
+    getPremiumRepositoryPolicy: function(Client, types.GetPremiumRepositoryPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetPremiumRepositoryPolicyOutput>
     getRegistryCatalogData: function(Client, types.GetRegistryCatalogDataInput, ? base_client.InvokeOptions): async.Operation<types.GetRegistryCatalogDataOutput>
     getRepositoryCatalogData: function(Client, types.GetRepositoryCatalogDataInput, ? base_client.InvokeOptions): async.Operation<types.GetRepositoryCatalogDataOutput>
     getRepositoryPolicy: function(Client, types.GetRepositoryPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetRepositoryPolicyOutput>
     initiateLayerUpload: function(Client, types.InitiateLayerUploadInput, ? base_client.InvokeOptions): async.Operation<types.InitiateLayerUploadOutput>
+    listPublisherReports: function(Client, types.ListPublisherReportsInput, ? base_client.InvokeOptions): async.Operation<types.ListPublisherReportsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     putImage: function(Client, types.PutImageInput, ? base_client.InvokeOptions): async.Operation<types.PutImageOutput>
+    putPremiumRepositoryCatalogData: function(Client, types.PutPremiumRepositoryCatalogDataInput, ? base_client.InvokeOptions): async.Operation<types.PutPremiumRepositoryCatalogDataOutput>
+    putPremiumRepositoryProducts: function(Client, types.PutPremiumRepositoryProductsInput, ? base_client.InvokeOptions): async.Operation<types.PutPremiumRepositoryProductsOutput>
     putRegistryCatalogData: function(Client, types.PutRegistryCatalogDataInput, ? base_client.InvokeOptions): async.Operation<types.PutRegistryCatalogDataOutput>
     putRepositoryCatalogData: function(Client, types.PutRepositoryCatalogDataInput, ? base_client.InvokeOptions): async.Operation<types.PutRepositoryCatalogDataOutput>
+    setImageStatus: function(Client, types.SetImageStatusInput, ? base_client.InvokeOptions): async.Operation<types.SetImageStatusOutput>
+    setPremiumRepositoryPolicy: function(Client, types.SetPremiumRepositoryPolicyInput, ? base_client.InvokeOptions): async.Operation<types.SetPremiumRepositoryPolicyOutput>
     setRepositoryPolicy: function(Client, types.SetRepositoryPolicyInput, ? base_client.InvokeOptions): async.Operation<types.SetRepositoryPolicyOutput>
+    setRepositoryState: function(Client, types.SetRepositoryStateInput, ? base_client.InvokeOptions): async.Operation<types.SetRepositoryStateOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     uploadLayerPart: function(Client, types.UploadLayerPartInput, ? base_client.InvokeOptions): async.Operation<types.UploadLayerPartOutput>
@@ -85,6 +104,10 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:associateRepositories(input: types.AssociateRepositoriesInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateRepositoriesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateRepositories as schema.OperationSchema, input, options) as async.Operation<types.AssociateRepositoriesOutput>
+end
+
 function C:batchCheckLayerAvailability(input: types.BatchCheckLayerAvailabilityInput, options?: base_client.InvokeOptions): async.Operation<types.BatchCheckLayerAvailabilityOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchCheckLayerAvailability as schema.OperationSchema, input, options) as async.Operation<types.BatchCheckLayerAvailabilityOutput>
 end
@@ -97,8 +120,20 @@ function C:completeLayerUpload(input: types.CompleteLayerUploadInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CompleteLayerUpload as schema.OperationSchema, input, options) as async.Operation<types.CompleteLayerUploadOutput>
 end
 
+function C:createPremiumRepository(input: types.CreatePremiumRepositoryInput, options?: base_client.InvokeOptions): async.Operation<types.CreatePremiumRepositoryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreatePremiumRepository as schema.OperationSchema, input, options) as async.Operation<types.CreatePremiumRepositoryOutput>
+end
+
 function C:createRepository(input: types.CreateRepositoryInput, options?: base_client.InvokeOptions): async.Operation<types.CreateRepositoryOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateRepository as schema.OperationSchema, input, options) as async.Operation<types.CreateRepositoryOutput>
+end
+
+function C:deletePremiumRepository(input: types.DeletePremiumRepositoryInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePremiumRepositoryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeletePremiumRepository as schema.OperationSchema, input, options) as async.Operation<types.DeletePremiumRepositoryOutput>
+end
+
+function C:deletePremiumRepositoryPolicy(input: types.DeletePremiumRepositoryPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePremiumRepositoryPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeletePremiumRepositoryPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeletePremiumRepositoryPolicyOutput>
 end
 
 function C:deleteRepository(input: types.DeleteRepositoryInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteRepositoryOutput>
@@ -109,12 +144,32 @@ function C:deleteRepositoryPolicy(input: types.DeleteRepositoryPolicyInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteRepositoryPolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteRepositoryPolicyOutput>
 end
 
+function C:describeEntitledImages(input: types.DescribeEntitledImagesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeEntitledImagesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeEntitledImages as schema.OperationSchema, input, options) as async.Operation<types.DescribeEntitledImagesOutput>
+end
+
+function C:describeEntitledImageTags(input: types.DescribeEntitledImageTagsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeEntitledImageTagsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeEntitledImageTags as schema.OperationSchema, input, options) as async.Operation<types.DescribeEntitledImageTagsOutput>
+end
+
+function C:describeEntitledRepositories(input: types.DescribeEntitledRepositoriesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeEntitledRepositoriesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeEntitledRepositories as schema.OperationSchema, input, options) as async.Operation<types.DescribeEntitledRepositoriesOutput>
+end
+
 function C:describeImages(input: types.DescribeImagesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeImagesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeImages as schema.OperationSchema, input, options) as async.Operation<types.DescribeImagesOutput>
 end
 
+function C:describeImageScanFindings(input: types.DescribeImageScanFindingsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeImageScanFindingsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeImageScanFindings as schema.OperationSchema, input, options) as async.Operation<types.DescribeImageScanFindingsOutput>
+end
+
 function C:describeImageTags(input: types.DescribeImageTagsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeImageTagsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeImageTags as schema.OperationSchema, input, options) as async.Operation<types.DescribeImageTagsOutput>
+end
+
+function C:describePremiumRepositories(input: types.DescribePremiumRepositoriesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribePremiumRepositoriesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribePremiumRepositories as schema.OperationSchema, input, options) as async.Operation<types.DescribePremiumRepositoriesOutput>
 end
 
 function C:describeRegistries(input: types.DescribeRegistriesInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeRegistriesOutput>
@@ -125,8 +180,24 @@ function C:describeRepositories(input: types.DescribeRepositoriesInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeRepositories as schema.OperationSchema, input, options) as async.Operation<types.DescribeRepositoriesOutput>
 end
 
+function C:disassociateRepositories(input: types.DisassociateRepositoriesInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateRepositoriesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateRepositories as schema.OperationSchema, input, options) as async.Operation<types.DisassociateRepositoriesOutput>
+end
+
 function C:getAuthorizationToken(input: types.GetAuthorizationTokenInput, options?: base_client.InvokeOptions): async.Operation<types.GetAuthorizationTokenOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAuthorizationToken as schema.OperationSchema, input, options) as async.Operation<types.GetAuthorizationTokenOutput>
+end
+
+function C:getDownloadUrlForPublisherReport(input: types.GetDownloadUrlForPublisherReportInput, options?: base_client.InvokeOptions): async.Operation<types.GetDownloadUrlForPublisherReportOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDownloadUrlForPublisherReport as schema.OperationSchema, input, options) as async.Operation<types.GetDownloadUrlForPublisherReportOutput>
+end
+
+function C:getPremiumRepositoryCatalogData(input: types.GetPremiumRepositoryCatalogDataInput, options?: base_client.InvokeOptions): async.Operation<types.GetPremiumRepositoryCatalogDataOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPremiumRepositoryCatalogData as schema.OperationSchema, input, options) as async.Operation<types.GetPremiumRepositoryCatalogDataOutput>
+end
+
+function C:getPremiumRepositoryPolicy(input: types.GetPremiumRepositoryPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetPremiumRepositoryPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPremiumRepositoryPolicy as schema.OperationSchema, input, options) as async.Operation<types.GetPremiumRepositoryPolicyOutput>
 end
 
 function C:getRegistryCatalogData(input: types.GetRegistryCatalogDataInput, options?: base_client.InvokeOptions): async.Operation<types.GetRegistryCatalogDataOutput>
@@ -145,12 +216,24 @@ function C:initiateLayerUpload(input: types.InitiateLayerUploadInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.InitiateLayerUpload as schema.OperationSchema, input, options) as async.Operation<types.InitiateLayerUploadOutput>
 end
 
+function C:listPublisherReports(input: types.ListPublisherReportsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPublisherReportsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPublisherReports as schema.OperationSchema, input, options) as async.Operation<types.ListPublisherReportsOutput>
+end
+
 function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
 end
 
 function C:putImage(input: types.PutImageInput, options?: base_client.InvokeOptions): async.Operation<types.PutImageOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutImage as schema.OperationSchema, input, options) as async.Operation<types.PutImageOutput>
+end
+
+function C:putPremiumRepositoryCatalogData(input: types.PutPremiumRepositoryCatalogDataInput, options?: base_client.InvokeOptions): async.Operation<types.PutPremiumRepositoryCatalogDataOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutPremiumRepositoryCatalogData as schema.OperationSchema, input, options) as async.Operation<types.PutPremiumRepositoryCatalogDataOutput>
+end
+
+function C:putPremiumRepositoryProducts(input: types.PutPremiumRepositoryProductsInput, options?: base_client.InvokeOptions): async.Operation<types.PutPremiumRepositoryProductsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutPremiumRepositoryProducts as schema.OperationSchema, input, options) as async.Operation<types.PutPremiumRepositoryProductsOutput>
 end
 
 function C:putRegistryCatalogData(input: types.PutRegistryCatalogDataInput, options?: base_client.InvokeOptions): async.Operation<types.PutRegistryCatalogDataOutput>
@@ -161,8 +244,20 @@ function C:putRepositoryCatalogData(input: types.PutRepositoryCatalogDataInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutRepositoryCatalogData as schema.OperationSchema, input, options) as async.Operation<types.PutRepositoryCatalogDataOutput>
 end
 
+function C:setImageStatus(input: types.SetImageStatusInput, options?: base_client.InvokeOptions): async.Operation<types.SetImageStatusOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SetImageStatus as schema.OperationSchema, input, options) as async.Operation<types.SetImageStatusOutput>
+end
+
+function C:setPremiumRepositoryPolicy(input: types.SetPremiumRepositoryPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.SetPremiumRepositoryPolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SetPremiumRepositoryPolicy as schema.OperationSchema, input, options) as async.Operation<types.SetPremiumRepositoryPolicyOutput>
+end
+
 function C:setRepositoryPolicy(input: types.SetRepositoryPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.SetRepositoryPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SetRepositoryPolicy as schema.OperationSchema, input, options) as async.Operation<types.SetRepositoryPolicyOutput>
+end
+
+function C:setRepositoryState(input: types.SetRepositoryStateInput, options?: base_client.InvokeOptions): async.Operation<types.SetRepositoryStateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SetRepositoryState as schema.OperationSchema, input, options) as async.Operation<types.SetRepositoryStateOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>

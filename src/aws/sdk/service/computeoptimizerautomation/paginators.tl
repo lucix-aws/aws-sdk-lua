@@ -130,6 +130,42 @@ function M.items_list_automation_rules(client, input)
     })
 end
 
+--- Returns a page iterator for listOrganizationEnrollmentConfigurations.
+function M.pages_list_organization_enrollment_configurations(client, input)
+    return paginator.pages(client, "listOrganizationEnrollmentConfigurations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "organizationEnrollmentConfigurations",
+    })
+end
+
+--- Returns an item iterator for listOrganizationEnrollmentConfigurations.
+function M.items_list_organization_enrollment_configurations(client, input)
+    return paginator.items(client, "listOrganizationEnrollmentConfigurations", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "organizationEnrollmentConfigurations",
+    })
+end
+
+--- Returns a page iterator for listOrganizationalUnits.
+function M.pages_list_organizational_units(client, input)
+    return paginator.pages(client, "listOrganizationalUnits", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "organizationalUnits",
+    })
+end
+
+--- Returns an item iterator for listOrganizationalUnits.
+function M.items_list_organizational_units(client, input)
+    return paginator.items(client, "listOrganizationalUnits", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "organizationalUnits",
+    })
+end
+
 --- Returns a page iterator for listRecommendedActionSummaries.
 function M.pages_list_recommended_action_summaries(client, input)
     return paginator.pages(client, "listRecommendedActionSummaries", input, {

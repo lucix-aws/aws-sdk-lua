@@ -2,6 +2,7 @@
 
 local record M
 
+    -- Contains the request parameters for the AcceptEngagementInvitation operation.
     record AcceptEngagementInvitationInput
         -- The CatalogType parameter specifies the catalog associated with the engagement invitation. Accepted values are AWS and Sandbox, which determine the environment in which the engagement invitation is managed.
         Catalog: string
@@ -14,10 +15,14 @@ local record M
 
     enum AccessDeniedExceptionErrorCode
         "INCOMPATIBLE_BENEFIT_AWS_PARTNER_STATE"
+        "SEARCH_OPPORTUNITIES_NOT_ENABLED"
+        "SEARCH_OPPORTUNITIES_DATA_NOT_ROUTED_TO_DDB"
+        "OPPORTUNITY_BULK_JOB_NOT_ENABLED"
     end
 
     -- This error occurs when you don't have permission to perform the requested action. You don’t have access to this action or resource. Review IAM policies or contact your AWS administrator for assistance.
     record AccessDeniedException
+        -- A message that describes why access was denied.
         Message: string
         -- The reason why access was denied for the requested operation.
         Reason: string
@@ -25,21 +30,25 @@ local record M
 
     -- This error occurs when the request can’t be processed due to a conflict with the target resource's current state, which could result from updating or deleting the resource. Suggested action: Fetch the latest state of the resource, verify the state, and retry the request.
     record ConflictException
+        -- A message that describes the conflict.
         Message: string
     end
 
     -- This error occurs when the specified resource can’t be found or doesn't exist. Resource ID and type might be incorrect. Suggested action: This is usually a transient error. Retry after the provided retry delay or a short interval. If the problem persists, contact AWS support.
     record InternalServerException
+        -- A message that describes the internal error.
         Message: string
     end
 
     -- This error occurs when the specified resource can't be found. The resource might not exist, or isn't visible with the current credentials. Suggested action: Verify that the resource ID is correct and the resource is in the expected AWS region. Check IAM permissions for accessing the resource.
     record ResourceNotFoundException
+        -- A message that describes which resource the service couldn't find.
         Message: string
     end
 
     -- This error occurs when there are too many requests sent. Review the provided quotas and adapt your usage to avoid throttling. This error occurs when there are too many requests sent. Review the provided Quotas and retry after the provided delay.
     record ThrottlingException
+        -- A message that describes why the service throttled the request.
         Message: string
     end
 
@@ -73,6 +82,7 @@ local record M
 
     -- The input fails to satisfy the constraints specified by the service or business validation rules. Suggested action: Review the error message, including the failed fields and reasons, to correct the request payload.
     record ValidationException
+        -- A message that describes the validation error.
         Message: string
         -- The primary reason for this validation exception to occur. REQUEST_VALIDATION_FAILED: The request format is not valid. Fix: Verify your request payload includes all required fields, uses correct data types and string formats. BUSINESS_VALIDATION_FAILED: The requested change doesn't pass the business validation rules. Fix: Check that your change aligns with the business rules defined by AWS Partner Central.
         Reason: string
@@ -395,6 +405,58 @@ local record M
         Duns: string
     end
 
+    -- A snapshot of the customer company's identity for an account-planning engagement. The caller can supply these details so that an account can be identified even when it isn't yet mapped to an AWS account.
+    record AccountCustomer
+        -- The industry classification of the customer company.
+        Industry: string
+        -- The name of the customer company.
+        CompanyName: string
+        -- The website URL of the customer company.
+        WebsiteUrl: string
+        -- The country of the customer company, as an ISO 3166-1 alpha-2 country code.
+        CountryCode: string
+    end
+
+    enum ContactWindow
+        "MORNING"
+        "AFTERNOON"
+        "EVENING"
+    end
+
+    -- The time window during which the sender prefers to be contacted about an account plan. This information is advisory. Both fields are optional.
+    record PreferredContactWindow
+        -- The preferred time-of-day band for contact.
+        Window: string
+        -- The IANA time zone name that the window is expressed in, for example America/Chicago.
+        Timezone: string
+    end
+
+    -- An object that contains the details of the sender-provided contact person for the EngagementInvitation.
+    record SenderContact
+        -- The sender-provided contact's email address associated with the EngagementInvitation.
+        Email: string
+        -- The sender-provided contact's last name associated with the EngagementInvitation.
+        FirstName: string
+        -- The sender-provided contact's first name associated with the EngagementInvitation.
+        LastName: string
+        -- The sender-provided contact's title (job title or role) associated with the EngagementInvitation.
+        BusinessTitle: string
+        -- The sender-provided contact's phone number associated with the EngagementInvitation.
+        Phone: string
+    end
+
+    -- The content of an account-planning invitation. It carries what the invited party needs to identify which account the plan concerns, because the receiver can't read the account resource directly. The account can be named by its identifier, by a customer identity snapshot, or both.
+    record AccountPlanningInvitationPayload
+        -- The identifier of the customer account that the plan concerns, as an Amazon Resource Name (ARN) or a customer account identifier.
+        AccountIdentifier: string
+        -- A caller-supplied snapshot of the customer company's identity, so that the receiver can tell which account the plan concerns even when the account isn't yet mapped to an AWS account.
+        Customer: AccountCustomer
+        -- The sender's contact information for this account plan.
+        SenderContacts: {SenderContact}
+        -- When the sender prefers to be contacted about this account plan. This information is advisory.
+        PreferredContact: PreferredContactWindow
+    end
+
     -- Contains the account details of the partner who received the Engagement Invitation, including the AWS account ID and company name.
     record AccountReceiver
         -- Represents the alias of the partner account receiving the Engagement Invitation, making it easier to identify and track the recipient in reports or logs.
@@ -429,6 +491,44 @@ local record M
         Address: AddressSummary
     end
 
+    enum AggregatableField
+        "ENRICHMENT_STATUS"
+        "AWS_INDUSTRY"
+        "SEGMENT"
+        "REGION"
+        "SOLUTION_CATEGORY"
+        "ACCOUNT_PLANNING_QUALIFICATION"
+        "PROGRAM_ELIGIBILITY"
+        "MARKETPLACE_ENGAGEMENT_SCORE"
+        "GEO"
+        "COUNTRY"
+        "SOLUTION_SCORE"
+    end
+
+    -- Groups customer accounts by the values of a field.
+    record AggregationRequest
+        -- The field to group the customer accounts by. Specify one field.
+        GroupBy: {string}
+    end
+
+    -- One group in an aggregation result. It includes the field values that define the group and the number of customer accounts in it.
+    record Bucket
+        -- The field value that defines this group.
+        Values: {string}
+        -- The number of customer accounts in this group.
+        Count: number
+    end
+
+    -- The result of an aggregation. It includes the grouped field, the number of customer accounts for each value, and the number of accounts with other values.
+    record AggregationResult
+        -- The field that the customer accounts are grouped by.
+        GroupBy: {string}
+        -- The groups of customer accounts, one for each value of the field, with the number of accounts in each group.
+        Buckets: {Bucket}
+        -- The number of customer accounts that have a value not included in Buckets.
+        OtherCount: number
+    end
+
     -- Represents the contact details of the individual assigned to manage the opportunity within the partner organization. This helps to ensure that there is a point of contact for the opportunity's progress.
     record AssigneeContact
         -- Provides the email address of the assignee. This email is used for communications and notifications related to the opportunity.
@@ -443,6 +543,7 @@ local record M
         BusinessTitle: string
     end
 
+    -- Contains the request parameters for the AssignOpportunity operation.
     record AssignOpportunityInput
         -- Specifies the catalog associated with the request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the opportunity is assigned in. Use AWS to assign real opportunities in the Amazon Web Services catalog, and Sandbox for testing in secure, isolated environments.
         Catalog: string
@@ -464,6 +565,7 @@ local record M
         "AwsMarketplaceProducts"
     end
 
+    -- Contains the request parameters for the AssociateOpportunity operation.
     record AssociateOpportunityInput
         -- Specifies the catalog associated with the request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the opportunity association is made in. Use AWS to associate opportunities in the Amazon Web Services catalog, and Sandbox for testing in secure, isolated environments.
         Catalog: string
@@ -527,6 +629,88 @@ local record M
         "Self-Service"
         "Technical Limitations"
         "Term Sheet Impasse"
+    end
+
+    -- Recorded facts that we hold about the matched customer, such as the industry, sector, company size, and region.
+    record AwsEnrichmentCustomer
+        -- The name of the customer, as recorded by AWS.
+        AccountName: string
+        -- The industry of the customer, as classified by AWS.
+        Industry: string
+        -- The sub-industry of the customer, as classified by AWS.
+        SubIndustry: string
+        -- The sector of the customer, as classified by AWS.
+        Sector: string
+        -- The market segment of the customer, as classified by AWS.
+        Segment: string
+        -- The size of the customer company.
+        CompanySize: string
+        -- The region of the customer, as classified by AWS.
+        Region: string
+        -- The sub-region of the customer, as classified by AWS.
+        SubRegion: string
+        -- The geographic area of the customer, as classified by AWS.
+        Geo: string
+        -- The country of the customer.
+        Country: string
+        -- Indicates whether the customer qualifies for account planning with AWS.
+        CustomerAccountPlanningQualification: string
+        -- The AWS programs that the customer is eligible for.
+        EligiblePrograms: {string}
+    end
+
+    -- Values that we compute about the matched customer, such as the marketplace engagement score and the solution propensity. These differ from the recorded facts in Customer.
+    record AwsEnrichmentInsights
+        -- The level of engagement of the customer with AWS Marketplace. Valid values are High, Medium, and Low.
+        MarketplaceEngagementScore: string
+        -- The category of the solution that AWS recommends for the customer.
+        SolutionCategory: string
+        -- The likelihood that the customer adopts the recommended solution. Valid values are High, Medium, and Low.
+        SolutionScore: string
+        -- The sub-category of the solution that AWS recommends for the customer.
+        SolutionSubCategory: string
+    end
+
+    -- The information that we provide about the matched customer, in addition to the details that you supplied. Present only when EnrichmentStatus is ENRICHED.
+    record AwsEnrichment
+        -- Information about the customer that AWS provides.
+        Customer: AwsEnrichmentCustomer
+        -- Insights that AWS computes for the customer.
+        Insights: AwsEnrichmentInsights
+    end
+
+    -- Recorded facts about the matched customer for an account in search results. It carries the fields that you can filter and group by.
+    record AwsEnrichmentCustomerSummary
+        -- The industry of the customer, as classified by AWS.
+        Industry: string
+        -- Indicates whether the customer qualifies for account planning with AWS.
+        AccountPlanningQualification: string
+        -- The AWS programs that the customer is eligible for.
+        EligiblePrograms: {string}
+        -- The geographic area of the customer, as classified by AWS.
+        Geo: string
+        -- The country of the customer.
+        Country: string
+        -- The market segment of the customer, as classified by AWS.
+        Segment: string
+    end
+
+    -- Computed values about the matched customer for an account in search results. It carries the fields that you can sort and filter by.
+    record AwsEnrichmentInsightsSummary
+        -- The level of engagement of the customer with AWS Marketplace. Valid values are High, Medium, and Low.
+        MarketplaceEngagementScore: string
+        -- The category of the solution that AWS recommends for the customer.
+        SolutionCategory: string
+        -- The likelihood that the customer adopts the recommended solution. Valid values are High, Medium, and Low.
+        SolutionScore: string
+    end
+
+    -- The AWS enrichment information for an account in search results. It carries a reduced set of fields compared to the enrichment information that GetCustomerAccount returns. Present only when EnrichmentStatus is ENRICHED.
+    record AwsEnrichmentSummary
+        -- Information about the customer that AWS provides.
+        Customer: AwsEnrichmentCustomerSummary
+        -- Insights that AWS computes for the customer.
+        Insights: AwsEnrichmentInsightsSummary
     end
 
     enum AwsFundingUsed
@@ -799,7 +983,7 @@ local record M
 
     -- Opportunity quality score and trend.
     record OpportunityQuality
-        -- Deal quality score based on opportunity content completeness and sales methodology criteria. Values range from 0 to 100.
+        -- Deal quality score assigned to the opportunity. Values range from 0 to 100.
         Score: number
         -- Direction of score change since last scoring iteration. Known values: Improving, Declining, No Change.
         Trend: string
@@ -956,6 +1140,7 @@ local record M
 
     -- Seller-provided PARC deal terms for the opportunity, including commitment value, discount percentage, and contract dates.
     record AwsSoftwareRevenue
+        -- The committed value and currency for the procurement terms.
         Value: MonetaryValue
         -- Discount percentage offered on the software revenue. Percent convention: 15.00 means 15%.
         Discount: string
@@ -980,19 +1165,34 @@ local record M
         InvolvementType: string
         -- Visibility level for the AWS opportunity.
         Visibility: string
+        -- Contains lifecycle details of the AWS opportunity, such as its stage, review status, and target close date.
         LifeCycle: AwsOpportunityLifeCycle
         -- AWS team members involved in the opportunity.
         OpportunityTeam: {AwsTeamMember}
+        -- Contains the insights that AWS provides for the opportunity, such as the engagement score and the recommended next actions.
         Insights: AwsOpportunityInsights
         -- Reason for changes in AWS involvement type for the opportunity.
         InvolvementTypeChangeReason: string
+        -- Lists the identifiers of entities that relate to the AWS opportunity, such as AWS products and partner solutions.
         RelatedEntityIds: AwsOpportunityRelatedEntities
+        -- Contains details about the customer that the AWS opportunity belongs to.
         Customer: AwsOpportunityCustomer
+        -- Contains details about the project that the AWS opportunity covers.
         Project: AwsOpportunityProject
         -- Engagement classification for this opportunity. Read-only. Null before scoring. Known values: AWS Field-engaged, Agent-engaged, Partner-led.
         CosellMotion: string
+        -- The plain-language reason for the current CosellMotion value. Read-only. Null when CosellMotion is null.
+        CosellMotionReason: string
         -- Seller-provided PARC deal terms: commitment value, discount, and contract dates.
         SoftwareRevenue: AwsSoftwareRevenue
+    end
+
+    -- The customer account context for an account-planning engagement. It names the account the plan concerns. The identifying details can be supplied by the caller or derived by the service from the account identifier.
+    record CustomerAccountContext
+        -- The identifier of the customer account that the engagement concerns, as an Amazon Resource Name (ARN) or a customer account identifier.
+        AccountIdentifier: string
+        -- A snapshot of the customer company's identity for the account. On read, the service populates this from the account identifier.
+        Customer: AccountCustomer
     end
 
     -- Contains details about the customer associated with the Engagement Invitation, including company information and industry.
@@ -1019,6 +1219,7 @@ local record M
 
     -- The CustomerProjects structure in Engagements offers a flexible framework for managing customer-project relationships. It supports multiple customers per Engagement and multiple projects per customer, while also allowing for customers without projects and projects without specific customers. All Engagement members have full visibility of customers and their associated projects, enabling the capture of relevant context even when project details are not fully defined. This structure also facilitates targeted invitations, allowing partners to focus on specific customers and their business problems when sending Engagement invitations.
     record CustomerProjectsContext
+        -- Contains details about the customer that the customer project belongs to.
         Customer: EngagementCustomer
         -- Information about the customer project associated with the Engagement.
         Project: EngagementCustomerProjectDetails
@@ -1052,10 +1253,40 @@ local record M
         MarketSegment: string
     end
 
+    enum DayOfWeek
+        "MONDAY"
+        "TUESDAY"
+        "WEDNESDAY"
+        "THURSDAY"
+        "FRIDAY"
+        "SATURDAY"
+        "SUNDAY"
+    end
+
+    -- A single recommended outreach window for one day, expressed in Coordinated Universal Time (UTC).
+    record BestOutreachWindow
+        -- The day of the week that this outreach window applies to. Valid values are MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, and SUNDAY.
+        Day: string
+        -- The inclusive start of the outreach window, in Coordinated Universal Time (UTC), in 24-hour HH:mm format.
+        StartTimeUtc: string
+        -- The exclusive end of the outreach window, in Coordinated Universal Time (UTC), in 24-hour HH:mm format.
+        EndTimeUtc: string
+    end
+
+    -- Aggregated outreach guidance for leads that share the same country, geography, region, and company segment. It names the outreach channel most commonly recommended for that group and, optionally, the days and times that channel is best used. This is group-level guidance. It doesn't describe an individual lead's contact history or rank recommendations for a specific lead.
+    record ChannelRecommendation
+        -- The recommended outreach channel for the group of similar leads. Valid values are EMAIL and CALL.
+        RecommendedChannel: string
+        -- The recommended day-specific outreach windows for the recommended channel, expressed in Coordinated Universal Time (UTC). Each window applies to one day, and more than one window can fall on the same day. This field is optional and appears only when window guidance is available.
+        BestOutreachWindows: {BestOutreachWindow}
+    end
+
     -- Contains insights that AI generates for a lead. These insights provide automated analysis to help partners evaluate the lead quality and prioritize engagement efforts.
     record LeadInsights
         -- A score that indicates the lead's readiness for engagement. Valid values are Low, Medium, and High. Use this score to prioritize leads based on their likelihood of conversion.
         LeadReadinessScore: string
+        -- The outreach channel most commonly recommended for leads that share this lead's country, geography, region, and company segment. It includes the days and the Coordinated Universal Time (UTC) hours when that channel is best used. This is guidance for the group of similar leads. It doesn't describe this lead's own contact history. Present only when a recommendation is available for the lead.
+        ChannelRecommendation: ChannelRecommendation
     end
 
     -- An object that contains a lead contact's details associated with the engagement. This provides contact information for individuals involved in lead-related activities.
@@ -1174,14 +1405,18 @@ local record M
         Lead: LeadContext
         -- Contains prospecting result data with enriched insights. The system generates these insights when a partner runs an autonomous prospecting job on leads. This field appears only when the context type is "ProspectingResult".
         ProspectingResult: ProspectingResult
+        -- The customer account context for account planning. This field appears only when the context type is CustomerAccount.
+        CustomerAccount: CustomerAccountContext
     end
 
     enum EngagementContextType
         "CustomerProject"
         "Lead"
         "ProspectingResult"
+        "CustomerAccount"
     end
 
+    -- Contains the request parameters for the CreateEngagementContext operation.
     record CreateEngagementContextInput
         -- Specifies the catalog associated with the engagement context request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the engagement context is created in. Use AWS to create contexts in the production environment, and Sandbox for testing in secure, isolated environments.
         Catalog: string
@@ -1191,9 +1426,11 @@ local record M
         ClientToken: string
         -- Specifies the type of context being created for the engagement. This field determines the structure and content of the context payload. Valid values include CustomerProject for customer project-related contexts. The type field ensures that the context is properly categorized and processed according to its intended purpose.
         Type: string
+        -- Contains the contextual information to add to the engagement. The structure of this payload depends on the context type in the Type field.
         Payload: EngagementContextPayload
     end
 
+    -- Contains the response that the CreateEngagementContext action returns.
     record CreateEngagementContextOutput
         -- The unique identifier of the engagement to which the context was added. This ID confirms the successful association of the context with the specified engagement.
         EngagementId: string
@@ -1207,7 +1444,473 @@ local record M
 
     -- This error occurs when the request would cause a service quota to be exceeded. Service quotas represent the maximum allowed use of a specific resource, and this error indicates that the request would surpass that limit. Suggested action: Review the Quotas for the resource, and either reduce usage or request a quota increase.
     record ServiceQuotaExceededException
+        -- A message that describes which quota the request exceeded.
         Message: string
+    end
+
+    -- The customer information that you provide for a customer account, such as the company name, website, and address. We use these details to match the account to a customer.
+    record CustomerAccountData
+        -- The name of the customer company.
+        CompanyName: string
+        -- The website URL of the customer company.
+        WebsiteUrl: string
+        -- The Data Universal Numbering System (DUNS) number of the customer company.
+        Duns: string
+        -- The address of the customer company.
+        Address: Address
+        -- The industry of the customer company.
+        Industry: string
+        -- A description of the industry, used when the industry is Other.
+        OtherIndustry: string
+        -- The internet domain of the customer company, such as example.com.
+        Domain: string
+        -- The name of the parent company of the customer company, if any.
+        ParentCompanyName: string
+    end
+
+    -- The key-value pair assigned to a specified resource.
+    record Tag
+        -- The key in the tag.
+        Key: string
+        -- The value in the tag.
+        Value: string
+    end
+
+    -- Information about create customer account request.
+    record CreateCustomerAccountInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the details of the customer, such as the company name, website, and address. AWS uses these details to match the account to a customer.
+        Account: CustomerAccountData
+        -- Specifies your own identifier for the customer account, such as the account ID in your CRM system. Use it to correlate the customer account with your records.
+        PartnerAccountIdentifier: string
+        -- Specifies the tags to add to the customer account. Each tag is a key-value pair.
+        Tags: {Tag}
+        -- Specifies a unique, case-sensitive identifier that you provide to make the request idempotent. If you retry a request with the same token, the operation returns the result of the original request instead of creating another customer account.
+        ClientToken: string
+    end
+
+    enum EnrichmentStatus
+        "PENDING"
+        "ENRICHED"
+        "NO_MATCH_FOUND"
+        "ACTION_REQUIRED"
+    end
+
+    -- Information about create customer account response.
+    record CreateCustomerAccountOutput
+        -- The Amazon Resource Name (ARN) of the customer account.
+        Arn: string
+        -- The unique identifier of the customer account.
+        Id: string
+        -- The enrichment status of the new customer account. A new account starts as PENDING.
+        Status: string
+        -- The catalog that the customer account belongs to.
+        Catalog: string
+        -- Your own identifier for the customer account, if you provided one.
+        PartnerAccountIdentifier: string
+        -- The date and time when the customer account was created.
+        CreatedDate: number
+    end
+
+    -- Information about delete customer account request.
+    record DeleteCustomerAccountInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the ARN or the identifier of the customer account.
+        Identifier: string
+    end
+
+    -- Information about delete customer account response.
+    record DeleteCustomerAccountOutput
+    end
+
+    -- Information about get customer account request.
+    record GetCustomerAccountInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the ARN or the identifier of the customer account.
+        Identifier: string
+    end
+
+    -- An issue found with a customer account. It includes the severity, a machine-readable code, and a description.
+    record Issue
+        -- The severity of the issue.
+        Severity: string
+        -- A code that identifies the type of issue.
+        Code: string
+        -- A description of the issue.
+        Message: string
+    end
+
+    enum CustomerAccountFailureReason
+        "DUPLICATE_CUSTOMER_MATCH"
+        "PROCESSING_ERROR"
+    end
+
+    -- Information about get customer account response.
+    record GetCustomerAccountOutput
+        -- The Amazon Resource Name (ARN) of the customer account.
+        Arn: string
+        -- The unique identifier of the customer account.
+        Id: string
+        -- The catalog that the customer account belongs to.
+        Catalog: string
+        -- The enrichment status of the customer account.
+        EnrichmentStatus: string
+        -- Your own identifier for the customer account, if you provided one.
+        PartnerAccountIdentifier: string
+        -- The date and time when the customer account was created.
+        CreatedDate: number
+        -- The date and time when the customer account was last modified.
+        LastModifiedDate: number
+        -- The issues found with the customer account. Present only when there is at least one issue.
+        Issues: {Issue}
+        -- Enrichment information that AWS provides about the customer. Present only when EnrichmentStatus is ENRICHED.
+        AwsEnrichment: AwsEnrichment
+        -- The reason that the customer account needs your action. Present only when EnrichmentStatus is ACTION_REQUIRED.
+        ReasonCode: string
+        -- A description of the problem and the steps that you can take to resolve it.
+        Message: string
+        -- The ARN of the customer account that already maps this customer. Present only when ReasonCode is DUPLICATE_CUSTOMER_MATCH.
+        ExistingCustomerAccountArn: string
+        -- The details of the customer that you provided.
+        Account: CustomerAccountData
+        -- The tags on the customer account. This member is absent if the tags can't be retrieved, which is different from an account that has no tags.
+        Tags: {Tag}
+    end
+
+    enum FilterableField
+        "ENRICHMENT_STATUS"
+        "COMPANY_NAME"
+        "AWS_INDUSTRY"
+        "ACCOUNT_PLANNING_QUALIFICATION"
+        "PROGRAM_ELIGIBILITY"
+        "IMPORT_ID"
+        "CREATED_DATE"
+        "LAST_MODIFIED_DATE"
+        "GEO"
+        "COUNTRY"
+        "SEGMENT"
+        "SOLUTION_CATEGORY"
+        "MARKETPLACE_ENGAGEMENT_SCORE"
+        "SOLUTION_SCORE"
+    end
+
+    -- Specifies the value that a filter compares a field against. This structure holds a single comparison value. Set the member that matches the type of the field you're filtering on.
+    record FilterValue
+        -- A single string value, used by EqualsTo.
+        StringValue: string
+        -- A list of 1 to 20 string values, used by ContainsAny and ContainsAll.
+        StringListValue: {string}
+        -- Reserved for future use.
+        LongValue: number
+        -- A date and time value, used by the range comparisons on date fields.
+        DateValue: number
+    end
+
+    -- A single comparison in a filter. It names the field to compare and the value to compare it against.
+    record FilterCondition
+        -- The field that the condition applies to.
+        Key: string
+        -- The value that the condition compares the field against.
+        Value: FilterValue
+    end
+
+    -- Information about get customer account statistics response.
+    record GetCustomerAccountStatisticsOutput
+        -- The total number of customer accounts that match the filter.
+        TotalCount: number
+        -- The results of the aggregations, in the order that you requested them.
+        Aggregations: {AggregationResult}
+    end
+
+    enum SortableField
+        "COMPANY_NAME"
+        "CREATED_DATE"
+        "LAST_MODIFIED_DATE"
+        "MARKETPLACE_ENGAGEMENT_SCORE"
+        "SOLUTION_SCORE"
+    end
+
+    enum SortOrder
+        "ASCENDING"
+        "DESCENDING"
+    end
+
+    -- The field to sort customer accounts by, and the sort direction.
+    record CustomerAccountSort
+        -- The field to sort the results by.
+        SortBy: string
+        -- The direction of the sort, either ascending or descending.
+        SortOrder: string
+    end
+
+    -- The customer information for an account in search results. It carries a reduced set of fields compared to the full customer information that GetCustomerAccount returns, omitting sensitive fields such as the Data Universal Numbering System (DUNS) number and the street address. To read those fields, use GetCustomerAccount.
+    record CustomerAccountDetailsSummary
+        -- The name of the customer company.
+        CompanyName: string
+    end
+
+    -- A customer account in the results of SearchCustomerAccounts. It carries a reduced set of fields compared to the full account that is returned by GetCustomerAccount.
+    record CustomerAccountSummary
+        -- The Amazon Resource Name (ARN) of the customer account.
+        Arn: string
+        -- The unique identifier of the customer account.
+        Id: string
+        -- The catalog that the customer account belongs to.
+        Catalog: string
+        -- The enrichment status of the customer account.
+        EnrichmentStatus: string
+        -- Your own identifier for the customer account, if you provided one.
+        PartnerAccountIdentifier: string
+        -- The date and time when the customer account was created.
+        CreatedDate: number
+        -- The date and time when the customer account was last modified.
+        LastModifiedDate: number
+        -- A summary of the details of the customer that you provided.
+        CustomerAccount: CustomerAccountDetailsSummary
+        -- A summary of the enrichment information that AWS provides about the customer. Present only when EnrichmentStatus is ENRICHED.
+        AwsEnrichment: AwsEnrichmentSummary
+    end
+
+    -- Information about search customer accounts response.
+    record SearchCustomerAccountsOutput
+        -- The customer accounts that match the request.
+        CustomerAccountSummaries: {CustomerAccountSummary}
+        -- The token to retrieve the next page of results. This value is absent when there are no more results.
+        NextToken: string
+    end
+
+    -- Information about update customer account request.
+    record UpdateCustomerAccountInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the ARN or the identifier of the customer account.
+        Identifier: string
+        -- Specifies the complete, updated details of the customer. These details replace the existing details on the customer account.
+        Account: CustomerAccountData
+        -- Specifies your own identifier for the customer account, such as the account ID in your CRM system. Use it to correlate the customer account with your records.
+        PartnerAccountIdentifier: string
+        -- Specifies the LastModifiedDate of the customer account as you last read it. If it doesn't match the current value, the request fails with a ConflictException.
+        LastModifiedDate: number
+    end
+
+    -- Information about update customer account response.
+    record UpdateCustomerAccountOutput
+        -- The Amazon Resource Name (ARN) of the customer account.
+        Arn: string
+        -- The unique identifier of the customer account.
+        Id: string
+        -- The enrichment status of the customer account.
+        Status: string
+        -- The catalog that the customer account belongs to.
+        Catalog: string
+        -- Your own identifier for the customer account, if you provided one.
+        PartnerAccountIdentifier: string
+        -- The date and time when the customer account was created.
+        CreatedDate: number
+        -- The date and time when the customer account was last modified.
+        LastModifiedDate: number
+    end
+
+    -- Information about get customer account bulk job request.
+    record GetCustomerAccountBulkJobInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the ARN or the identifier of the bulk job.
+        Identifier: string
+    end
+
+    enum BulkJobStatus
+        "SUBMITTED"
+        "IN_PROGRESS"
+        "COMPLETED"
+        "FAILED"
+    end
+
+    -- Information about get customer account bulk job response.
+    record GetCustomerAccountBulkJobOutput
+        -- The Amazon Resource Name (ARN) of the bulk job.
+        Arn: string
+        -- The unique identifier of the bulk job.
+        Id: string
+        -- The current status of the bulk job.
+        Status: string
+        -- The name of the file that the job processes.
+        FileName: string
+        -- The total number of records in the file. The value is 0 until the job reads the file.
+        TotalRecords: number
+        -- The number of records that the job has finished processing.
+        ProcessedRecords: number
+        -- The number of records that the job processed successfully.
+        SuccessCount: number
+        -- The number of records that failed.
+        FailureCount: number
+        -- The number of accounts imported by this job that have since been deleted. This counter only increases, so the accounts still present equal SuccessCount minus DeletedCount.
+        DeletedCount: number
+        -- The reason that the job failed. Present only when the job status is FAILED.
+        FailureReason: string
+        -- The date and time when the bulk job was created.
+        CreatedAt: number
+        -- The date and time when the job finished. Absent while the job is running.
+        CompletedAt: number
+    end
+
+    enum BulkReportType
+        "FAILED_RECORDS"
+        "ALL_RECORDS"
+    end
+
+    -- Information about get customer account bulk job report url request.
+    record GetCustomerAccountBulkJobReportUrlInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the ARN or the identifier of the bulk job.
+        Identifier: string
+        -- Specifies which records the report covers. If you omit this field, the report covers the records that failed.
+        ReportType: string
+    end
+
+    enum BulkReportStatus
+        "NOT_STARTED"
+        "IN_PROGRESS"
+        "AVAILABLE"
+        "FAILED"
+        "EXPIRED"
+    end
+
+    -- Information about get customer account bulk job report url response.
+    record GetCustomerAccountBulkJobReportUrlOutput
+        -- The status of the report. The Url is returned only when the status is AVAILABLE.
+        ReportStatus: string
+        -- The records that the report covers.
+        ReportType: string
+        -- A temporary URL for downloading the report. Present only when ReportStatus is AVAILABLE.
+        Url: string
+        -- The date and time when the URL expires. Present only when ReportStatus is AVAILABLE.
+        ExpiresAt: number
+        -- The reason that the report couldn't be generated. Present only when ReportStatus is FAILED.
+        FailureReason: string
+    end
+
+    enum BulkRecordStatus
+        "SUCCEEDED"
+        "FAILED"
+    end
+
+    -- Information about list customer account bulk job results request.
+    record ListCustomerAccountBulkJobResultsInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the ARN or the identifier of the bulk job.
+        Identifier: string
+        -- Filters the results to records with the specified outcome. If you omit this field, records with all outcomes are returned.
+        Status: string
+        -- Specifies the maximum number of results to return in a single call. Use this value together with NextToken to control pagination.
+        MaxResults: number
+        -- Specifies the token for the next page of results. Use the NextToken value from a previous response to retrieve the next page.
+        NextToken: string
+    end
+
+    -- The outcome of processing a single record within a bulk job. It identifies the record and, when the record didn't succeed, carries an error code and message.
+    record BulkJobResult
+        -- The identifier of the record in the bulk job file.
+        RequestId: string
+        -- The outcome of processing the record.
+        Status: string
+        -- This value is the identifier of the resource that Partner Central created or updated for the record. A failed record includes this value when Partner Central created the resource before the failure.
+        ResourceIdentifier: string
+        -- A code that identifies why the record failed. Present only when the record failed.
+        ErrorCode: string
+        -- A description of why the record failed. Present only when the record failed.
+        ErrorMessage: string
+    end
+
+    -- Information about list customer account bulk job results response.
+    record ListCustomerAccountBulkJobResultsOutput
+        -- The outcome of each record in the bulk job.
+        Results: {BulkJobResult}
+        -- The token to retrieve the next page of results. This value is absent when there are no more results.
+        NextToken: string
+    end
+
+    -- The criteria that limit which bulk jobs ListCustomerAccountBulkJobs returns.
+    record CustomerAccountBulkJobFilter
+        -- Filters the results to the bulk job with the specified ARN or identifier.
+        Identifier: string
+        -- Filters the results to bulk jobs with the specified status.
+        Status: string
+    end
+
+    -- Information about list customer account bulk jobs request.
+    record ListCustomerAccountBulkJobsInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies criteria to filter the bulk jobs, such as the job identifier or status.
+        Filter: CustomerAccountBulkJobFilter
+        -- Specifies the maximum number of results to return in a single call. Use this value together with NextToken to control pagination.
+        MaxResults: number
+        -- Specifies the token for the next page of results. Use the NextToken value from a previous response to retrieve the next page.
+        NextToken: string
+    end
+
+    -- A bulk job in the results of ListCustomerAccountBulkJobs. It includes the job status, the file name, and the record counts.
+    record CustomerAccountBulkJobSummary
+        -- The Amazon Resource Name (ARN) of the bulk job.
+        Arn: string
+        -- The unique identifier of the bulk job.
+        Id: string
+        -- The current status of the bulk job.
+        Status: string
+        -- The name of the file that the job processes.
+        FileName: string
+        -- The total number of records in the file. The value is 0 until the job reads the file.
+        TotalRecords: number
+        -- The number of records that the job has finished processing.
+        ProcessedRecords: number
+        -- The number of records that the job processed successfully.
+        SuccessCount: number
+        -- The number of records that failed.
+        FailureCount: number
+        -- The number of accounts imported by this job that have since been deleted. This counter only increases, so the accounts still present equal SuccessCount minus DeletedCount.
+        DeletedCount: number
+        -- The reason that the job failed. Present only when the job status is FAILED.
+        FailureReason: string
+        -- The date and time when the bulk job was created.
+        CreatedAt: number
+        -- The date and time when the job finished. Absent while the job is running.
+        CompletedAt: number
+    end
+
+    -- Information about list customer account bulk jobs response.
+    record ListCustomerAccountBulkJobsOutput
+        -- The bulk jobs that match the request.
+        items: {CustomerAccountBulkJobSummary}
+        -- The token to retrieve the next page of results. This value is absent when there are no more results.
+        NextToken: string
+    end
+
+    -- Information about start customer account bulk job request.
+    record StartCustomerAccountBulkJobInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies a unique, case-sensitive identifier that you provide to make the request idempotent. If you retry a request with the same token, the operation returns the original job instead of starting another one.
+        ClientToken: string
+        -- Specifies the location of the file that contains the customer accounts to create.
+        FileUri: string
+    end
+
+    -- Information about start customer account bulk job response.
+    record StartCustomerAccountBulkJobOutput
+        -- The Amazon Resource Name (ARN) of the bulk job.
+        Arn: string
+        -- The unique identifier of the bulk job.
+        Id: string
+        -- The current status of the bulk job.
+        Status: string
+        -- The date and time when the bulk job was created.
+        CreatedAt: number
     end
 
     -- Provides detailed context information for an Engagement. This structure allows for specifying the type of context and its associated payload.
@@ -1220,6 +1923,7 @@ local record M
         Payload: EngagementContextPayload
     end
 
+    -- Contains the request parameters for the CreateEngagement operation.
     record CreateEngagementInput
         -- The CreateEngagementRequest$Catalog parameter specifies the catalog related to the engagement. Accepted values are AWS and Sandbox, which determine the environment in which the engagement is managed.
         Catalog: string
@@ -1233,6 +1937,7 @@ local record M
         Contexts: {EngagementContextDetails}
     end
 
+    -- Contains the response that the CreateEngagement action returns.
     record CreateEngagementOutput
         -- Unique identifier assigned to the newly created engagement.
         Id: string
@@ -1242,6 +1947,7 @@ local record M
         ModifiedAt: number
     end
 
+    -- Contains the request parameters for the GetEngagement operation.
     record GetEngagementInput
         -- Specifies the catalog related to the engagement request. Valid values are AWS and Sandbox.
         Catalog: string
@@ -1249,6 +1955,7 @@ local record M
         Identifier: string
     end
 
+    -- Contains the response that the GetEngagement action returns.
     record GetEngagementOutput
         -- The unique resource identifier of the engagement retrieved.
         Id: string
@@ -1272,6 +1979,7 @@ local record M
         Contexts: {EngagementContextDetails}
     end
 
+    -- Contains the request parameters for the ListEngagementMembers operation.
     record ListEngagementMembersInput
         -- The catalog related to the request.
         Catalog: string
@@ -1293,6 +2001,7 @@ local record M
         AccountId: string
     end
 
+    -- Contains the response that the ListEngagementMembers action returns.
     record ListEngagementMembersOutput
         -- Provides a list of engagement members.
         EngagementMemberList: {EngagementMember}
@@ -1304,11 +2013,6 @@ local record M
         "CreatedDate"
     end
 
-    enum SortOrder
-        "ASCENDING"
-        "DESCENDING"
-    end
-
     -- Specifies the sorting parameters for listing Engagements.
     record EngagementSort
         -- The order in which to sort the results.
@@ -1317,6 +2021,7 @@ local record M
         SortBy: string
     end
 
+    -- Contains the request parameters for the ListEngagements operation.
     record ListEngagementsInput
         -- Specifies the catalog related to the request.
         Catalog: string
@@ -1328,6 +2033,7 @@ local record M
         ContextTypes: {string}
         -- Filters engagements to exclude those containing the specified context types. Use this to find engagements that do not have certain types of contextual information, helping to narrow results based on context exclusion criteria.
         ExcludeContextTypes: {string}
+        -- Specifies how to sort the returned engagements.
         Sort: EngagementSort
         -- The maximum number of results to return in a single call.
         MaxResults: number
@@ -1359,10 +2065,132 @@ local record M
         ContextTypes: {string}
     end
 
+    -- Contains the response that the ListEngagements action returns.
     record ListEngagementsOutput
         -- An array of engagement summary objects.
         EngagementSummaryList: {EngagementSummary}
         -- The token to retrieve the next set of results. This field will be null if there are no more results.
+        NextToken: string
+    end
+
+    enum EngagementSearchFilterName
+        "EngagementId"
+        "Title"
+        "PartnerId"
+        "CreatedAt"
+        "LastModifiedAt"
+        "MemberCount"
+        "ProspectingCustomerGeo"
+        "ProspectingCustomerRegion"
+        "ProspectingCustomerIndustry"
+        "ProspectingCustomerSegment"
+        "ProspectingCustomerCountry"
+        "ProspectingCustomerCompanySize"
+        "ProspectingInsightsMarketplaceEngagementScore"
+        "ProspectingInsightsSolutionCategory"
+        "ProspectingInsightsSolutionSubCategory"
+        "LeadQualificationStatus"
+        "LeadReadinessScore"
+        "LeadCustomerIndustry"
+        "LeadCustomerCountryCode"
+        "LeadCustomerAwsMaturity"
+        "LeadCustomerMarketSegment"
+        "LeadInteractionsSourceType"
+        "LeadCustomerCompanyName"
+        "LeadInteractionsContactFirstName"
+        "LeadInteractionsContactLastName"
+        "LeadInteractionsUsecase"
+        "LeadInteractionsSourceName"
+        "LeadInteractionsContactBusinessTitle"
+        "ContextType"
+    end
+
+    -- The value that a leaf condition compares against. Specify one of the following: StringValue: A single string, used with EqualsTo, ContainsAny, and ContainsAll. StringListValue: A list of strings, used with ContainsAny and ContainsAll. DateValue: A date and time, used with range comparisons on date fields. LongValue: A whole number, used with range comparisons on numeric fields.
+    record EngagementSearchFilterValue
+        -- A single string value, used by EqualsTo, ContainsAny, and ContainsAll.
+        StringValue: string
+        -- A list of 1 to 20 string values, used by ContainsAny and ContainsAll.
+        StringListValue: {string}
+        -- An integral numeric value, used by the range comparisons on numeric fields.
+        LongValue: number
+        -- A date-time value in RFC 3339 format, used by the range comparisons on date fields.
+        DateValue: number
+    end
+
+    -- A leaf condition in an EngagementSearchFilter tree. It specifies the field (Key) and the typed value (Value) to compare. The EngagementSearchFilter member that contains the condition specifies the comparison operator.
+    record EngagementSearchPredicate
+        -- The engagement field that the condition applies to.
+        Key: string
+        -- The typed value the condition compares against.
+        Value: EngagementSearchFilterValue
+    end
+
+    enum EngagementSearchSortName
+        "EngagementId"
+        "Title"
+        "PartnerId"
+        "CreatedAt"
+        "LastModifiedAt"
+        "MemberCount"
+        "ProspectingCustomerGeo"
+        "ProspectingCustomerRegion"
+        "ProspectingCustomerIndustry"
+        "ProspectingCustomerSegment"
+        "ProspectingCustomerCountry"
+        "ProspectingCustomerCompanySize"
+        "ProspectingInsightsMarketplaceEngagementScore"
+        "ProspectingInsightsSolutionCategory"
+        "ProspectingInsightsSolutionSubCategory"
+        "LeadQualificationStatus"
+        "LeadReadinessScore"
+        "LeadCustomerIndustry"
+        "LeadCustomerCountryCode"
+        "LeadCustomerAwsMaturity"
+        "LeadCustomerMarketSegment"
+        "LeadCustomerCompanyName"
+        "LeadInteractionsContactFirstName"
+        "LeadInteractionsContactLastName"
+        "LeadInteractionsUsecase"
+        "LeadInteractionsContactBusinessTitle"
+    end
+
+    -- Configures sorting of the search results.
+    record EngagementSearchSort
+        -- The field to sort the results by.
+        SortBy: string
+        -- The direction of the sort, either ascending or descending.
+        SortOrder: string
+    end
+
+    -- A summary of an engagement returned by SearchEngagements. It contains the same engagement fields as the GetEngagement response.
+    record EngagementSearchSummary
+        -- The unique resource identifier of the engagement.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the engagement.
+        Arn: string
+        -- The title of the engagement.
+        Title: string
+        -- A description of the engagement.
+        Description: string
+        -- The date and time when the engagement was created, in ISO 8601 format, in Coordinated Universal Time (UTC).
+        CreatedAt: number
+        -- The AWS account ID of the user who created the engagement.
+        CreatedBy: string
+        -- The number of members in the engagement.
+        MemberCount: number
+        -- The date and time when the engagement was last modified, in ISO 8601 format, in Coordinated Universal Time (UTC).
+        ModifiedAt: number
+        -- The AWS account ID of the user who last modified the engagement.
+        ModifiedBy: string
+        -- The contexts associated with the engagement, such as prospecting results, lead details, and customer project details.
+        Contexts: {EngagementContextDetails}
+    end
+
+    -- The response from the SearchEngagements operation.
+    record SearchEngagementsOutput
+        -- An array of summaries, one for each engagement that matches the request criteria.
+        EngagementSearchSummaries: {EngagementSearchSummary}
+        -- A pagination token used to retrieve the next set of results in subsequent calls. The response includes this token only when additional result pages are available.
         NextToken: string
     end
 
@@ -1384,6 +2212,7 @@ local record M
         "FAILED"
     end
 
+    -- Contains the request parameters for the ListEngagementByAcceptingInvitationTasks operation.
     record ListEngagementByAcceptingInvitationTasksInput
         -- Use this parameter to control the number of items returned in each request, which can be useful for performance tuning and managing large result sets.
         MaxResults: number
@@ -1450,6 +2279,7 @@ local record M
         EngagementInvitationId: string
     end
 
+    -- Contains the response that the ListEngagementByAcceptingInvitationTasks action returns.
     record ListEngagementByAcceptingInvitationTasksOutput
         -- An array of EngagementByAcceptingInvitationTaskSummary objects, each representing a task that matches the specified filters. The array may be empty if no tasks match the criteria.
         TaskSummaries: {ListEngagementByAcceptingInvitationTaskSummary}
@@ -1457,14 +2287,7 @@ local record M
         NextToken: string
     end
 
-    -- The key-value pair assigned to a specified resource.
-    record Tag
-        -- The key in the tag.
-        Key: string
-        -- The value in the tag.
-        Value: string
-    end
-
+    -- Contains the request parameters for the StartEngagementByAcceptingInvitationTask operation.
     record StartEngagementByAcceptingInvitationTaskInput
         -- Specifies the catalog related to the task. Use AWS for production engagements and Sandbox for testing scenarios.
         Catalog: string
@@ -1476,6 +2299,7 @@ local record M
         Tags: {Tag}
     end
 
+    -- Contains the response that the StartEngagementByAcceptingInvitationTask action returns.
     record StartEngagementByAcceptingInvitationTaskOutput
         -- The unique identifier of the task, used to track the task’s progress.
         TaskId: string
@@ -1497,6 +2321,7 @@ local record M
         EngagementInvitationId: string
     end
 
+    -- Contains the request parameters for the ListEngagementFromOpportunityTasks operation.
     record ListEngagementFromOpportunityTasksInput
         -- Specifies the maximum number of results to return in a single page of the response.Use this parameter to control the number of items returned in each request, which can be useful for performance tuning and managing large result sets.
         MaxResults: number
@@ -1540,6 +2365,7 @@ local record M
         EngagementInvitationId: string
     end
 
+    -- Contains the response that the ListEngagementFromOpportunityTasks action returns.
     record ListEngagementFromOpportunityTasksOutput
         -- TaskSummaries An array of TaskSummary objects containing details about each task.
         TaskSummaries: {ListEngagementFromOpportunityTaskSummary}
@@ -1555,6 +2381,7 @@ local record M
         Visibility: string
     end
 
+    -- Contains the request parameters for the StartEngagementFromOpportunityTask operation.
     record StartEngagementFromOpportunityTaskInput
         -- Specifies the catalog in which the engagement is tracked. Acceptable values include AWS for production and Sandbox for testing environments.
         Catalog: string
@@ -1562,11 +2389,13 @@ local record M
         ClientToken: string
         -- The unique identifier of the opportunity from which the engagement task is to be initiated. This helps ensure that the task is applied to the correct opportunity.
         Identifier: string
+        -- Specifies the level of AWS involvement for the opportunity. The value includes the involvement type and the visibility of that involvement.
         AwsSubmission: AwsSubmission
         -- A map of the key-value pairs of the tag or tags to assign.
         Tags: {Tag}
     end
 
+    -- Contains the response that the StartEngagementFromOpportunityTask action returns.
     record StartEngagementFromOpportunityTaskOutput
         -- The unique identifier of the task, used to track the task’s progress. This value follows a specific pattern: ^oit-[0-9a-z]{13}$.
         TaskId: string
@@ -1588,6 +2417,69 @@ local record M
         EngagementId: string
         -- The identifier of the new Engagement invitation. Only populated if TaskStatus is COMPLETE.
         EngagementInvitationId: string
+    end
+
+    enum ReadinessLevel
+        "SalesReady"
+        "MarketingReady"
+        "LowPotential"
+    end
+
+    enum EngagementGroupSortName
+        "Count"
+        "UpdatedAt"
+    end
+
+    -- Configures sorting of the engagement groups returned by ListEngagementGroups.
+    record EngagementGroupSort
+        -- The field to sort the results by.
+        SortBy: string
+        -- The direction of the sort, either ascending or descending.
+        SortOrder: string
+    end
+
+    -- The request for the ListEngagementGroups operation.
+    record ListEngagementGroupsInput
+        -- Specifies the catalog in which to list engagement groups. The following values are valid: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Filters the results to engagement groups with the specified readiness level. If you omit this field, the operation returns groups of all readiness levels.
+        ReadinessLevel: string
+        -- Specifies the field and direction used to sort the results. You can sort by Count or UpdatedAt. If you omit this field, the operation returns groups in recommended order.
+        Sort: EngagementGroupSort
+        -- Filters the results to the specified engagement groups. Each entry can be an engagement group identifier or an engagement group ARN. You can specify 1 to 10 entries. Identifiers that don't match an active group available to you are ignored.
+        EngagementGroupIdentifiers: {string}
+        -- Specifies the maximum number of results to return in a single call. If you omit this value, the operation returns up to 20 results. Use this value to control pagination together with NextToken.
+        MaxResults: number
+        -- A pagination token returned by a previous call. Pass it in a subsequent call to retrieve the next page of results. Omit it on the first call.
+        NextToken: string
+    end
+
+    -- A summary of an engagement group: a curated set of engagements that share common characteristics.
+    record EngagementGroupSummary
+        -- The unique identifier of the engagement group. Pass this value to SearchEngagements as GroupId.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the engagement group.
+        Arn: string
+        -- The catalog that the engagement group belongs to.
+        Catalog: string
+        -- The name of the engagement group.
+        Name: string
+        -- A description of the engagements that the group targets.
+        Description: string
+        -- The number of engagements in the group that are available to you.
+        Count: number
+        -- The readiness level of the engagement group, which indicates the recommended call to action for its leads.
+        ReadinessLevel: string
+        -- The date and time when the engagement group was last updated, in ISO 8601 format, in Coordinated Universal Time (UTC).
+        UpdatedAt: number
+    end
+
+    -- The response from the ListEngagementGroups operation.
+    record ListEngagementGroupsOutput
+        -- An array of engagement groups that are available to you in the specified catalog. The array is empty when no groups are available.
+        EngagementGroupSummaries: {EngagementGroupSummary}
+        -- A pagination token used to retrieve the next set of results in subsequent calls. The response includes this token only when additional result pages are available.
+        NextToken: string
     end
 
     -- Contains customer information included in a lead invitation payload. This structure provides essential details about the customer to help partners evaluate the lead opportunity and determine their interest in engagement.
@@ -1628,6 +2520,12 @@ local record M
         Interaction: LeadInvitationInteraction
     end
 
+    enum OpportunityType
+        "Net New Business"
+        "Flat Renewal"
+        "Expansion"
+    end
+
     -- Contains details about the project associated with the Engagement Invitation, including the business problem and expected outcomes.
     record ProjectDetails
         -- Describes the business problem that the project aims to solve. This information is crucial for understanding the project’s goals and objectives.
@@ -1652,20 +2550,6 @@ local record M
         "Facilitator"
     end
 
-    -- An object that contains the details of the sender-provided contact person for the EngagementInvitation.
-    record SenderContact
-        -- The sender-provided contact's email address associated with the EngagementInvitation.
-        Email: string
-        -- The sender-provided contact's last name associated with the EngagementInvitation.
-        FirstName: string
-        -- The sender-provided contact's first name associated with the EngagementInvitation.
-        LastName: string
-        -- The sender-provided contact's title (job title or role) associated with the EngagementInvitation.
-        BusinessTitle: string
-        -- The sender-provided contact's phone number associated with the EngagementInvitation.
-        Phone: string
-    end
-
     -- Represents the data payload of an Engagement Invitation for a specific opportunity. This contains detailed information that partners use to evaluate the engagement.
     record OpportunityInvitationPayload
         -- Represents the contact details of the AWS representatives involved in sending the Engagement Invitation. These contacts are opportunity stakeholders.
@@ -1676,6 +2560,8 @@ local record M
         Customer: EngagementCustomer
         -- Describes the project details associated with the opportunity, including the customer’s needs and the scope of work expected to be performed.
         Project: ProjectDetails
+        -- The type of the opportunity being shared. The sender of the invitation sets it. Valid values: Net New Business: A new business opportunity with a potential customer that's not previously engaged with your solutions or services. Flat Renewal: An opportunity to renew an existing contract or subscription with a current customer, ensuring continuity of service. Expansion: An opportunity to expand the scope of an existing contract or subscription, either by adding new services or increasing the volume of existing services for a current customer.
+        OpportunityType: string
     end
 
     -- Contains the data payload associated with the Engagement Invitation. This payload includes essential details related to the AWS opportunity and is used by partners to evaluate whether to accept or reject the engagement.
@@ -1684,6 +2570,8 @@ local record M
         OpportunityInvitation: OpportunityInvitationPayload
         -- Specifies the details of the lead invitation within the Engagement Invitation payload. This data helps partners understand the lead context, customer information, and interaction history for the lead opportunity from AWS.
         LeadInvitation: LeadInvitationPayload
+        -- The content of an account-planning invitation. This field is present when the invitation is for account planning.
+        AccountPlanningInvitation: AccountPlanningInvitationPayload
     end
 
     -- Represents the entity that received the Engagement Invitation, including account and company details. This field is essential for tracking the partner who is being invited to collaborate.
@@ -1696,10 +2584,13 @@ local record M
     record Invitation
         -- A message accompanying the invitation.
         Message: string
+        -- Specifies the partner that receives the invitation.
         Receiver: Receiver
+        -- Contains the details that the invitation carries, such as the opportunity or the account planning details that the partner receives.
         Payload: Payload
     end
 
+    -- Contains the request parameters for the CreateEngagementInvitation operation.
     record CreateEngagementInvitationInput
         -- Specifies the catalog related to the engagement. Accepted values are AWS and Sandbox, which determine the environment in which the engagement is managed.
         Catalog: string
@@ -1711,6 +2602,7 @@ local record M
         Invitation: Invitation
     end
 
+    -- Contains the response that the CreateEngagementInvitation action returns.
     record CreateEngagementInvitationOutput
         -- Unique identifier assigned to the newly created engagement invitation.
         Id: string
@@ -1718,6 +2610,7 @@ local record M
         Arn: string
     end
 
+    -- Contains the request parameters for the GetEngagementInvitation operation.
     record GetEngagementInvitationInput
         -- Specifies the catalog associated with the request. The field accepts values from the predefined set: AWS for live operations or Sandbox for testing environments.
         Catalog: string
@@ -1752,6 +2645,7 @@ local record M
     enum EngagementInvitationPayloadType
         "OpportunityInvitation"
         "LeadInvitation"
+        "AccountPlanningInvitation"
     end
 
     enum InvitationStatus
@@ -1761,6 +2655,7 @@ local record M
         "EXPIRED"
     end
 
+    -- Contains the response that the GetEngagementInvitation action returns.
     record GetEngagementInvitationOutput
         -- The Amazon Resource Name (ARN) that identifies the engagement invitation.
         Arn: string
@@ -1817,6 +2712,7 @@ local record M
         SortBy: string
     end
 
+    -- Contains the request parameters for the ListEngagementInvitations operation.
     record ListEngagementInvitationsInput
         -- Specifies the catalog from which to list the engagement invitations. Use AWS for production invitations or Sandbox for testing environments.
         Catalog: string
@@ -1868,6 +2764,7 @@ local record M
         ParticipantType: string
     end
 
+    -- Contains the response that the ListEngagementInvitations action returns.
     record ListEngagementInvitationsOutput
         -- An array containing summaries of engagement invitations. Each summary includes information such as the invitation title, invitation date, and the current status of the invitation.
         EngagementInvitationSummaries: {EngagementInvitationSummary}
@@ -1875,6 +2772,7 @@ local record M
         NextToken: string
     end
 
+    -- Contains the request parameters for the RejectEngagementInvitation operation.
     record RejectEngagementInvitationInput
         -- This is the catalog that's associated with the engagement invitation. Acceptable values are AWS or Sandbox, and these values determine the environment in which the opportunity is managed.
         Catalog: string
@@ -1887,11 +2785,13 @@ local record M
     record RejectEngagementInvitationOutput
     end
 
+    -- Contains the request parameters for the GetSellingSystemSettings operation.
     record GetSellingSystemSettingsInput
         -- Specifies the catalog in which the settings are defined. Acceptable values include AWS for production and Sandbox for testing environments.
         Catalog: string
     end
 
+    -- Contains the response that the GetSellingSystemSettings action returns.
     record GetSellingSystemSettingsOutput
         -- Specifies the catalog in which the settings are defined. Acceptable values include AWS for production and Sandbox for testing environments.
         Catalog: string
@@ -1899,11 +2799,13 @@ local record M
         ResourceSnapshotJobRoleArn: string
     end
 
+    -- Contains the request parameters for the ListTagsForResource operation.
     record ListTagsForResourceInput
         -- The Amazon Resource Name (ARN) of the resource for which you want to retrieve tags.
         ResourceArn: string
     end
 
+    -- Contains the response that the ListTagsForResource action returns.
     record ListTagsForResourceOutput
         -- A map of the key-value pairs for the tag or tags assigned to the specified resource.
         Tags: {Tag}
@@ -2026,12 +2928,6 @@ local record M
         "No"
     end
 
-    enum OpportunityType
-        "Net New Business"
-        "Flat Renewal"
-        "Expansion"
-    end
-
     enum PrimaryNeedFromAws
         "Co-Sell - Architectural Validation"
         "Co-Sell - Business Presentation"
@@ -2139,6 +3035,7 @@ local record M
         ExpirationDate: string
     end
 
+    -- Contains the request parameters for the CreateOpportunity operation.
     record CreateOpportunityInput
         -- Specifies the catalog associated with the request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the opportunity is created in. Use AWS to create opportunities in the Amazon Web Services catalog, and Sandbox for testing in secure, isolated environments.
         Catalog: string
@@ -2170,6 +3067,7 @@ local record M
         Tags: {Tag}
     end
 
+    -- Contains the response that the CreateOpportunity action returns.
     record CreateOpportunityOutput
         -- Read-only, system-generated Opportunity unique identifier. Amazon Web Services creates this identifier, and it's used for all subsequent opportunity actions, such as updates, associations, and submissions. It helps to ensure that each opportunity is accurately tracked and managed.
         Id: string
@@ -2179,6 +3077,7 @@ local record M
         LastModifiedDate: number
     end
 
+    -- Contains the request parameters for the DisassociateOpportunity operation.
     record DisassociateOpportunityInput
         -- Specifies the catalog associated with the request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the opportunity disassociation is made in. Use AWS to disassociate opportunities in the Amazon Web Services catalog, and Sandbox for testing in secure, isolated environments.
         Catalog: string
@@ -2193,6 +3092,7 @@ local record M
     record DisassociateOpportunityOutput
     end
 
+    -- Contains the request parameters for the GetAwsOpportunitySummary operation.
     record GetAwsOpportunitySummaryInput
         -- Specifies the catalog in which the AWS Opportunity is located. Accepted values include AWS for production opportunities or Sandbox for testing purposes. The catalog determines which environment the opportunity data is pulled from.
         Catalog: string
@@ -2200,6 +3100,7 @@ local record M
         RelatedOpportunityIdentifier: string
     end
 
+    -- Contains the response that the GetAwsOpportunitySummary action returns.
     record GetAwsOpportunitySummaryOutput
         -- Provides the unique identifier of the related partner opportunity, allowing partners to link the AWS Opportunity to their corresponding opportunity in their CRM system.
         RelatedOpportunityId: string
@@ -2225,12 +3126,15 @@ local record M
         Project: AwsOpportunityProject
         -- Engagement classification for this opportunity. Read-only. Null before scoring. Known values: AWS Field-engaged, Agent-engaged, Partner-led.
         CosellMotion: string
+        -- The plain-language reason for the current CosellMotion value. Read-only. Null when CosellMotion is null.
+        CosellMotionReason: string
         -- Seller-provided PARC deal terms: commitment value, discount, and contract dates.
         SoftwareRevenue: AwsSoftwareRevenue
         -- Specifies the catalog in which the AWS Opportunity exists. This is the environment (e.g., AWS or Sandbox) where the opportunity is being managed.
         Catalog: string
     end
 
+    -- Contains the request parameters for the GetOpportunity operation.
     record GetOpportunityInput
         -- Specifies the catalog associated with the request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the opportunity is fetched from. Use AWS to retrieve opportunities in the Amazon Web Services catalog, and Sandbox to retrieve opportunities in a secure, isolated testing environment.
         Catalog: string
@@ -2254,6 +3158,7 @@ local record M
         AwsMarketplaceProducts: {string}
     end
 
+    -- Contains the response that the GetOpportunity action returns.
     record GetOpportunityOutput
         -- Specifies the catalog associated with the request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the opportunity information is retrieved from. Use AWS to retrieve opportunities in the Amazon Web Services catalog, and Sandbox to retrieve opportunities in a secure and isolated testing environment.
         Catalog: string
@@ -2329,6 +3234,7 @@ local record M
         BeforeTargetCloseDate: string
     end
 
+    -- Contains the request parameters for the ListOpportunities operation.
     record ListOpportunitiesInput
         -- Specifies the catalog associated with the request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the opportunities are listed in. Use AWS for listing real opportunities in the Amazon Web Services catalog, and Sandbox for testing in secure, isolated environments.
         Catalog: string
@@ -2412,6 +3318,7 @@ local record M
         Project: ProjectSummary
     end
 
+    -- Contains the response that the ListOpportunities action returns.
     record ListOpportunitiesOutput
         -- An array that contains minimal details for opportunities that match the request criteria. This summary view provides a quick overview of relevant opportunities.
         OpportunitySummaries: {OpportunitySummary}
@@ -2419,6 +3326,232 @@ local record M
         NextToken: string
     end
 
+    enum OpportunitySearchFilterName
+        "OpportunityId"
+        "Stage"
+        "ReviewStatus"
+        "CustomerCompanyName"
+        "LastModifiedDate"
+        "TargetCloseDate"
+        "CreatedDate"
+        "CountryCode"
+        "PartnerProjectTitle"
+        "OpportunityType"
+        "PartnerOpportunityIdentifier"
+        "Industry"
+        "AwsAccountId"
+        "ApnPrograms"
+        "Origin"
+        "Tags"
+        "NextStep"
+        "OfferId"
+        "OfferSetId"
+        "AwsMarketplaceSolution"
+        "CosellMotion"
+        "OpportunityOwner"
+        "EstimatedMrr"
+        "EngagementScore"
+    end
+
+    -- Contains the value that a search predicate compares against. Specify exactly one member. The member you choose must match the field type and the comparison operator of the predicate.
+    record OpportunitySearchFilterValue
+        -- A single string value. Used by EqualsTo, and by ContainsAny or ContainsAll for a single-value match.
+        StringValue: string
+        -- A list of string values. Used by ContainsAny or ContainsAll to match against multiple values.
+        StringListValue: {string}
+        -- An integral numeric value, used by the range comparisons on integral numeric fields.
+        LongValue: number
+        -- A fractional numeric value, used by the range comparisons on numeric amount fields such as EstimatedMrr.
+        DoubleValue: number
+        -- A date-time value in RFC 3339 format, used by the range comparisons on date fields.
+        DateValue: number
+    end
+
+    -- A leaf filter condition. It carries the field (Key) and the typed value (Value) to compare against. The enclosing OpportunitySearchFilter member determines the comparison operator.
+    record OpportunitySearchPredicate
+        -- The opportunity field that the condition applies to.
+        Key: string
+        -- The typed value the condition compares against. Specify one of the following: A single string value – used by EqualsTo, and by ContainsAny or ContainsAll for a single-value match. A list of string values – used by ContainsAny or ContainsAll to match against multiple values. An integral numeric value – used by the range comparisons on integral numeric fields. A fractional numeric value – used by the range comparisons on numeric amount fields such as EstimatedMrr. A date-time value in RFC 3339 format – used by the range comparisons on date fields.
+        Value: OpportunitySearchFilterValue
+    end
+
+    enum OpportunitySearchSortName
+        "OpportunityId"
+        "Stage"
+        "ReviewStatus"
+        "CustomerCompanyName"
+        "LastModifiedDate"
+        "TargetCloseDate"
+        "CreatedDate"
+        "CountryCode"
+        "PartnerProjectTitle"
+        "OpportunityType"
+        "PartnerOpportunityIdentifier"
+        "Industry"
+        "AwsAccountId"
+        "Origin"
+        "NextStep"
+        "CosellMotion"
+        "OpportunityOwner"
+        "EngagementScore"
+        "EstimatedMrr"
+        "Tags"
+        "OfferId"
+        "OfferSetId"
+        "ApnPrograms"
+    end
+
+    -- Configures sorting of the search results.
+    record OpportunitySearchSort
+        -- The field to sort the results by.
+        SortBy: string
+        -- The direction of the sort, either ascending or descending.
+        SortOrder: string
+    end
+
+    enum SearchEngagementScore
+        "High"
+        "Medium"
+        "Low"
+    end
+
+    -- Curated opportunity quality: score only.
+    record OpportunitySearchOpportunityQuality
+        -- A deal quality score (0-100) assigned to the opportunity.
+        Score: number
+    end
+
+    -- Contains the insight scores (engagement score and opportunity quality score) returned for an opportunity in search results.
+    record OpportunitySearchInsights
+        -- The level of engagement with the opportunity. The value is High, Medium, or Low.
+        EngagementScore: string
+        -- The opportunity quality score. Null when the opportunity has not yet been scored.
+        OpportunityQuality: OpportunitySearchOpportunityQuality
+    end
+
+    -- Contains the AWS-sourced fields (co-sell motion and a trimmed set of insights) returned for an opportunity in search results.
+    record OpportunitySearchAwsSummary
+        -- Specifies whether the opportunity originated from AWS or from the partner.
+        Origin: string
+        -- The engagement classification for this opportunity. Read-only.
+        CosellMotion: string
+        -- Curated insights returned in search results: the engagement score and quality score.
+        Insights: OpportunitySearchInsights
+    end
+
+    -- Contains the end customer address fields (country) returned for an opportunity in search results.
+    record OpportunitySearchAddress
+        -- The country of the end customer, in ISO 3166 alpha-2 format.
+        CountryCode: string
+    end
+
+    -- Contains the end customer account fields (company name, industry, AWS account ID, and address) returned for an opportunity in search results.
+    record OpportunitySearchAccount
+        -- The name of the end customer company on the opportunity.
+        CompanyName: string
+        -- The industry of the end customer on the opportunity.
+        Industry: string
+        -- The end customer company's AWS account ID, if known or available.
+        AwsAccountId: string
+        -- The end customer address details for the opportunity.
+        Address: OpportunitySearchAddress
+    end
+
+    -- Contains the end customer fields (company name, industry, AWS account, and country) returned for an opportunity in search results.
+    record OpportunitySearchCustomer
+        -- The end customer account details for the opportunity.
+        Account: OpportunitySearchAccount
+    end
+
+    -- Contains the lifecycle fields (review status, stage, next steps, and target close date) returned for an opportunity in search results.
+    record OpportunitySearchLifeCycle
+        -- The approval status of the opportunity.
+        ReviewStatus: string
+        -- The stage of the opportunity.
+        Stage: string
+        -- The next steps for the opportunity. Mandatory for co-sell opportunities.
+        NextSteps: string
+        -- The projected launch date of the opportunity, in ISO 8601 (YYYY-MM-DD) format.
+        TargetCloseDate: string
+    end
+
+    -- An opportunity team member surfaced in search: name and business title only, with no contact details.
+    record OpportunitySearchTeamMember
+        -- The team member's first name.
+        FirstName: string
+        -- The team member's last name.
+        LastName: string
+        -- The team member's business title.
+        BusinessTitle: string
+    end
+
+    -- A curated expected-spend entry: amount and currency only. Frequency and target company are omitted from search results.
+    record OpportunitySearchExpectedCustomerSpend
+        -- The estimated monthly recurring revenue amount.
+        Amount: string
+        -- The currency of the estimated amount, in ISO 4217 format.
+        CurrencyCode: string
+    end
+
+    -- Contains the project fields (title, AWS Partner Network (APN) programs, and expected customer spend) returned for an opportunity in search results.
+    record OpportunitySearchProject
+        -- The partner opportunity name.
+        Title: string
+        -- The AWS Partner Network (APN) programs associated with the opportunity's products or services.
+        ApnPrograms: {string}
+        -- The estimated AWS monthly recurring revenue (MRR): amount and currency only.
+        ExpectedCustomerSpend: {OpportunitySearchExpectedCustomerSpend}
+    end
+
+    -- Contains the related-entity identifiers (AWS Marketplace offers, offer sets, and solutions) returned for an opportunity in search results.
+    record OpportunitySearchRelatedEntityIdentifiers
+        -- The AWS Marketplace offers associated with this opportunity.
+        AwsMarketplaceOffers: {string}
+        -- The AWS Marketplace offer sets associated with this opportunity.
+        AwsMarketplaceOfferSets: {string}
+        -- The AWS Marketplace solutions associated with this opportunity.
+        AwsMarketplaceSolutions: {string}
+        -- The proposed solutions to address the customer's business problem.
+        Solutions: {string}
+    end
+
+    -- A curated summary view of an opportunity returned by a search. It holds the fields needed to render a search result row, take action, and run follow-up filters.
+    record OpportunitySearchSummary
+        -- The read-only, system-generated unique identifier of the opportunity.
+        Id: string
+        -- The date and time when the opportunity was last modified, in UTC.
+        LastModifiedDate: number
+        -- The date and time when the opportunity was created, in UTC.
+        CreatedDate: number
+        -- Specifies whether the opportunity is a new business opportunity, a renewal, or an expansion.
+        OpportunityType: string
+        -- The unique identifier of the opportunity in your customer relationship management (CRM) system. This value lets you link the opportunity to your CRM.
+        PartnerOpportunityIdentifier: string
+        -- A curated lifecycle view: review status, stage, next steps, and target close date.
+        LifeCycle: OpportunitySearchLifeCycle
+        -- A curated customer view: company name, industry, AWS account, and country.
+        Customer: OpportunitySearchCustomer
+        -- A curated project view: title, AWS Partner Network (APN) programs, and expected customer spend.
+        Project: OpportunitySearchProject
+        -- The tags associated with the opportunity, returned as key-value pairs.
+        Tags: {Tag}
+        -- Curated related-entity identifiers surfaced in search: AWS Marketplace offers, offer sets, and solutions.
+        RelatedEntityIdentifiers: OpportunitySearchRelatedEntityIdentifiers
+        -- The opportunity owner and team members. Search results include only each member's name and business title, and exclude contact email and phone.
+        OpportunityTeam: {OpportunitySearchTeamMember}
+        -- The AWS-side view of this opportunity. Absent when no AWS opportunity summary record exists yet.
+        AwsOpportunitySummary: OpportunitySearchAwsSummary
+    end
+
+    -- Contains the response that the SearchOpportunities action returns.
+    record SearchOpportunitiesOutput
+        -- An array of curated summary views, one for each opportunity that matches the request criteria.
+        OpportunitySearchSummaries: {OpportunitySearchSummary}
+        -- A pagination token for retrieving the next set of results. Pass this token in a subsequent call to get the next page. The response includes this token only when additional result pages are available.
+        NextToken: string
+    end
+
+    -- Contains the request parameters for the SubmitOpportunity operation.
     record SubmitOpportunityInput
         -- Specifies the catalog related to the request. Valid values are: AWS: Submits the opportunity request from the production AWS environment. Sandbox: Submits the opportunity request from a sandbox environment used for testing or development purposes.
         Catalog: string
@@ -2433,6 +3566,7 @@ local record M
     record SubmitOpportunityOutput
     end
 
+    -- Contains the request parameters for the UpdateOpportunity operation.
     record UpdateOpportunityInput
         -- Specifies the catalog associated with the request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the opportunity is updated in. Use AWS to update real opportunities in the production environment, and Sandbox for testing in secure, isolated environments. When you use the Sandbox catalog, it allows you to simulate and validate your interactions with Amazon Web Services services without affecting live data or operations.
         Catalog: string
@@ -2460,6 +3594,7 @@ local record M
         LifeCycle: LifeCycle
     end
 
+    -- Contains the response that the UpdateOpportunity action returns.
     record UpdateOpportunityOutput
         -- Read-only, system generated Opportunity unique identifier.
         Id: string
@@ -2467,11 +3602,140 @@ local record M
         LastModifiedDate: number
     end
 
+    enum BulkFileFormat
+        "CSV"
+    end
+
+    -- Specifies the catalog, job identifier, and report format for getting the report URL of an opportunity bulk job.
+    record GetOpportunityBulkJobReportUrlInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the identifier of the bulk job.
+        JobId: string
+        -- Specifies the format of the report. The only supported value is CSV.
+        ReportFormat: string
+        -- Specifies which records the report covers. If you omit this field, the report covers the records that failed. ALL_RECORDS isn't supported yet, and a request for it fails with a ValidationException.
+        ReportType: string
+    end
+
+    -- The status of the report and, when it is ready, the URL to download it.
+    record GetOpportunityBulkJobReportUrlOutput
+        -- The status of the report. The Url is returned only when the status is AVAILABLE.
+        ReportStatus: string
+        -- The records that the report covers.
+        ReportType: string
+        -- The format of the report.
+        ReportFormat: string
+        -- A temporary URL for downloading the report. Present only when ReportStatus is AVAILABLE.
+        Url: string
+        -- The date and time, in UTC, when the URL expires. Present only when ReportStatus is AVAILABLE.
+        ExpiresAt: number
+        -- The reason that Partner Central couldn't generate the report. Present only when ReportStatus is FAILED.
+        FailureReason: string
+    end
+
+    -- Specifies the catalog, job identifier, filter, and pagination settings for listing the results of an opportunity bulk job.
+    record ListOpportunityBulkJobResultsInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the maximum number of results to return in a single call. Default: 20
+        MaxResults: number
+        -- A pagination token used to retrieve the next set of results in subsequent calls. This token is included in the response only if there are additional result pages available.
+        NextToken: string
+        -- Specifies the identifier of the bulk job.
+        JobId: string
+        -- Filters the results to records with this status.
+        Status: string
+    end
+
+    -- The results of an opportunity bulk job.
+    record ListOpportunityBulkJobResultsOutput
+        -- The outcome of each record in the bulk job.
+        Results: {BulkJobResult}
+        -- A pagination token used to retrieve the next set of results in subsequent calls. This token is included in the response only if there are additional result pages available.
+        NextToken: string
+    end
+
+    -- Specifies the catalog, filters, and pagination settings for listing opportunity bulk jobs.
+    record ListOpportunityBulkJobsInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies the maximum number of results to return in a single call. Default: 20
+        MaxResults: number
+        -- A pagination token used to retrieve the next set of results in subsequent calls. This token is included in the response only if there are additional result pages available.
+        NextToken: string
+        -- Filters the results to the bulk job with this identifier.
+        JobId: string
+        -- Filters the results to bulk jobs with this status.
+        Status: string
+    end
+
+    enum BulkOperationType
+        "BULK_CREATE"
+        "BULK_UPDATE"
+    end
+
+    -- The status, record counts, and input file name of an opportunity bulk job.
+    record OpportunityBulkJobSummary
+        -- The unique identifier of the bulk job.
+        JobId: string
+        -- The current status of the bulk job.
+        Status: string
+        -- The total number of records in the input file.
+        TotalRecords: number
+        -- The number of records that Partner Central has processed so far.
+        ProcessedRecords: number
+        -- The number of records that succeeded.
+        SuccessCount: number
+        -- The number of records that failed.
+        FailureCount: number
+        -- The date and time, in UTC, when you created the bulk job.
+        CreatedAt: number
+        -- The date and time, in UTC, when the bulk job started processing records.
+        StartedAt: number
+        -- The date and time, in UTC, when the bulk job finished.
+        CompletedAt: number
+        -- The reason that the bulk job failed. Present only when Status is FAILED.
+        FailureReason: string
+        -- The name of the input file that started the bulk job. Use it to identify the job by its file.
+        FileName: string
+        -- Indicates whether the bulk job creates or updates opportunities, based on the template of the input file. Partner Central doesn't set this field until it reads the file.
+        OperationType: string
+    end
+
+    -- The opportunity bulk jobs that match the request.
+    record ListOpportunityBulkJobsOutput
+        -- The bulk jobs that match the request, newest first.
+        OpportunityBulkJobSummaries: {OpportunityBulkJobSummary}
+        -- A pagination token used to retrieve the next set of results in subsequent calls. This token is included in the response only if there are additional result pages available.
+        NextToken: string
+    end
+
+    -- Specifies the input file location, file format, and client token for starting an opportunity bulk job.
+    record StartOpportunityBulkJobInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- A unique, case-sensitive identifier that you provide to ensure the operation completes no more than one time. If this token matches a previous request with the same parameters, the operation returns the JobId of the original job. If you reuse the token with different parameters, the request fails with a ConflictException.
+        ClientToken: string
+        -- Specifies the location of the CSV file that contains the opportunities to create or update. Use one of the following: An s3:// URI of a file that you uploaded to Partner Central for your account. You can add only the versionId query parameter. An https:// presigned Amazon S3 URL The file must be a plain-text CSV file no larger than 100 MB.
+        FileURI: string
+        -- Specifies the format of the input file. The only supported value is CSV.
+        FileFormat: string
+    end
+
+    -- The response to a request to start an opportunity bulk job.
+    record StartOpportunityBulkJobOutput
+        -- The unique identifier of the bulk job. Use it with the other opportunity bulk job operations.
+        JobId: string
+    end
+
+    -- Contains the request parameters for the ListOpportunityFromEngagementTasks operation.
     record ListOpportunityFromEngagementTasksInput
         -- Specifies the maximum number of results to return in a single page of the response. Use this parameter to control the number of items returned in each request, which can be useful for performance tuning and managing large result sets.
         MaxResults: number
         -- The token for requesting the next page of results. This value is obtained from the NextToken field in the response of a previous call to this API. Use this parameter for pagination when the result set spans multiple pages.
         NextToken: string
+        -- Specifies how to sort the returned tasks. You can sort by the time that the tasks started.
         Sort: ListTasksSortBase
         -- Specifies the catalog related to the request. Valid values are AWS for production environments and Sandbox for testing or development purposes. The catalog determines which environment the task data is retrieved from.
         Catalog: string
@@ -2511,6 +3775,7 @@ local record M
         ContextId: string
     end
 
+    -- Contains the response that the ListOpportunityFromEngagementTasks action returns.
     record ListOpportunityFromEngagementTasksOutput
         -- An array of ListOpportunityFromEngagementTaskSummary objects, each representing a task that matches the specified filters. The array may be empty if no tasks match the criteria.
         TaskSummaries: {ListOpportunityFromEngagementTaskSummary}
@@ -2518,6 +3783,7 @@ local record M
         NextToken: string
     end
 
+    -- Contains the request parameters for the StartOpportunityFromEngagementTask operation.
     record StartOpportunityFromEngagementTaskInput
         -- Specifies the catalog in which the opportunity creation task is executed. Acceptable values include AWS for production and Sandbox for testing environments.
         Catalog: string
@@ -2531,6 +3797,7 @@ local record M
         Tags: {Tag}
     end
 
+    -- Contains the response that the StartOpportunityFromEngagementTask action returns.
     record StartOpportunityFromEngagementTaskOutput
         -- The unique identifier of the task, used to track the task's progress.
         TaskId: string
@@ -2693,6 +3960,7 @@ local record M
         TaskStatus: string
     end
 
+    -- Contains the request parameters for the PutSellingSystemSettings operation.
     record PutSellingSystemSettingsInput
         -- Specifies the catalog in which the settings will be updated. Acceptable values include AWS for production and Sandbox for testing environments.
         Catalog: string
@@ -2700,6 +3968,7 @@ local record M
         ResourceSnapshotJobRoleIdentifier: string
     end
 
+    -- Contains the response that the PutSellingSystemSettings action returns.
     record PutSellingSystemSettingsOutput
         -- Specifies the catalog in which the settings are defined. Acceptable values include AWS for production and Sandbox for testing environments.
         Catalog: string
@@ -2711,6 +3980,7 @@ local record M
         "Opportunity"
     end
 
+    -- Contains the request parameters for the CreateResourceSnapshot operation.
     record CreateResourceSnapshotInput
         -- Specifies the catalog where the snapshot is created. Valid values are AWS and Sandbox.
         Catalog: string
@@ -2726,6 +3996,7 @@ local record M
         ClientToken: string
     end
 
+    -- Contains the response that the CreateResourceSnapshot action returns.
     record CreateResourceSnapshotOutput
         -- Specifies the Amazon Resource Name (ARN) that uniquely identifies the snapshot created.
         Arn: string
@@ -2733,6 +4004,7 @@ local record M
         Revision: number
     end
 
+    -- Contains the request parameters for the GetResourceSnapshot operation.
     record GetResourceSnapshotInput
         -- Specifies the catalog related to the request. Valid values are: AWS: Retrieves the snapshot from the production AWS environment. Sandbox: Retrieves the snapshot from a sandbox environment used for testing or development purposes.
         Catalog: string
@@ -2786,9 +4058,11 @@ local record M
         OpportunityTeam: {Contact}
         -- Identifies the type of support the partner needs from AWS.
         PrimaryNeedsFromAws: {string}
+        -- Contains details about the customer that the opportunity belongs to.
         Customer: Customer
         -- Contains summary information about the project associated with the opportunity, including project name, description, timeline, and other relevant details.
         Project: ProjectView
+        -- Lists the identifiers of entities that relate to the opportunity, such as AWS products, partner solutions, and AWS Marketplace offers.
         RelatedEntityIdentifiers: RelatedEntityIdentifiers
     end
 
@@ -2800,6 +4074,7 @@ local record M
         AwsOpportunitySummaryFullView: AwsOpportunitySummaryFullView
     end
 
+    -- Contains the response that the GetResourceSnapshot action returns.
     record GetResourceSnapshotOutput
         -- The catalog in which the snapshot was created. Matches the Catalog specified in the request.
         Catalog: string
@@ -2819,11 +4094,13 @@ local record M
         ResourceSnapshotTemplateName: string
         -- The revision number of this snapshot. This is a positive integer that is sequential and unique within the context of a resource view.
         Revision: number
+        -- Contains the data of the resource snapshot. The structure of this payload depends on the resource type and the snapshot template.
         Payload: ResourceSnapshotPayload
         -- Target member accounts associated with the resource snapshot.
         TargetMemberAccounts: {string}
     end
 
+    -- Contains the request parameters for the ListEngagementResourceAssociations operation.
     record ListEngagementResourceAssociationsInput
         -- Specifies the catalog in which to search for engagement-resource associations. Valid Values: "AWS" or "Sandbox" AWS for production environments. Sandbox for testing and development purposes.
         Catalog: string
@@ -2855,6 +4132,7 @@ local record M
         CreatedBy: string
     end
 
+    -- Contains the response that the ListEngagementResourceAssociations action returns.
     record ListEngagementResourceAssociationsOutput
         -- A list of engagement-resource association summaries.
         EngagementResourceAssociationSummaries: {EngagementResourceAssociationSummary}
@@ -2862,6 +4140,7 @@ local record M
         NextToken: string
     end
 
+    -- Contains the request parameters for the ListResourceSnapshots operation.
     record ListResourceSnapshotsInput
         -- Specifies the catalog related to the request.
         Catalog: string
@@ -2897,6 +4176,7 @@ local record M
         CreatedBy: string
     end
 
+    -- Contains the response that the ListResourceSnapshots action returns.
     record ListResourceSnapshotsOutput
         -- An array of resource snapshot summary objects.
         ResourceSnapshotSummaries: {ResourceSnapshotSummary}
@@ -2904,6 +4184,7 @@ local record M
         NextToken: string
     end
 
+    -- Contains the request parameters for the CreateResourceSnapshotJob operation.
     record CreateResourceSnapshotJobInput
         -- Specifies the catalog in which to create the snapshot job. Valid values are AWS and Sandbox.
         Catalog: string
@@ -2921,6 +4202,7 @@ local record M
         Tags: {Tag}
     end
 
+    -- Contains the response that the CreateResourceSnapshotJob action returns.
     record CreateResourceSnapshotJobOutput
         -- The unique identifier for the created snapshot job.
         Id: string
@@ -2928,6 +4210,7 @@ local record M
         Arn: string
     end
 
+    -- Contains the request parameters for the DeleteResourceSnapshotJob operation.
     record DeleteResourceSnapshotJobInput
         -- Specifies the catalog from which to delete the snapshot job. Valid values are AWS and Sandbox.
         Catalog: string
@@ -2938,6 +4221,7 @@ local record M
     record DeleteResourceSnapshotJobOutput
     end
 
+    -- Contains the request parameters for the GetResourceSnapshotJob operation.
     record GetResourceSnapshotJobInput
         -- Specifies the catalog related to the request. Valid values are: AWS: Retrieves the snapshot job from the production AWS environment. Sandbox: Retrieves the snapshot job from a sandbox environment used for testing or development purposes.
         Catalog: string
@@ -2950,6 +4234,7 @@ local record M
         "Stopped"
     end
 
+    -- Contains the response that the GetResourceSnapshotJob action returns.
     record GetResourceSnapshotJobOutput
         -- The catalog in which the snapshot job was created. This will match the Catalog specified in the request.
         Catalog: string
@@ -2989,6 +4274,7 @@ local record M
         SortOrder: string
     end
 
+    -- Contains the request parameters for the ListResourceSnapshotJobs operation.
     record ListResourceSnapshotJobsInput
         -- Specifies the catalog related to the request.
         Catalog: string
@@ -3016,6 +4302,7 @@ local record M
         Status: string
     end
 
+    -- Contains the response that the ListResourceSnapshotJobs action returns.
     record ListResourceSnapshotJobsOutput
         -- An array of resource snapshot job summary objects.
         ResourceSnapshotJobSummaries: {ResourceSnapshotJobSummary}
@@ -3023,6 +4310,7 @@ local record M
         NextToken: string
     end
 
+    -- Contains the request parameters for the StartResourceSnapshotJob operation.
     record StartResourceSnapshotJobInput
         -- Specifies the catalog related to the request. Valid values are: AWS: Starts the request from the production AWS environment. Sandbox: Starts the request from a sandbox environment used for testing or development purposes.
         Catalog: string
@@ -3033,6 +4321,7 @@ local record M
     record StartResourceSnapshotJobOutput
     end
 
+    -- Contains the request parameters for the StopResourceSnapshotJob operation.
     record StopResourceSnapshotJobInput
         -- Specifies the catalog related to the request. Valid values are: AWS: Stops the request from the production AWS environment. Sandbox: Stops the request from a sandbox environment used for testing or development purposes.
         Catalog: string
@@ -3065,6 +4354,7 @@ local record M
         "Draft"
     end
 
+    -- Contains the request parameters for the ListSolutions operation.
     record ListSolutionsInput
         -- Specifies the catalog associated with the request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the solutions are listed in. Use AWS to list solutions in the Amazon Web Services catalog, and Sandbox to list solutions in a secure and isolated testing environment.
         Catalog: string
@@ -3104,6 +4394,7 @@ local record M
         AwsMarketplaceSolutionArn: string
     end
 
+    -- Contains the response that the ListSolutions action returns.
     record ListSolutionsOutput
         -- An array with minimal details for solutions matching the request criteria.
         SolutionSummaries: {SolutionBase}
@@ -3111,6 +4402,7 @@ local record M
         NextToken: string
     end
 
+    -- Contains the request parameters for the TagResource operation.
     record TagResourceInput
         -- The Amazon Resource Name (ARN) of the resource that you want to tag.
         ResourceArn: string
@@ -3118,9 +4410,11 @@ local record M
         Tags: {Tag}
     end
 
+    -- Contains the response of the TagResource operation. The response has no members.
     record TagResourceOutput
     end
 
+    -- Contains the request parameters for the UntagResource operation.
     record UntagResourceInput
         -- The Amazon Resource Name (ARN) of the resource that you want to untag.
         ResourceArn: string
@@ -3128,6 +4422,7 @@ local record M
         TagKeys: {string}
     end
 
+    -- Contains the response of the UntagResource operation. The response has no members.
     record UntagResourceOutput
     end
 
@@ -3147,11 +4442,13 @@ local record M
     record UpdateEngagementContextPayload
         -- Contains updated information about a lead when the context type is "Lead". This field is present only when updating a lead context within the engagement.
         Lead: UpdateLeadContext
+        -- Contains the updated details of a customer project when the context type is CustomerProject.
         CustomerProject: CustomerProjectsContext
         -- Contains updated prospecting result data when the context type is "ProspectingResult". This field includes enriched data and insights that the system generates when a partner runs an autonomous prospecting job on leads.
         ProspectingResult: ProspectingResult
     end
 
+    -- Contains the request parameters for the UpdateEngagementContext operation.
     record UpdateEngagementContextInput
         -- Specifies the catalog associated with the engagement context update request. This field takes a string value from a predefined list: AWS or Sandbox. The catalog determines which environment the engagement context is updated in.
         Catalog: string
@@ -3167,6 +4464,7 @@ local record M
         Payload: UpdateEngagementContextPayload
     end
 
+    -- Contains the response that the UpdateEngagementContext action returns.
     record UpdateEngagementContextOutput
         -- The unique identifier of the engagement that was updated.
         EngagementId: string
@@ -3176,6 +4474,138 @@ local record M
         EngagementLastModifiedAt: number
         -- The unique identifier of the engagement context that was updated.
         ContextId: string
+    end
+
+    -- A recursive filter node. Exactly one member must be set. The boolean combinators nest sub-filters: AndAllFilters joins its children with AND, OrAllFilters matches when at least one child matches, and NotFilter negates its single child. The remaining members are leaf conditions over a single field. Nesting is limited to a depth of 3, and each combinator list can contain up to 10 entries.
+    record EngagementSearchFilter
+        -- A list of sub-filters that are joined with a logical AND. The node matches only when every sub-filter matches.
+        AndAllFilters: {EngagementSearchFilter}
+        -- A list of sub-filters that are joined with a logical OR. The node matches when at least one sub-filter matches.
+        OrAllFilters: {EngagementSearchFilter}
+        -- A single sub-filter that is negated. The node matches when the sub-filter does not match.
+        NotFilter: EngagementSearchFilter
+        -- A leaf condition that matches when the field equals the supplied StringValue.
+        EqualsTo: EngagementSearchPredicate
+        -- A leaf condition that matches when the field contains any of the supplied values as a case-insensitive substring. Specify a single StringValue or a StringListValue. For a field that holds one value for each lead interaction, the condition matches when any of those values contains a supplied value. Supported on string fields only.
+        ContainsAny: EngagementSearchPredicate
+        -- A leaf condition that matches when the field holds every supplied value exactly. Specify a single StringValue or a StringListValue. For a field that holds one value for each lead interaction, each supplied value must be present on at least one interaction. For a single-valued field, a list of more than one value returns no results. Supported on string fields only.
+        ContainsAll: EngagementSearchPredicate
+        -- A leaf condition that matches when the field is greater than the supplied value. This condition is supported only on ordered fields, such as date and numeric fields.
+        GreaterThan: EngagementSearchPredicate
+        -- A leaf condition that matches when the field is greater than or equal to the supplied value. This condition is supported only on ordered fields, such as date and numeric fields.
+        GreaterThanOrEquals: EngagementSearchPredicate
+        -- A leaf condition that matches when the field is less than the supplied value. This condition is supported only on ordered fields, such as date and numeric fields.
+        LessThan: EngagementSearchPredicate
+        -- A leaf condition that matches when the field is less than or equal to the supplied value. This condition is supported only on ordered fields, such as date and numeric fields.
+        LessThanOrEquals: EngagementSearchPredicate
+    end
+
+    -- A filter node. Specify exactly one member. AndAllFilters, OrAllFilters, and NotFilter combine child filters. The other members compare a single field to a value. Each combinator list can contain up to 10 filters.
+    record Filter
+        -- A list of child filters joined with a logical AND. The node matches only when every child filter matches.
+        AndAllFilters: {Filter}
+        -- A list of child filters joined with a logical OR. The node matches when at least one child filter matches.
+        OrAllFilters: {Filter}
+        -- A single child filter that is negated. The node matches when the child filter doesn't match.
+        NotFilter: Filter
+        -- A condition that matches when the field equals the supplied StringValue.
+        EqualsTo: FilterCondition
+        -- A condition that matches when the field matches any of the values in the supplied StringListValue.
+        ContainsAny: FilterCondition
+        -- A condition that matches when the field contains every value in the supplied StringListValue. Supported on fields that hold more than one value.
+        ContainsAll: FilterCondition
+        -- A condition that matches when the date field is later than the supplied DateValue.
+        GreaterThan: FilterCondition
+        -- A condition that matches when the date field is the same as or later than the supplied DateValue.
+        GreaterThanOrEquals: FilterCondition
+        -- A condition that matches when the date field is earlier than the supplied DateValue.
+        LessThan: FilterCondition
+        -- A condition that matches when the date field is the same as or earlier than the supplied DateValue.
+        LessThanOrEquals: FilterCondition
+    end
+
+    -- A recursive filter node. Exactly one member must be set. The boolean combinators nest sub-filters: AndAllFilters joins its children with AND, OrAllFilters matches when at least one child matches, and NotFilter negates its single child. The remaining members are leaf conditions over a single field. Nesting is bounded (depth up to 3, each combinator list up to 10 entries, and up to 20 leaf conditions per tree). If a request exceeds these limits, the service returns a ValidationException.
+    record OpportunitySearchFilter
+        -- A list of sub-filters that are joined with a logical AND. The node matches only when every sub-filter matches.
+        AndAllFilters: {OpportunitySearchFilter}
+        -- A list of sub-filters that are joined with a logical OR. The node matches when at least one sub-filter matches.
+        OrAllFilters: {OpportunitySearchFilter}
+        -- A single sub-filter that is negated. The node matches when the sub-filter does not match.
+        NotFilter: OpportunitySearchFilter
+        -- A leaf condition that matches when the field equals the supplied value.
+        EqualsTo: OpportunitySearchPredicate
+        -- A leaf condition that matches when the field contains any of the supplied values as a case-insensitive substring. On a multi-valued field, the condition matches when any element contains the substring.
+        ContainsAny: OpportunitySearchPredicate
+        -- A leaf condition that matches when the field holds every supplied value. On a multi-valued field, every listed value must be present.
+        ContainsAll: OpportunitySearchPredicate
+        -- A leaf condition that matches when the field is greater than the supplied value. Supported on ordered fields only (date or numeric).
+        GreaterThan: OpportunitySearchPredicate
+        -- A leaf condition that matches when the field is greater than or equal to the supplied value. Supported on ordered fields only (date or numeric).
+        GreaterThanOrEquals: OpportunitySearchPredicate
+        -- A leaf condition that matches when the field is less than the supplied value. Supported on ordered fields only (date or numeric).
+        LessThan: OpportunitySearchPredicate
+        -- A leaf condition that matches when the field is less than or equal to the supplied value. Supported on ordered fields only (date or numeric).
+        LessThanOrEquals: OpportunitySearchPredicate
+    end
+
+    -- Information about get customer account statistics request.
+    record GetCustomerAccountStatisticsInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies a filter tree that narrows the customer accounts. Each node either combines child filters or compares a single field to a value. If you omit this field, the statistics cover all of your customer accounts.
+        Filter: Filter
+        -- Specifies how to group the customer accounts. Each aggregation returns the number of accounts for each value of a field.
+        Aggregations: {AggregationRequest}
+        -- Specifies whether to include a group for customer accounts that have no value for the grouped field.
+        IncludeMissing: boolean
+    end
+
+    -- Information about search customer accounts request.
+    record SearchCustomerAccountsInput
+        -- Specifies the catalog for the request. Valid values: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- Specifies a filter tree that narrows the customer accounts. Each node either combines child filters or compares a single field to a value.
+        Filter: Filter
+        -- Specifies the field and direction used to sort the results.
+        Sort: CustomerAccountSort
+        -- Specifies the maximum number of results to return in a single call. Use this value together with NextToken to control pagination.
+        MaxResults: number
+        -- Specifies the token for the next page of results. Use the NextToken value from a previous response to retrieve the next page.
+        NextToken: string
+    end
+
+    -- The request for the SearchEngagements operation.
+    record SearchEngagementsInput
+        -- Specifies the catalog to search. The following values are valid: AWS: Production. Sandbox: Testing environments.
+        Catalog: string
+        -- An optional free-text query string matched against the engagement title, description, customer company name, and member company names. When provided together with Filter or GroupId, each one narrows the result set.
+        Keyword: string
+        -- A recursive, structured filter tree. Each node is either a boolean combinator (AndAllFilters, OrAllFilters, or NotFilter) or a leaf predicate (a single comparison such as EqualsTo). When provided together with Keyword or GroupId, each one narrows the result set.
+        Filter: EngagementSearchFilter
+        -- The identifier of an engagement group that ListEngagementGroups returns. When you specify a group, the operation returns only the engagements that match the criteria that define the group. The group must be active and available to you in the specified catalog. Otherwise, the request fails with a ValidationException.
+        GroupId: string
+        -- Specifies the field and direction used to sort the search results. If you omit this field, results are sorted by creation time, newest first.
+        Sort: EngagementSearchSort
+        -- Specifies the maximum number of results to return in a single call. If you omit this value, the operation returns up to 20 results. Use this value to control pagination together with NextToken.
+        MaxResults: number
+        -- A pagination token returned by a previous call. Pass it in a subsequent call to retrieve the next page of results. Omit it on the first call.
+        NextToken: string
+    end
+
+    -- Contains the request parameters for the SearchOpportunities operation.
+    record SearchOpportunitiesInput
+        -- Specifies the catalog in which you run the search. Use AWS to search production opportunities, or use Sandbox to search opportunities in a testing environment.
+        Catalog: string
+        -- The maximum number of results to return in a single call. Use this value to control pagination together with NextToken. If you omit this parameter, the service applies a default page size and returns the remaining results on subsequent pages.
+        MaxResults: number
+        -- A pagination token returned by a previous call. Pass it in a subsequent call to retrieve the next page of results. Omit it on the first call.
+        NextToken: string
+        -- An optional free-text query string matched against opportunity fields. When provided together with Filter, both narrow the result set.
+        Keyword: string
+        -- A recursive, structured filter tree. Each node is either a boolean combinator (AndAllFilters, OrAllFilters, or NotFilter) or a leaf predicate (a single comparison such as EqualsTo). When provided together with Keyword, both narrow the result set.
+        Filter: OpportunitySearchFilter
+        -- Specifies the field and direction used to sort the search results.
+        Sort: OpportunitySearchSort
     end
 
 end

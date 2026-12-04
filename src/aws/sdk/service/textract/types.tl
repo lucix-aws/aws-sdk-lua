@@ -778,6 +778,57 @@ local record M
         "DISABLED"
     end
 
+    -- A filter used to limit results to a specific blueprint, and optionally a specific
+    -- version.
+    record BlueprintFilter
+        -- The Amazon Resource Name (ARN) of the blueprint to filter by.
+        BlueprintArn: string
+        -- The version of the blueprint to filter by.
+        BlueprintVersion: string
+    end
+
+    -- Associates a blueprint, and optionally a specific blueprint version, with a project for
+    -- custom output extraction.
+    record BlueprintItem
+        -- The Amazon Resource Name (ARN) of the blueprint.
+        BlueprintArn: string
+        -- The version of the blueprint. If omitted, the latest version is used.
+        BlueprintVersion: string
+    end
+
+    enum ResourceOwner
+        "ACCOUNT"
+        "SERVICE"
+    end
+
+    -- A summary of a blueprint, returned in the results of ListBlueprints.
+    record BlueprintSummary
+        -- The Amazon Resource Name (ARN) of the blueprint.
+        BlueprintArn: string
+        -- The name of the blueprint.
+        BlueprintName: string
+        -- The version of the blueprint.
+        BlueprintVersion: string
+        -- Whether the blueprint is owned by your account or provided by Amazon Textract.
+        ResourceOwner: string
+        -- The date and time that the blueprint was created.
+        CreationTime: number
+        -- The date and time that the blueprint was last modified.
+        LastModifiedTime: number
+    end
+
+    enum State
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- Controls whether bounding box geometry is returned in the extraction output.
+    record BoundingBoxConfiguration
+        -- Set to ENABLED to return bounding box geometry, or DISABLED to
+        -- omit it.
+        State: string
+    end
+
     -- Updating or deleting a resource can cause an inconsistent state.
     record ConflictException
         Message: string
@@ -897,6 +948,275 @@ local record M
         Code: string
     end
 
+    -- Specifies the AWS Key Management Service (AWS KMS) key and encryption context used to encrypt a resource at
+    -- rest. When omitted, Amazon Textract encrypts the resource using an AWS owned key.
+    record EncryptionConfiguration
+        -- The identifier of the AWS KMS key to use for encryption. This can be a key ID, key ARN,
+        -- alias name, or alias ARN.
+        KmsKeyId: string
+        -- A set of key-value pairs that Amazon Textract includes as the AWS KMS encryption context
+        -- when encrypting and decrypting the resource.
+        -- On UpdateProject and UpdateBlueprint, this member is the one
+        -- exception to replacing a supplied configuration whole. If you omit it, the stored encryption
+        -- context is kept. To clear a custom encryption context, specify an empty map
+        -- ({}).
+        KmsEncryptionContext: {string : string}
+    end
+
+    record CreateBlueprintInput
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation
+        -- completes no more than one time. If you use the same token for a request that matches a
+        -- previous request, the service ignores the request, but does not return an error.
+        ClientRequestToken: string
+        -- A unique name for the blueprint.
+        BlueprintName: string
+        -- The schema of the blueprint, which defines the fields to extract and their expected
+        -- structure.
+        Schema: string
+        -- The AWS KMS encryption configuration used to encrypt the blueprint at rest.
+        EncryptionConfiguration: EncryptionConfiguration
+        -- A set of tags (key-value pairs) to assign to the blueprint.
+        Tags: {string : string}
+    end
+
+    record CreateBlueprintOutput
+        -- The Amazon Resource Name (ARN) of the blueprint that was created.
+        BlueprintArn: string
+    end
+
+    record CreateBlueprintVersionInput
+        -- The Amazon Resource Name (ARN) of the blueprint to create a new version of.
+        BlueprintArn: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation
+        -- completes no more than one time. If you use the same token for a request that matches a
+        -- previous request, the service ignores the request, but does not return an error.
+        ClientRequestToken: string
+    end
+
+    record CreateBlueprintVersionOutput
+        -- The Amazon Resource Name (ARN) of the blueprint.
+        BlueprintArn: string
+        -- The version of the blueprint that was created.
+        BlueprintVersion: string
+    end
+
+    -- Associates blueprints with a project to produce custom structured output. A fallback
+    -- blueprint can be supplied for documents that do not match a primary blueprint.
+    record CustomConfiguration
+        -- The blueprints used to extract custom structured output.
+        Blueprints: {BlueprintItem}
+        -- The blueprint used when a document does not match any of the primary blueprints. Requires
+        -- at least one blueprint in Blueprints.
+        FallbackBlueprints: {BlueprintItem}
+    end
+
+    enum ExtractionGranularityType
+        "DOCUMENT"
+        "PAGE"
+        "ELEMENT"
+        "WORD"
+        "LINE"
+    end
+
+    -- Specifies the granularity levels at which Amazon Textract extracts content from a
+    -- document.
+    record ExtractionGranularity
+        -- The granularity levels at which Amazon Textract extracts content, from the whole document
+        -- down to individual lines of text. Each type can appear only once.
+        Types: {string}
+    end
+
+    -- Controls whether an additional file format is produced alongside the primary extraction
+    -- output.
+    record OutputAdditionalFileFormat
+        -- Set to ENABLED to produce an additional file format, or
+        -- DISABLED to omit it.
+        State: string
+    end
+
+    enum OutputTextFormatType
+        "PLAIN_TEXT"
+        "MARKDOWN"
+        "HTML"
+        "CSV"
+    end
+
+    -- Specifies the text formats produced in the extraction output.
+    record OutputTextFormat
+        -- The text formats produced in the extraction output. Each type can appear only once, and
+        -- CSV can't be the only type.
+        Types: {string}
+    end
+
+    -- Controls the format of the extraction output, including the text format and any
+    -- additional file formats.
+    record OutputFormat
+        -- Controls whether an additional file format is produced alongside the primary
+        -- output.
+        AdditionalFileFormat: OutputAdditionalFileFormat
+        -- Controls the text formats produced in the extraction output.
+        TextFormat: OutputTextFormat
+    end
+
+    -- Controls how Amazon Textract extracts content from a document, including whether bounding
+    -- boxes are returned, the granularity of extraction, and the output format.
+    record ExtractionConfiguration
+        -- Controls whether bounding box geometry is included in the extraction output.
+        BoundingBox: BoundingBoxConfiguration
+        -- Controls the granularity levels at which content is extracted.
+        Granularity: ExtractionGranularity
+        -- Controls the format of the extraction output.
+        OutputFormat: OutputFormat
+    end
+
+    -- Controls whether generative captions are produced for figures detected in the
+    -- document.
+    record FigureCaptionConfiguration
+        -- Set to ENABLED to produce figure captions, or DISABLED to omit
+        -- them.
+        State: string
+    end
+
+    -- Controls whether a generative summary of the document is produced.
+    record SummarizationConfiguration
+        -- Set to ENABLED to produce a summary, or DISABLED to omit
+        -- it.
+        State: string
+    end
+
+    -- Controls the generative capabilities applied during a document insights job, such
+    -- as summarization and figure captioning.
+    record GenerativeConfiguration
+        -- Controls whether a generative summary of the document is produced. If you omit it, no
+        -- summary is produced.
+        Summarization: SummarizationConfiguration
+        -- Controls whether generative captions are produced for figures detected in the
+        -- document. If you omit it, no figure captions are produced.
+        FigureCaption: FigureCaptionConfiguration
+    end
+
+    enum SensitiveDataDetectionMode
+        "DETECTION"
+        "DETECTION_AND_REDACTION"
+        "DISABLED"
+    end
+
+    enum PIIEntityType
+        "ALL"
+        "ADDRESS"
+        "AGE"
+        "NAME"
+        "EMAIL"
+        "PHONE"
+        "USERNAME"
+        "PASSWORD"
+        "DRIVER_ID"
+        "LICENSE_PLATE"
+        "VEHICLE_IDENTIFICATION_NUMBER"
+        "CREDIT_DEBIT_CARD_CVV"
+        "CREDIT_DEBIT_CARD_EXPIRY"
+        "CREDIT_DEBIT_CARD_NUMBER"
+        "PIN"
+        "INTERNATIONAL_BANK_ACCOUNT_NUMBER"
+        "SWIFT_CODE"
+        "IP_ADDRESS"
+        "MAC_ADDRESS"
+        "URL"
+        "AWS_ACCESS_KEY"
+        "AWS_SECRET_KEY"
+        "US_BANK_ACCOUNT_NUMBER"
+        "US_BANK_ROUTING_NUMBER"
+        "US_INDIVIDUAL_TAX_IDENTIFICATION_NUMBER"
+        "US_PASSPORT_NUMBER"
+        "US_SOCIAL_SECURITY_NUMBER"
+        "CA_HEALTH_NUMBER"
+        "CA_SOCIAL_INSURANCE_NUMBER"
+        "UK_NATIONAL_HEALTH_SERVICE_NUMBER"
+        "UK_NATIONAL_INSURANCE_NUMBER"
+        "UK_UNIQUE_TAXPAYER_REFERENCE_NUMBER"
+    end
+
+    enum PIIRedactionMaskMode
+        "PII"
+        "ENTITY_TYPE"
+    end
+
+    -- Specifies which personally identifiable information (PII) entity types to detect and how
+    -- to mask them.
+    record PIIEntitiesConfiguration
+        -- The list of PII entity types to detect. Each type can appear only once.
+        PiiEntityTypes: {string}
+        -- How detected PII is masked in the redacted output.
+        RedactionMaskMode: string
+    end
+
+    -- Controls detection and redaction of sensitive data, such as personally identifiable
+    -- information (PII), in the output.
+    record SensitiveDataConfiguration
+        -- The detection mode. Valid values:
+        -- DETECTION - Only detects sensitive data.
+        -- DETECTION_AND_REDACTION - Detects and redacts sensitive data in the
+        -- output.
+        -- DISABLED - Does not detect sensitive data.
+        DetectionMode: string
+        -- The configuration that specifies which PII entity types to detect and how to mask
+        -- them. If you omit it, Amazon Textract detects all PII entity types (ALL) and
+        -- masks them with ENTITY_TYPE.
+        PiiEntitiesConfiguration: PIIEntitiesConfiguration
+    end
+
+    -- Controls whether a multi-document packet is split into individual documents before
+    -- analysis.
+    record SplitterConfiguration
+        -- Set to ENABLED to split multi-document packets, or DISABLED to
+        -- treat the input as a single document.
+        State: string
+    end
+
+    record CreateProjectInput
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation
+        -- completes no more than one time. If you use the same token for a request that matches a
+        -- previous request, the service ignores the request, but does not return an error.
+        ClientRequestToken: string
+        -- A unique name for the project.
+        ProjectName: string
+        -- A description of the project.
+        ProjectDescription: string
+        -- The configuration that controls how Amazon Textract extracts content from the document,
+        -- including bounding boxes, granularity, and output format.
+        ExtractionConfiguration: ExtractionConfiguration
+        -- The configuration that controls generative capabilities such as summarization and figure
+        -- captioning.
+        GenerativeConfiguration: GenerativeConfiguration
+        -- The configuration that associates blueprints with the project for custom output
+        -- extraction.
+        CustomConfiguration: CustomConfiguration
+        -- The configuration that controls whether multi-document packets are split into individual
+        -- documents.
+        SplitterConfiguration: SplitterConfiguration
+        -- The configuration that controls detection and redaction of sensitive data, such as
+        -- personally identifiable information (PII).
+        SensitiveDataConfiguration: SensitiveDataConfiguration
+        -- The AWS KMS encryption configuration used to encrypt the project at rest. If you don't
+        -- specify a value, Amazon Textract encrypts the project using an AWS owned key.
+        EncryptionConfiguration: EncryptionConfiguration
+        -- A set of tags (key-value pairs) to assign to the project.
+        Tags: {string : string}
+    end
+
+    enum ProjectStatus
+        "COMPLETED"
+        "FAILED"
+    end
+
+    record CreateProjectOutput
+        -- The Amazon Resource Name (ARN) of the project that was created.
+        ProjectArn: string
+        -- The status of the project, indicating whether creation completed successfully or
+        -- failed.
+        Status: string
+    end
+
     record DeleteAdapterInput
         -- A string containing a unique ID for the adapter to be deleted.
         AdapterId: string
@@ -913,6 +1233,25 @@ local record M
     end
 
     record DeleteAdapterVersionOutput
+    end
+
+    record DeleteBlueprintInput
+        -- The Amazon Resource Name (ARN) of the blueprint to delete.
+        BlueprintArn: string
+        -- The version of the blueprint to delete. If omitted, the entire blueprint and all of its
+        -- versions are deleted.
+        BlueprintVersion: string
+    end
+
+    record DeleteBlueprintOutput
+    end
+
+    record DeleteProjectInput
+        -- The Amazon Resource Name (ARN) of the project to delete.
+        ProjectArn: string
+    end
+
+    record DeleteProjectOutput
     end
 
     record DetectDocumentTextInput
@@ -973,6 +1312,13 @@ local record M
     record DocumentLocation
         -- The Amazon S3 bucket that contains the input document.
         S3Object: S3Object
+    end
+
+    -- Event bus settings for a job.
+    record EventBridgeConfiguration
+        -- Set to ENABLED to send events to an event bus, or DISABLED to
+        -- not send them.
+        State: string
     end
 
     -- The results extracted for a lending document.
@@ -1073,6 +1419,34 @@ local record M
         Tags: {string : string}
     end
 
+    record GetBlueprintInput
+        -- The Amazon Resource Name (ARN) of the blueprint to retrieve.
+        BlueprintArn: string
+        -- The version of the blueprint to retrieve. If omitted, the latest version is
+        -- returned.
+        BlueprintVersion: string
+    end
+
+    record GetBlueprintOutput
+        -- The Amazon Resource Name (ARN) of the blueprint.
+        BlueprintArn: string
+        -- The name of the blueprint.
+        BlueprintName: string
+        -- The version of the blueprint.
+        BlueprintVersion: string
+        -- The schema of the blueprint, which defines the fields to extract and their expected
+        -- structure.
+        Schema: string
+        -- The identifier of the AWS KMS key used to encrypt the blueprint.
+        KmsKeyId: string
+        -- The AWS KMS encryption context used when encrypting the blueprint.
+        KmsEncryptionContext: {string : string}
+        -- The date and time that the blueprint was created.
+        CreationTime: number
+        -- The date and time that the blueprint was last modified.
+        LastModifiedTime: number
+    end
+
     record GetDocumentAnalysisInput
         -- A unique identifier for the text-detection job. The JobId is returned from
         -- StartDocumentAnalysis. A JobId value is only valid for 7
@@ -1127,6 +1501,33 @@ local record M
     record InvalidJobIdException
         Message: string
         Code: string
+    end
+
+    record GetDocumentInsightsInput
+        -- The Amazon Resource Name (ARN) of the document insights job to retrieve.
+        JobArn: string
+    end
+
+    -- The Amazon S3 location where the results of a document insights job are
+    -- written.
+    record OutputConfiguration
+        -- The Amazon S3 URI where the analysis results are written.
+        S3Uri: string
+    end
+
+    record GetDocumentInsightsOutput
+        -- The current status of the document insights job, indicating whether it is
+        -- still running, has completed, or has failed. When the job has failed, inspect
+        -- ErrorType and ErrorMessage for details.
+        Status: string
+        -- The Amazon S3 location where the analysis results are written.
+        OutputConfiguration: OutputConfiguration
+        -- The type of error that caused the job to fail. Present only when the job status is a
+        -- failure state.
+        ErrorType: string
+        -- A human-readable description of the error that caused the job to fail. Present only when
+        -- the job status is a failure state.
+        ErrorMessage: string
     end
 
     record GetDocumentTextDetectionInput
@@ -1287,6 +1688,50 @@ local record M
         AnalyzeLendingModelVersion: string
     end
 
+    record GetProjectInput
+        -- The Amazon Resource Name (ARN) of the project to retrieve.
+        ProjectArn: string
+    end
+
+    record GetProjectOutput
+        -- The Amazon Resource Name (ARN) of the project.
+        ProjectArn: string
+        -- The name of the project.
+        ProjectName: string
+        -- The description of the project.
+        ProjectDescription: string
+        -- The status of the project, indicating whether it was created successfully or
+        -- failed.
+        Status: string
+        -- The configuration that controls how Amazon Textract extracts content from the document,
+        -- including bounding boxes, granularity, and output format.
+        ExtractionConfiguration: ExtractionConfiguration
+        -- The configuration that controls generative capabilities such as summarization and figure
+        -- captioning.
+        GenerativeConfiguration: GenerativeConfiguration
+        -- The configuration that associates blueprints with the project for custom output
+        -- extraction.
+        CustomConfiguration: CustomConfiguration
+        -- The configuration that controls whether multi-document packets are split into individual
+        -- documents.
+        SplitterConfiguration: SplitterConfiguration
+        -- The configuration that controls detection and redaction of sensitive data, such as
+        -- personally identifiable information (PII).
+        SensitiveDataConfiguration: SensitiveDataConfiguration
+        -- The AWS KMS encryption configuration used to encrypt the project at rest.
+        EncryptionConfiguration: EncryptionConfiguration
+        -- The date and time that the project was created.
+        CreationTime: number
+        -- The date and time that the project was last modified.
+        LastModifiedTime: number
+    end
+
+    -- The Amazon S3 location of the input document for a document insights job.
+    record InputConfiguration
+        -- The Amazon S3 URI of the input document.
+        S3Uri: string
+    end
+
     record ListAdaptersInput
         -- Specifies the lower bound for the ListAdapters operation.
         -- Ensures ListAdapters returns only adapters created after the specified creation time.
@@ -1329,6 +1774,73 @@ local record M
         NextToken: string
     end
 
+    -- A filter used to limit results to a specific project.
+    record ProjectFilter
+        -- The Amazon Resource Name (ARN) of the project to filter by.
+        ProjectArn: string
+    end
+
+    record ListBlueprintsInput
+        -- The maximum number of blueprints to return in each page of results. If you don't specify
+        -- a value, the service selects a default page size. Use the NextToken value in
+        -- the response to retrieve any remaining results.
+        MaxResults: number
+        -- A pagination token returned from a previous call to ListBlueprints. Use it
+        -- to retrieve the next page of results.
+        NextToken: string
+        -- The Amazon Resource Name (ARN) of a blueprint to filter the results by.
+        BlueprintArn: string
+        -- A filter that limits the results to blueprints associated with the specified
+        -- project.
+        ProjectFilter: ProjectFilter
+        -- A filter that limits the results to blueprints owned by your account or to blueprints
+        -- provided by Amazon Textract.
+        ResourceOwner: string
+    end
+
+    record ListBlueprintsOutput
+        -- A list of blueprint summaries that match the request.
+        Blueprints: {BlueprintSummary}
+        -- A pagination token to use in a subsequent call to ListBlueprints to
+        -- retrieve the next page of results. This value is null when there are no more
+        -- results to return.
+        NextToken: string
+    end
+
+    record ListProjectsInput
+        -- The maximum number of projects to return in each page of results. If you don't specify a
+        -- value, the service selects a default page size. Use the NextToken value in the
+        -- response to retrieve any remaining results.
+        MaxResults: number
+        -- A pagination token returned from a previous call to ListProjects. Use it to
+        -- retrieve the next page of results.
+        NextToken: string
+        -- A filter that limits the results to projects associated with the specified
+        -- blueprint.
+        BlueprintFilter: BlueprintFilter
+    end
+
+    -- A summary of a project, returned in the results of ListProjects.
+    record ProjectSummary
+        -- The Amazon Resource Name (ARN) of the project.
+        ProjectArn: string
+        -- The name of the project.
+        ProjectName: string
+        -- The date and time that the project was created.
+        CreationTime: number
+        -- The date and time that the project was last modified.
+        LastModifiedTime: number
+    end
+
+    record ListProjectsOutput
+        -- A list of project summaries that match the request.
+        Projects: {ProjectSummary}
+        -- A pagination token to use in a subsequent call to ListProjects to retrieve
+        -- the next page of results. This value is null when there are no more results to
+        -- return.
+        NextToken: string
+    end
+
     record ListTagsForResourceInput
         -- The Amazon Resource Name (ARN) that specifies the resource to list tags for.
         ResourceARN: string
@@ -1346,6 +1858,12 @@ local record M
         SNSTopicArn: string
         -- The Amazon Resource Name (ARN) of an IAM role that gives Amazon Textract publishing permissions to the Amazon SNS topic.
         RoleArn: string
+    end
+
+    -- Notification settings for a job.
+    record NotificationConfiguration
+        -- Event bus settings.
+        EventBridgeConfiguration: EventBridgeConfiguration
     end
 
     record StartDocumentAnalysisInput
@@ -1391,6 +1909,32 @@ local record M
         -- the job in a subsequent call to GetDocumentAnalysis. A JobId value
         -- is only valid for 7 days.
         JobId: string
+    end
+
+    record StartDocumentInsightsInput
+        -- The Amazon S3 location of the input document to analyze.
+        InputConfiguration: InputConfiguration
+        -- The Amazon S3 location where the analysis results are written.
+        OutputConfiguration: OutputConfiguration
+        -- The Amazon Resource Name (ARN) of the project whose configuration is used to analyze the
+        -- document.
+        ProjectArn: string
+        -- The blueprints used to extract custom structured output from the document.
+        Blueprints: {BlueprintItem}
+        -- The AWS KMS encryption configuration used to encrypt the analysis output. If you don't
+        -- specify a value, Amazon Textract encrypts the output using an AWS owned key.
+        EncryptionConfiguration: EncryptionConfiguration
+        -- Notification settings for the job.
+        NotificationConfiguration: NotificationConfiguration
+        -- A set of tags (key-value pairs) to assign to the document insights job.
+        Tags: {string : string}
+    end
+
+    record StartDocumentInsightsOutput
+        -- The Amazon Resource Name (ARN) of the document insights job that was
+        -- started. Use it with GetDocumentInsights to retrieve the
+        -- results.
+        JobArn: string
     end
 
     record StartDocumentTextDetectionInput
@@ -1533,6 +2077,56 @@ local record M
         FeatureTypes: {string}
         -- The auto-update status of the adapter that has been updated.
         AutoUpdate: string
+    end
+
+    record UpdateBlueprintInput
+        -- The Amazon Resource Name (ARN) of the blueprint to update.
+        BlueprintArn: string
+        -- The updated schema of the blueprint, which defines the fields to extract and their
+        -- expected structure.
+        Schema: string
+        -- The AWS KMS encryption configuration used to encrypt the blueprint at rest.
+        EncryptionConfiguration: EncryptionConfiguration
+    end
+
+    record UpdateBlueprintOutput
+        -- The Amazon Resource Name (ARN) of the blueprint that was updated.
+        BlueprintArn: string
+    end
+
+    record UpdateProjectInput
+        -- The Amazon Resource Name (ARN) of the project to update.
+        ProjectArn: string
+        -- The updated description of the project.
+        ProjectDescription: string
+        -- The configuration that controls how Amazon Textract extracts content from the document,
+        -- including bounding boxes, granularity, and output format. Replaces the stored extraction
+        -- configuration.
+        ExtractionConfiguration: ExtractionConfiguration
+        -- The configuration that controls generative capabilities such as summarization and figure
+        -- captioning. Replaces the stored generative configuration, so a capability that you omit is
+        -- turned off.
+        GenerativeConfiguration: GenerativeConfiguration
+        -- The configuration that associates blueprints with the project for custom output
+        -- extraction. Replaces the stored custom configuration. To disable custom
+        -- configuration, specify an empty Blueprints list.
+        CustomConfiguration: CustomConfiguration
+        -- The configuration that controls whether multi-document packets are split into individual
+        -- documents. Replaces the stored splitter configuration.
+        SplitterConfiguration: SplitterConfiguration
+        -- The configuration that controls detection and redaction of sensitive data, such as
+        -- personally identifiable information (PII). Replaces the stored sensitive data configuration.
+        -- To turn off detection, set DetectionMode to DISABLED.
+        SensitiveDataConfiguration: SensitiveDataConfiguration
+        -- The AWS KMS encryption configuration used to encrypt the project at rest.
+        EncryptionConfiguration: EncryptionConfiguration
+    end
+
+    record UpdateProjectOutput
+        -- The Amazon Resource Name (ARN) of the project that was updated.
+        ProjectArn: string
+        -- The status of the project after the update.
+        Status: string
     end
 
 end

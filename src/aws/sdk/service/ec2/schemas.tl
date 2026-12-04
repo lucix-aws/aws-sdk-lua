@@ -152,6 +152,10 @@ M.InstanceIpv6AddressList = schema.new({ type = "list", list_member = M.Instance
 
 M.PriceScheduleSpecificationList = schema.new({ type = "list", list_member = M.PriceScheduleSpecification })
 
+M.SecondaryNetworkAclEntryRequestList = schema.new({ type = "list", list_member = M.SecondaryNetworkAclEntryRequest })
+
+M.SecondaryNetworkAclEntryList = schema.new({ type = "list", list_member = M.SecondaryNetworkAclEntry })
+
 M.AssociatedKmsKeySet = schema.new({ type = "list", list_member = M.AssociatedKmsKey })
 
 M.SnapshotSet = schema.new({ type = "list", list_member = M.SnapshotInfo })
@@ -169,6 +173,12 @@ M.NetworkFunctionAttachmentAZNameList = schema.new({ type = "list", list_member 
 M.NetworkFunctionAttachmentAZIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.SecurityGroupIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.VirtualEdgeNetworkGatewayAllowedAdvertisementTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.VirtualEdgeNetworkGatewayRouteRequestList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGatewayRouteRequest })
+
+M.VirtualEdgeNetworkGatewayRouteList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGatewayRoute })
 
 M.VolumeAttachmentList = schema.new({ type = "list", list_member = M.VolumeAttachment })
 
@@ -201,6 +211,10 @@ M.DeleteQueuedReservedInstancesIdList = schema.new({ type = "list", list_member 
 M.SuccessfulQueuedPurchaseDeletionSet = schema.new({ type = "list", list_member = M.SuccessfulQueuedPurchaseDeletion })
 
 M.FailedQueuedPurchaseDeletionSet = schema.new({ type = "list", list_member = M.FailedQueuedPurchaseDeletion })
+
+M.SecondaryNetworkAclEntryKeyRequestList = schema.new({ type = "list", list_member = M.SecondaryNetworkAclEntryKeyRequest })
+
+M.VirtualEdgeNetworkGatewayDestinationCidrBlockList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ConnectionNotificationIdsList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -255,6 +269,8 @@ M.CapacityReservationIdSet = schema.new({ type = "list", list_member = prelude.S
 M.CapacityBlockExtensionSet = schema.new({ type = "list", list_member = M.CapacityBlockExtension })
 
 M.CapacityBlockExtensionOfferingSet = schema.new({ type = "list", list_member = M.CapacityBlockExtensionOffering })
+
+M.CapacityBlockInstanceTypePreferenceSet = schema.new({ type = "list", list_member = M.CapacityBlockInstanceTypePreference })
 
 M.CapacityBlockOfferingSet = schema.new({ type = "list", list_member = M.CapacityBlockOffering })
 
@@ -632,6 +648,14 @@ M.SecondaryInterfaceIdList = schema.new({ type = "list", list_member = prelude.S
 
 M.SecondaryInterfaceList = schema.new({ type = "list", list_member = M.SecondaryInterface })
 
+M.SecondaryNetworkAclAssociationIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SecondaryNetworkAclAssociationList = schema.new({ type = "list", list_member = M.SecondaryNetworkAclAssociation })
+
+M.SecondaryNetworkAclIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.SecondaryNetworkAclList = schema.new({ type = "list", list_member = M.SecondaryNetworkAcl })
+
 M.SecondaryNetworkIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.SecondaryNetworkList = schema.new({ type = "list", list_member = M.SecondaryNetwork })
@@ -766,6 +790,28 @@ M.VerifiedAccessTrustProviderIdList = schema.new({ type = "list", list_member = 
 
 M.VerifiedAccessTrustProviderList = schema.new({ type = "list", list_member = M.VerifiedAccessTrustProvider })
 
+M.VirtualEdgeNetworkGatewayAllowedAdvertisementList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGatewayAllowedAdvertisement })
+
+M.VirtualEdgeNetworkGatewayRouteTableAssociationIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.VirtualEdgeNetworkGatewayRouteTableAssociationList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGatewayRouteTableAssociation })
+
+M.VirtualEdgeNetworkGatewayRouteFibEntryList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGatewayRouteFibEntry })
+
+M.VirtualEdgeNetworkGatewayRouteRibEntryList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGatewayRouteRibEntry })
+
+M.VirtualEdgeNetworkGatewayRouteTableIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.VirtualEdgeNetworkGatewayRouteTableList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGatewayRouteTable })
+
+M.VirtualEdgeNetworkGatewayIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.VirtualEdgeNetworkGatewayList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGateway })
+
+M.VirtualEdgeNetworkRouteServerPeerIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.VirtualEdgeNetworkRouteServerPeerList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkRouteServerPeer })
+
 M.VolumeIdStringList = schema.new({ type = "list", list_member = prelude.String })
 
 M.VolumeModificationList = schema.new({ type = "list", list_member = M.VolumeModification })
@@ -845,6 +891,8 @@ M.EnableFastSnapshotRestoreErrorSet = schema.new({ type = "list", list_member = 
 M.DeviceTrustProviderTypeList = schema.new({ type = "list", list_member = prelude.String })
 
 M.VerifiedAccessInstanceOpenVpnClientConfigurationList = schema.new({ type = "list", list_member = M.VerifiedAccessInstanceOpenVpnClientConfiguration })
+
+M.VolumeFailoverInfoList = schema.new({ type = "list", list_member = M.VolumeFailoverInfo })
 
 M.ImageCriterionList = schema.new({ type = "list", list_member = M.ImageCriterion })
 
@@ -1146,6 +1194,8 @@ M.VpcIpv6CidrBlockAssociationSet = schema.new({ type = "list", list_member = M.V
 
 M.VpcCidrBlockAssociationSet = schema.new({ type = "list", list_member = M.VpcCidrBlockAssociation })
 
+M.NetworkFirewallAssociationSet = schema.new({ type = "list", list_member = M.NetworkFirewallAssociation })
+
 M.DhcpConfigurationList = schema.new({ type = "list", list_member = M.DhcpConfiguration })
 
 M.InternetGatewayAttachmentList = schema.new({ type = "list", list_member = M.InternetGatewayAttachment })
@@ -1208,6 +1258,8 @@ M.SecondaryNetworkIpv4CidrBlockAssociationList = schema.new({ type = "list", lis
 
 M.SecondarySubnetIpv4CidrBlockAssociationList = schema.new({ type = "list", list_member = M.SecondarySubnetIpv4CidrBlockAssociation })
 
+M.SecondarySubnetIpv6CidrBlockAssociationList = schema.new({ type = "list", list_member = M.SecondarySubnetIpv6CidrBlockAssociation })
+
 M.TrafficMirrorFilterRuleList = schema.new({ type = "list", list_member = M.TrafficMirrorFilterRule })
 
 M.TransitGatewayCidrBlockStringList = schema.new({ type = "list", list_member = prelude.String })
@@ -1217,6 +1269,10 @@ M.TransitGatewayRouteAttachmentList = schema.new({ type = "list", list_member = 
 M.CreateVerifiedAccessEndpointSubnetIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.CreateVerifiedAccessEndpointPortRangeList = schema.new({ type = "list", list_member = M.CreateVerifiedAccessEndpointPortRange })
+
+M.StandbyVolumeAvailabilityZonesRequestList = schema.new({ type = "list", list_member = M.StandbyVolumeAvailabilityZoneRequest })
+
+M.StandbyVolumeAvailabilityZoneList = schema.new({ type = "list", list_member = M.StandbyVolumeAvailabilityZone })
 
 M.PrivateDnsSpecifiedDomainSet = schema.new({ type = "list", list_member = prelude.String })
 
@@ -1247,6 +1303,8 @@ M.InstanceApplicationStatusSet = schema.new({ type = "list", list_member = M.Ins
 M.LoadPermissionList = schema.new({ type = "list", list_member = M.LoadPermission })
 
 M.OccurrenceDayRequestSet = schema.new({ type = "list", list_member = prelude.Integer })
+
+M.ActiveAdditionalKeyExchangesList = schema.new({ type = "list", list_member = M.ActiveVpnTunnelAdditionalKeyExchange })
 
 M.AthenaIntegrationsSet = schema.new({ type = "list", list_member = M.AthenaIntegration })
 
@@ -1285,6 +1343,8 @@ M.Phase1DHGroupNumbersRequestList = schema.new({ type = "list", list_member = M.
 M.Phase2DHGroupNumbersRequestList = schema.new({ type = "list", list_member = M.Phase2DHGroupNumbersRequestListValue })
 
 M.IKEVersionsRequestList = schema.new({ type = "list", list_member = M.IKEVersionsRequestListValue })
+
+M.AdditionalKeyExchangesRequestSpecification = schema.new({ type = "list", list_member = M.VpnAdditionalKeyExchangeRequest })
 
 M.SupportedInstanceTypeRequestSet = schema.new({ type = "list", list_member = prelude.String })
 
@@ -1350,6 +1410,12 @@ M.VerifiedAccessEndpointSubnetIdList = schema.new({ type = "list", list_member =
 
 M.VerifiedAccessEndpointPortRangeList = schema.new({ type = "list", list_member = M.VerifiedAccessEndpointPortRange })
 
+M.VirtualEdgeNetworkGatewayRouteTargetRequestList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGatewayRouteTargetRequest })
+
+M.VirtualEdgeNetworkGatewayRouteReachabilityScopeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.VirtualEdgeNetworkGatewayRouteTargetList = schema.new({ type = "list", list_member = M.VirtualEdgeNetworkGatewayRouteTarget })
+
 M.TunnelOptionsList = schema.new({ type = "list", list_member = M.TunnelOption })
 
 M.AccountAttributeValueList = schema.new({ type = "list", list_member = M.AccountAttributeValue })
@@ -1359,6 +1425,8 @@ M.AvailabilityZoneMessageList = schema.new({ type = "list", list_member = M.Avai
 M.AvailabilityZoneGeographyList = schema.new({ type = "list", list_member = M.AvailabilityZoneGeography })
 
 M.AvailabilityZoneSubGeographyList = schema.new({ type = "list", list_member = M.AvailabilityZoneSubGeography })
+
+M.CapacityBlockOfferingSegmentSet = schema.new({ type = "list", list_member = M.CapacityBlockOfferingSegment })
 
 M.CapacityReservationStatusSet = schema.new({ type = "list", list_member = M.CapacityReservationStatus })
 
@@ -1420,6 +1488,8 @@ M.PricingDetailsList = schema.new({ type = "list", list_member = M.PricingDetail
 
 M.SecondaryInterfaceIpv4AddressList = schema.new({ type = "list", list_member = M.SecondaryInterfaceIpv4Address })
 
+M.SecondaryInterfaceIpv6AddressList = schema.new({ type = "list", list_member = M.SecondaryInterfaceIpv6Address })
+
 M.StaleIpPermissionSet = schema.new({ type = "list", list_member = M.StaleIpPermission })
 
 M.VolumeStatusActionsList = schema.new({ type = "list", list_member = M.VolumeStatusAction })
@@ -1435,6 +1505,8 @@ M.DisableFastSnapshotRestoreStateErrorSet = schema.new({ type = "list", list_mem
 M.EnableFastSnapshotRestoreStateErrorSet = schema.new({ type = "list", list_member = M.EnableFastSnapshotRestoreStateErrorItem })
 
 M.VerifiedAccessInstanceOpenVpnClientConfigurationRouteList = schema.new({ type = "list", list_member = M.VerifiedAccessInstanceOpenVpnClientConfigurationRoute })
+
+M.FailoverAvailabilityZoneList = schema.new({ type = "list", list_member = M.FailoverAvailabilityZone })
 
 M.ImageProviderList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -1480,6 +1552,8 @@ M.ImageWatermarkFilterRequestList = schema.new({ type = "list", list_member = M.
 
 M.InstanceSecondaryInterfacePrivateIpAddressListRequest = schema.new({ type = "list", list_member = M.InstanceSecondaryInterfacePrivateIpAddressRequest })
 
+M.InstanceSecondaryInterfaceIpv6AddressListRequest = schema.new({ type = "list", list_member = M.InstanceSecondaryInterfaceIpv6AddressRequest })
+
 M.ElasticGpuAssociationList = schema.new({ type = "list", list_member = M.ElasticGpuAssociation })
 
 M.ElasticInferenceAcceleratorAssociationList = schema.new({ type = "list", list_member = M.ElasticInferenceAcceleratorAssociation })
@@ -1501,6 +1575,8 @@ M.DhcpConfigurationValueList = schema.new({ type = "list", list_member = M.Attri
 M.InstanceIpv6AddressListRequest = schema.new({ type = "list", list_member = M.InstanceIpv6AddressRequest })
 
 M.SecondaryInterfacePrivateIpAddressSpecificationListRequest = schema.new({ type = "list", list_member = M.SecondaryInterfacePrivateIpAddressSpecificationRequest })
+
+M.LaunchTemplateSecondaryInterfaceIpv6AddressListRequest = schema.new({ type = "list", list_member = M.LaunchTemplateSecondaryInterfaceIpv6AddressRequest })
 
 M.ThroughResourcesStatementList = schema.new({ type = "list", list_member = M.ThroughResourcesStatement })
 
@@ -1562,6 +1638,10 @@ M.Ipv6PrefixListResponse = schema.new({ type = "list", list_member = M.Ipv6Prefi
 
 M.SecondaryInterfacePrivateIpAddressSpecificationList = schema.new({ type = "list", list_member = M.SecondaryInterfacePrivateIpAddressSpecification })
 
+M.LaunchTemplateSecondaryInterfaceIpv6AddressList = schema.new({ type = "list", list_member = M.LaunchTemplateSecondaryInterfaceIpv6Address })
+
+M.AdditionalKeyExchangeMethodsRequestList = schema.new({ type = "list", list_member = M.AdditionalKeyExchangeMethodsRequestListValue })
+
 M.SpotFleetTagSpecificationList = schema.new({ type = "list", list_member = M.SpotFleetTagSpecification })
 
 M.ClassicLoadBalancers = schema.new({ type = "list", list_member = M.ClassicLoadBalancer })
@@ -1604,6 +1684,8 @@ M.Phase2DHGroupNumbersList = schema.new({ type = "list", list_member = M.Phase2D
 
 M.IKEVersionsList = schema.new({ type = "list", list_member = M.IKEVersionsListValue })
 
+M.AdditionalKeyExchangesList = schema.new({ type = "list", list_member = M.VpnAdditionalKeyExchange })
+
 M.ApplicationStatusDetailSet = schema.new({ type = "list", list_member = M.ApplicationStatusDetail })
 
 M.FleetLaunchTemplateOverridesList = schema.new({ type = "list", list_member = M.FleetLaunchTemplateOverrides })
@@ -1628,6 +1710,8 @@ M.InstanceIpv6PrefixList = schema.new({ type = "list", list_member = M.InstanceI
 
 M.InstanceSecondaryInterfacePrivateIpAddressList = schema.new({ type = "list", list_member = M.InstanceSecondaryInterfacePrivateIpAddress })
 
+M.InstanceSecondaryInterfaceIpv6AddressList = schema.new({ type = "list", list_member = M.InstanceSecondaryInterfaceIpv6Address })
+
 M.ProtocolIntList = schema.new({ type = "list", list_member = prelude.Integer })
 
 M.NetworkCardInterfaceTypeList = schema.new({ type = "list", list_member = prelude.String })
@@ -1639,6 +1723,8 @@ M.RuleOptionList = schema.new({ type = "list", list_member = M.RuleOption })
 M.RuleGroupTypePairList = schema.new({ type = "list", list_member = M.RuleGroupTypePair })
 
 M.RuleGroupRuleOptionsPairList = schema.new({ type = "list", list_member = M.RuleGroupRuleOptionsPair })
+
+M.AdditionalKeyExchangeMethodsList = schema.new({ type = "list", list_member = M.AdditionalKeyExchangeMethodsListValue })
 
 M.AcceleratorCount = schema.new({
     id = id.from(_N, "AcceleratorCount"),
@@ -2350,6 +2436,56 @@ M.TransitGatewayPeeringAttachmentOptions = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "DynamicRouting" },
             },
         }),
+        RequesterAllowMultipathResilience = schema.new({
+            id = id.from(_N, "TransitGatewayPeeringAttachmentOptions", "RequesterAllowMultipathResilience"),
+            type = "boolean",
+            name = "RequesterAllowMultipathResilience",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "requesterAllowMultipathResilience" },
+                [traits.EC2_QUERY_NAME] = { name = "RequesterAllowMultipathResilience" },
+            },
+        }),
+        RequesterMultipathResilienceMode = schema.new({
+            id = id.from(_N, "TransitGatewayPeeringAttachmentOptions", "RequesterMultipathResilienceMode"),
+            type = "string",
+            name = "RequesterMultipathResilienceMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "requesterMultipathResilienceMode" },
+                [traits.EC2_QUERY_NAME] = { name = "RequesterMultipathResilienceMode" },
+            },
+        }),
+        AccepterAllowMultipathResilience = schema.new({
+            id = id.from(_N, "TransitGatewayPeeringAttachmentOptions", "AccepterAllowMultipathResilience"),
+            type = "boolean",
+            name = "AccepterAllowMultipathResilience",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "accepterAllowMultipathResilience" },
+                [traits.EC2_QUERY_NAME] = { name = "AccepterAllowMultipathResilience" },
+            },
+        }),
+        AccepterMultipathResilienceMode = schema.new({
+            id = id.from(_N, "TransitGatewayPeeringAttachmentOptions", "AccepterMultipathResilienceMode"),
+            type = "string",
+            name = "AccepterMultipathResilienceMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "accepterMultipathResilienceMode" },
+                [traits.EC2_QUERY_NAME] = { name = "AccepterMultipathResilienceMode" },
+            },
+        }),
+        MultipathResilienceStatus = schema.new({
+            id = id.from(_N, "TransitGatewayPeeringAttachmentOptions", "MultipathResilienceStatus"),
+            type = "string",
+            name = "MultipathResilienceStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "multipathResilienceStatus" },
+                [traits.EC2_QUERY_NAME] = { name = "MultipathResilienceStatus" },
+            },
+        }),
     },
 })
 
@@ -2495,6 +2631,202 @@ M.AcceptTransitGatewayPeeringAttachmentOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "transitGatewayPeeringAttachment" },
                 [traits.EC2_QUERY_NAME] = { name = "TransitGatewayPeeringAttachment" },
+            },
+        }),
+    },
+})
+
+M.AcceptTransitGatewaySseConnectAttachmentInput = schema.new({
+    id = id.from(_N, "AcceptTransitGatewaySseConnectAttachmentRequest"),
+    type = "structure",
+    members = {
+        TransitGatewayAttachmentId = schema.new({
+            id = id.from(_N, "AcceptTransitGatewaySseConnectAttachmentInput", "TransitGatewayAttachmentId"),
+            type = "string",
+            name = "TransitGatewayAttachmentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "AcceptTransitGatewaySseConnectAttachmentInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.TransitGatewayAttachmentAssociation = schema.new({
+    id = id.from(_N, "TransitGatewayAttachmentAssociation"),
+    type = "structure",
+    members = {
+        TransitGatewayRouteTableId = schema.new({
+            id = id.from(_N, "TransitGatewayAttachmentAssociation", "TransitGatewayRouteTableId"),
+            type = "string",
+            name = "TransitGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "transitGatewayRouteTableId" },
+                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayRouteTableId" },
+            },
+        }),
+        TransitGatewayPolicyTableId = schema.new({
+            id = id.from(_N, "TransitGatewayAttachmentAssociation", "TransitGatewayPolicyTableId"),
+            type = "string",
+            name = "TransitGatewayPolicyTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "transitGatewayPolicyTableId" },
+                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayPolicyTableId" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "TransitGatewayAttachmentAssociation", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+    },
+})
+
+M.TransitGatewayAttachment = schema.new({
+    id = id.from(_N, "TransitGatewayAttachment"),
+    type = "structure",
+    members = {
+        TransitGatewayAttachmentId = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "TransitGatewayAttachmentId"),
+            type = "string",
+            name = "TransitGatewayAttachmentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "transitGatewayAttachmentId" },
+                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayAttachmentId" },
+            },
+        }),
+        TransitGatewayId = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "TransitGatewayId"),
+            type = "string",
+            name = "TransitGatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "transitGatewayId" },
+                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayId" },
+            },
+        }),
+        TransitGatewayOwnerId = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "TransitGatewayOwnerId"),
+            type = "string",
+            name = "TransitGatewayOwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "transitGatewayOwnerId" },
+                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayOwnerId" },
+            },
+        }),
+        ResourceOwnerId = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "ResourceOwnerId"),
+            type = "string",
+            name = "ResourceOwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "resourceOwnerId" },
+                [traits.EC2_QUERY_NAME] = { name = "ResourceOwnerId" },
+            },
+        }),
+        ResourceType = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "resourceType" },
+                [traits.EC2_QUERY_NAME] = { name = "ResourceType" },
+            },
+        }),
+        ResourceId = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "ResourceId"),
+            type = "string",
+            name = "ResourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "resourceId" },
+                [traits.EC2_QUERY_NAME] = { name = "ResourceId" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+        Association = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "Association"),
+            type = "structure",
+            name = "Association",
+            target_id = id.from(_N, "TransitGatewayAttachmentAssociation"),
+            target = M.TransitGatewayAttachmentAssociation,
+            traits = {
+                [traits.XML_NAME] = { name = "association" },
+                [traits.EC2_QUERY_NAME] = { name = "Association" },
+            },
+        }),
+        CreationTime = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "CreationTime"),
+            type = "timestamp",
+            name = "CreationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.XML_NAME] = { name = "creationTime" },
+                [traits.EC2_QUERY_NAME] = { name = "CreationTime" },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "tagSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TagSet" },
+            },
+        }),
+        NatGatewaySupport = schema.new({
+            id = id.from(_N, "TransitGatewayAttachment", "NatGatewaySupport"),
+            type = "string",
+            name = "NatGatewaySupport",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "natGatewaySupport" },
+                [traits.EC2_QUERY_NAME] = { name = "NatGatewaySupport" },
+            },
+        }),
+    },
+})
+
+M.AcceptTransitGatewaySseConnectAttachmentOutput = schema.new({
+    id = id.from(_N, "AcceptTransitGatewaySseConnectAttachmentResult"),
+    type = "structure",
+    members = {
+        TransitGatewayAttachment = schema.new({
+            id = id.from(_N, "AcceptTransitGatewaySseConnectAttachmentOutput", "TransitGatewayAttachment"),
+            type = "structure",
+            name = "TransitGatewayAttachment",
+            target_id = id.from(_N, "TransitGatewayAttachment"),
+            target = M.TransitGatewayAttachment,
+            traits = {
+                [traits.XML_NAME] = { name = "transitGatewayAttachment" },
+                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayAttachment" },
             },
         }),
     },
@@ -2899,6 +3231,26 @@ M.VpcPeeringConnectionOptionsDescription = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "AllowEgressFromLocalVpcToRemoteClassicLink" },
             },
         }),
+        AllowMultipathResilience = schema.new({
+            id = id.from(_N, "VpcPeeringConnectionOptionsDescription", "AllowMultipathResilience"),
+            type = "boolean",
+            name = "AllowMultipathResilience",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "allowMultipathResilience" },
+                [traits.EC2_QUERY_NAME] = { name = "AllowMultipathResilience" },
+            },
+        }),
+        MultipathResilienceMode = schema.new({
+            id = id.from(_N, "VpcPeeringConnectionOptionsDescription", "MultipathResilienceMode"),
+            type = "string",
+            name = "MultipathResilienceMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "multipathResilienceMode" },
+                [traits.EC2_QUERY_NAME] = { name = "MultipathResilienceMode" },
+            },
+        }),
     },
 })
 
@@ -3075,6 +3427,16 @@ M.VpcPeeringConnection = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "vpcPeeringConnectionId" },
                 [traits.EC2_QUERY_NAME] = { name = "VpcPeeringConnectionId" },
+            },
+        }),
+        MultipathResilienceStatus = schema.new({
+            id = id.from(_N, "VpcPeeringConnection", "MultipathResilienceStatus"),
+            type = "string",
+            name = "MultipathResilienceStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "multipathResilienceStatus" },
+                [traits.EC2_QUERY_NAME] = { name = "MultipathResilienceStatus" },
             },
         }),
     },
@@ -5581,6 +5943,33 @@ M.AccountVpcEncryptionControl = schema.new({
     },
 })
 
+M.ActiveVpnTunnelAdditionalKeyExchange = schema.new({
+    id = id.from(_N, "ActiveVpnTunnelAdditionalKeyExchange"),
+    type = "structure",
+    members = {
+        AdditionalKeyExchangeRound = schema.new({
+            id = id.from(_N, "ActiveVpnTunnelAdditionalKeyExchange", "AdditionalKeyExchangeRound"),
+            type = "integer",
+            name = "AdditionalKeyExchangeRound",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "additionalKeyExchangeRound" },
+                [traits.EC2_QUERY_NAME] = { name = "AdditionalKeyExchangeRound" },
+            },
+        }),
+        KeyExchangeMethod = schema.new({
+            id = id.from(_N, "ActiveVpnTunnelAdditionalKeyExchange", "KeyExchangeMethod"),
+            type = "integer",
+            name = "KeyExchangeMethod",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "keyExchangeMethod" },
+                [traits.EC2_QUERY_NAME] = { name = "KeyExchangeMethod" },
+            },
+        }),
+    },
+})
+
 M.ActiveInstance = schema.new({
     id = id.from(_N, "ActiveInstance"),
     type = "structure",
@@ -5722,6 +6111,28 @@ M.ActiveVpnTunnelStatus = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "ProvisioningStatusReason" },
             },
         }),
+        Phase1AdditionalKeyExchanges = schema.new({
+            id = id.from(_N, "ActiveVpnTunnelStatus", "Phase1AdditionalKeyExchanges"),
+            type = "list",
+            name = "Phase1AdditionalKeyExchanges",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.ActiveVpnTunnelAdditionalKeyExchange, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "phase1AdditionalKeyExchangeSet" },
+                [traits.EC2_QUERY_NAME] = { name = "Phase1AdditionalKeyExchangeSet" },
+            },
+        }),
+        Phase2AdditionalKeyExchanges = schema.new({
+            id = id.from(_N, "ActiveVpnTunnelStatus", "Phase2AdditionalKeyExchanges"),
+            type = "list",
+            name = "Phase2AdditionalKeyExchanges",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.ActiveVpnTunnelAdditionalKeyExchange, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "phase2AdditionalKeyExchangeSet" },
+                [traits.EC2_QUERY_NAME] = { name = "Phase2AdditionalKeyExchangeSet" },
+            },
+        }),
     },
 })
 
@@ -5803,6 +6214,106 @@ M.AddIpamOrganizationalUnitExclusion = schema.new({
             id = id.from(_N, "AddIpamOrganizationalUnitExclusion", "OrganizationsEntityPath"),
             type = "string",
             name = "OrganizationsEntityPath",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AdditionalKeyExchangeMethodsListValue = schema.new({
+    id = id.from(_N, "AdditionalKeyExchangeMethodsListValue"),
+    type = "structure",
+    members = {
+        Value = schema.new({
+            id = id.from(_N, "AdditionalKeyExchangeMethodsListValue", "Value"),
+            type = "integer",
+            name = "Value",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "value" },
+                [traits.EC2_QUERY_NAME] = { name = "Value" },
+            },
+        }),
+    },
+})
+
+M.AdditionalKeyExchangeMethodsRequestListValue = schema.new({
+    id = id.from(_N, "AdditionalKeyExchangeMethodsRequestListValue"),
+    type = "structure",
+    members = {
+        Value = schema.new({
+            id = id.from(_N, "AdditionalKeyExchangeMethodsRequestListValue", "Value"),
+            type = "integer",
+            name = "Value",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.VpnAdditionalKeyExchange = schema.new({
+    id = id.from(_N, "VpnAdditionalKeyExchange"),
+    type = "structure",
+    members = {
+        AdditionalKeyExchangeRound = schema.new({
+            id = id.from(_N, "VpnAdditionalKeyExchange", "AdditionalKeyExchangeRound"),
+            type = "integer",
+            name = "AdditionalKeyExchangeRound",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "additionalKeyExchangeRound" },
+                [traits.EC2_QUERY_NAME] = { name = "AdditionalKeyExchangeRound" },
+            },
+        }),
+        KeyExchangeMethods = schema.new({
+            id = id.from(_N, "VpnAdditionalKeyExchange", "KeyExchangeMethods"),
+            type = "list",
+            name = "KeyExchangeMethods",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.AdditionalKeyExchangeMethodsListValue, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "keyExchangeMethodSet" },
+                [traits.EC2_QUERY_NAME] = { name = "KeyExchangeMethodSet" },
+            },
+        }),
+        Requirement = schema.new({
+            id = id.from(_N, "VpnAdditionalKeyExchange", "Requirement"),
+            type = "string",
+            name = "Requirement",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "requirement" },
+                [traits.EC2_QUERY_NAME] = { name = "Requirement" },
+            },
+        }),
+    },
+})
+
+M.VpnAdditionalKeyExchangeRequest = schema.new({
+    id = id.from(_N, "VpnAdditionalKeyExchangeRequest"),
+    type = "structure",
+    members = {
+        AdditionalKeyExchangeRound = schema.new({
+            id = id.from(_N, "VpnAdditionalKeyExchangeRequest", "AdditionalKeyExchangeRound"),
+            type = "integer",
+            name = "AdditionalKeyExchangeRound",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KeyExchangeMethods = schema.new({
+            id = id.from(_N, "VpnAdditionalKeyExchangeRequest", "KeyExchangeMethods"),
+            type = "list",
+            name = "KeyExchangeMethods",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.AdditionalKeyExchangeMethodsRequestListValue, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "KeyExchangeMethod" },
+            },
+        }),
+        Requirement = schema.new({
+            id = id.from(_N, "VpnAdditionalKeyExchangeRequest", "Requirement"),
+            type = "string",
+            name = "Requirement",
             target_id = prelude.String.id,
         }),
     },
@@ -10897,6 +11408,36 @@ M.AttachVolumeOutput = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "EbsCardIndex" },
             },
         }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "AttachVolumeOutput", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "AttachVolumeOutput", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        TrimState = schema.new({
+            id = id.from(_N, "AttachVolumeOutput", "TrimState"),
+            type = "string",
+            name = "TrimState",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "trimState" },
+                [traits.EC2_QUERY_NAME] = { name = "TrimState" },
+            },
+        }),
         VolumeId = schema.new({
             id = id.from(_N, "AttachVolumeOutput", "VolumeId"),
             type = "string",
@@ -13598,6 +14139,36 @@ M.VolumeAttachment = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "EbsCardIndex" },
             },
         }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "VolumeAttachment", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "VolumeAttachment", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        TrimState = schema.new({
+            id = id.from(_N, "VolumeAttachment", "TrimState"),
+            type = "string",
+            name = "TrimState",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "trimState" },
+                [traits.EC2_QUERY_NAME] = { name = "TrimState" },
+            },
+        }),
         VolumeId = schema.new({
             id = id.from(_N, "VolumeAttachment", "VolumeId"),
             type = "string",
@@ -13646,6 +14217,61 @@ M.VolumeAttachment = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "attachTime" },
                 [traits.EC2_QUERY_NAME] = { name = "AttachTime" },
+            },
+        }),
+    },
+})
+
+M.StandbyVolumeAvailabilityZone = schema.new({
+    id = id.from(_N, "StandbyVolumeAvailabilityZone"),
+    type = "structure",
+    members = {
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "StandbyVolumeAvailabilityZone", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "StandbyVolumeAvailabilityZone", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+    },
+})
+
+M.MultiAvailabilityZoneVolumeConfiguration = schema.new({
+    id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+    type = "structure",
+    members = {
+        ConfigurationType = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration", "ConfigurationType"),
+            type = "string",
+            name = "ConfigurationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "configurationType" },
+                [traits.EC2_QUERY_NAME] = { name = "ConfigurationType" },
+            },
+        }),
+        StandbyAvailabilityZones = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration", "StandbyAvailabilityZones"),
+            type = "list",
+            name = "StandbyAvailabilityZones",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.StandbyVolumeAvailabilityZone, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "standbyAvailabilityZoneSet" },
+                [traits.EC2_QUERY_NAME] = { name = "StandbyAvailabilityZone" },
             },
         }),
     },
@@ -13832,6 +14458,27 @@ M.Volume = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "ownerId" },
                 [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "Volume", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+            target = M.MultiAvailabilityZoneVolumeConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "multiAvailabilityZoneConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "MultiAvailabilityZoneConfiguration" },
+            },
+        }),
+        TrimOnAttach = schema.new({
+            id = id.from(_N, "Volume", "TrimOnAttach"),
+            type = "string",
+            name = "TrimOnAttach",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "trimOnAttach" },
+                [traits.EC2_QUERY_NAME] = { name = "TrimOnAttach" },
             },
         }),
         VolumeId = schema.new({
@@ -18021,6 +18668,16 @@ M.Subnet = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "Type" },
             },
         }),
+        NetworkFirewallConnectivityType = schema.new({
+            id = id.from(_N, "Subnet", "NetworkFirewallConnectivityType"),
+            type = "string",
+            name = "NetworkFirewallConnectivityType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "networkFirewallConnectivityType" },
+                [traits.EC2_QUERY_NAME] = { name = "NetworkFirewallConnectivityType" },
+            },
+        }),
         SubnetId = schema.new({
             id = id.from(_N, "Subnet", "SubnetId"),
             type = "string",
@@ -18358,6 +19015,43 @@ M.VpcEncryptionControl = schema.new({
     },
 })
 
+M.NetworkFirewallAssociation = schema.new({
+    id = id.from(_N, "NetworkFirewallAssociation"),
+    type = "structure",
+    members = {
+        FirewallArn = schema.new({
+            id = id.from(_N, "NetworkFirewallAssociation", "FirewallArn"),
+            type = "string",
+            name = "FirewallArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "firewallArn" },
+                [traits.EC2_QUERY_NAME] = { name = "FirewallArn" },
+            },
+        }),
+        FirewallOnboardingStatus = schema.new({
+            id = id.from(_N, "NetworkFirewallAssociation", "FirewallOnboardingStatus"),
+            type = "string",
+            name = "FirewallOnboardingStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "firewallOnboardingStatus" },
+                [traits.EC2_QUERY_NAME] = { name = "FirewallOnboardingStatus" },
+            },
+        }),
+        FirewallMode = schema.new({
+            id = id.from(_N, "NetworkFirewallAssociation", "FirewallMode"),
+            type = "string",
+            name = "FirewallMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "firewallMode" },
+                [traits.EC2_QUERY_NAME] = { name = "FirewallMode" },
+            },
+        }),
+    },
+})
+
 M.Vpc = schema.new({
     id = id.from(_N, "Vpc"),
     type = "structure",
@@ -18445,6 +19139,17 @@ M.Vpc = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "blockPublicAccessStates" },
                 [traits.EC2_QUERY_NAME] = { name = "BlockPublicAccessStates" },
+            },
+        }),
+        NetworkFirewallAssociations = schema.new({
+            id = id.from(_N, "Vpc", "NetworkFirewallAssociations"),
+            type = "list",
+            name = "NetworkFirewallAssociations",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.NetworkFirewallAssociation, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "networkFirewallAssociationSet" },
+                [traits.EC2_QUERY_NAME] = { name = "NetworkFirewallAssociationSet" },
             },
         }),
         VpcId = schema.new({
@@ -19083,6 +19788,48 @@ M.FleetLaunchTemplateSpecificationRequest = schema.new({
     },
 })
 
+M.StandbyVolumeAvailabilityZoneRequest = schema.new({
+    id = id.from(_N, "StandbyVolumeAvailabilityZoneRequest"),
+    type = "structure",
+    members = {
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "StandbyVolumeAvailabilityZoneRequest", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "StandbyVolumeAvailabilityZoneRequest", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.MultiAvailabilityZoneVolumeConfigurationRequest = schema.new({
+    id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationRequest"),
+    type = "structure",
+    members = {
+        ConfigurationType = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationRequest", "ConfigurationType"),
+            type = "string",
+            name = "ConfigurationType",
+            target_id = prelude.String.id,
+        }),
+        StandbyAvailabilityZones = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationRequest", "StandbyAvailabilityZones"),
+            type = "list",
+            name = "StandbyAvailabilityZones",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.StandbyVolumeAvailabilityZoneRequest, traits = { [traits.XML_NAME] = { name = "StandbyAvailabilityZone" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "StandbyAvailabilityZone" },
+            },
+        }),
+    },
+})
+
 M.FleetEbsBlockDeviceRequest = schema.new({
     id = id.from(_N, "FleetEbsBlockDeviceRequest"),
     type = "structure",
@@ -19134,6 +19881,13 @@ M.FleetEbsBlockDeviceRequest = schema.new({
             type = "string",
             name = "VolumeType",
             target_id = prelude.String.id,
+        }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "FleetEbsBlockDeviceRequest", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationRequest"),
+            target = M.MultiAvailabilityZoneVolumeConfigurationRequest,
         }),
     },
 })
@@ -19942,6 +20696,17 @@ M.EbsBlockDeviceResponse = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "volumeType" },
                 [traits.EC2_QUERY_NAME] = { name = "VolumeType" },
+            },
+        }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "EbsBlockDeviceResponse", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+            target = M.MultiAvailabilityZoneVolumeConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "multiAvailabilityZoneConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "MultiAvailabilityZoneConfiguration" },
             },
         }),
     },
@@ -21261,6 +22026,17 @@ M.EbsBlockDevice = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "availabilityZone" },
                 [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "EbsBlockDevice", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+            target = M.MultiAvailabilityZoneVolumeConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "multiAvailabilityZoneConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "MultiAvailabilityZoneConfiguration" },
             },
         }),
         Encrypted = schema.new({
@@ -25051,6 +25827,13 @@ M.LaunchTemplateEbsBlockDeviceRequest = schema.new({
             name = "EbsCardIndex",
             target_id = prelude.Integer.id,
         }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "LaunchTemplateEbsBlockDeviceRequest", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationRequest"),
+            target = M.MultiAvailabilityZoneVolumeConfigurationRequest,
+        }),
     },
 })
 
@@ -25801,6 +26584,19 @@ M.LaunchTemplatePrivateDnsNameOptionsRequest = schema.new({
     },
 })
 
+M.LaunchTemplateSecondaryInterfaceIpv6AddressRequest = schema.new({
+    id = id.from(_N, "LaunchTemplateSecondaryInterfaceIpv6AddressRequest"),
+    type = "structure",
+    members = {
+        Ipv6Address = schema.new({
+            id = id.from(_N, "LaunchTemplateSecondaryInterfaceIpv6AddressRequest", "Ipv6Address"),
+            type = "string",
+            name = "Ipv6Address",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.SecondaryInterfacePrivateIpAddressSpecificationRequest = schema.new({
     id = id.from(_N, "SecondaryInterfacePrivateIpAddressSpecificationRequest"),
     type = "structure",
@@ -25863,6 +26659,34 @@ M.LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest = schema.new({
             type = "integer",
             name = "NetworkCardIndex",
             target_id = prelude.Integer.id,
+        }),
+        Ipv6Addresses = schema.new({
+            id = id.from(_N, "LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest", "Ipv6Addresses"),
+            type = "list",
+            name = "Ipv6Addresses",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.LaunchTemplateSecondaryInterfaceIpv6AddressRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Ipv6Address" },
+            },
+        }),
+        Ipv6AddressCount = schema.new({
+            id = id.from(_N, "LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest", "Ipv6AddressCount"),
+            type = "integer",
+            name = "Ipv6AddressCount",
+            target_id = prelude.Integer.id,
+        }),
+        EnaQueueCount = schema.new({
+            id = id.from(_N, "LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest", "EnaQueueCount"),
+            type = "integer",
+            name = "EnaQueueCount",
+            target_id = prelude.Integer.id,
+        }),
+        VlanMode = schema.new({
+            id = id.from(_N, "LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest", "VlanMode"),
+            type = "string",
+            name = "VlanMode",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -26543,6 +27367,17 @@ M.LaunchTemplateEbsBlockDevice = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "ebsCardIndex" },
                 [traits.EC2_QUERY_NAME] = { name = "EbsCardIndex" },
+            },
+        }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "LaunchTemplateEbsBlockDevice", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+            target = M.MultiAvailabilityZoneVolumeConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "multiAvailabilityZoneConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "MultiAvailabilityZoneConfiguration" },
             },
         }),
     },
@@ -27582,6 +28417,23 @@ M.LaunchTemplatePrivateDnsNameOptions = schema.new({
     },
 })
 
+M.LaunchTemplateSecondaryInterfaceIpv6Address = schema.new({
+    id = id.from(_N, "LaunchTemplateSecondaryInterfaceIpv6Address"),
+    type = "structure",
+    members = {
+        Ipv6Address = schema.new({
+            id = id.from(_N, "LaunchTemplateSecondaryInterfaceIpv6Address", "Ipv6Address"),
+            type = "string",
+            name = "Ipv6Address",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6Address" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6Address" },
+            },
+        }),
+    },
+})
+
 M.SecondaryInterfacePrivateIpAddressSpecification = schema.new({
     id = id.from(_N, "SecondaryInterfacePrivateIpAddressSpecification"),
     type = "structure",
@@ -27672,6 +28524,47 @@ M.LaunchTemplateInstanceSecondaryInterfaceSpecification = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "networkCardIndex" },
                 [traits.EC2_QUERY_NAME] = { name = "NetworkCardIndex" },
+            },
+        }),
+        Ipv6Addresses = schema.new({
+            id = id.from(_N, "LaunchTemplateInstanceSecondaryInterfaceSpecification", "Ipv6Addresses"),
+            type = "list",
+            name = "Ipv6Addresses",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.LaunchTemplateSecondaryInterfaceIpv6Address, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6AddressSet" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6AddressSet" },
+            },
+        }),
+        Ipv6AddressCount = schema.new({
+            id = id.from(_N, "LaunchTemplateInstanceSecondaryInterfaceSpecification", "Ipv6AddressCount"),
+            type = "integer",
+            name = "Ipv6AddressCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6AddressCount" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6AddressCount" },
+            },
+        }),
+        EnaQueueCount = schema.new({
+            id = id.from(_N, "LaunchTemplateInstanceSecondaryInterfaceSpecification", "EnaQueueCount"),
+            type = "integer",
+            name = "EnaQueueCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "enaQueueCount" },
+                [traits.EC2_QUERY_NAME] = { name = "EnaQueueCount" },
+            },
+        }),
+        VlanMode = schema.new({
+            id = id.from(_N, "LaunchTemplateInstanceSecondaryInterfaceSpecification", "VlanMode"),
+            type = "string",
+            name = "VlanMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "vlanMode" },
+                [traits.EC2_QUERY_NAME] = { name = "VlanMode" },
             },
         }),
     },
@@ -34152,6 +35045,33 @@ M.PropagatingVgw = schema.new({
     },
 })
 
+M.IgwFirewall = schema.new({
+    id = id.from(_N, "IgwFirewall"),
+    type = "structure",
+    members = {
+        FirewallArn = schema.new({
+            id = id.from(_N, "IgwFirewall", "FirewallArn"),
+            type = "string",
+            name = "FirewallArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "firewallArn" },
+                [traits.EC2_QUERY_NAME] = { name = "FirewallArn" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "IgwFirewall", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "status" },
+                [traits.EC2_QUERY_NAME] = { name = "Status" },
+            },
+        }),
+    },
+})
+
 M.Route = schema.new({
     id = id.from(_N, "Route"),
     type = "structure",
@@ -34336,6 +35256,17 @@ M.Route = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "IpAddress" },
             },
         }),
+        IgwFirewall = schema.new({
+            id = id.from(_N, "Route", "IgwFirewall"),
+            type = "structure",
+            name = "IgwFirewall",
+            target_id = id.from(_N, "IgwFirewall"),
+            target = M.IgwFirewall,
+            traits = {
+                [traits.XML_NAME] = { name = "igwFirewall" },
+                [traits.EC2_QUERY_NAME] = { name = "IgwFirewall" },
+            },
+        }),
     },
 })
 
@@ -34472,9 +35403,6 @@ M.CreateSecondaryNetworkInput = schema.new({
             type = "string",
             name = "Ipv4CidrBlock",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         NetworkType = schema.new({
             id = id.from(_N, "CreateSecondaryNetworkInput", "NetworkType"),
@@ -34485,6 +35413,12 @@ M.CreateSecondaryNetworkInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        VlanMode = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkInput", "VlanMode"),
+            type = "string",
+            name = "VlanMode",
+            target_id = prelude.String.id,
+        }),
         TagSpecifications = schema.new({
             id = id.from(_N, "CreateSecondaryNetworkInput", "TagSpecifications"),
             type = "list",
@@ -34494,6 +35428,24 @@ M.CreateSecondaryNetworkInput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "TagSpecification" },
             },
+        }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkInput", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkInput", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+        }),
+        DefaultNativeVlan = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkInput", "DefaultNativeVlan"),
+            type = "integer",
+            name = "DefaultNativeVlan",
+            target_id = prelude.Integer.id,
         }),
     },
 })
@@ -34589,6 +35541,16 @@ M.SecondaryNetwork = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "Type" },
             },
         }),
+        VlanMode = schema.new({
+            id = id.from(_N, "SecondaryNetwork", "VlanMode"),
+            type = "string",
+            name = "VlanMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "vlanMode" },
+                [traits.EC2_QUERY_NAME] = { name = "VlanMode" },
+            },
+        }),
         State = schema.new({
             id = id.from(_N, "SecondaryNetwork", "State"),
             type = "string",
@@ -34631,6 +35593,36 @@ M.SecondaryNetwork = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "TagSet" },
             },
         }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "SecondaryNetwork", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "SecondaryNetwork", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        DefaultNativeVlan = schema.new({
+            id = id.from(_N, "SecondaryNetwork", "DefaultNativeVlan"),
+            type = "integer",
+            name = "DefaultNativeVlan",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "defaultNativeVlan" },
+                [traits.EC2_QUERY_NAME] = { name = "DefaultNativeVlan" },
+            },
+        }),
     },
 })
 
@@ -34657,6 +35649,684 @@ M.CreateSecondaryNetworkOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "clientToken" },
                 [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.CreateSecondaryNetworkAclInput = schema.new({
+    id = id.from(_N, "CreateSecondaryNetworkAclRequest"),
+    type = "structure",
+    members = {
+        AddressType = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclInput", "AddressType"),
+            type = "string",
+            name = "AddressType",
+            target_id = prelude.String.id,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        SecondaryNetworkId = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclInput", "SecondaryNetworkId"),
+            type = "string",
+            name = "SecondaryNetworkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclInput", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "TagSpecification" },
+            },
+        }),
+    },
+})
+
+M.SecondaryNetworkAcl = schema.new({
+    id = id.from(_N, "SecondaryNetworkAcl"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAclId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "SecondaryNetworkAclId"),
+            type = "string",
+            name = "SecondaryNetworkAclId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclId" },
+            },
+        }),
+        SecondaryNetworkAclArn = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "SecondaryNetworkAclArn"),
+            type = "string",
+            name = "SecondaryNetworkAclArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclArn" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclArn" },
+            },
+        }),
+        SecondaryNetworkId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "SecondaryNetworkId"),
+            type = "string",
+            name = "SecondaryNetworkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkId" },
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ownerId" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        AddressType = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "AddressType"),
+            type = "string",
+            name = "AddressType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "addressType" },
+                [traits.EC2_QUERY_NAME] = { name = "AddressType" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "stateReason" },
+                [traits.EC2_QUERY_NAME] = { name = "StateReason" },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "SecondaryNetworkAcl", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "tagSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TagSet" },
+            },
+        }),
+    },
+})
+
+M.CreateSecondaryNetworkAclOutput = schema.new({
+    id = id.from(_N, "CreateSecondaryNetworkAclResult"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAcl = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclOutput", "SecondaryNetworkAcl"),
+            type = "structure",
+            name = "SecondaryNetworkAcl",
+            target_id = id.from(_N, "SecondaryNetworkAcl"),
+            target = M.SecondaryNetworkAcl,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAcl" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAcl" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.CreateSecondaryNetworkAclAssociationInput = schema.new({
+    id = id.from(_N, "CreateSecondaryNetworkAclAssociationRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclAssociationInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclAssociationInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        SecondaryNetworkAclId = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclAssociationInput", "SecondaryNetworkAclId"),
+            type = "string",
+            name = "SecondaryNetworkAclId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SecondarySubnetId = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclAssociationInput", "SecondarySubnetId"),
+            type = "string",
+            name = "SecondarySubnetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclAssociationInput", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "TagSpecification" },
+            },
+        }),
+    },
+})
+
+M.SecondaryNetworkAclAssociation = schema.new({
+    id = id.from(_N, "SecondaryNetworkAclAssociation"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAclAssociationId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "SecondaryNetworkAclAssociationId"),
+            type = "string",
+            name = "SecondaryNetworkAclAssociationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclAssociationId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclAssociationId" },
+            },
+        }),
+        SecondaryNetworkAclAssociationArn = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "SecondaryNetworkAclAssociationArn"),
+            type = "string",
+            name = "SecondaryNetworkAclAssociationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclAssociationArn" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclAssociationArn" },
+            },
+        }),
+        SecondaryNetworkAclId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "SecondaryNetworkAclId"),
+            type = "string",
+            name = "SecondaryNetworkAclId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclId" },
+            },
+        }),
+        SecondarySubnetId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "SecondarySubnetId"),
+            type = "string",
+            name = "SecondarySubnetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondarySubnetId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondarySubnetId" },
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ownerId" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "stateReason" },
+                [traits.EC2_QUERY_NAME] = { name = "StateReason" },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclAssociation", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "tagSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TagSet" },
+            },
+        }),
+    },
+})
+
+M.CreateSecondaryNetworkAclAssociationOutput = schema.new({
+    id = id.from(_N, "CreateSecondaryNetworkAclAssociationResult"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAclAssociation = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclAssociationOutput", "SecondaryNetworkAclAssociation"),
+            type = "structure",
+            name = "SecondaryNetworkAclAssociation",
+            target_id = id.from(_N, "SecondaryNetworkAclAssociation"),
+            target = M.SecondaryNetworkAclAssociation,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclAssociation" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclAssociation" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclAssociationOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.SecondaryNetworkAclEntryIcmpTypeCodeRequest = schema.new({
+    id = id.from(_N, "SecondaryNetworkAclEntryIcmpTypeCodeRequest"),
+    type = "structure",
+    members = {
+        Code = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryIcmpTypeCodeRequest", "Code"),
+            type = "integer",
+            name = "Code",
+            target_id = prelude.Integer.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryIcmpTypeCodeRequest", "Type"),
+            type = "integer",
+            name = "Type",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.SecondaryNetworkAclEntryPortRangeRequest = schema.new({
+    id = id.from(_N, "SecondaryNetworkAclEntryPortRangeRequest"),
+    type = "structure",
+    members = {
+        From = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryPortRangeRequest", "From"),
+            type = "integer",
+            name = "From",
+            target_id = prelude.Integer.id,
+        }),
+        To = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryPortRangeRequest", "To"),
+            type = "integer",
+            name = "To",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.SecondaryNetworkAclEntryRequest = schema.new({
+    id = id.from(_N, "SecondaryNetworkAclEntryRequest"),
+    type = "structure",
+    members = {
+        Action = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryRequest", "Action"),
+            type = "string",
+            name = "Action",
+            target_id = prelude.String.id,
+        }),
+        Direction = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryRequest", "Direction"),
+            type = "string",
+            name = "Direction",
+            target_id = prelude.String.id,
+        }),
+        IcmpTypeCode = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryRequest", "IcmpTypeCode"),
+            type = "structure",
+            name = "IcmpTypeCode",
+            target_id = id.from(_N, "SecondaryNetworkAclEntryIcmpTypeCodeRequest"),
+            target = M.SecondaryNetworkAclEntryIcmpTypeCodeRequest,
+        }),
+        Ipv4CidrBlock = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryRequest", "Ipv4CidrBlock"),
+            type = "string",
+            name = "Ipv4CidrBlock",
+            target_id = prelude.String.id,
+        }),
+        Ipv6CidrBlock = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryRequest", "Ipv6CidrBlock"),
+            type = "string",
+            name = "Ipv6CidrBlock",
+            target_id = prelude.String.id,
+        }),
+        PortRange = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryRequest", "PortRange"),
+            type = "structure",
+            name = "PortRange",
+            target_id = id.from(_N, "SecondaryNetworkAclEntryPortRangeRequest"),
+            target = M.SecondaryNetworkAclEntryPortRangeRequest,
+        }),
+        Protocol = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryRequest", "Protocol"),
+            type = "integer",
+            name = "Protocol",
+            target_id = prelude.Integer.id,
+        }),
+        RuleNumber = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryRequest", "RuleNumber"),
+            type = "integer",
+            name = "RuleNumber",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.CreateSecondaryNetworkAclEntriesInput = schema.new({
+    id = id.from(_N, "CreateSecondaryNetworkAclEntriesRequest"),
+    type = "structure",
+    members = {
+        DryRun = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclEntriesInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Entries = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclEntriesInput", "Entries"),
+            type = "list",
+            name = "Entries",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SecondaryNetworkAclEntryRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.XML_NAME] = { name = "Entry" },
+            },
+        }),
+        SecondaryNetworkAclId = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclEntriesInput", "SecondaryNetworkAclId"),
+            type = "string",
+            name = "SecondaryNetworkAclId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SecondaryNetworkAclEntryIcmpTypeCode = schema.new({
+    id = id.from(_N, "SecondaryNetworkAclEntryIcmpTypeCode"),
+    type = "structure",
+    members = {
+        Code = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryIcmpTypeCode", "Code"),
+            type = "integer",
+            name = "Code",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "code" },
+                [traits.EC2_QUERY_NAME] = { name = "Code" },
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryIcmpTypeCode", "Type"),
+            type = "integer",
+            name = "Type",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "type" },
+                [traits.EC2_QUERY_NAME] = { name = "Type" },
+            },
+        }),
+    },
+})
+
+M.SecondaryNetworkAclEntryPortRange = schema.new({
+    id = id.from(_N, "SecondaryNetworkAclEntryPortRange"),
+    type = "structure",
+    members = {
+        From = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryPortRange", "From"),
+            type = "integer",
+            name = "From",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "from" },
+                [traits.EC2_QUERY_NAME] = { name = "From" },
+            },
+        }),
+        To = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryPortRange", "To"),
+            type = "integer",
+            name = "To",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "to" },
+                [traits.EC2_QUERY_NAME] = { name = "To" },
+            },
+        }),
+    },
+})
+
+M.SecondaryNetworkAclEntry = schema.new({
+    id = id.from(_N, "SecondaryNetworkAclEntry"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAclId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "SecondaryNetworkAclId"),
+            type = "string",
+            name = "SecondaryNetworkAclId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclId" },
+            },
+        }),
+        RuleNumber = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "RuleNumber"),
+            type = "integer",
+            name = "RuleNumber",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ruleNumber" },
+                [traits.EC2_QUERY_NAME] = { name = "RuleNumber" },
+            },
+        }),
+        Protocol = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "Protocol"),
+            type = "integer",
+            name = "Protocol",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "protocol" },
+                [traits.EC2_QUERY_NAME] = { name = "Protocol" },
+            },
+        }),
+        PortRange = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "PortRange"),
+            type = "structure",
+            name = "PortRange",
+            target_id = id.from(_N, "SecondaryNetworkAclEntryPortRange"),
+            target = M.SecondaryNetworkAclEntryPortRange,
+            traits = {
+                [traits.XML_NAME] = { name = "portRange" },
+                [traits.EC2_QUERY_NAME] = { name = "PortRange" },
+            },
+        }),
+        IcmpTypeCode = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "IcmpTypeCode"),
+            type = "structure",
+            name = "IcmpTypeCode",
+            target_id = id.from(_N, "SecondaryNetworkAclEntryIcmpTypeCode"),
+            target = M.SecondaryNetworkAclEntryIcmpTypeCode,
+            traits = {
+                [traits.XML_NAME] = { name = "icmpTypeCode" },
+                [traits.EC2_QUERY_NAME] = { name = "IcmpTypeCode" },
+            },
+        }),
+        Ipv4CidrBlock = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "Ipv4CidrBlock"),
+            type = "string",
+            name = "Ipv4CidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv4CidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv4CidrBlock" },
+            },
+        }),
+        Ipv6CidrBlock = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "Ipv6CidrBlock"),
+            type = "string",
+            name = "Ipv6CidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6CidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6CidrBlock" },
+            },
+        }),
+        Direction = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "Direction"),
+            type = "string",
+            name = "Direction",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "direction" },
+                [traits.EC2_QUERY_NAME] = { name = "Direction" },
+            },
+        }),
+        Action = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "Action"),
+            type = "string",
+            name = "Action",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "action" },
+                [traits.EC2_QUERY_NAME] = { name = "Action" },
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntry", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ownerId" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+    },
+})
+
+M.CreateSecondaryNetworkAclEntriesOutput = schema.new({
+    id = id.from(_N, "CreateSecondaryNetworkAclEntriesResult"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAclEntries = schema.new({
+            id = id.from(_N, "CreateSecondaryNetworkAclEntriesOutput", "SecondaryNetworkAclEntries"),
+            type = "list",
+            name = "SecondaryNetworkAclEntries",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SecondaryNetworkAclEntry, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclEntrySet" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclEntrySet" },
             },
         }),
     },
@@ -34698,9 +36368,6 @@ M.CreateSecondarySubnetInput = schema.new({
             type = "string",
             name = "Ipv4CidrBlock",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         SecondaryNetworkId = schema.new({
             id = id.from(_N, "CreateSecondarySubnetInput", "SecondaryNetworkId"),
@@ -34720,6 +36387,12 @@ M.CreateSecondarySubnetInput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "TagSpecification" },
             },
+        }),
+        Ipv6CidrBlock = schema.new({
+            id = id.from(_N, "CreateSecondarySubnetInput", "Ipv6CidrBlock"),
+            type = "string",
+            name = "Ipv6CidrBlock",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -34760,6 +36433,53 @@ M.SecondarySubnetIpv4CidrBlockAssociation = schema.new({
         }),
         StateReason = schema.new({
             id = id.from(_N, "SecondarySubnetIpv4CidrBlockAssociation", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "stateReason" },
+                [traits.EC2_QUERY_NAME] = { name = "StateReason" },
+            },
+        }),
+    },
+})
+
+M.SecondarySubnetIpv6CidrBlockAssociation = schema.new({
+    id = id.from(_N, "SecondarySubnetIpv6CidrBlockAssociation"),
+    type = "structure",
+    members = {
+        AssociationId = schema.new({
+            id = id.from(_N, "SecondarySubnetIpv6CidrBlockAssociation", "AssociationId"),
+            type = "string",
+            name = "AssociationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "associationId" },
+                [traits.EC2_QUERY_NAME] = { name = "AssociationId" },
+            },
+        }),
+        Ipv6CidrBlock = schema.new({
+            id = id.from(_N, "SecondarySubnetIpv6CidrBlockAssociation", "Ipv6CidrBlock"),
+            type = "string",
+            name = "Ipv6CidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6CidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6CidrBlock" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "SecondarySubnetIpv6CidrBlockAssociation", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "SecondarySubnetIpv6CidrBlockAssociation", "StateReason"),
             type = "string",
             name = "StateReason",
             target_id = prelude.String.id,
@@ -34885,6 +36605,17 @@ M.SecondarySubnet = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "tagSet" },
                 [traits.EC2_QUERY_NAME] = { name = "TagSet" },
+            },
+        }),
+        Ipv6CidrBlockAssociations = schema.new({
+            id = id.from(_N, "SecondarySubnet", "Ipv6CidrBlockAssociations"),
+            type = "list",
+            name = "Ipv6CidrBlockAssociations",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SecondarySubnetIpv6CidrBlockAssociation, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6CidrBlockAssociationSet" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6CidrBlockAssociationSet" },
             },
         }),
     },
@@ -38568,6 +40299,18 @@ M.CreateTransitGatewayPeeringAttachmentRequestOptions = schema.new({
             name = "DynamicRouting",
             target_id = prelude.String.id,
         }),
+        AllowMultipathResilience = schema.new({
+            id = id.from(_N, "CreateTransitGatewayPeeringAttachmentRequestOptions", "AllowMultipathResilience"),
+            type = "boolean",
+            name = "AllowMultipathResilience",
+            target_id = prelude.Boolean.id,
+        }),
+        MultipathResilienceMode = schema.new({
+            id = id.from(_N, "CreateTransitGatewayPeeringAttachmentRequestOptions", "MultipathResilienceMode"),
+            type = "string",
+            name = "MultipathResilienceMode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -41136,6 +42879,1469 @@ M.CreateVerifiedAccessTrustProviderOutput = schema.new({
     },
 })
 
+M.CreateVirtualEdgeNetworkGatewayInput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        SecondaryNetworkId = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayInput", "SecondaryNetworkId"),
+            type = "string",
+            name = "SecondaryNetworkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayInput", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "TagSpecification" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGateway = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGateway"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGateway", "VirtualEdgeNetworkGatewayId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayId" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayId" },
+            },
+        }),
+        VirtualEdgeNetworkGatewayArn = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGateway", "VirtualEdgeNetworkGatewayArn"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayArn" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayArn" },
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGateway", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ownerId" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+        SecondaryNetworkId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGateway", "SecondaryNetworkId"),
+            type = "string",
+            name = "SecondaryNetworkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkId" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGateway", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGateway", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGateway", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGateway", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "stateReason" },
+                [traits.EC2_QUERY_NAME] = { name = "StateReason" },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGateway", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "tagSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TagSet" },
+            },
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayOutput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGateway = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayOutput", "VirtualEdgeNetworkGateway"),
+            type = "structure",
+            name = "VirtualEdgeNetworkGateway",
+            target_id = id.from(_N, "VirtualEdgeNetworkGateway"),
+            target = M.VirtualEdgeNetworkGateway,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGateway" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGateway" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayId = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "VirtualEdgeNetworkGatewayId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        IpamPoolId = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "IpamPoolId"),
+            type = "string",
+            name = "IpamPoolId",
+            target_id = prelude.String.id,
+        }),
+        Ipv4CidrBlock = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "Ipv4CidrBlock"),
+            type = "string",
+            name = "Ipv4CidrBlock",
+            target_id = prelude.String.id,
+        }),
+        Ipv4NetmaskLength = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "Ipv4NetmaskLength"),
+            type = "integer",
+            name = "Ipv4NetmaskLength",
+            target_id = prelude.Integer.id,
+        }),
+        Ipv6CidrBlock = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "Ipv6CidrBlock"),
+            type = "string",
+            name = "Ipv6CidrBlock",
+            target_id = prelude.String.id,
+        }),
+        Ipv6NetmaskLength = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "Ipv6NetmaskLength"),
+            type = "integer",
+            name = "Ipv6NetmaskLength",
+            target_id = prelude.Integer.id,
+        }),
+        Types = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "Types"),
+            type = "list",
+            name = "Types",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Type" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayAllowedAdvertisement = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement", "VirtualEdgeNetworkGatewayId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayId" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayId" },
+            },
+        }),
+        IpamPoolId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement", "IpamPoolId"),
+            type = "string",
+            name = "IpamPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipamPoolId" },
+                [traits.EC2_QUERY_NAME] = { name = "IpamPoolId" },
+            },
+        }),
+        Ipv4CidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement", "Ipv4CidrBlock"),
+            type = "string",
+            name = "Ipv4CidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv4CidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv4CidrBlock" },
+            },
+        }),
+        Ipv6CidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement", "Ipv6CidrBlock"),
+            type = "string",
+            name = "Ipv6CidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6CidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6CidrBlock" },
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ownerId" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "stateReason" },
+                [traits.EC2_QUERY_NAME] = { name = "StateReason" },
+            },
+        }),
+        Types = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement", "Types"),
+            type = "list",
+            name = "Types",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "typeSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TypeSet" },
+            },
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayAllowedAdvertisement = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput", "VirtualEdgeNetworkGatewayAllowedAdvertisement"),
+            type = "structure",
+            name = "VirtualEdgeNetworkGatewayAllowedAdvertisement",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement"),
+            target = M.VirtualEdgeNetworkGatewayAllowedAdvertisement,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayAllowedAdvertisement" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayAllowedAdvertisement" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteTargetRequest = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTargetRequest"),
+    type = "structure",
+    members = {
+        SecondarySubnetId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTargetRequest", "SecondarySubnetId"),
+            type = "string",
+            name = "SecondarySubnetId",
+            target_id = prelude.String.id,
+        }),
+        SecondaryInterfaceId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTargetRequest", "SecondaryInterfaceId"),
+            type = "string",
+            name = "SecondaryInterfaceId",
+            target_id = prelude.String.id,
+        }),
+        Ipv4Address = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTargetRequest", "Ipv4Address"),
+            type = "string",
+            name = "Ipv4Address",
+            target_id = prelude.String.id,
+        }),
+        Ipv6Address = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTargetRequest", "Ipv6Address"),
+            type = "string",
+            name = "Ipv6Address",
+            target_id = prelude.String.id,
+        }),
+        Weight = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTargetRequest", "Weight"),
+            type = "integer",
+            name = "Weight",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteRequest = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRequest"),
+    type = "structure",
+    members = {
+        Ipv4DestinationCidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRequest", "Ipv4DestinationCidrBlock"),
+            type = "string",
+            name = "Ipv4DestinationCidrBlock",
+            target_id = prelude.String.id,
+        }),
+        Ipv6DestinationCidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRequest", "Ipv6DestinationCidrBlock"),
+            type = "string",
+            name = "Ipv6DestinationCidrBlock",
+            target_id = prelude.String.id,
+        }),
+        TargetType = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRequest", "TargetType"),
+            type = "string",
+            name = "TargetType",
+            target_id = prelude.String.id,
+        }),
+        Targets = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRequest", "Targets"),
+            type = "list",
+            name = "Targets",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRouteTargetRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Target" },
+            },
+        }),
+        ReachabilityScopes = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRequest", "ReachabilityScopes"),
+            type = "list",
+            name = "ReachabilityScopes",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "ReachabilityScope" },
+            },
+        }),
+        RoutePreference = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRequest", "RoutePreference"),
+            type = "integer",
+            name = "RoutePreference",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayRoutesInput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRoutesRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableId = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRoutesInput", "VirtualEdgeNetworkGatewayRouteTableId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRoutesInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Routes = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRoutesInput", "Routes"),
+            type = "list",
+            name = "Routes",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRouteRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.XML_NAME] = { name = "Route" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteTarget = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTarget"),
+    type = "structure",
+    members = {
+        SecondarySubnetId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTarget", "SecondarySubnetId"),
+            type = "string",
+            name = "SecondarySubnetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondarySubnetId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondarySubnetId" },
+            },
+        }),
+        SecondaryInterfaceId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTarget", "SecondaryInterfaceId"),
+            type = "string",
+            name = "SecondaryInterfaceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryInterfaceId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryInterfaceId" },
+            },
+        }),
+        Ipv4Address = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTarget", "Ipv4Address"),
+            type = "string",
+            name = "Ipv4Address",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv4Address" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv4Address" },
+            },
+        }),
+        Ipv6Address = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTarget", "Ipv6Address"),
+            type = "string",
+            name = "Ipv6Address",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6Address" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6Address" },
+            },
+        }),
+        Weight = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTarget", "Weight"),
+            type = "integer",
+            name = "Weight",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "weight" },
+                [traits.EC2_QUERY_NAME] = { name = "Weight" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRoute = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRoute"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRoute", "VirtualEdgeNetworkGatewayRouteTableId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableId" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableId" },
+            },
+        }),
+        Ipv4DestinationCidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRoute", "Ipv4DestinationCidrBlock"),
+            type = "string",
+            name = "Ipv4DestinationCidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv4DestinationCidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv4DestinationCidrBlock" },
+            },
+        }),
+        Ipv6DestinationCidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRoute", "Ipv6DestinationCidrBlock"),
+            type = "string",
+            name = "Ipv6DestinationCidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6DestinationCidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6DestinationCidrBlock" },
+            },
+        }),
+        TargetType = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRoute", "TargetType"),
+            type = "string",
+            name = "TargetType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "targetType" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetType" },
+            },
+        }),
+        Targets = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRoute", "Targets"),
+            type = "list",
+            name = "Targets",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRouteTarget, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "targetSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetSet" },
+            },
+        }),
+        ReachabilityScopes = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRoute", "ReachabilityScopes"),
+            type = "list",
+            name = "ReachabilityScopes",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "reachabilityScopeSet" },
+                [traits.EC2_QUERY_NAME] = { name = "ReachabilityScopeSet" },
+            },
+        }),
+        RoutePreference = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRoute", "RoutePreference"),
+            type = "integer",
+            name = "RoutePreference",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "routePreference" },
+                [traits.EC2_QUERY_NAME] = { name = "RoutePreference" },
+            },
+        }),
+        Mtu = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRoute", "Mtu"),
+            type = "integer",
+            name = "Mtu",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "mtu" },
+                [traits.EC2_QUERY_NAME] = { name = "Mtu" },
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRoute", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ownerId" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayRoutesOutput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRoutesResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRoutes = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRoutesOutput", "VirtualEdgeNetworkGatewayRoutes"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayRoutes",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRoute, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteSet" },
+            },
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayRouteTableInput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        VirtualEdgeNetworkGatewayId = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableInput", "VirtualEdgeNetworkGatewayId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AddressType = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableInput", "AddressType"),
+            type = "string",
+            name = "AddressType",
+            target_id = prelude.String.id,
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableInput", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "TagSpecification" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteTable = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "VirtualEdgeNetworkGatewayRouteTableId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableId" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableId" },
+            },
+        }),
+        VirtualEdgeNetworkGatewayRouteTableArn = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "VirtualEdgeNetworkGatewayRouteTableArn"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableArn" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableArn" },
+            },
+        }),
+        VirtualEdgeNetworkGatewayId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "VirtualEdgeNetworkGatewayId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayId" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayId" },
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ownerId" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+        AddressType = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "AddressType"),
+            type = "string",
+            name = "AddressType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "addressType" },
+                [traits.EC2_QUERY_NAME] = { name = "AddressType" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "stateReason" },
+                [traits.EC2_QUERY_NAME] = { name = "StateReason" },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "tagSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TagSet" },
+            },
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayRouteTableOutput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTable = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableOutput", "VirtualEdgeNetworkGatewayRouteTable"),
+            type = "structure",
+            name = "VirtualEdgeNetworkGatewayRouteTable",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable"),
+            target = M.VirtualEdgeNetworkGatewayRouteTable,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTable" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTable" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest"),
+    type = "structure",
+    members = {
+        MaxPrefixLength = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest", "MaxPrefixLength"),
+            type = "integer",
+            name = "MaxPrefixLength",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest"),
+    type = "structure",
+    members = {
+        RoutePropagationEnabled = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest", "RoutePropagationEnabled"),
+            type = "boolean",
+            name = "RoutePropagationEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        RouteFilter = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest", "RouteFilter"),
+            type = "structure",
+            name = "RouteFilter",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest"),
+            target = M.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilterRequest,
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationRequest"),
+    type = "structure",
+    members = {
+        BgpOptions = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput", "BgpOptions"),
+            type = "structure",
+            name = "BgpOptions",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest"),
+            target = M.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptionsRequest,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        VirtualEdgeNetworkGatewayRouteTableId = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput", "VirtualEdgeNetworkGatewayRouteTableId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        SecondarySubnetId = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput", "SecondarySubnetId"),
+            type = "string",
+            name = "SecondarySubnetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "TagSpecification" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter"),
+    type = "structure",
+    members = {
+        MaxPrefixLength = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter", "MaxPrefixLength"),
+            type = "integer",
+            name = "MaxPrefixLength",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "maxPrefixLength" },
+                [traits.EC2_QUERY_NAME] = { name = "MaxPrefixLength" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions"),
+    type = "structure",
+    members = {
+        RoutePropagationEnabled = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions", "RoutePropagationEnabled"),
+            type = "boolean",
+            name = "RoutePropagationEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "routePropagationEnabled" },
+                [traits.EC2_QUERY_NAME] = { name = "RoutePropagationEnabled" },
+            },
+        }),
+        RouteFilter = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions", "RouteFilter"),
+            type = "structure",
+            name = "RouteFilter",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter"),
+            target = M.VirtualEdgeNetworkGatewayRouteTableAssociationRouteFilter,
+            traits = {
+                [traits.XML_NAME] = { name = "routeFilter" },
+                [traits.EC2_QUERY_NAME] = { name = "RouteFilter" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteTableAssociation = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableAssociationId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "VirtualEdgeNetworkGatewayRouteTableAssociationId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableAssociationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableAssociationId" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableAssociationId" },
+            },
+        }),
+        VirtualEdgeNetworkGatewayRouteTableAssociationArn = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "VirtualEdgeNetworkGatewayRouteTableAssociationArn"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableAssociationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableAssociationArn" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableAssociationArn" },
+            },
+        }),
+        VirtualEdgeNetworkGatewayRouteTableId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "VirtualEdgeNetworkGatewayRouteTableId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableId" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableId" },
+            },
+        }),
+        SecondarySubnetId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "SecondarySubnetId"),
+            type = "string",
+            name = "SecondarySubnetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondarySubnetId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondarySubnetId" },
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ownerId" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        BgpOptions = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "BgpOptions"),
+            type = "structure",
+            name = "BgpOptions",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions"),
+            target = M.VirtualEdgeNetworkGatewayRouteTableAssociationBgpOptions,
+            traits = {
+                [traits.XML_NAME] = { name = "bgpOptions" },
+                [traits.EC2_QUERY_NAME] = { name = "BgpOptions" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "stateReason" },
+                [traits.EC2_QUERY_NAME] = { name = "StateReason" },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "tagSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TagSet" },
+            },
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableAssociation = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput", "VirtualEdgeNetworkGatewayRouteTableAssociation"),
+            type = "structure",
+            name = "VirtualEdgeNetworkGatewayRouteTableAssociation",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation"),
+            target = M.VirtualEdgeNetworkGatewayRouteTableAssociation,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableAssociation" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableAssociation" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest"),
+    type = "structure",
+    members = {
+        Duration = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest", "Duration"),
+            type = "integer",
+            name = "Duration",
+            target_id = prelude.Integer.id,
+        }),
+        Multiplier = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest", "Multiplier"),
+            type = "integer",
+            name = "Multiplier",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest"),
+    type = "structure",
+    members = {
+        PeerAsn = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest", "PeerAsn"),
+            type = "long",
+            name = "PeerAsn",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PeerLivenessDetection = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest", "PeerLivenessDetection"),
+            type = "string",
+            name = "PeerLivenessDetection",
+            target_id = prelude.String.id,
+        }),
+        BfdConfiguration = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest", "BfdConfiguration"),
+            type = "structure",
+            name = "BfdConfiguration",
+            target_id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest"),
+            target = M.VirtualEdgeNetworkRouteServerPeerBfdConfigurationRequest,
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkRouteServerPeerInput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        AmazonSideAsn = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerInput", "AmazonSideAsn"),
+            type = "long",
+            name = "AmazonSideAsn",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BgpOptions = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerInput", "BgpOptions"),
+            type = "structure",
+            name = "BgpOptions",
+            target_id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest"),
+            target = M.VirtualEdgeNetworkRouteServerPeerBgpOptionsRequest,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Ipv4PeerAddressRange = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerInput", "Ipv4PeerAddressRange"),
+            type = "string",
+            name = "Ipv4PeerAddressRange",
+            target_id = prelude.String.id,
+        }),
+        Ipv6PeerAddressRange = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerInput", "Ipv6PeerAddressRange"),
+            type = "string",
+            name = "Ipv6PeerAddressRange",
+            target_id = prelude.String.id,
+        }),
+        SecondarySubnetId = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerInput", "SecondarySubnetId"),
+            type = "string",
+            name = "SecondarySubnetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagSpecifications = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerInput", "TagSpecifications"),
+            type = "list",
+            name = "TagSpecifications",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "TagSpecification" },
+            },
+        }),
+        RouteServerEndpoint = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerInput", "RouteServerEndpoint"),
+            type = "string",
+            name = "RouteServerEndpoint",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkRouteServerPeerBfdConfiguration = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBfdConfiguration"),
+    type = "structure",
+    members = {
+        Duration = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBfdConfiguration", "Duration"),
+            type = "integer",
+            name = "Duration",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "duration" },
+                [traits.EC2_QUERY_NAME] = { name = "Duration" },
+            },
+        }),
+        Multiplier = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBfdConfiguration", "Multiplier"),
+            type = "integer",
+            name = "Multiplier",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "multiplier" },
+                [traits.EC2_QUERY_NAME] = { name = "Multiplier" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkRouteServerPeerBgpOptions = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptions"),
+    type = "structure",
+    members = {
+        PeerAsn = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptions", "PeerAsn"),
+            type = "long",
+            name = "PeerAsn",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.XML_NAME] = { name = "peerAsn" },
+                [traits.EC2_QUERY_NAME] = { name = "PeerAsn" },
+            },
+        }),
+        PeerLivenessDetection = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptions", "PeerLivenessDetection"),
+            type = "string",
+            name = "PeerLivenessDetection",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "peerLivenessDetection" },
+                [traits.EC2_QUERY_NAME] = { name = "PeerLivenessDetection" },
+            },
+        }),
+        BfdConfiguration = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptions", "BfdConfiguration"),
+            type = "structure",
+            name = "BfdConfiguration",
+            target_id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBfdConfiguration"),
+            target = M.VirtualEdgeNetworkRouteServerPeerBfdConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "bfdConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "BfdConfiguration" },
+            },
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkRouteServerPeer = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkRouteServerPeerId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "VirtualEdgeNetworkRouteServerPeerId"),
+            type = "string",
+            name = "VirtualEdgeNetworkRouteServerPeerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkRouteServerPeerId" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkRouteServerPeerId" },
+            },
+        }),
+        VirtualEdgeNetworkRouteServerPeerArn = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "VirtualEdgeNetworkRouteServerPeerArn"),
+            type = "string",
+            name = "VirtualEdgeNetworkRouteServerPeerArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkRouteServerPeerArn" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkRouteServerPeerArn" },
+            },
+        }),
+        SecondarySubnetId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "SecondarySubnetId"),
+            type = "string",
+            name = "SecondarySubnetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "secondarySubnetId" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondarySubnetId" },
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ownerId" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        AmazonSideAsn = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "AmazonSideAsn"),
+            type = "long",
+            name = "AmazonSideAsn",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.XML_NAME] = { name = "amazonSideAsn" },
+                [traits.EC2_QUERY_NAME] = { name = "AmazonSideAsn" },
+            },
+        }),
+        Ipv4PeerAddressRange = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "Ipv4PeerAddressRange"),
+            type = "string",
+            name = "Ipv4PeerAddressRange",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv4PeerAddressRange" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv4PeerAddressRange" },
+            },
+        }),
+        Ipv6PeerAddressRange = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "Ipv6PeerAddressRange"),
+            type = "string",
+            name = "Ipv6PeerAddressRange",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6PeerAddressRange" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6PeerAddressRange" },
+            },
+        }),
+        BgpOptions = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "BgpOptions"),
+            type = "structure",
+            name = "BgpOptions",
+            target_id = id.from(_N, "VirtualEdgeNetworkRouteServerPeerBgpOptions"),
+            target = M.VirtualEdgeNetworkRouteServerPeerBgpOptions,
+            traits = {
+                [traits.XML_NAME] = { name = "bgpOptions" },
+                [traits.EC2_QUERY_NAME] = { name = "BgpOptions" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
+            },
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "stateReason" },
+                [traits.EC2_QUERY_NAME] = { name = "StateReason" },
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "tagSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TagSet" },
+            },
+        }),
+        RouteServerEndpoint = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer", "RouteServerEndpoint"),
+            type = "string",
+            name = "RouteServerEndpoint",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "routeServerEndpoint" },
+                [traits.EC2_QUERY_NAME] = { name = "RouteServerEndpoint" },
+            },
+        }),
+    },
+})
+
+M.CreateVirtualEdgeNetworkRouteServerPeerOutput = schema.new({
+    id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkRouteServerPeer = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerOutput", "VirtualEdgeNetworkRouteServerPeer"),
+            type = "structure",
+            name = "VirtualEdgeNetworkRouteServerPeer",
+            target_id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer"),
+            target = M.VirtualEdgeNetworkRouteServerPeer,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkRouteServerPeer" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkRouteServerPeer" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateVirtualEdgeNetworkRouteServerPeerOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
 M.CreateVolumeInput = schema.new({
     id = id.from(_N, "CreateVolumeRequest"),
     type = "structure",
@@ -41241,6 +44447,19 @@ M.CreateVolumeInput = schema.new({
             name = "Operator",
             target_id = id.from(_N, "OperatorRequest"),
             target = M.OperatorRequest,
+        }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "CreateVolumeInput", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationRequest"),
+            target = M.MultiAvailabilityZoneVolumeConfigurationRequest,
+        }),
+        TrimOnAttach = schema.new({
+            id = id.from(_N, "CreateVolumeInput", "TrimOnAttach"),
+            type = "string",
+            name = "TrimOnAttach",
+            target_id = prelude.String.id,
         }),
         DryRun = schema.new({
             id = id.from(_N, "CreateVolumeInput", "DryRun"),
@@ -41399,6 +44618,27 @@ M.CreateVolumeOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "ownerId" },
                 [traits.EC2_QUERY_NAME] = { name = "OwnerId" },
+            },
+        }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "CreateVolumeOutput", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+            target = M.MultiAvailabilityZoneVolumeConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "multiAvailabilityZoneConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "MultiAvailabilityZoneConfiguration" },
+            },
+        }),
+        TrimOnAttach = schema.new({
+            id = id.from(_N, "CreateVolumeOutput", "TrimOnAttach"),
+            type = "string",
+            name = "TrimOnAttach",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "trimOnAttach" },
+                [traits.EC2_QUERY_NAME] = { name = "TrimOnAttach" },
             },
         }),
         VolumeId = schema.new({
@@ -43147,6 +46387,25 @@ M.CreateVpcEndpointServiceConfigurationOutput = schema.new({
     },
 })
 
+M.CreatePeeringConnectionOptionsRequest = schema.new({
+    id = id.from(_N, "CreatePeeringConnectionOptionsRequest"),
+    type = "structure",
+    members = {
+        AllowMultipathResilience = schema.new({
+            id = id.from(_N, "CreatePeeringConnectionOptionsRequest", "AllowMultipathResilience"),
+            type = "boolean",
+            name = "AllowMultipathResilience",
+            target_id = prelude.Boolean.id,
+        }),
+        MultipathResilienceMode = schema.new({
+            id = id.from(_N, "CreatePeeringConnectionOptionsRequest", "MultipathResilienceMode"),
+            type = "string",
+            name = "MultipathResilienceMode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CreateVpcPeeringConnectionInput = schema.new({
     id = id.from(_N, "CreateVpcPeeringConnectionRequest"),
     type = "structure",
@@ -43166,6 +46425,13 @@ M.CreateVpcPeeringConnectionInput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "TagSpecification" },
             },
+        }),
+        RequesterPeeringConnectionOptions = schema.new({
+            id = id.from(_N, "CreateVpcPeeringConnectionInput", "RequesterPeeringConnectionOptions"),
+            type = "structure",
+            name = "RequesterPeeringConnectionOptions",
+            target_id = id.from(_N, "CreatePeeringConnectionOptionsRequest"),
+            target = M.CreatePeeringConnectionOptionsRequest,
         }),
         DryRun = schema.new({
             id = id.from(_N, "CreateVpcPeeringConnectionInput", "DryRun"),
@@ -43653,6 +46919,26 @@ M.VpnTunnelOptionsSpecification = schema.new({
             type = "boolean",
             name = "EnableTunnelLifecycleControl",
             target_id = prelude.Boolean.id,
+        }),
+        Phase1AdditionalKeyExchanges = schema.new({
+            id = id.from(_N, "VpnTunnelOptionsSpecification", "Phase1AdditionalKeyExchanges"),
+            type = "list",
+            name = "Phase1AdditionalKeyExchanges",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VpnAdditionalKeyExchangeRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Phase1AdditionalKeyExchange" },
+            },
+        }),
+        Phase2AdditionalKeyExchanges = schema.new({
+            id = id.from(_N, "VpnTunnelOptionsSpecification", "Phase2AdditionalKeyExchanges"),
+            type = "list",
+            name = "Phase2AdditionalKeyExchanges",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VpnAdditionalKeyExchangeRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Phase2AdditionalKeyExchange" },
+            },
         }),
     },
 })
@@ -44239,6 +47525,28 @@ M.TunnelOption = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "enableTunnelLifecycleControl" },
                 [traits.EC2_QUERY_NAME] = { name = "EnableTunnelLifecycleControl" },
+            },
+        }),
+        Phase1AdditionalKeyExchanges = schema.new({
+            id = id.from(_N, "TunnelOption", "Phase1AdditionalKeyExchanges"),
+            type = "list",
+            name = "Phase1AdditionalKeyExchanges",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VpnAdditionalKeyExchange, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "phase1AdditionalKeyExchangeSet" },
+                [traits.EC2_QUERY_NAME] = { name = "Phase1AdditionalKeyExchangeSet" },
+            },
+        }),
+        Phase2AdditionalKeyExchanges = schema.new({
+            id = id.from(_N, "TunnelOption", "Phase2AdditionalKeyExchanges"),
+            type = "list",
+            name = "Phase2AdditionalKeyExchanges",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VpnAdditionalKeyExchange, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "phase2AdditionalKeyExchangeSet" },
+                [traits.EC2_QUERY_NAME] = { name = "Phase2AdditionalKeyExchangeSet" },
             },
         }),
     },
@@ -47614,6 +50922,193 @@ M.DeleteSecondaryNetworkOutput = schema.new({
     },
 })
 
+M.DeleteSecondaryNetworkAclInput = schema.new({
+    id = id.from(_N, "DeleteSecondaryNetworkAclRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        SecondaryNetworkAclId = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclInput", "SecondaryNetworkAclId"),
+            type = "string",
+            name = "SecondaryNetworkAclId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteSecondaryNetworkAclOutput = schema.new({
+    id = id.from(_N, "DeleteSecondaryNetworkAclResult"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAcl = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclOutput", "SecondaryNetworkAcl"),
+            type = "structure",
+            name = "SecondaryNetworkAcl",
+            target_id = id.from(_N, "SecondaryNetworkAcl"),
+            target = M.SecondaryNetworkAcl,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAcl" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAcl" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.DeleteSecondaryNetworkAclAssociationInput = schema.new({
+    id = id.from(_N, "DeleteSecondaryNetworkAclAssociationRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclAssociationInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclAssociationInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        SecondaryNetworkAclAssociationId = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclAssociationInput", "SecondaryNetworkAclAssociationId"),
+            type = "string",
+            name = "SecondaryNetworkAclAssociationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteSecondaryNetworkAclAssociationOutput = schema.new({
+    id = id.from(_N, "DeleteSecondaryNetworkAclAssociationResult"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAclAssociation = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclAssociationOutput", "SecondaryNetworkAclAssociation"),
+            type = "structure",
+            name = "SecondaryNetworkAclAssociation",
+            target_id = id.from(_N, "SecondaryNetworkAclAssociation"),
+            target = M.SecondaryNetworkAclAssociation,
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclAssociation" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclAssociation" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclAssociationOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.SecondaryNetworkAclEntryKeyRequest = schema.new({
+    id = id.from(_N, "SecondaryNetworkAclEntryKeyRequest"),
+    type = "structure",
+    members = {
+        Direction = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryKeyRequest", "Direction"),
+            type = "string",
+            name = "Direction",
+            target_id = prelude.String.id,
+        }),
+        RuleNumber = schema.new({
+            id = id.from(_N, "SecondaryNetworkAclEntryKeyRequest", "RuleNumber"),
+            type = "integer",
+            name = "RuleNumber",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.DeleteSecondaryNetworkAclEntriesInput = schema.new({
+    id = id.from(_N, "DeleteSecondaryNetworkAclEntriesRequest"),
+    type = "structure",
+    members = {
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclEntriesInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Entries = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclEntriesInput", "Entries"),
+            type = "list",
+            name = "Entries",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SecondaryNetworkAclEntryKeyRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Entry" },
+            },
+        }),
+        SecondaryNetworkAclId = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclEntriesInput", "SecondaryNetworkAclId"),
+            type = "string",
+            name = "SecondaryNetworkAclId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteSecondaryNetworkAclEntriesOutput = schema.new({
+    id = id.from(_N, "DeleteSecondaryNetworkAclEntriesResult"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAclEntries = schema.new({
+            id = id.from(_N, "DeleteSecondaryNetworkAclEntriesOutput", "SecondaryNetworkAclEntries"),
+            type = "list",
+            name = "SecondaryNetworkAclEntries",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SecondaryNetworkAclEntry, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclEntrySet" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclEntrySet" },
+            },
+        }),
+    },
+})
+
 M.DeleteSecondarySubnetInput = schema.new({
     id = id.from(_N, "DeleteSecondarySubnetRequest"),
     type = "structure",
@@ -48909,6 +52404,354 @@ M.DeleteVerifiedAccessTrustProviderOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "verifiedAccessTrustProvider" },
                 [traits.EC2_QUERY_NAME] = { name = "VerifiedAccessTrustProvider" },
+            },
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayInput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        VirtualEdgeNetworkGatewayId = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayInput", "VirtualEdgeNetworkGatewayId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayOutput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGateway = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayOutput", "VirtualEdgeNetworkGateway"),
+            type = "structure",
+            name = "VirtualEdgeNetworkGateway",
+            target_id = id.from(_N, "VirtualEdgeNetworkGateway"),
+            target = M.VirtualEdgeNetworkGateway,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGateway" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGateway" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayId = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "VirtualEdgeNetworkGatewayId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Ipv4CidrBlock = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "Ipv4CidrBlock"),
+            type = "string",
+            name = "Ipv4CidrBlock",
+            target_id = prelude.String.id,
+        }),
+        Ipv6CidrBlock = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput", "Ipv6CidrBlock"),
+            type = "string",
+            name = "Ipv6CidrBlock",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayAllowedAdvertisement = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput", "VirtualEdgeNetworkGatewayAllowedAdvertisement"),
+            type = "structure",
+            name = "VirtualEdgeNetworkGatewayAllowedAdvertisement",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayAllowedAdvertisement"),
+            target = M.VirtualEdgeNetworkGatewayAllowedAdvertisement,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayAllowedAdvertisement" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayAllowedAdvertisement" },
+            },
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayRoutesInput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRoutesRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableId = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRoutesInput", "VirtualEdgeNetworkGatewayRouteTableId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRoutesInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Ipv4DestinationCidrBlocks = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRoutesInput", "Ipv4DestinationCidrBlocks"),
+            type = "list",
+            name = "Ipv4DestinationCidrBlocks",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Ipv4DestinationCidrBlock" },
+            },
+        }),
+        Ipv6DestinationCidrBlocks = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRoutesInput", "Ipv6DestinationCidrBlocks"),
+            type = "list",
+            name = "Ipv6DestinationCidrBlocks",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Ipv6DestinationCidrBlock" },
+            },
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayRoutesOutput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRoutesResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRoutes = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRoutesOutput", "VirtualEdgeNetworkGatewayRoutes"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayRoutes",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRoute, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteSet" },
+            },
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayRouteTableInput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        VirtualEdgeNetworkGatewayRouteTableId = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableInput", "VirtualEdgeNetworkGatewayRouteTableId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayRouteTableOutput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTable = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableOutput", "VirtualEdgeNetworkGatewayRouteTable"),
+            type = "structure",
+            name = "VirtualEdgeNetworkGatewayRouteTable",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTable"),
+            target = M.VirtualEdgeNetworkGatewayRouteTable,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTable" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTable" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableAssociationRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        VirtualEdgeNetworkGatewayRouteTableAssociationId = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput", "VirtualEdgeNetworkGatewayRouteTableAssociationId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableAssociationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableAssociationResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableAssociation = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput", "VirtualEdgeNetworkGatewayRouteTableAssociation"),
+            type = "structure",
+            name = "VirtualEdgeNetworkGatewayRouteTableAssociation",
+            target_id = id.from(_N, "VirtualEdgeNetworkGatewayRouteTableAssociation"),
+            target = M.VirtualEdgeNetworkGatewayRouteTableAssociation,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableAssociation" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableAssociation" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
+            },
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkRouteServerPeerInput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkRouteServerPeerRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkRouteServerPeerInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        VirtualEdgeNetworkRouteServerPeerId = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkRouteServerPeerInput", "VirtualEdgeNetworkRouteServerPeerId"),
+            type = "string",
+            name = "VirtualEdgeNetworkRouteServerPeerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkRouteServerPeerInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.DeleteVirtualEdgeNetworkRouteServerPeerOutput = schema.new({
+    id = id.from(_N, "DeleteVirtualEdgeNetworkRouteServerPeerResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkRouteServerPeer = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkRouteServerPeerOutput", "VirtualEdgeNetworkRouteServerPeer"),
+            type = "structure",
+            name = "VirtualEdgeNetworkRouteServerPeer",
+            target_id = id.from(_N, "VirtualEdgeNetworkRouteServerPeer"),
+            target = M.VirtualEdgeNetworkRouteServerPeer,
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkRouteServerPeer" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkRouteServerPeer" },
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteVirtualEdgeNetworkRouteServerPeerOutput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "clientToken" },
+                [traits.EC2_QUERY_NAME] = { name = "ClientToken" },
             },
         }),
     },
@@ -51863,6 +55706,19 @@ M.DescribeCapacityBlockExtensionOfferingsOutput = schema.new({
     },
 })
 
+M.CapacityBlockInstanceTypePreference = schema.new({
+    id = id.from(_N, "CapacityBlockInstanceTypePreference"),
+    type = "structure",
+    members = {
+        InstanceType = schema.new({
+            id = id.from(_N, "CapacityBlockInstanceTypePreference", "InstanceType"),
+            type = "string",
+            name = "InstanceType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DescribeCapacityBlockOfferingsInput = schema.new({
     id = id.from(_N, "DescribeCapacityBlockOfferingsRequest"),
     type = "structure",
@@ -51935,6 +55791,133 @@ M.DescribeCapacityBlockOfferingsInput = schema.new({
             type = "boolean",
             name = "AllAvailabilityZones",
             target_id = prelude.Boolean.id,
+        }),
+        InstanceTypePreferences = schema.new({
+            id = id.from(_N, "DescribeCapacityBlockOfferingsInput", "InstanceTypePreferences"),
+            type = "list",
+            name = "InstanceTypePreferences",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.CapacityBlockInstanceTypePreference, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "InstanceTypePreference" },
+            },
+        }),
+    },
+})
+
+M.CapacityBlockOfferingSegment = schema.new({
+    id = id.from(_N, "CapacityBlockOfferingSegment"),
+    type = "structure",
+    members = {
+        InstanceType = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "InstanceType"),
+            type = "string",
+            name = "InstanceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "instanceType" },
+                [traits.EC2_QUERY_NAME] = { name = "InstanceType" },
+            },
+        }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        InstanceCount = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "InstanceCount"),
+            type = "integer",
+            name = "InstanceCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "instanceCount" },
+                [traits.EC2_QUERY_NAME] = { name = "InstanceCount" },
+            },
+        }),
+        StartDate = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "StartDate"),
+            type = "timestamp",
+            name = "StartDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.XML_NAME] = { name = "startDate" },
+                [traits.EC2_QUERY_NAME] = { name = "StartDate" },
+            },
+        }),
+        EndDate = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "EndDate"),
+            type = "timestamp",
+            name = "EndDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.XML_NAME] = { name = "endDate" },
+                [traits.EC2_QUERY_NAME] = { name = "EndDate" },
+            },
+        }),
+        CapacityBlockDurationHours = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "CapacityBlockDurationHours"),
+            type = "integer",
+            name = "CapacityBlockDurationHours",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "capacityBlockDurationHours" },
+                [traits.EC2_QUERY_NAME] = { name = "CapacityBlockDurationHours" },
+            },
+        }),
+        CapacityBlockDurationMinutes = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "CapacityBlockDurationMinutes"),
+            type = "integer",
+            name = "CapacityBlockDurationMinutes",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "capacityBlockDurationMinutes" },
+                [traits.EC2_QUERY_NAME] = { name = "CapacityBlockDurationMinutes" },
+            },
+        }),
+        UpfrontFee = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "UpfrontFee"),
+            type = "string",
+            name = "UpfrontFee",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "upfrontFee" },
+                [traits.EC2_QUERY_NAME] = { name = "UpfrontFee" },
+            },
+        }),
+        CurrencyCode = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "CurrencyCode"),
+            type = "string",
+            name = "CurrencyCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "currencyCode" },
+                [traits.EC2_QUERY_NAME] = { name = "CurrencyCode" },
+            },
+        }),
+        ZoneType = schema.new({
+            id = id.from(_N, "CapacityBlockOfferingSegment", "ZoneType"),
+            type = "string",
+            name = "ZoneType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "zoneType" },
+                [traits.EC2_QUERY_NAME] = { name = "ZoneType" },
+            },
         }),
     },
 })
@@ -52081,6 +56064,17 @@ M.CapacityBlockOffering = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "zoneType" },
                 [traits.EC2_QUERY_NAME] = { name = "ZoneType" },
+            },
+        }),
+        CapacityBlockOfferingSegments = schema.new({
+            id = id.from(_N, "CapacityBlockOffering", "CapacityBlockOfferingSegments"),
+            type = "list",
+            name = "CapacityBlockOfferingSegments",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.CapacityBlockOfferingSegment, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "capacityBlockOfferingSegmentSet" },
+                [traits.EC2_QUERY_NAME] = { name = "CapacityBlockOfferingSegmentSet" },
             },
         }),
     },
@@ -61953,6 +65947,27 @@ M.EbsInstanceBlockDevice = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "EbsCardIndex" },
             },
         }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "EbsInstanceBlockDevice", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+            target = M.MultiAvailabilityZoneVolumeConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "multiAvailabilityZoneConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "MultiAvailabilityZoneConfiguration" },
+            },
+        }),
+        TrimState = schema.new({
+            id = id.from(_N, "EbsInstanceBlockDevice", "TrimState"),
+            type = "string",
+            name = "TrimState",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "trimState" },
+                [traits.EC2_QUERY_NAME] = { name = "TrimState" },
+            },
+        }),
     },
 })
 
@@ -63838,6 +67853,33 @@ M.InstanceSecondaryInterfaceAttachment = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "NetworkCardIndex" },
             },
         }),
+        EnaQueueCount = schema.new({
+            id = id.from(_N, "InstanceSecondaryInterfaceAttachment", "EnaQueueCount"),
+            type = "integer",
+            name = "EnaQueueCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "enaQueueCount" },
+                [traits.EC2_QUERY_NAME] = { name = "EnaQueueCount" },
+            },
+        }),
+    },
+})
+
+M.InstanceSecondaryInterfaceIpv6Address = schema.new({
+    id = id.from(_N, "InstanceSecondaryInterfaceIpv6Address"),
+    type = "structure",
+    members = {
+        Ipv6Address = schema.new({
+            id = id.from(_N, "InstanceSecondaryInterfaceIpv6Address", "Ipv6Address"),
+            type = "string",
+            name = "Ipv6Address",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6Address" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6Address" },
+            },
+        }),
     },
 })
 
@@ -63962,6 +68004,27 @@ M.InstanceSecondaryInterface = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "interfaceType" },
                 [traits.EC2_QUERY_NAME] = { name = "InterfaceType" },
+            },
+        }),
+        Ipv6Addresses = schema.new({
+            id = id.from(_N, "InstanceSecondaryInterface", "Ipv6Addresses"),
+            type = "list",
+            name = "Ipv6Addresses",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.InstanceSecondaryInterfaceIpv6Address, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6AddressSet" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6AddressSet" },
+            },
+        }),
+        VlanMode = schema.new({
+            id = id.from(_N, "InstanceSecondaryInterface", "VlanMode"),
+            type = "string",
+            name = "VlanMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "vlanMode" },
+                [traits.EC2_QUERY_NAME] = { name = "VlanMode" },
             },
         }),
     },
@@ -74124,6 +78187,16 @@ M.SecondaryInterfaceAttachment = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "DeviceIndex" },
             },
         }),
+        EnaQueueCount = schema.new({
+            id = id.from(_N, "SecondaryInterfaceAttachment", "EnaQueueCount"),
+            type = "integer",
+            name = "EnaQueueCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "enaQueueCount" },
+                [traits.EC2_QUERY_NAME] = { name = "EnaQueueCount" },
+            },
+        }),
         InstanceId = schema.new({
             id = id.from(_N, "SecondaryInterfaceAttachment", "InstanceId"),
             type = "string",
@@ -74162,6 +78235,23 @@ M.SecondaryInterfaceAttachment = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "status" },
                 [traits.EC2_QUERY_NAME] = { name = "Status" },
+            },
+        }),
+    },
+})
+
+M.SecondaryInterfaceIpv6Address = schema.new({
+    id = id.from(_N, "SecondaryInterfaceIpv6Address"),
+    type = "structure",
+    members = {
+        Ipv6Address = schema.new({
+            id = id.from(_N, "SecondaryInterfaceIpv6Address", "Ipv6Address"),
+            type = "string",
+            name = "Ipv6Address",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6Address" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6Address" },
             },
         }),
     },
@@ -74341,6 +78431,27 @@ M.SecondaryInterface = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "TagSet" },
             },
         }),
+        Ipv6Addresses = schema.new({
+            id = id.from(_N, "SecondaryInterface", "Ipv6Addresses"),
+            type = "list",
+            name = "Ipv6Addresses",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SecondaryInterfaceIpv6Address, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6AddressSet" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6AddressSet" },
+            },
+        }),
+        VlanMode = schema.new({
+            id = id.from(_N, "SecondaryInterface", "VlanMode"),
+            type = "string",
+            name = "VlanMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "vlanMode" },
+                [traits.EC2_QUERY_NAME] = { name = "VlanMode" },
+            },
+        }),
     },
 })
 
@@ -74361,6 +78472,215 @@ M.DescribeSecondaryInterfacesOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "DescribeSecondaryInterfacesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeSecondaryNetworkAclAssociationsInput = schema.new({
+    id = id.from(_N, "DescribeSecondaryNetworkAclAssociationsRequest"),
+    type = "structure",
+    members = {
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclAssociationsInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclAssociationsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclAssociationsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclAssociationsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        SecondaryNetworkAclAssociationIds = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclAssociationsInput", "SecondaryNetworkAclAssociationIds"),
+            type = "list",
+            name = "SecondaryNetworkAclAssociationIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "SecondaryNetworkAclAssociationId" },
+            },
+        }),
+    },
+})
+
+M.DescribeSecondaryNetworkAclAssociationsOutput = schema.new({
+    id = id.from(_N, "DescribeSecondaryNetworkAclAssociationsResult"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAclAssociations = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclAssociationsOutput", "SecondaryNetworkAclAssociations"),
+            type = "list",
+            name = "SecondaryNetworkAclAssociations",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SecondaryNetworkAclAssociation, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclAssociationSet" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclAssociationSet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclAssociationsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeSecondaryNetworkAclEntriesInput = schema.new({
+    id = id.from(_N, "DescribeSecondaryNetworkAclEntriesRequest"),
+    type = "structure",
+    members = {
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclEntriesInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclEntriesInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclEntriesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclEntriesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeSecondaryNetworkAclEntriesOutput = schema.new({
+    id = id.from(_N, "DescribeSecondaryNetworkAclEntriesResult"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAclEntries = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclEntriesOutput", "SecondaryNetworkAclEntries"),
+            type = "list",
+            name = "SecondaryNetworkAclEntries",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SecondaryNetworkAclEntry, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclEntrySet" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclEntrySet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclEntriesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeSecondaryNetworkAclsInput = schema.new({
+    id = id.from(_N, "DescribeSecondaryNetworkAclsRequest"),
+    type = "structure",
+    members = {
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclsInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        SecondaryNetworkAclIds = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclsInput", "SecondaryNetworkAclIds"),
+            type = "list",
+            name = "SecondaryNetworkAclIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "SecondaryNetworkAclId" },
+            },
+        }),
+    },
+})
+
+M.DescribeSecondaryNetworkAclsOutput = schema.new({
+    id = id.from(_N, "DescribeSecondaryNetworkAclsResult"),
+    type = "structure",
+    members = {
+        SecondaryNetworkAcls = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclsOutput", "SecondaryNetworkAcls"),
+            type = "list",
+            name = "SecondaryNetworkAcls",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.SecondaryNetworkAcl, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "secondaryNetworkAclSet" },
+                [traits.EC2_QUERY_NAME] = { name = "SecondaryNetworkAclSet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeSecondaryNetworkAclsOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -78906,162 +83226,6 @@ M.DescribeTransitGatewayAttachmentsInput = schema.new({
     },
 })
 
-M.TransitGatewayAttachmentAssociation = schema.new({
-    id = id.from(_N, "TransitGatewayAttachmentAssociation"),
-    type = "structure",
-    members = {
-        TransitGatewayRouteTableId = schema.new({
-            id = id.from(_N, "TransitGatewayAttachmentAssociation", "TransitGatewayRouteTableId"),
-            type = "string",
-            name = "TransitGatewayRouteTableId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "transitGatewayRouteTableId" },
-                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayRouteTableId" },
-            },
-        }),
-        TransitGatewayPolicyTableId = schema.new({
-            id = id.from(_N, "TransitGatewayAttachmentAssociation", "TransitGatewayPolicyTableId"),
-            type = "string",
-            name = "TransitGatewayPolicyTableId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "transitGatewayPolicyTableId" },
-                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayPolicyTableId" },
-            },
-        }),
-        State = schema.new({
-            id = id.from(_N, "TransitGatewayAttachmentAssociation", "State"),
-            type = "string",
-            name = "State",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "state" },
-                [traits.EC2_QUERY_NAME] = { name = "State" },
-            },
-        }),
-    },
-})
-
-M.TransitGatewayAttachment = schema.new({
-    id = id.from(_N, "TransitGatewayAttachment"),
-    type = "structure",
-    members = {
-        TransitGatewayAttachmentId = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "TransitGatewayAttachmentId"),
-            type = "string",
-            name = "TransitGatewayAttachmentId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "transitGatewayAttachmentId" },
-                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayAttachmentId" },
-            },
-        }),
-        TransitGatewayId = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "TransitGatewayId"),
-            type = "string",
-            name = "TransitGatewayId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "transitGatewayId" },
-                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayId" },
-            },
-        }),
-        TransitGatewayOwnerId = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "TransitGatewayOwnerId"),
-            type = "string",
-            name = "TransitGatewayOwnerId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "transitGatewayOwnerId" },
-                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayOwnerId" },
-            },
-        }),
-        ResourceOwnerId = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "ResourceOwnerId"),
-            type = "string",
-            name = "ResourceOwnerId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "resourceOwnerId" },
-                [traits.EC2_QUERY_NAME] = { name = "ResourceOwnerId" },
-            },
-        }),
-        ResourceType = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "ResourceType"),
-            type = "string",
-            name = "ResourceType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "resourceType" },
-                [traits.EC2_QUERY_NAME] = { name = "ResourceType" },
-            },
-        }),
-        ResourceId = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "ResourceId"),
-            type = "string",
-            name = "ResourceId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "resourceId" },
-                [traits.EC2_QUERY_NAME] = { name = "ResourceId" },
-            },
-        }),
-        State = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "State"),
-            type = "string",
-            name = "State",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "state" },
-                [traits.EC2_QUERY_NAME] = { name = "State" },
-            },
-        }),
-        Association = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "Association"),
-            type = "structure",
-            name = "Association",
-            target_id = id.from(_N, "TransitGatewayAttachmentAssociation"),
-            target = M.TransitGatewayAttachmentAssociation,
-            traits = {
-                [traits.XML_NAME] = { name = "association" },
-                [traits.EC2_QUERY_NAME] = { name = "Association" },
-            },
-        }),
-        CreationTime = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "CreationTime"),
-            type = "timestamp",
-            name = "CreationTime",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.XML_NAME] = { name = "creationTime" },
-                [traits.EC2_QUERY_NAME] = { name = "CreationTime" },
-            },
-        }),
-        Tags = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "Tags"),
-            type = "list",
-            name = "Tags",
-            target_id = prelude.Document.id,
-            list_member = schema.new({ type = "structure", target = M.Tag, traits = { [traits.XML_NAME] = { name = "item" } } }),
-            traits = {
-                [traits.XML_NAME] = { name = "tagSet" },
-                [traits.EC2_QUERY_NAME] = { name = "TagSet" },
-            },
-        }),
-        NatGatewaySupport = schema.new({
-            id = id.from(_N, "TransitGatewayAttachment", "NatGatewaySupport"),
-            type = "string",
-            name = "NatGatewaySupport",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.XML_NAME] = { name = "natGatewaySupport" },
-                [traits.EC2_QUERY_NAME] = { name = "NatGatewaySupport" },
-            },
-        }),
-    },
-})
-
 M.DescribeTransitGatewayAttachmentsOutput = schema.new({
     id = id.from(_N, "DescribeTransitGatewayAttachmentsResult"),
     type = "structure",
@@ -80568,6 +84732,804 @@ M.DescribeVerifiedAccessTrustProvidersOutput = schema.new({
     },
 })
 
+M.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsRequest"),
+    type = "structure",
+    members = {
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayAllowedAdvertisements = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput", "VirtualEdgeNetworkGatewayAllowedAdvertisements"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayAllowedAdvertisements",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayAllowedAdvertisement, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayAllowedAdvertisementSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayAllowedAdvertisementSet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRoutesInput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRoutesRequest"),
+    type = "structure",
+    members = {
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRoutesInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRoutesInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRoutesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRoutesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRoutesOutput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRoutesResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRoutes = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRoutesOutput", "VirtualEdgeNetworkGatewayRoutes"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayRoutes",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRoute, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteSet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRoutesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableAssociationIds = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput", "VirtualEdgeNetworkGatewayRouteTableAssociationIds"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayRouteTableAssociationIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableAssociationId" },
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableAssociations = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput", "VirtualEdgeNetworkGatewayRouteTableAssociations"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayRouteTableAssociations",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRouteTableAssociation, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableAssociationSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableAssociationSet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTableFibInput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableFibRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableId = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableFibInput", "VirtualEdgeNetworkGatewayRouteTableId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableFibInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableFibInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableFibInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableFibInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteFibEntry = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteFibEntry"),
+    type = "structure",
+    members = {
+        Ipv4DestinationCidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteFibEntry", "Ipv4DestinationCidrBlock"),
+            type = "string",
+            name = "Ipv4DestinationCidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv4DestinationCidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv4DestinationCidrBlock" },
+            },
+        }),
+        Ipv6DestinationCidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteFibEntry", "Ipv6DestinationCidrBlock"),
+            type = "string",
+            name = "Ipv6DestinationCidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6DestinationCidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6DestinationCidrBlock" },
+            },
+        }),
+        TargetType = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteFibEntry", "TargetType"),
+            type = "string",
+            name = "TargetType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "targetType" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetType" },
+            },
+        }),
+        Targets = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteFibEntry", "Targets"),
+            type = "list",
+            name = "Targets",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRouteTarget, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "targetSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetSet" },
+            },
+        }),
+        Mtu = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteFibEntry", "Mtu"),
+            type = "integer",
+            name = "Mtu",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "mtu" },
+                [traits.EC2_QUERY_NAME] = { name = "Mtu" },
+            },
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableFibResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRoutes = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput", "VirtualEdgeNetworkGatewayRoutes"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayRoutes",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRouteFibEntry, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteSet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTableRibInput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableRibRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableId = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableRibInput", "VirtualEdgeNetworkGatewayRouteTableId"),
+            type = "string",
+            name = "VirtualEdgeNetworkGatewayRouteTableId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableRibInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableRibInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableRibInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableRibInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.VirtualEdgeNetworkGatewayRouteRibEntry = schema.new({
+    id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry"),
+    type = "structure",
+    members = {
+        Ipv4DestinationCidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "Ipv4DestinationCidrBlock"),
+            type = "string",
+            name = "Ipv4DestinationCidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv4DestinationCidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv4DestinationCidrBlock" },
+            },
+        }),
+        Ipv6DestinationCidrBlock = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "Ipv6DestinationCidrBlock"),
+            type = "string",
+            name = "Ipv6DestinationCidrBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "ipv6DestinationCidrBlock" },
+                [traits.EC2_QUERY_NAME] = { name = "Ipv6DestinationCidrBlock" },
+            },
+        }),
+        TargetType = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "TargetType"),
+            type = "string",
+            name = "TargetType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "targetType" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetType" },
+            },
+        }),
+        Targets = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "Targets"),
+            type = "list",
+            name = "Targets",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRouteTarget, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "targetSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetSet" },
+            },
+        }),
+        AnnouncementTarget = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "AnnouncementTarget"),
+            type = "string",
+            name = "AnnouncementTarget",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "announcementTarget" },
+                [traits.EC2_QUERY_NAME] = { name = "AnnouncementTarget" },
+            },
+        }),
+        BorderScope = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "BorderScope"),
+            type = "string",
+            name = "BorderScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "borderScope" },
+                [traits.EC2_QUERY_NAME] = { name = "BorderScope" },
+            },
+        }),
+        InternetScope = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "InternetScope"),
+            type = "string",
+            name = "InternetScope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "internetScope" },
+                [traits.EC2_QUERY_NAME] = { name = "InternetScope" },
+            },
+        }),
+        PrependCount = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "PrependCount"),
+            type = "integer",
+            name = "PrependCount",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "prependCount" },
+                [traits.EC2_QUERY_NAME] = { name = "PrependCount" },
+            },
+        }),
+        RoutePreference = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "RoutePreference"),
+            type = "integer",
+            name = "RoutePreference",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "routePreference" },
+                [traits.EC2_QUERY_NAME] = { name = "RoutePreference" },
+            },
+        }),
+        Origin = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "Origin"),
+            type = "string",
+            name = "Origin",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "origin" },
+                [traits.EC2_QUERY_NAME] = { name = "Origin" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "status" },
+                [traits.EC2_QUERY_NAME] = { name = "Status" },
+            },
+        }),
+        AsPathLength = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "AsPathLength"),
+            type = "integer",
+            name = "AsPathLength",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "asPathLength" },
+                [traits.EC2_QUERY_NAME] = { name = "AsPathLength" },
+            },
+        }),
+        Med = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "Med"),
+            type = "integer",
+            name = "Med",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "med" },
+                [traits.EC2_QUERY_NAME] = { name = "Med" },
+            },
+        }),
+        LocalPref = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "LocalPref"),
+            type = "integer",
+            name = "LocalPref",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "localPref" },
+                [traits.EC2_QUERY_NAME] = { name = "LocalPref" },
+            },
+        }),
+        Mtu = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "Mtu"),
+            type = "integer",
+            name = "Mtu",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "mtu" },
+                [traits.EC2_QUERY_NAME] = { name = "Mtu" },
+            },
+        }),
+        Filtered = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "Filtered"),
+            type = "boolean",
+            name = "Filtered",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "filtered" },
+                [traits.EC2_QUERY_NAME] = { name = "Filtered" },
+            },
+        }),
+        FilteredReason = schema.new({
+            id = id.from(_N, "VirtualEdgeNetworkGatewayRouteRibEntry", "FilteredReason"),
+            type = "string",
+            name = "FilteredReason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "filteredReason" },
+                [traits.EC2_QUERY_NAME] = { name = "FilteredReason" },
+            },
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableRibResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRoutes = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput", "VirtualEdgeNetworkGatewayRoutes"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayRoutes",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRouteRibEntry, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteSet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTablesInput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTablesRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTableIds = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTablesInput", "VirtualEdgeNetworkGatewayRouteTableIds"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayRouteTableIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableId" },
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTablesInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTablesInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTablesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTablesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTablesOutput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTablesResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayRouteTables = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTablesOutput", "VirtualEdgeNetworkGatewayRouteTables"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayRouteTables",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGatewayRouteTable, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewayRouteTableSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewayRouteTableSet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewayRouteTablesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewaysInput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewaysRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGatewayIds = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewaysInput", "VirtualEdgeNetworkGatewayIds"),
+            type = "list",
+            name = "VirtualEdgeNetworkGatewayIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "VirtualEdgeNetworkGatewayId" },
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewaysInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewaysInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewaysInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewaysInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewaysOutput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkGatewaysResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkGateways = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewaysOutput", "VirtualEdgeNetworkGateways"),
+            type = "list",
+            name = "VirtualEdgeNetworkGateways",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkGateway, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkGatewaySet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkGatewaySet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkGatewaysOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkRouteServerPeersInput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkRouteServerPeersRequest"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkRouteServerPeerIds = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkRouteServerPeersInput", "VirtualEdgeNetworkRouteServerPeerIds"),
+            type = "list",
+            name = "VirtualEdgeNetworkRouteServerPeerIds",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "VirtualEdgeNetworkRouteServerPeerId" },
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkRouteServerPeersInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkRouteServerPeersInput", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.Filter, traits = { [traits.XML_NAME] = { name = "Filter" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Filter" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkRouteServerPeersInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkRouteServerPeersInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DescribeVirtualEdgeNetworkRouteServerPeersOutput = schema.new({
+    id = id.from(_N, "DescribeVirtualEdgeNetworkRouteServerPeersResult"),
+    type = "structure",
+    members = {
+        VirtualEdgeNetworkRouteServerPeers = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkRouteServerPeersOutput", "VirtualEdgeNetworkRouteServerPeers"),
+            type = "list",
+            name = "VirtualEdgeNetworkRouteServerPeers",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VirtualEdgeNetworkRouteServerPeer, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "virtualEdgeNetworkRouteServerPeerSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VirtualEdgeNetworkRouteServerPeerSet" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "DescribeVirtualEdgeNetworkRouteServerPeersOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "nextToken" },
+                [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
 M.DescribeVolumeAttributeInput = schema.new({
     id = id.from(_N, "DescribeVolumeAttributeRequest"),
     type = "structure",
@@ -80959,6 +85921,48 @@ M.VolumeModification = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "Operator" },
             },
         }),
+        OriginalMultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "VolumeModification", "OriginalMultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "OriginalMultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+            target = M.MultiAvailabilityZoneVolumeConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "originalMultiAvailabilityZoneConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "OriginalMultiAvailabilityZoneConfiguration" },
+            },
+        }),
+        TargetMultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "VolumeModification", "TargetMultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "TargetMultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+            target = M.MultiAvailabilityZoneVolumeConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "targetMultiAvailabilityZoneConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetMultiAvailabilityZoneConfiguration" },
+            },
+        }),
+        TargetTrimOnAttach = schema.new({
+            id = id.from(_N, "VolumeModification", "TargetTrimOnAttach"),
+            type = "string",
+            name = "TargetTrimOnAttach",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "targetTrimOnAttach" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetTrimOnAttach" },
+            },
+        }),
+        OriginalTrimOnAttach = schema.new({
+            id = id.from(_N, "VolumeModification", "OriginalTrimOnAttach"),
+            type = "string",
+            name = "OriginalTrimOnAttach",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "originalTrimOnAttach" },
+                [traits.EC2_QUERY_NAME] = { name = "OriginalTrimOnAttach" },
+            },
+        }),
     },
 })
 
@@ -81223,6 +86227,53 @@ M.InitializationStatusDetails = schema.new({
     },
 })
 
+M.MultiAvailabilityZoneStatusDetails = schema.new({
+    id = id.from(_N, "MultiAvailabilityZoneStatusDetails"),
+    type = "structure",
+    members = {
+        ReplicationDataState = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneStatusDetails", "ReplicationDataState"),
+            type = "string",
+            name = "ReplicationDataState",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "replicationDataState" },
+                [traits.EC2_QUERY_NAME] = { name = "ReplicationDataState" },
+            },
+        }),
+        FailoverReadiness = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneStatusDetails", "FailoverReadiness"),
+            type = "string",
+            name = "FailoverReadiness",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "failoverReadiness" },
+                [traits.EC2_QUERY_NAME] = { name = "FailoverReadiness" },
+            },
+        }),
+        CatchupProgress = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneStatusDetails", "CatchupProgress"),
+            type = "integer",
+            name = "CatchupProgress",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "catchupProgress" },
+                [traits.EC2_QUERY_NAME] = { name = "CatchupProgress" },
+            },
+        }),
+        CatchupTotalBytes = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneStatusDetails", "CatchupTotalBytes"),
+            type = "long",
+            name = "CatchupTotalBytes",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.XML_NAME] = { name = "catchupTotalBytes" },
+                [traits.EC2_QUERY_NAME] = { name = "CatchupTotalBytes" },
+            },
+        }),
+    },
+})
+
 M.VolumeStatusDetails = schema.new({
     id = id.from(_N, "VolumeStatusDetails"),
     type = "structure",
@@ -81386,6 +86437,17 @@ M.VolumeStatusItem = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "operator" },
                 [traits.EC2_QUERY_NAME] = { name = "Operator" },
+            },
+        }),
+        MultiAvailabilityZoneStatusDetails = schema.new({
+            id = id.from(_N, "VolumeStatusItem", "MultiAvailabilityZoneStatusDetails"),
+            type = "structure",
+            name = "MultiAvailabilityZoneStatusDetails",
+            target_id = id.from(_N, "MultiAvailabilityZoneStatusDetails"),
+            target = M.MultiAvailabilityZoneStatusDetails,
+            traits = {
+                [traits.XML_NAME] = { name = "multiAvailabilityZoneStatusDetails" },
+                [traits.EC2_QUERY_NAME] = { name = "MultiAvailabilityZoneStatusDetails" },
             },
         }),
     },
@@ -83650,6 +88712,36 @@ M.DetachVolumeOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "ebsCardIndex" },
                 [traits.EC2_QUERY_NAME] = { name = "EbsCardIndex" },
+            },
+        }),
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "DetachVolumeOutput", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "DetachVolumeOutput", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+        TrimState = schema.new({
+            id = id.from(_N, "DetachVolumeOutput", "TrimState"),
+            type = "string",
+            name = "TrimState",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "trimState" },
+                [traits.EC2_QUERY_NAME] = { name = "TrimState" },
             },
         }),
         VolumeId = schema.new({
@@ -88373,6 +93465,167 @@ M.ExportVerifiedAccessInstanceClientConfigurationOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "openVpnConfigurationSet" },
                 [traits.EC2_QUERY_NAME] = { name = "OpenVpnConfigurationSet" },
+            },
+        }),
+    },
+})
+
+M.FailoverVolumesInput = schema.new({
+    id = id.from(_N, "FailoverVolumesRequest"),
+    type = "structure",
+    members = {
+        VolumeId = schema.new({
+            id = id.from(_N, "FailoverVolumesInput", "VolumeId"),
+            type = "string",
+            name = "VolumeId",
+            target_id = prelude.String.id,
+        }),
+        InstanceId = schema.new({
+            id = id.from(_N, "FailoverVolumesInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+        }),
+        SourceActiveAvailabilityZone = schema.new({
+            id = id.from(_N, "FailoverVolumesInput", "SourceActiveAvailabilityZone"),
+            type = "string",
+            name = "SourceActiveAvailabilityZone",
+            target_id = prelude.String.id,
+        }),
+        SourceActiveAvailabilityZoneId = schema.new({
+            id = id.from(_N, "FailoverVolumesInput", "SourceActiveAvailabilityZoneId"),
+            type = "string",
+            name = "SourceActiveAvailabilityZoneId",
+            target_id = prelude.String.id,
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "FailoverVolumesInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.FailoverAvailabilityZone = schema.new({
+    id = id.from(_N, "FailoverAvailabilityZone"),
+    type = "structure",
+    members = {
+        AvailabilityZone = schema.new({
+            id = id.from(_N, "FailoverAvailabilityZone", "AvailabilityZone"),
+            type = "string",
+            name = "AvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZone" },
+            },
+        }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "FailoverAvailabilityZone", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "availabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "AvailabilityZoneId" },
+            },
+        }),
+    },
+})
+
+M.VolumeFailoverInfo = schema.new({
+    id = id.from(_N, "VolumeFailoverInfo"),
+    type = "structure",
+    members = {
+        VolumeId = schema.new({
+            id = id.from(_N, "VolumeFailoverInfo", "VolumeId"),
+            type = "string",
+            name = "VolumeId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "volumeId" },
+                [traits.EC2_QUERY_NAME] = { name = "VolumeId" },
+            },
+        }),
+        SourceActiveAvailabilityZone = schema.new({
+            id = id.from(_N, "VolumeFailoverInfo", "SourceActiveAvailabilityZone"),
+            type = "string",
+            name = "SourceActiveAvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "sourceActiveAvailabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "SourceActiveAvailabilityZone" },
+            },
+        }),
+        SourceActiveAvailabilityZoneId = schema.new({
+            id = id.from(_N, "VolumeFailoverInfo", "SourceActiveAvailabilityZoneId"),
+            type = "string",
+            name = "SourceActiveAvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "sourceActiveAvailabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "SourceActiveAvailabilityZoneId" },
+            },
+        }),
+        SourceStandbyAvailabilityZones = schema.new({
+            id = id.from(_N, "VolumeFailoverInfo", "SourceStandbyAvailabilityZones"),
+            type = "list",
+            name = "SourceStandbyAvailabilityZones",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.FailoverAvailabilityZone, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "sourceStandbyAvailabilityZoneSet" },
+                [traits.EC2_QUERY_NAME] = { name = "SourceStandbyAvailabilityZoneSet" },
+            },
+        }),
+        TargetActiveAvailabilityZone = schema.new({
+            id = id.from(_N, "VolumeFailoverInfo", "TargetActiveAvailabilityZone"),
+            type = "string",
+            name = "TargetActiveAvailabilityZone",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "targetActiveAvailabilityZone" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetActiveAvailabilityZone" },
+            },
+        }),
+        TargetActiveAvailabilityZoneId = schema.new({
+            id = id.from(_N, "VolumeFailoverInfo", "TargetActiveAvailabilityZoneId"),
+            type = "string",
+            name = "TargetActiveAvailabilityZoneId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "targetActiveAvailabilityZoneId" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetActiveAvailabilityZoneId" },
+            },
+        }),
+        TargetStandbyAvailabilityZones = schema.new({
+            id = id.from(_N, "VolumeFailoverInfo", "TargetStandbyAvailabilityZones"),
+            type = "list",
+            name = "TargetStandbyAvailabilityZones",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.FailoverAvailabilityZone, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "targetStandbyAvailabilityZoneSet" },
+                [traits.EC2_QUERY_NAME] = { name = "TargetStandbyAvailabilityZoneSet" },
+            },
+        }),
+    },
+})
+
+M.FailoverVolumesOutput = schema.new({
+    id = id.from(_N, "FailoverVolumesResult"),
+    type = "structure",
+    members = {
+        VolumeFailovers = schema.new({
+            id = id.from(_N, "FailoverVolumesOutput", "VolumeFailovers"),
+            type = "list",
+            name = "VolumeFailovers",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VolumeFailoverInfo, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "volumeFailoverSet" },
+                [traits.EC2_QUERY_NAME] = { name = "VolumeFailoverSet" },
             },
         }),
     },
@@ -99656,6 +104909,17 @@ M.VolumeRecycleBinInfo = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "RecycleBinExitTime" },
             },
         }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "VolumeRecycleBinInfo", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfiguration"),
+            target = M.MultiAvailabilityZoneVolumeConfiguration,
+            traits = {
+                [traits.XML_NAME] = { name = "multiAvailabilityZoneConfiguration" },
+                [traits.EC2_QUERY_NAME] = { name = "MultiAvailabilityZoneConfiguration" },
+            },
+        }),
     },
 })
 
@@ -104932,6 +110196,72 @@ M.ModifyTransitGatewayNetworkFunctionAttachmentOutput = schema.new({
     },
 })
 
+M.ModifyTransitGatewayPeeringAttachmentRequestOptions = schema.new({
+    id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentRequestOptions"),
+    type = "structure",
+    members = {
+        AllowMultipathResilience = schema.new({
+            id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentRequestOptions", "AllowMultipathResilience"),
+            type = "boolean",
+            name = "AllowMultipathResilience",
+            target_id = prelude.Boolean.id,
+        }),
+        MultipathResilienceMode = schema.new({
+            id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentRequestOptions", "MultipathResilienceMode"),
+            type = "string",
+            name = "MultipathResilienceMode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ModifyTransitGatewayPeeringAttachmentInput = schema.new({
+    id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentRequest"),
+    type = "structure",
+    members = {
+        TransitGatewayAttachmentId = schema.new({
+            id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentInput", "TransitGatewayAttachmentId"),
+            type = "string",
+            name = "TransitGatewayAttachmentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Options = schema.new({
+            id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentInput", "Options"),
+            type = "structure",
+            name = "Options",
+            target_id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentRequestOptions"),
+            target = M.ModifyTransitGatewayPeeringAttachmentRequestOptions,
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ModifyTransitGatewayPeeringAttachmentOutput = schema.new({
+    id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentResult"),
+    type = "structure",
+    members = {
+        TransitGatewayPeeringAttachment = schema.new({
+            id = id.from(_N, "ModifyTransitGatewayPeeringAttachmentOutput", "TransitGatewayPeeringAttachment"),
+            type = "structure",
+            name = "TransitGatewayPeeringAttachment",
+            target_id = id.from(_N, "TransitGatewayPeeringAttachment"),
+            target = M.TransitGatewayPeeringAttachment,
+            traits = {
+                [traits.XML_NAME] = { name = "transitGatewayPeeringAttachment" },
+                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayPeeringAttachment" },
+            },
+        }),
+    },
+})
+
 M.ModifyTransitGatewayPolicyTableEntryInput = schema.new({
     id = id.from(_N, "ModifyTransitGatewayPolicyTableEntryRequest"),
     type = "structure",
@@ -106044,6 +111374,35 @@ M.ModifyVerifiedAccessTrustProviderOutput = schema.new({
     },
 })
 
+M.MultiAvailabilityZoneVolumeConfigurationModifyRequest = schema.new({
+    id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationModifyRequest"),
+    type = "structure",
+    members = {
+        ConfigurationType = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationModifyRequest", "ConfigurationType"),
+            type = "string",
+            name = "ConfigurationType",
+            target_id = prelude.String.id,
+        }),
+        ForceDetachStandby = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationModifyRequest", "ForceDetachStandby"),
+            type = "boolean",
+            name = "ForceDetachStandby",
+            target_id = prelude.Boolean.id,
+        }),
+        StandbyAvailabilityZones = schema.new({
+            id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationModifyRequest", "StandbyAvailabilityZones"),
+            type = "list",
+            name = "StandbyAvailabilityZones",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.StandbyVolumeAvailabilityZoneRequest, traits = { [traits.XML_NAME] = { name = "StandbyAvailabilityZone" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "StandbyAvailabilityZone" },
+            },
+        }),
+    },
+})
+
 M.ModifyVolumeInput = schema.new({
     id = id.from(_N, "ModifyVolumeRequest"),
     type = "structure",
@@ -106092,6 +111451,19 @@ M.ModifyVolumeInput = schema.new({
             type = "boolean",
             name = "MultiAttachEnabled",
             target_id = prelude.Boolean.id,
+        }),
+        MultiAvailabilityZoneConfiguration = schema.new({
+            id = id.from(_N, "ModifyVolumeInput", "MultiAvailabilityZoneConfiguration"),
+            type = "structure",
+            name = "MultiAvailabilityZoneConfiguration",
+            target_id = id.from(_N, "MultiAvailabilityZoneVolumeConfigurationModifyRequest"),
+            target = M.MultiAvailabilityZoneVolumeConfigurationModifyRequest,
+        }),
+        TrimOnAttach = schema.new({
+            id = id.from(_N, "ModifyVolumeInput", "TrimOnAttach"),
+            type = "string",
+            name = "TrimOnAttach",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -106928,6 +112300,18 @@ M.PeeringConnectionOptionsRequest = schema.new({
             name = "AllowEgressFromLocalVpcToRemoteClassicLink",
             target_id = prelude.Boolean.id,
         }),
+        AllowMultipathResilience = schema.new({
+            id = id.from(_N, "PeeringConnectionOptionsRequest", "AllowMultipathResilience"),
+            type = "boolean",
+            name = "AllowMultipathResilience",
+            target_id = prelude.Boolean.id,
+        }),
+        MultipathResilienceMode = schema.new({
+            id = id.from(_N, "PeeringConnectionOptionsRequest", "MultipathResilienceMode"),
+            type = "string",
+            name = "MultipathResilienceMode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -106999,6 +112383,26 @@ M.PeeringConnectionOptions = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "allowEgressFromLocalVpcToRemoteClassicLink" },
                 [traits.EC2_QUERY_NAME] = { name = "AllowEgressFromLocalVpcToRemoteClassicLink" },
+            },
+        }),
+        AllowMultipathResilience = schema.new({
+            id = id.from(_N, "PeeringConnectionOptions", "AllowMultipathResilience"),
+            type = "boolean",
+            name = "AllowMultipathResilience",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "allowMultipathResilience" },
+                [traits.EC2_QUERY_NAME] = { name = "AllowMultipathResilience" },
+            },
+        }),
+        MultipathResilienceMode = schema.new({
+            id = id.from(_N, "PeeringConnectionOptions", "MultipathResilienceMode"),
+            type = "string",
+            name = "MultipathResilienceMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "multipathResilienceMode" },
+                [traits.EC2_QUERY_NAME] = { name = "MultipathResilienceMode" },
             },
         }),
     },
@@ -107410,6 +112814,26 @@ M.ModifyVpnTunnelOptionsSpecification = schema.new({
             type = "boolean",
             name = "EnableTunnelLifecycleControl",
             target_id = prelude.Boolean.id,
+        }),
+        Phase1AdditionalKeyExchanges = schema.new({
+            id = id.from(_N, "ModifyVpnTunnelOptionsSpecification", "Phase1AdditionalKeyExchanges"),
+            type = "list",
+            name = "Phase1AdditionalKeyExchanges",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VpnAdditionalKeyExchangeRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Phase1AdditionalKeyExchange" },
+            },
+        }),
+        Phase2AdditionalKeyExchanges = schema.new({
+            id = id.from(_N, "ModifyVpnTunnelOptionsSpecification", "Phase2AdditionalKeyExchanges"),
+            type = "list",
+            name = "Phase2AdditionalKeyExchanges",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.VpnAdditionalKeyExchangeRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Phase2AdditionalKeyExchange" },
+            },
         }),
     },
 })
@@ -108198,6 +113622,17 @@ M.PurchaseCapacityBlockOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "capacityBlockSet" },
                 [traits.EC2_QUERY_NAME] = { name = "CapacityBlockSet" },
+            },
+        }),
+        CapacityReservations = schema.new({
+            id = id.from(_N, "PurchaseCapacityBlockOutput", "CapacityReservations"),
+            type = "list",
+            name = "CapacityReservations",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.CapacityReservation, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "capacityReservationSet" },
+                [traits.EC2_QUERY_NAME] = { name = "CapacityReservationSet" },
             },
         }),
     },
@@ -109167,6 +114602,46 @@ M.RejectTransitGatewayPeeringAttachmentOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "transitGatewayPeeringAttachment" },
                 [traits.EC2_QUERY_NAME] = { name = "TransitGatewayPeeringAttachment" },
+            },
+        }),
+    },
+})
+
+M.RejectTransitGatewaySseConnectAttachmentInput = schema.new({
+    id = id.from(_N, "RejectTransitGatewaySseConnectAttachmentRequest"),
+    type = "structure",
+    members = {
+        TransitGatewayAttachmentId = schema.new({
+            id = id.from(_N, "RejectTransitGatewaySseConnectAttachmentInput", "TransitGatewayAttachmentId"),
+            type = "string",
+            name = "TransitGatewayAttachmentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "RejectTransitGatewaySseConnectAttachmentInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.RejectTransitGatewaySseConnectAttachmentOutput = schema.new({
+    id = id.from(_N, "RejectTransitGatewaySseConnectAttachmentResult"),
+    type = "structure",
+    members = {
+        TransitGatewayAttachment = schema.new({
+            id = id.from(_N, "RejectTransitGatewaySseConnectAttachmentOutput", "TransitGatewayAttachment"),
+            type = "structure",
+            name = "TransitGatewayAttachment",
+            target_id = id.from(_N, "TransitGatewayAttachment"),
+            target = M.TransitGatewayAttachment,
+            traits = {
+                [traits.XML_NAME] = { name = "transitGatewayAttachment" },
+                [traits.EC2_QUERY_NAME] = { name = "TransitGatewayAttachment" },
             },
         }),
     },
@@ -112137,6 +117612,19 @@ M.PrivateDnsNameOptionsRequest = schema.new({
     },
 })
 
+M.InstanceSecondaryInterfaceIpv6AddressRequest = schema.new({
+    id = id.from(_N, "InstanceSecondaryInterfaceIpv6AddressRequest"),
+    type = "structure",
+    members = {
+        Ipv6Address = schema.new({
+            id = id.from(_N, "InstanceSecondaryInterfaceIpv6AddressRequest", "Ipv6Address"),
+            type = "string",
+            name = "Ipv6Address",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.InstanceSecondaryInterfacePrivateIpAddressRequest = schema.new({
     id = id.from(_N, "InstanceSecondaryInterfacePrivateIpAddressRequest"),
     type = "structure",
@@ -112185,6 +117673,22 @@ M.InstanceSecondaryInterfaceSpecificationRequest = schema.new({
             name = "PrivateIpAddressCount",
             target_id = prelude.Integer.id,
         }),
+        Ipv6Addresses = schema.new({
+            id = id.from(_N, "InstanceSecondaryInterfaceSpecificationRequest", "Ipv6Addresses"),
+            type = "list",
+            name = "Ipv6Addresses",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.InstanceSecondaryInterfaceIpv6AddressRequest, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Ipv6Address" },
+            },
+        }),
+        Ipv6AddressCount = schema.new({
+            id = id.from(_N, "InstanceSecondaryInterfaceSpecificationRequest", "Ipv6AddressCount"),
+            type = "integer",
+            name = "Ipv6AddressCount",
+            target_id = prelude.Integer.id,
+        }),
         SecondarySubnetId = schema.new({
             id = id.from(_N, "InstanceSecondaryInterfaceSpecificationRequest", "SecondarySubnetId"),
             type = "string",
@@ -112202,6 +117706,18 @@ M.InstanceSecondaryInterfaceSpecificationRequest = schema.new({
             type = "integer",
             name = "NetworkCardIndex",
             target_id = prelude.Integer.id,
+        }),
+        EnaQueueCount = schema.new({
+            id = id.from(_N, "InstanceSecondaryInterfaceSpecificationRequest", "EnaQueueCount"),
+            type = "integer",
+            name = "EnaQueueCount",
+            target_id = prelude.Integer.id,
+        }),
+        VlanMode = schema.new({
+            id = id.from(_N, "InstanceSecondaryInterfaceSpecificationRequest", "VlanMode"),
+            type = "string",
+            name = "VlanMode",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -114813,6 +120329,17 @@ M.AcceptTransitGatewayPeeringAttachment = schema.operation({
     },
 })
 
+M.AcceptTransitGatewaySseConnectAttachment = schema.operation({
+    id = id.from("com.amazonaws.ec2", "AcceptTransitGatewaySseConnectAttachment"),
+    input = M.AcceptTransitGatewaySseConnectAttachmentInput,
+    output = M.AcceptTransitGatewaySseConnectAttachmentOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.AcceptTransitGatewayVpcAttachment = schema.operation({
     id = id.from("com.amazonaws.ec2", "AcceptTransitGatewayVpcAttachment"),
     input = M.AcceptTransitGatewayVpcAttachmentInput,
@@ -116243,6 +121770,39 @@ M.CreateSecondaryNetwork = schema.operation({
     },
 })
 
+M.CreateSecondaryNetworkAcl = schema.operation({
+    id = id.from("com.amazonaws.ec2", "CreateSecondaryNetworkAcl"),
+    input = M.CreateSecondaryNetworkAclInput,
+    output = M.CreateSecondaryNetworkAclOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateSecondaryNetworkAclAssociation = schema.operation({
+    id = id.from("com.amazonaws.ec2", "CreateSecondaryNetworkAclAssociation"),
+    input = M.CreateSecondaryNetworkAclAssociationInput,
+    output = M.CreateSecondaryNetworkAclAssociationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateSecondaryNetworkAclEntries = schema.operation({
+    id = id.from("com.amazonaws.ec2", "CreateSecondaryNetworkAclEntries"),
+    input = M.CreateSecondaryNetworkAclEntriesInput,
+    output = M.CreateSecondaryNetworkAclEntriesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateSecondarySubnet = schema.operation({
     id = id.from("com.amazonaws.ec2", "CreateSecondarySubnet"),
     input = M.CreateSecondarySubnetInput,
@@ -116588,6 +122148,72 @@ M.CreateVerifiedAccessTrustProvider = schema.operation({
     id = id.from("com.amazonaws.ec2", "CreateVerifiedAccessTrustProvider"),
     input = M.CreateVerifiedAccessTrustProviderInput,
     output = M.CreateVerifiedAccessTrustProviderOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateVirtualEdgeNetworkGateway = schema.operation({
+    id = id.from("com.amazonaws.ec2", "CreateVirtualEdgeNetworkGateway"),
+    input = M.CreateVirtualEdgeNetworkGatewayInput,
+    output = M.CreateVirtualEdgeNetworkGatewayOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayAllowedAdvertisement = schema.operation({
+    id = id.from("com.amazonaws.ec2", "CreateVirtualEdgeNetworkGatewayAllowedAdvertisement"),
+    input = M.CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput,
+    output = M.CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayRoutes = schema.operation({
+    id = id.from("com.amazonaws.ec2", "CreateVirtualEdgeNetworkGatewayRoutes"),
+    input = M.CreateVirtualEdgeNetworkGatewayRoutesInput,
+    output = M.CreateVirtualEdgeNetworkGatewayRoutesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayRouteTable = schema.operation({
+    id = id.from("com.amazonaws.ec2", "CreateVirtualEdgeNetworkGatewayRouteTable"),
+    input = M.CreateVirtualEdgeNetworkGatewayRouteTableInput,
+    output = M.CreateVirtualEdgeNetworkGatewayRouteTableOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateVirtualEdgeNetworkGatewayRouteTableAssociation = schema.operation({
+    id = id.from("com.amazonaws.ec2", "CreateVirtualEdgeNetworkGatewayRouteTableAssociation"),
+    input = M.CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput,
+    output = M.CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateVirtualEdgeNetworkRouteServerPeer = schema.operation({
+    id = id.from("com.amazonaws.ec2", "CreateVirtualEdgeNetworkRouteServerPeer"),
+    input = M.CreateVirtualEdgeNetworkRouteServerPeerInput,
+    output = M.CreateVirtualEdgeNetworkRouteServerPeerOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -117365,6 +122991,39 @@ M.DeleteSecondaryNetwork = schema.operation({
     },
 })
 
+M.DeleteSecondaryNetworkAcl = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DeleteSecondaryNetworkAcl"),
+    input = M.DeleteSecondaryNetworkAclInput,
+    output = M.DeleteSecondaryNetworkAclOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteSecondaryNetworkAclAssociation = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DeleteSecondaryNetworkAclAssociation"),
+    input = M.DeleteSecondaryNetworkAclAssociationInput,
+    output = M.DeleteSecondaryNetworkAclAssociationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteSecondaryNetworkAclEntries = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DeleteSecondaryNetworkAclEntries"),
+    input = M.DeleteSecondaryNetworkAclEntriesInput,
+    output = M.DeleteSecondaryNetworkAclEntriesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteSecondarySubnet = schema.operation({
     id = id.from("com.amazonaws.ec2", "DeleteSecondarySubnet"),
     input = M.DeleteSecondarySubnetInput,
@@ -117699,6 +123358,72 @@ M.DeleteVerifiedAccessTrustProvider = schema.operation({
     id = id.from("com.amazonaws.ec2", "DeleteVerifiedAccessTrustProvider"),
     input = M.DeleteVerifiedAccessTrustProviderInput,
     output = M.DeleteVerifiedAccessTrustProviderOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGateway = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DeleteVirtualEdgeNetworkGateway"),
+    input = M.DeleteVirtualEdgeNetworkGatewayInput,
+    output = M.DeleteVirtualEdgeNetworkGatewayOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement"),
+    input = M.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput,
+    output = M.DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayRoutes = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DeleteVirtualEdgeNetworkGatewayRoutes"),
+    input = M.DeleteVirtualEdgeNetworkGatewayRoutesInput,
+    output = M.DeleteVirtualEdgeNetworkGatewayRoutesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayRouteTable = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DeleteVirtualEdgeNetworkGatewayRouteTable"),
+    input = M.DeleteVirtualEdgeNetworkGatewayRouteTableInput,
+    output = M.DeleteVirtualEdgeNetworkGatewayRouteTableOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteVirtualEdgeNetworkGatewayRouteTableAssociation = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DeleteVirtualEdgeNetworkGatewayRouteTableAssociation"),
+    input = M.DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput,
+    output = M.DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteVirtualEdgeNetworkRouteServerPeer = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DeleteVirtualEdgeNetworkRouteServerPeer"),
+    input = M.DeleteVirtualEdgeNetworkRouteServerPeerInput,
+    output = M.DeleteVirtualEdgeNetworkRouteServerPeerOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -119389,6 +125114,39 @@ M.DescribeSecondaryInterfaces = schema.operation({
     },
 })
 
+M.DescribeSecondaryNetworkAclAssociations = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeSecondaryNetworkAclAssociations"),
+    input = M.DescribeSecondaryNetworkAclAssociationsInput,
+    output = M.DescribeSecondaryNetworkAclAssociationsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeSecondaryNetworkAclEntries = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeSecondaryNetworkAclEntries"),
+    input = M.DescribeSecondaryNetworkAclEntriesInput,
+    output = M.DescribeSecondaryNetworkAclEntriesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeSecondaryNetworkAcls = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeSecondaryNetworkAcls"),
+    input = M.DescribeSecondaryNetworkAclsInput,
+    output = M.DescribeSecondaryNetworkAclsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DescribeSecondaryNetworks = schema.operation({
     id = id.from("com.amazonaws.ec2", "DescribeSecondaryNetworks"),
     input = M.DescribeSecondaryNetworksInput,
@@ -119844,6 +125602,94 @@ M.DescribeVerifiedAccessTrustProviders = schema.operation({
     id = id.from("com.amazonaws.ec2", "DescribeVerifiedAccessTrustProviders"),
     input = M.DescribeVerifiedAccessTrustProvidersInput,
     output = M.DescribeVerifiedAccessTrustProvidersOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements"),
+    input = M.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput,
+    output = M.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRoutes = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeVirtualEdgeNetworkGatewayRoutes"),
+    input = M.DescribeVirtualEdgeNetworkGatewayRoutesInput,
+    output = M.DescribeVirtualEdgeNetworkGatewayRoutesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTableAssociations = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeVirtualEdgeNetworkGatewayRouteTableAssociations"),
+    input = M.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput,
+    output = M.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTableFib = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeVirtualEdgeNetworkGatewayRouteTableFib"),
+    input = M.DescribeVirtualEdgeNetworkGatewayRouteTableFibInput,
+    output = M.DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTableRib = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeVirtualEdgeNetworkGatewayRouteTableRib"),
+    input = M.DescribeVirtualEdgeNetworkGatewayRouteTableRibInput,
+    output = M.DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGatewayRouteTables = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeVirtualEdgeNetworkGatewayRouteTables"),
+    input = M.DescribeVirtualEdgeNetworkGatewayRouteTablesInput,
+    output = M.DescribeVirtualEdgeNetworkGatewayRouteTablesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeVirtualEdgeNetworkGateways = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeVirtualEdgeNetworkGateways"),
+    input = M.DescribeVirtualEdgeNetworkGatewaysInput,
+    output = M.DescribeVirtualEdgeNetworkGatewaysOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeVirtualEdgeNetworkRouteServerPeers = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DescribeVirtualEdgeNetworkRouteServerPeers"),
+    input = M.DescribeVirtualEdgeNetworkRouteServerPeersInput,
+    output = M.DescribeVirtualEdgeNetworkRouteServerPeersOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -120966,6 +126812,17 @@ M.ExportVerifiedAccessInstanceClientConfiguration = schema.operation({
     id = id.from("com.amazonaws.ec2", "ExportVerifiedAccessInstanceClientConfiguration"),
     input = M.ExportVerifiedAccessInstanceClientConfigurationInput,
     output = M.ExportVerifiedAccessInstanceClientConfigurationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.FailoverVolumes = schema.operation({
+    id = id.from("com.amazonaws.ec2", "FailoverVolumes"),
+    input = M.FailoverVolumesInput,
+    output = M.FailoverVolumesOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -122656,6 +128513,17 @@ M.ModifyTransitGatewayNetworkFunctionAttachment = schema.operation({
     },
 })
 
+M.ModifyTransitGatewayPeeringAttachment = schema.operation({
+    id = id.from("com.amazonaws.ec2", "ModifyTransitGatewayPeeringAttachment"),
+    input = M.ModifyTransitGatewayPeeringAttachmentInput,
+    output = M.ModifyTransitGatewayPeeringAttachmentOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ModifyTransitGatewayPolicyTableEntry = schema.operation({
     id = id.from("com.amazonaws.ec2", "ModifyTransitGatewayPolicyTableEntry"),
     input = M.ModifyTransitGatewayPolicyTableEntryInput,
@@ -123199,6 +129067,17 @@ M.RejectTransitGatewayPeeringAttachment = schema.operation({
     id = id.from("com.amazonaws.ec2", "RejectTransitGatewayPeeringAttachment"),
     input = M.RejectTransitGatewayPeeringAttachmentInput,
     output = M.RejectTransitGatewayPeeringAttachmentOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.RejectTransitGatewaySseConnectAttachment = schema.operation({
+    id = id.from("com.amazonaws.ec2", "RejectTransitGatewaySseConnectAttachment"),
+    input = M.RejectTransitGatewaySseConnectAttachmentInput,
+    output = M.RejectTransitGatewaySseConnectAttachmentOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
