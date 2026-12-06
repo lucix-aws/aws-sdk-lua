@@ -18,7 +18,14 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    createDataSubscription: function(Client, types.CreateDataSubscriptionInput, ? base_client.InvokeOptions): async.Operation<types.CreateDataSubscriptionOutput>
+    deleteDataSubscription: function(Client, types.DeleteDataSubscriptionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDataSubscriptionOutput>
     getBuyerDashboard: function(Client, types.GetBuyerDashboardInput, ? base_client.InvokeOptions): async.Operation<types.GetBuyerDashboardOutput>
+    getDataSubscription: function(Client, types.GetDataSubscriptionInput, ? base_client.InvokeOptions): async.Operation<types.GetDataSubscriptionOutput>
+    listDataSubscriptions: function(Client, types.ListDataSubscriptionsInput, ? base_client.InvokeOptions): async.Operation<types.ListDataSubscriptionsOutput>
+    listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
+    untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
 end
 
 local record M
@@ -63,8 +70,36 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:createDataSubscription(input: types.CreateDataSubscriptionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDataSubscriptionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDataSubscription as schema.OperationSchema, input, options) as async.Operation<types.CreateDataSubscriptionOutput>
+end
+
+function C:deleteDataSubscription(input: types.DeleteDataSubscriptionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteDataSubscriptionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteDataSubscription as schema.OperationSchema, input, options) as async.Operation<types.DeleteDataSubscriptionOutput>
+end
+
 function C:getBuyerDashboard(input: types.GetBuyerDashboardInput, options?: base_client.InvokeOptions): async.Operation<types.GetBuyerDashboardOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBuyerDashboard as schema.OperationSchema, input, options) as async.Operation<types.GetBuyerDashboardOutput>
+end
+
+function C:getDataSubscription(input: types.GetDataSubscriptionInput, options?: base_client.InvokeOptions): async.Operation<types.GetDataSubscriptionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDataSubscription as schema.OperationSchema, input, options) as async.Operation<types.GetDataSubscriptionOutput>
+end
+
+function C:listDataSubscriptions(input: types.ListDataSubscriptionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListDataSubscriptionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDataSubscriptions as schema.OperationSchema, input, options) as async.Operation<types.ListDataSubscriptionsOutput>
+end
+
+function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
+end
+
+function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TagResource as schema.OperationSchema, input, options) as async.Operation<types.TagResourceOutput>
+end
+
+function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
 end
 
 return M

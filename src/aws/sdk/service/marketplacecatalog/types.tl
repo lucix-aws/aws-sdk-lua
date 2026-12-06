@@ -1313,6 +1313,7 @@ local record M
 
     enum OfferTargetAgreementIntentString
         "Renew"
+        "Amend"
     end
 
     -- Allows filtering on the TargetAgreementIntent of an offer.

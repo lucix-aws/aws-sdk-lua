@@ -1261,6 +1261,15 @@ local record M
         Threshold: Threshold
     end
 
+    -- The request conflicts with the current state of the resource.
+    record ConflictException
+        Message: string
+        -- The identifier of the resource that caused the conflict, if available.
+        ResourceId: string
+        -- The type of the resource that caused the conflict, if available.
+        ResourceType: string
+    end
+
     enum ContentType
         "STRING"
         "NUMBER"
@@ -1662,6 +1671,42 @@ local record M
         CreatedAt: number
         -- The timestamp of when the layout was most recently updated.
         LastUpdatedAt: number
+    end
+
+    record CreateDomainReplicaDefinitionInput
+        -- The unique name of the domain.
+        DomainName: string
+        -- The Region to replicate the domain to. If you call this API in US East (N. Virginia), this
+        -- must be US West (Oregon), and the other way around.
+        Region: string
+        -- The customer managed AWS Key Management Service key ARN in the replica Region. Customer Profiles uses this key to encrypt
+        -- the domain's data in the replica Region. You cannot change this value after the replica
+        -- definition is created.
+        KmsKey: string
+        -- The URL of the SQS dead letter queue in the replica Region, which is used for reporting
+        -- errors associated with ingesting data from third party applications.
+        DeadLetterQueueUrl: string
+    end
+
+    -- The configuration for replicating a domain to a replica Region.
+    record DomainReplicaDefinition
+        -- The Region that the domain is replicated to.
+        Region: string
+        -- The customer managed AWS Key Management Service key ARN in the replica Region that is used to encrypt the
+        -- domain's data in the replica Region.
+        KmsKey: string
+        -- The URL of the SQS dead letter queue in the replica Region, which is used for reporting
+        -- errors associated with ingesting data from third party applications.
+        DeadLetterQueueUrl: string
+        -- The timestamp of when the replica definition was created.
+        CreatedAt: number
+        -- The timestamp of when the replica definition was most recently updated.
+        LastUpdatedAt: number
+    end
+
+    record CreateDomainReplicaDefinitionOutput
+        -- The replica definition that was created.
+        DomainReplicaDefinition: DomainReplicaDefinition
     end
 
     record CreateEventStreamInput
@@ -2891,6 +2936,18 @@ local record M
         LastUpdatedAt: number
         -- The tags used to organize, track, or control access for this resource.
         Tags: {string : string}
+    end
+
+    record GetDomainReplicaDefinitionInput
+        -- The unique name of the domain.
+        DomainName: string
+        -- The replica Region of the definition to return.
+        Region: string
+    end
+
+    record GetDomainReplicaDefinitionOutput
+        -- The replica definition for the specified Region.
+        DomainReplicaDefinition: DomainReplicaDefinition
     end
 
     record GetEventStreamInput
@@ -4154,6 +4211,23 @@ local record M
         -- The list of domain object types.
         Items: {DomainObjectTypesListItem}
         -- The pagination token from the previous call to ListDomainObjectTypes.
+        NextToken: string
+    end
+
+    record ListDomainReplicaDefinitionsInput
+        -- The unique name of the domain.
+        DomainName: string
+        -- The maximum number of results to return per page.
+        MaxResults: number
+        -- The token for the next set of results. Use the value returned in the previous
+        -- response in the next request to retrieve the next set of results.
+        NextToken: string
+    end
+
+    record ListDomainReplicaDefinitionsOutput
+        -- The replica definitions of the domain.
+        DomainReplicaDefinitions: {DomainReplicaDefinition}
+        -- If there are additional results, this is the token for the next set of results.
         NextToken: string
     end
 
@@ -5518,6 +5592,22 @@ local record M
         LastUpdatedAt: number
         -- The tags used to organize, track, or control access for this resource.
         Tags: {string : string}
+    end
+
+    record UpdateDomainReplicaDefinitionInput
+        -- The unique name of the domain.
+        DomainName: string
+        -- The replica Region of the definition to update.
+        Region: string
+        -- The URL of the SQS dead letter queue in the replica Region, which is used for reporting
+        -- errors associated with ingesting data from third party applications. To remove the dead
+        -- letter queue, specify an empty string.
+        DeadLetterQueueUrl: string
+    end
+
+    record UpdateDomainReplicaDefinitionOutput
+        -- The updated replica definition.
+        DomainReplicaDefinition: DomainReplicaDefinition
     end
 
     record UpdateEventTriggerInput

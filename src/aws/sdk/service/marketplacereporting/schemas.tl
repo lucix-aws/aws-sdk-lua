@@ -10,7 +10,13 @@ local _N = "com.amazonaws.marketplacereporting"
 
 local M: {string:any} = {}
 
+M.TagMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
+
 M.EmbeddingDomains = schema.new({ type = "list", list_member = prelude.String })
+
+M.DataSubscriptionSummaryList = schema.new({ type = "list", list_member = M.DataSubscriptionSummary })
 
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
@@ -137,6 +143,480 @@ M.UnauthorizedException = schema.new({
     },
 })
 
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConflictException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateDataSubscriptionInput = schema.new({
+    id = id.from(_N, "CreateDataSubscriptionInput"),
+    type = "structure",
+    members = {
+        datasetIdentifier = schema.new({
+            id = id.from(_N, "CreateDataSubscriptionInput", "datasetIdentifier"),
+            type = "string",
+            name = "datasetIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        deliveryMethod = schema.new({
+            id = id.from(_N, "CreateDataSubscriptionInput", "deliveryMethod"),
+            type = "string",
+            name = "deliveryMethod",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        s3Arn = schema.new({
+            id = id.from(_N, "CreateDataSubscriptionInput", "s3Arn"),
+            type = "string",
+            name = "s3Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        kmsKeyArn = schema.new({
+            id = id.from(_N, "CreateDataSubscriptionInput", "kmsKeyArn"),
+            type = "string",
+            name = "kmsKeyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CreateDataSubscriptionInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateDataSubscriptionInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CreateDataSubscriptionOutput = schema.new({
+    id = id.from(_N, "CreateDataSubscriptionOutput"),
+    type = "structure",
+    members = {
+        dataSubscriptionIdentifier = schema.new({
+            id = id.from(_N, "CreateDataSubscriptionOutput", "dataSubscriptionIdentifier"),
+            type = "string",
+            name = "dataSubscriptionIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.IdempotentParameterMismatchException = schema.new({
+    id = id.from(_N, "IdempotentParameterMismatchException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "IdempotentParameterMismatchException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.KmsKeyAccessException = schema.new({
+    id = id.from(_N, "KmsKeyAccessException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "KmsKeyAccessException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.S3AccessException = schema.new({
+    id = id.from(_N, "S3AccessException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "S3AccessException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ServiceQuotaExceededException = schema.new({
+    id = id.from(_N, "ServiceQuotaExceededException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ThrottlingException = schema.new({
+    id = id.from(_N, "ThrottlingException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ThrottlingException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteDataSubscriptionInput = schema.new({
+    id = id.from(_N, "DeleteDataSubscriptionInput"),
+    type = "structure",
+    members = {
+        dataSubscriptionIdentifier = schema.new({
+            id = id.from(_N, "DeleteDataSubscriptionInput", "dataSubscriptionIdentifier"),
+            type = "string",
+            name = "dataSubscriptionIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteDataSubscriptionOutput = schema.new({
+    id = id.from(_N, "DeleteDataSubscriptionOutput"),
+    type = "structure",
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetDataSubscriptionInput = schema.new({
+    id = id.from(_N, "GetDataSubscriptionInput"),
+    type = "structure",
+    members = {
+        dataSubscriptionIdentifier = schema.new({
+            id = id.from(_N, "GetDataSubscriptionInput", "dataSubscriptionIdentifier"),
+            type = "string",
+            name = "dataSubscriptionIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetDataSubscriptionOutput = schema.new({
+    id = id.from(_N, "GetDataSubscriptionOutput"),
+    type = "structure",
+    members = {
+        dataSubscriptionIdentifier = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "dataSubscriptionIdentifier"),
+            type = "string",
+            name = "dataSubscriptionIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        datasetIdentifier = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "datasetIdentifier"),
+            type = "string",
+            name = "datasetIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        deliveryMethod = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "deliveryMethod"),
+            type = "string",
+            name = "deliveryMethod",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        s3Arn = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "s3Arn"),
+            type = "string",
+            name = "s3Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        kmsKeyArn = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "kmsKeyArn"),
+            type = "string",
+            name = "kmsKeyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createTimestamp = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "createTimestamp"),
+            type = "timestamp",
+            name = "createTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        deliveryCompleteness = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "deliveryCompleteness"),
+            type = "timestamp",
+            name = "deliveryCompleteness",
+            target_id = prelude.Timestamp.id,
+        }),
+        deliveryStatus = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "deliveryStatus"),
+            type = "string",
+            name = "deliveryStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        deliveryStatusMessage = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "deliveryStatusMessage"),
+            type = "string",
+            name = "deliveryStatusMessage",
+            target_id = prelude.String.id,
+        }),
+        deleteTimestamp = schema.new({
+            id = id.from(_N, "GetDataSubscriptionOutput", "deleteTimestamp"),
+            type = "timestamp",
+            name = "deleteTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListDataSubscriptionsInput = schema.new({
+    id = id.from(_N, "ListDataSubscriptionsInput"),
+    type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListDataSubscriptionsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListDataSubscriptionsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DataSubscriptionSummary = schema.new({
+    id = id.from(_N, "DataSubscriptionSummary"),
+    type = "structure",
+    members = {
+        dataSubscriptionIdentifier = schema.new({
+            id = id.from(_N, "DataSubscriptionSummary", "dataSubscriptionIdentifier"),
+            type = "string",
+            name = "dataSubscriptionIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        datasetIdentifier = schema.new({
+            id = id.from(_N, "DataSubscriptionSummary", "datasetIdentifier"),
+            type = "string",
+            name = "datasetIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListDataSubscriptionsOutput = schema.new({
+    id = id.from(_N, "ListDataSubscriptionsOutput"),
+    type = "structure",
+    members = {
+        dataSubscriptions = schema.new({
+            id = id.from(_N, "ListDataSubscriptionsOutput", "dataSubscriptions"),
+            type = "list",
+            name = "dataSubscriptions",
+            target_id = prelude.Document.id,
+            list_member = M.DataSubscriptionSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListDataSubscriptionsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListTagsForResourceInput = schema.new({
+    id = id.from(_N, "ListTagsForResourceInput"),
+    type = "structure",
+    members = {
+        resourceArn = schema.new({
+            id = id.from(_N, "ListTagsForResourceInput", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListTagsForResourceOutput = schema.new({
+    id = id.from(_N, "ListTagsForResourceOutput"),
+    type = "structure",
+    members = {
+        tags = schema.new({
+            id = id.from(_N, "ListTagsForResourceOutput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TagResourceInput = schema.new({
+    id = id.from(_N, "TagResourceInput"),
+    type = "structure",
+    members = {
+        resourceArn = schema.new({
+            id = id.from(_N, "TagResourceInput", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "TagResourceInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TagResourceOutput = schema.new({
+    id = id.from(_N, "TagResourceOutput"),
+    type = "structure",
+})
+
+M.UntagResourceInput = schema.new({
+    id = id.from(_N, "UntagResourceInput"),
+    type = "structure",
+    members = {
+        resourceArn = schema.new({
+            id = id.from(_N, "UntagResourceInput", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        tagKeys = schema.new({
+            id = id.from(_N, "UntagResourceInput", "tagKeys"),
+            type = "list",
+            name = "tagKeys",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UntagResourceOutput = schema.new({
+    id = id.from(_N, "UntagResourceOutput"),
+    type = "structure",
+})
+
 -- Fix forward references for recursive schemas
 for _, _s in pairs(M) do
     local s = _s as {string:any}
@@ -162,12 +642,96 @@ M.Service = schema.service({
     },
 })
 
+M.CreateDataSubscription = schema.operation({
+    id = id.from("com.amazonaws.marketplacereporting", "CreateDataSubscription"),
+    input = M.CreateDataSubscriptionInput,
+    output = M.CreateDataSubscriptionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/createDataSubscription" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteDataSubscription = schema.operation({
+    id = id.from("com.amazonaws.marketplacereporting", "DeleteDataSubscription"),
+    input = M.DeleteDataSubscriptionInput,
+    output = M.DeleteDataSubscriptionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/deleteDataSubscription" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetBuyerDashboard = schema.operation({
     id = id.from("com.amazonaws.marketplacereporting", "GetBuyerDashboard"),
     input = M.GetBuyerDashboardInput,
     output = M.GetBuyerDashboardOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/getBuyerDashboard" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetDataSubscription = schema.operation({
+    id = id.from("com.amazonaws.marketplacereporting", "GetDataSubscription"),
+    input = M.GetDataSubscriptionInput,
+    output = M.GetDataSubscriptionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/getDataSubscription" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListDataSubscriptions = schema.operation({
+    id = id.from("com.amazonaws.marketplacereporting", "ListDataSubscriptions"),
+    input = M.ListDataSubscriptionsInput,
+    output = M.ListDataSubscriptionsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/listDataSubscriptions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListTagsForResource = schema.operation({
+    id = id.from("com.amazonaws.marketplacereporting", "ListTagsForResource"),
+    input = M.ListTagsForResourceInput,
+    output = M.ListTagsForResourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/listTagsForResource" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.TagResource = schema.operation({
+    id = id.from("com.amazonaws.marketplacereporting", "TagResource"),
+    input = M.TagResourceInput,
+    output = M.TagResourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/tagResource" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UntagResource = schema.operation({
+    id = id.from("com.amazonaws.marketplacereporting", "UntagResource"),
+    input = M.UntagResourceInput,
+    output = M.UntagResourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/untagResource" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

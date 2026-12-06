@@ -58,6 +58,24 @@ function M.items_list_domain_object_types(client, input)
     })
 end
 
+--- Returns a page iterator for listDomainReplicaDefinitions.
+function M.pages_list_domain_replica_definitions(client, input)
+    return paginator.pages(client, "listDomainReplicaDefinitions", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "DomainReplicaDefinitions",
+    })
+end
+
+--- Returns an item iterator for listDomainReplicaDefinitions.
+function M.items_list_domain_replica_definitions(client, input)
+    return paginator.items(client, "listDomainReplicaDefinitions", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "DomainReplicaDefinitions",
+    })
+end
+
 --- Returns a page iterator for listEventStreams.
 function M.pages_list_event_streams(client, input)
     return paginator.pages(client, "listEventStreams", input, {

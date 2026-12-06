@@ -9749,6 +9749,106 @@ M.AbWatermarkingCustomProfile = schema.new({
                 [traits.JSON_NAME] = { name = "targetPsnr" },
             },
         }),
+        FrequencyMode = schema.new({
+            id = id.from(_N, "AbWatermarkingCustomProfile", "FrequencyMode"),
+            type = "string",
+            name = "FrequencyMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "frequencyMode" },
+            },
+        }),
+        InitialOffset = schema.new({
+            id = id.from(_N, "AbWatermarkingCustomProfile", "InitialOffset"),
+            type = "integer",
+            name = "InitialOffset",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "initialOffset" },
+            },
+        }),
+    },
+})
+
+M.AbWatermarkingVmaskProfile = schema.new({
+    id = id.from(_N, "AbWatermarkingVmaskProfile"),
+    type = "structure",
+    members = {
+        EmbeddingFrequency = schema.new({
+            id = id.from(_N, "AbWatermarkingVmaskProfile", "EmbeddingFrequency"),
+            type = "double",
+            name = "EmbeddingFrequency",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "embeddingFrequency" },
+            },
+        }),
+        FrequencyMode = schema.new({
+            id = id.from(_N, "AbWatermarkingVmaskProfile", "FrequencyMode"),
+            type = "string",
+            name = "FrequencyMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "frequencyMode" },
+            },
+        }),
+        InitialOffset = schema.new({
+            id = id.from(_N, "AbWatermarkingVmaskProfile", "InitialOffset"),
+            type = "integer",
+            name = "InitialOffset",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "initialOffset" },
+            },
+        }),
+        Preset = schema.new({
+            id = id.from(_N, "AbWatermarkingVmaskProfile", "Preset"),
+            type = "string",
+            name = "Preset",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "preset" },
+            },
+        }),
+        PsnrHf = schema.new({
+            id = id.from(_N, "AbWatermarkingVmaskProfile", "PsnrHf"),
+            type = "double",
+            name = "PsnrHf",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "psnrHf" },
+            },
+        }),
+        PsnrLf = schema.new({
+            id = id.from(_N, "AbWatermarkingVmaskProfile", "PsnrLf"),
+            type = "double",
+            name = "PsnrLf",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "psnrLf" },
+            },
+        }),
+        SceneCut = schema.new({
+            id = id.from(_N, "AbWatermarkingVmaskProfile", "SceneCut"),
+            type = "double",
+            name = "SceneCut",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "sceneCut" },
+            },
+        }),
+        Strength = schema.new({
+            id = id.from(_N, "AbWatermarkingVmaskProfile", "Strength"),
+            type = "double",
+            name = "Strength",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "strength" },
+            },
+        }),
     },
 })
 
@@ -9832,6 +9932,16 @@ M.CmafIngestAbWatermarkerIrdetoSettings = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "watermarkIdLength" },
+            },
+        }),
+        VmaskProfile = schema.new({
+            id = id.from(_N, "CmafIngestAbWatermarkerIrdetoSettings", "VmaskProfile"),
+            type = "structure",
+            name = "VmaskProfile",
+            target_id = id.from(_N, "AbWatermarkingVmaskProfile"),
+            target = M.AbWatermarkingVmaskProfile,
+            traits = {
+                [traits.JSON_NAME] = { name = "vmaskProfile" },
             },
         }),
     },
@@ -10920,6 +11030,16 @@ M.MediaPackageV2AbWatermarkerIrdetoSettings = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "watermarkIdLength" },
+            },
+        }),
+        VmaskProfile = schema.new({
+            id = id.from(_N, "MediaPackageV2AbWatermarkerIrdetoSettings", "VmaskProfile"),
+            type = "structure",
+            name = "VmaskProfile",
+            target_id = id.from(_N, "AbWatermarkingVmaskProfile"),
+            target = M.AbWatermarkingVmaskProfile,
+            traits = {
+                [traits.JSON_NAME] = { name = "vmaskProfile" },
             },
         }),
     },
@@ -14506,6 +14626,11 @@ M.DolbyVision81Settings = schema.new({
     type = "structure",
 })
 
+M.DolbyVision84Settings = schema.new({
+    id = id.from(_N, "DolbyVision84Settings"),
+    type = "structure",
+})
+
 M.H265ColorSpaceSettings = schema.new({
     id = id.from(_N, "H265ColorSpaceSettings"),
     type = "structure",
@@ -14568,6 +14693,16 @@ M.H265ColorSpaceSettings = schema.new({
             target = M.Hlg2020Settings,
             traits = {
                 [traits.JSON_NAME] = { name = "hlg2020Settings" },
+            },
+        }),
+        DolbyVision84Settings = schema.new({
+            id = id.from(_N, "H265ColorSpaceSettings", "DolbyVision84Settings"),
+            type = "structure",
+            name = "DolbyVision84Settings",
+            target_id = id.from(_N, "DolbyVision84Settings"),
+            target = M.DolbyVision84Settings,
+            traits = {
+                [traits.JSON_NAME] = { name = "dolbyVision84Settings" },
             },
         }),
     },

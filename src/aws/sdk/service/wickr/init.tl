@@ -42,6 +42,7 @@ local record Client
     getOidcInfo: function(Client, types.GetOidcInfoInput, ? base_client.InvokeOptions): async.Operation<types.GetOidcInfoOutput>
     getOpentdfConfig: function(Client, types.GetOpentdfConfigInput, ? base_client.InvokeOptions): async.Operation<types.GetOpentdfConfigOutput>
     getSecurityGroup: function(Client, types.GetSecurityGroupInput, ? base_client.InvokeOptions): async.Operation<types.GetSecurityGroupOutput>
+    getServerlessDataRetentionResources: function(Client, types.GetServerlessDataRetentionResourcesInput, ? base_client.InvokeOptions): async.Operation<types.GetServerlessDataRetentionResourcesOutput>
     getUser: function(Client, types.GetUserInput, ? base_client.InvokeOptions): async.Operation<types.GetUserOutput>
     getUsersCount: function(Client, types.GetUsersCountInput, ? base_client.InvokeOptions): async.Operation<types.GetUsersCountOutput>
     listBlockedGuestUsers: function(Client, types.ListBlockedGuestUsersInput, ? base_client.InvokeOptions): async.Operation<types.ListBlockedGuestUsersOutput>
@@ -51,10 +52,17 @@ local record Client
     listNetworks: function(Client, types.ListNetworksInput, ? base_client.InvokeOptions): async.Operation<types.ListNetworksOutput>
     listSecurityGroups: function(Client, types.ListSecurityGroupsInput, ? base_client.InvokeOptions): async.Operation<types.ListSecurityGroupsOutput>
     listSecurityGroupUsers: function(Client, types.ListSecurityGroupUsersInput, ? base_client.InvokeOptions): async.Operation<types.ListSecurityGroupUsersOutput>
+    listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     listUsers: function(Client, types.ListUsersInput, ? base_client.InvokeOptions): async.Operation<types.ListUsersOutput>
+    putServerlessDataRetentionResources: function(Client, types.PutServerlessDataRetentionResourcesInput, ? base_client.InvokeOptions): async.Operation<types.PutServerlessDataRetentionResourcesOutput>
     registerOidcConfig: function(Client, types.RegisterOidcConfigInput, ? base_client.InvokeOptions): async.Operation<types.RegisterOidcConfigOutput>
     registerOidcConfigTest: function(Client, types.RegisterOidcConfigTestInput, ? base_client.InvokeOptions): async.Operation<types.RegisterOidcConfigTestOutput>
     registerOpentdfConfig: function(Client, types.RegisterOpentdfConfigInput, ? base_client.InvokeOptions): async.Operation<types.RegisterOpentdfConfigOutput>
+    registerServerlessDataRetentionPortfolio: function(Client, types.RegisterServerlessDataRetentionPortfolioInput, ? base_client.InvokeOptions): async.Operation<types.RegisterServerlessDataRetentionPortfolioOutput>
+    startServerlessDataRetentionBotDevice: function(Client, types.StartServerlessDataRetentionBotDeviceInput, ? base_client.InvokeOptions): async.Operation<types.StartServerlessDataRetentionBotDeviceOutput>
+    stopDataRetentionBotDevice: function(Client, types.StopDataRetentionBotDeviceInput, ? base_client.InvokeOptions): async.Operation<types.StopDataRetentionBotDeviceOutput>
+    tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
+    untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateBot: function(Client, types.UpdateBotInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBotOutput>
     updateDataRetention: function(Client, types.UpdateDataRetentionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDataRetentionOutput>
     updateGuestUser: function(Client, types.UpdateGuestUserInput, ? base_client.InvokeOptions): async.Operation<types.UpdateGuestUserOutput>
@@ -202,6 +210,10 @@ function C:getSecurityGroup(input: types.GetSecurityGroupInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetSecurityGroup as schema.OperationSchema, input, options) as async.Operation<types.GetSecurityGroupOutput>
 end
 
+function C:getServerlessDataRetentionResources(input: types.GetServerlessDataRetentionResourcesInput, options?: base_client.InvokeOptions): async.Operation<types.GetServerlessDataRetentionResourcesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetServerlessDataRetentionResources as schema.OperationSchema, input, options) as async.Operation<types.GetServerlessDataRetentionResourcesOutput>
+end
+
 function C:getUser(input: types.GetUserInput, options?: base_client.InvokeOptions): async.Operation<types.GetUserOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetUser as schema.OperationSchema, input, options) as async.Operation<types.GetUserOutput>
 end
@@ -238,8 +250,16 @@ function C:listSecurityGroupUsers(input: types.ListSecurityGroupUsersInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSecurityGroupUsers as schema.OperationSchema, input, options) as async.Operation<types.ListSecurityGroupUsersOutput>
 end
 
+function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
+end
+
 function C:listUsers(input: types.ListUsersInput, options?: base_client.InvokeOptions): async.Operation<types.ListUsersOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListUsers as schema.OperationSchema, input, options) as async.Operation<types.ListUsersOutput>
+end
+
+function C:putServerlessDataRetentionResources(input: types.PutServerlessDataRetentionResourcesInput, options?: base_client.InvokeOptions): async.Operation<types.PutServerlessDataRetentionResourcesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutServerlessDataRetentionResources as schema.OperationSchema, input, options) as async.Operation<types.PutServerlessDataRetentionResourcesOutput>
 end
 
 function C:registerOidcConfig(input: types.RegisterOidcConfigInput, options?: base_client.InvokeOptions): async.Operation<types.RegisterOidcConfigOutput>
@@ -252,6 +272,26 @@ end
 
 function C:registerOpentdfConfig(input: types.RegisterOpentdfConfigInput, options?: base_client.InvokeOptions): async.Operation<types.RegisterOpentdfConfigOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RegisterOpentdfConfig as schema.OperationSchema, input, options) as async.Operation<types.RegisterOpentdfConfigOutput>
+end
+
+function C:registerServerlessDataRetentionPortfolio(input: types.RegisterServerlessDataRetentionPortfolioInput, options?: base_client.InvokeOptions): async.Operation<types.RegisterServerlessDataRetentionPortfolioOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RegisterServerlessDataRetentionPortfolio as schema.OperationSchema, input, options) as async.Operation<types.RegisterServerlessDataRetentionPortfolioOutput>
+end
+
+function C:startServerlessDataRetentionBotDevice(input: types.StartServerlessDataRetentionBotDeviceInput, options?: base_client.InvokeOptions): async.Operation<types.StartServerlessDataRetentionBotDeviceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartServerlessDataRetentionBotDevice as schema.OperationSchema, input, options) as async.Operation<types.StartServerlessDataRetentionBotDeviceOutput>
+end
+
+function C:stopDataRetentionBotDevice(input: types.StopDataRetentionBotDeviceInput, options?: base_client.InvokeOptions): async.Operation<types.StopDataRetentionBotDeviceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopDataRetentionBotDevice as schema.OperationSchema, input, options) as async.Operation<types.StopDataRetentionBotDeviceOutput>
+end
+
+function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.TagResource as schema.OperationSchema, input, options) as async.Operation<types.TagResourceOutput>
+end
+
+function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
 end
 
 function C:updateBot(input: types.UpdateBotInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateBotOutput>

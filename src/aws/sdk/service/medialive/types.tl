@@ -1693,13 +1693,13 @@ local record M
         "HD"
     end
 
-    -- Specification of the JPEG XS input for this channel. Use instead of inputSpecification when the input codec is JPEG XS.
+    -- Specification of the JPEG XS (TR-07) input for a channel. Use this specification instead of InputSpecification for a channel that ingests JPEG XS video in an MPEG-2 transport stream from MEDIACONNECT or MEDIACONNECT_ROUTER inputs. All three fields are required, and each field has one valid value.
     record JpegXsInputSpecification
-        -- Input codec. Must be JPEGXS.
+        -- The input codec. The only valid value is JPEGXS.
         Codec: string
-        -- Maximum JPEG XS input bitrate
+        -- The maximum input bitrate. The only valid value is MAX_500_MBPS.
         MaximumBitrate: string
-        -- Maximum JPEG XS input resolution
+        -- The maximum input resolution. The only valid value is HD.
         Resolution: string
     end
 
@@ -1836,7 +1836,7 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
-        -- Specification of JPEG XS inputs for this channel
+        -- Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video. Such a channel uses this specification instead of inputSpecification.
         JpegXsInputSpecification: JpegXsInputSpecification
     end
 
@@ -3772,14 +3772,38 @@ local record M
         "ENABLED"
     end
 
-    -- The vendor-specified custom profile options
+    enum AbWatermarkingFrequencyMode
+        "FRAMES"
+        "MILLISECONDS"
+        "NONE"
+        "PERIODICAL"
+    end
+
+    -- Choose this profile when watermark robustness and detectability are your top priority. Provides direct control over embedding strength (PSNR) and frequency.
     record AbWatermarkingCustomProfile
-        -- The frequency with which watermarks will be embedded, in milliseconds.
+        -- The frequency at which watermarks will be embedded
+        -- When frequencyMode is milliseconds, this field represents milliseconds
+        -- When frequencyMode is frames or periodical, this field represents a frame count
+        -- When frequencyMode is none, watermarking is disabled and this field will have no effect
+        -- See the documentation for frequencyMode for more detail about how these values are used.
+        -- It is recommended that this setting results in at least one watermarked frame per GOP.
         EmbeddingFrequency: number
         -- The number of frames after scene-cut to embed the watermark.
+        -- Set to -1 to disable watermarking by scene-cut detection.
         SceneCut: number
         -- The target PSNR of the watermarked frame
         TargetPsnr: number
+        -- The frequency mode to use with the embeddingFrequency and initialOffset parameters. Default is milliseconds.
+        -- 'none' - Periodic watermarking is disabled
+        -- 'periodical' - The embeddingFrequency parameter specifies a regular distance (in frames) between embedded watermarks. It guarantees that each Nth frame is watermarked
+        -- 'frames' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in frames. At least one frame will be watermarked during the specified period.
+        -- 'milliseconds' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in milliseconds. At least one frame will be watermarked during the specified period.
+        FrequencyMode: string
+        -- The initial offset for the first embedded watermark (in frames).
+        -- This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames".
+        -- The offset value cannot exceed the value of the embeddingFrequency parameter.
+        -- Set this paramter to -1 if there are no particular preferences.
+        InitialOffset: number
     end
 
     enum AbWatermarkingProfile
@@ -3789,6 +3813,54 @@ local record M
         "HQ"
         "MEZZANINE"
         "ROBUST"
+        "VMASK"
+    end
+
+    enum AbWatermarkingVmaskPreset
+        "CUSTOM"
+        "LIGHT"
+        "MEDIUM"
+        "STRONG"
+    end
+
+    -- Choose this profile when preserving video fidelity is your top priority. Offers content-aware watermark placement with fine-grained control over visibility.
+    record AbWatermarkingVmaskProfile
+        -- The frequency at which watermarks will be embedded
+        -- When frequencyMode is milliseconds, this field represents milliseconds
+        -- When frequencyMode is frames or periodical, this field represents a frame count
+        -- When frequencyMode is none, watermarking is disabled and this field will have no effect
+        -- See the documentation for frequencyMode for more detail about how these values are used.
+        -- It is recommended that this setting results in at least one watermarked frame per GOP.
+        EmbeddingFrequency: number
+        -- The frequency mode to use with the embeddingFrequency and initialOffset parameters. Default is milliseconds.
+        -- 'none' - Periodic watermarking is disabled
+        -- 'periodical' - The embeddingFrequency parameter specifies a regular distance (in frames) between embedded watermarks. It guarantees that each Nth frame is watermarked
+        -- 'frames' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in frames. At least one frame will be watermarked during the specified period.
+        -- 'milliseconds' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in milliseconds. At least one frame will be watermarked during the specified period.
+        FrequencyMode: string
+        -- The initial offset for the first embedded watermark (in frames).
+        -- This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames".
+        -- The offset value cannot exceed the value of the embeddingFrequency parameter.
+        -- Set this paramter to -1 if there are no particular preferences.
+        InitialOffset: number
+        -- The visibility mask preset. When set to "custom", the psnrLf, psnrHf, and strength
+        -- values are used directly. Other presets use predefined PSNR and strength values.
+        Preset: string
+        -- The base PSNR value for high-frequency embedding.
+        -- Controls watermark strength in textured/detailed areas of the frame.
+        -- This value is required when preset is set to "custom"
+        PsnrHf: number
+        -- The base PSNR value for low-frequency embedding.
+        -- Controls watermark strength in smooth/flat areas of the frame.
+        -- This value is required when preset is set to "custom"
+        PsnrLf: number
+        -- The number of frames after scene-cut to embed the watermark.
+        -- Set to -1 to disable watermarking by scene-cut detection.
+        SceneCut: number
+        -- The visibility mask strength.
+        -- Higher values provide stronger masking of the watermark in visually sensitive regions.
+        -- This value is required when preset is set to "custom"
+        Strength: number
     end
 
     enum AbWatermarkerIdLength
@@ -3815,6 +3887,10 @@ local record M
         Profile: string
         -- The number of bits that compose the watermarking identifier to be embedded.
         WatermarkIdLength: string
+        -- The vendor-provided visibility mask profile values. Used when profile is set to "vmask".
+        -- Vmask provides content-adaptive embedding that masks out frame areas where the watermark
+        -- may become visible.
+        VmaskProfile: AbWatermarkingVmaskProfile
     end
 
     -- A/B Watermarker settings for CMAF Ingest output groups.
@@ -4240,6 +4316,10 @@ local record M
         Profile: string
         -- The number of bits that compose the watermarking identifier to be embedded.
         WatermarkIdLength: string
+        -- The vendor-provided visibility mask profile values. Used when profile is set to "vmask".
+        -- Vmask provides content-adaptive embedding that masks out frame areas where the watermark
+        -- may become visible.
+        VmaskProfile: AbWatermarkingVmaskProfile
     end
 
     -- A/B Watermarker settings for MediaPackage V2 output groups.
@@ -5751,6 +5831,11 @@ local record M
     record DolbyVision81Settings
     end
 
+    -- Dolby Vision Profile 8.4 is the HLG-based variant of Dolby Vision Profile 8.
+    -- Two signaling forms exist, depending on whether or not to support SDR backward compatibility, selected by the `alternative_transfer_function` field in H265Settings.
+    record DolbyVision84Settings
+    end
+
     -- H265 Color Space Settings
     record H265ColorSpaceSettings
         ColorSpacePassthroughSettings: ColorSpacePassthroughSettings
@@ -5759,6 +5844,7 @@ local record M
         Rec601Settings: Rec601Settings
         Rec709Settings: Rec709Settings
         Hlg2020Settings: Hlg2020Settings
+        DolbyVision84Settings: DolbyVision84Settings
     end
 
     enum H265Deblocking
@@ -5875,7 +5961,10 @@ local record M
         AdaptiveQuantization: string
         -- Indicates that AFD values will be written into the output stream. If afdSignaling is "auto", the system will try to preserve the input AFD value (in cases where multiple AFD values are valid). If set to "fixed", the AFD value will be the value configured in the fixedAfd parameter.
         AfdSignaling: string
-        -- Whether or not EML should insert an Alternative Transfer Function SEI message to support backwards compatibility with non-HDR decoders and displays.
+        -- When video uses HLG color space, whether to support backward compatibility with SDR decoders and displays.
+        -- - 'insert': support SDR backward compatibility. Writes the VUI transferCharacteristics to 14 (BT.2020 10-bit) and emits an Alternative Transfer Characteristics SEI carrying preferredTransferCharacteristics=18.
+        -- - 'omit' (the default): do not support SDR backward compatibility. Write the VUI transferCharacteristics to 18 (HLG) and do not insert such SEI.
+        -- For Dolby Vision 8.4 this field also sets Chroma Location following H.265 (2018-02)
         AlternativeTransferFunction: string
         -- Average bitrate in bits/second. Required when the rate control mode is VBR or CBR. Not used for QVBR. In an MS Smooth output group, each output must have a unique value when its bitrate is rounded down to the nearest multiple of 1000.
         Bitrate: number
@@ -6726,7 +6815,7 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
-        -- Specification of JPEG XS inputs for this channel
+        -- Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
         JpegXsInputSpecification: JpegXsInputSpecification
     end
 
@@ -6858,7 +6947,7 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: InferenceSettings
-        -- Specification of JPEG XS inputs for this channel
+        -- Specification of the JPEG XS (TR-07) input for this channel. Set this field instead of inputSpecification when the channel ingests JPEG XS video in an MPEG-2 transport stream. Every input attached to the channel must be a MEDIACONNECT or MEDIACONNECT_ROUTER input. You can't set this field together with inputSpecification or cdiInputSpecification, on a MediaLive Anywhere channel, or on a channel that has a multiplex output destination.
         JpegXsInputSpecification: JpegXsInputSpecification
     end
 
@@ -7622,7 +7711,7 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
-        -- Specification of JPEG XS inputs for this channel
+        -- Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
         JpegXsInputSpecification: JpegXsInputSpecification
     end
 
@@ -7994,7 +8083,7 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
-        -- Specification of JPEG XS inputs for this channel
+        -- Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
         JpegXsInputSpecification: JpegXsInputSpecification
     end
 
@@ -9126,7 +9215,7 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
-        -- Specification of JPEG XS inputs for this channel
+        -- Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
         JpegXsInputSpecification: JpegXsInputSpecification
     end
 
@@ -9184,7 +9273,7 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
-        -- Specification of JPEG XS inputs for this channel
+        -- Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
         JpegXsInputSpecification: JpegXsInputSpecification
     end
 
@@ -9408,7 +9497,7 @@ local record M
         ChannelSecurityGroups: {string}
         -- Include this setting to include Elemental Inference features in this channel.
         InferenceSettings: DescribeInferenceSettings
-        -- Specification of JPEG XS inputs for this channel
+        -- Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
         JpegXsInputSpecification: JpegXsInputSpecification
     end
 
@@ -9522,7 +9611,7 @@ local record M
         -- is created. This group of settings is set on your behalf by the MediaConnect Router service using this set of settings. This
         -- setting object can only by used by that service.
         SpecialRouterSettings: SpecialRouterSettings
-        -- Specification of JPEG XS inputs for this channel
+        -- Specification of the JPEG XS (TR-07) input for this channel. Set this field instead of inputSpecification when the channel ingests JPEG XS video in an MPEG-2 transport stream. Every input attached to the channel must be a MEDIACONNECT or MEDIACONNECT_ROUTER input. You can't set this field together with inputSpecification or cdiInputSpecification, on a MediaLive Anywhere channel, or on a channel that has a multiplex output destination. To switch an existing channel between inputSpecification and jpegXsInputSpecification, stop the channel first.
         JpegXsInputSpecification: JpegXsInputSpecification
     end
 

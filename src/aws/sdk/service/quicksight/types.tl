@@ -11941,6 +11941,118 @@ local record M
         ShareGongAction: string
         -- The ability to use Gong actions.
         UseGongAction: string
+        -- The ability to perform actions using Amplitude connectors.
+        AmplitudeAction: string
+        -- The ability to create and update Amplitude actions.
+        CreateAndUpdateAmplitudeAction: string
+        -- The ability to share Amplitude actions.
+        ShareAmplitudeAction: string
+        -- The ability to use Amplitude actions.
+        UseAmplitudeAction: string
+        -- The ability to perform actions using Amazon Selling Partner connectors.
+        AmazonSellingPartnerAction: string
+        -- The ability to create and update Amazon Selling Partner actions.
+        CreateAndUpdateAmazonSellingPartnerAction: string
+        -- The ability to share Amazon Selling Partner actions.
+        ShareAmazonSellingPartnerAction: string
+        -- The ability to use Amazon Selling Partner actions.
+        UseAmazonSellingPartnerAction: string
+        -- The ability to perform actions using Docusign connectors.
+        DocusignAction: string
+        -- The ability to create and update Docusign actions.
+        CreateAndUpdateDocusignAction: string
+        -- The ability to share Docusign actions.
+        ShareDocusignAction: string
+        -- The ability to use Docusign actions.
+        UseDocusignAction: string
+        -- The ability to perform actions using Epiq AI connectors.
+        EpiqAIAction: string
+        -- The ability to create and update Epiq AI actions.
+        CreateAndUpdateEpiqAIAction: string
+        -- The ability to share Epiq AI actions.
+        ShareEpiqAIAction: string
+        -- The ability to use Epiq AI actions.
+        UseEpiqAIAction: string
+        -- The ability to perform actions using Informatica Catalog Discovery connectors.
+        InformaticaCatalogDiscoveryAction: string
+        -- The ability to create and update Informatica Catalog Discovery actions.
+        CreateAndUpdateInformaticaCatalogDiscoveryAction: string
+        -- The ability to share Informatica Catalog Discovery actions.
+        ShareInformaticaCatalogDiscoveryAction: string
+        -- The ability to use Informatica Catalog Discovery actions.
+        UseInformaticaCatalogDiscoveryAction: string
+        -- The ability to perform actions using Informatica Data Exploration Agent connectors.
+        InformaticaDataExplorerAction: string
+        -- The ability to create and update Informatica Data Exploration Agent actions.
+        CreateAndUpdateInformaticaDataExplorerAction: string
+        -- The ability to share Informatica Data Exploration Agent actions.
+        ShareInformaticaDataExplorerAction: string
+        -- The ability to use Informatica Data Exploration Agent actions.
+        UseInformaticaDataExplorerAction: string
+        -- The ability to perform actions using NetDocuments connectors.
+        NetDocumentsAction: string
+        -- The ability to create and update NetDocuments actions.
+        CreateAndUpdateNetDocumentsAction: string
+        -- The ability to share NetDocuments actions.
+        ShareNetDocumentsAction: string
+        -- The ability to use NetDocuments actions.
+        UseNetDocumentsAction: string
+        -- The ability to perform actions using Verisk Underwriting Intelligence connectors.
+        VeriskAction: string
+        -- The ability to create and update Verisk Underwriting Intelligence actions.
+        CreateAndUpdateVeriskAction: string
+        -- The ability to share Verisk Underwriting Intelligence actions.
+        ShareVeriskAction: string
+        -- The ability to use Verisk Underwriting Intelligence actions.
+        UseVeriskAction: string
+        -- The ability to perform actions using Harvey Legal AI connectors.
+        HarveyLegalAIAction: string
+        -- The ability to create and update Harvey Legal AI actions.
+        CreateAndUpdateHarveyLegalAIAction: string
+        -- The ability to share Harvey Legal AI actions.
+        ShareHarveyLegalAIAction: string
+        -- The ability to use Harvey Legal AI actions.
+        UseHarveyLegalAIAction: string
+        -- The ability to perform actions using AWS Events Central connectors.
+        AWSEventsCentralAction: string
+        -- The ability to create and update AWS Events Central actions.
+        CreateAndUpdateAWSEventsCentralAction: string
+        -- The ability to share AWS Events Central actions.
+        ShareAWSEventsCentralAction: string
+        -- The ability to use AWS Events Central actions.
+        UseAWSEventsCentralAction: string
+        -- The ability to perform actions using Tableau connectors.
+        TableauAction: string
+        -- The ability to create and update Tableau actions.
+        CreateAndUpdateTableauAction: string
+        -- The ability to share Tableau actions.
+        ShareTableauAction: string
+        -- The ability to use Tableau actions.
+        UseTableauAction: string
+        -- The ability to perform actions using Clio connectors.
+        ClioAction: string
+        -- The ability to create and update Clio actions.
+        CreateAndUpdateClioAction: string
+        -- The ability to share Clio actions.
+        ShareClioAction: string
+        -- The ability to use Clio actions.
+        UseClioAction: string
+        -- The ability to perform actions using Legora connectors.
+        LegoraAction: string
+        -- The ability to create and update Legora actions.
+        CreateAndUpdateLegoraAction: string
+        -- The ability to share Legora actions.
+        ShareLegoraAction: string
+        -- The ability to use Legora actions.
+        UseLegoraAction: string
+        -- The ability to perform actions using Meta Ads connectors.
+        MetaAdsAction: string
+        -- The ability to create and update Meta Ads actions.
+        CreateAndUpdateMetaAdsAction: string
+        -- The ability to share Meta Ads actions.
+        ShareMetaAdsAction: string
+        -- The ability to use Meta Ads actions.
+        UseMetaAdsAction: string
         -- The ability to perform Topic-related actions.
         Topic: string
         -- The ability to Edit Visual with AI
@@ -12354,6 +12466,56 @@ local record M
         UpdateDynamoDbDataSource: string
         -- The ability to share Amazon DynamoDB data sources.
         ShareDynamoDbDataSource: string
+        -- The ability to automate remote managed browser actions.
+        RemoteManagedBrowserAutomation: string
+        -- The ability to automate browser actions.
+        BrowserAutomation: string
+        -- The ability to build and manage engrams.
+        EngramBuilder: string
+        -- The ability to create and access knowledge memory.
+        KnowledgeMemory: string
+        -- The ability to create and update brand kits.
+        CreateAndUpdateBrandKit: string
+        -- The ability to execute code locally.
+        CodeExecution: string
+        -- The ability to share flows.
+        ShareFlows: string
+        -- The ability to share flows with all users in the namespace.
+        ShareFlowsWithNamespace: string
+        -- The ability to generate images.
+        ImageGeneration: string
+        -- The ability to manage tasks.
+        TaskManagement: string
+        -- The ability to use desktop features.
+        QuickDesktop: string
+        -- The ability to receive chat notifications.
+        ChatNotifications: string
+        -- The ability to use skills.
+        Skill: string
+        -- The ability to share skills.
+        ShareSkill: string
+        -- The ability to share skills with all users in the namespace.
+        ShareSkillWithNamespace: string
+        -- The ability to use plugins.
+        Plugin: string
+        -- The ability to share plugins.
+        SharePlugin: string
+        -- The ability to use smart approvals.
+        UseSmartApprovals: string
+        -- The ability to use voice mode.
+        UseVoiceMode: string
+        -- The ability to manage triggers.
+        ManageTriggers: string
+        -- The ability to use briefings.
+        Briefing: string
+        -- The ability to use coding agents.
+        ACPAgents: string
+        -- The ability to publish skills that are installed by default for other users.
+        SetSkillDefaultInstall: string
+        -- The ability to publish skills that are installed by default for all users in the namespace.
+        SetSkillDefaultInstallForNamespace: string
+        -- The ability to publish chat agents that are installed by default for other users.
+        SetChatAgentDefaultInstall: string
     end
 
     -- A filter that matches users by total capacity range in bytes.

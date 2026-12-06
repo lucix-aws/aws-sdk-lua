@@ -269,7 +269,7 @@ local record M
         -- Due to the higher per-operation latencies with Max I/O, we recommend using General Purpose performance mode for all file systems.
         -- Default is generalPurpose.
         PerformanceMode: string
-        -- Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new
+        -- Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new
         -- file systems. The file system is encrypted even if you set this value to false. When creating a file system, you can specify an existing Key Management Service key (KMS key).
         -- If you don't specify a KMS key, then the default KMS key for
         -- Amazon EFS, /aws/elasticfilesystem, protects the file system.
@@ -412,7 +412,7 @@ local record M
         SizeInBytes: FileSystemSize
         -- The performance mode of the file system.
         PerformanceMode: string
-        -- Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new
+        -- Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new
         -- file systems.
         Encrypted: boolean
         -- The ID of an KMS key used to protect the encrypted file system.
@@ -1053,7 +1053,7 @@ local record M
         SizeInBytes: FileSystemSize
         -- The performance mode of the file system.
         PerformanceMode: string
-        -- Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new
+        -- Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new
         -- file systems.
         Encrypted: boolean
         -- The ID of an KMS key used to protect the encrypted file system.
@@ -1518,7 +1518,7 @@ local record M
         SizeInBytes: FileSystemSize
         -- The performance mode of the file system.
         PerformanceMode: string
-        -- Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new
+        -- Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new
         -- file systems.
         Encrypted: boolean
         -- The ID of an KMS key used to protect the encrypted file system.

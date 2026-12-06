@@ -10,6 +10,8 @@ local _N = "com.amazonaws.wickr"
 
 local M: {string:any} = {}
 
+M.NetworkTags = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.BatchCreateUserRequestItems = schema.new({ type = "list", list_member = M.BatchCreateUserRequestItem })
 
 M.Users = schema.new({ type = "list", list_member = M.User })
@@ -48,11 +50,13 @@ M.Devices = schema.new({ type = "list", list_member = M.BasicDeviceObject })
 
 M.GuestUserList = schema.new({ type = "list", list_member = M.GuestUser })
 
-M.NetworkList = schema.new({ type = "list", list_member = M.Network })
-
 M.SecurityGroupList = schema.new({ type = "list", list_member = M.SecurityGroup })
 
 M.StringList = schema.new({ type = "list", list_member = prelude.String })
+
+M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
+
+M.NetworkList = schema.new({ type = "list", list_member = M.Network })
 
 M.PermittedNetworksList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -1328,11 +1332,29 @@ M.CreateNetworkInput = schema.new({
             name = "enablePremiumFreeTrial",
             target_id = prelude.Boolean.id,
         }),
+        clientToken = schema.new({
+            id = id.from(_N, "CreateNetworkInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Client-Token" },
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
         encryptionKeyArn = schema.new({
             id = id.from(_N, "CreateNetworkInput", "encryptionKeyArn"),
             type = "string",
             name = "encryptionKeyArn",
             target_id = prelude.String.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateNetworkInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
         }),
     },
 })
@@ -2413,6 +2435,14 @@ M.GetNetworkOutput = schema.new({
             name = "encryptionKeyArn",
             target_id = prelude.String.id,
         }),
+        tags = schema.new({
+            id = id.from(_N, "GetNetworkOutput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
     },
 })
 
@@ -2843,6 +2873,48 @@ M.GetSecurityGroupOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.GetServerlessDataRetentionResourcesInput = schema.new({
+    id = id.from(_N, "GetServerlessDataRetentionResourcesRequest"),
+    type = "structure",
+    members = {
+        networkId = schema.new({
+            id = id.from(_N, "GetServerlessDataRetentionResourcesInput", "networkId"),
+            type = "string",
+            name = "networkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetServerlessDataRetentionResourcesOutput = schema.new({
+    id = id.from(_N, "GetServerlessDataRetentionResourcesResponse"),
+    type = "structure",
+    members = {
+        s3BucketName = schema.new({
+            id = id.from(_N, "GetServerlessDataRetentionResourcesOutput", "s3BucketName"),
+            type = "string",
+            name = "s3BucketName",
+            target_id = prelude.String.id,
+        }),
+        kmsKeyArn = schema.new({
+            id = id.from(_N, "GetServerlessDataRetentionResourcesOutput", "kmsKeyArn"),
+            type = "string",
+            name = "kmsKeyArn",
+            target_id = prelude.String.id,
+        }),
+        passwordRecoveryKmsKeyArn = schema.new({
+            id = id.from(_N, "GetServerlessDataRetentionResourcesOutput", "passwordRecoveryKmsKeyArn"),
+            type = "string",
+            name = "passwordRecoveryKmsKeyArn",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3570,6 +3642,14 @@ M.Network = schema.new({
             name = "encryptionKeyArn",
             target_id = prelude.String.id,
         }),
+        tags = schema.new({
+            id = id.from(_N, "Network", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
     },
 })
 
@@ -3755,6 +3835,38 @@ M.ListSecurityGroupUsersOutput = schema.new({
     },
 })
 
+M.ListTagsForResourceInput = schema.new({
+    id = id.from(_N, "ListTagsForResourceRequest"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "ListTagsForResourceInput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.ListTagsForResourceOutput = schema.new({
+    id = id.from(_N, "ListTagsForResourceResponse"),
+    type = "structure",
+    members = {
+        tags = schema.new({
+            id = id.from(_N, "ListTagsForResourceOutput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
 M.ListUsersInput = schema.new({
     id = id.from(_N, "ListUsersRequest"),
     type = "structure",
@@ -3873,6 +3985,61 @@ M.ListUsersOutput = schema.new({
     },
 })
 
+M.UpdateNetworkInput = schema.new({
+    id = id.from(_N, "UpdateNetworkRequest"),
+    type = "structure",
+    members = {
+        networkId = schema.new({
+            id = id.from(_N, "UpdateNetworkInput", "networkId"),
+            type = "string",
+            name = "networkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        networkName = schema.new({
+            id = id.from(_N, "UpdateNetworkInput", "networkName"),
+            type = "string",
+            name = "networkName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "UpdateNetworkInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_HEADER] = { name = "X-Client-Token" },
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        encryptionKeyArn = schema.new({
+            id = id.from(_N, "UpdateNetworkInput", "encryptionKeyArn"),
+            type = "string",
+            name = "encryptionKeyArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateNetworkOutput = schema.new({
+    id = id.from(_N, "UpdateNetworkResponse"),
+    type = "structure",
+    members = {
+        message = schema.new({
+            id = id.from(_N, "UpdateNetworkOutput", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ReadReceiptConfig = schema.new({
     id = id.from(_N, "ReadReceiptConfig"),
     type = "structure",
@@ -3921,6 +4088,60 @@ M.NetworkSettings = schema.new({
             name = "consentPopup",
             target_id = id.from(_N, "ConsentPopupConfig"),
             target = M.ConsentPopupConfig,
+        }),
+    },
+})
+
+M.PutServerlessDataRetentionResourcesInput = schema.new({
+    id = id.from(_N, "PutServerlessDataRetentionResourcesRequest"),
+    type = "structure",
+    members = {
+        networkId = schema.new({
+            id = id.from(_N, "PutServerlessDataRetentionResourcesInput", "networkId"),
+            type = "string",
+            name = "networkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        s3BucketName = schema.new({
+            id = id.from(_N, "PutServerlessDataRetentionResourcesInput", "s3BucketName"),
+            type = "string",
+            name = "s3BucketName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        kmsKeyArn = schema.new({
+            id = id.from(_N, "PutServerlessDataRetentionResourcesInput", "kmsKeyArn"),
+            type = "string",
+            name = "kmsKeyArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        passwordRecoveryKmsKeyArn = schema.new({
+            id = id.from(_N, "PutServerlessDataRetentionResourcesInput", "passwordRecoveryKmsKeyArn"),
+            type = "string",
+            name = "passwordRecoveryKmsKeyArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutServerlessDataRetentionResourcesOutput = schema.new({
+    id = id.from(_N, "PutServerlessDataRetentionResourcesResponse"),
+    type = "structure",
+    members = {
+        message = schema.new({
+            id = id.from(_N, "PutServerlessDataRetentionResourcesOutput", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -4334,6 +4555,168 @@ M.RegisterOpentdfConfigOutput = schema.new({
     },
 })
 
+M.RegisterServerlessDataRetentionPortfolioInput = schema.new({
+    id = id.from(_N, "RegisterServerlessDataRetentionPortfolioRequest"),
+    type = "structure",
+    members = {
+        networkId = schema.new({
+            id = id.from(_N, "RegisterServerlessDataRetentionPortfolioInput", "networkId"),
+            type = "string",
+            name = "networkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.RegisterServerlessDataRetentionPortfolioOutput = schema.new({
+    id = id.from(_N, "RegisterServerlessDataRetentionPortfolioResponse"),
+    type = "structure",
+    members = {
+        portfolioId = schema.new({
+            id = id.from(_N, "RegisterServerlessDataRetentionPortfolioOutput", "portfolioId"),
+            type = "string",
+            name = "portfolioId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StartServerlessDataRetentionBotDeviceInput = schema.new({
+    id = id.from(_N, "StartServerlessDataRetentionBotDeviceRequest"),
+    type = "structure",
+    members = {
+        networkId = schema.new({
+            id = id.from(_N, "StartServerlessDataRetentionBotDeviceInput", "networkId"),
+            type = "string",
+            name = "networkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.StartServerlessDataRetentionBotDeviceOutput = schema.new({
+    id = id.from(_N, "StartServerlessDataRetentionBotDeviceResponse"),
+    type = "structure",
+    members = {
+        message = schema.new({
+            id = id.from(_N, "StartServerlessDataRetentionBotDeviceOutput", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StopDataRetentionBotDeviceInput = schema.new({
+    id = id.from(_N, "StopDataRetentionBotDeviceRequest"),
+    type = "structure",
+    members = {
+        networkId = schema.new({
+            id = id.from(_N, "StopDataRetentionBotDeviceInput", "networkId"),
+            type = "string",
+            name = "networkId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        dataRetentionType = schema.new({
+            id = id.from(_N, "StopDataRetentionBotDeviceInput", "dataRetentionType"),
+            type = "string",
+            name = "dataRetentionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StopDataRetentionBotDeviceOutput = schema.new({
+    id = id.from(_N, "StopDataRetentionBotDeviceResponse"),
+    type = "structure",
+    members = {
+        message = schema.new({
+            id = id.from(_N, "StopDataRetentionBotDeviceOutput", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.TagResourceInput = schema.new({
+    id = id.from(_N, "TagResourceRequest"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "TagResourceInput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "TagResourceInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TagResourceOutput = prelude.Unit
+
+M.UntagResourceInput = schema.new({
+    id = id.from(_N, "UntagResourceRequest"),
+    type = "structure",
+    members = {
+        arn = schema.new({
+            id = id.from(_N, "UntagResourceInput", "arn"),
+            type = "string",
+            name = "arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        tagKeys = schema.new({
+            id = id.from(_N, "UntagResourceInput", "tagKeys"),
+            type = "list",
+            name = "tagKeys",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "tagKeys" },
+            },
+        }),
+    },
+})
+
+M.UntagResourceOutput = prelude.Unit
+
 M.UpdateBotInput = schema.new({
     id = id.from(_N, "UpdateBotRequest"),
     type = "structure",
@@ -4479,61 +4862,6 @@ M.UpdateGuestUserOutput = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "UpdateGuestUserOutput", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.UpdateNetworkInput = schema.new({
-    id = id.from(_N, "UpdateNetworkRequest"),
-    type = "structure",
-    members = {
-        networkId = schema.new({
-            id = id.from(_N, "UpdateNetworkInput", "networkId"),
-            type = "string",
-            name = "networkId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-        networkName = schema.new({
-            id = id.from(_N, "UpdateNetworkInput", "networkName"),
-            type = "string",
-            name = "networkName",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        clientToken = schema.new({
-            id = id.from(_N, "UpdateNetworkInput", "clientToken"),
-            type = "string",
-            name = "clientToken",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.HTTP_HEADER] = { name = "X-Client-Token" },
-                [traits.IDEMPOTENCY_TOKEN] = {},
-            },
-        }),
-        encryptionKeyArn = schema.new({
-            id = id.from(_N, "UpdateNetworkInput", "encryptionKeyArn"),
-            type = "string",
-            name = "encryptionKeyArn",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.UpdateNetworkOutput = schema.new({
-    id = id.from(_N, "UpdateNetworkResponse"),
-    type = "structure",
-    members = {
-        message = schema.new({
-            id = id.from(_N, "UpdateNetworkOutput", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -5127,6 +5455,18 @@ M.GetSecurityGroup = schema.operation({
     },
 })
 
+M.GetServerlessDataRetentionResources = schema.operation({
+    id = id.from("com.amazonaws.wickr", "GetServerlessDataRetentionResources"),
+    input = M.GetServerlessDataRetentionResourcesInput,
+    output = M.GetServerlessDataRetentionResourcesOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/networks/{networkId}/data-retention-bots/serverless/resources" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetUser = schema.operation({
     id = id.from("com.amazonaws.wickr", "GetUser"),
     input = M.GetUserInput,
@@ -5235,12 +5575,36 @@ M.ListSecurityGroupUsers = schema.operation({
     },
 })
 
+M.ListTagsForResource = schema.operation({
+    id = id.from("com.amazonaws.wickr", "ListTagsForResource"),
+    input = M.ListTagsForResourceInput,
+    output = M.ListTagsForResourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/tags/{arn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListUsers = schema.operation({
     id = id.from("com.amazonaws.wickr", "ListUsers"),
     input = M.ListUsersInput,
     output = M.ListUsersOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/networks/{networkId}/users" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutServerlessDataRetentionResources = schema.operation({
+    id = id.from("com.amazonaws.wickr", "PutServerlessDataRetentionResources"),
+    input = M.PutServerlessDataRetentionResourcesInput,
+    output = M.PutServerlessDataRetentionResourcesOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/networks/{networkId}/data-retention-bots/serverless/resources" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -5277,6 +5641,66 @@ M.RegisterOpentdfConfig = schema.operation({
     output = M.RegisterOpentdfConfigOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/networks/{networkId}/tdf" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.RegisterServerlessDataRetentionPortfolio = schema.operation({
+    id = id.from("com.amazonaws.wickr", "RegisterServerlessDataRetentionPortfolio"),
+    input = M.RegisterServerlessDataRetentionPortfolioInput,
+    output = M.RegisterServerlessDataRetentionPortfolioOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/networks/{networkId}/data-retention-bots/serverless/portfolio" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartServerlessDataRetentionBotDevice = schema.operation({
+    id = id.from("com.amazonaws.wickr", "StartServerlessDataRetentionBotDevice"),
+    input = M.StartServerlessDataRetentionBotDeviceInput,
+    output = M.StartServerlessDataRetentionBotDeviceOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/networks/{networkId}/data-retention-bots/device/start" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StopDataRetentionBotDevice = schema.operation({
+    id = id.from("com.amazonaws.wickr", "StopDataRetentionBotDevice"),
+    input = M.StopDataRetentionBotDeviceInput,
+    output = M.StopDataRetentionBotDeviceOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/networks/{networkId}/data-retention-bots/device/stop" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.TagResource = schema.operation({
+    id = id.from("com.amazonaws.wickr", "TagResource"),
+    input = M.TagResourceInput,
+    output = M.TagResourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/tags/{arn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UntagResource = schema.operation({
+    id = id.from("com.amazonaws.wickr", "UntagResource"),
+    input = M.UntagResourceInput,
+    output = M.UntagResourceOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/tags/{arn}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

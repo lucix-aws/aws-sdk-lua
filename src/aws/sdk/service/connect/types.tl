@@ -15471,7 +15471,9 @@ local record M
         Id: string
         -- The name of the workspace.
         Name: string
-        -- The visibility setting of the workspace.
+        -- The visibility setting of the workspace. Valid values are: ALL (all users), ASSIGNED
+        -- (only assigned users and routing profiles), PUBLIC (end customers who sign in with a customer
+        -- profile), and NONE (not visible).
         Visibility: string
         -- The description of the workspace.
         Description: string

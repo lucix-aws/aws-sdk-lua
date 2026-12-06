@@ -276,6 +276,7 @@ local record M
 
     enum Protocol
         "CXML"
+        "UBL"
     end
 
     enum PurchaseOrderDataSourceType
@@ -297,7 +298,7 @@ local record M
         EinvoiceDeliveryDocumentTypes: {string}
         -- The types of attachments to include with the e-invoice delivery.
         EinvoiceDeliveryAttachmentTypes: {string}
-        -- The communication protocol to use for e-invoice delivery.
+        -- The communication protocol to use for e-invoice delivery. The value depends on the portal: For Zip, use Universal Business Language (UBL). For all other procurement portals, use commerce eXtensible Markup Language (cXML).
         Protocol: string
         -- The sources of purchase order data to use for e-invoice generation and delivery.
         PurchaseOrderDataSources: {PurchaseOrderDataSource}
@@ -307,7 +308,7 @@ local record M
         EinvoiceDeliveryActivationDate: number
     end
 
-    -- Represents the Marketplace PunchOut configuration for a procurement portal preference.
+    -- Represents the Amazon Web Services Marketplace PunchOut configuration for a procurement portal preference.
     record MarketplacePunchOutPreference
         -- The URL that buyers are redirected to for approval requests in the procurement portal. This is only supported for Coupa. When provided together with the procurement portal instance endpoint, its host must match the host of that endpoint.
         ApprovalRequestRedirectUrl: string
@@ -316,6 +317,7 @@ local record M
     enum ProcurementPortalName
         "SAP_BUSINESS_NETWORK"
         "COUPA"
+        "ZIP"
     end
 
     -- Specifies criteria for selecting which invoices should be processed using a particular procurement portal preference.
@@ -338,12 +340,14 @@ local record M
         BuyerIdentifier: string
         -- The domain identifier to use for the supplier in the test environment.
         SupplierDomain: string
-        -- The unique identifier to use for the supplier in the test environment.
+        -- Specifies the supplier identifier in the test environment. The value depends on the portal: For Coupa, specify a free-form value. For all other portals, use the exact SupplierIdentifier that ListProcurementPortalSuppliers returns for the test environment.
         SupplierIdentifier: string
         -- The shared secret or authentication credential to use for secure communication in the test environment.
         ProcurementPortalSharedSecret: string
         -- The endpoint URL where e-invoices will be delivered in the test environment.
         ProcurementPortalInstanceEndpoint: string
+        -- The test environment email address that receives customer invoices for Zip.
+        EinvoiceDeliveryEmail: string
     end
 
     record CreateProcurementPortalPreferenceInput
@@ -353,9 +357,11 @@ local record M
         BuyerDomain: string
         -- The unique identifier for the buyer in the procurement portal.
         BuyerIdentifier: string
+        -- The production email address that receives customer invoices for Zip.
+        EinvoiceDeliveryEmail: string
         -- The domain identifier for the supplier in the procurement portal.
         SupplierDomain: string
-        -- The unique identifier for the supplier in the procurement portal.
+        -- Specifies the supplier identifier in the procurement portal. The value depends on the portal: For Coupa, specify a free-form value. For all other portals, call ListProcurementPortals to get the portal identifier, and then call ListProcurementPortalSuppliers. Use the exact SupplierIdentifier that the operation returns for the appropriate environment.
         SupplierIdentifier: string
         Selector: ProcurementPortalPreferenceSelector
         -- The shared secret or authentication credential used to establish secure communication with the procurement portal. This value must be encrypted at rest.
@@ -370,9 +376,9 @@ local record M
         EinvoiceDeliveryPreference: EinvoiceDeliveryPreference
         -- Indicates whether purchase order retrieval is enabled for this procurement portal preference. Set to true to enable PO retrieval, false to disable.
         PurchaseOrderRetrievalEnabled: boolean
-        -- Defaults to false if not provided.
+        -- Specifies whether Amazon Web Services Marketplace PunchOut is enabled for this procurement portal connection. The default value is false.
         MarketplacePunchOutEnabled: boolean
-        -- Required for Coupa when MarketplacePunchOutEnabled is true.
+        -- The configuration for Amazon Web Services Marketplace PunchOut. This member is required for Coupa when MarketplacePunchOutEnabled is true.
         MarketplacePunchOutPreference: MarketplacePunchOutPreference
         -- List of contact information for portal administrators and technical contacts responsible for the e-invoice integration.
         Contacts: {Contact}
@@ -560,7 +566,7 @@ local record M
         BuyerIdentifier: string
         -- The domain identifier for the supplier in the test environment of the procurement portal.
         SupplierDomain: string
-        -- The unique identifier for the supplier in the test environment of the procurement portal.
+        -- Specifies the supplier identifier in the test environment of the procurement portal.
         SupplierIdentifier: string
         -- The shared secret or authentication credential used for secure communication with the test environment.
         ProcurementPortalSharedSecret: string
@@ -568,6 +574,8 @@ local record M
         ProcurementPortalInstanceEndpoint: string
         -- The endpoint URL used for retrieving purchase orders in the test environment.
         PurchaseOrderRetrievalEndpoint: string
+        -- The test environment email address that receives customer invoices for Zip.
+        EinvoiceDeliveryEmail: string
     end
 
     -- Represents the full configuration of a procurement portal preference, including settings for e-invoice delivery and purchase order retrieval.
@@ -582,9 +590,11 @@ local record M
         BuyerDomain: string
         -- The unique identifier for the buyer in the procurement portal.
         BuyerIdentifier: string
+        -- The production email address that receives customer invoices for Zip.
+        EinvoiceDeliveryEmail: string
         -- The domain identifier for the supplier in the procurement portal.
         SupplierDomain: string
-        -- The unique identifier for the supplier in the procurement portal.
+        -- The supplier identifier in the procurement portal.
         SupplierIdentifier: string
         Selector: ProcurementPortalPreferenceSelector
         -- The shared secret or authentication credential used for secure communication with the procurement portal.
@@ -601,9 +611,9 @@ local record M
         EinvoiceDeliveryPreference: EinvoiceDeliveryPreference
         -- Indicates whether purchase order retrieval is enabled for this procurement portal preference.
         PurchaseOrderRetrievalEnabled: boolean
-        -- Indicates whether Marketplace PunchOut is enabled for this procurement portal preference. Defaults to false.
+        -- Indicates whether Amazon Web Services Marketplace PunchOut is enabled for this procurement portal preference. Defaults to false.
         MarketplacePunchOutEnabled: boolean
-        -- The Marketplace PunchOut configuration for this procurement portal preference. This is present when MarketplacePunchOutEnabled is true.
+        -- The Amazon Web Services Marketplace PunchOut configuration for this procurement portal preference. This is present when MarketplacePunchOutEnabled is true.
         MarketplacePunchOutPreference: MarketplacePunchOutPreference
         -- List of contact information for portal administrators and technical contacts.
         Contacts: {Contact}
@@ -651,6 +661,8 @@ local record M
         "INVOICE"
         "CREDIT_MEMO"
         "PAYMENT_RECEIPT"
+        "SETTLEMENT_STATEMENT"
+        "SETTLEMENT_STATEMENT_CREDIT"
     end
 
     enum ReceiverRole
@@ -808,14 +820,14 @@ local record M
         BuyerIdentifier: string
         -- The domain identifier for the supplier in the procurement portal.
         SupplierDomain: string
-        -- The unique identifier for the supplier in the procurement portal.
+        -- The supplier identifier in the procurement portal.
         SupplierIdentifier: string
         Selector: ProcurementPortalPreferenceSelector
         -- Indicates whether e-invoice delivery is enabled for this procurement portal preference.
         EinvoiceDeliveryEnabled: boolean
         -- Indicates whether purchase order retrieval is enabled for this procurement portal preference.
         PurchaseOrderRetrievalEnabled: boolean
-        -- Indicates whether Marketplace PunchOut is enabled for this procurement portal preference. Defaults to false.
+        -- Indicates whether Amazon Web Services Marketplace PunchOut is enabled for this procurement portal preference. Defaults to false.
         MarketplacePunchOutEnabled: boolean
         -- The current status of the e-invoice delivery preference in this summary.
         EinvoiceDeliveryPreferenceStatus: string
@@ -882,7 +894,7 @@ local record M
 
     -- Contains metadata for a supplier configured within a procurement portal.
     record ProcurementPortalSupplier
-        -- The unique identifier of the supplier within the procurement portal.
+        -- The allowlisted supplier identifier in the procurement portal. Use this exact value as the SupplierIdentifier when you create the procurement portal preference.
         SupplierIdentifier: string
         -- The Amazon Web Services seller of record associated with the supplier—the Amazon Web Services legal entity that issues invoices for the account (for example, AWS_INC or AWS_EUROPE).
         SellerOfRecord: string
@@ -925,9 +937,9 @@ local record M
         EinvoiceDeliveryPreference: EinvoiceDeliveryPreference
         -- Updated flag indicating whether purchase order retrieval is enabled for this procurement portal preference.
         PurchaseOrderRetrievalEnabled: boolean
-        -- Whether Marketplace PunchOut is enabled for this connection. Defaults to false if not provided.
+        -- Specifies whether Amazon Web Services Marketplace PunchOut is enabled for this connection. The default value is false.
         MarketplacePunchOutEnabled: boolean
-        -- Configuration for Marketplace PunchOut. Required when MarketplacePunchOutEnabled is true.
+        -- The configuration for Amazon Web Services Marketplace PunchOut. This member is required for Coupa when MarketplacePunchOutEnabled is true.
         MarketplacePunchOutPreference: MarketplacePunchOutPreference
         -- Updated list of contact information for portal administrators and technical contacts.
         Contacts: {Contact}

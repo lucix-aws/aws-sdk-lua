@@ -120,9 +120,9 @@ local record M
         arn: string
     end
 
-    -- Contains information about an Amazon Kinesis Data Firehose delivery stream.
+    -- Contains information about an Amazon Data Firehose delivery stream.
     record FirehoseStream
-        -- The name of the Amazon Kinesis Data Firehose delivery stream.
+        -- The name of the Amazon Data Firehose delivery stream.
         streamName: string
     end
 
@@ -138,7 +138,7 @@ local record M
     record Destination
         -- Contains information about an Amazon S3 bucket.
         s3Bucket: S3Bucket
-        -- Contains information about an Amazon Kinesis Data Firehose delivery stream.
+        -- Contains information about an Amazon Data Firehose delivery stream.
         firehoseStream: FirehoseStream
     end
 

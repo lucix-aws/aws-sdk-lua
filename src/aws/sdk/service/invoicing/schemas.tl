@@ -875,6 +875,12 @@ M.TestEnvPreferenceInput = schema.new({
             name = "ProcurementPortalInstanceEndpoint",
             target_id = prelude.String.id,
         }),
+        EinvoiceDeliveryEmail = schema.new({
+            id = id.from(_N, "TestEnvPreferenceInput", "EinvoiceDeliveryEmail"),
+            type = "string",
+            name = "EinvoiceDeliveryEmail",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -908,6 +914,12 @@ M.CreateProcurementPortalPreferenceInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        EinvoiceDeliveryEmail = schema.new({
+            id = id.from(_N, "CreateProcurementPortalPreferenceInput", "EinvoiceDeliveryEmail"),
+            type = "string",
+            name = "EinvoiceDeliveryEmail",
+            target_id = prelude.String.id,
         }),
         SupplierDomain = schema.new({
             id = id.from(_N, "CreateProcurementPortalPreferenceInput", "SupplierDomain"),
@@ -1516,6 +1528,12 @@ M.TestEnvPreference = schema.new({
             name = "PurchaseOrderRetrievalEndpoint",
             target_id = prelude.String.id,
         }),
+        EinvoiceDeliveryEmail = schema.new({
+            id = id.from(_N, "TestEnvPreference", "EinvoiceDeliveryEmail"),
+            type = "string",
+            name = "EinvoiceDeliveryEmail",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1567,6 +1585,12 @@ M.ProcurementPortalPreference = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        EinvoiceDeliveryEmail = schema.new({
+            id = id.from(_N, "ProcurementPortalPreference", "EinvoiceDeliveryEmail"),
+            type = "string",
+            name = "EinvoiceDeliveryEmail",
+            target_id = prelude.String.id,
         }),
         SupplierDomain = schema.new({
             id = id.from(_N, "ProcurementPortalPreference", "SupplierDomain"),

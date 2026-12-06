@@ -27,6 +27,7 @@ local record Client
     createCalculatedAttributeDefinition: function(Client, types.CreateCalculatedAttributeDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.CreateCalculatedAttributeDefinitionOutput>
     createDomain: function(Client, types.CreateDomainInput, ? base_client.InvokeOptions): async.Operation<types.CreateDomainOutput>
     createDomainLayout: function(Client, types.CreateDomainLayoutInput, ? base_client.InvokeOptions): async.Operation<types.CreateDomainLayoutOutput>
+    createDomainReplicaDefinition: function(Client, types.CreateDomainReplicaDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.CreateDomainReplicaDefinitionOutput>
     createEventStream: function(Client, types.CreateEventStreamInput, ? base_client.InvokeOptions): async.Operation<types.CreateEventStreamOutput>
     createEventTrigger: function(Client, types.CreateEventTriggerInput, ? base_client.InvokeOptions): async.Operation<types.CreateEventTriggerOutput>
     createIntegrationWorkflow: function(Client, types.CreateIntegrationWorkflowInput, ? base_client.InvokeOptions): async.Operation<types.CreateIntegrationWorkflowOutput>
@@ -64,6 +65,7 @@ local record Client
     getDomain: function(Client, types.GetDomainInput, ? base_client.InvokeOptions): async.Operation<types.GetDomainOutput>
     getDomainLayout: function(Client, types.GetDomainLayoutInput, ? base_client.InvokeOptions): async.Operation<types.GetDomainLayoutOutput>
     getDomainObjectType: function(Client, types.GetDomainObjectTypeInput, ? base_client.InvokeOptions): async.Operation<types.GetDomainObjectTypeOutput>
+    getDomainReplicaDefinition: function(Client, types.GetDomainReplicaDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.GetDomainReplicaDefinitionOutput>
     getEventStream: function(Client, types.GetEventStreamInput, ? base_client.InvokeOptions): async.Operation<types.GetEventStreamOutput>
     getEventTrigger: function(Client, types.GetEventTriggerInput, ? base_client.InvokeOptions): async.Operation<types.GetEventTriggerOutput>
     getIdentityResolutionJob: function(Client, types.GetIdentityResolutionJobInput, ? base_client.InvokeOptions): async.Operation<types.GetIdentityResolutionJobOutput>
@@ -94,6 +96,7 @@ local record Client
     listCalculatedAttributesForProfile: function(Client, types.ListCalculatedAttributesForProfileInput, ? base_client.InvokeOptions): async.Operation<types.ListCalculatedAttributesForProfileOutput>
     listDomainLayouts: function(Client, types.ListDomainLayoutsInput, ? base_client.InvokeOptions): async.Operation<types.ListDomainLayoutsOutput>
     listDomainObjectTypes: function(Client, types.ListDomainObjectTypesInput, ? base_client.InvokeOptions): async.Operation<types.ListDomainObjectTypesOutput>
+    listDomainReplicaDefinitions: function(Client, types.ListDomainReplicaDefinitionsInput, ? base_client.InvokeOptions): async.Operation<types.ListDomainReplicaDefinitionsOutput>
     listDomains: function(Client, types.ListDomainsInput, ? base_client.InvokeOptions): async.Operation<types.ListDomainsOutput>
     listEventStreams: function(Client, types.ListEventStreamsInput, ? base_client.InvokeOptions): async.Operation<types.ListEventStreamsOutput>
     listEventTriggers: function(Client, types.ListEventTriggersInput, ? base_client.InvokeOptions): async.Operation<types.ListEventTriggersOutput>
@@ -135,6 +138,7 @@ local record Client
     updateCalculatedAttributeDefinition: function(Client, types.UpdateCalculatedAttributeDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCalculatedAttributeDefinitionOutput>
     updateDomain: function(Client, types.UpdateDomainInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDomainOutput>
     updateDomainLayout: function(Client, types.UpdateDomainLayoutInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDomainLayoutOutput>
+    updateDomainReplicaDefinition: function(Client, types.UpdateDomainReplicaDefinitionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateDomainReplicaDefinitionOutput>
     updateEventTrigger: function(Client, types.UpdateEventTriggerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateEventTriggerOutput>
     updateProfile: function(Client, types.UpdateProfileInput, ? base_client.InvokeOptions): async.Operation<types.UpdateProfileOutput>
     updateRecommender: function(Client, types.UpdateRecommenderInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRecommenderOutput>
@@ -216,6 +220,10 @@ end
 
 function C:createDomainLayout(input: types.CreateDomainLayoutInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDomainLayoutOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDomainLayout as schema.OperationSchema, input, options) as async.Operation<types.CreateDomainLayoutOutput>
+end
+
+function C:createDomainReplicaDefinition(input: types.CreateDomainReplicaDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDomainReplicaDefinitionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDomainReplicaDefinition as schema.OperationSchema, input, options) as async.Operation<types.CreateDomainReplicaDefinitionOutput>
 end
 
 function C:createEventStream(input: types.CreateEventStreamInput, options?: base_client.InvokeOptions): async.Operation<types.CreateEventStreamOutput>
@@ -366,6 +374,10 @@ function C:getDomainObjectType(input: types.GetDomainObjectTypeInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDomainObjectType as schema.OperationSchema, input, options) as async.Operation<types.GetDomainObjectTypeOutput>
 end
 
+function C:getDomainReplicaDefinition(input: types.GetDomainReplicaDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.GetDomainReplicaDefinitionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDomainReplicaDefinition as schema.OperationSchema, input, options) as async.Operation<types.GetDomainReplicaDefinitionOutput>
+end
+
 function C:getEventStream(input: types.GetEventStreamInput, options?: base_client.InvokeOptions): async.Operation<types.GetEventStreamOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetEventStream as schema.OperationSchema, input, options) as async.Operation<types.GetEventStreamOutput>
 end
@@ -484,6 +496,10 @@ end
 
 function C:listDomainObjectTypes(input: types.ListDomainObjectTypesInput, options?: base_client.InvokeOptions): async.Operation<types.ListDomainObjectTypesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDomainObjectTypes as schema.OperationSchema, input, options) as async.Operation<types.ListDomainObjectTypesOutput>
+end
+
+function C:listDomainReplicaDefinitions(input: types.ListDomainReplicaDefinitionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListDomainReplicaDefinitionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDomainReplicaDefinitions as schema.OperationSchema, input, options) as async.Operation<types.ListDomainReplicaDefinitionsOutput>
 end
 
 function C:listDomains(input: types.ListDomainsInput, options?: base_client.InvokeOptions): async.Operation<types.ListDomainsOutput>
@@ -648,6 +664,10 @@ end
 
 function C:updateDomainLayout(input: types.UpdateDomainLayoutInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateDomainLayoutOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateDomainLayout as schema.OperationSchema, input, options) as async.Operation<types.UpdateDomainLayoutOutput>
+end
+
+function C:updateDomainReplicaDefinition(input: types.UpdateDomainReplicaDefinitionInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateDomainReplicaDefinitionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateDomainReplicaDefinition as schema.OperationSchema, input, options) as async.Operation<types.UpdateDomainReplicaDefinitionOutput>
 end
 
 function C:updateEventTrigger(input: types.UpdateEventTriggerInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateEventTriggerOutput>

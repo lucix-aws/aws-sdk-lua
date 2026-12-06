@@ -98,6 +98,8 @@ M.LayoutList = schema.new({ type = "list", list_member = M.LayoutItem })
 
 M.DomainObjectTypesList = schema.new({ type = "list", list_member = M.DomainObjectTypesListItem })
 
+M.DomainReplicaDefinitionList = schema.new({ type = "list", list_member = M.DomainReplicaDefinition })
+
 M.DomainList = schema.new({ type = "list", list_member = M.ListDomainItem })
 
 M.EventStreamSummaryList = schema.new({ type = "list", list_member = M.EventStreamSummary })
@@ -2659,6 +2661,37 @@ M.Conditions = schema.new({
     },
 })
 
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "ConflictException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ResourceId = schema.new({
+            id = id.from(_N, "ConflictException", "ResourceId"),
+            type = "string",
+            name = "ResourceId",
+            target_id = prelude.String.id,
+        }),
+        ResourceType = schema.new({
+            id = id.from(_N, "ConflictException", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.FilterDimension = schema.new({
     id = id.from(_N, "FilterDimension"),
     type = "structure",
@@ -3542,6 +3575,113 @@ M.CreateDomainLayoutOutput = schema.new({
             type = "timestamp",
             name = "LastUpdatedAt",
             target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.CreateDomainReplicaDefinitionInput = schema.new({
+    id = id.from(_N, "CreateDomainReplicaDefinitionRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "CreateDomainReplicaDefinitionInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Region = schema.new({
+            id = id.from(_N, "CreateDomainReplicaDefinitionInput", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsKey = schema.new({
+            id = id.from(_N, "CreateDomainReplicaDefinitionInput", "KmsKey"),
+            type = "string",
+            name = "KmsKey",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeadLetterQueueUrl = schema.new({
+            id = id.from(_N, "CreateDomainReplicaDefinitionInput", "DeadLetterQueueUrl"),
+            type = "string",
+            name = "DeadLetterQueueUrl",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DomainReplicaDefinition = schema.new({
+    id = id.from(_N, "DomainReplicaDefinition"),
+    type = "structure",
+    members = {
+        Region = schema.new({
+            id = id.from(_N, "DomainReplicaDefinition", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsKey = schema.new({
+            id = id.from(_N, "DomainReplicaDefinition", "KmsKey"),
+            type = "string",
+            name = "KmsKey",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeadLetterQueueUrl = schema.new({
+            id = id.from(_N, "DomainReplicaDefinition", "DeadLetterQueueUrl"),
+            type = "string",
+            name = "DeadLetterQueueUrl",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "DomainReplicaDefinition", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedAt = schema.new({
+            id = id.from(_N, "DomainReplicaDefinition", "LastUpdatedAt"),
+            type = "timestamp",
+            name = "LastUpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateDomainReplicaDefinitionOutput = schema.new({
+    id = id.from(_N, "CreateDomainReplicaDefinitionResponse"),
+    type = "structure",
+    members = {
+        DomainReplicaDefinition = schema.new({
+            id = id.from(_N, "CreateDomainReplicaDefinitionOutput", "DomainReplicaDefinition"),
+            type = "structure",
+            name = "DomainReplicaDefinition",
+            target_id = id.from(_N, "DomainReplicaDefinition"),
+            target = M.DomainReplicaDefinition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -7141,6 +7281,50 @@ M.GetDomainObjectTypeOutput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+    },
+})
+
+M.GetDomainReplicaDefinitionInput = schema.new({
+    id = id.from(_N, "GetDomainReplicaDefinitionRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "GetDomainReplicaDefinitionInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Region = schema.new({
+            id = id.from(_N, "GetDomainReplicaDefinitionInput", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetDomainReplicaDefinitionOutput = schema.new({
+    id = id.from(_N, "GetDomainReplicaDefinitionResponse"),
+    type = "structure",
+    members = {
+        DomainReplicaDefinition = schema.new({
+            id = id.from(_N, "GetDomainReplicaDefinitionOutput", "DomainReplicaDefinition"),
+            type = "structure",
+            name = "DomainReplicaDefinition",
+            target_id = id.from(_N, "DomainReplicaDefinition"),
+            target = M.DomainReplicaDefinition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -10755,6 +10939,64 @@ M.ListDomainObjectTypesOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListDomainObjectTypesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListDomainReplicaDefinitionsInput = schema.new({
+    id = id.from(_N, "ListDomainReplicaDefinitionsRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "ListDomainReplicaDefinitionsInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListDomainReplicaDefinitionsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "max-results" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListDomainReplicaDefinitionsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "next-token" },
+            },
+        }),
+    },
+})
+
+M.ListDomainReplicaDefinitionsOutput = schema.new({
+    id = id.from(_N, "ListDomainReplicaDefinitionsResponse"),
+    type = "structure",
+    members = {
+        DomainReplicaDefinitions = schema.new({
+            id = id.from(_N, "ListDomainReplicaDefinitionsOutput", "DomainReplicaDefinitions"),
+            type = "list",
+            name = "DomainReplicaDefinitions",
+            target_id = prelude.Document.id,
+            list_member = M.DomainReplicaDefinition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListDomainReplicaDefinitionsOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -14875,6 +15117,59 @@ M.UpdateDomainLayoutOutput = schema.new({
     },
 })
 
+M.UpdateDomainReplicaDefinitionInput = schema.new({
+    id = id.from(_N, "UpdateDomainReplicaDefinitionRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "UpdateDomainReplicaDefinitionInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Region = schema.new({
+            id = id.from(_N, "UpdateDomainReplicaDefinitionInput", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        DeadLetterQueueUrl = schema.new({
+            id = id.from(_N, "UpdateDomainReplicaDefinitionInput", "DeadLetterQueueUrl"),
+            type = "string",
+            name = "DeadLetterQueueUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateDomainReplicaDefinitionOutput = schema.new({
+    id = id.from(_N, "UpdateDomainReplicaDefinitionResponse"),
+    type = "structure",
+    members = {
+        DomainReplicaDefinition = schema.new({
+            id = id.from(_N, "UpdateDomainReplicaDefinitionOutput", "DomainReplicaDefinition"),
+            type = "structure",
+            name = "DomainReplicaDefinition",
+            target_id = id.from(_N, "DomainReplicaDefinition"),
+            target = M.DomainReplicaDefinition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.UpdateEventTriggerInput = schema.new({
     id = id.from(_N, "UpdateEventTriggerRequest"),
     type = "structure",
@@ -15474,6 +15769,18 @@ M.CreateDomainLayout = schema.operation({
     },
 })
 
+M.CreateDomainReplicaDefinition = schema.operation({
+    id = id.from("com.amazonaws.customerprofiles", "CreateDomainReplicaDefinition"),
+    input = M.CreateDomainReplicaDefinitionInput,
+    output = M.CreateDomainReplicaDefinitionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/domains/{DomainName}/replica-definitions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateEventStream = schema.operation({
     id = id.from("com.amazonaws.customerprofiles", "CreateEventStream"),
     input = M.CreateEventStreamInput,
@@ -15918,6 +16225,18 @@ M.GetDomainObjectType = schema.operation({
     },
 })
 
+M.GetDomainReplicaDefinition = schema.operation({
+    id = id.from("com.amazonaws.customerprofiles", "GetDomainReplicaDefinition"),
+    input = M.GetDomainReplicaDefinitionInput,
+    output = M.GetDomainReplicaDefinitionOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/domains/{DomainName}/replica-definitions/{Region}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetEventStream = schema.operation({
     id = id.from("com.amazonaws.customerprofiles", "GetEventStream"),
     input = M.GetEventStreamInput,
@@ -16272,6 +16591,18 @@ M.ListDomainObjectTypes = schema.operation({
     output = M.ListDomainObjectTypesOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/domains/{DomainName}/domain-object-types" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListDomainReplicaDefinitions = schema.operation({
+    id = id.from("com.amazonaws.customerprofiles", "ListDomainReplicaDefinitions"),
+    input = M.ListDomainReplicaDefinitionsInput,
+    output = M.ListDomainReplicaDefinitionsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/domains/{DomainName}/replica-definitions" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -16764,6 +17095,18 @@ M.UpdateDomainLayout = schema.operation({
     output = M.UpdateDomainLayoutOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/domains/{DomainName}/layouts/{LayoutDefinitionName}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateDomainReplicaDefinition = schema.operation({
+    id = id.from("com.amazonaws.customerprofiles", "UpdateDomainReplicaDefinition"),
+    input = M.UpdateDomainReplicaDefinitionInput,
+    output = M.UpdateDomainReplicaDefinitionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/domains/{DomainName}/replica-definitions/{Region}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

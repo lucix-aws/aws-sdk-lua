@@ -408,8 +408,12 @@ local record M
         accessLevel: string
         -- Specifies whether to enable a premium free trial for the network. It is optional and has a default value as false. When set to true, the network starts with premium features for a limited trial period.
         enablePremiumFreeTrial: boolean
+        -- A unique token used to make CreateNetwork idempotent. Requests using the same token and identical parameters return the original result for eight hours; reusing the token with different parameters returns a validation error.
+        clientToken: string
         -- The ARN of the Amazon Web Services KMS customer managed key to use for encrypting sensitive data in the network.
         encryptionKeyArn: string
+        -- The tag key-value pairs to apply to the network when it is created. If you don't specify tags, the network is created without any.
+        tags: {string : string}
     end
 
     record CreateNetworkOutput
@@ -753,6 +757,8 @@ local record M
         migrationState: number
         -- The ARN of the Amazon Web Services KMS customer managed key used for encrypting sensitive data in the network.
         encryptionKeyArn: string
+        -- The tag key-value pairs associated with the network.
+        tags: {string : string}
     end
 
     record GetNetworkSettingsInput
@@ -776,21 +782,21 @@ local record M
     record GetOidcInfoInput
         -- The ID of the Wickr network whose OIDC configuration will be retrieved.
         networkId: string
-        -- The OAuth client ID for retrieving access tokens (optional).
+        -- Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The OAuth client ID for retrieving access tokens (optional).
         clientId: string
-        -- The authorization code for retrieving access tokens (optional).
+        -- Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The authorization code for retrieving access tokens (optional).
         code: string
-        -- The OAuth grant type for retrieving access tokens (optional).
+        -- Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The OAuth grant type for retrieving access tokens (optional).
         grantType: string
-        -- The redirect URI for the OAuth flow (optional).
+        -- Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The redirect URI for the OAuth flow (optional).
         redirectUri: string
-        -- The URL for the OIDC provider (optional).
+        -- Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The URL for the OIDC provider (optional).
         url: string
-        -- The OAuth client secret for retrieving access tokens (optional).
+        -- Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The OAuth client secret for retrieving access tokens (optional).
         clientSecret: string
-        -- The PKCE code verifier for enhanced security in the OAuth flow (optional).
+        -- Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The PKCE code verifier for enhanced security in the OAuth flow (optional).
         codeVerifier: string
-        -- The CA certificate for secure communication with the OIDC provider (optional).
+        -- Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The CA certificate for secure communication with the OIDC provider (optional).
         certificate: string
     end
 
@@ -826,28 +832,28 @@ local record M
         extraAuthParams: string
     end
 
-    -- Contains OAuth token information returned from the identity provider, including access tokens, ID tokens, and PKCE parameters used for secure authentication.
+    -- Deprecated. This shape is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. Contains OAuth token information returned from the identity provider, including access tokens, ID tokens, and PKCE parameters used for secure authentication.
     record OidcTokenInfo
-        -- The PKCE (Proof Key for Code Exchange) code verifier, a cryptographically random string used to enhance security in the OAuth flow.
+        -- Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The PKCE (Proof Key for Code Exchange) code verifier, a cryptographically random string used to enhance security in the OAuth flow.
         codeVerifier: string
-        -- The PKCE code challenge, a transformed version of the code verifier sent during the authorization request for verification.
+        -- Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The PKCE code challenge, a transformed version of the code verifier sent during the authorization request for verification.
         codeChallenge: string
-        -- The OAuth access token that can be used to access protected resources on behalf of the authenticated user.
+        -- Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The OAuth access token that can be used to access protected resources on behalf of the authenticated user.
         accessToken: string
-        -- The OpenID Connect ID token containing user identity information and authentication context as a signed JWT.
+        -- Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The OpenID Connect ID token containing user identity information and authentication context as a signed JWT.
         idToken: string
-        -- The OAuth refresh token that can be used to obtain new access tokens without requiring the user to re-authenticate.
+        -- Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The OAuth refresh token that can be used to obtain new access tokens without requiring the user to re-authenticate.
         refreshToken: string
-        -- The type of access token issued, typically 'Bearer', which indicates how the token should be used in API requests.
+        -- Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The type of access token issued, typically 'Bearer', which indicates how the token should be used in API requests.
         tokenType: string
-        -- The lifetime of the access token in seconds, indicating when the token will expire and need to be refreshed.
+        -- Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The lifetime of the access token in seconds, indicating when the token will expire and need to be refreshed.
         expiresIn: number
     end
 
     record GetOidcInfoOutput
         -- The OpenID Connect configuration information for the network, including issuer, client ID, scopes, and other SSO settings.
         openidConnectInfo: OidcConfigInfo
-        -- OAuth token information including access token, refresh token, and expiration details (only present if token parameters were provided in the request).
+        -- Deprecated. This member is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. OAuth token information including access token, refresh token, and expiration details (only present if token parameters were provided in the request).
         tokenInfo: OidcTokenInfo
     end
 
@@ -877,6 +883,20 @@ local record M
     record GetSecurityGroupOutput
         -- The detailed information about the security group, including all its settings and member counts.
         securityGroup: SecurityGroup
+    end
+
+    record GetServerlessDataRetentionResourcesInput
+        -- The ID of the Wickr network for which to retrieve serverless data retention resources.
+        networkId: string
+    end
+
+    record GetServerlessDataRetentionResourcesOutput
+        -- The name of the Amazon S3 bucket where retained data is stored.
+        s3BucketName: string
+        -- The ARN of the Amazon Web Services KMS key used to encrypt retained data.
+        kmsKeyArn: string
+        -- The ARN of the Amazon Web Services KMS key used for password recovery.
+        passwordRecoveryKmsKeyArn: string
     end
 
     record GetUserInput
@@ -1075,6 +1095,8 @@ local record M
         migrationState: number
         -- The ARN of the Amazon Web Services KMS customer managed key used for encrypting sensitive data in the network.
         encryptionKeyArn: string
+        -- The tag key-value pairs associated with the network.
+        tags: {string : string}
     end
 
     record ListNetworksOutput
@@ -1126,6 +1148,16 @@ local record M
         nextToken: string
     end
 
+    record ListTagsForResourceInput
+        -- The Amazon Resource Name (ARN) of the network whose tags you want to list. For example, arn:aws:wickr:us-east-1:123456789012:network/12345678.
+        arn: string
+    end
+
+    record ListTagsForResourceOutput
+        -- The tag key-value pairs associated with the network.
+        tags: {string : string}
+    end
+
     type UserStatus = number
 
     record ListUsersInput
@@ -1158,6 +1190,22 @@ local record M
         users: {User}
     end
 
+    record UpdateNetworkInput
+        -- The ID of the Wickr network to update.
+        networkId: string
+        -- The new name for the network. Must be between 1 and 20 characters.
+        networkName: string
+        -- A unique identifier for this request to ensure idempotency.
+        clientToken: string
+        -- The ARN of the Amazon Web Services KMS customer managed key to use for encrypting sensitive data in the network.
+        encryptionKeyArn: string
+    end
+
+    record UpdateNetworkOutput
+        -- A message indicating that the network was updated successfully.
+        message: string
+    end
+
     enum Status
         "DISABLED"
         "ENABLED"
@@ -1182,6 +1230,22 @@ local record M
         enableTrustedDataFormat: boolean
         -- Consent popup configuration for the network, displayed to users on login.
         consentPopup: ConsentPopupConfig
+    end
+
+    record PutServerlessDataRetentionResourcesInput
+        -- The ID of the Wickr network for which to configure serverless data retention resources.
+        networkId: string
+        -- The name of the Amazon S3 bucket where retained data is stored.
+        s3BucketName: string
+        -- The ARN of the Amazon Web Services KMS key used to encrypt retained data.
+        kmsKeyArn: string
+        -- The optional ARN of the Amazon Web Services KMS key used for password recovery of serverless data retention resources.
+        passwordRecoveryKmsKeyArn: string
+    end
+
+    record PutServerlessDataRetentionResourcesOutput
+        -- A message indicating the result of the operation.
+        message: string
     end
 
     record RegisterOidcConfigInput
@@ -1302,6 +1366,58 @@ local record M
         provider: string
     end
 
+    record RegisterServerlessDataRetentionPortfolioInput
+        -- The ID of the Wickr network to register for serverless data retention.
+        networkId: string
+    end
+
+    record RegisterServerlessDataRetentionPortfolioOutput
+        -- The ID of the Service Catalog portfolio associated with the network.
+        portfolioId: string
+    end
+
+    record StartServerlessDataRetentionBotDeviceInput
+        -- The ID of the Wickr network for which to start the serverless data retention bot device.
+        networkId: string
+    end
+
+    record StartServerlessDataRetentionBotDeviceOutput
+        -- A message indicating the result of the start operation.
+        message: string
+    end
+
+    record StopDataRetentionBotDeviceInput
+        -- The ID of the Wickr network for which to stop the data retention bot device.
+        networkId: string
+        -- The type of data retention bot device to stop. Valid values are serverless or dockerimage.
+        dataRetentionType: string
+    end
+
+    record StopDataRetentionBotDeviceOutput
+        -- A message indicating the result of the stop operation.
+        message: string
+    end
+
+    record TagResourceInput
+        -- The Amazon Resource Name (ARN) of the network to tag. For example, arn:aws:wickr:us-east-1:123456789012:network/12345678.
+        arn: string
+        -- The tag key-value pairs to add or update.
+        tags: {string : string}
+    end
+
+    record TagResourceOutput
+    end
+
+    record UntagResourceInput
+        -- The Amazon Resource Name (ARN) of the network from which to remove tags. For example, arn:aws:wickr:us-east-1:123456789012:network/12345678.
+        arn: string
+        -- The tag keys to remove from the network.
+        tagKeys: {string}
+    end
+
+    record UntagResourceOutput
+    end
+
     record UpdateBotInput
         -- The ID of the Wickr network containing the bot to update.
         networkId: string
@@ -1345,22 +1461,6 @@ local record M
 
     record UpdateGuestUserOutput
         -- A message indicating the result of the update operation.
-        message: string
-    end
-
-    record UpdateNetworkInput
-        -- The ID of the Wickr network to update.
-        networkId: string
-        -- The new name for the network. Must be between 1 and 20 characters.
-        networkName: string
-        -- A unique identifier for this request to ensure idempotency.
-        clientToken: string
-        -- The ARN of the Amazon Web Services KMS customer managed key to use for encrypting sensitive data in the network.
-        encryptionKeyArn: string
-    end
-
-    record UpdateNetworkOutput
-        -- A message indicating that the network was updated successfully.
         message: string
     end
 

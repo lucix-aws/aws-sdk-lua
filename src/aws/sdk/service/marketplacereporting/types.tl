@@ -15,9 +15,7 @@ local record M
     record GetBuyerDashboardInput
         -- The ARN of the requested dashboard.
         dashboardIdentifier: string
-        -- Fully qualified domains that you add to the allow list for access to the generated URL that is then embedded. You can list up to two domains or subdomains in each API call.
-        -- To include all subdomains under a specific domain, use *. For example, https://*.amazon.com includes all subdomains under
-        -- https://aws.amazon.com.
+        -- Fully qualified domains that you add to the allow list for access to the generated URL that is then embedded. You can list up to two domains or subdomains in each API call. To include all subdomains under a specific domain, use *. For example, https://*.amazon.com includes all subdomains under https://aws.amazon.com.
         embeddingDomains: {string}
     end
 
@@ -26,9 +24,7 @@ local record M
         embedUrl: string
         -- The ARN of the returned dashboard.
         dashboardIdentifier: string
-        -- The fully qualified domains specified in the request. The domains enable access to the generated URL that is then embedded. You can list up to two domains or subdomains in each API call.
-        -- To include all subdomains under a specific domain, use *. For example, https://*.amazon.com includes all subdomains under
-        -- https://aws.amazon.com.
+        -- The fully qualified domains specified in the request. The domains enable access to the generated URL that is then embedded. You can list up to two domains or subdomains in each API call. To include all subdomains under a specific domain, use *. For example, https://*.amazon.com includes all subdomains under https://aws.amazon.com.
         embeddingDomains: {string}
     end
 
@@ -40,6 +36,155 @@ local record M
     -- You do not have permission to perform this action.
     record UnauthorizedException
         message: string
+    end
+
+    -- An active data subscription with the same dataset, delivery method, and destination already exists for the caller.
+    record ConflictException
+        message: string
+    end
+
+    enum DeliveryMethod
+        "S3"
+    end
+
+    record CreateDataSubscriptionInput
+        -- The ARN of the seller dataset to subscribe to. The account in the ARN must be the calling account.
+        datasetIdentifier: string
+        -- How the dataset is delivered.
+        deliveryMethod: string
+        -- The ARN of the S3 bucket in the caller's account that receives deliveries.
+        s3Arn: string
+        -- The ARN of the caller-owned KMS key used to encrypt delivered objects.
+        kmsKeyArn: string
+        -- A unique, case-sensitive identifier that ensures the idempotency of the request. Reusing a token within 24 hours with the same parameters returns the original subscription; reusing it with different parameters is rejected.
+        clientToken: string
+        -- Tags to apply to the new subscription. Up to 50 tags; key length 1-128, value length 0-256; keys beginning with the reserved `aws:` prefix are rejected.
+        tags: {string : string}
+    end
+
+    record CreateDataSubscriptionOutput
+        -- The ARN of the created data subscription.
+        dataSubscriptionIdentifier: string
+    end
+
+    -- The supplied clientToken was used on a prior successful request with different parameters.
+    record IdempotentParameterMismatchException
+        message: string
+    end
+
+    -- The KMS key is not usable by the delivery principal for the destination bucket. Check the key policy.
+    record KmsKeyAccessException
+        message: string
+    end
+
+    -- The destination S3 bucket is not accessible to the delivery principal. Check the bucket policy and ownership.
+    record S3AccessException
+        message: string
+    end
+
+    -- Creating the data subscription would exceed the per-dataset subscription quota for the caller.
+    record ServiceQuotaExceededException
+        message: string
+    end
+
+    -- The request was throttled. Retry with exponential backoff.
+    record ThrottlingException
+        message: string
+    end
+
+    record DeleteDataSubscriptionInput
+        -- The ARN of the data subscription to delete.
+        dataSubscriptionIdentifier: string
+    end
+
+    record DeleteDataSubscriptionOutput
+    end
+
+    -- The requested data subscription does not exist or is not owned by the calling account.
+    record ResourceNotFoundException
+        message: string
+    end
+
+    record GetDataSubscriptionInput
+        -- The ARN of the data subscription.
+        dataSubscriptionIdentifier: string
+    end
+
+    enum DeliveryStatus
+        "Initiated"
+        "Pending"
+        "Created"
+        "Create_Failed"
+        "Deleted"
+        "Delete_Failed"
+    end
+
+    record GetDataSubscriptionOutput
+        dataSubscriptionIdentifier: string
+        datasetIdentifier: string
+        deliveryMethod: string
+        s3Arn: string
+        kmsKeyArn: string
+        -- When the subscription was created.
+        createTimestamp: number
+        -- The extract date through which data has been delivered. Absent until the first successful delivery.
+        deliveryCompleteness: number
+        -- The lifecycle state of the subscription.
+        deliveryStatus: string
+        -- Additional detail about the delivery status, when available.
+        deliveryStatusMessage: string
+        -- When the subscription was deleted. Present only on deleted subscriptions.
+        deleteTimestamp: number
+    end
+
+    record ListDataSubscriptionsInput
+        -- The maximum number of subscriptions to return per page.
+        maxResults: number
+        -- Opaque pagination token from a previous response.
+        nextToken: string
+    end
+
+    -- A summary of a data subscription.
+    record DataSubscriptionSummary
+        dataSubscriptionIdentifier: string
+        datasetIdentifier: string
+    end
+
+    record ListDataSubscriptionsOutput
+        -- The data subscriptions owned by the calling account, one summary per subscription. Empty when the account has no active subscriptions.
+        dataSubscriptions: {DataSubscriptionSummary}
+        -- Opaque pagination token to fetch the next page. Absent when no more results exist.
+        nextToken: string
+    end
+
+    record ListTagsForResourceInput
+        -- The ARN of the data subscription.
+        resourceArn: string
+    end
+
+    record ListTagsForResourceOutput
+        -- The tags on the subscription.
+        tags: {string : string}
+    end
+
+    record TagResourceInput
+        -- The ARN of the data subscription to tag.
+        resourceArn: string
+        -- The tags to add or overwrite. Up to 50 tags; key length 1-128, value length 0-256; keys beginning with the reserved `aws:` prefix are rejected.
+        tags: {string : string}
+    end
+
+    record TagResourceOutput
+    end
+
+    record UntagResourceInput
+        -- The ARN of the data subscription to untag.
+        resourceArn: string
+        -- The tag keys to remove.
+        tagKeys: {string}
+    end
+
+    record UntagResourceOutput
     end
 
 end
