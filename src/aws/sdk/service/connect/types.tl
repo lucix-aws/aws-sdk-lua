@@ -7015,6 +7015,9 @@ local record M
         -- A description of the replication status. Use this information to resolve any issues that are preventing the
         -- successful replication of your Connect Customer instance to another Region.
         ReplicationStatusReason: string
+        -- The URL that you use to access your Connect Customer instance in this Region. This value is returned only
+        -- when ReplicationStatus is INSTANCE_REPLICATION_COMPLETE.
+        RegionalAccessUrl: string
     end
 
     -- Details about the status of the replication of a source Connect Customer instance across Amazon Web Services

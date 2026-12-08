@@ -120,6 +120,9 @@ local record M
         "LunAlreadyAllocated "
         "LunInvalid"
         "JoinDomainInProgress"
+        "LdapsCertificateExpired"
+        "LdapsCertificateInvalid"
+        "LdapsCertificateNotFound"
         "MaximumContentLengthExceeded"
         "MaximumTapeCartridgeCountExceeded"
         "MaximumVolumeCountExceeded"
@@ -672,7 +675,7 @@ local record M
         -- Optional.
         -- Valid Values: true | false
         KMSEncrypted: boolean
-        -- The Amazon Resource Name (ARN) of a symmetric customer master key (CMK) used for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric CMKs. This
+        -- The Amazon Resource Name (ARN) of a symmetric KMS key used for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric KMS keys. This
         -- value can only be set when KMSEncrypted is true. Optional.
         KMSKey: string
         -- A list of up to 50 tags that you can assign to a cached volume. Each tag is a key-value
@@ -764,9 +767,9 @@ local record M
         -- KMSEncrypted must be true.
         -- Valid Values: true | false
         KMSEncrypted: boolean
-        -- Optional. The Amazon Resource Name (ARN) of a symmetric customer master key (CMK) used
+        -- Optional. The Amazon Resource Name (ARN) of a symmetric KMS key used
         -- for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric
-        -- CMKs. This value must be set if KMSEncrypted is true, or if
+        -- KMS keys. This value must be set if KMSEncrypted is true, or if
         -- EncryptionType is SseKms or DsseKms.
         KMSKey: string
         -- The ARN of the Identity and Access Management (IAM) role that an S3 File Gateway assumes when it
@@ -907,9 +910,9 @@ local record M
         -- KMSEncrypted must be true.
         -- Valid Values: true | false
         KMSEncrypted: boolean
-        -- Optional. The Amazon Resource Name (ARN) of a symmetric customer master key (CMK) used
+        -- Optional. The Amazon Resource Name (ARN) of a symmetric KMS key used
         -- for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric
-        -- CMKs. This value must be set if KMSEncrypted is true, or if
+        -- KMS keys. This value must be set if KMSEncrypted is true, or if
         -- EncryptionType is SseKms or DsseKms.
         KMSKey: string
         -- The ARN of the Identity and Access Management (IAM) role that an S3 File Gateway assumes when it
@@ -1160,7 +1163,7 @@ local record M
         -- Optional.
         -- Valid Values: true | false
         KMSEncrypted: boolean
-        -- The Amazon Resource Name (ARN) of a symmetric customer master key (CMK) used for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric CMKs. This
+        -- The Amazon Resource Name (ARN) of a symmetric KMS key used for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric KMS keys. This
         -- value can only be set when KMSEncrypted is true. Optional.
         KMSKey: string
         -- A list of up to 50 tags that can be assigned to a stored volume. Each tag is a key-value
@@ -1251,7 +1254,7 @@ local record M
         -- Optional.
         -- Valid Values: true | false
         KMSEncrypted: boolean
-        -- The Amazon Resource Name (ARN) of a symmetric customer master key (CMK) used for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric CMKs. This
+        -- The Amazon Resource Name (ARN) of a symmetric KMS key used for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric KMS keys. This
         -- value can only be set when KMSEncrypted is true. Optional.
         KMSKey: string
         -- The ID of the pool that you want to add your tape to for archiving. The tape in this
@@ -1296,7 +1299,7 @@ local record M
         -- Optional.
         -- Valid Values: true | false
         KMSEncrypted: boolean
-        -- The Amazon Resource Name (ARN) of a symmetric customer master key (CMK) used for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric CMKs. This
+        -- The Amazon Resource Name (ARN) of a symmetric KMS key used for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric KMS keys. This
         -- value can only be set when KMSEncrypted is true. Optional.
         KMSKey: string
         -- The ID of the pool that you want to add your tape to for archiving. The tape in this
@@ -2077,6 +2080,40 @@ local record M
         GatewayARN: string
     end
 
+    -- Contains the common name, issuer, and expiry of one certificate in the bundle that the
+    -- gateway stores for LDAPS, and when the gateway accepted that bundle.
+    record SMBLdapsCertificateInfo
+        -- The common name (CN) of the certificate subject, or the full subject distinguished name
+        -- if the subject has no CN.
+        CommonName: string
+        -- The common name (CN) of the certificate issuer, or the full issuer distinguished name if
+        -- the issuer has no CN.
+        Issuer: string
+        -- The date and time when the certificate expires.
+        ExpiresAt: number
+        -- The date and time when the gateway accepted the bundle that contains this certificate.
+        -- All certificates in one bundle have the same value.
+        ImportedAt: number
+    end
+
+    enum LdapTransport
+        "LDAP"
+        "LDAPS"
+    end
+
+    -- Describes how an Amazon S3 file gateway communicates with your Active Directory
+    -- domain controllers, as configured by UpdateSMBLdapsSettings.
+    record SMBLdapsSettings
+        -- The transport set by your last successful UpdateSMBLdapsSettings call:
+        -- LDAP or LDAPS. It's LDAP if you have never
+        -- set the transport.
+        Transport: string
+        -- One entry for each certificate in the bundle that the gateway stores. This field is
+        -- absent if the gateway has no stored bundle, or if DescribeSMBSettings
+        -- can't reach the gateway. The certificate contents are never returned.
+        Certificates: {SMBLdapsCertificateInfo}
+    end
+
     -- A list of Active Directory users and groups that have special permissions for SMB file
     -- shares on the gateway.
     record SMBLocalGroups
@@ -2147,6 +2184,11 @@ local record M
         -- A list of Active Directory users and groups that have special permissions for SMB file
         -- shares on the gateway.
         SMBLocalGroups: SMBLocalGroups
+        -- The transport that is set for the gateway's communication with your Active
+        -- Directory domain controllers, and details of the certificates in the certificate
+        -- authority (CA) certificate bundle that the gateway stores for LDAPS. Only supported for
+        -- Amazon S3 File Gateways.
+        SMBLdapsSettings: SMBLdapsSettings
     end
 
     -- A JSON object containing the DescribeSnapshotScheduleInput$VolumeARN
@@ -3216,6 +3258,12 @@ local record M
     record StartCacheReportInput
         FileShareARN: string
         -- The ARN of the IAM role used when saving the cache report to Amazon S3.
+        -- The IAM role you specify must have the following permissions to write
+        -- objects and stop multipart uploads to the report bucket:
+        -- s3:PutObject
+        -- s3:AbortMultipartUpload
+        -- The role must also allow the storagegateway.amazonaws.com service to
+        -- assume the role using the sts:AssumeRole action.
         Role: string
         -- The ARN of the Amazon S3 bucket where you want to save the cache report.
         -- We do not recommend saving the cache report to the same Amazon S3 bucket for
@@ -3225,8 +3273,11 @@ local record M
         -- The Amazon Web Services Region of the Amazon S3 bucket where you want to save the
         -- cache report.
         BucketRegion: string
-        -- The DNS name of the VPC endpoint associated with the Amazon S3 where you want to
-        -- save the cache report. Optional.
+        -- The DNS name of the VPC endpoint associated with the Amazon S3 bucket where you
+        -- want to save the cache report. Optional.
+        -- If your file share uses a VPC endpoint to connect to Amazon S3 for normal
+        -- operations, we recommend using the same VPC in your StartCacheReport
+        -- request. Cache report creation will fail if the gateway can't connect to the Amazon S3 bucket for any reason, including invalid VPC configuration.
         VPCEndpointDNSName: string
         -- The list of filters and parameters that determine which files are included in the
         -- report. You must specify at least one value for InclusionFilters or
@@ -3380,12 +3431,16 @@ local record M
     -- A JSON object containing the Amazon Resource Name (ARN) of the gateway to update.
     record UpdateGatewaySoftwareNowInput
         GatewayARN: string
+        -- The available software version that you want to update the gateway to.
+        TargetSoftwareVersion: string
     end
 
     -- A JSON object containing the Amazon Resource Name (ARN) of the gateway that was
     -- updated.
     record UpdateGatewaySoftwareNowOutput
         GatewayARN: string
+        -- The available software version that you want to update the gateway to.
+        TargetSoftwareVersion: string
     end
 
     -- A JSON object containing the following fields:
@@ -3457,9 +3512,9 @@ local record M
         -- KMSEncrypted must be true.
         -- Valid Values: true | false
         KMSEncrypted: boolean
-        -- Optional. The Amazon Resource Name (ARN) of a symmetric customer master key (CMK) used
+        -- Optional. The Amazon Resource Name (ARN) of a symmetric KMS key used
         -- for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric
-        -- CMKs. This value must be set if KMSEncrypted is true, or if
+        -- KMS keys. This value must be set if KMSEncrypted is true, or if
         -- EncryptionType is SseKms or DsseKms.
         KMSKey: string
         -- The default values for the file share. Optional.
@@ -3564,9 +3619,9 @@ local record M
         -- KMSEncrypted must be true.
         -- Valid Values: true | false
         KMSEncrypted: boolean
-        -- Optional. The Amazon Resource Name (ARN) of a symmetric customer master key (CMK) used
+        -- Optional. The Amazon Resource Name (ARN) of a symmetric KMS key used
         -- for Amazon S3 server-side encryption. Storage Gateway does not support asymmetric
-        -- CMKs. This value must be set if KMSEncrypted is true, or if
+        -- KMS keys. This value must be set if KMSEncrypted is true, or if
         -- EncryptionType is SseKms or DsseKms.
         KMSKey: string
         -- The default storage class for objects put into an Amazon S3 bucket by the S3
@@ -3676,6 +3731,40 @@ local record M
     end
 
     record UpdateSMBFileShareVisibilityOutput
+        GatewayARN: string
+    end
+
+    record UpdateSMBLdapsSettingsInput
+        -- The Amazon Resource Name (ARN) of the gateway. Use the ListGateways
+        -- operation to return a list of gateways for your account and Amazon Web Services Region.
+        GatewayARN: string
+        -- The transport that the gateway uses to communicate with your Active Directory domain
+        -- controllers. This parameter has no default, so specify it in every call, including a call
+        -- that only replaces the bundle.
+        -- Valid values:
+        -- LDAP: The gateway uses LDAP on TCP and UDP port 389.
+        -- LDAPS: The gateway uses LDAP over TLS on TCP port 636 and validates
+        -- the domain controller certificate against the CA certificates in the stored bundle
+        -- and the domain controller's FQDN. A bundle must be included in the request or
+        -- already stored on the gateway.
+        Transport: string
+        -- The CA certificates that the gateway trusts when it connects to your domain controllers
+        -- over LDAPS. If you omit this parameter, the gateway keeps the bundle that it stores.
+        -- Specify 1 to 10 X.509 certificates in one string of up to 32,768 characters, each as
+        -- its own PEM certificate block starting on a new line. If the certificate bundle has more
+        -- than 10 certificates, the request fails with
+        -- LdapsCertificateInvalid.
+        -- If you specify this parameter, it replaces the stored bundle. If you specify it with
+        -- LDAP, the gateway validates and stores it for a later switch to
+        -- LDAPS. You can't delete a stored bundle. The gateway ignores it while
+        -- the transport is LDAP.
+        -- Specify CA certificates, not a domain controller's own certificate, unless the
+        -- domain controller uses a self-signed certificate. Don't include a private key.
+        LdapsCaCertificateBundle: string
+    end
+
+    record UpdateSMBLdapsSettingsOutput
+        -- The Amazon Resource Name (ARN) of the gateway that you updated.
         GatewayARN: string
     end
 

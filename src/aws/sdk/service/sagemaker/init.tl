@@ -466,6 +466,7 @@ local record Client
     updateProject: function(Client, types.UpdateProjectInput, ? base_client.InvokeOptions): async.Operation<types.UpdateProjectOutput>
     updateSpace: function(Client, types.UpdateSpaceInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSpaceOutput>
     updateTrainingJob: function(Client, types.UpdateTrainingJobInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTrainingJobOutput>
+    updateTrainingPlan: function(Client, types.UpdateTrainingPlanInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTrainingPlanOutput>
     updateTrial: function(Client, types.UpdateTrialInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTrialOutput>
     updateTrialComponent: function(Client, types.UpdateTrialComponentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTrialComponentOutput>
     updateUserProfile: function(Client, types.UpdateUserProfileInput, ? base_client.InvokeOptions): async.Operation<types.UpdateUserProfileOutput>
@@ -2305,6 +2306,10 @@ end
 
 function C:updateTrainingJob(input: types.UpdateTrainingJobInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateTrainingJobOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateTrainingJob as schema.OperationSchema, input, options) as async.Operation<types.UpdateTrainingJobOutput>
+end
+
+function C:updateTrainingPlan(input: types.UpdateTrainingPlanInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateTrainingPlanOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateTrainingPlan as schema.OperationSchema, input, options) as async.Operation<types.UpdateTrainingPlanOutput>
 end
 
 function C:updateTrial(input: types.UpdateTrialInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateTrialOutput>

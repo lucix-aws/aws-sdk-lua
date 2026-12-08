@@ -7,6 +7,14 @@ local record M
         -- The regex pattern for handshake ID string requires "h-"
         -- followed by from 8 to 32 lowercase letters or digits.
         HandshakeId: string
+        -- The one-time passcode that we sent to the primary email address of the invited
+        -- account. Required only when the handshake's Resources includes a
+        -- VERIFICATION_METHOD entry with the value ONE_TIME_PASSCODE.
+        -- If you requested a new passcode, specify the most recent one. If you specify this
+        -- parameter for a handshake that doesn't require a passcode, the operation fails with
+        -- ConstraintViolationException and the reason
+        -- ONE_TIME_PASSCODE_NOT_APPLICABLE.
+        OneTimePasscode: string
     end
 
     enum ActionType
@@ -51,6 +59,7 @@ local record M
         "MANAGEMENT_ACCOUNT"
         "MANAGEMENT_EMAIL"
         "MANAGEMENT_NAME"
+        "VERIFICATION_METHOD"
     end
 
     enum HandshakeState
@@ -144,6 +153,13 @@ local record M
         "UNMET_BILLING_PREREQUISITE"
         "ACCOUNT_NOT_ACTIVE_FOR_TRANSFER_RESPONSIBILITY"
         "TRANSFER_RESPONSIBILITY_UPDATE_NOT_ALLOWED"
+        "ONE_TIME_PASSCODE_NOT_APPLICABLE"
+        "ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED"
+        "INVALID_RESOURCE_STATE"
+        "ONE_TIME_PASSCODE_REQUIRED"
+        "ONE_TIME_PASSCODE_INVALID"
+        "ONE_TIME_PASSCODE_EXPIRED"
+        "ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED"
     end
 
     -- Performing this operation violates a minimum or maximum value limit. For example,
@@ -219,6 +235,9 @@ local record M
     -- issued by financial institutions in Russia or Belarus. For more information, see
     -- Managing your
     -- Amazon Web Services payments.
+    -- INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request.
+    -- For example, you can't request a one-time passcode for a handshake that isn't in
+    -- the OPEN state.
     -- MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in
     -- this organization, you first must migrate the organization's management account
     -- to the marketplace that corresponds to the management account's address. All
@@ -252,6 +271,22 @@ local record M
     -- MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy
     -- from an entity that would cause the entity to have fewer than the minimum number
     -- of policies of a certain type required.
+    -- ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode
+    -- attempts. Request a new passcode with
+    -- ResendOneTimePasscode, and then try again.
+    -- ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid
+    -- for 15 minutes. Request a new passcode with
+    -- ResendOneTimePasscode, and then try again.
+    -- ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the
+    -- passcode in the most recent email, and then try again.
+    -- ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this
+    -- resource.
+    -- ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In
+    -- the OneTimePasscode parameter, specify the passcode that we sent
+    -- to the primary email address of the account.
+    -- ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of
+    -- new one-time passcodes for this resource. For next steps, see the
+    -- Organizations User Guide.
     -- ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation
     -- that requires the organization to be configured to support all features. An
     -- organization that supports only consolidated billing features can't perform this
@@ -2644,6 +2679,27 @@ local record M
     record RemoveAccountFromOrganizationOutput
     end
 
+    -- You just requested a one-time passcode. You can request a new one after the time shown
+    -- in NextPasscodeAvailableAt.
+    record OneTimePasscodeResendCooldownException
+        Message: string
+        -- The date and time when you can request the next one-time passcode.
+        NextPasscodeAvailableAt: number
+    end
+
+    record ResendOneTimePasscodeInput
+        -- The ID of the resource that you want a new one-time passcode for, such as a handshake
+        -- that requires one.
+        -- The regex pattern for handshake ID string requires "h-"
+        -- followed by from 8 to 32 lowercase letters or digits.
+        ResourceId: string
+    end
+
+    record ResendOneTimePasscodeOutput
+        -- The number of new passcodes that you can still request for this resource.
+        PasscodesRemaining: number
+    end
+
     record TagResourceInput
         -- The ID of the resource to add a tag to.
         -- You can specify any of the following taggable resources.
@@ -2781,6 +2837,10 @@ local record M
         -- OWNER_NAME: Name of the sender.
         -- NOTES: Additional text included by the sender
         -- for the recipient.
+        -- VERIFICATION_METHOD: Verification required to
+        -- accept the handshake. The value ONE_TIME_PASSCODE means the recipient must
+        -- specify a one-time passcode in the OneTimePasscode parameter of
+        -- AcceptHandshake.
         Type: string
         -- An array of HandshakeResource objects. When needed, contains additional
         -- details for a handshake. For example, the email address for the sender.

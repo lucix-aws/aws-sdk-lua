@@ -147,11 +147,11 @@ local record M
         "kHz"
     end
 
-    -- Object that describes the frequency bandwidth.
+    -- Describes the signal bandwidth.
     record FrequencyBandwidth
-        -- Frequency bandwidth value. AWS Ground Station currently has the following bandwidth limitations: For AntennaDownlinkDemodDecodeconfig, valid values are between 125 kHz to 650 MHz. For AntennaDownlinkconfig, valid values are between 10 kHz to 54 MHz. For AntennaUplinkConfig, valid values are between 10 kHz to 54 MHz.
+        -- Specifies the signal bandwidth value. Valid values depend on the Config type and on the antenna capabilities at the ground station used for the contact. For the bandwidths supported at public ground stations, see the AWS Ground Station Site Capabilities. If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information.
         value: number
-        -- Frequency bandwidth units.
+        -- Signal bandwidth units.
         units: string
     end
 
@@ -161,9 +161,9 @@ local record M
         "kHz"
     end
 
-    -- Object that describes the frequency.
+    -- Describes the frequency.
     record Frequency
-        -- Frequency value. Valid values are between 2200 to 2300 MHz and 7750 to 8400 MHz for downlink and 2025 to 2120 MHz for uplink.
+        -- Specifies the frequency value. Valid values depend on the antenna capabilities at the ground station used for the contact. For the frequency ranges supported at public ground stations, see the AWS Ground Station Site Capabilities. If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information.
         value: number
         -- Frequency units.
         units: string
@@ -177,9 +177,9 @@ local record M
 
     -- Object that describes a spectral Config.
     record SpectrumConfig
-        -- Center frequency of a spectral Config. Valid values are between 2200 to 2300 MHz and 7750 to 8400 MHz for downlink and 2025 to 2120 MHz for uplink.
+        -- Specifies the center frequency of a spectral Config. Valid values depend on the antenna capabilities at the ground station used for the contact. For the frequency ranges supported at public ground stations, see the AWS Ground Station Site Capabilities. If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information.
         centerFrequency: Frequency
-        -- Bandwidth of a spectral Config. AWS Ground Station currently has the following bandwidth limitations: For AntennaDownlinkDemodDecodeconfig, valid values are between 125 kHz to 650 MHz. For AntennaDownlinkconfig valid values are between 10 kHz to 54 MHz. For AntennaUplinkConfig, valid values are between 10 kHz to 54 MHz.
+        -- Specifies the signal bandwidth of a spectral Config. Valid values depend on the Config type and on the antenna capabilities at the ground station used for the contact. For the bandwidths supported at public ground stations, see the AWS Ground Station Site Capabilities. If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information. For the uplink bandwidth, use the bandwidth field of UplinkSpectrumConfig.
         bandwidth: FrequencyBandwidth
         -- Polarization of a spectral Config. Capturing both "RIGHT_HAND" and "LEFT_HAND" polarization requires two separate configs.
         polarization: string
@@ -225,10 +225,12 @@ local record M
 
     -- Information about the uplink spectral Config.
     record UplinkSpectrumConfig
-        -- Center frequency of an uplink spectral Config. Valid values are between 2025 to 2120 MHz.
+        -- Specifies the center frequency of an uplink spectral Config. Valid values depend on the antenna capabilities at the ground station used for the contact. For the frequency ranges supported at public ground stations, see the AWS Ground Station Site Capabilities. If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information.
         centerFrequency: Frequency
         -- Polarization of an uplink spectral Config. Capturing both "RIGHT_HAND" and "LEFT_HAND" polarization requires two separate configs.
         polarization: string
+        -- Specifies the signal bandwidth of an uplink spectral Config. Valid values depend on the antenna capabilities at the ground station used for the contact. For the bandwidths supported at public ground stations, see the AWS Ground Station Site Capabilities. If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information. If you don't provide a value, AWS Ground Station uses an effective bandwidth of 15 MHz for provisioning. Provide the bandwidth field so that AWS Ground Station validates your request against the antenna capabilities at scheduling time. If the bandwidth isn't supported at the selected ground station, the contact ends in FAILED_TO_SCHEDULE status. This lets you correct the configuration before the contact runs. The service can also use this value to configure the data streams, which further reduces the likelihood of data loss.
+        bandwidth: FrequencyBandwidth
     end
 
     enum EirpUnits
@@ -637,7 +639,7 @@ local record M
 
     -- Dataflow details for a downlink endpoint
     record DownlinkDataflowDetails
-        -- Downlink connection details for customer to Agent and Agent to Ground Station
+        -- Downlink connection details for Ground Station to Agent and Agent to customer
         agentConnectionDetails: DownlinkConnectionDetails
     end
 
@@ -794,6 +796,8 @@ local record M
         destination: Destination
         -- Error message for a dataflow.
         errorMessage: string
+        -- The UUID of the dataflow.
+        dataflowId: string
     end
 
     enum EphemerisType
@@ -1806,7 +1810,7 @@ local record M
         missionProfileId: string
         -- Name of a mission profile.
         name: string
-        -- Amount of time after a contact ends that you'd like to receive a Ground Station Contact State Change event indicating the pass has finished.
+        -- Amount of time prior to contact start you'd like to receive a Ground Station Contact State Change event indicating an upcoming pass.
         contactPrePassDurationSeconds: number
         -- Amount of time after a contact ends that you'd like to receive a Ground Station Contact State Change event indicating the pass has finished.
         contactPostPassDurationSeconds: number

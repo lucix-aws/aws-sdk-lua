@@ -186,6 +186,8 @@ M.ProfilerRuleEvaluationStatuses = schema.new({ type = "list", list_member = M.P
 
 M.SageMakerResourceNames = schema.new({ type = "list", list_member = prelude.String })
 
+M.ResourceAssociations = schema.new({ type = "list", list_member = M.ResourceAssociation })
+
 M.ReservedCapacitySummaries = schema.new({ type = "list", list_member = M.ReservedCapacitySummary })
 
 M.TrainingPlanExtensions = schema.new({ type = "list", list_member = M.TrainingPlanExtension })
@@ -39047,6 +39049,12 @@ M.DescribeReservedCapacityOutput = schema.new({
             name = "AvailabilityZone",
             target_id = prelude.String.id,
         }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "DescribeReservedCapacityOutput", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+        }),
         DurationHours = schema.new({
             id = id.from(_N, "DescribeReservedCapacityOutput", "DurationHours"),
             type = "long",
@@ -40090,6 +40098,31 @@ M.ReservedCapacitySummary = schema.new({
     },
 })
 
+M.ResourceAssociation = schema.new({
+    id = id.from(_N, "ResourceAssociation"),
+    type = "structure",
+    members = {
+        TargetResource = schema.new({
+            id = id.from(_N, "ResourceAssociation", "TargetResource"),
+            type = "string",
+            name = "TargetResource",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ResourceAssociation", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.DescribeTrainingPlanOutput = schema.new({
     id = id.from(_N, "DescribeTrainingPlanResponse"),
     type = "structure",
@@ -40205,6 +40238,13 @@ M.DescribeTrainingPlanOutput = schema.new({
             name = "TargetResources",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+        ResourceAssociations = schema.new({
+            id = id.from(_N, "DescribeTrainingPlanOutput", "ResourceAssociations"),
+            type = "list",
+            name = "ResourceAssociations",
+            target_id = prelude.Document.id,
+            list_member = M.ResourceAssociation,
         }),
         ReservedCapacitySummaries = schema.new({
             id = id.from(_N, "DescribeTrainingPlanOutput", "ReservedCapacitySummaries"),
@@ -58933,6 +58973,12 @@ M.ReservedCapacityOffering = schema.new({
             name = "AvailabilityZone",
             target_id = prelude.String.id,
         }),
+        AvailabilityZoneId = schema.new({
+            id = id.from(_N, "ReservedCapacityOffering", "AvailabilityZoneId"),
+            type = "string",
+            name = "AvailabilityZoneId",
+            target_id = prelude.String.id,
+        }),
         DurationHours = schema.new({
             id = id.from(_N, "ReservedCapacityOffering", "DurationHours"),
             type = "long",
@@ -59951,6 +59997,13 @@ M.TrainingPlanOffering = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        EligibleResources = schema.new({
+            id = id.from(_N, "TrainingPlanOffering", "EligibleResources"),
+            type = "list",
+            name = "EligibleResources",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
         RequestedStartTimeAfter = schema.new({
             id = id.from(_N, "TrainingPlanOffering", "RequestedStartTimeAfter"),
@@ -63734,6 +63787,71 @@ M.UpdateTrainingJobOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.UpdateTrainingPlanInput = schema.new({
+    id = id.from(_N, "UpdateTrainingPlanRequest"),
+    type = "structure",
+    members = {
+        TrainingPlanArn = schema.new({
+            id = id.from(_N, "UpdateTrainingPlanInput", "TrainingPlanArn"),
+            type = "string",
+            name = "TrainingPlanArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetResources = schema.new({
+            id = id.from(_N, "UpdateTrainingPlanInput", "TargetResources"),
+            type = "list",
+            name = "TargetResources",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateTrainingPlanOutput = schema.new({
+    id = id.from(_N, "UpdateTrainingPlanResponse"),
+    type = "structure",
+    members = {
+        TrainingPlanArn = schema.new({
+            id = id.from(_N, "UpdateTrainingPlanOutput", "TrainingPlanArn"),
+            type = "string",
+            name = "TrainingPlanArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateTrainingPlanOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetResources = schema.new({
+            id = id.from(_N, "UpdateTrainingPlanOutput", "TargetResources"),
+            type = "list",
+            name = "TargetResources",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        ResourceAssociations = schema.new({
+            id = id.from(_N, "UpdateTrainingPlanOutput", "ResourceAssociations"),
+            type = "list",
+            name = "ResourceAssociations",
+            target_id = prelude.Document.id,
+            list_member = M.ResourceAssociation,
         }),
     },
 })
@@ -69077,6 +69195,17 @@ M.UpdateTrainingJob = schema.operation({
     id = id.from("com.amazonaws.sagemaker", "UpdateTrainingJob"),
     input = M.UpdateTrainingJobInput,
     output = M.UpdateTrainingJobOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateTrainingPlan = schema.operation({
+    id = id.from("com.amazonaws.sagemaker", "UpdateTrainingPlan"),
+    input = M.UpdateTrainingPlanInput,
+    output = M.UpdateTrainingPlanOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

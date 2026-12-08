@@ -16,6 +16,26 @@ M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.BusinessPlanSummaryList = schema.new({ type = "list", list_member = M.BusinessPlanSummary })
+
+M.BusinessPlanErrorDetailList = schema.new({ type = "list", list_member = M.BusinessPlanErrorDetail })
+
+M.BusinessPlanItemIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.BusinessPlanItemKeywordList = schema.new({ type = "list", list_member = prelude.String })
+
+M.BusinessPlanAttachmentImportTaskList = schema.new({ type = "list", list_member = M.BusinessPlanAttachmentImportTask })
+
+M.AttachmentSummaryList = schema.new({ type = "list", list_member = M.AttachmentSummary })
+
+M.BusinessPlanHistoryEntryList = schema.new({ type = "list", list_member = M.BusinessPlanHistoryEntry })
+
+M.BusinessPlanSubmissionTaskList = schema.new({ type = "list", list_member = M.BusinessPlanSubmissionTask })
+
+M.AssociationSummaryList = schema.new({ type = "list", list_member = M.AssociationSummary })
+
+M.BusinessPlanItemSummaryList = schema.new({ type = "list", list_member = M.BusinessPlanItemSummary })
+
 M.ParticipantIdentifierList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ConnectionInvitationSummaryList = schema.new({ type = "list", list_member = M.ConnectionInvitationSummary })
@@ -35,6 +55,8 @@ M.AssociatedPartnerList = schema.new({ type = "list", list_member = M.Qualificat
 M.IndustrySegmentList = schema.new({ type = "list", list_member = prelude.String })
 
 M.LocalizedContentList = schema.new({ type = "list", list_member = M.LocalizedContent })
+
+M.BusinessPlanHistoryAttributeChangeList = schema.new({ type = "list", list_member = M.BusinessPlanHistoryAttributeChange })
 
 M.ConnectionTypeSummaryMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.ConnectionTypeSummary })
 
@@ -700,6 +722,54 @@ M.AssociateAwsTrainingCertificationEmailDomainOutput = schema.new({
     type = "structure",
 })
 
+M.AssociateBusinessPlanInput = schema.new({
+    id = id.from(_N, "AssociateBusinessPlanRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "AssociateBusinessPlanInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "AssociateBusinessPlanInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "AssociateBusinessPlanInput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AssociationResourceIdentifier = schema.new({
+            id = id.from(_N, "AssociateBusinessPlanInput", "AssociationResourceIdentifier"),
+            type = "string",
+            name = "AssociationResourceIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateBusinessPlanOutput = schema.new({
+    id = id.from(_N, "AssociateBusinessPlanResponse"),
+    type = "structure",
+})
+
 M.QualificationsAssociationPartner = schema.new({
     id = id.from(_N, "QualificationsAssociationPartner"),
     type = "structure",
@@ -715,6 +785,3562 @@ M.QualificationsAssociationPartner = schema.new({
             type = "string",
             name = "AccountId",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssociationSummary = schema.new({
+    id = id.from(_N, "AssociationSummary"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "AssociationSummary", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanId = schema.new({
+            id = id.from(_N, "AssociationSummary", "PlanId"),
+            type = "string",
+            name = "PlanId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "AssociationSummary", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AssociationResourceArn = schema.new({
+            id = id.from(_N, "AssociationSummary", "AssociationResourceArn"),
+            type = "string",
+            name = "AssociationResourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AssociatedAt = schema.new({
+            id = id.from(_N, "AssociationSummary", "AssociatedAt"),
+            type = "timestamp",
+            name = "AssociatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AttachmentDetail = schema.new({
+    id = id.from(_N, "AttachmentDetail"),
+    type = "structure",
+    members = {
+        FileName = schema.new({
+            id = id.from(_N, "AttachmentDetail", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Source = schema.new({
+            id = id.from(_N, "AttachmentDetail", "Source"),
+            type = "string",
+            name = "Source",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "AttachmentDetail", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+        }),
+        SizeBytes = schema.new({
+            id = id.from(_N, "AttachmentDetail", "SizeBytes"),
+            type = "long",
+            name = "SizeBytes",
+            target_id = prelude.Long.id,
+        }),
+        ContentType = schema.new({
+            id = id.from(_N, "AttachmentDetail", "ContentType"),
+            type = "string",
+            name = "ContentType",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "AttachmentDetail", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AttachmentSummary = schema.new({
+    id = id.from(_N, "AttachmentSummary"),
+    type = "structure",
+    members = {
+        PlanId = schema.new({
+            id = id.from(_N, "AttachmentSummary", "PlanId"),
+            type = "string",
+            name = "PlanId",
+            target_id = prelude.String.id,
+        }),
+        PlanArn = schema.new({
+            id = id.from(_N, "AttachmentSummary", "PlanArn"),
+            type = "string",
+            name = "PlanArn",
+            target_id = prelude.String.id,
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "AttachmentSummary", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "AttachmentSummary", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Source = schema.new({
+            id = id.from(_N, "AttachmentSummary", "Source"),
+            type = "string",
+            name = "Source",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "AttachmentSummary", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+        }),
+        SizeBytes = schema.new({
+            id = id.from(_N, "AttachmentSummary", "SizeBytes"),
+            type = "long",
+            name = "SizeBytes",
+            target_id = prelude.Long.id,
+        }),
+        ContentType = schema.new({
+            id = id.from(_N, "AttachmentSummary", "ContentType"),
+            type = "string",
+            name = "ContentType",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "AttachmentSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CancelBusinessPlanInput = schema.new({
+    id = id.from(_N, "CancelBusinessPlanRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "CancelBusinessPlanInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "CancelBusinessPlanInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CancelBusinessPlanInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CancelBusinessPlanOutput = schema.new({
+    id = id.from(_N, "CancelBusinessPlanResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AnalysisDocument = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "AnalysisDocument"),
+            type = "string",
+            name = "AnalysisDocument",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "CancelBusinessPlanOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CancelBusinessPlanSubmissionTaskInput = schema.new({
+    id = id.from(_N, "CancelBusinessPlanSubmissionTaskRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskInput", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BusinessPlanErrorDetail = schema.new({
+    id = id.from(_N, "BusinessPlanErrorDetail"),
+    type = "structure",
+    members = {
+        Reason = schema.new({
+            id = id.from(_N, "BusinessPlanErrorDetail", "Reason"),
+            type = "string",
+            name = "Reason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "BusinessPlanErrorDetail", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "BusinessPlanErrorDetail", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CancelBusinessPlanSubmissionTaskOutput = schema.new({
+    id = id.from(_N, "CancelBusinessPlanSubmissionTaskResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskOutput", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskOutput", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskOutput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ErrorDetailList = schema.new({
+            id = id.from(_N, "CancelBusinessPlanSubmissionTaskOutput", "ErrorDetailList"),
+            type = "list",
+            name = "ErrorDetailList",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanErrorDetail,
+        }),
+    },
+})
+
+M.Tag = schema.new({
+    id = id.from(_N, "Tag"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "Tag", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "Tag", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateBusinessPlanInput = schema.new({
+    id = id.from(_N, "CreateBusinessPlanRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "CreateBusinessPlanInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateBusinessPlanInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateBusinessPlanInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "CreateBusinessPlanInput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "CreateBusinessPlanInput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AnalysisDocument = schema.new({
+            id = id.from(_N, "CreateBusinessPlanInput", "AnalysisDocument"),
+            type = "string",
+            name = "AnalysisDocument",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateBusinessPlanInput", "Tags"),
+            type = "list",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateBusinessPlanOutput = schema.new({
+    id = id.from(_N, "CreateBusinessPlanResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AnalysisDocument = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "AnalysisDocument"),
+            type = "string",
+            name = "AnalysisDocument",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "CreateBusinessPlanOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateBusinessPlanItemInput = schema.new({
+    id = id.from(_N, "CreateBusinessPlanItemRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+        }),
+        Location = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+        }),
+        Stage = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "Stage"),
+            type = "string",
+            name = "Stage",
+            target_id = prelude.String.id,
+        }),
+        DueAt = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "DueAt"),
+            type = "timestamp",
+            name = "DueAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ParentItemId = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "ParentItemId"),
+            type = "string",
+            name = "ParentItemId",
+            target_id = prelude.String.id,
+        }),
+        ContributesToItemIds = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "ContributesToItemIds"),
+            type = "list",
+            name = "ContributesToItemIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Keywords = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "Keywords"),
+            type = "list",
+            name = "Keywords",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Detail = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "Detail"),
+            type = "document",
+            name = "Detail",
+            target_id = prelude.Document.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CreateBusinessPlanItemOutput = schema.new({
+    id = id.from(_N, "CreateBusinessPlanItemResponse"),
+    type = "structure",
+    members = {
+        PlanId = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "PlanId"),
+            type = "string",
+            name = "PlanId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanArn = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "PlanArn"),
+            type = "string",
+            name = "PlanArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CompletionStatus = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "CompletionStatus"),
+            type = "string",
+            name = "CompletionStatus",
+            target_id = prelude.String.id,
+        }),
+        Stage = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "Stage"),
+            type = "string",
+            name = "Stage",
+            target_id = prelude.String.id,
+        }),
+        DueAt = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "DueAt"),
+            type = "timestamp",
+            name = "DueAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+        }),
+        ParentItemId = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "ParentItemId"),
+            type = "string",
+            name = "ParentItemId",
+            target_id = prelude.String.id,
+        }),
+        ContributesToItemIds = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "ContributesToItemIds"),
+            type = "list",
+            name = "ContributesToItemIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Keywords = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "Keywords"),
+            type = "list",
+            name = "Keywords",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Detail = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "Detail"),
+            type = "document",
+            name = "Detail",
+            target_id = prelude.Document.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "CreateBusinessPlanItemOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteBusinessPlanAttachmentInput = schema.new({
+    id = id.from(_N, "DeleteBusinessPlanAttachmentRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanAttachmentInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanAttachmentInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanAttachmentInput", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanAttachmentInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteBusinessPlanAttachmentOutput = schema.new({
+    id = id.from(_N, "DeleteBusinessPlanAttachmentResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanAttachmentOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanAttachmentOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanAttachmentOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Attachment = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanAttachmentOutput", "Attachment"),
+            type = "structure",
+            name = "Attachment",
+            target_id = id.from(_N, "AttachmentSummary"),
+            target = M.AttachmentSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteBusinessPlanItemInput = schema.new({
+    id = id.from(_N, "DeleteBusinessPlanItemRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanItemInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanItemInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "DeleteBusinessPlanItemInput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteBusinessPlanItemOutput = schema.new({
+    id = id.from(_N, "DeleteBusinessPlanItemResponse"),
+    type = "structure",
+})
+
+M.DisassociateBusinessPlanInput = schema.new({
+    id = id.from(_N, "DisassociateBusinessPlanRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "DisassociateBusinessPlanInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "DisassociateBusinessPlanInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "DisassociateBusinessPlanInput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AssociationResourceIdentifier = schema.new({
+            id = id.from(_N, "DisassociateBusinessPlanInput", "AssociationResourceIdentifier"),
+            type = "string",
+            name = "AssociationResourceIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociateBusinessPlanOutput = schema.new({
+    id = id.from(_N, "DisassociateBusinessPlanResponse"),
+    type = "structure",
+})
+
+M.GetBusinessPlanInput = schema.new({
+    id = id.from(_N, "GetBusinessPlanRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "GetBusinessPlanInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanOutput = schema.new({
+    id = id.from(_N, "GetBusinessPlanResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AnalysisDocument = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "AnalysisDocument"),
+            type = "string",
+            name = "AnalysisDocument",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanAttachmentInput = schema.new({
+    id = id.from(_N, "GetBusinessPlanAttachmentRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentInput", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanAttachmentOutput = schema.new({
+    id = id.from(_N, "GetBusinessPlanAttachmentResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Attachment = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentOutput", "Attachment"),
+            type = "structure",
+            name = "Attachment",
+            target_id = id.from(_N, "AttachmentDetail"),
+            target = M.AttachmentDetail,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DownloadUrl = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentOutput", "DownloadUrl"),
+            type = "string",
+            name = "DownloadUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanAttachmentImportTaskInput = schema.new({
+    id = id.from(_N, "GetBusinessPlanAttachmentImportTaskRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskInput", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanAttachmentImportTaskOutput = schema.new({
+    id = id.from(_N, "GetBusinessPlanAttachmentImportTaskResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ErrorDetailList = schema.new({
+            id = id.from(_N, "GetBusinessPlanAttachmentImportTaskOutput", "ErrorDetailList"),
+            type = "list",
+            name = "ErrorDetailList",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanErrorDetail,
+        }),
+    },
+})
+
+M.GetBusinessPlanItemInput = schema.new({
+    id = id.from(_N, "GetBusinessPlanItemRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemInput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanItemOutput = schema.new({
+    id = id.from(_N, "GetBusinessPlanItemResponse"),
+    type = "structure",
+    members = {
+        PlanId = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "PlanId"),
+            type = "string",
+            name = "PlanId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanArn = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "PlanArn"),
+            type = "string",
+            name = "PlanArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CompletionStatus = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "CompletionStatus"),
+            type = "string",
+            name = "CompletionStatus",
+            target_id = prelude.String.id,
+        }),
+        Stage = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "Stage"),
+            type = "string",
+            name = "Stage",
+            target_id = prelude.String.id,
+        }),
+        DueAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "DueAt"),
+            type = "timestamp",
+            name = "DueAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+        }),
+        ParentItemId = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "ParentItemId"),
+            type = "string",
+            name = "ParentItemId",
+            target_id = prelude.String.id,
+        }),
+        ContributesToItemIds = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "ContributesToItemIds"),
+            type = "list",
+            name = "ContributesToItemIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Keywords = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "Keywords"),
+            type = "list",
+            name = "Keywords",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Detail = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "Detail"),
+            type = "document",
+            name = "Detail",
+            target_id = prelude.Document.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanItemSchemaInput = schema.new({
+    id = id.from(_N, "GetBusinessPlanItemSchemaRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemSchemaInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemSchemaInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanItemSchemaOutput = schema.new({
+    id = id.from(_N, "GetBusinessPlanItemSchemaResponse"),
+    type = "structure",
+    members = {
+        PlanId = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemSchemaOutput", "PlanId"),
+            type = "string",
+            name = "PlanId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanArn = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemSchemaOutput", "PlanArn"),
+            type = "string",
+            name = "PlanArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemSchemaOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Schema = schema.new({
+            id = id.from(_N, "GetBusinessPlanItemSchemaOutput", "Schema"),
+            type = "document",
+            name = "Schema",
+            target_id = prelude.Document.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanSubmissionTaskInput = schema.new({
+    id = id.from(_N, "GetBusinessPlanSubmissionTaskRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskInput", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanSubmissionTaskOutput = schema.new({
+    id = id.from(_N, "GetBusinessPlanSubmissionTaskResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskOutput", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskOutput", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskOutput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ErrorDetailList = schema.new({
+            id = id.from(_N, "GetBusinessPlanSubmissionTaskOutput", "ErrorDetailList"),
+            type = "list",
+            name = "ErrorDetailList",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanErrorDetail,
+        }),
+    },
+})
+
+M.ListBusinessPlanAssociationsInput = schema.new({
+    id = id.from(_N, "ListBusinessPlanAssociationsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListBusinessPlanAssociationsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListBusinessPlanAssociationsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanAssociationsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "ListBusinessPlanAssociationsInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+        }),
+        AssociationResourceIdentifier = schema.new({
+            id = id.from(_N, "ListBusinessPlanAssociationsInput", "AssociationResourceIdentifier"),
+            type = "string",
+            name = "AssociationResourceIdentifier",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListBusinessPlanAssociationsOutput = schema.new({
+    id = id.from(_N, "ListBusinessPlanAssociationsResponse"),
+    type = "structure",
+    members = {
+        Associations = schema.new({
+            id = id.from(_N, "ListBusinessPlanAssociationsOutput", "Associations"),
+            type = "list",
+            name = "Associations",
+            target_id = prelude.Document.id,
+            list_member = M.AssociationSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanAssociationsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListBusinessPlanAttachmentImportTasksInput = schema.new({
+    id = id.from(_N, "ListBusinessPlanAttachmentImportTasksRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentImportTasksInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentImportTasksInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentImportTasksInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentImportTasksInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BusinessPlanAttachmentImportTask = schema.new({
+    id = id.from(_N, "BusinessPlanAttachmentImportTask"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ErrorDetailList = schema.new({
+            id = id.from(_N, "BusinessPlanAttachmentImportTask", "ErrorDetailList"),
+            type = "list",
+            name = "ErrorDetailList",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanErrorDetail,
+        }),
+    },
+})
+
+M.ListBusinessPlanAttachmentImportTasksOutput = schema.new({
+    id = id.from(_N, "ListBusinessPlanAttachmentImportTasksResponse"),
+    type = "structure",
+    members = {
+        Tasks = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentImportTasksOutput", "Tasks"),
+            type = "list",
+            name = "Tasks",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanAttachmentImportTask,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentImportTasksOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListBusinessPlanAttachmentsInput = schema.new({
+    id = id.from(_N, "ListBusinessPlanAttachmentsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentsInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentsInput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListBusinessPlanAttachmentsOutput = schema.new({
+    id = id.from(_N, "ListBusinessPlanAttachmentsResponse"),
+    type = "structure",
+    members = {
+        AttachmentSummaryList = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentsOutput", "AttachmentSummaryList"),
+            type = "list",
+            name = "AttachmentSummaryList",
+            target_id = prelude.Document.id,
+            list_member = M.AttachmentSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanAttachmentsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListBusinessPlanHistoryInput = schema.new({
+    id = id.from(_N, "ListBusinessPlanHistoryRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListBusinessPlanHistoryInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "ListBusinessPlanHistoryInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListBusinessPlanHistoryInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanHistoryInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        Scope = schema.new({
+            id = id.from(_N, "ListBusinessPlanHistoryInput", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "ListBusinessPlanHistoryInput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "ListBusinessPlanHistoryInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BusinessPlanHistoryAttributeChange = schema.new({
+    id = id.from(_N, "BusinessPlanHistoryAttributeChange"),
+    type = "structure",
+    members = {
+        AttributeName = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryAttributeChange", "AttributeName"),
+            type = "string",
+            name = "AttributeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OldValue = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryAttributeChange", "OldValue"),
+            type = "document",
+            name = "OldValue",
+            target_id = prelude.Document.id,
+        }),
+        NewValue = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryAttributeChange", "NewValue"),
+            type = "document",
+            name = "NewValue",
+            target_id = prelude.Document.id,
+        }),
+    },
+})
+
+M.BusinessPlanHistoryEntry = schema.new({
+    id = id.from(_N, "BusinessPlanHistoryEntry"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Scope = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "Scope"),
+            type = "string",
+            name = "Scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Action = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "Action"),
+            type = "string",
+            name = "Action",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanId = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "PlanId"),
+            type = "string",
+            name = "PlanId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanArn = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "PlanArn"),
+            type = "string",
+            name = "PlanArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        ChangedBy = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "ChangedBy"),
+            type = "string",
+            name = "ChangedBy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ChangedAt = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "ChangedAt"),
+            type = "timestamp",
+            name = "ChangedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Changes = schema.new({
+            id = id.from(_N, "BusinessPlanHistoryEntry", "Changes"),
+            type = "list",
+            name = "Changes",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanHistoryAttributeChange,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListBusinessPlanHistoryOutput = schema.new({
+    id = id.from(_N, "ListBusinessPlanHistoryResponse"),
+    type = "structure",
+    members = {
+        Entries = schema.new({
+            id = id.from(_N, "ListBusinessPlanHistoryOutput", "Entries"),
+            type = "list",
+            name = "Entries",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanHistoryEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanHistoryOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListBusinessPlanItemsInput = schema.new({
+    id = id.from(_N, "ListBusinessPlanItemsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Location = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+        }),
+        ParentItemId = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "ParentItemId"),
+            type = "string",
+            name = "ParentItemId",
+            target_id = prelude.String.id,
+        }),
+        ContributionByItemId = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "ContributionByItemId"),
+            type = "string",
+            name = "ContributionByItemId",
+            target_id = prelude.String.id,
+        }),
+        ContributionToItemId = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsInput", "ContributionToItemId"),
+            type = "string",
+            name = "ContributionToItemId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BusinessPlanItemSummary = schema.new({
+    id = id.from(_N, "BusinessPlanItemSummary"),
+    type = "structure",
+    members = {
+        PlanItemId = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanId = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "PlanId"),
+            type = "string",
+            name = "PlanId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanArn = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "PlanArn"),
+            type = "string",
+            name = "PlanArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        DisplayName = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "DisplayName"),
+            type = "string",
+            name = "DisplayName",
+            target_id = prelude.String.id,
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Stage = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "Stage"),
+            type = "string",
+            name = "Stage",
+            target_id = prelude.String.id,
+        }),
+        Location = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+        }),
+        ParentItemId = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "ParentItemId"),
+            type = "string",
+            name = "ParentItemId",
+            target_id = prelude.String.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "BusinessPlanItemSummary", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListBusinessPlanItemsOutput = schema.new({
+    id = id.from(_N, "ListBusinessPlanItemsResponse"),
+    type = "structure",
+    members = {
+        BusinessPlanItemSummaryList = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsOutput", "BusinessPlanItemSummaryList"),
+            type = "list",
+            name = "BusinessPlanItemSummaryList",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanItemSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanItemsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListBusinessPlansInput = schema.new({
+    id = id.from(_N, "ListBusinessPlansRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListBusinessPlansInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListBusinessPlansInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlansInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ListBusinessPlansInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "ListBusinessPlansInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Location = schema.new({
+            id = id.from(_N, "ListBusinessPlansInput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+        }),
+        EndedAfter = schema.new({
+            id = id.from(_N, "ListBusinessPlansInput", "EndedAfter"),
+            type = "timestamp",
+            name = "EndedAfter",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        EndedBefore = schema.new({
+            id = id.from(_N, "ListBusinessPlansInput", "EndedBefore"),
+            type = "timestamp",
+            name = "EndedBefore",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.BusinessPlanSummary = schema.new({
+    id = id.from(_N, "BusinessPlanSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "BusinessPlanSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "BusinessPlanSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "BusinessPlanSummary", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "BusinessPlanSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "BusinessPlanSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "BusinessPlanSummary", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "BusinessPlanSummary", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "BusinessPlanSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "BusinessPlanSummary", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListBusinessPlansOutput = schema.new({
+    id = id.from(_N, "ListBusinessPlansResponse"),
+    type = "structure",
+    members = {
+        BusinessPlanSummaryList = schema.new({
+            id = id.from(_N, "ListBusinessPlansOutput", "BusinessPlanSummaryList"),
+            type = "list",
+            name = "BusinessPlanSummaryList",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlansOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListBusinessPlanSubmissionTasksInput = schema.new({
+    id = id.from(_N, "ListBusinessPlanSubmissionTasksRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "ListBusinessPlanSubmissionTasksInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "ListBusinessPlanSubmissionTasksInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListBusinessPlanSubmissionTasksInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanSubmissionTasksInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BusinessPlanSubmissionTask = schema.new({
+    id = id.from(_N, "BusinessPlanSubmissionTask"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "BusinessPlanSubmissionTask", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "BusinessPlanSubmissionTask", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "BusinessPlanSubmissionTask", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "BusinessPlanSubmissionTask", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "BusinessPlanSubmissionTask", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "BusinessPlanSubmissionTask", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "BusinessPlanSubmissionTask", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ErrorDetailList = schema.new({
+            id = id.from(_N, "BusinessPlanSubmissionTask", "ErrorDetailList"),
+            type = "list",
+            name = "ErrorDetailList",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanErrorDetail,
+        }),
+    },
+})
+
+M.ListBusinessPlanSubmissionTasksOutput = schema.new({
+    id = id.from(_N, "ListBusinessPlanSubmissionTasksResponse"),
+    type = "structure",
+    members = {
+        Tasks = schema.new({
+            id = id.from(_N, "ListBusinessPlanSubmissionTasksOutput", "Tasks"),
+            type = "list",
+            name = "Tasks",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanSubmissionTask,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListBusinessPlanSubmissionTasksOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StartBusinessPlanAttachmentImportTaskInput = schema.new({
+    id = id.from(_N, "StartBusinessPlanAttachmentImportTaskRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileUrl = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskInput", "FileUrl"),
+            type = "string",
+            name = "FileUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskInput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.StartBusinessPlanAttachmentImportTaskOutput = schema.new({
+    id = id.from(_N, "StartBusinessPlanAttachmentImportTaskResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FileName = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "FileName"),
+            type = "string",
+            name = "FileName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ErrorDetailList = schema.new({
+            id = id.from(_N, "StartBusinessPlanAttachmentImportTaskOutput", "ErrorDetailList"),
+            type = "list",
+            name = "ErrorDetailList",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanErrorDetail,
+        }),
+    },
+})
+
+M.StartBusinessPlanSubmissionTaskInput = schema.new({
+    id = id.from(_N, "StartBusinessPlanSubmissionTaskRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.StartBusinessPlanSubmissionTaskOutput = schema.new({
+    id = id.from(_N, "StartBusinessPlanSubmissionTaskResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TaskId = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskOutput", "TaskId"),
+            type = "string",
+            name = "TaskId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskOutput", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskOutput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ErrorDetailList = schema.new({
+            id = id.from(_N, "StartBusinessPlanSubmissionTaskOutput", "ErrorDetailList"),
+            type = "list",
+            name = "ErrorDetailList",
+            target_id = prelude.Document.id,
+            list_member = M.BusinessPlanErrorDetail,
+        }),
+    },
+})
+
+M.UpdateBusinessPlanInput = schema.new({
+    id = id.from(_N, "UpdateBusinessPlanRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Identifier = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanInput", "Identifier"),
+            type = "string",
+            name = "Identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanInput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanInput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+        }),
+        AnalysisDocument = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanInput", "AnalysisDocument"),
+            type = "string",
+            name = "AnalysisDocument",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateBusinessPlanOutput = schema.new({
+    id = id.from(_N, "UpdateBusinessPlanResponse"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndedAt = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "EndedAt"),
+            type = "timestamp",
+            name = "EndedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AnalysisDocument = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "AnalysisDocument"),
+            type = "string",
+            name = "AnalysisDocument",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateBusinessPlanItemInput = schema.new({
+    id = id.from(_N, "UpdateBusinessPlanItemRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanIdentifier = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "PlanIdentifier"),
+            type = "string",
+            name = "PlanIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+        }),
+        Location = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+        }),
+        Stage = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "Stage"),
+            type = "string",
+            name = "Stage",
+            target_id = prelude.String.id,
+        }),
+        DueAt = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "DueAt"),
+            type = "timestamp",
+            name = "DueAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        ParentItemId = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "ParentItemId"),
+            type = "string",
+            name = "ParentItemId",
+            target_id = prelude.String.id,
+        }),
+        ContributesToItemIds = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "ContributesToItemIds"),
+            type = "list",
+            name = "ContributesToItemIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Keywords = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "Keywords"),
+            type = "list",
+            name = "Keywords",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Detail = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "Detail"),
+            type = "document",
+            name = "Detail",
+            target_id = prelude.Document.id,
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemInput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateBusinessPlanItemOutput = schema.new({
+    id = id.from(_N, "UpdateBusinessPlanItemResponse"),
+    type = "structure",
+    members = {
+        PlanId = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "PlanId"),
+            type = "string",
+            name = "PlanId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanArn = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "PlanArn"),
+            type = "string",
+            name = "PlanArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PlanItemId = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "PlanItemId"),
+            type = "string",
+            name = "PlanItemId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Catalog = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Owner = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "Owner"),
+            type = "string",
+            name = "Owner",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CompletionStatus = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "CompletionStatus"),
+            type = "string",
+            name = "CompletionStatus",
+            target_id = prelude.String.id,
+        }),
+        Stage = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "Stage"),
+            type = "string",
+            name = "Stage",
+            target_id = prelude.String.id,
+        }),
+        DueAt = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "DueAt"),
+            type = "timestamp",
+            name = "DueAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        Location = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "Location"),
+            type = "string",
+            name = "Location",
+            target_id = prelude.String.id,
+        }),
+        ParentItemId = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "ParentItemId"),
+            type = "string",
+            name = "ParentItemId",
+            target_id = prelude.String.id,
+        }),
+        ContributesToItemIds = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "ContributesToItemIds"),
+            type = "list",
+            name = "ContributesToItemIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Keywords = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "Keywords"),
+            type = "list",
+            name = "Keywords",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Detail = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "Detail"),
+            type = "document",
+            name = "Detail",
+            target_id = prelude.Document.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "UpdateBusinessPlanItemOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -2590,31 +6216,6 @@ M.ListConnectionsOutput = schema.new({
     },
 })
 
-M.Tag = schema.new({
-    id = id.from(_N, "Tag"),
-    type = "structure",
-    members = {
-        Key = schema.new({
-            id = id.from(_N, "Tag", "Key"),
-            type = "string",
-            name = "Key",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        Value = schema.new({
-            id = id.from(_N, "Tag", "Value"),
-            type = "string",
-            name = "Value",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
 M.CreatePartnerInput = schema.new({
     id = id.from(_N, "CreatePartnerRequest"),
     type = "structure",
@@ -2999,6 +6600,47 @@ M.GetAllianceLeadContactOutput = schema.new({
             target = M.AllianceLeadContact,
             traits = {
                 [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanSettingsInput = schema.new({
+    id = id.from(_N, "GetBusinessPlanSettingsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "GetBusinessPlanSettingsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetBusinessPlanSettingsOutput = schema.new({
+    id = id.from(_N, "GetBusinessPlanSettingsResponse"),
+    type = "structure",
+    members = {
+        AllowAwsEngagement = schema.new({
+            id = id.from(_N, "GetBusinessPlanSettingsOutput", "AllowAwsEngagement"),
+            type = "string",
+            name = "AllowAwsEngagement",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetBusinessPlanSettingsOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
             },
         }),
     },
@@ -4417,6 +8059,62 @@ M.StartQualificationsDisassociationTaskOutput = schema.new({
     },
 })
 
+M.PutBusinessPlanSettingsInput = schema.new({
+    id = id.from(_N, "PutBusinessPlanSettingsRequest"),
+    type = "structure",
+    members = {
+        Catalog = schema.new({
+            id = id.from(_N, "PutBusinessPlanSettingsInput", "Catalog"),
+            type = "string",
+            name = "Catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AllowAwsEngagement = schema.new({
+            id = id.from(_N, "PutBusinessPlanSettingsInput", "AllowAwsEngagement"),
+            type = "string",
+            name = "AllowAwsEngagement",
+            target_id = prelude.String.id,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "PutBusinessPlanSettingsInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.PutBusinessPlanSettingsOutput = schema.new({
+    id = id.from(_N, "PutBusinessPlanSettingsResponse"),
+    type = "structure",
+    members = {
+        AllowAwsEngagement = schema.new({
+            id = id.from(_N, "PutBusinessPlanSettingsOutput", "AllowAwsEngagement"),
+            type = "string",
+            name = "AllowAwsEngagement",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "PutBusinessPlanSettingsOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
 M.SendEmailVerificationCodeInput = schema.new({
     id = id.from(_N, "SendEmailVerificationCodeRequest"),
     type = "structure",
@@ -4668,6 +8366,39 @@ M.AssociateAwsTrainingCertificationEmailDomain = schema.operation({
     },
 })
 
+M.AssociateBusinessPlan = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "AssociateBusinessPlan"),
+    input = M.AssociateBusinessPlanInput,
+    output = M.AssociateBusinessPlanOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CancelBusinessPlan = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "CancelBusinessPlan"),
+    input = M.CancelBusinessPlanInput,
+    output = M.CancelBusinessPlanOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CancelBusinessPlanSubmissionTask = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "CancelBusinessPlanSubmissionTask"),
+    input = M.CancelBusinessPlanSubmissionTaskInput,
+    output = M.CancelBusinessPlanSubmissionTaskOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CancelConnection = schema.operation({
     id = id.from("com.amazonaws.partnercentralaccount", "CancelConnection"),
     input = M.CancelConnectionInput,
@@ -4701,6 +8432,28 @@ M.CancelProfileUpdateTask = schema.operation({
     },
 })
 
+M.CreateBusinessPlan = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "CreateBusinessPlan"),
+    input = M.CreateBusinessPlanInput,
+    output = M.CreateBusinessPlanOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateBusinessPlanItem = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "CreateBusinessPlanItem"),
+    input = M.CreateBusinessPlanItemInput,
+    output = M.CreateBusinessPlanItemOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateConnectionInvitation = schema.operation({
     id = id.from("com.amazonaws.partnercentralaccount", "CreateConnectionInvitation"),
     input = M.CreateConnectionInvitationInput,
@@ -4723,6 +8476,28 @@ M.CreatePartner = schema.operation({
     },
 })
 
+M.DeleteBusinessPlanAttachment = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "DeleteBusinessPlanAttachment"),
+    input = M.DeleteBusinessPlanAttachmentInput,
+    output = M.DeleteBusinessPlanAttachmentOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteBusinessPlanItem = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "DeleteBusinessPlanItem"),
+    input = M.DeleteBusinessPlanItemInput,
+    output = M.DeleteBusinessPlanItemOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DisassociateAwsTrainingCertificationEmailDomain = schema.operation({
     id = id.from("com.amazonaws.partnercentralaccount", "DisassociateAwsTrainingCertificationEmailDomain"),
     input = M.DisassociateAwsTrainingCertificationEmailDomainInput,
@@ -4734,10 +8509,98 @@ M.DisassociateAwsTrainingCertificationEmailDomain = schema.operation({
     },
 })
 
+M.DisassociateBusinessPlan = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "DisassociateBusinessPlan"),
+    input = M.DisassociateBusinessPlanInput,
+    output = M.DisassociateBusinessPlanOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetAllianceLeadContact = schema.operation({
     id = id.from("com.amazonaws.partnercentralaccount", "GetAllianceLeadContact"),
     input = M.GetAllianceLeadContactInput,
     output = M.GetAllianceLeadContactOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetBusinessPlan = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "GetBusinessPlan"),
+    input = M.GetBusinessPlanInput,
+    output = M.GetBusinessPlanOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetBusinessPlanAttachment = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "GetBusinessPlanAttachment"),
+    input = M.GetBusinessPlanAttachmentInput,
+    output = M.GetBusinessPlanAttachmentOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetBusinessPlanAttachmentImportTask = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "GetBusinessPlanAttachmentImportTask"),
+    input = M.GetBusinessPlanAttachmentImportTaskInput,
+    output = M.GetBusinessPlanAttachmentImportTaskOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetBusinessPlanItem = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "GetBusinessPlanItem"),
+    input = M.GetBusinessPlanItemInput,
+    output = M.GetBusinessPlanItemOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetBusinessPlanItemSchema = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "GetBusinessPlanItemSchema"),
+    input = M.GetBusinessPlanItemSchemaInput,
+    output = M.GetBusinessPlanItemSchemaOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetBusinessPlanSettings = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "GetBusinessPlanSettings"),
+    input = M.GetBusinessPlanSettingsInput,
+    output = M.GetBusinessPlanSettingsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetBusinessPlanSubmissionTask = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "GetBusinessPlanSubmissionTask"),
+    input = M.GetBusinessPlanSubmissionTaskInput,
+    output = M.GetBusinessPlanSubmissionTaskOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -4855,6 +8718,83 @@ M.GetVerification = schema.operation({
     },
 })
 
+M.ListBusinessPlanAssociations = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "ListBusinessPlanAssociations"),
+    input = M.ListBusinessPlanAssociationsInput,
+    output = M.ListBusinessPlanAssociationsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListBusinessPlanAttachmentImportTasks = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "ListBusinessPlanAttachmentImportTasks"),
+    input = M.ListBusinessPlanAttachmentImportTasksInput,
+    output = M.ListBusinessPlanAttachmentImportTasksOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListBusinessPlanAttachments = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "ListBusinessPlanAttachments"),
+    input = M.ListBusinessPlanAttachmentsInput,
+    output = M.ListBusinessPlanAttachmentsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListBusinessPlanHistory = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "ListBusinessPlanHistory"),
+    input = M.ListBusinessPlanHistoryInput,
+    output = M.ListBusinessPlanHistoryOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListBusinessPlanItems = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "ListBusinessPlanItems"),
+    input = M.ListBusinessPlanItemsInput,
+    output = M.ListBusinessPlanItemsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListBusinessPlans = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "ListBusinessPlans"),
+    input = M.ListBusinessPlansInput,
+    output = M.ListBusinessPlansOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListBusinessPlanSubmissionTasks = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "ListBusinessPlanSubmissionTasks"),
+    input = M.ListBusinessPlanSubmissionTasksInput,
+    output = M.ListBusinessPlanSubmissionTasksOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListConnectionInvitations = schema.operation({
     id = id.from("com.amazonaws.partnercentralaccount", "ListConnectionInvitations"),
     input = M.ListConnectionInvitationsInput,
@@ -4910,6 +8850,17 @@ M.PutAllianceLeadContact = schema.operation({
     },
 })
 
+M.PutBusinessPlanSettings = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "PutBusinessPlanSettings"),
+    input = M.PutBusinessPlanSettingsInput,
+    output = M.PutBusinessPlanSettingsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.PutProfileVisibility = schema.operation({
     id = id.from("com.amazonaws.partnercentralaccount", "PutProfileVisibility"),
     input = M.PutProfileVisibilityInput,
@@ -4936,6 +8887,28 @@ M.SendEmailVerificationCode = schema.operation({
     id = id.from("com.amazonaws.partnercentralaccount", "SendEmailVerificationCode"),
     input = M.SendEmailVerificationCodeInput,
     output = M.SendEmailVerificationCodeOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartBusinessPlanAttachmentImportTask = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "StartBusinessPlanAttachmentImportTask"),
+    input = M.StartBusinessPlanAttachmentImportTaskInput,
+    output = M.StartBusinessPlanAttachmentImportTaskOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartBusinessPlanSubmissionTask = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "StartBusinessPlanSubmissionTask"),
+    input = M.StartBusinessPlanSubmissionTaskInput,
+    output = M.StartBusinessPlanSubmissionTaskOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
@@ -5002,6 +8975,28 @@ M.UntagResource = schema.operation({
     id = id.from("com.amazonaws.partnercentralaccount", "UntagResource"),
     input = M.UntagResourceInput,
     output = M.UntagResourceOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateBusinessPlan = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "UpdateBusinessPlan"),
+    input = M.UpdateBusinessPlanInput,
+    output = M.UpdateBusinessPlanOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateBusinessPlanItem = schema.operation({
+    id = id.from("com.amazonaws.partnercentralaccount", "UpdateBusinessPlanItem"),
+    input = M.UpdateBusinessPlanItemInput,
+    output = M.UpdateBusinessPlanItemOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

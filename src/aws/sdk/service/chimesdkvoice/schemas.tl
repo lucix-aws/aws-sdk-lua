@@ -277,6 +277,28 @@ M.BadRequestException = schema.new({
     },
 })
 
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Code = schema.new({
+            id = id.from(_N, "ConflictException", "Code"),
+            type = "string",
+            name = "Code",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "ConflictException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ForbiddenException = schema.new({
     id = id.from(_N, "ForbiddenException"),
     type = "structure",
@@ -994,28 +1016,6 @@ M.CreateProxySessionOutput = schema.new({
             name = "ProxySession",
             target_id = id.from(_N, "ProxySession"),
             target = M.ProxySession,
-        }),
-    },
-})
-
-M.ConflictException = schema.new({
-    id = id.from(_N, "ConflictException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        Code = schema.new({
-            id = id.from(_N, "ConflictException", "Code"),
-            type = "string",
-            name = "Code",
-            target_id = prelude.String.id,
-        }),
-        Message = schema.new({
-            id = id.from(_N, "ConflictException", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
         }),
     },
 })

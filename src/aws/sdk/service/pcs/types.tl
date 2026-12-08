@@ -590,7 +590,7 @@ local record M
 
     -- A job submit plugin configuration, including its name, runtime language, and script source.
     record JobSubmitPlugin
-        -- A unique name for the plugin. The name can be up to 64 characters long. Valid characters are letters, numbers, spaces, underscores (_), and hyphens (-). The first character must be a letter or a number.
+        -- A unique name for the plugin. The name can be up to 64 characters long. Valid characters are letters, numbers, underscores (_), and hyphens (-). The first character must be a letter or a number.
         name: string
         -- The source location and integrity information for the script.
         scriptSource: JobSubmitScriptSource

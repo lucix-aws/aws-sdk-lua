@@ -493,6 +493,11 @@ local record M
         ContextType: string
     end
 
+    enum AgenticManagementMode
+        "SELF_MANAGED"
+        "AMAZON_MANAGED"
+    end
+
     -- Describes an agentic persona configuration, which is a template of models, connectors, contexts, and enforced policies. When you create a WorkSpace with a persona configuration, the WorkSpace receives a copy of its settings.
     record AgenticPersonaConfiguration
         -- The identifier of the persona configuration.
@@ -515,6 +520,8 @@ local record M
         WorkspaceEnforcedPolicyId: string
         -- The identifier of the agent-enforced policy.
         AgentEnforcedPolicyId: string
+        -- The management mode of the persona configuration: AMAZON_MANAGED or SELF_MANAGED. For what each value means, see CreateAgenticPersonaConfiguration.
+        AgenticManagementMode: string
     end
 
     enum AgenticPersonaConfigurationErrorCode
@@ -539,6 +546,8 @@ local record M
         Name: string
         -- The description of the persona configuration.
         Description: string
+        -- The management mode of the persona configuration.
+        AgenticManagementMode: string
     end
 
     enum AgenticRuntimeErrorCode
@@ -651,6 +660,8 @@ local record M
         AgentEnforcedPolicy: AgentEnforcedPolicyAssociation
         -- The health of the agent on the WorkSpace. This field isn't returned if the service can't get the agent's health.
         AgenticRuntimeState: AgenticRuntimeState
+        -- The management mode of the persona configuration that the WorkSpace was created from.
+        AgenticManagementMode: string
     end
 
     -- Describes an agent runtime.
@@ -1495,6 +1506,12 @@ local record M
         WorkspaceEnforcedPolicyId: string
         -- The identifier of the agent-enforced policy to apply to WorkSpaces created with this configuration.
         AgentEnforcedPolicyId: string
+        -- The management mode of WorkSpaces that you create with this persona configuration. The management mode specifies who manages the agent. Valid values:
+        -- AMAZON_MANAGED – WorkSpaces applies the configuration's models, connectors, contexts, and policies to the WorkSpace, and routes the agent's model requests through the WorkSpaces gateway.
+        -- SELF_MANAGED – You manage how the agent is configured and used, and users sign in with the methods that you allow. WorkSpaces stores the configuration but doesn't apply any of it or use the WorkSpaces gateway. WorkSpaces that you create with this configuration don't enforce its WorkSpace-enforced or agent-enforced policies.
+        -- If you don't specify a management mode, the persona configuration is AMAZON_MANAGED.
+        -- You can't change the management mode after you create the configuration.
+        AgenticManagementMode: string
         -- The tags to add to the persona configuration.
         Tags: {Tag}
     end

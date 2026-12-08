@@ -17137,6 +17137,12 @@ M.ReplicationStatusSummary = schema.new({
             name = "ReplicationStatusReason",
             target_id = prelude.String.id,
         }),
+        RegionalAccessUrl = schema.new({
+            id = id.from(_N, "ReplicationStatusSummary", "RegionalAccessUrl"),
+            type = "string",
+            name = "RegionalAccessUrl",
+            target_id = prelude.String.id,
+        }),
     },
 })
 

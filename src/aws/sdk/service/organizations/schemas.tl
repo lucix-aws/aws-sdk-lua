@@ -67,6 +67,12 @@ M.AcceptHandshakeInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        OneTimePasscode = schema.new({
+            id = id.from(_N, "AcceptHandshakeInput", "OneTimePasscode"),
+            type = "string",
+            name = "OneTimePasscode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -3541,6 +3547,57 @@ M.RemoveAccountFromOrganizationInput = schema.new({
 
 M.RemoveAccountFromOrganizationOutput = prelude.Unit
 
+M.OneTimePasscodeResendCooldownException = schema.new({
+    id = id.from(_N, "OneTimePasscodeResendCooldownException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "OneTimePasscodeResendCooldownException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+        NextPasscodeAvailableAt = schema.new({
+            id = id.from(_N, "OneTimePasscodeResendCooldownException", "NextPasscodeAvailableAt"),
+            type = "timestamp",
+            name = "NextPasscodeAvailableAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ResendOneTimePasscodeInput = schema.new({
+    id = id.from(_N, "ResendOneTimePasscodeRequest"),
+    type = "structure",
+    members = {
+        ResourceId = schema.new({
+            id = id.from(_N, "ResendOneTimePasscodeInput", "ResourceId"),
+            type = "string",
+            name = "ResourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ResendOneTimePasscodeOutput = schema.new({
+    id = id.from(_N, "ResendOneTimePasscodeResponse"),
+    type = "structure",
+    members = {
+        PasscodesRemaining = schema.new({
+            id = id.from(_N, "ResendOneTimePasscodeOutput", "PasscodesRemaining"),
+            type = "integer",
+            name = "PasscodesRemaining",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
 M.TagResourceInput = schema.new({
     id = id.from(_N, "TagResourceRequest"),
     type = "structure",
@@ -4654,6 +4711,17 @@ M.RemoveAccountFromOrganization = schema.operation({
     id = id.from("com.amazonaws.organizations", "RemoveAccountFromOrganization"),
     input = M.RemoveAccountFromOrganizationInput,
     output = M.RemoveAccountFromOrganizationOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ResendOneTimePasscode = schema.operation({
+    id = id.from("com.amazonaws.organizations", "ResendOneTimePasscode"),
+    input = M.ResendOneTimePasscodeInput,
+    output = M.ResendOneTimePasscodeOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

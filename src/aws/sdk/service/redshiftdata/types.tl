@@ -51,7 +51,7 @@ local record M
         SecretArn: string
         -- The database user name. This parameter is required when connecting to a cluster as a database user and authenticating using temporary credentials.
         DbUser: string
-        -- The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials.
+        -- The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials. When connecting to Amazon Redshift Serverless with express configuration, this parameter is optional and defaults to dev; you can also specify dev or an external database in the format database@catalog.
         Database: string
         -- A value that indicates whether to send an event to the Amazon EventBridge event bus after the SQL statements run.
         WithEvent: boolean
@@ -284,7 +284,7 @@ local record M
         DbUser: string
         -- The name of the database that contains the tables to be described. If ConnectedDatabase is not specified, this is also the database to connect to with your authentication credentials.
         Database: string
-        -- A database name. The connected database is specified when you connect with your authentication credentials.
+        -- A database name. The connected database is specified when you connect with your authentication credentials. This parameter isn't supported when connecting to Amazon Redshift Serverless with express configuration.
         ConnectedDatabase: string
         -- The schema that contains the table. If no schema is specified, then matching tables for all schemas are returned.
         Schema: string
@@ -324,7 +324,7 @@ local record M
         SecretArn: string
         -- The database user name. This parameter is required when connecting to a cluster as a database user and authenticating using temporary credentials.
         DbUser: string
-        -- The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials.
+        -- The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials. When connecting to Amazon Redshift Serverless with express configuration, this parameter is optional and defaults to dev; you can also specify dev or an external database in the format database@catalog.
         Database: string
         -- A value that indicates whether to send an event to the Amazon EventBridge event bus after the SQL statement runs.
         WithEvent: boolean
@@ -440,7 +440,7 @@ local record M
     record ListDatabasesInput
         -- The cluster identifier. This parameter is required when connecting to a cluster and authenticating using either Secrets Manager or temporary credentials.
         ClusterIdentifier: string
-        -- The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials.
+        -- The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials. This parameter isn't supported when connecting to Amazon Redshift Serverless with express configuration.
         Database: string
         -- The name or ARN of the secret that enables access to the database. This parameter is required when authenticating using Secrets Manager.
         SecretArn: string
@@ -470,7 +470,7 @@ local record M
         DbUser: string
         -- The name of the database that contains the schemas to list. If ConnectedDatabase is not specified, this is also the database to connect to with your authentication credentials.
         Database: string
-        -- A database name. The connected database is specified when you connect with your authentication credentials.
+        -- A database name. The connected database is specified when you connect with your authentication credentials. This parameter isn't supported when connecting to Amazon Redshift Serverless with express configuration.
         ConnectedDatabase: string
         -- A pattern to filter results by schema name. Within a schema pattern, "%" means match any substring of 0 or more characters and "_" means match any one character. Only schema name entries matching the search pattern are returned.
         SchemaPattern: string
@@ -558,7 +558,7 @@ local record M
         Status: string
         -- A value that filters which statements to return in the response. If true, all statements run by the caller's IAM role are returned. If false, only statements run by the caller's IAM role in the current IAM session are returned. The default is true.
         RoleLevel: boolean
-        -- The name of the database when listing statements run against a ClusterIdentifier or WorkgroupName.
+        -- The name of the database when listing statements run against a ClusterIdentifier or WorkgroupName. When listing statements run against the express-default workgroup, omit this parameter to list statements for all databases, or specify dev or an external database in the format database@catalog.
         Database: string
         -- The cluster identifier. Only statements that ran on this cluster are returned. When providing ClusterIdentifier, then WorkgroupName can't be specified.
         ClusterIdentifier: string
@@ -610,7 +610,7 @@ local record M
         DbUser: string
         -- The name of the database that contains the tables to list. If ConnectedDatabase is not specified, this is also the database to connect to with your authentication credentials.
         Database: string
-        -- A database name. The connected database is specified when you connect with your authentication credentials.
+        -- A database name. The connected database is specified when you connect with your authentication credentials. This parameter isn't supported when connecting to Amazon Redshift Serverless with express configuration.
         ConnectedDatabase: string
         -- A pattern to filter results by schema name. Within a schema pattern, "%" means match any substring of 0 or more characters and "_" means match any one character. Only schema name entries matching the search pattern are returned. If SchemaPattern is not specified, then all tables that match TablePattern are returned. If neither SchemaPattern or TablePattern are specified, then all tables are returned.
         SchemaPattern: string

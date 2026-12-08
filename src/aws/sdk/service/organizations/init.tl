@@ -75,6 +75,7 @@ local record Client
     putResourcePolicy: function(Client, types.PutResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
     registerDelegatedAdministrator: function(Client, types.RegisterDelegatedAdministratorInput, ? base_client.InvokeOptions): async.Operation<types.RegisterDelegatedAdministratorOutput>
     removeAccountFromOrganization: function(Client, types.RemoveAccountFromOrganizationInput, ? base_client.InvokeOptions): async.Operation<types.RemoveAccountFromOrganizationOutput>
+    resendOneTimePasscode: function(Client, types.ResendOneTimePasscodeInput, ? base_client.InvokeOptions): async.Operation<types.ResendOneTimePasscodeOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     terminateResponsibilityTransfer: function(Client, types.TerminateResponsibilityTransferInput, ? base_client.InvokeOptions): async.Operation<types.TerminateResponsibilityTransferOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
@@ -351,6 +352,10 @@ end
 
 function C:removeAccountFromOrganization(input: types.RemoveAccountFromOrganizationInput, options?: base_client.InvokeOptions): async.Operation<types.RemoveAccountFromOrganizationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RemoveAccountFromOrganization as schema.OperationSchema, input, options) as async.Operation<types.RemoveAccountFromOrganizationOutput>
+end
+
+function C:resendOneTimePasscode(input: types.ResendOneTimePasscodeInput, options?: base_client.InvokeOptions): async.Operation<types.ResendOneTimePasscodeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ResendOneTimePasscode as schema.OperationSchema, input, options) as async.Operation<types.ResendOneTimePasscodeOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>

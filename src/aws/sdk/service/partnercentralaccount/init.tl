@@ -20,13 +20,28 @@ local record Client
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     acceptConnectionInvitation: function(Client, types.AcceptConnectionInvitationInput, ? base_client.InvokeOptions): async.Operation<types.AcceptConnectionInvitationOutput>
     associateAwsTrainingCertificationEmailDomain: function(Client, types.AssociateAwsTrainingCertificationEmailDomainInput, ? base_client.InvokeOptions): async.Operation<types.AssociateAwsTrainingCertificationEmailDomainOutput>
+    associateBusinessPlan: function(Client, types.AssociateBusinessPlanInput, ? base_client.InvokeOptions): async.Operation<types.AssociateBusinessPlanOutput>
+    cancelBusinessPlan: function(Client, types.CancelBusinessPlanInput, ? base_client.InvokeOptions): async.Operation<types.CancelBusinessPlanOutput>
+    cancelBusinessPlanSubmissionTask: function(Client, types.CancelBusinessPlanSubmissionTaskInput, ? base_client.InvokeOptions): async.Operation<types.CancelBusinessPlanSubmissionTaskOutput>
     cancelConnection: function(Client, types.CancelConnectionInput, ? base_client.InvokeOptions): async.Operation<types.CancelConnectionOutput>
     cancelConnectionInvitation: function(Client, types.CancelConnectionInvitationInput, ? base_client.InvokeOptions): async.Operation<types.CancelConnectionInvitationOutput>
     cancelProfileUpdateTask: function(Client, types.CancelProfileUpdateTaskInput, ? base_client.InvokeOptions): async.Operation<types.CancelProfileUpdateTaskOutput>
+    createBusinessPlan: function(Client, types.CreateBusinessPlanInput, ? base_client.InvokeOptions): async.Operation<types.CreateBusinessPlanOutput>
+    createBusinessPlanItem: function(Client, types.CreateBusinessPlanItemInput, ? base_client.InvokeOptions): async.Operation<types.CreateBusinessPlanItemOutput>
     createConnectionInvitation: function(Client, types.CreateConnectionInvitationInput, ? base_client.InvokeOptions): async.Operation<types.CreateConnectionInvitationOutput>
     createPartner: function(Client, types.CreatePartnerInput, ? base_client.InvokeOptions): async.Operation<types.CreatePartnerOutput>
+    deleteBusinessPlanAttachment: function(Client, types.DeleteBusinessPlanAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBusinessPlanAttachmentOutput>
+    deleteBusinessPlanItem: function(Client, types.DeleteBusinessPlanItemInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBusinessPlanItemOutput>
     disassociateAwsTrainingCertificationEmailDomain: function(Client, types.DisassociateAwsTrainingCertificationEmailDomainInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateAwsTrainingCertificationEmailDomainOutput>
+    disassociateBusinessPlan: function(Client, types.DisassociateBusinessPlanInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateBusinessPlanOutput>
     getAllianceLeadContact: function(Client, types.GetAllianceLeadContactInput, ? base_client.InvokeOptions): async.Operation<types.GetAllianceLeadContactOutput>
+    getBusinessPlan: function(Client, types.GetBusinessPlanInput, ? base_client.InvokeOptions): async.Operation<types.GetBusinessPlanOutput>
+    getBusinessPlanAttachment: function(Client, types.GetBusinessPlanAttachmentInput, ? base_client.InvokeOptions): async.Operation<types.GetBusinessPlanAttachmentOutput>
+    getBusinessPlanAttachmentImportTask: function(Client, types.GetBusinessPlanAttachmentImportTaskInput, ? base_client.InvokeOptions): async.Operation<types.GetBusinessPlanAttachmentImportTaskOutput>
+    getBusinessPlanItem: function(Client, types.GetBusinessPlanItemInput, ? base_client.InvokeOptions): async.Operation<types.GetBusinessPlanItemOutput>
+    getBusinessPlanItemSchema: function(Client, types.GetBusinessPlanItemSchemaInput, ? base_client.InvokeOptions): async.Operation<types.GetBusinessPlanItemSchemaOutput>
+    getBusinessPlanSettings: function(Client, types.GetBusinessPlanSettingsInput, ? base_client.InvokeOptions): async.Operation<types.GetBusinessPlanSettingsOutput>
+    getBusinessPlanSubmissionTask: function(Client, types.GetBusinessPlanSubmissionTaskInput, ? base_client.InvokeOptions): async.Operation<types.GetBusinessPlanSubmissionTaskOutput>
     getConnection: function(Client, types.GetConnectionInput, ? base_client.InvokeOptions): async.Operation<types.GetConnectionOutput>
     getConnectionInvitation: function(Client, types.GetConnectionInvitationInput, ? base_client.InvokeOptions): async.Operation<types.GetConnectionInvitationOutput>
     getConnectionPreferences: function(Client, types.GetConnectionPreferencesInput, ? base_client.InvokeOptions): async.Operation<types.GetConnectionPreferencesOutput>
@@ -37,20 +52,32 @@ local record Client
     getQualificationsAssociationTask: function(Client, types.GetQualificationsAssociationTaskInput, ? base_client.InvokeOptions): async.Operation<types.GetQualificationsAssociationTaskOutput>
     getQualificationsDisassociationTask: function(Client, types.GetQualificationsDisassociationTaskInput, ? base_client.InvokeOptions): async.Operation<types.GetQualificationsDisassociationTaskOutput>
     getVerification: function(Client, types.GetVerificationInput, ? base_client.InvokeOptions): async.Operation<types.GetVerificationOutput>
+    listBusinessPlanAssociations: function(Client, types.ListBusinessPlanAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListBusinessPlanAssociationsOutput>
+    listBusinessPlanAttachmentImportTasks: function(Client, types.ListBusinessPlanAttachmentImportTasksInput, ? base_client.InvokeOptions): async.Operation<types.ListBusinessPlanAttachmentImportTasksOutput>
+    listBusinessPlanAttachments: function(Client, types.ListBusinessPlanAttachmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListBusinessPlanAttachmentsOutput>
+    listBusinessPlanHistory: function(Client, types.ListBusinessPlanHistoryInput, ? base_client.InvokeOptions): async.Operation<types.ListBusinessPlanHistoryOutput>
+    listBusinessPlanItems: function(Client, types.ListBusinessPlanItemsInput, ? base_client.InvokeOptions): async.Operation<types.ListBusinessPlanItemsOutput>
+    listBusinessPlans: function(Client, types.ListBusinessPlansInput, ? base_client.InvokeOptions): async.Operation<types.ListBusinessPlansOutput>
+    listBusinessPlanSubmissionTasks: function(Client, types.ListBusinessPlanSubmissionTasksInput, ? base_client.InvokeOptions): async.Operation<types.ListBusinessPlanSubmissionTasksOutput>
     listConnectionInvitations: function(Client, types.ListConnectionInvitationsInput, ? base_client.InvokeOptions): async.Operation<types.ListConnectionInvitationsOutput>
     listConnections: function(Client, types.ListConnectionsInput, ? base_client.InvokeOptions): async.Operation<types.ListConnectionsOutput>
     listPartners: function(Client, types.ListPartnersInput, ? base_client.InvokeOptions): async.Operation<types.ListPartnersOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     putAllianceLeadContact: function(Client, types.PutAllianceLeadContactInput, ? base_client.InvokeOptions): async.Operation<types.PutAllianceLeadContactOutput>
+    putBusinessPlanSettings: function(Client, types.PutBusinessPlanSettingsInput, ? base_client.InvokeOptions): async.Operation<types.PutBusinessPlanSettingsOutput>
     putProfileVisibility: function(Client, types.PutProfileVisibilityInput, ? base_client.InvokeOptions): async.Operation<types.PutProfileVisibilityOutput>
     rejectConnectionInvitation: function(Client, types.RejectConnectionInvitationInput, ? base_client.InvokeOptions): async.Operation<types.RejectConnectionInvitationOutput>
     sendEmailVerificationCode: function(Client, types.SendEmailVerificationCodeInput, ? base_client.InvokeOptions): async.Operation<types.SendEmailVerificationCodeOutput>
+    startBusinessPlanAttachmentImportTask: function(Client, types.StartBusinessPlanAttachmentImportTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartBusinessPlanAttachmentImportTaskOutput>
+    startBusinessPlanSubmissionTask: function(Client, types.StartBusinessPlanSubmissionTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartBusinessPlanSubmissionTaskOutput>
     startProfileUpdateTask: function(Client, types.StartProfileUpdateTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartProfileUpdateTaskOutput>
     startQualificationsAssociationTask: function(Client, types.StartQualificationsAssociationTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartQualificationsAssociationTaskOutput>
     startQualificationsDisassociationTask: function(Client, types.StartQualificationsDisassociationTaskInput, ? base_client.InvokeOptions): async.Operation<types.StartQualificationsDisassociationTaskOutput>
     startVerification: function(Client, types.StartVerificationInput, ? base_client.InvokeOptions): async.Operation<types.StartVerificationOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    updateBusinessPlan: function(Client, types.UpdateBusinessPlanInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBusinessPlanOutput>
+    updateBusinessPlanItem: function(Client, types.UpdateBusinessPlanItemInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBusinessPlanItemOutput>
     updateConnectionPreferences: function(Client, types.UpdateConnectionPreferencesInput, ? base_client.InvokeOptions): async.Operation<types.UpdateConnectionPreferencesOutput>
 end
 
@@ -104,6 +131,18 @@ function C:associateAwsTrainingCertificationEmailDomain(input: types.AssociateAw
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateAwsTrainingCertificationEmailDomain as schema.OperationSchema, input, options) as async.Operation<types.AssociateAwsTrainingCertificationEmailDomainOutput>
 end
 
+function C:associateBusinessPlan(input: types.AssociateBusinessPlanInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateBusinessPlanOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateBusinessPlan as schema.OperationSchema, input, options) as async.Operation<types.AssociateBusinessPlanOutput>
+end
+
+function C:cancelBusinessPlan(input: types.CancelBusinessPlanInput, options?: base_client.InvokeOptions): async.Operation<types.CancelBusinessPlanOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelBusinessPlan as schema.OperationSchema, input, options) as async.Operation<types.CancelBusinessPlanOutput>
+end
+
+function C:cancelBusinessPlanSubmissionTask(input: types.CancelBusinessPlanSubmissionTaskInput, options?: base_client.InvokeOptions): async.Operation<types.CancelBusinessPlanSubmissionTaskOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelBusinessPlanSubmissionTask as schema.OperationSchema, input, options) as async.Operation<types.CancelBusinessPlanSubmissionTaskOutput>
+end
+
 function C:cancelConnection(input: types.CancelConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.CancelConnectionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelConnection as schema.OperationSchema, input, options) as async.Operation<types.CancelConnectionOutput>
 end
@@ -116,6 +155,14 @@ function C:cancelProfileUpdateTask(input: types.CancelProfileUpdateTaskInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelProfileUpdateTask as schema.OperationSchema, input, options) as async.Operation<types.CancelProfileUpdateTaskOutput>
 end
 
+function C:createBusinessPlan(input: types.CreateBusinessPlanInput, options?: base_client.InvokeOptions): async.Operation<types.CreateBusinessPlanOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBusinessPlan as schema.OperationSchema, input, options) as async.Operation<types.CreateBusinessPlanOutput>
+end
+
+function C:createBusinessPlanItem(input: types.CreateBusinessPlanItemInput, options?: base_client.InvokeOptions): async.Operation<types.CreateBusinessPlanItemOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBusinessPlanItem as schema.OperationSchema, input, options) as async.Operation<types.CreateBusinessPlanItemOutput>
+end
+
 function C:createConnectionInvitation(input: types.CreateConnectionInvitationInput, options?: base_client.InvokeOptions): async.Operation<types.CreateConnectionInvitationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateConnectionInvitation as schema.OperationSchema, input, options) as async.Operation<types.CreateConnectionInvitationOutput>
 end
@@ -124,12 +171,52 @@ function C:createPartner(input: types.CreatePartnerInput, options?: base_client.
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreatePartner as schema.OperationSchema, input, options) as async.Operation<types.CreatePartnerOutput>
 end
 
+function C:deleteBusinessPlanAttachment(input: types.DeleteBusinessPlanAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteBusinessPlanAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteBusinessPlanAttachment as schema.OperationSchema, input, options) as async.Operation<types.DeleteBusinessPlanAttachmentOutput>
+end
+
+function C:deleteBusinessPlanItem(input: types.DeleteBusinessPlanItemInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteBusinessPlanItemOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteBusinessPlanItem as schema.OperationSchema, input, options) as async.Operation<types.DeleteBusinessPlanItemOutput>
+end
+
 function C:disassociateAwsTrainingCertificationEmailDomain(input: types.DisassociateAwsTrainingCertificationEmailDomainInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateAwsTrainingCertificationEmailDomainOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateAwsTrainingCertificationEmailDomain as schema.OperationSchema, input, options) as async.Operation<types.DisassociateAwsTrainingCertificationEmailDomainOutput>
 end
 
+function C:disassociateBusinessPlan(input: types.DisassociateBusinessPlanInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateBusinessPlanOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateBusinessPlan as schema.OperationSchema, input, options) as async.Operation<types.DisassociateBusinessPlanOutput>
+end
+
 function C:getAllianceLeadContact(input: types.GetAllianceLeadContactInput, options?: base_client.InvokeOptions): async.Operation<types.GetAllianceLeadContactOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAllianceLeadContact as schema.OperationSchema, input, options) as async.Operation<types.GetAllianceLeadContactOutput>
+end
+
+function C:getBusinessPlan(input: types.GetBusinessPlanInput, options?: base_client.InvokeOptions): async.Operation<types.GetBusinessPlanOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBusinessPlan as schema.OperationSchema, input, options) as async.Operation<types.GetBusinessPlanOutput>
+end
+
+function C:getBusinessPlanAttachment(input: types.GetBusinessPlanAttachmentInput, options?: base_client.InvokeOptions): async.Operation<types.GetBusinessPlanAttachmentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBusinessPlanAttachment as schema.OperationSchema, input, options) as async.Operation<types.GetBusinessPlanAttachmentOutput>
+end
+
+function C:getBusinessPlanAttachmentImportTask(input: types.GetBusinessPlanAttachmentImportTaskInput, options?: base_client.InvokeOptions): async.Operation<types.GetBusinessPlanAttachmentImportTaskOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBusinessPlanAttachmentImportTask as schema.OperationSchema, input, options) as async.Operation<types.GetBusinessPlanAttachmentImportTaskOutput>
+end
+
+function C:getBusinessPlanItem(input: types.GetBusinessPlanItemInput, options?: base_client.InvokeOptions): async.Operation<types.GetBusinessPlanItemOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBusinessPlanItem as schema.OperationSchema, input, options) as async.Operation<types.GetBusinessPlanItemOutput>
+end
+
+function C:getBusinessPlanItemSchema(input: types.GetBusinessPlanItemSchemaInput, options?: base_client.InvokeOptions): async.Operation<types.GetBusinessPlanItemSchemaOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBusinessPlanItemSchema as schema.OperationSchema, input, options) as async.Operation<types.GetBusinessPlanItemSchemaOutput>
+end
+
+function C:getBusinessPlanSettings(input: types.GetBusinessPlanSettingsInput, options?: base_client.InvokeOptions): async.Operation<types.GetBusinessPlanSettingsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBusinessPlanSettings as schema.OperationSchema, input, options) as async.Operation<types.GetBusinessPlanSettingsOutput>
+end
+
+function C:getBusinessPlanSubmissionTask(input: types.GetBusinessPlanSubmissionTaskInput, options?: base_client.InvokeOptions): async.Operation<types.GetBusinessPlanSubmissionTaskOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetBusinessPlanSubmissionTask as schema.OperationSchema, input, options) as async.Operation<types.GetBusinessPlanSubmissionTaskOutput>
 end
 
 function C:getConnection(input: types.GetConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.GetConnectionOutput>
@@ -172,6 +259,34 @@ function C:getVerification(input: types.GetVerificationInput, options?: base_cli
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetVerification as schema.OperationSchema, input, options) as async.Operation<types.GetVerificationOutput>
 end
 
+function C:listBusinessPlanAssociations(input: types.ListBusinessPlanAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListBusinessPlanAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBusinessPlanAssociations as schema.OperationSchema, input, options) as async.Operation<types.ListBusinessPlanAssociationsOutput>
+end
+
+function C:listBusinessPlanAttachmentImportTasks(input: types.ListBusinessPlanAttachmentImportTasksInput, options?: base_client.InvokeOptions): async.Operation<types.ListBusinessPlanAttachmentImportTasksOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBusinessPlanAttachmentImportTasks as schema.OperationSchema, input, options) as async.Operation<types.ListBusinessPlanAttachmentImportTasksOutput>
+end
+
+function C:listBusinessPlanAttachments(input: types.ListBusinessPlanAttachmentsInput, options?: base_client.InvokeOptions): async.Operation<types.ListBusinessPlanAttachmentsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBusinessPlanAttachments as schema.OperationSchema, input, options) as async.Operation<types.ListBusinessPlanAttachmentsOutput>
+end
+
+function C:listBusinessPlanHistory(input: types.ListBusinessPlanHistoryInput, options?: base_client.InvokeOptions): async.Operation<types.ListBusinessPlanHistoryOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBusinessPlanHistory as schema.OperationSchema, input, options) as async.Operation<types.ListBusinessPlanHistoryOutput>
+end
+
+function C:listBusinessPlanItems(input: types.ListBusinessPlanItemsInput, options?: base_client.InvokeOptions): async.Operation<types.ListBusinessPlanItemsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBusinessPlanItems as schema.OperationSchema, input, options) as async.Operation<types.ListBusinessPlanItemsOutput>
+end
+
+function C:listBusinessPlans(input: types.ListBusinessPlansInput, options?: base_client.InvokeOptions): async.Operation<types.ListBusinessPlansOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBusinessPlans as schema.OperationSchema, input, options) as async.Operation<types.ListBusinessPlansOutput>
+end
+
+function C:listBusinessPlanSubmissionTasks(input: types.ListBusinessPlanSubmissionTasksInput, options?: base_client.InvokeOptions): async.Operation<types.ListBusinessPlanSubmissionTasksOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListBusinessPlanSubmissionTasks as schema.OperationSchema, input, options) as async.Operation<types.ListBusinessPlanSubmissionTasksOutput>
+end
+
 function C:listConnectionInvitations(input: types.ListConnectionInvitationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListConnectionInvitationsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListConnectionInvitations as schema.OperationSchema, input, options) as async.Operation<types.ListConnectionInvitationsOutput>
 end
@@ -192,6 +307,10 @@ function C:putAllianceLeadContact(input: types.PutAllianceLeadContactInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutAllianceLeadContact as schema.OperationSchema, input, options) as async.Operation<types.PutAllianceLeadContactOutput>
 end
 
+function C:putBusinessPlanSettings(input: types.PutBusinessPlanSettingsInput, options?: base_client.InvokeOptions): async.Operation<types.PutBusinessPlanSettingsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutBusinessPlanSettings as schema.OperationSchema, input, options) as async.Operation<types.PutBusinessPlanSettingsOutput>
+end
+
 function C:putProfileVisibility(input: types.PutProfileVisibilityInput, options?: base_client.InvokeOptions): async.Operation<types.PutProfileVisibilityOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutProfileVisibility as schema.OperationSchema, input, options) as async.Operation<types.PutProfileVisibilityOutput>
 end
@@ -202,6 +321,14 @@ end
 
 function C:sendEmailVerificationCode(input: types.SendEmailVerificationCodeInput, options?: base_client.InvokeOptions): async.Operation<types.SendEmailVerificationCodeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SendEmailVerificationCode as schema.OperationSchema, input, options) as async.Operation<types.SendEmailVerificationCodeOutput>
+end
+
+function C:startBusinessPlanAttachmentImportTask(input: types.StartBusinessPlanAttachmentImportTaskInput, options?: base_client.InvokeOptions): async.Operation<types.StartBusinessPlanAttachmentImportTaskOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartBusinessPlanAttachmentImportTask as schema.OperationSchema, input, options) as async.Operation<types.StartBusinessPlanAttachmentImportTaskOutput>
+end
+
+function C:startBusinessPlanSubmissionTask(input: types.StartBusinessPlanSubmissionTaskInput, options?: base_client.InvokeOptions): async.Operation<types.StartBusinessPlanSubmissionTaskOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartBusinessPlanSubmissionTask as schema.OperationSchema, input, options) as async.Operation<types.StartBusinessPlanSubmissionTaskOutput>
 end
 
 function C:startProfileUpdateTask(input: types.StartProfileUpdateTaskInput, options?: base_client.InvokeOptions): async.Operation<types.StartProfileUpdateTaskOutput>
@@ -226,6 +353,14 @@ end
 
 function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
+end
+
+function C:updateBusinessPlan(input: types.UpdateBusinessPlanInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateBusinessPlanOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateBusinessPlan as schema.OperationSchema, input, options) as async.Operation<types.UpdateBusinessPlanOutput>
+end
+
+function C:updateBusinessPlanItem(input: types.UpdateBusinessPlanItemInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateBusinessPlanItemOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateBusinessPlanItem as schema.OperationSchema, input, options) as async.Operation<types.UpdateBusinessPlanItemOutput>
 end
 
 function C:updateConnectionPreferences(input: types.UpdateConnectionPreferencesInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateConnectionPreferencesOutput>

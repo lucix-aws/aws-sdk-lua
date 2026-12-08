@@ -1342,6 +1342,12 @@ M.AgenticPersonaConfiguration = schema.new({
             name = "AgentEnforcedPolicyId",
             target_id = prelude.String.id,
         }),
+        AgenticManagementMode = schema.new({
+            id = id.from(_N, "AgenticPersonaConfiguration", "AgenticManagementMode"),
+            type = "string",
+            name = "AgenticManagementMode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1405,6 +1411,12 @@ M.AgenticPersonaConfigurationSummary = schema.new({
             id = id.from(_N, "AgenticPersonaConfigurationSummary", "Description"),
             type = "string",
             name = "Description",
+            target_id = prelude.String.id,
+        }),
+        AgenticManagementMode = schema.new({
+            id = id.from(_N, "AgenticPersonaConfigurationSummary", "AgenticManagementMode"),
+            type = "string",
+            name = "AgenticManagementMode",
             target_id = prelude.String.id,
         }),
     },
@@ -1648,6 +1660,12 @@ M.AgenticWorkspaceConfiguration = schema.new({
             name = "AgenticRuntimeState",
             target_id = id.from(_N, "AgenticRuntimeState"),
             target = M.AgenticRuntimeState,
+        }),
+        AgenticManagementMode = schema.new({
+            id = id.from(_N, "AgenticWorkspaceConfiguration", "AgenticManagementMode"),
+            type = "string",
+            name = "AgenticManagementMode",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3660,6 +3678,12 @@ M.CreateAgenticPersonaConfigurationInput = schema.new({
             id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "AgentEnforcedPolicyId"),
             type = "string",
             name = "AgentEnforcedPolicyId",
+            target_id = prelude.String.id,
+        }),
+        AgenticManagementMode = schema.new({
+            id = id.from(_N, "CreateAgenticPersonaConfigurationInput", "AgenticManagementMode"),
+            type = "string",
+            name = "AgenticManagementMode",
             target_id = prelude.String.id,
         }),
         Tags = schema.new({

@@ -634,9 +634,6 @@ M.AssumeRoleWithWebIdentityInput = schema.new({
             type = "string",
             name = "RoleSessionName",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         WebIdentityToken = schema.new({
             id = id.from(_N, "AssumeRoleWithWebIdentityInput", "WebIdentityToken"),

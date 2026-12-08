@@ -110,6 +110,7 @@ local record Client
     updateNFSFileShare: function(Client, types.UpdateNFSFileShareInput, ? base_client.InvokeOptions): async.Operation<types.UpdateNFSFileShareOutput>
     updateSMBFileShare: function(Client, types.UpdateSMBFileShareInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSMBFileShareOutput>
     updateSMBFileShareVisibility: function(Client, types.UpdateSMBFileShareVisibilityInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSMBFileShareVisibilityOutput>
+    updateSMBLdapsSettings: function(Client, types.UpdateSMBLdapsSettingsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSMBLdapsSettingsOutput>
     updateSMBLocalGroups: function(Client, types.UpdateSMBLocalGroupsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSMBLocalGroupsOutput>
     updateSMBSecurityStrategy: function(Client, types.UpdateSMBSecurityStrategyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSMBSecurityStrategyOutput>
     updateSnapshotSchedule: function(Client, types.UpdateSnapshotScheduleInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSnapshotScheduleOutput>
@@ -524,6 +525,10 @@ end
 
 function C:updateSMBFileShareVisibility(input: types.UpdateSMBFileShareVisibilityInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSMBFileShareVisibilityOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSMBFileShareVisibility as schema.OperationSchema, input, options) as async.Operation<types.UpdateSMBFileShareVisibilityOutput>
+end
+
+function C:updateSMBLdapsSettings(input: types.UpdateSMBLdapsSettingsInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSMBLdapsSettingsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSMBLdapsSettings as schema.OperationSchema, input, options) as async.Operation<types.UpdateSMBLdapsSettingsOutput>
 end
 
 function C:updateSMBLocalGroups(input: types.UpdateSMBLocalGroupsInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSMBLocalGroupsOutput>

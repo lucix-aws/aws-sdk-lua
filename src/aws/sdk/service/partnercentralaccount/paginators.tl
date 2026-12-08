@@ -4,6 +4,132 @@ local paginator = require("smithy.paginator")
 
 local M = {}
 
+--- Returns a page iterator for listBusinessPlanAssociations.
+function M.pages_list_business_plan_associations(client, input)
+    return paginator.pages(client, "listBusinessPlanAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Associations",
+    })
+end
+
+--- Returns an item iterator for listBusinessPlanAssociations.
+function M.items_list_business_plan_associations(client, input)
+    return paginator.items(client, "listBusinessPlanAssociations", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Associations",
+    })
+end
+
+--- Returns a page iterator for listBusinessPlanAttachmentImportTasks.
+function M.pages_list_business_plan_attachment_import_tasks(client, input)
+    return paginator.pages(client, "listBusinessPlanAttachmentImportTasks", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Tasks",
+    })
+end
+
+--- Returns an item iterator for listBusinessPlanAttachmentImportTasks.
+function M.items_list_business_plan_attachment_import_tasks(client, input)
+    return paginator.items(client, "listBusinessPlanAttachmentImportTasks", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Tasks",
+    })
+end
+
+--- Returns a page iterator for listBusinessPlanAttachments.
+function M.pages_list_business_plan_attachments(client, input)
+    return paginator.pages(client, "listBusinessPlanAttachments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AttachmentSummaryList",
+    })
+end
+
+--- Returns an item iterator for listBusinessPlanAttachments.
+function M.items_list_business_plan_attachments(client, input)
+    return paginator.items(client, "listBusinessPlanAttachments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "AttachmentSummaryList",
+    })
+end
+
+--- Returns a page iterator for listBusinessPlanHistory.
+function M.pages_list_business_plan_history(client, input)
+    return paginator.pages(client, "listBusinessPlanHistory", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Entries",
+    })
+end
+
+--- Returns an item iterator for listBusinessPlanHistory.
+function M.items_list_business_plan_history(client, input)
+    return paginator.items(client, "listBusinessPlanHistory", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Entries",
+    })
+end
+
+--- Returns a page iterator for listBusinessPlanItems.
+function M.pages_list_business_plan_items(client, input)
+    return paginator.pages(client, "listBusinessPlanItems", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "BusinessPlanItemSummaryList",
+    })
+end
+
+--- Returns an item iterator for listBusinessPlanItems.
+function M.items_list_business_plan_items(client, input)
+    return paginator.items(client, "listBusinessPlanItems", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "BusinessPlanItemSummaryList",
+    })
+end
+
+--- Returns a page iterator for listBusinessPlanSubmissionTasks.
+function M.pages_list_business_plan_submission_tasks(client, input)
+    return paginator.pages(client, "listBusinessPlanSubmissionTasks", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Tasks",
+    })
+end
+
+--- Returns an item iterator for listBusinessPlanSubmissionTasks.
+function M.items_list_business_plan_submission_tasks(client, input)
+    return paginator.items(client, "listBusinessPlanSubmissionTasks", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Tasks",
+    })
+end
+
+--- Returns a page iterator for listBusinessPlans.
+function M.pages_list_business_plans(client, input)
+    return paginator.pages(client, "listBusinessPlans", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "BusinessPlanSummaryList",
+    })
+end
+
+--- Returns an item iterator for listBusinessPlans.
+function M.items_list_business_plans(client, input)
+    return paginator.items(client, "listBusinessPlans", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "BusinessPlanSummaryList",
+    })
+end
+
 --- Returns a page iterator for listConnectionInvitations.
 function M.pages_list_connection_invitations(client, input)
     return paginator.pages(client, "listConnectionInvitations", input, {

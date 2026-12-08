@@ -730,6 +730,13 @@ M.UplinkSpectrumConfig = schema.new({
             name = "polarization",
             target_id = prelude.String.id,
         }),
+        bandwidth = schema.new({
+            id = id.from(_N, "UplinkSpectrumConfig", "bandwidth"),
+            type = "structure",
+            name = "bandwidth",
+            target_id = id.from(_N, "FrequencyBandwidth"),
+            target = M.FrequencyBandwidth,
+        }),
     },
 })
 
@@ -2243,6 +2250,12 @@ M.DataflowDetail = schema.new({
             id = id.from(_N, "DataflowDetail", "errorMessage"),
             type = "string",
             name = "errorMessage",
+            target_id = prelude.String.id,
+        }),
+        dataflowId = schema.new({
+            id = id.from(_N, "DataflowDetail", "dataflowId"),
+            type = "string",
+            name = "dataflowId",
             target_id = prelude.String.id,
         }),
     },

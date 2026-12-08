@@ -95,6 +95,7 @@ local record M
     enum AccessDeniedExceptionReason
         "ACCESS_DENIED"
         "INCOMPATIBLE_BENEFIT_AWS_PARTNER_STATE"
+        "INCOMPATIBLE_PARTNER_STATE"
     end
 
     -- The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
@@ -118,6 +119,11 @@ local record M
         "ACCOUNT_ALREADY_VERIFIED"
         "VERIFICATION_ALREADY_IN_PROGRESS"
         "INCOMPATIBLE_QUALIFICATIONS_ASSOCIATION_TASK_STATE"
+        "DUPLICATE_METRIC_NAME"
+        "INCOMPATIBLE_TASK_STATE"
+        "DUPLICATE_BUSINESS_PLAN_NAME"
+        "INCOMPATIBLE_BUSINESS_PLAN_STATE"
+        "INCOMPATIBLE_BUSINESS_PLAN_LINKED_ITEM"
     end
 
     -- The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
@@ -144,6 +150,11 @@ local record M
         "VERIFICATION_NOT_FOUND"
         "QUALIFICATIONS_ASSOCIATION_TASK_NOT_FOUND"
         "QUALIFICATIONS_DISASSOCIATION_TASK_NOT_FOUND"
+        "BUSINESS_PLAN_NOT_FOUND"
+        "BUSINESS_PLAN_ITEM_NOT_FOUND"
+        "BUSINESS_PLAN_ATTACHMENT_NOT_FOUND"
+        "BUSINESS_PLAN_SUBMISSION_TASK_NOT_FOUND"
+        "BUSINESS_PLAN_ATTACHMENT_IMPORT_TASK_NOT_FOUND"
     end
 
     -- The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
@@ -161,6 +172,9 @@ local record M
         "LIMIT_EXCEEDED_NUMBER_OF_OPEN_CONNECTION_INVITATION"
         "LIMIT_EXCEEDED_NUMBER_OF_PROFILE_UPDATE_PER_DAY"
         "LIMIT_EXCEEDED_NUMBER_OF_PROFILE_VISIBILITY_UPDATE_PER_DAY"
+        "LIMIT_EXCEEDED_NUMBER_OF_ITEM_PER_BUSINESS_PLAN"
+        "LIMIT_EXCEEDED_NUMBER_OF_ATTACHMENT_PER_BUSINESS_PLAN"
+        "LIMIT_EXCEEDED_NUMBER_OF_BUSINESS_PLAN_PER_YEAR"
     end
 
     -- The request was rejected because it would exceed a service quota or limit. This may occur when trying to create more resources than allowed by the service limits.
@@ -194,6 +208,19 @@ local record M
         "QUALIFICATIONS_ASSOCIATION_LIMIT_EXCEEDED"
         "QUALIFICATIONS_ASSOCIATION_NOT_FOUND"
         "QUALIFICATIONS_ASSOCIATION_EXISTS"
+        "INCOMPATIBLE_SUBSIDIARY_AUTHORIZATION"
+        "INCOMPATIBLE_BUSINESS_PLAN_DATE"
+        "INVALID_VALUE"
+        "INCOMPATIBLE_CATALOG"
+        "INCOMPATIBLE_LOCATION"
+        "INCOMPATIBLE_BUSINESS_PLAN_PARENT_ITEM"
+        "INCOMPATIBLE_BUSINESS_PLAN_LINKED_ITEM"
+        "INCOMPATIBLE_BUSINESS_PLAN_ITEM"
+        "INCOMPATIBLE_ASSOCIATION_RESOURCE"
+        "INCOMPATIBLE_ANALYSIS_DOCUMENT"
+        "INCOMPATIBLE_BUSINESS_PLAN_ASSOCIATION"
+        "INTERNAL_PROCESSING_ERROR"
+        "REWORK_NEEDED"
     end
 
     -- Contains information about a business rule validation error that occurred during an operation.
@@ -212,6 +239,7 @@ local record M
         "TOO_MANY_VALUES"
         "ACTION_NOT_PERMITTED"
         "INVALID_ENUM_VALUE"
+        "INVALID_DATE_RANGE"
     end
 
     -- Contains information about a field-level validation error that occurred during an operation.
@@ -280,12 +308,1303 @@ local record M
     record AssociateAwsTrainingCertificationEmailDomainOutput
     end
 
+    record AssociateBusinessPlanInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The ID of the business plan item to link.
+        PlanItemId: string
+        -- The Amazon Resource Name (ARN) of the opportunity or campaign to link to the item. Its catalog must match Catalog.
+        AssociationResourceIdentifier: string
+    end
+
+    record AssociateBusinessPlanOutput
+    end
+
     -- Identifies a partner in a qualifications association group. Contains the partner's profile identifier and AWS account identifier. In requests, provide at least one of ProfileId or AccountId. In responses, both fields are populated.
     record QualificationsAssociationPartner
         -- The unique identifier for the partner profile, in the format pprofile-*. Required in requests if AccountId is not provided.
         ProfileId: string
         -- The 12-digit AWS account ID linked to the partner profile. Required in requests if ProfileId is not provided.
         AccountId: string
+    end
+
+    -- Contains information about an association between a business plan item and an opportunity or a campaign.
+    record AssociationSummary
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The ID of the business plan that contains the item.
+        PlanId: string
+        -- The ID of the business plan item that the association links.
+        PlanItemId: string
+        -- The Amazon Resource Name (ARN) of the associated opportunity or campaign.
+        AssociationResourceArn: string
+        -- The date and time of the first association between the item and the resource, in ISO 8601 format (UTC). Associating them again doesn't change this value.
+        AssociatedAt: number
+    end
+
+    enum AttachmentSource
+        "AWS"
+        "PARTNER"
+    end
+
+    -- Contains information about an attachment in a business plan.
+    record AttachmentDetail
+        -- The file name of the attachment, which identifies it in the plan.
+        FileName: string
+        -- Indicates who added the attachment: you (PARTNER) or AWS (AWS).
+        Source: string
+        -- The ID of the business plan item that the attachment relates to. The response doesn't include this field if the attachment relates to the whole plan.
+        PlanItemId: string
+        -- The size of the file, in bytes.
+        SizeBytes: number
+        -- The media type of the file, detected when the file was scanned.
+        ContentType: string
+        -- The date and time when the attachment was added or last replaced, in ISO 8601 format (UTC).
+        CreatedAt: number
+    end
+
+    -- Contains summary information about an attachment in a business plan. When you list attachments, each summary includes the ID, ARN, and catalog of the business plan. When you delete an attachment, the summary omits them.
+    record AttachmentSummary
+        -- The ID of the business plan that contains the attachment.
+        PlanId: string
+        -- The Amazon Resource Name (ARN) of the business plan that contains the attachment.
+        PlanArn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The file name of the attachment, which identifies it in the plan.
+        FileName: string
+        -- Indicates who added the attachment: you (PARTNER) or AWS (AWS).
+        Source: string
+        -- The ID of the business plan item that the attachment relates to. The response doesn't include this field if the attachment relates to the whole plan.
+        PlanItemId: string
+        -- The size of the file, in bytes.
+        SizeBytes: number
+        -- The media type of the file, detected when the file was scanned.
+        ContentType: string
+        -- The date and time when the attachment was added or last replaced, in ISO 8601 format (UTC).
+        CreatedAt: number
+    end
+
+    enum AwsEngagement
+        "ENABLED"
+        "DISABLED"
+    end
+
+    record CancelBusinessPlanInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        Identifier: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+        ClientToken: string
+    end
+
+    enum BusinessPlanLocation
+        "GLOBAL"
+        "ASIA_PACIFIC_AND_JAPAN"
+        "EUROPE_MIDDLE_EAST_AND_AFRICA"
+        "GREATER_CHINA"
+        "LATIN_AMERICA"
+        "NORTH_AMERICA"
+        "AUSTRALIA_AND_NEW_ZEALAND"
+        "BRAZIL_SUB_REGION"
+        "CANADA_SUB_REGION"
+        "CHINA_MAINLAND_AND_HONG_KONG"
+        "EUROPE_CENTRAL"
+        "EUROPE_NORTH"
+        "EUROPE_SOUTH"
+        "FRANCE_SUB_REGION"
+        "GERMANY_SUB_REGION"
+        "INDIA_SUB_REGION"
+        "ISRAEL_SUB_REGION"
+        "JAPAN_SUB_REGION"
+        "KOREA_SUB_REGION"
+        "MEXICO_SUB_REGION"
+        "MIDDLE_EAST_NORTH_AFRICA_AND_TURKEY"
+        "NORTHERN_LATIN_AMERICA"
+        "SOUTHEAST_ASIA"
+        "SOUTHERN_LATIN_AMERICA"
+        "SUB_SAHARAN_AFRICA"
+        "TAIWAN_SUB_REGION"
+        "UNITED_KINGDOM_AND_IRELAND"
+        "UNITED_STATES_SUB_REGION"
+        "AD"
+        "AE"
+        "AF"
+        "AG"
+        "AI"
+        "AL"
+        "AM"
+        "AO"
+        "AQ"
+        "AR"
+        "AS"
+        "AT"
+        "AU"
+        "AW"
+        "AX"
+        "AZ"
+        "BA"
+        "BB"
+        "BD"
+        "BE"
+        "BF"
+        "BG"
+        "BH"
+        "BI"
+        "BJ"
+        "BL"
+        "BM"
+        "BN"
+        "BO"
+        "BQ"
+        "BR"
+        "BS"
+        "BT"
+        "BV"
+        "BW"
+        "BY"
+        "BZ"
+        "CA"
+        "CD"
+        "CF"
+        "CG"
+        "CH"
+        "CI"
+        "CL"
+        "CM"
+        "CN"
+        "CO"
+        "CR"
+        "CU"
+        "CV"
+        "CW"
+        "CY"
+        "CZ"
+        "DE"
+        "DJ"
+        "DK"
+        "DM"
+        "DO"
+        "DZ"
+        "EC"
+        "EE"
+        "EG"
+        "EH"
+        "ER"
+        "ES"
+        "ET"
+        "FI"
+        "FJ"
+        "FK"
+        "FM"
+        "FO"
+        "FR"
+        "GA"
+        "GB"
+        "GD"
+        "GE"
+        "GF"
+        "GG"
+        "GH"
+        "GI"
+        "GL"
+        "GM"
+        "GN"
+        "GP"
+        "GQ"
+        "GR"
+        "GS"
+        "GT"
+        "GU"
+        "GW"
+        "GY"
+        "HK"
+        "HN"
+        "HR"
+        "HT"
+        "HU"
+        "ID"
+        "IE"
+        "IL"
+        "IM"
+        "IN"
+        "IO"
+        "IQ"
+        "IR"
+        "IS"
+        "IT"
+        "JE"
+        "JM"
+        "JO"
+        "JP"
+        "KE"
+        "KG"
+        "KH"
+        "KI"
+        "KM"
+        "KN"
+        "KR"
+        "KW"
+        "KY"
+        "KZ"
+        "LA"
+        "LB"
+        "LC"
+        "LI"
+        "LK"
+        "LR"
+        "LS"
+        "LT"
+        "LU"
+        "LV"
+        "LY"
+        "MA"
+        "MC"
+        "MD"
+        "ME"
+        "MF"
+        "MG"
+        "MH"
+        "MK"
+        "ML"
+        "MM"
+        "MN"
+        "MO"
+        "MP"
+        "MQ"
+        "MR"
+        "MS"
+        "MT"
+        "MU"
+        "MV"
+        "MW"
+        "MX"
+        "MY"
+        "MZ"
+        "NA"
+        "NC"
+        "NE"
+        "NF"
+        "NG"
+        "NI"
+        "NL"
+        "NO"
+        "NP"
+        "NR"
+        "NU"
+        "NZ"
+        "OM"
+        "PA"
+        "PE"
+        "PF"
+        "PG"
+        "PH"
+        "PK"
+        "PL"
+        "PM"
+        "PN"
+        "PR"
+        "PS"
+        "PT"
+        "PW"
+        "PY"
+        "QA"
+        "RE"
+        "RO"
+        "RS"
+        "RU"
+        "RW"
+        "SA"
+        "SB"
+        "SC"
+        "SD"
+        "SE"
+        "SG"
+        "SH"
+        "SI"
+        "SK"
+        "SL"
+        "SM"
+        "SN"
+        "SO"
+        "SR"
+        "SS"
+        "ST"
+        "SV"
+        "SX"
+        "SY"
+        "SZ"
+        "TC"
+        "TD"
+        "TF"
+        "TG"
+        "TH"
+        "TJ"
+        "TK"
+        "TL"
+        "TM"
+        "TN"
+        "TO"
+        "TR"
+        "TT"
+        "TV"
+        "TW"
+        "TZ"
+        "UA"
+        "UG"
+        "UM"
+        "US"
+        "UY"
+        "UZ"
+        "VA"
+        "VC"
+        "VE"
+        "VG"
+        "VI"
+        "VN"
+        "VU"
+        "WF"
+        "XK"
+        "YE"
+        "YT"
+        "ZA"
+        "ZM"
+        "ZW"
+    end
+
+    enum BusinessPlanStatus
+        "DRAFT"
+        "ACTIVE"
+        "CANCELED"
+        "COMPLETED"
+        "IN_REVIEW"
+    end
+
+    record CancelBusinessPlanOutput
+        -- The ID of the business plan.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The name of the business plan.
+        Name: string
+        -- The end date of the business plan. Its UTC calendar year is the plan year.
+        EndedAt: number
+        -- The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+        Location: string
+        -- The narrative of the business plan, as Markdown text.
+        AnalysisDocument: string
+        -- The status of the business plan. A plan has one of the following statuses: DRAFT - A new plan, or a plan that AWS asked you to change. IN_REVIEW - You submitted the plan, and AWS is reviewing it. ACTIVE - AWS approved the plan. CANCELED - You or AWS canceled the plan. This status is final. COMPLETED - The plan's end date passed while the plan was ACTIVE. This status is final.
+        Status: string
+        -- The date and time when the business plan was created, in ISO 8601 format (UTC).
+        CreatedAt: number
+        -- The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+        UpdatedAt: number
+    end
+
+    record CancelBusinessPlanSubmissionTaskInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+        ClientToken: string
+        -- The ID of the submission task to cancel. It must be the plan's most recent submission task, and its status must be IN_PROGRESS.
+        TaskId: string
+    end
+
+    -- Contains information about why a task failed.
+    record BusinessPlanErrorDetail
+        -- The reason code for the failure.
+        Reason: string
+        -- The name of the request field that caused the failure, such as FileUrl. The response doesn't include this field if the failure isn't about one field.
+        Name: string
+        -- A description of the failure.
+        Message: string
+    end
+
+    enum BusinessPlanSubmissionTaskStatus
+        "IN_PROGRESS"
+        "SUCCEEDED"
+        "FAILED"
+        "CANCELED"
+    end
+
+    record CancelBusinessPlanSubmissionTaskOutput
+        -- The ID of the business plan that the task submitted. The task's own ID is TaskId.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The ID of the submission task.
+        TaskId: string
+        -- The status of the submission task, which is separate from the plan's status. A submission task has one of the following statuses: IN_PROGRESS - AWS is reviewing the plan. SUCCEEDED - AWS approved the plan, and the plan is ACTIVE. FAILED - AWS asked for changes, or AWS Partner Central couldn't process the submission. The plan is back in DRAFT status. CANCELED - CancelBusinessPlanSubmissionTask or CancelBusinessPlan canceled the submission.
+        Status: string
+        -- The date and time when the plan was submitted, in ISO 8601 format (UTC).
+        StartedAt: number
+        -- The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+        EndedAt: number
+        -- The reason that the task failed. The response includes this field only when Status is FAILED. If the reason is REWORK_NEEDED, AWS asked for changes: update the plan and submit it again. If the reason is INTERNAL_PROCESSING_ERROR, AWS Partner Central couldn't process the submission: submit the plan again.
+        ErrorDetailList: {BusinessPlanErrorDetail}
+    end
+
+    -- A key-value pair used to associate metadata with AWS Partner Central Account resources.
+    record Tag
+        -- The key name of the tag. Tag keys are case-sensitive.
+        Key: string
+        -- The value associated with the tag key. Tag values are case-sensitive.
+        Value: string
+    end
+
+    record CreateBusinessPlanInput
+        -- The catalog to create the business plan in. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+        ClientToken: string
+        -- The name of the business plan. It must be unique among your business plans in the catalog, including canceled and completed plans.
+        Name: string
+        -- The end date of the business plan. You must provide this value. Its UTC calendar year is the plan year, which must be the current year or the next year.
+        EndedAt: number
+        -- The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+        Location: string
+        -- The narrative of the business plan, as Markdown text. If you don't provide it, the plan starts with a narrative template.
+        AnalysisDocument: string
+        -- The tags to add to the business plan. Business plan responses don't include tags. To get a plan's tags, call ListTagsForResource.
+        Tags: {Tag}
+    end
+
+    record CreateBusinessPlanOutput
+        -- The ID of the business plan.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The name of the business plan.
+        Name: string
+        -- The end date of the business plan. Its UTC calendar year is the plan year.
+        EndedAt: number
+        -- The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+        Location: string
+        -- The narrative of the business plan, as Markdown text.
+        AnalysisDocument: string
+        -- The status of the business plan. A plan has one of the following statuses: DRAFT - A new plan, or a plan that AWS asked you to change. IN_REVIEW - You submitted the plan, and AWS is reviewing it. ACTIVE - AWS approved the plan. CANCELED - You or AWS canceled the plan. This status is final. COMPLETED - The plan's end date passed while the plan was ACTIVE. This status is final.
+        Status: string
+        -- The date and time when the business plan was created, in ISO 8601 format (UTC).
+        CreatedAt: number
+        -- The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+        UpdatedAt: number
+    end
+
+    enum BusinessPlanItemStage
+        "BUILD"
+        "MARKET"
+        "SELL"
+        "ONBOARD"
+    end
+
+    enum BusinessPlanItemStatus
+        "NOT_STARTED"
+        "ON_TRACK"
+        "AT_RISK"
+        "DROPPED"
+        "COMPLETED"
+        "MISSED"
+        "NOT_COMPLETE"
+    end
+
+    enum BusinessPlanItemType
+        "GOAL"
+        "KPI"
+        "INITIATIVE"
+        "ACTIVITY"
+        "PARTNERSHIP_GOAL"
+        "STRATEGIC_GOAL"
+    end
+
+    record CreateBusinessPlanItemInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The type of the item. You can create items of the following types: GOAL - A revenue objective for the plan year, with a target. KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics. INITIATIVE - A program that you run during the plan year. ACTIVITY - A task in an initiative. You can't create PARTNERSHIP_GOAL or STRATEGIC_GOAL items.
+        Type: string
+        -- The name that you give the item. Required when you create or update an item of any type. When you update an item, the name that you provide replaces the current name.
+        Name: string
+        -- The progress status of the item. If you don't provide a status when you create an item, the status is NOT_STARTED. You can use the following statuses: NOT_STARTED - Work on the item hasn't started. ON_TRACK - The item is on track. AT_RISK - The item is at risk. DROPPED - You stopped working on the item. You can change the status again later. COMPLETED - The item is complete. MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items. NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items.
+        Status: string
+        -- The person in your organization who owns the item. If you don't provide an owner when you create an item, the item has no owner. When you update an item, the owner doesn't change if you don't provide one.
+        Owner: string
+        -- The location of the item. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it. The item's location must be the same as, or within, the location of the plan and of the item's parent initiative. For example, in a plan whose location is NORTH_AMERICA, an item can use NORTH_AMERICA, CANADA_SUB_REGION, or CA, but not GLOBAL or EUROPE_NORTH. If you don't provide a location when you create an item, the item has the plan's location.
+        Location: string
+        -- The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD. If an activity's stage is MARKET, its Detail must follow the MARKETING_ACTIVITY entry of the plan's item schema.
+        Stage: string
+        -- The date and time when the item is due, in ISO 8601 format (UTC). Applies only to initiatives and activities. After you set a due date, you can change it but not remove it.
+        DueAt: number
+        -- The ID of the initiative that contains the activity. The initiative must be in the same plan. Required for activities and not allowed for other item types.
+        ParentItemId: string
+        -- The IDs of the goals and key performance indicators (KPIs) in the same plan that the item contributes to. Applies only to initiatives and activities. You can list up to 10 goals and 10 KPIs. When you update an item, the list that you provide replaces the current list, and an empty list removes all contribution links. If you send two updates to the same item at the same time, the update that AWS Partner Central processes last takes effect.
+        ContributesToItemIds: {string}
+        -- Keywords for the item, up to 20. When you update an item, the list that you provide replaces the current list, and an empty list removes all keywords.
+        Keywords: {string}
+        -- The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage. To get the schema, call GetBusinessPlanItemSchema.
+        Detail: any
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+        ClientToken: string
+    end
+
+    enum CompletionStatus
+        "COMPLETED"
+        "DID_NOT_MEET"
+    end
+
+    record CreateBusinessPlanItemOutput
+        -- The ID of the business plan that contains the item.
+        PlanId: string
+        -- The Amazon Resource Name (ARN) of the business plan that contains the item. Items don't have ARNs.
+        PlanArn: string
+        -- The ID of the item.
+        PlanItemId: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The type of the item. An item has one of the following types: GOAL - A revenue objective for the plan year, with a target. KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics. INITIATIVE - A program that you run during the plan year. ACTIVITY - A task in an initiative. PARTNERSHIP_GOAL - A partnership goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type. STRATEGIC_GOAL - A strategic goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+        Type: string
+        Name: string
+        -- The person in your organization who owns the item. The response doesn't include this field if the item has no owner.
+        Owner: string
+        -- The progress status of the item. An item has one of the following statuses: NOT_STARTED - Work on the item hasn't started. ON_TRACK - The item is on track. AT_RISK - The item is at risk. DROPPED - You stopped working on the item. You can change the status again later. COMPLETED - The item is complete. MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items. NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items. You set Status. For goals and key performance indicators (KPIs), AWS Partner Central also reports whether the item met its target in CompletionStatus.
+        Status: string
+        -- Indicates whether a goal or key performance indicator (KPI) met its target: COMPLETED or DID_NOT_MEET. AWS Partner Central sets this value from the item's results, and you can't change it. The response doesn't include this field for other item types, or until the outcome is known.
+        CompletionStatus: string
+        -- The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD.
+        Stage: string
+        -- The date and time when the initiative or activity is due, in ISO 8601 format (UTC). The response doesn't include this field for other item types, or if no due date is set.
+        DueAt: number
+        -- The location of the item. If the response doesn't include this field, the item has the plan's location.
+        Location: string
+        -- For an activity, the ID of the initiative that contains it. The response doesn't include this field for other item types.
+        ParentItemId: string
+        -- For an initiative or activity, the IDs of the goals and key performance indicators (KPIs) that it contributes to. The response doesn't include this field for other item types, or if the item has no contribution links. To get the types and names of these items, call ListBusinessPlanItems with ContributionByItemId set to this item's ID.
+        ContributesToItemIds: {string}
+        -- The keywords of the item.
+        Keywords: {string}
+        -- The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage.
+        Detail: any
+        -- The date and time when the item was created, in ISO 8601 format (UTC).
+        CreatedAt: number
+        -- The date and time when the item was last updated, in ISO 8601 format (UTC).
+        UpdatedAt: number
+    end
+
+    record DeleteBusinessPlanAttachmentInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The file name of the attachment to delete. To find it, call ListBusinessPlanAttachments or GetBusinessPlanAttachmentImportTask.
+        FileName: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+        ClientToken: string
+    end
+
+    record DeleteBusinessPlanAttachmentOutput
+        -- The ID of the business plan.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The details of the deleted attachment.
+        Attachment: AttachmentSummary
+    end
+
+    record DeleteBusinessPlanItemInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The ID of the item to delete.
+        PlanItemId: string
+    end
+
+    record DeleteBusinessPlanItemOutput
+    end
+
+    record DisassociateBusinessPlanInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The ID of the business plan item to unlink.
+        PlanItemId: string
+        -- The Amazon Resource Name (ARN) of the opportunity or campaign to unlink from the item.
+        AssociationResourceIdentifier: string
+    end
+
+    record DisassociateBusinessPlanOutput
+    end
+
+    record GetBusinessPlanInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        Identifier: string
+    end
+
+    record GetBusinessPlanOutput
+        -- The ID of the business plan.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The name of the business plan.
+        Name: string
+        -- The end date of the business plan. Its UTC calendar year is the plan year.
+        EndedAt: number
+        -- The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+        Location: string
+        -- The narrative of the business plan, as Markdown text.
+        AnalysisDocument: string
+        -- The status of the business plan. A plan has one of the following statuses: DRAFT - A new plan, or a plan that AWS asked you to change. IN_REVIEW - You submitted the plan, and AWS is reviewing it. ACTIVE - AWS approved the plan. CANCELED - You or AWS canceled the plan. This status is final. COMPLETED - The plan's end date passed while the plan was ACTIVE. This status is final.
+        Status: string
+        -- The date and time when the business plan was created, in ISO 8601 format (UTC).
+        CreatedAt: number
+        -- The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+        UpdatedAt: number
+    end
+
+    record GetBusinessPlanAttachmentInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The file name of the attachment. To find it, call ListBusinessPlanAttachments or GetBusinessPlanAttachmentImportTask.
+        FileName: string
+    end
+
+    record GetBusinessPlanAttachmentOutput
+        -- The ID of the business plan.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The details of the attachment.
+        Attachment: AttachmentDetail
+        -- A presigned URL that you can use to download the file. The URL expires after 15 minutes. To get a new URL, call GetBusinessPlanAttachment again.
+        DownloadUrl: string
+    end
+
+    record GetBusinessPlanAttachmentImportTaskInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The ID of the attachment import task. The task must belong to the plan in PlanIdentifier.
+        TaskId: string
+    end
+
+    enum BusinessPlanAttachmentImportTaskStatus
+        "IN_PROGRESS"
+        "SUCCEEDED"
+        "FAILED"
+        "CANCELED"
+    end
+
+    record GetBusinessPlanAttachmentImportTaskOutput
+        -- The ID of the business plan to attach the file to. The task's own ID is TaskId.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The ID of the attachment import task.
+        TaskId: string
+        -- The status of the attachment import task. An import task has one of the following statuses: IN_PROGRESS - The file isn't attached yet. SUCCEEDED - The file passed the malware and file type checks and is attached. FAILED - AWS Partner Central rejected the file, couldn't read it, or couldn't finish checking it in time. ErrorDetailList gives each reason. To try again, start a new attachment import task. CANCELED - Attachment import tasks don't use this status.
+        Status: string
+        -- The file name of the attachment, taken from the last segment of the FileUrl path.
+        FileName: string
+        -- The ID of the business plan item that the attachment relates to. The response includes this field only if you provided one when you started the task.
+        PlanItemId: string
+        -- The date and time when the task started, in ISO 8601 format (UTC).
+        StartedAt: number
+        -- The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+        EndedAt: number
+        -- The reasons that the task failed. The response includes this field only when Status is FAILED.
+        ErrorDetailList: {BusinessPlanErrorDetail}
+    end
+
+    record GetBusinessPlanItemInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The ID of the item.
+        PlanItemId: string
+    end
+
+    record GetBusinessPlanItemOutput
+        -- The ID of the business plan that contains the item.
+        PlanId: string
+        -- The Amazon Resource Name (ARN) of the business plan that contains the item. Items don't have ARNs.
+        PlanArn: string
+        -- The ID of the item.
+        PlanItemId: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The type of the item. An item has one of the following types: GOAL - A revenue objective for the plan year, with a target. KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics. INITIATIVE - A program that you run during the plan year. ACTIVITY - A task in an initiative. PARTNERSHIP_GOAL - A partnership goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type. STRATEGIC_GOAL - A strategic goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+        Type: string
+        Name: string
+        -- The person in your organization who owns the item. The response doesn't include this field if the item has no owner.
+        Owner: string
+        -- The progress status of the item. An item has one of the following statuses: NOT_STARTED - Work on the item hasn't started. ON_TRACK - The item is on track. AT_RISK - The item is at risk. DROPPED - You stopped working on the item. You can change the status again later. COMPLETED - The item is complete. MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items. NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items. You set Status. For goals and key performance indicators (KPIs), AWS Partner Central also reports whether the item met its target in CompletionStatus.
+        Status: string
+        -- Indicates whether a goal or key performance indicator (KPI) met its target: COMPLETED or DID_NOT_MEET. AWS Partner Central sets this value from the item's results, and you can't change it. The response doesn't include this field for other item types, or until the outcome is known.
+        CompletionStatus: string
+        -- The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD.
+        Stage: string
+        -- The date and time when the initiative or activity is due, in ISO 8601 format (UTC). The response doesn't include this field for other item types, or if no due date is set.
+        DueAt: number
+        -- The location of the item. If the response doesn't include this field, the item has the plan's location.
+        Location: string
+        -- For an activity, the ID of the initiative that contains it. The response doesn't include this field for other item types.
+        ParentItemId: string
+        -- For an initiative or activity, the IDs of the goals and key performance indicators (KPIs) that it contributes to. The response doesn't include this field for other item types, or if the item has no contribution links. To get the types and names of these items, call ListBusinessPlanItems with ContributionByItemId set to this item's ID.
+        ContributesToItemIds: {string}
+        -- The keywords of the item.
+        Keywords: {string}
+        -- The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage.
+        Detail: any
+        -- The date and time when the item was created, in ISO 8601 format (UTC).
+        CreatedAt: number
+        -- The date and time when the item was last updated, in ISO 8601 format (UTC).
+        UpdatedAt: number
+    end
+
+    record GetBusinessPlanItemSchemaInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+    end
+
+    record GetBusinessPlanItemSchemaOutput
+        -- The ID of the business plan.
+        PlanId: string
+        -- The Amazon Resource Name (ARN) of the business plan.
+        PlanArn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The JSON Schema (draft-07) document that describes the Detail of each item type in the plan.
+        Schema: any
+    end
+
+    record GetBusinessPlanSubmissionTaskInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The ID of the submission task. The task must belong to the plan in PlanIdentifier.
+        TaskId: string
+    end
+
+    record GetBusinessPlanSubmissionTaskOutput
+        -- The ID of the business plan that the task submitted. The task's own ID is TaskId.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The ID of the submission task.
+        TaskId: string
+        -- The status of the submission task, which is separate from the plan's status. A submission task has one of the following statuses: IN_PROGRESS - AWS is reviewing the plan. SUCCEEDED - AWS approved the plan, and the plan is ACTIVE. FAILED - AWS asked for changes, or AWS Partner Central couldn't process the submission. The plan is back in DRAFT status. CANCELED - CancelBusinessPlanSubmissionTask or CancelBusinessPlan canceled the submission.
+        Status: string
+        -- The date and time when the plan was submitted, in ISO 8601 format (UTC).
+        StartedAt: number
+        -- The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+        EndedAt: number
+        -- The reason that the task failed. The response includes this field only when Status is FAILED. If the reason is REWORK_NEEDED, AWS asked for changes: update the plan and submit it again. If the reason is INTERNAL_PROCESSING_ERROR, AWS Partner Central couldn't process the submission: submit the plan again.
+        ErrorDetailList: {BusinessPlanErrorDetail}
+    end
+
+    record ListBusinessPlanAssociationsInput
+        -- The catalog to list associations in. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The maximum number of results to return in one page. The default is 25.
+        MaxResults: number
+        -- The token for the next page of results, from a previous response.
+        NextToken: string
+        -- The business plan, to list only that plan's associations. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The Amazon Resource Name (ARN) of an opportunity or campaign, to list only its associations.
+        AssociationResourceIdentifier: string
+    end
+
+    record ListBusinessPlanAssociationsOutput
+        -- The associations on this page. A page can be empty while more results remain.
+        Associations: {AssociationSummary}
+        -- The token for the next page of results. A page can contain fewer results than MaxResults, or none, while more results remain. The response doesn't include this field when there are no more results.
+        NextToken: string
+    end
+
+    record ListBusinessPlanAttachmentImportTasksInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The maximum number of results to return in one page. The default is 25.
+        MaxResults: number
+        -- The token for the next page of results, from a previous response.
+        NextToken: string
+    end
+
+    -- Contains information about an attachment import task.
+    record BusinessPlanAttachmentImportTask
+        -- The ID of the business plan to attach the file to. The task's own ID is TaskId.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The ID of the attachment import task.
+        TaskId: string
+        -- The status of the attachment import task. An import task has one of the following statuses: IN_PROGRESS - The file isn't attached yet. SUCCEEDED - The file passed the malware and file type checks and is attached. FAILED - AWS Partner Central rejected the file, couldn't read it, or couldn't finish checking it in time. ErrorDetailList gives each reason. To try again, start a new attachment import task. CANCELED - Attachment import tasks don't use this status.
+        Status: string
+        -- The file name of the attachment, taken from the last segment of the FileUrl path.
+        FileName: string
+        -- The ID of the business plan item that the attachment relates to. The response includes this field only if you provided one when you started the task.
+        PlanItemId: string
+        -- The date and time when the task started, in ISO 8601 format (UTC).
+        StartedAt: number
+        -- The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+        EndedAt: number
+        -- The reasons that the task failed. The response includes this field only when Status is FAILED.
+        ErrorDetailList: {BusinessPlanErrorDetail}
+    end
+
+    record ListBusinessPlanAttachmentImportTasksOutput
+        -- The attachment import tasks of the plan, newest first. The list is empty if the plan has no import tasks.
+        Tasks: {BusinessPlanAttachmentImportTask}
+        -- The token for the next page of results. The response doesn't include this field when there are no more results.
+        NextToken: string
+    end
+
+    record ListBusinessPlanAttachmentsInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The ID of a business plan item, to list only the attachments that relate to it.
+        PlanItemId: string
+        -- The maximum number of results to return in one page. The default is 25. If you specify a value greater than 50, a page contains at most 50 attachments.
+        MaxResults: number
+        -- The token for the next page of results, from a previous response.
+        NextToken: string
+    end
+
+    record ListBusinessPlanAttachmentsOutput
+        -- The attachments on this page, in file name order. A page can contain fewer results than MaxResults, or none, while more results remain.
+        AttachmentSummaryList: {AttachmentSummary}
+        -- The token for the next page of results. A page can contain fewer results than MaxResults, or none, while more results remain. The response doesn't include this field when there are no more results.
+        NextToken: string
+    end
+
+    enum BusinessPlanHistoryScope
+        "PLAN"
+        "ITEM"
+    end
+
+    record ListBusinessPlanHistoryInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The maximum number of results to return in one page. The default is 25.
+        MaxResults: number
+        -- The token for the next page of results, from a previous response.
+        NextToken: string
+        -- Lists only changes to the plan (PLAN) or only changes to its items (ITEM). You can't use PLAN with PlanItemId or Type.
+        Scope: string
+        -- The ID of an item, to list only the changes to that item. The history of a deleted item remains available.
+        PlanItemId: string
+        -- An item type, to list only the changes to items of that type.
+        Type: string
+    end
+
+    enum BusinessPlanHistoryAction
+        "CREATE"
+        "UPDATE"
+        "DELETE"
+    end
+
+    enum BusinessPlanHistoryChangeActor
+        "PARTNER"
+        "AWS"
+    end
+
+    -- Contains information about a change to one attribute, recorded in the change history of a business plan.
+    record BusinessPlanHistoryAttributeChange
+        -- The name of the attribute that changed. Fields in an item's Detail start with Detail., for example Detail.Priority.
+        AttributeName: string
+        -- The value before the change. The response doesn't include this field if the entry records a creation, or if the attribute had no value.
+        OldValue: any
+        -- The value after the change. The response doesn't include this field if the change removed the value.
+        NewValue: any
+    end
+
+    -- Contains information about one change to a business plan or to one of its items. The entry lists the attributes that the change modified.
+    record BusinessPlanHistoryEntry
+        -- The ID of the history entry.
+        Id: string
+        -- Indicates whether the entry records a change to the plan (PLAN) or to one of its items (ITEM).
+        Scope: string
+        -- The kind of change: CREATE, UPDATE, or DELETE.
+        Action: string
+        -- The ID of the business plan.
+        PlanId: string
+        -- The Amazon Resource Name (ARN) of the business plan.
+        PlanArn: string
+        -- The ID of the item that changed. The response includes this field only when Scope is ITEM.
+        PlanItemId: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The type of the item that changed. The response includes this field only when Scope is ITEM.
+        Type: string
+        -- Indicates who made the change: you (PARTNER) or AWS (AWS).
+        ChangedBy: string
+        -- The date and time when the change was made, in ISO 8601 format (UTC).
+        ChangedAt: number
+        -- The attributes that the change modified. An UPDATE entry lists only the attributes whose values changed.
+        Changes: {BusinessPlanHistoryAttributeChange}
+    end
+
+    record ListBusinessPlanHistoryOutput
+        -- The history entries on this page, newest first. The list is empty if no entry matches the request.
+        Entries: {BusinessPlanHistoryEntry}
+        -- The token for the next page of results. The response doesn't include this field when there are no more results.
+        NextToken: string
+    end
+
+    record ListBusinessPlanItemsInput
+        -- The catalog to list items in. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The maximum number of results to return in one page. The default is 25.
+        MaxResults: number
+        -- The token for the next page of results, from a previous response.
+        NextToken: string
+        -- The business plan, to list only that plan's items. If you don't provide it, the operation lists the items of all your plans in the catalog. Required when you use ContributionByItemId or ContributionToItemId. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- Lists only items of this type.
+        Type: string
+        -- Lists only items with this status.
+        Status: string
+        -- Lists only items with exactly this location. A geographic region such as NORTH_AMERICA doesn't match items whose location is a sub-region or country in that region.
+        Location: string
+        -- The ID of an initiative, to list its activities.
+        ParentItemId: string
+        -- The ID of an initiative or activity, to list the goals and key performance indicators (KPIs) that it contributes to. The results list the most recent contribution link first. Requires PlanIdentifier. You can't use it with ContributionToItemId.
+        ContributionByItemId: string
+        -- The ID of a goal or key performance indicator (KPI), to list the initiatives and activities that contribute to it. The results list the most recent contribution link first. Requires PlanIdentifier. You can't use it with ContributionByItemId.
+        ContributionToItemId: string
+    end
+
+    -- Contains summary information about a business plan item.
+    record BusinessPlanItemSummary
+        -- The ID of the item.
+        PlanItemId: string
+        -- The ID of the business plan that contains the item.
+        PlanId: string
+        -- The Amazon Resource Name (ARN) of the business plan that contains the item.
+        PlanArn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The type of the item. An item has one of the following types: GOAL - A revenue objective for the plan year, with a target. KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics. INITIATIVE - A program that you run during the plan year. ACTIVITY - A task in an initiative. PARTNERSHIP_GOAL - A partnership goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type. STRATEGIC_GOAL - A strategic goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+        Type: string
+        Name: string
+        -- The name of the item, taken from its Detail: the metric name of a goal or key performance indicator (KPI), or the name of an initiative or activity. The response doesn't include this field if the Detail doesn't include one.
+        DisplayName: string
+        -- The person in your organization who owns the item. The response doesn't include this field if the item has no owner.
+        Owner: string
+        -- The progress status of the item. An item has one of the following statuses: NOT_STARTED - Work on the item hasn't started. ON_TRACK - The item is on track. AT_RISK - The item is at risk. DROPPED - You stopped working on the item. You can change the status again later. COMPLETED - The item is complete. MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items. NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items. You set Status. For goals and key performance indicators (KPIs), AWS Partner Central also reports whether the item met its target in CompletionStatus.
+        Status: string
+        -- The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD.
+        Stage: string
+        -- The location of the item. The response doesn't include this field if the item has the plan's location.
+        Location: string
+        -- For an activity, the ID of the initiative that contains it. The response doesn't include this field for other item types.
+        ParentItemId: string
+        -- The date and time when the item was last updated, in ISO 8601 format (UTC).
+        UpdatedAt: number
+    end
+
+    record ListBusinessPlanItemsOutput
+        -- The items on this page.
+        BusinessPlanItemSummaryList: {BusinessPlanItemSummary}
+        -- The token for the next page of results. A page can contain fewer results than MaxResults, or none, while more results remain. The response doesn't include this field when there are no more results.
+        NextToken: string
+    end
+
+    record ListBusinessPlansInput
+        -- The catalog to list business plans in. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The maximum number of results to return in one page. The default is 25.
+        MaxResults: number
+        -- The token for the next page of results, from a previous response.
+        NextToken: string
+        -- Lists only plans with this status.
+        Status: string
+        -- Lists only plans whose name contains this text. The match isn't case sensitive.
+        Name: string
+        -- Lists only plans with exactly this location. A geographic region such as NORTH_AMERICA doesn't match plans whose location is a sub-region or country in that region.
+        Location: string
+        -- Lists only plans whose end date is on or after this date and time.
+        EndedAfter: number
+        -- Lists only plans whose end date is before this date and time.
+        EndedBefore: number
+    end
+
+    -- Contains summary information about a business plan.
+    record BusinessPlanSummary
+        -- The ID of the business plan.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The name of the business plan.
+        Name: string
+        -- The status of the business plan.
+        Status: string
+        -- The location that the business plan covers.
+        Location: string
+        -- The end date of the business plan. Its UTC calendar year is the plan year.
+        EndedAt: number
+        -- The date and time when the business plan was created, in ISO 8601 format (UTC).
+        CreatedAt: number
+        -- The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+        UpdatedAt: number
+    end
+
+    record ListBusinessPlansOutput
+        -- The business plans on this page, most recently updated first.
+        BusinessPlanSummaryList: {BusinessPlanSummary}
+        -- The token for the next page of results. A page can contain fewer results than MaxResults, or none, while more results remain. The response doesn't include this field when there are no more results.
+        NextToken: string
+    end
+
+    record ListBusinessPlanSubmissionTasksInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The maximum number of results to return in one page. The default is 25.
+        MaxResults: number
+        -- The token for the next page of results, from a previous response.
+        NextToken: string
+    end
+
+    -- Contains information about a submission task.
+    record BusinessPlanSubmissionTask
+        -- The ID of the business plan that the task submitted. The task's own ID is TaskId.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The ID of the submission task.
+        TaskId: string
+        -- The status of the submission task, which is separate from the plan's status. A submission task has one of the following statuses: IN_PROGRESS - AWS is reviewing the plan. SUCCEEDED - AWS approved the plan, and the plan is ACTIVE. FAILED - AWS asked for changes, or AWS Partner Central couldn't process the submission. The plan is back in DRAFT status. CANCELED - CancelBusinessPlanSubmissionTask or CancelBusinessPlan canceled the submission.
+        Status: string
+        -- The date and time when the plan was submitted, in ISO 8601 format (UTC).
+        StartedAt: number
+        -- The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+        EndedAt: number
+        -- The reason that the task failed. The response includes this field only when Status is FAILED. If the reason is REWORK_NEEDED, AWS asked for changes: update the plan and submit it again. If the reason is INTERNAL_PROCESSING_ERROR, AWS Partner Central couldn't process the submission: submit the plan again.
+        ErrorDetailList: {BusinessPlanErrorDetail}
+    end
+
+    record ListBusinessPlanSubmissionTasksOutput
+        -- The submission tasks of the plan, newest first. The list is empty if the plan has never been submitted.
+        Tasks: {BusinessPlanSubmissionTask}
+        -- The token for the next page of results. The response doesn't include this field when there are no more results.
+        NextToken: string
+    end
+
+    record StartBusinessPlanAttachmentImportTaskInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The HTTPS URL of the file to attach. AWS Partner Central must be able to download the file from this URL without credentials, for example from a presigned Amazon S3 URL. Responses don't include this value. The file must be a PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PNG, JPEG, or CSV file, and it can be up to 25 MB. The file's content, not its extension, determines its type. The file name of the attachment is the last segment of the URL path.
+        FileUrl: string
+        -- The ID of the business plan item that the attachment relates to. If you don't provide it, the attachment relates to the whole plan.
+        PlanItemId: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+        ClientToken: string
+    end
+
+    record StartBusinessPlanAttachmentImportTaskOutput
+        -- The ID of the business plan to attach the file to. The task's own ID is TaskId.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The ID of the attachment import task.
+        TaskId: string
+        -- The status of the attachment import task. An import task has one of the following statuses: IN_PROGRESS - The file isn't attached yet. SUCCEEDED - The file passed the malware and file type checks and is attached. FAILED - AWS Partner Central rejected the file, couldn't read it, or couldn't finish checking it in time. ErrorDetailList gives each reason. To try again, start a new attachment import task. CANCELED - Attachment import tasks don't use this status.
+        Status: string
+        -- The file name of the attachment, taken from the last segment of the FileUrl path.
+        FileName: string
+        -- The ID of the business plan item that the attachment relates to. The response includes this field only if you provided one when you started the task.
+        PlanItemId: string
+        -- The date and time when the task started, in ISO 8601 format (UTC).
+        StartedAt: number
+        -- The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+        EndedAt: number
+        -- The reasons that the task failed. The response includes this field only when Status is FAILED.
+        ErrorDetailList: {BusinessPlanErrorDetail}
+    end
+
+    record StartBusinessPlanSubmissionTaskInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+        ClientToken: string
+    end
+
+    record StartBusinessPlanSubmissionTaskOutput
+        -- The ID of the business plan that the task submitted. The task's own ID is TaskId.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The ID of the submission task.
+        TaskId: string
+        -- The status of the submission task, which is separate from the plan's status. A submission task has one of the following statuses: IN_PROGRESS - AWS is reviewing the plan. SUCCEEDED - AWS approved the plan, and the plan is ACTIVE. FAILED - AWS asked for changes, or AWS Partner Central couldn't process the submission. The plan is back in DRAFT status. CANCELED - CancelBusinessPlanSubmissionTask or CancelBusinessPlan canceled the submission.
+        Status: string
+        -- The date and time when the plan was submitted, in ISO 8601 format (UTC).
+        StartedAt: number
+        -- The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+        EndedAt: number
+        -- The reason that the task failed. The response includes this field only when Status is FAILED. If the reason is REWORK_NEEDED, AWS asked for changes: update the plan and submit it again. If the reason is INTERNAL_PROCESSING_ERROR, AWS Partner Central couldn't process the submission: submit the plan again.
+        ErrorDetailList: {BusinessPlanErrorDetail}
+    end
+
+    record UpdateBusinessPlanInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        Identifier: string
+        -- The new name of the business plan. It must be unique among your business plans in the catalog.
+        Name: string
+        -- The new end date of the business plan. It must be in the same UTC calendar year as the current end date.
+        EndedAt: number
+        -- The new location of the business plan. It must be the same as, or contain, the location of every item in the plan. For example, if an item's location is CANADA_SUB_REGION, the plan's location must be CANADA_SUB_REGION, NORTH_AMERICA, or GLOBAL.
+        Location: string
+        -- The new narrative of the business plan, as Markdown text. It replaces the current narrative.
+        AnalysisDocument: string
+    end
+
+    record UpdateBusinessPlanOutput
+        -- The ID of the business plan.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the business plan.
+        Arn: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The name of the business plan.
+        Name: string
+        -- The end date of the business plan. Its UTC calendar year is the plan year.
+        EndedAt: number
+        -- The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+        Location: string
+        -- The narrative of the business plan, as Markdown text.
+        AnalysisDocument: string
+        -- The status of the business plan. A plan has one of the following statuses: DRAFT - A new plan, or a plan that AWS asked you to change. IN_REVIEW - You submitted the plan, and AWS is reviewing it. ACTIVE - AWS approved the plan. CANCELED - You or AWS canceled the plan. This status is final. COMPLETED - The plan's end date passed while the plan was ACTIVE. This status is final.
+        Status: string
+        -- The date and time when the business plan was created, in ISO 8601 format (UTC).
+        CreatedAt: number
+        -- The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+        UpdatedAt: number
+    end
+
+    record UpdateBusinessPlanItemInput
+        -- The catalog of the business plan. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- The business plan. Specify one of the following: The plan ID, for example bp-a1b2c3d4e5f6g. The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+        PlanIdentifier: string
+        -- The type of the item. You can create items of type GOAL, KPI, INITIATIVE, and ACTIVITY. PARTNERSHIP_GOAL and STRATEGIC_GOAL items come from business plans that AWS migrated to AWS Partner Central. You can't create items of these types. Required when you create an item. When you update an item, the value must match the item's current type.
+        Type: string
+        -- The name that you give the item. Required when you create or update an item of any type. When you update an item, the name that you provide replaces the current name.
+        Name: string
+        -- The progress status of the item. If you don't provide a status when you create an item, the status is NOT_STARTED. You can use the following statuses: NOT_STARTED - Work on the item hasn't started. ON_TRACK - The item is on track. AT_RISK - The item is at risk. DROPPED - You stopped working on the item. You can change the status again later. COMPLETED - The item is complete. MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items. NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items.
+        Status: string
+        -- The person in your organization who owns the item. If you don't provide an owner when you create an item, the item has no owner. When you update an item, the owner doesn't change if you don't provide one.
+        Owner: string
+        -- The location of the item. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it. The item's location must be the same as, or within, the location of the plan and of the item's parent initiative. For example, in a plan whose location is NORTH_AMERICA, an item can use NORTH_AMERICA, CANADA_SUB_REGION, or CA, but not GLOBAL or EUROPE_NORTH. If you don't provide a location when you create an item, the item has the plan's location.
+        Location: string
+        -- The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD. If an activity's stage is MARKET, its Detail must follow the MARKETING_ACTIVITY entry of the plan's item schema.
+        Stage: string
+        -- The date and time when the item is due, in ISO 8601 format (UTC). Applies only to initiatives and activities. After you set a due date, you can change it but not remove it.
+        DueAt: number
+        -- The ID of the initiative that contains the activity. The initiative must be in the same plan. Required for activities and not allowed for other item types.
+        ParentItemId: string
+        -- The IDs of the goals and key performance indicators (KPIs) in the same plan that the item contributes to. Applies only to initiatives and activities. You can list up to 10 goals and 10 KPIs. When you update an item, the list that you provide replaces the current list, and an empty list removes all contribution links. If you send two updates to the same item at the same time, the update that AWS Partner Central processes last takes effect.
+        ContributesToItemIds: {string}
+        -- Keywords for the item, up to 20. When you update an item, the list that you provide replaces the current list, and an empty list removes all keywords.
+        Keywords: {string}
+        -- The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage. To get the schema, call GetBusinessPlanItemSchema. Required when you create an item.
+        Detail: any
+        -- The ID of the item to update.
+        PlanItemId: string
+    end
+
+    record UpdateBusinessPlanItemOutput
+        -- The ID of the business plan that contains the item.
+        PlanId: string
+        -- The Amazon Resource Name (ARN) of the business plan that contains the item. Items don't have ARNs.
+        PlanArn: string
+        -- The ID of the item.
+        PlanItemId: string
+        -- The catalog of the business plan: AWS for production or Sandbox for testing.
+        Catalog: string
+        -- The type of the item. An item has one of the following types: GOAL - A revenue objective for the plan year, with a target. KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics. INITIATIVE - A program that you run during the plan year. ACTIVITY - A task in an initiative. PARTNERSHIP_GOAL - A partnership goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type. STRATEGIC_GOAL - A strategic goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+        Type: string
+        Name: string
+        -- The person in your organization who owns the item. The response doesn't include this field if the item has no owner.
+        Owner: string
+        -- The progress status of the item. An item has one of the following statuses: NOT_STARTED - Work on the item hasn't started. ON_TRACK - The item is on track. AT_RISK - The item is at risk. DROPPED - You stopped working on the item. You can change the status again later. COMPLETED - The item is complete. MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items. NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items. You set Status. For goals and key performance indicators (KPIs), AWS Partner Central also reports whether the item met its target in CompletionStatus.
+        Status: string
+        -- Indicates whether a goal or key performance indicator (KPI) met its target: COMPLETED or DID_NOT_MEET. AWS Partner Central sets this value from the item's results, and you can't change it. The response doesn't include this field for other item types, or until the outcome is known.
+        CompletionStatus: string
+        -- The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD.
+        Stage: string
+        -- The date and time when the initiative or activity is due, in ISO 8601 format (UTC). The response doesn't include this field for other item types, or if no due date is set.
+        DueAt: number
+        -- The location of the item. If the response doesn't include this field, the item has the plan's location.
+        Location: string
+        -- For an activity, the ID of the initiative that contains it. The response doesn't include this field for other item types.
+        ParentItemId: string
+        -- For an initiative or activity, the IDs of the goals and key performance indicators (KPIs) that it contributes to. The response doesn't include this field for other item types, or if the item has no contribution links. To get the types and names of these items, call ListBusinessPlanItems with ContributionByItemId set to this item's ID.
+        ContributesToItemIds: {string}
+        -- The keywords of the item.
+        Keywords: {string}
+        -- The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage.
+        Detail: any
+        -- The date and time when the item was created, in ISO 8601 format (UTC).
+        CreatedAt: number
+        -- The date and time when the item was last updated, in ISO 8601 format (UTC).
+        UpdatedAt: number
     end
 
     -- Contains the business information required for verifying a company's legal status and registration details within AWS Partner Central.
@@ -835,14 +2154,6 @@ local record M
         NextToken: string
     end
 
-    -- A key-value pair used to associate metadata with AWS Partner Central Account resources.
-    record Tag
-        -- The key name of the tag. Tag keys are case-sensitive.
-        Key: string
-        -- The value associated with the tag key. Tag values are case-sensitive.
-        Value: string
-    end
-
     record CreatePartnerInput
         -- The catalog identifier where the partner account will be created.
         Catalog: string
@@ -941,6 +2252,18 @@ local record M
         Id: string
         -- The alliance lead contact information including name, email, and business title.
         AllianceLeadContact: AllianceLeadContact
+    end
+
+    record GetBusinessPlanSettingsInput
+        -- The catalog to get the settings for. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+    end
+
+    record GetBusinessPlanSettingsOutput
+        -- Indicates whether you allow AWS to make changes to your business plans in the catalog. The value is DISABLED if you have never turned on AWS engagement in the catalog.
+        AllowAwsEngagement: string
+        -- The date and time when the setting last changed, in ISO 8601 format (UTC). The response doesn't include this field if you have never turned on AWS engagement in the catalog.
+        UpdatedAt: number
     end
 
     record GetPartnerInput
@@ -1330,6 +2653,22 @@ local record M
         AssociatedPartner: QualificationsAssociationPartner
         -- The timestamp when the qualifications disassociation task started, in ISO 8601 format.
         StartedAt: number
+    end
+
+    record PutBusinessPlanSettingsInput
+        -- The catalog to update the settings for. The setting applies only to this catalog. Use one of the following values: AWS - For production. Sandbox - For testing.
+        Catalog: string
+        -- Specifies whether you allow AWS to make changes to your business plans in the catalog. If you don't provide a value, the current value doesn't change.
+        AllowAwsEngagement: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+        ClientToken: string
+    end
+
+    record PutBusinessPlanSettingsOutput
+        -- Indicates whether you allow AWS to make changes to your business plans in the catalog.
+        AllowAwsEngagement: string
+        -- The date and time when the setting last changed, in ISO 8601 format (UTC). If the request didn't change the setting, this is the time of the earlier change. The response doesn't include this field if the setting has never been set in the catalog.
+        UpdatedAt: number
     end
 
     record SendEmailVerificationCodeInput

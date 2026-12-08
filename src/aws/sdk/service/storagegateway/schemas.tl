@@ -92,6 +92,8 @@ M.errorDetails = schema.new({ type = "map", map_key = prelude.String, map_value 
 
 M.IpAddressList = schema.new({ type = "list", list_member = prelude.String })
 
+M.SMBLdapsCertificateInfoList = schema.new({ type = "list", list_member = M.SMBLdapsCertificateInfo })
+
 M.DaysOfWeek = schema.new({ type = "list", list_member = prelude.Integer })
 
 M.FileSystemAssociationStatusDetails = schema.new({ type = "list", list_member = M.FileSystemAssociationStatusDetail })
@@ -3626,6 +3628,57 @@ M.DescribeSMBSettingsInput = schema.new({
     },
 })
 
+M.SMBLdapsCertificateInfo = schema.new({
+    id = id.from(_N, "SMBLdapsCertificateInfo"),
+    type = "structure",
+    members = {
+        CommonName = schema.new({
+            id = id.from(_N, "SMBLdapsCertificateInfo", "CommonName"),
+            type = "string",
+            name = "CommonName",
+            target_id = prelude.String.id,
+        }),
+        Issuer = schema.new({
+            id = id.from(_N, "SMBLdapsCertificateInfo", "Issuer"),
+            type = "string",
+            name = "Issuer",
+            target_id = prelude.String.id,
+        }),
+        ExpiresAt = schema.new({
+            id = id.from(_N, "SMBLdapsCertificateInfo", "ExpiresAt"),
+            type = "timestamp",
+            name = "ExpiresAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        ImportedAt = schema.new({
+            id = id.from(_N, "SMBLdapsCertificateInfo", "ImportedAt"),
+            type = "timestamp",
+            name = "ImportedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.SMBLdapsSettings = schema.new({
+    id = id.from(_N, "SMBLdapsSettings"),
+    type = "structure",
+    members = {
+        Transport = schema.new({
+            id = id.from(_N, "SMBLdapsSettings", "Transport"),
+            type = "string",
+            name = "Transport",
+            target_id = prelude.String.id,
+        }),
+        Certificates = schema.new({
+            id = id.from(_N, "SMBLdapsSettings", "Certificates"),
+            type = "list",
+            name = "Certificates",
+            target_id = prelude.Document.id,
+            list_member = M.SMBLdapsCertificateInfo,
+        }),
+    },
+})
+
 M.SMBLocalGroups = schema.new({
     id = id.from(_N, "SMBLocalGroups"),
     type = "structure",
@@ -3686,6 +3739,13 @@ M.DescribeSMBSettingsOutput = schema.new({
             name = "SMBLocalGroups",
             target_id = id.from(_N, "SMBLocalGroups"),
             target = M.SMBLocalGroups,
+        }),
+        SMBLdapsSettings = schema.new({
+            id = id.from(_N, "DescribeSMBSettingsOutput", "SMBLdapsSettings"),
+            type = "structure",
+            name = "SMBLdapsSettings",
+            target_id = id.from(_N, "SMBLdapsSettings"),
+            target = M.SMBLdapsSettings,
         }),
     },
 })
@@ -6385,6 +6445,12 @@ M.UpdateGatewaySoftwareNowInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        TargetSoftwareVersion = schema.new({
+            id = id.from(_N, "UpdateGatewaySoftwareNowInput", "TargetSoftwareVersion"),
+            type = "string",
+            name = "TargetSoftwareVersion",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -6396,6 +6462,12 @@ M.UpdateGatewaySoftwareNowOutput = schema.new({
             id = id.from(_N, "UpdateGatewaySoftwareNowOutput", "GatewayARN"),
             type = "string",
             name = "GatewayARN",
+            target_id = prelude.String.id,
+        }),
+        TargetSoftwareVersion = schema.new({
+            id = id.from(_N, "UpdateGatewaySoftwareNowOutput", "TargetSoftwareVersion"),
+            type = "string",
+            name = "TargetSoftwareVersion",
             target_id = prelude.String.id,
         }),
     },
@@ -6761,6 +6833,50 @@ M.UpdateSMBFileShareVisibilityOutput = schema.new({
     members = {
         GatewayARN = schema.new({
             id = id.from(_N, "UpdateSMBFileShareVisibilityOutput", "GatewayARN"),
+            type = "string",
+            name = "GatewayARN",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateSMBLdapsSettingsInput = schema.new({
+    id = id.from(_N, "UpdateSMBLdapsSettingsInput"),
+    type = "structure",
+    members = {
+        GatewayARN = schema.new({
+            id = id.from(_N, "UpdateSMBLdapsSettingsInput", "GatewayARN"),
+            type = "string",
+            name = "GatewayARN",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Transport = schema.new({
+            id = id.from(_N, "UpdateSMBLdapsSettingsInput", "Transport"),
+            type = "string",
+            name = "Transport",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LdapsCaCertificateBundle = schema.new({
+            id = id.from(_N, "UpdateSMBLdapsSettingsInput", "LdapsCaCertificateBundle"),
+            type = "string",
+            name = "LdapsCaCertificateBundle",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateSMBLdapsSettingsOutput = schema.new({
+    id = id.from(_N, "UpdateSMBLdapsSettingsOutput"),
+    type = "structure",
+    members = {
+        GatewayARN = schema.new({
+            id = id.from(_N, "UpdateSMBLdapsSettingsOutput", "GatewayARN"),
             type = "string",
             name = "GatewayARN",
             target_id = prelude.String.id,
@@ -7973,6 +8089,17 @@ M.UpdateSMBFileShareVisibility = schema.operation({
     id = id.from("com.amazonaws.storagegateway", "UpdateSMBFileShareVisibility"),
     input = M.UpdateSMBFileShareVisibilityInput,
     output = M.UpdateSMBFileShareVisibilityOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateSMBLdapsSettings = schema.operation({
+    id = id.from("com.amazonaws.storagegateway", "UpdateSMBLdapsSettings"),
+    input = M.UpdateSMBLdapsSettingsInput,
+    output = M.UpdateSMBLdapsSettingsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

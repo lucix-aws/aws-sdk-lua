@@ -7653,7 +7653,7 @@ local record M
         AcceleratorPartitionLayouts: {AcceleratorPartitionLayout}
     end
 
-    -- The Amazon CloudWatch tracing configuration of a SageMaker endpoint. Traces include the request and response payloads, and SageMaker sends them to the Amazon CloudWatch Logs log group /aws/sagemaker/Endpoints/<endpoint-name>/traces. You can't enable tracing together with data capture (EnableCapture set to True in DataCaptureConfig), with serverless variants, or with multi-model endpoints.
+    -- The tracing configuration of a SageMaker endpoint. Traces include the request and response payloads, and SageMaker sends them to the Amazon CloudWatch Logs log group /aws/sagemaker/Endpoints/<endpoint-name>/traces. You can't enable tracing together with data capture (EnableCapture set to True in DataCaptureConfig), with serverless variants, or with multi-model endpoints.
     record TracingConfig
         -- Specifies whether tracing is enabled. Set to true to send traces to the log group. If you don't specify TracingConfig, tracing is disabled.
         EnableTracing: boolean
@@ -15754,6 +15754,8 @@ local record M
         Status: string
         -- The Availability Zone where the reserved capacity is provisioned.
         AvailabilityZone: string
+        -- The ID of the Availability Zone where the reserved capacity is provisioned, for example usw2-az1.
+        AvailabilityZoneId: string
         -- The total duration of the reserved capacity in hours.
         DurationHours: number
         -- The number of minutes for the duration of the reserved capacity. For example, if a reserved capacity starts at 08:55 and ends at 11:30, the minutes field would be 35.
@@ -16120,12 +16122,11 @@ local record M
         EndTime: number
     end
 
-    enum TrainingPlanStatus
+    enum ResourceAssociationStatus
         "Pending"
         "Active"
-        "Scheduled"
-        "Expired"
         "Failed"
+        "Deleting"
     end
 
     enum SageMakerResourceName
@@ -16133,6 +16134,22 @@ local record M
         "hyperpod-cluster"
         "endpoint"
         "studio-apps"
+    end
+
+    -- The association of a training plan with a target resource.
+    record ResourceAssociation
+        -- The target resource that the training plan is associated with.
+        TargetResource: string
+        -- The status of the association: Pending: SageMaker is associating the plan with the target resource. This can take several minutes. Active: The target resource can use the plan's capacity. Failed: The association didn't complete. You can try again. Deleting: SageMaker is removing the target resource from the plan.
+        Status: string
+    end
+
+    enum TrainingPlanStatus
+        "Pending"
+        "Active"
+        "Scheduled"
+        "Expired"
+        "Failed"
     end
 
     record DescribeTrainingPlanOutput
@@ -16168,8 +16185,10 @@ local record M
         AvailableSpareInstanceCount: number
         -- The total number of UltraServers reserved to this training plan.
         TotalUltraServerCount: number
-        -- The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) that can use this training plan. Training plans are specific to their target resource. A training plan designed for SageMaker training jobs can only be used to schedule and run training jobs. A training plan for HyperPod clusters can be used exclusively to provide compute resources to a cluster's instance group. A training plan for SageMaker endpoints can be used exclusively to provide compute resources to SageMaker endpoints for model deployment. A training plan for Studio apps can be used to launch JupyterLab and Code Editor apps on reserved training plan capacity.
+        -- The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) that can use this training plan. You buy a training plan for one target resource. After you buy it, you can associate the plan with other target resources by using UpdateTrainingPlan. SageMaker training jobs use the capacity to schedule and run training jobs. HyperPod clusters use the capacity to provide compute resources to a cluster's instance group. SageMaker endpoints use the capacity to provide compute resources for model deployment. Studio apps use the capacity to launch JupyterLab and Code Editor apps. The first value is the target resource that the plan was bought for. The other values are the other target resources that can use the plan's capacity.
         TargetResources: {string}
+        -- The target resources that the training plan is associated with by using UpdateTrainingPlan , and the status of each association. The target resource that the plan was bought for isn't included. A target resource that can use the plan's capacity without an association appears only in TargetResources.
+        ResourceAssociations: {ResourceAssociation}
         -- The list of Reserved Capacity providing the underlying compute resources of the plan.
         ReservedCapacitySummaries: {ReservedCapacitySummary}
     end
@@ -21771,7 +21790,7 @@ local record M
         InUseInstanceCount: number
         -- The total number of UltraServers allocated to this training plan.
         TotalUltraServerCount: number
-        -- The target resources (e.g., training jobs, HyperPod clusters, Endpoints, Studio apps) that can use this training plan. Training plans are specific to their target resource. A training plan designed for SageMaker training jobs can only be used to schedule and run training jobs. A training plan for HyperPod clusters can be used exclusively to provide compute resources to a cluster's instance group. A training plan for SageMaker endpoints can be used exclusively to provide compute resources to SageMaker endpoints for model deployment. A training plan for Studio apps can be used to launch JupyterLab and Code Editor apps on reserved training plan capacity.
+        -- The target resources (e.g., training jobs, HyperPod clusters, Endpoints, Studio apps) that can use this training plan. You buy a training plan for one target resource. After you buy it, you can associate the plan with other target resources by using UpdateTrainingPlan. SageMaker training jobs use the capacity to schedule and run training jobs. HyperPod clusters use the capacity to provide compute resources to a cluster's instance group. SageMaker endpoints use the capacity to provide compute resources for model deployment. Studio apps use the capacity to launch JupyterLab and Code Editor apps. The first value is the target resource that the plan was bought for. The other values are the other target resources that can use the plan's capacity.
         TargetResources: {string}
         -- A list of reserved capacities associated with this training plan, including details such as instance types, counts, and availability zones.
         ReservedCapacitySummaries: {ReservedCapacitySummary}
@@ -22805,6 +22824,8 @@ local record M
         InstanceCount: number
         -- The availability zone for the reserved capacity offering.
         AvailabilityZone: string
+        -- The ID of the Availability Zone for the reserved capacity offering, for example usw2-az1.
+        AvailabilityZoneId: string
         -- The number of whole hours in the total duration for this reserved capacity offering.
         DurationHours: number
         -- The additional minutes beyond whole hours in the total duration for this reserved capacity offering.
@@ -23090,7 +23111,7 @@ local record M
         EndTimeBefore: number
         -- The desired duration in hours for the training plan offerings.
         DurationHours: number
-        -- The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) to search for in the offerings. Training plans are specific to their target resource. A training plan designed for SageMaker training jobs can only be used to schedule and run training jobs. A training plan for HyperPod clusters can be used exclusively to provide compute resources to a cluster's instance group. A training plan for SageMaker endpoints can be used exclusively to provide compute resources to SageMaker endpoints for model deployment. A training plan for Studio apps can be used to launch JupyterLab and Code Editor apps on reserved training plan capacity.
+        -- The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) to search for in the offerings. You buy a training plan for one target resource. After you buy it, you can associate the plan with other target resources by using UpdateTrainingPlan. SageMaker training jobs use the capacity to schedule and run training jobs. HyperPod clusters use the capacity to provide compute resources to a cluster's instance group. SageMaker endpoints use the capacity to provide compute resources for model deployment. Studio apps use the capacity to launch JupyterLab and Code Editor apps. SageMaker searches for offerings for the first target resource in the list. Each offering's EligibleResources lists the target resources that you can associate with a plan bought from that offering.
         TargetResources: {string}
         -- The Amazon Resource Name (ARN); of an existing training plan to search for extension offerings. When specified, the API returns extension offerings that can be used to extend the specified training plan.
         TrainingPlanArn: string
@@ -23118,8 +23139,10 @@ local record M
     record TrainingPlanOffering
         -- The unique identifier for this training plan offering.
         TrainingPlanOfferingId: string
-        -- The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) for this training plan offering. Training plans are specific to their target resource. A training plan designed for SageMaker training jobs can only be used to schedule and run training jobs. A training plan for HyperPod clusters can be used exclusively to provide compute resources to a cluster's instance group. A training plan for SageMaker endpoints can be used exclusively to provide compute resources to SageMaker endpoints for model deployment. A training plan for Studio apps can be used to launch JupyterLab and Code Editor apps on reserved training plan capacity.
+        -- The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) for this training plan offering. You buy a training plan for one target resource. After you buy it, you can associate the plan with other target resources by using UpdateTrainingPlan. SageMaker training jobs use the capacity to schedule and run training jobs. HyperPod clusters use the capacity to provide compute resources to a cluster's instance group. SageMaker endpoints use the capacity to provide compute resources for model deployment. Studio apps use the capacity to launch JupyterLab and Code Editor apps.
         TargetResources: {string}
+        -- The target resources that a training plan bought from this offering can be associated with by using UpdateTrainingPlan, in addition to the offering's target resource.
+        EligibleResources: {string}
         -- The requested start time that the user specified when searching for the training plan offering.
         RequestedStartTimeAfter: number
         -- The requested end time that the user specified when searching for the training plan offering.
@@ -24345,6 +24368,24 @@ local record M
     record UpdateTrainingJobOutput
         -- The Amazon Resource Name (ARN) of the training job.
         TrainingJobArn: string
+    end
+
+    record UpdateTrainingPlanInput
+        -- The Amazon Resource Name (ARN); of the training plan to update.
+        TrainingPlanArn: string
+        -- The complete list of target resources that you want the training plan to have. Include the plan's current target resources and add or remove exactly one target resource.
+        TargetResources: {string}
+    end
+
+    record UpdateTrainingPlanOutput
+        -- The Amazon Resource Name (ARN); of the updated training plan.
+        TrainingPlanArn: string
+        -- The current status of the training plan.
+        Status: string
+        -- The target resources that can use the training plan now. The first value is the target resource that the plan was bought for. A target resource that you just added appears here once it can use the plan's capacity.
+        TargetResources: {string}
+        -- The target resources associated with the training plan and the status of each association.
+        ResourceAssociations: {ResourceAssociation}
     end
 
     record UpdateTrialInput

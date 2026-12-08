@@ -90,6 +90,12 @@ local record M
         Message: string
     end
 
+    -- Multiple instances of the same request were made simultaneously.
+    record ConflictException
+        Code: string
+        Message: string
+    end
+
     -- The client is permanently forbidden from making the request.
     record ForbiddenException
         Code: string
@@ -389,12 +395,6 @@ local record M
     record CreateProxySessionOutput
         -- The proxy session details.
         ProxySession: ProxySession
-    end
-
-    -- Multiple instances of the same request were made simultaneously.
-    record ConflictException
-        Code: string
-        Message: string
     end
 
     -- The endpoint assigned to a SIP media application.
