@@ -687,6 +687,8 @@ local record M
     enum DataSourceSport
         "basketball"
         "american-football"
+        "ice-hockey"
+        "soccer"
     end
 
     record DeleteDictionaryInput
@@ -1316,7 +1318,7 @@ local record M
     end
 
     record SearchFixturesInput
-        -- The sport to search for fixtures. Valid values: basketball (search for basketball fixtures), american-football (search for american-football fixtures).
+        -- The sport to search for fixtures. Valid values: basketball american-football ice-hockey soccer
         sport: string
         -- The first day of the search window, in UTC. The search includes fixtures that are scheduled on this day. Specify the date in ISO 8601 format, as YYYY-MM-DD. For example, 2026-03-14.
         startDate: string

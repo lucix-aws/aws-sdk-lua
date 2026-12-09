@@ -188,6 +188,8 @@ M.__listOfSrtOutputDestinationSettings = schema.new({ type = "list", list_member
 
 M.__listOfMediaConnectRouterOutputDestinationSettings = schema.new({ type = "list", list_member = M.MediaConnectRouterOutputDestinationSettings })
 
+M.__listOfMotionGraphicsOverlay = schema.new({ type = "list", list_member = M.MotionGraphicsOverlay })
+
 M.__listOfColorCorrection = schema.new({ type = "list", list_member = M.ColorCorrection })
 
 M.__listOfInputRequestDestinationRoute = schema.new({ type = "list", list_member = M.InputRequestDestinationRoute })
@@ -215,6 +217,8 @@ M.__listOfCaptionSelector = schema.new({ type = "list", list_member = M.CaptionS
 M.__listOfAudioChannelMapping = schema.new({ type = "list", list_member = M.AudioChannelMapping })
 
 M.__listOfInputSdpLocation = schema.new({ type = "list", list_member = M.InputSdpLocation })
+
+M.__listOfMotionGraphicsOverlayActivateSettings = schema.new({ type = "list", list_member = M.MotionGraphicsOverlayActivateSettings })
 
 M.__listOfPipelinePauseStateSettings = schema.new({ type = "list", list_member = M.PipelinePauseStateSettings })
 
@@ -7324,6 +7328,79 @@ M.MediaResourceNeighbor = schema.new({
     },
 })
 
+M.MotionGraphicsOverlay = schema.new({
+    id = id.from(_N, "MotionGraphicsOverlay"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "MotionGraphicsOverlay", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "name" },
+            },
+        }),
+        VideoDescriptionNames = schema.new({
+            id = id.from(_N, "MotionGraphicsOverlay", "VideoDescriptionNames"),
+            type = "list",
+            name = "VideoDescriptionNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "videoDescriptionNames" },
+            },
+        }),
+    },
+})
+
+M.MotionGraphicsOverlayActivateSettings = schema.new({
+    id = id.from(_N, "MotionGraphicsOverlayActivateSettings"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "MotionGraphicsOverlayActivateSettings", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "name" },
+            },
+        }),
+        PasswordParam = schema.new({
+            id = id.from(_N, "MotionGraphicsOverlayActivateSettings", "PasswordParam"),
+            type = "string",
+            name = "PasswordParam",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "passwordParam" },
+            },
+        }),
+        Url = schema.new({
+            id = id.from(_N, "MotionGraphicsOverlayActivateSettings", "Url"),
+            type = "string",
+            name = "Url",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.JSON_NAME] = { name = "url" },
+            },
+        }),
+        Username = schema.new({
+            id = id.from(_N, "MotionGraphicsOverlayActivateSettings", "Username"),
+            type = "string",
+            name = "Username",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "username" },
+            },
+        }),
+    },
+})
+
 M.MulticastSourceCreateRequest = schema.new({
     id = id.from(_N, "MulticastSourceCreateRequest"),
     type = "structure",
@@ -12325,6 +12402,16 @@ M.MotionGraphicsActivateScheduleActionSettings = schema.new({
                 [traits.JSON_NAME] = { name = "username" },
             },
         }),
+        Overlays = schema.new({
+            id = id.from(_N, "MotionGraphicsActivateScheduleActionSettings", "Overlays"),
+            type = "list",
+            name = "Overlays",
+            target_id = prelude.Document.id,
+            list_member = M.MotionGraphicsOverlayActivateSettings,
+            traits = {
+                [traits.JSON_NAME] = { name = "overlays" },
+            },
+        }),
     },
 })
 
@@ -16714,6 +16801,16 @@ M.MotionGraphicsConfiguration = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.JSON_NAME] = { name = "motionGraphicsSettings" },
+            },
+        }),
+        MotionGraphicsOverlays = schema.new({
+            id = id.from(_N, "MotionGraphicsConfiguration", "MotionGraphicsOverlays"),
+            type = "list",
+            name = "MotionGraphicsOverlays",
+            target_id = prelude.Document.id,
+            list_member = M.MotionGraphicsOverlay,
+            traits = {
+                [traits.JSON_NAME] = { name = "motionGraphicsOverlays" },
             },
         }),
     },

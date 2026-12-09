@@ -36,6 +36,7 @@ local record Client
     deleteStack: function(Client, types.DeleteStackInput, ? base_client.InvokeOptions): async.Operation<types.DeleteStackOutput>
     deleteStackInstances: function(Client, types.DeleteStackInstancesInput, ? base_client.InvokeOptions): async.Operation<types.DeleteStackInstancesOutput>
     deleteStackSet: function(Client, types.DeleteStackSetInput, ? base_client.InvokeOptions): async.Operation<types.DeleteStackSetOutput>
+    deleteTypePolicy: function(Client, types.DeleteTypePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTypePolicyOutput>
     deregisterType: function(Client, types.DeregisterTypeInput, ? base_client.InvokeOptions): async.Operation<types.DeregisterTypeOutput>
     describeAccountLimits: function(Client, types.DescribeAccountLimitsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAccountLimitsOutput>
     describeChangeSet: function(Client, types.DescribeChangeSetInput, ? base_client.InvokeOptions): async.Operation<types.DescribeChangeSetOutput>
@@ -68,6 +69,7 @@ local record Client
     getStackPolicy: function(Client, types.GetStackPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetStackPolicyOutput>
     getTemplate: function(Client, types.GetTemplateInput, ? base_client.InvokeOptions): async.Operation<types.GetTemplateOutput>
     getTemplateSummary: function(Client, types.GetTemplateSummaryInput, ? base_client.InvokeOptions): async.Operation<types.GetTemplateSummaryOutput>
+    getTypePolicy: function(Client, types.GetTypePolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetTypePolicyOutput>
     importStacksToStackSet: function(Client, types.ImportStacksToStackSetInput, ? base_client.InvokeOptions): async.Operation<types.ImportStacksToStackSetOutput>
     listChangeSets: function(Client, types.ListChangeSetsInput, ? base_client.InvokeOptions): async.Operation<types.ListChangeSetsOutput>
     listExports: function(Client, types.ListExportsInput, ? base_client.InvokeOptions): async.Operation<types.ListExportsOutput>
@@ -91,6 +93,7 @@ local record Client
     listTypes: function(Client, types.ListTypesInput, ? base_client.InvokeOptions): async.Operation<types.ListTypesOutput>
     listTypeVersions: function(Client, types.ListTypeVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListTypeVersionsOutput>
     publishType: function(Client, types.PublishTypeInput, ? base_client.InvokeOptions): async.Operation<types.PublishTypeOutput>
+    putTypePolicy: function(Client, types.PutTypePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutTypePolicyOutput>
     recordHandlerProgress: function(Client, types.RecordHandlerProgressInput, ? base_client.InvokeOptions): async.Operation<types.RecordHandlerProgressOutput>
     registerPublisher: function(Client, types.RegisterPublisherInput, ? base_client.InvokeOptions): async.Operation<types.RegisterPublisherOutput>
     registerType: function(Client, types.RegisterTypeInput, ? base_client.InvokeOptions): async.Operation<types.RegisterTypeOutput>
@@ -226,6 +229,10 @@ function C:deleteStackSet(input: types.DeleteStackSetInput, options?: base_clien
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteStackSet as schema.OperationSchema, input, options) as async.Operation<types.DeleteStackSetOutput>
 end
 
+function C:deleteTypePolicy(input: types.DeleteTypePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteTypePolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteTypePolicy as schema.OperationSchema, input, options) as async.Operation<types.DeleteTypePolicyOutput>
+end
+
 function C:deregisterType(input: types.DeregisterTypeInput, options?: base_client.InvokeOptions): async.Operation<types.DeregisterTypeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeregisterType as schema.OperationSchema, input, options) as async.Operation<types.DeregisterTypeOutput>
 end
@@ -354,6 +361,10 @@ function C:getTemplateSummary(input: types.GetTemplateSummaryInput, options?: ba
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetTemplateSummary as schema.OperationSchema, input, options) as async.Operation<types.GetTemplateSummaryOutput>
 end
 
+function C:getTypePolicy(input: types.GetTypePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetTypePolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetTypePolicy as schema.OperationSchema, input, options) as async.Operation<types.GetTypePolicyOutput>
+end
+
 function C:importStacksToStackSet(input: types.ImportStacksToStackSetInput, options?: base_client.InvokeOptions): async.Operation<types.ImportStacksToStackSetOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ImportStacksToStackSet as schema.OperationSchema, input, options) as async.Operation<types.ImportStacksToStackSetOutput>
 end
@@ -444,6 +455,10 @@ end
 
 function C:publishType(input: types.PublishTypeInput, options?: base_client.InvokeOptions): async.Operation<types.PublishTypeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PublishType as schema.OperationSchema, input, options) as async.Operation<types.PublishTypeOutput>
+end
+
+function C:putTypePolicy(input: types.PutTypePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutTypePolicyOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutTypePolicy as schema.OperationSchema, input, options) as async.Operation<types.PutTypePolicyOutput>
 end
 
 function C:recordHandlerProgress(input: types.RecordHandlerProgressInput, options?: base_client.InvokeOptions): async.Operation<types.RecordHandlerProgressOutput>

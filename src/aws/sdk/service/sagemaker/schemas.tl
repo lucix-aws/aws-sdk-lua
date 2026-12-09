@@ -682,6 +682,8 @@ M.HiddenInstanceTypesList = schema.new({ type = "list", list_member = prelude.St
 
 M.HiddenSageMakerImageVersionAliasesList = schema.new({ type = "list", list_member = M.HiddenSageMakerImage })
 
+M.HiddenSpaceFeaturesList = schema.new({ type = "list", list_member = prelude.String })
+
 M.VpcOnlyTrustedAccounts = schema.new({ type = "list", list_member = prelude.String })
 
 M.AlarmList = schema.new({ type = "list", list_member = M.Alarm })
@@ -15193,6 +15195,13 @@ M.StudioWebPortalSettings = schema.new({
             type = "string",
             name = "ExecutionRoleSessionNameMode",
             target_id = prelude.String.id,
+        }),
+        HiddenSpaceFeatures = schema.new({
+            id = id.from(_N, "StudioWebPortalSettings", "HiddenSpaceFeatures"),
+            type = "list",
+            name = "HiddenSpaceFeatures",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
     },
 })

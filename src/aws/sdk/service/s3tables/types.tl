@@ -829,10 +829,23 @@ local record M
         tableBucketARN: string
     end
 
+    enum ReplicationMetricsStatus
+        "enabled"
+        "disabled"
+    end
+
+    -- Specifies the replication metrics configuration for a destination. For more information, see Using S3 Tables replication metrics in the Amazon Simple Storage Service User Guide.
+    record ReplicationMetrics
+        -- The status of the replication metrics configuration. Valid values: enabled – S3 Tables publishes replication metrics for the destination. disabled – S3 Tables doesn't publish replication metrics for the destination.
+        status: string
+    end
+
     -- Specifies a destination table bucket for replication.
     record ReplicationDestination
         -- The Amazon Resource Name (ARN) of the destination table bucket where tables will be replicated.
         destinationTableBucketARN: string
+        -- The replication metrics configuration for a destination. If you don't specify metrics, Amazon S3 Tables doesn't publish replication metrics for the destination.
+        metrics: ReplicationMetrics
     end
 
     -- Defines a rule for replicating tables from a source table bucket to one or more destination table buckets.
@@ -1518,7 +1531,7 @@ local record M
         tableARN: string
         -- The identifier of the channel to write rows to. If you don't specify a channel, the operation uses default. Only default is supported.
         channelId: string
-        -- The rows to write, encoded in the format that you specify in payloadFormat. The maximum payload size is 50 MiB (52,428,800 bytes), and the maximum number of rows is 500,000.
+        -- The rows to write, encoded in the format that you specify in payloadFormat. The maximum payload size is 50 MiB (52,428,800 bytes), and the maximum number of rows is 100,000.
         payload: string
         -- Specifies the format of the rows in payload. The following values are valid: JSON – Newline-delimited JSON: each row is one JSON object on its own line. AVRO – Apache Avro data in the Object Container File (OCF) format. Other Avro encodings, such as single-object encoding or Avro data without the container, aren't accepted. Each field of the writer schema must match a column of the table.
         payloadFormat: string

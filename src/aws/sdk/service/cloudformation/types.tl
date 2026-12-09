@@ -2082,6 +2082,17 @@ local record M
         "HOOK"
     end
 
+    record DeleteTypePolicyInput
+        -- The kind of extension. The only supported value is RESOURCE.
+        Type: string
+        -- The name of the private resource type whose type policy you want to delete, for example
+        -- MyOrg::Storage::Bucket.
+        TypeName: string
+    end
+
+    record DeleteTypePolicyOutput
+    end
+
     record DeregisterTypeInput
         -- The Amazon Resource Name (ARN) of the extension.
         -- Conditional: You must specify either TypeName and Type, or
@@ -3954,6 +3965,7 @@ local record M
     enum Visibility
         "PUBLIC"
         "PRIVATE"
+        "ORG"
     end
 
     record DescribeTypeOutput
@@ -4547,6 +4559,35 @@ local record M
         ResourceIdentifierSummaries: {ResourceIdentifierSummary}
         -- An object that contains any warnings returned.
         Warnings: Warnings
+    end
+
+    record GetTypePolicyInput
+        -- The kind of extension. The only supported value is RESOURCE.
+        Type: string
+        -- The name of the private resource type whose type policy you want to return, for example
+        -- MyOrg::Storage::Bucket.
+        TypeName: string
+    end
+
+    record GetTypePolicyOutput
+        -- The type policy document, in JSON format. CloudFormation returns the policy in a normalized
+        -- form, so key order and whitespace might differ from the document that you specified in
+        -- PutTypePolicy.
+        PolicyDocument: string
+        -- The ID of the organization in Organizations that the type policy applies
+        -- to.
+        OrganizationId: string
+        -- The ID of the Amazon Web Services account that owns the resource type and the type policy. This is
+        -- the management account of the organization.
+        OwnerAccountId: string
+        -- The date and time when the type policy was created or last updated.
+        UpdatedAt: number
+    end
+
+    -- The specified resource type doesn't have a type policy. To create one, use PutTypePolicy.
+    record TypePolicyNotFoundException
+        -- A message with details about the error that occurred.
+        Message: string
     end
 
     record ImportStacksToStackSetInput
@@ -6017,6 +6058,32 @@ local record M
     record PublishTypeOutput
         -- The Amazon Resource Name (ARN) assigned to the public extension upon publication.
         PublicTypeArn: string
+    end
+
+    record PutTypePolicyInput
+        -- The kind of extension. The only supported value is RESOURCE.
+        Type: string
+        -- The name of the private resource type to share, for example
+        -- MyOrg::Storage::Bucket. The resource type must be registered in the
+        -- management account in the current Region and must not be deprecated.
+        TypeName: string
+        -- The type policy document, in JSON format, that specifies which accounts in your
+        -- organization can use the resource type. The document can be up to 8,192 characters.
+        -- Each statement's Resource must be exactly the unversioned ARN of the
+        -- resource type, for example
+        -- arn:aws:cloudformation:us-east-1:123456789012:type/resource/MyOrg-Storage-Bucket,
+        -- with no version ID and no trailing wildcard. For the full list of policy requirements, see
+        -- PutTypePolicy.
+        PolicyDocument: string
+    end
+
+    record PutTypePolicyOutput
+    end
+
+    -- The request isn't valid. For example, the type policy document doesn't meet the
+    -- requirements for PutTypePolicy.
+    record ValidationException
+        Message: string
     end
 
     -- Error reserved for use by the CloudFormation CLI. CloudFormation doesn't

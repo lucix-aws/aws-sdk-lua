@@ -219,6 +219,18 @@ local record M
         workspaceName: string
     end
 
+    -- Configures how long artifacts from failed pipeline executions are retained.
+    record ArtifactsPersistenceConfiguration
+        -- The number of hours to retain artifacts from a failed pipeline execution. Specify 0 to delete artifacts when the execution fails.
+        failedExecutionRetentionInHours: number
+    end
+
+    enum ArtifactsPersistenceStatus
+        "AVAILABLE"
+        "DELETING"
+        "DELETED"
+    end
+
     -- A filter used to match data bindings based on a specific asset. This filter identifies all
     -- computation models referencing a particular asset in their data bindings.
     record AssetBindingValueFilter
@@ -2581,6 +2593,8 @@ local record M
         description: string
         -- Environment variables shared across all compute nodes in the pipeline. Individual compute nodes can override these values with their own environment variables.
         environmentVariables: {string : string}
+        -- Configures how long artifacts from failed executions of this pipeline are retained. If omitted, failed execution artifacts are not retained.
+        artifactsPersistenceConfiguration: ArtifactsPersistenceConfiguration
         -- The list of compute nodes that form the pipeline DAG. Each compute node references a task and can declare dependencies on other nodes.
         computations: {ComputeNode}
         -- A list of key-value pairs that contain metadata for the pipeline. For more information, see Tagging your AWS IoT SiteWise resources in the AWS IoT SiteWise User Guide.
@@ -3141,6 +3155,22 @@ local record M
     record DeletePipelineOutput
         -- The current lifecycle status of the pipeline.
         status: ResourceStatus
+    end
+
+    -- Request structure for DeletePipelineExecutionArtifacts operation.
+    record DeletePipelineExecutionArtifactsInput
+        -- The name of the workspace.
+        workspaceName: string
+        -- The name of the pipeline.
+        pipelineName: string
+        -- The unique identifier of the failed pipeline execution whose retained artifacts to delete.
+        pipelineExecutionId: string
+    end
+
+    -- Response structure for DeletePipelineExecutionArtifacts operation.
+    record DeletePipelineExecutionArtifactsOutput
+        -- The deletion status of the pipeline execution's retained artifacts. Can only be DELETING or DELETED.
+        artifactsPersistenceStatus: string
     end
 
     record DeletePortalInput
@@ -4056,6 +4086,8 @@ local record M
         version: string
         -- The environment variables shared across all compute nodes in the pipeline.
         environmentVariables: {string : string}
+        -- The configured retention period for artifacts from failed executions. This field is omitted if the configuration was not set on the pipeline.
+        artifactsPersistenceConfiguration: ArtifactsPersistenceConfiguration
         -- The list of compute nodes that form the pipeline DAG.
         computations: {ComputeNode}
         -- The current lifecycle status of the pipeline.
@@ -4138,6 +4170,9 @@ local record M
         taskArn: string
         -- The task version that executed for this compute node.
         taskVersion: string
+        -- The attempt number for this compute node execution. The first attempt is 1,
+        -- and the value increases each time the compute node is re-driven.
+        attemptNumber: number
         -- A list of compute node names that this node depends on.
         dependsOn: {string}
         -- The current execution status of the compute node.
@@ -4216,6 +4251,16 @@ local record M
         requestMountOverrides: MountOverrides
         -- Scheduling priority for the execution. When not specified, defaults to lowest priority.
         executionPriority: number
+        -- The effective artifacts persistence configuration captured when this execution was started.
+        -- This value is unaffected by subsequent updates to the pipeline.
+        artifactsPersistenceConfiguration: ArtifactsPersistenceConfiguration
+        -- The current status of the pipeline execution's retained artifacts. Use this value
+        -- to monitor deletion after calling DeletePipelineExecutionArtifacts. This field is absent
+        -- for executions that do not participate in retained-artifact lifecycle management.
+        artifactsPersistenceStatus: string
+        -- The timestamp when the pipeline execution's retained artifacts expire.
+        -- This field is present after an expiration time has been assigned to the execution.
+        artifactsPersistenceExpiresAt: number
         -- A list of compute node execution details within this pipeline execution.
         computeNodeExecutionDetails: {ComputeNodeExecutionDetails}
         -- The token to be used for the next set of paginated results.
@@ -6451,6 +6496,30 @@ local record M
         disallowIngestNullNaN: boolean
     end
 
+    -- Request structure for RedrivePipelineExecution operation.
+    record RedrivePipelineExecutionInput
+        -- The name of the workspace.
+        workspaceName: string
+        -- The name of the pipeline.
+        pipelineName: string
+        -- The unique identifier of the pipeline execution to re-drive.
+        pipelineExecutionId: string
+        -- The names of the failed compute nodes to re-run. When omitted, every compute node that is FAILED at the time of the call is re-run.
+        computeNodeNames: {string}
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+        -- If you retry a request that completed successfully using the same client token, the server returns the
+        -- cached result from the original successful request without performing the operation again.
+        clientToken: string
+    end
+
+    -- Response structure for RedrivePipelineExecution operation.
+    record RedrivePipelineExecutionOutput
+        -- The unique identifier of the pipeline execution that was re-driven.
+        pipelineExecutionId: string
+        -- The names of the compute nodes accepted for re-drive: the compute nodes that were FAILED at the time of the call.
+        computeNodeNames: {string}
+    end
+
     -- Request structure for StartPipelineExecution operation.
     record StartPipelineExecutionInput
         -- The name of the workspace containing the pipeline.
@@ -6468,6 +6537,9 @@ local record M
         executionMountOverrides: MountOverrides
         -- Scheduling priority for the execution. Lower values indicate higher priority. Defaults to 2 when not specified.
         executionPriority: number
+        -- Overrides the pipeline's artifacts persistence configuration for this execution. When omitted,
+        -- the execution uses the configuration defined on the pipeline.
+        executionArtifactsPersistenceConfigurationOverrides: ArtifactsPersistenceConfiguration
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         -- If you retry a request that completed successfully using the same client token, the server returns the
         -- cached result from the original successful request without performing the operation again.
@@ -6841,6 +6913,8 @@ local record M
         description: string
         -- Updated environment variables shared across all compute nodes.
         environmentVariables: {string : string}
+        -- Updated configuration for retaining artifacts from failed executions. If omitted, the existing configuration is preserved.
+        artifactsPersistenceConfiguration: ArtifactsPersistenceConfiguration
         -- Updated list of compute nodes forming the pipeline DAG.
         computations: {ComputeNode}
     end

@@ -1009,9 +1009,6 @@ M.CreateProcurementPortalPreferenceInput = schema.new({
             name = "Contacts",
             target_id = prelude.Document.id,
             list_member = M.Contact,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         ResourceTags = schema.new({
             id = id.from(_N, "CreateProcurementPortalPreferenceInput", "ResourceTags"),
@@ -1282,6 +1279,65 @@ M.Filters = schema.new({
             name = "BillSourceAccounts",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+    },
+})
+
+M.GetEinvoiceDocumentInput = schema.new({
+    id = id.from(_N, "GetEinvoiceDocumentRequest"),
+    type = "structure",
+    members = {
+        EinvoiceId = schema.new({
+            id = id.from(_N, "GetEinvoiceDocumentInput", "EinvoiceId"),
+            type = "string",
+            name = "EinvoiceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DocumentFormat = schema.new({
+            id = id.from(_N, "GetEinvoiceDocumentInput", "DocumentFormat"),
+            type = "string",
+            name = "DocumentFormat",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetEinvoiceDocumentOutput = schema.new({
+    id = id.from(_N, "GetEinvoiceDocumentResponse"),
+    type = "structure",
+    members = {
+        EinvoiceId = schema.new({
+            id = id.from(_N, "GetEinvoiceDocumentOutput", "EinvoiceId"),
+            type = "string",
+            name = "EinvoiceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DocumentFormat = schema.new({
+            id = id.from(_N, "GetEinvoiceDocumentOutput", "DocumentFormat"),
+            type = "string",
+            name = "DocumentFormat",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Document = schema.new({
+            id = id.from(_N, "GetEinvoiceDocumentOutput", "Document"),
+            type = "string",
+            name = "Document",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -2633,9 +2689,6 @@ M.PutProcurementPortalPreferenceInput = schema.new({
             name = "Contacts",
             target_id = prelude.Document.id,
             list_member = M.Contact,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         ClientToken = schema.new({
             id = id.from(_N, "PutProcurementPortalPreferenceInput", "ClientToken"),
@@ -3016,6 +3069,17 @@ M.DeleteProcurementPortalPreference = schema.operation({
     id = id.from("com.amazonaws.invoicing", "DeleteProcurementPortalPreference"),
     input = M.DeleteProcurementPortalPreferenceInput,
     output = M.DeleteProcurementPortalPreferenceOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetEinvoiceDocument = schema.operation({
+    id = id.from("com.amazonaws.invoicing", "GetEinvoiceDocument"),
+    input = M.GetEinvoiceDocumentInput,
+    output = M.GetEinvoiceDocumentOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

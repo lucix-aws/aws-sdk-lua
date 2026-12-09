@@ -726,6 +726,31 @@ M.AcceptSubscriptionRequestInput = schema.new({
     },
 })
 
+M.SubscribedLocation = schema.new({
+    id = id.from(_N, "SubscribedLocation"),
+    type = "structure",
+    members = {
+        accountId = schema.new({
+            id = id.from(_N, "SubscribedLocation", "accountId"),
+            type = "string",
+            name = "accountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        region = schema.new({
+            id = id.from(_N, "SubscribedLocation", "region"),
+            type = "string",
+            name = "region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.FormOutput = schema.new({
     id = id.from(_N, "FormOutput"),
     type = "structure",
@@ -1334,6 +1359,13 @@ M.AcceptSubscriptionRequestOutput = schema.new({
             name = "metadataForms",
             target_id = prelude.Document.id,
             list_member = M.FormOutput,
+        }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "AcceptSubscriptionRequestOutput", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
     },
 })
@@ -5591,6 +5623,13 @@ M.CancelSubscriptionOutput = schema.new({
             type = "boolean",
             name = "retainPermissions",
             target_id = prelude.Boolean.id,
+        }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "CancelSubscriptionOutput", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
     },
 })
@@ -13026,6 +13065,93 @@ M.GrantedEntityInput = schema.new({
     },
 })
 
+M.SubscribedGroupInput = schema.new({
+    id = id.from(_N, "SubscribedGroupInput"),
+    type = "structure",
+    members = {
+        identifier = schema.new({
+            id = id.from(_N, "SubscribedGroupInput", "identifier"),
+            type = "string",
+            name = "identifier",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SubscribedIamPrincipalInput = schema.new({
+    id = id.from(_N, "SubscribedIamPrincipalInput"),
+    type = "structure",
+    members = {
+        identifier = schema.new({
+            id = id.from(_N, "SubscribedIamPrincipalInput", "identifier"),
+            type = "string",
+            name = "identifier",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SubscribedProjectInput = schema.new({
+    id = id.from(_N, "SubscribedProjectInput"),
+    type = "structure",
+    members = {
+        identifier = schema.new({
+            id = id.from(_N, "SubscribedProjectInput", "identifier"),
+            type = "string",
+            name = "identifier",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SubscribedUserInput = schema.new({
+    id = id.from(_N, "SubscribedUserInput"),
+    type = "structure",
+    members = {
+        identifier = schema.new({
+            id = id.from(_N, "SubscribedUserInput", "identifier"),
+            type = "string",
+            name = "identifier",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SubscribedPrincipalInput = schema.new({
+    id = id.from(_N, "SubscribedPrincipalInput"),
+    type = "union",
+    members = {
+        project = schema.new({
+            id = id.from(_N, "SubscribedPrincipalInput", "project"),
+            type = "structure",
+            name = "project",
+            target_id = id.from(_N, "SubscribedProjectInput"),
+            target = M.SubscribedProjectInput,
+        }),
+        user = schema.new({
+            id = id.from(_N, "SubscribedPrincipalInput", "user"),
+            type = "structure",
+            name = "user",
+            target_id = id.from(_N, "SubscribedUserInput"),
+            target = M.SubscribedUserInput,
+        }),
+        group = schema.new({
+            id = id.from(_N, "SubscribedPrincipalInput", "group"),
+            type = "structure",
+            name = "group",
+            target_id = id.from(_N, "SubscribedGroupInput"),
+            target = M.SubscribedGroupInput,
+        }),
+        iam = schema.new({
+            id = id.from(_N, "SubscribedPrincipalInput", "iam"),
+            type = "structure",
+            name = "iam",
+            target_id = id.from(_N, "SubscribedIamPrincipalInput"),
+            target = M.SubscribedIamPrincipalInput,
+        }),
+    },
+})
+
 M.CreateSubscriptionGrantInput = schema.new({
     id = id.from(_N, "CreateSubscriptionGrantInput"),
     type = "structure",
@@ -13080,6 +13206,20 @@ M.CreateSubscriptionGrantInput = schema.new({
             traits = {
                 [traits.IDEMPOTENCY_TOKEN] = {},
             },
+        }),
+        subscribedPrincipal = schema.new({
+            id = id.from(_N, "CreateSubscriptionGrantInput", "subscribedPrincipal"),
+            type = "union",
+            name = "subscribedPrincipal",
+            target_id = id.from(_N, "SubscribedPrincipalInput"),
+            target = M.SubscribedPrincipalInput,
+        }),
+        subscribedLocation = schema.new({
+            id = id.from(_N, "CreateSubscriptionGrantInput", "subscribedLocation"),
+            type = "structure",
+            name = "subscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
     },
 })
@@ -13305,6 +13445,20 @@ M.CreateSubscriptionGrantOutput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.SubscribedAsset,
         }),
+        subscribedPrincipal = schema.new({
+            id = id.from(_N, "CreateSubscriptionGrantOutput", "subscribedPrincipal"),
+            type = "union",
+            name = "subscribedPrincipal",
+            target_id = id.from(_N, "SubscribedPrincipal"),
+            target = M.SubscribedPrincipal,
+        }),
+        subscribedLocation = schema.new({
+            id = id.from(_N, "CreateSubscriptionGrantOutput", "subscribedLocation"),
+            type = "structure",
+            name = "subscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
+        }),
         subscriptionId = schema.new({
             id = id.from(_N, "CreateSubscriptionGrantOutput", "subscriptionId"),
             type = "string",
@@ -13326,93 +13480,6 @@ M.SubscribedListingInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
-        }),
-    },
-})
-
-M.SubscribedGroupInput = schema.new({
-    id = id.from(_N, "SubscribedGroupInput"),
-    type = "structure",
-    members = {
-        identifier = schema.new({
-            id = id.from(_N, "SubscribedGroupInput", "identifier"),
-            type = "string",
-            name = "identifier",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.SubscribedIamPrincipalInput = schema.new({
-    id = id.from(_N, "SubscribedIamPrincipalInput"),
-    type = "structure",
-    members = {
-        identifier = schema.new({
-            id = id.from(_N, "SubscribedIamPrincipalInput", "identifier"),
-            type = "string",
-            name = "identifier",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.SubscribedProjectInput = schema.new({
-    id = id.from(_N, "SubscribedProjectInput"),
-    type = "structure",
-    members = {
-        identifier = schema.new({
-            id = id.from(_N, "SubscribedProjectInput", "identifier"),
-            type = "string",
-            name = "identifier",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.SubscribedUserInput = schema.new({
-    id = id.from(_N, "SubscribedUserInput"),
-    type = "structure",
-    members = {
-        identifier = schema.new({
-            id = id.from(_N, "SubscribedUserInput", "identifier"),
-            type = "string",
-            name = "identifier",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.SubscribedPrincipalInput = schema.new({
-    id = id.from(_N, "SubscribedPrincipalInput"),
-    type = "union",
-    members = {
-        project = schema.new({
-            id = id.from(_N, "SubscribedPrincipalInput", "project"),
-            type = "structure",
-            name = "project",
-            target_id = id.from(_N, "SubscribedProjectInput"),
-            target = M.SubscribedProjectInput,
-        }),
-        user = schema.new({
-            id = id.from(_N, "SubscribedPrincipalInput", "user"),
-            type = "structure",
-            name = "user",
-            target_id = id.from(_N, "SubscribedUserInput"),
-            target = M.SubscribedUserInput,
-        }),
-        group = schema.new({
-            id = id.from(_N, "SubscribedPrincipalInput", "group"),
-            type = "structure",
-            name = "group",
-            target_id = id.from(_N, "SubscribedGroupInput"),
-            target = M.SubscribedGroupInput,
-        }),
-        iam = schema.new({
-            id = id.from(_N, "SubscribedPrincipalInput", "iam"),
-            type = "structure",
-            name = "iam",
-            target_id = id.from(_N, "SubscribedIamPrincipalInput"),
-            target = M.SubscribedIamPrincipalInput,
         }),
     },
 })
@@ -13489,6 +13556,13 @@ M.CreateSubscriptionRequestInput = schema.new({
             name = "assetScopes",
             target_id = prelude.Document.id,
             list_member = M.AcceptedAssetScope,
+        }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "CreateSubscriptionRequestInput", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
     },
 })
@@ -13610,6 +13684,13 @@ M.CreateSubscriptionRequestOutput = schema.new({
             name = "metadataForms",
             target_id = prelude.Document.id,
             list_member = M.FormOutput,
+        }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "CreateSubscriptionRequestOutput", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
     },
 })
@@ -16778,6 +16859,20 @@ M.DeleteSubscriptionGrantOutput = schema.new({
             name = "assets",
             target_id = prelude.Document.id,
             list_member = M.SubscribedAsset,
+        }),
+        subscribedPrincipal = schema.new({
+            id = id.from(_N, "DeleteSubscriptionGrantOutput", "subscribedPrincipal"),
+            type = "union",
+            name = "subscribedPrincipal",
+            target_id = id.from(_N, "SubscribedPrincipal"),
+            target = M.SubscribedPrincipal,
+        }),
+        subscribedLocation = schema.new({
+            id = id.from(_N, "DeleteSubscriptionGrantOutput", "subscribedLocation"),
+            type = "structure",
+            name = "subscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
         subscriptionId = schema.new({
             id = id.from(_N, "DeleteSubscriptionGrantOutput", "subscriptionId"),
@@ -20739,6 +20834,13 @@ M.GetSubscriptionOutput = schema.new({
             name = "retainPermissions",
             target_id = prelude.Boolean.id,
         }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "GetSubscriptionOutput", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
+        }),
     },
 })
 
@@ -20864,6 +20966,20 @@ M.GetSubscriptionGrantOutput = schema.new({
             name = "assets",
             target_id = prelude.Document.id,
             list_member = M.SubscribedAsset,
+        }),
+        subscribedPrincipal = schema.new({
+            id = id.from(_N, "GetSubscriptionGrantOutput", "subscribedPrincipal"),
+            type = "union",
+            name = "subscribedPrincipal",
+            target_id = id.from(_N, "SubscribedPrincipal"),
+            target = M.SubscribedPrincipal,
+        }),
+        subscribedLocation = schema.new({
+            id = id.from(_N, "GetSubscriptionGrantOutput", "subscribedLocation"),
+            type = "structure",
+            name = "subscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
         subscriptionId = schema.new({
             id = id.from(_N, "GetSubscriptionGrantOutput", "subscriptionId"),
@@ -21018,6 +21134,13 @@ M.GetSubscriptionRequestDetailsOutput = schema.new({
             name = "metadataForms",
             target_id = prelude.Document.id,
             list_member = M.FormOutput,
+        }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "GetSubscriptionRequestDetailsOutput", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
     },
 })
@@ -25271,6 +25394,15 @@ M.ListSubscriptionGrantsInput = schema.new({
                 [traits.HTTP_QUERY] = { name = "owningGroupId" },
             },
         }),
+        requesterId = schema.new({
+            id = id.from(_N, "ListSubscriptionGrantsInput", "requesterId"),
+            type = "string",
+            name = "requesterId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "requesterId" },
+            },
+        }),
         sortBy = schema.new({
             id = id.from(_N, "ListSubscriptionGrantsInput", "sortBy"),
             type = "string",
@@ -25406,6 +25538,20 @@ M.SubscriptionGrantSummary = schema.new({
             target_id = prelude.Document.id,
             list_member = M.SubscribedAsset,
         }),
+        subscribedPrincipal = schema.new({
+            id = id.from(_N, "SubscriptionGrantSummary", "subscribedPrincipal"),
+            type = "union",
+            name = "subscribedPrincipal",
+            target_id = id.from(_N, "SubscribedPrincipal"),
+            target = M.SubscribedPrincipal,
+        }),
+        subscribedLocation = schema.new({
+            id = id.from(_N, "SubscriptionGrantSummary", "subscribedLocation"),
+            type = "structure",
+            name = "subscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
+        }),
         subscriptionId = schema.new({
             id = id.from(_N, "SubscriptionGrantSummary", "subscriptionId"),
             type = "string",
@@ -25513,6 +25659,15 @@ M.ListSubscriptionRequestsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.HTTP_QUERY] = { name = "owningGroupId" },
+            },
+        }),
+        requesterId = schema.new({
+            id = id.from(_N, "ListSubscriptionRequestsInput", "requesterId"),
+            type = "string",
+            name = "requesterId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "requesterId" },
             },
         }),
         sortBy = schema.new({
@@ -25703,6 +25858,13 @@ M.SubscriptionRequestSummary = schema.new({
             target_id = prelude.Document.id,
             list_member = M.MetadataFormSummary,
         }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "SubscriptionRequestSummary", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
+        }),
     },
 })
 
@@ -25813,6 +25975,15 @@ M.ListSubscriptionsInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.HTTP_QUERY] = { name = "approverProjectId" },
+            },
+        }),
+        requesterId = schema.new({
+            id = id.from(_N, "ListSubscriptionsInput", "requesterId"),
+            type = "string",
+            name = "requesterId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "requesterId" },
             },
         }),
         sortBy = schema.new({
@@ -25949,6 +26120,13 @@ M.SubscriptionSummary = schema.new({
             type = "boolean",
             name = "retainPermissions",
             target_id = prelude.Boolean.id,
+        }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "SubscriptionSummary", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
     },
 })
@@ -29347,6 +29525,13 @@ M.RejectSubscriptionRequestOutput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.FormOutput,
         }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "RejectSubscriptionRequestOutput", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
+        }),
     },
 })
 
@@ -29615,6 +29800,13 @@ M.RevokeSubscriptionOutput = schema.new({
             type = "boolean",
             name = "retainPermissions",
             target_id = prelude.Boolean.id,
+        }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "RevokeSubscriptionOutput", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
     },
 })
@@ -33192,6 +33384,20 @@ M.UpdateSubscriptionGrantStatusOutput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.SubscribedAsset,
         }),
+        subscribedPrincipal = schema.new({
+            id = id.from(_N, "UpdateSubscriptionGrantStatusOutput", "subscribedPrincipal"),
+            type = "union",
+            name = "subscribedPrincipal",
+            target_id = id.from(_N, "SubscribedPrincipal"),
+            target = M.SubscribedPrincipal,
+        }),
+        subscribedLocation = schema.new({
+            id = id.from(_N, "UpdateSubscriptionGrantStatusOutput", "subscribedLocation"),
+            type = "structure",
+            name = "subscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
+        }),
         subscriptionId = schema.new({
             id = id.from(_N, "UpdateSubscriptionGrantStatusOutput", "subscriptionId"),
             type = "string",
@@ -33354,6 +33560,13 @@ M.UpdateSubscriptionRequestOutput = schema.new({
             name = "metadataForms",
             target_id = prelude.Document.id,
             list_member = M.FormOutput,
+        }),
+        defaultSubscribedLocation = schema.new({
+            id = id.from(_N, "UpdateSubscriptionRequestOutput", "defaultSubscribedLocation"),
+            type = "structure",
+            name = "defaultSubscribedLocation",
+            target_id = id.from(_N, "SubscribedLocation"),
+            target = M.SubscribedLocation,
         }),
     },
 })

@@ -41,6 +41,8 @@ local record Client
     getDependencyInsights: function(Client, types.GetDependencyInsightsInput, ? base_client.InvokeOptions): async.Operation<types.GetDependencyInsightsOutput>
     getFailureModeFinding: function(Client, types.GetFailureModeFindingInput, ? base_client.InvokeOptions): async.Operation<types.GetFailureModeFindingOutput>
     getPolicy: function(Client, types.GetPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetPolicyOutput>
+    getResilienceScore: function(Client, types.GetResilienceScoreInput, ? base_client.InvokeOptions): async.Operation<types.GetResilienceScoreOutput>
+    getScoringConfiguration: function(Client, types.GetScoringConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetScoringConfigurationOutput>
     getService: function(Client, types.GetServiceInput, ? base_client.InvokeOptions): async.Operation<types.GetServiceOutput>
     getSystem: function(Client, types.GetSystemInput, ? base_client.InvokeOptions): async.Operation<types.GetSystemOutput>
     getTest: function(Client, types.GetTestInput, ? base_client.InvokeOptions): async.Operation<types.GetTestOutput>
@@ -62,6 +64,7 @@ local record Client
     listServiceEvents: function(Client, types.ListServiceEventsInput, ? base_client.InvokeOptions): async.Operation<types.ListServiceEventsOutput>
     listServiceFunctions: function(Client, types.ListServiceFunctionsInput, ? base_client.InvokeOptions): async.Operation<types.ListServiceFunctionsOutput>
     listServices: function(Client, types.ListServicesInput, ? base_client.InvokeOptions): async.Operation<types.ListServicesOutput>
+    listServiceScoreEvents: function(Client, types.ListServiceScoreEventsInput, ? base_client.InvokeOptions): async.Operation<types.ListServiceScoreEventsOutput>
     listServiceTopologyEdges: function(Client, types.ListServiceTopologyEdgesInput, ? base_client.InvokeOptions): async.Operation<types.ListServiceTopologyEdgesOutput>
     listSystemEvents: function(Client, types.ListSystemEventsInput, ? base_client.InvokeOptions): async.Operation<types.ListSystemEventsOutput>
     listSystems: function(Client, types.ListSystemsInput, ? base_client.InvokeOptions): async.Operation<types.ListSystemsOutput>
@@ -75,6 +78,7 @@ local record Client
     listTestSources: function(Client, types.ListTestSourcesInput, ? base_client.InvokeOptions): async.Operation<types.ListTestSourcesOutput>
     listTestTemplates: function(Client, types.ListTestTemplatesInput, ? base_client.InvokeOptions): async.Operation<types.ListTestTemplatesOutput>
     listUserJourneys: function(Client, types.ListUserJourneysInput, ? base_client.InvokeOptions): async.Operation<types.ListUserJourneysOutput>
+    putScoringConfiguration: function(Client, types.PutScoringConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutScoringConfigurationOutput>
     putTestSources: function(Client, types.PutTestSourcesInput, ? base_client.InvokeOptions): async.Operation<types.PutTestSourcesOutput>
     startDependencyInsights: function(Client, types.StartDependencyInsightsInput, ? base_client.InvokeOptions): async.Operation<types.StartDependencyInsightsOutput>
     startFailureModeAssessment: function(Client, types.StartFailureModeAssessmentInput, ? base_client.InvokeOptions): async.Operation<types.StartFailureModeAssessmentOutput>
@@ -227,6 +231,14 @@ function C:getPolicy(input: types.GetPolicyInput, options?: base_client.InvokeOp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPolicy as schema.OperationSchema, input, options) as async.Operation<types.GetPolicyOutput>
 end
 
+function C:getResilienceScore(input: types.GetResilienceScoreInput, options?: base_client.InvokeOptions): async.Operation<types.GetResilienceScoreOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetResilienceScore as schema.OperationSchema, input, options) as async.Operation<types.GetResilienceScoreOutput>
+end
+
+function C:getScoringConfiguration(input: types.GetScoringConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetScoringConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetScoringConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetScoringConfigurationOutput>
+end
+
 function C:getService(input: types.GetServiceInput, options?: base_client.InvokeOptions): async.Operation<types.GetServiceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetService as schema.OperationSchema, input, options) as async.Operation<types.GetServiceOutput>
 end
@@ -311,6 +323,10 @@ function C:listServices(input: types.ListServicesInput, options?: base_client.In
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListServices as schema.OperationSchema, input, options) as async.Operation<types.ListServicesOutput>
 end
 
+function C:listServiceScoreEvents(input: types.ListServiceScoreEventsInput, options?: base_client.InvokeOptions): async.Operation<types.ListServiceScoreEventsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListServiceScoreEvents as schema.OperationSchema, input, options) as async.Operation<types.ListServiceScoreEventsOutput>
+end
+
 function C:listServiceTopologyEdges(input: types.ListServiceTopologyEdgesInput, options?: base_client.InvokeOptions): async.Operation<types.ListServiceTopologyEdgesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListServiceTopologyEdges as schema.OperationSchema, input, options) as async.Operation<types.ListServiceTopologyEdgesOutput>
 end
@@ -361,6 +377,10 @@ end
 
 function C:listUserJourneys(input: types.ListUserJourneysInput, options?: base_client.InvokeOptions): async.Operation<types.ListUserJourneysOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListUserJourneys as schema.OperationSchema, input, options) as async.Operation<types.ListUserJourneysOutput>
+end
+
+function C:putScoringConfiguration(input: types.PutScoringConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutScoringConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutScoringConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutScoringConfigurationOutput>
 end
 
 function C:putTestSources(input: types.PutTestSourcesInput, options?: base_client.InvokeOptions): async.Operation<types.PutTestSourcesOutput>

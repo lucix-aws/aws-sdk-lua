@@ -7142,6 +7142,12 @@ local record M
         VersionAliases: {string}
     end
 
+    enum SpaceFeature
+        "RemoteAccess"
+        "QuickStartTemplates"
+        "SharedSpaceCreation"
+    end
+
     -- Studio settings. If these settings are applied on a user level, they take priority over the settings applied on a domain level.
     record StudioWebPortalSettings
         -- The machine learning tools that are hidden from the Studio left navigation pane.
@@ -7154,6 +7160,8 @@ local record M
         HiddenSageMakerImageVersionAliases: {HiddenSageMakerImage}
         -- The execution role session name mode. If this value is set to USER_IDENTITY, the session name of the execution role corresponds to the user's identity. For IAM domains, the session name is the IAM session name used to generate the presigned URL. For IAM Identity Center domains, the session name is the username of the associated IAM Identity Center user. If this value is set to STATIC or is not set, the session name defaults to SageMaker.
         ExecutionRoleSessionNameMode: string
+        -- The space features that are hidden from the Studio user interface. Valid values: RemoteAccess - Hides the remote access option for a space. QuickStartTemplates - Hides the space templates. SharedSpaceCreation - Hides the option to create shared spaces. Hiding a feature changes only what Studio displays. It does not restrict the corresponding API operations.
+        HiddenSpaceFeatures: {string}
     end
 
     -- The TensorBoard app settings.

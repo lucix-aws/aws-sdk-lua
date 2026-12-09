@@ -89,6 +89,7 @@ local record M
         errors: {GetMembershipAccountDetailError}
     end
 
+    -- Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     record ConflictException
         -- The exception message.
         message: string
@@ -156,6 +157,7 @@ local record M
         "OTHER"
     end
 
+    -- Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     record ValidationException
         -- The exception message.
         message: string
@@ -166,12 +168,12 @@ local record M
     end
 
     record CancelMembershipInput
-        -- Required element used in combination with CancelMembershipRequest to identify the membership ID to cancel.
+        -- The unique identifier of the membership to cancel.
         membershipId: string
     end
 
     record CancelMembershipOutput
-        -- The response element providing responses for requests to CancelMembershipRequest.
+        -- The unique identifier of the membership that was canceled.
         membershipId: string
     end
 
@@ -460,11 +462,11 @@ local record M
     end
 
     record ListInvestigationsInput
-        -- Investigation performed by an agent for a security incident request
+        -- An optional string that, if supplied, must be copied from the output of a previous call to ListInvestigations. When provided in this manner, the API fetches the next page of results.
         nextToken: string
-        -- Investigation performed by an agent for a security incident request, returning max results
+        -- Optional element for ListInvestigations to limit the number of responses.
         maxResults: number
-        -- Investigation performed by an agent for a security incident per caseID
+        -- Required element that specifies the unique identifier of the case for which to list investigations.
         caseId: string
     end
 
@@ -473,13 +475,13 @@ local record M
         "NOT_USEFUL"
     end
 
-    -- Represents user feedback for an investigation result. This structure captures the user's evaluation of the investigation's quality, usefulness, and any additional comments.
+    -- Contains user feedback about an investigation action, including ratings and comments to help improve investigation quality.
     record InvestigationFeedback
-        -- User assessment of the investigation result's quality and helpfulness. This rating indicates how valuable the investigation findings were in addressing the case.
+        -- A rating indicating how useful the investigation action was to the user.
         usefulness: string
-        -- Optional user comments providing additional context about the investigation feedback. This allows users to explain their rating or provide suggestions for improvement.
+        -- Optional text feedback providing additional details about the usefulness rating or suggestions for improvement.
         comment: string
-        -- ISO 8601 timestamp when the feedback was submitted. This records when the user provided their assessment of the investigation results.
+        -- The timestamp when the feedback was submitted.
         submittedAt: number
     end
 
@@ -492,42 +494,43 @@ local record M
         "Cancelled"
     end
 
-    -- Represents an investigation action performed within a case. This structure captures the details of an automated or manual investigation, including its status, results, and user feedback.
+    -- Represents a specific action or recommendation generated during a security investigation. Investigation actions provide guidance on steps to take in response to security incidents.
     record InvestigationAction
-        -- The unique identifier for this investigation action. This ID is used to track and reference the specific investigation throughout its lifecycle.
+        -- The unique identifier of the investigation to which this action belongs.
         investigationId: string
-        -- The type of investigation action being performed. This categorizes the investigation method or approach used in the case.
+        -- The type or category of the investigation action, indicating the nature of the recommended step (e.g., containment, remediation, analysis).
         actionType: string
-        -- Human-readable summary of the investigation focus. This provides a brief description of what the investigation is examining or analyzing.
+        -- A brief, descriptive title summarizing the investigation action.
         title: string
-        -- Detailed investigation results in rich markdown format. This field contains the comprehensive findings, analysis, and conclusions from the investigation.
+        -- Detailed information about the investigation action, including specific steps, context, and guidance for implementation.
         content: string
-        -- The current execution status of the investigation. This indicates whether the investigation is pending, in progress, completed, or failed.
+        -- The current status of the investigation action (e.g., pending, in progress, completed, dismissed).
         status: string
-        -- ISO 8601 timestamp of the most recent status update. This indicates when the investigation was last modified or when its status last changed.
+        -- The timestamp when the investigation action was last modified or updated.
         lastUpdated: number
-        -- User feedback for this investigation result. This contains the user's assessment and comments about the quality and usefulness of the investigation findings.
+        -- User feedback associated with this investigation action, including usefulness ratings and comments.
         feedback: InvestigationFeedback
     end
 
     record ListInvestigationsOutput
-        -- Investigation performed by an agent for a security incident for next Token
+        -- An optional string that, if supplied on subsequent calls to ListInvestigations, allows the API to fetch the next page of results.
         nextToken: string
-        -- Investigation performed by an agent for a security incid…Unique identifier for the specific investigation>
+        -- A list of investigation actions associated with the returned investigations. Each action represents a specific step or activity performed during the investigation process.
         investigationActions: {InvestigationAction}
     end
 
     record SendFeedbackInput
-        -- Send feedback based on request caseID
+        -- Required element that specifies the unique identifier of the case for which to submit feedback.
         caseId: string
-        -- Send feedback based on request result ID
+        -- The unique identifier of the investigation result or action for which feedback is being provided.
         resultId: string
-        -- Required enum value indicating user assessment of result q.....
+        -- A rating indicating how useful the investigation result or action was. This helps improve future recommendations and investigation quality.
         usefulness: string
-        -- Send feedback based on request comments
+        -- Optional text feedback providing additional context or details about the usefulness rating. This can include specific suggestions for improvement or explanations of the rating.
         comment: string
     end
 
+    -- The response from the SendFeedback operation.
     record SendFeedbackOutput
     end
 
@@ -564,7 +567,7 @@ local record M
         impactedAccountsToAdd: {string}
         -- Optional element for UpdateCase to provide content to add accounts impacted. AWS account ID's may appear less than 12 characters and need to be zero-prepended. An example would be 123123123 which is nine digits, and with zero-prepend would be 000123123123. Not zero-prepending to 12 digits could result in errors.
         impactedAccountsToDelete: {string}
-        -- Update the case request with case metadata
+        -- Metadata entries to update for the case. This allows you to modify custom key-value pairs associated with the case for organizational and tracking purposes.
         caseMetadata: {CaseMetadataEntry}
     end
 
@@ -609,7 +612,7 @@ local record M
     record UpdateResolverTypeInput
         -- Required element for UpdateResolverType to identify the case to update.
         caseId: string
-        -- Required element for UpdateResolverType to identify the new resolver.
+        -- Required element for UpdateResolverType to identify the new resolver. Valid values are AWS (for AWS-supported) or Self (for Self-managed). Note that you can only transition from Self-managed to AWS-supported. Attempting to change an AWS-supported case to Self-managed will result in an error.
         resolverType: string
     end
 
@@ -618,7 +621,7 @@ local record M
         caseId: string
         -- Response element for UpdateResolver identifying the current status of the case.
         caseStatus: string
-        -- Response element for UpdateResolver identifying the current resolver of the case.
+        -- Response element for UpdateResolver identifying the current resolver of the case. This value will be AWS after a successful transition from Self-managed to AWS-supported.
         resolverType: string
     end
 
@@ -664,7 +667,7 @@ local record M
         membershipName: string
         -- Required element used in combination with CreateMembership to add customer incident response team members and trusted partners to the membership.
         incidentResponseTeam: {IncidentResponder}
-        -- Optional element to enable the monitoring and investigation opt-in features for the service.
+        -- A list of optional features to enable for the membership. These features provide additional capabilities beyond the standard membership functionality.
         optInFeatures: {OptInFeature}
         -- Optional element for customer configured tags.
         tags: {string : string}
@@ -683,11 +686,11 @@ local record M
     end
 
     record GetFindingMetricsInput
-        -- The membership ID to retrieve metrics for.
+        -- The unique identifier of the membership to retrieve finding-lifecycle metrics for.
         membershipId: string
-        -- The start of the day-aligned UTC window, inclusive.
+        -- The start of the date range to retrieve metrics for. This value is the beginning of a day-aligned UTC window and is inclusive.
         startDate: number
-        -- The end of the day-aligned UTC window, inclusive.
+        -- The end of the date range to retrieve metrics for. This value is the end of a day-aligned UTC window and is inclusive.
         endDate: number
     end
 
@@ -701,6 +704,11 @@ local record M
         findingsTriaged: number
         -- The number of triaged findings that were closed as false positives during the requested date range.
         findingsTriagedFalsePositive: number
+        -- The total number of findings attached to an investigation during the requested date range,
+        -- before deduplicating to origin findings. This is the wide end of the investigation flow;
+        -- `findingsInvestigated` is the deduplicated (origin-finding) subset.
+        -- Optional (additive): older producers deployed before the Clio service change will omit it.
+        totalFindingsInvestigated: number
         -- The number of findings investigated during the requested date range.
         findingsInvestigated: number
         -- The number of investigated findings that were closed as false positives during the requested date range.
@@ -711,10 +719,20 @@ local record M
         findingsEscalatedFalsePositive: number
         -- The number of findings confirmed as true positives during the requested date range.
         findingsTruePositive: number
+        -- The number of findings whose triage was in progress during the requested date range.
+        -- These are findings that have been triaged but do not yet have a triage outcome: they have
+        -- not been sent to investigation, classified as posture, or closed as a triage false positive.
+        -- Optional (additive): older producers deployed before the Clio service change will omit it.
+        findingsTriagedInProgress: number
         -- The number of findings whose investigation was in progress during the requested date range.
         findingsInvestigatedInProgress: number
         -- The number of findings whose escalation was in progress during the requested date range.
         findingsEscalatedInProgress: number
+        -- The number of findings triaged as posture or low-fidelity during the requested date range.
+        -- These are findings that were triaged out as posture/low-fidelity (triage result "Other")
+        -- rather than progressing to an investigation.
+        -- Optional (additive): older producers deployed before the Clio service change will omit it.
+        postureFindings: number
     end
 
     record GetMembershipInput
@@ -818,7 +836,7 @@ local record M
         optInFeatures: {OptInFeature}
         -- The membershipAccountsConfigurationsUpdate field in the UpdateMembershipRequest structure allows you to update the configuration settings for accounts within a membership. This field is optional and contains a structure of type MembershipAccountsConfigurationsUpdate that specifies the updated account configurations for the membership.
         membershipAccountsConfigurationsUpdate: MembershipAccountsConfigurationsUpdate
-        -- The undoMembershipCancellation parameter is a boolean flag that indicates whether to reverse a previously requested membership cancellation. When set to true, this will revoke the cancellation request and maintain the membership status. This parameter is optional and can be used in scenarios where you need to restore a membership that was marked for cancellation but hasn't been fully terminated yet. If set to true, the cancellation request will be revoked If set to false the service will throw a ValidationException.
+        -- When set to true, reverses a previous membership cancellation and restores the membership to active status.
         undoMembershipCancellation: boolean
     end
 

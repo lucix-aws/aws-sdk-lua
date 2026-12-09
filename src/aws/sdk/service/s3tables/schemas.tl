@@ -2381,6 +2381,22 @@ M.GetTableBucketReplicationInput = schema.new({
     },
 })
 
+M.ReplicationMetrics = schema.new({
+    id = id.from(_N, "ReplicationMetrics"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "ReplicationMetrics", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ReplicationDestination = schema.new({
     id = id.from(_N, "ReplicationDestination"),
     type = "structure",
@@ -2393,6 +2409,13 @@ M.ReplicationDestination = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        metrics = schema.new({
+            id = id.from(_N, "ReplicationDestination", "metrics"),
+            type = "structure",
+            name = "metrics",
+            target_id = id.from(_N, "ReplicationMetrics"),
+            target = M.ReplicationMetrics,
         }),
     },
 })

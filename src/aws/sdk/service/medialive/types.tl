@@ -2838,6 +2838,28 @@ local record M
         Name: string
     end
 
+    -- A named motion graphics overlay composited onto one or more named video descriptions (for example a Starfish
+    -- smart-crop rendition). An activate action references an overlay by name to give it its own HTML content; a
+    -- deactivate action clears every overlay.
+    record MotionGraphicsOverlay
+        -- A name for this overlay, unique within motionGraphicsOverlays. Schedule action overlays reference it by name.
+        Name: string
+        -- The names of the video descriptions this overlay is composited onto.
+        VideoDescriptionNames: {string}
+    end
+
+    -- Settings to specify the content to render into one named motion graphics overlay.
+    record MotionGraphicsOverlayActivateSettings
+        -- The name of a motion graphics overlay configured in encoderSettings.motionGraphicsConfiguration.motionGraphicsOverlays[].name on the channel.
+        Name: string
+        -- Key used to extract the password from EC2 Parameter store
+        PasswordParam: string
+        -- URI of the HTML5 content to be rendered into this overlay.
+        Url: string
+        -- Documentation update needed
+        Username: string
+    end
+
     -- Pair of multicast url and source ip address (optional) that make up a multicast source.
     record MulticastSourceCreateRequest
         -- This represents the ip address of the device sending the multicast stream.
@@ -3802,7 +3824,7 @@ local record M
         -- The initial offset for the first embedded watermark (in frames).
         -- This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames".
         -- The offset value cannot exceed the value of the embeddingFrequency parameter.
-        -- Set this paramter to -1 if there are no particular preferences.
+        -- Set this parameter to -1 if there are no particular preferences.
         InitialOffset: number
     end
 
@@ -3841,7 +3863,7 @@ local record M
         -- The initial offset for the first embedded watermark (in frames).
         -- This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames".
         -- The offset value cannot exceed the value of the embeddingFrequency parameter.
-        -- Set this paramter to -1 if there are no particular preferences.
+        -- Set this parameter to -1 if there are no particular preferences.
         InitialOffset: number
         -- The visibility mask preset. When set to "custom", the psnrLf, psnrHf, and strength
         -- values are used directly. Other presets use predefined PSNR and strength values.
@@ -4781,6 +4803,8 @@ local record M
         Url: string
         -- Documentation update needed
         Username: string
+        -- Content to render into each named motion graphics overlay configured on the channel. Each entry applies only to the overlay it names. The url, username and passwordParam properties of this action apply only to the main motion graphic of the channel. The url property is optional only when this list contains at least one entry.
+        Overlays: {MotionGraphicsOverlayActivateSettings}
     end
 
     -- Settings to specify the ending of rendering motion graphics into the video stream.
@@ -6695,6 +6719,10 @@ local record M
         MotionGraphicsInsertion: string
         -- Motion Graphics Settings
         MotionGraphicsSettings: MotionGraphicsSettings
+        -- Named overlays composited onto specific video descriptions (for example Starfish smart-crop renditions). Each
+        -- overlay is driven independently by schedule actions that reference it by name, alongside the regular full-frame
+        -- overlay.
+        MotionGraphicsOverlays: {MotionGraphicsOverlay}
     end
 
     enum NielsenPcmToId3TaggingState

@@ -629,6 +629,89 @@ local record M
         dataRecoveryTimeBetweenBackups: TargetSource
     end
 
+    enum ScoreBand
+        "GOOD"
+        "FAIR"
+        "NEEDS_ATTENTION"
+    end
+
+    -- Contains the data behind the failure mode finding resolution rate signal.
+    record FailureModeFindingResolutionRateDetails
+        -- The number of resolved findings that the signal counted.
+        resolvedFindingCount: number
+        -- The total number of days that your team took to resolve those findings.
+        totalResolutionDays: number
+        -- The number of open findings that the signal counted.
+        openFindingCount: number
+        -- The total number of days that those findings have been open, counted when the score was calculated.
+        totalOpenDays: number
+    end
+
+    -- Contains the data behind the failure mode finding severity signal.
+    record FailureModeFindingSeverityDetails
+        -- The number of open high severity findings.
+        openHighFindingCount: number
+        -- The number of open medium severity findings.
+        openMediumFindingCount: number
+        -- The number of open low severity findings.
+        openLowFindingCount: number
+    end
+
+    -- Contains the data behind the test run success rate signal.
+    record TestRunSuccessRateDetails
+        -- The number of recommended test templates whose latest run passed or failed.
+        totalTestRunCount: number
+        -- The number of recommended test templates whose latest run passed.
+        passedTestRunCount: number
+    end
+
+    -- Contains the data behind the sub-score of a signal.
+    record ScoreSignalDetails
+        -- The data behind the failure mode finding severity signal.
+        failureModeFindingSeverity: FailureModeFindingSeverityDetails
+        -- The data behind the failure mode finding resolution rate signal.
+        failureModeFindingResolutionRate: FailureModeFindingResolutionRateDetails
+        -- The data behind the test run success rate signal.
+        testRunSuccessRate: TestRunSuccessRateDetails
+    end
+
+    enum ScoreSignalName
+        "FAILURE_MODE_FINDING_SEVERITY"
+        "FAILURE_MODE_FINDING_RESOLUTION_RATE"
+        "POLICY_ACHIEVABILITY"
+        "FAILURE_MODE_ASSESSMENT_RECENCY"
+        "TEST_RUN_SUCCESS_RATE"
+    end
+
+    enum ScoreSignalStatus
+        "SCORED"
+        "INSUFFICIENT_DATA"
+    end
+
+    -- Contains one signal that contributes to the resilience score.
+    record ScoreSignal
+        -- The name of the signal.
+        name: string
+        -- The weight of the signal in the resilience score.
+        weight: number
+        -- The status of the signal.
+        status: string
+        -- The sub-score of the signal, from 0 to 100.
+        subScore: number
+        -- The data behind the sub-score of the signal.
+        details: ScoreSignalDetails
+    end
+
+    -- Contains the resilience score of a service and the signals behind it.
+    record ResilienceScore
+        -- The resilience score of the service, from 0 to 100.
+        score: number
+        -- The band that the resilience score falls into.
+        band: string
+        -- The signals that make up the resilience score.
+        signals: {ScoreSignal}
+    end
+
     enum ResourceDiscoveryErrorCode
         "INVALID_PERMISSIONS"
         "STACK_NOT_FOUND"
@@ -700,6 +783,8 @@ local record M
         accountId: string
         -- The current DevOps Agent integration state for the service.
         devOpsAgentConfiguration: DevOpsAgentConfigurationView
+        -- The resilience score of the service.
+        resilienceScore: ResilienceScore
         -- The timestamp when the service was created.
         createdAt: number
         -- The timestamp when the service was last updated.
@@ -1174,6 +1259,11 @@ local record M
         label: string
     end
 
+    enum EnablementStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
     -- Identifies the actor that triggered an event.
     record EventActor
         -- The principal ID of the actor.
@@ -1198,6 +1288,54 @@ local record M
         "EXCESSIVE_LATENCY"
         "MISCONFIGURATION_AND_BUGS"
         "SINGLE_POINT_OF_FAILURE"
+    end
+
+    -- Defines the settings of the failure mode assessment recency signal.
+    record FailureModeAssessmentRecencySignal
+        -- The enablement status of the signal.
+        status: string
+        -- The weight of the signal in the resilience score.
+        weight: number
+        -- The number of days after which the latest assessment counts as stale, from 1 to 90.
+        stalenessThresholdDays: number
+    end
+
+    -- Defines the settings of the failure mode finding resolution rate signal.
+    record FailureModeFindingResolutionRateSignal
+        -- The enablement status of the signal.
+        status: string
+        -- The weight of the signal in the resilience score.
+        weight: number
+        -- The target average number of days to resolve a finding, from 1 to 90.
+        resolutionTargetDays: number
+    end
+
+    -- Defines the settings of the failure mode finding severity signal.
+    record FailureModeFindingSeveritySignal
+        -- The enablement status of the signal.
+        status: string
+        -- The weight of the signal in the resilience score.
+        weight: number
+    end
+
+    -- Defines the settings of the policy achievability signal.
+    record PolicyAchievabilitySignal
+        -- The enablement status of the signal.
+        status: string
+        -- The weight of the signal in the resilience score.
+        weight: number
+    end
+
+    -- Contains the settings of the signals that use failure mode assessment results.
+    record FailureModeAssessmentSignals
+        -- The settings of the failure mode finding severity signal.
+        failureModeFindingSeverity: FailureModeFindingSeveritySignal
+        -- The settings of the failure mode finding resolution rate signal.
+        failureModeFindingResolutionRate: FailureModeFindingResolutionRateSignal
+        -- The settings of the policy achievability signal.
+        policyAchievability: PolicyAchievabilitySignal
+        -- The settings of the failure mode assessment recency signal.
+        failureModeAssessmentRecency: FailureModeAssessmentRecencySignal
     end
 
     -- An infrastructure and code recommendation to address a finding.
@@ -1331,6 +1469,86 @@ local record M
         policy: Policy
     end
 
+    -- Contains the score thresholds that map a resilience score to a band.
+    record ScoreThresholds
+        -- The lowest score, from 0 to 100, in the GOOD band.
+        good: number
+        -- The lowest score, from 0 to 100, in the FAIR band.
+        fair: number
+    end
+
+    -- Defines the settings of the test run success rate signal.
+    record TestRunSuccessRateSignal
+        -- The enablement status of the signal.
+        status: string
+        -- The weight of the signal in the resilience score.
+        weight: number
+    end
+
+    -- Contains the settings of the signals that use resilience test results.
+    record ResilienceTestingSignals
+        -- The settings of the test run success rate signal.
+        testRunSuccessRate: TestRunSuccessRateSignal
+    end
+
+    -- Contains the settings of the signals that contribute to the resilience score.
+    record ScoringSignals
+        -- The settings of the signals that use failure mode assessment results.
+        failureModeAssessment: FailureModeAssessmentSignals
+        -- The settings of the signals that use resilience test results.
+        resilienceTesting: ResilienceTestingSignals
+    end
+
+    record GetResilienceScoreInput
+        -- The ARN of the service to retrieve the score for.
+        serviceArn: string
+        -- The signal settings of a proposed scoring configuration to preview.
+        signals: ScoringSignals
+        -- The score thresholds of a proposed scoring configuration to preview.
+        scoreThresholds: ScoreThresholds
+    end
+
+    record GetResilienceScoreOutput
+        -- The ARN of the service.
+        serviceArn: string
+        -- The resilience score of the service.
+        resilienceScore: ResilienceScore
+    end
+
+    record GetScoringConfigurationInput
+    end
+
+    enum ScoringConfigurationScope
+        "ACCOUNT"
+        "ORG_STANDARD"
+    end
+
+    enum ScoringConfigurationSource
+        "SELF"
+        "ORG"
+    end
+
+    -- Contains the resilience scoring configuration of an account.
+    record ScoringConfiguration
+        -- The enablement status of scoring for the account.
+        status: string
+        -- The scope of the scoring configuration.
+        scope: string
+        -- The source of the active scoring configuration.
+        source: string
+        -- The settings of the signals that contribute to the resilience score.
+        signals: ScoringSignals
+        -- The score thresholds that define the score bands.
+        scoreThresholds: ScoreThresholds
+        -- The timestamp when the configuration was last updated.
+        updatedAt: number
+    end
+
+    record GetScoringConfigurationOutput
+        -- The active scoring configuration for your account.
+        scoringConfiguration: ScoringConfiguration
+    end
+
     record GetServiceInput
         serviceArn: string
     end
@@ -1404,6 +1622,19 @@ local record M
         dataRecovery: DataRecoveryTargets
     end
 
+    enum TestRunReasonCode
+        "SUCCESS_CRITERIA_NOT_MET"
+        "PERMISSION_DENIED"
+        "INVALID_CONFIGURATION"
+        "STOP_CONDITION_NOT_OK"
+        "TARGET_NOT_FOUND"
+        "QUOTA_EXCEEDED"
+        "POLICY_NOT_CONFIGURED"
+        "POLICY_RTO_MISMATCH"
+        "TIMEOUT"
+        "INTERNAL_ERROR"
+    end
+
     -- A snapshot of the report configuration captured onto a test run from the service when the run was started.
     record TestRunReportConfiguration
         -- The output destinations for generated reports.
@@ -1418,6 +1649,7 @@ local record M
         "FAILED"
         "STOPPED"
         "ERROR"
+        "FAILED_TO_COMPLETE"
     end
 
     -- Represents a single run of a test. Configuration is snapshotted from the test and service at the time the run is started.
@@ -1442,6 +1674,8 @@ local record M
         parameters: {string : {string}}
         -- A human-readable reason for test run failure. Only present when the status is FAILED or ERROR.
         errorMessage: string
+        -- Reason code for a FAILED, FAILED_TO_COMPLETE, or ERROR run.
+        reasonCode: string
         -- The stop conditions snapshotted from the test when the run was started.
         stopConditions: {StopCondition}
         -- The logging configuration snapshotted from the test when the run was started.
@@ -1947,6 +2181,8 @@ local record M
         multiAzRtoRpo: string
         -- The updated achievability status of the multi-Region RTO and RPO targets.
         multiRegionRtoRpo: string
+        -- Specifies the updated achievability status of the data recovery time between backups.
+        dataRecoveryTimeBetweenBackups: string
     end
 
     -- Metadata for a service created event.
@@ -2178,6 +2414,14 @@ local record M
         nextToken: string
     end
 
+    -- Contains the resilience score of a service, without its signals.
+    record ResilienceScoreSummary
+        -- The resilience score of the service, from 0 to 100.
+        score: number
+        -- The band that the resilience score falls into.
+        band: string
+    end
+
     -- Contains summary information about a service.
     record ServiceSummary
         serviceArn: string
@@ -2207,6 +2451,8 @@ local record M
         ouId: string
         -- Displayed only if caller has access.
         accountId: string
+        -- The resilience score of the service, without its signals.
+        resilienceScore: ResilienceScoreSummary
         -- The timestamp when the service was created.
         createdAt: number
         -- The timestamp when the service was last updated.
@@ -2216,6 +2462,62 @@ local record M
     record ListServicesOutput
         -- The list of service summaries.
         serviceSummaries: {ServiceSummary}
+        nextToken: string
+    end
+
+    record ListServiceScoreEventsInput
+        -- The ARN of the service to list score events for.
+        serviceArn: string
+        -- The start time for filtering events.
+        startTime: number
+        -- The end time for filtering events.
+        endTime: number
+        -- The maximum number of events to return, from 1 to 100. The default is 100.
+        maxResults: number
+        -- The token for the next page of results.
+        nextToken: string
+    end
+
+    -- Contains the title and description of a score event.
+    record ServiceScoreEventDetails
+        -- The title of the event.
+        title: string
+        -- The description of the event.
+        description: string
+    end
+
+    enum ServiceScoreEventType
+        "FAILURE_MODE_ASSESSMENT_COMPLETED"
+        "FAILURE_MODE_FINDING_CHANGED"
+        "TEST_RUN_COMPLETED"
+        "FAILURE_MODE_ASSESSMENT_RECENCY_THRESHOLD_CROSSED"
+        "SCORING_CONFIGURATION_CHANGED"
+    end
+
+    -- Contains a change in the resilience score of a service and its cause.
+    record ServiceScoreEvent
+        -- The unique identifier of the event.
+        eventId: string
+        -- The timestamp of the event.
+        timestamp: number
+        -- The ARN of the service the event belongs to.
+        serviceArn: string
+        -- The type of the event.
+        eventType: string
+        -- The score of the service before the change.
+        oldScore: number
+        -- The score of the service after the change.
+        newScore: number
+        -- The band of the score after the change.
+        band: string
+        -- The title and description of the event.
+        eventDetails: ServiceScoreEventDetails
+    end
+
+    record ListServiceScoreEventsOutput
+        -- The list of score events.
+        events: {ServiceScoreEvent}
+        -- The token for the next page of results.
         nextToken: string
     end
 
@@ -2561,6 +2863,8 @@ local record M
         serviceArn: string
         -- A human-readable reason for test run failure. Only present when the status is FAILED or ERROR.
         errorMessage: string
+        -- Reason code for a FAILED, FAILED_TO_COMPLETE, or ERROR run.
+        reasonCode: string
         -- Indicates whether the test run targets resources in a single AWS account or across multiple accounts.
         accountTargeting: string
     end
@@ -2814,6 +3118,22 @@ local record M
         -- The list of user journey summaries.
         userJourneySummaries: {UserJourneySummary}
         nextToken: string
+    end
+
+    record PutScoringConfigurationInput
+        -- The enablement status of scoring for your account.
+        status: string
+        -- The scope of the scoring configuration.
+        scope: string
+        -- The settings of the signals that contribute to the resilience score.
+        signals: ScoringSignals
+        -- The score thresholds that define the score bands.
+        scoreThresholds: ScoreThresholds
+    end
+
+    record PutScoringConfigurationOutput
+        -- The saved scoring configuration.
+        scoringConfiguration: ScoringConfiguration
     end
 
     record PutTestSourcesInput

@@ -8271,8 +8271,8 @@ local record M
         FirewallArn: string
         -- The status of the firewall for the VPC. Possible values:
         -- active: The firewall inspects traffic for the VPC.
-        -- disabling: AWS is removing the firewall from the VPC.
-        -- pending: AWS is setting up the firewall for the VPC. The firewall might not inspect traffic yet.
+        -- disabling: Amazon Web Services is removing the firewall from the VPC.
+        -- pending: Amazon Web Services is setting up the firewall for the VPC. The firewall might not inspect traffic yet.
         FirewallOnboardingStatus: string
         -- The mode of the firewall. Possible values:
         -- enforce: The firewall applies its policy to traffic.
@@ -25899,6 +25899,9 @@ local record M
         -- owner-id - The Amazon Web Services account ID of the owner. We recommend
         -- that you use the Owner request parameter instead of this
         -- filter.
+        -- owner-organization-path - The organization path of the owning account,
+        -- in the format of the aws:PrincipalOrgPaths condition key (for example,
+        -- o-123/r-xxx/ou-def/ou-abc/).
         -- platform - The platform. The only supported value is
         -- windows.
         -- product-code - The product code.
@@ -26024,6 +26027,16 @@ local record M
         SupportedInstanceTypes: {InstanceTypeItem}
         -- The instance types that the AMI does not support.
         UnsupportedInstanceTypes: {InstanceTypeItem}
+    end
+
+    -- The organization path of the account that owns an AMI, as it was when the AMI was
+    -- created.
+    record OwnerOrganizationPath
+        -- The organization path, in the format of the aws:PrincipalOrgPaths condition
+        -- key. The path starts with the organization ID and the root ID, followed by the organizational
+        -- units (OUs) from the root down to the account's parent, for example
+        -- o-123/r-xxx/ou-def/ou-abc/.
+        Path: string
     end
 
     enum DeviceType
@@ -26216,6 +26229,15 @@ local record M
         -- The instance type specification for the AMI, which defines which instance types are
         -- compatible with this image.
         InstanceTypeSpecification: InstanceTypeSpecification
+        -- The organization path of the account that owns the AMI, as it was when the AMI was
+        -- created, in the format of the aws:PrincipalOrgPaths condition key. When present,
+        -- the list contains one path. Amazon EC2 records the path when the owning account creates the AMI,
+        -- if the account's organization has image organization path stamping enabled in that Amazon Web Services
+        -- Region. The path doesn't change if the account later moves to another organizational unit or
+        -- organization, and Amazon EC2 doesn't add it to AMIs that already exist.
+        -- For more information, see Organization path on
+        -- AMIs in the Amazon EC2 User Guide.
+        OwnerOrganizationPaths: {OwnerOrganizationPath}
         -- The ID of the AMI.
         ImageId: string
         -- The location of the AMI.
@@ -26608,8 +26630,7 @@ local record M
         Operator: OperatorResponse
         -- The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         EbsCardIndex: number
-        -- The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone
-        -- volumes.
+        -- Reserved for future use.
         MultiAvailabilityZoneConfiguration: MultiAvailabilityZoneVolumeConfiguration
         -- A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes.
         -- Valid values:
@@ -28113,6 +28134,15 @@ local record M
         -- application-status.status - The application status of the instance
         -- (ok | impaired | initializing |
         -- insufficient-data | not-applicable).
+        -- performance-status.status - The performance status of the instance
+        -- (ok | impaired | initializing |
+        -- insufficient-data | not-applicable).
+        -- performance-status.impaired-since - The date and time when the
+        -- performance status became impaired (for example,
+        -- 2014-09-15T17:15:20.000Z).
+        -- performance-status.remediation - The recommended action to
+        -- remediate the impaired instance, if one is available (for example,
+        -- reboot).
         Filters: {Filter}
         -- When true, includes the health status for all instances. When
         -- false, includes the health status for running instances only.
@@ -36150,6 +36180,37 @@ local record M
         Output: boolean
     end
 
+    enum AwsOrganizationsFeature
+        "image-organization-path-stamping"
+    end
+
+    record DisableAwsOrganizationsFeatureInput
+        -- The feature to disable, for example
+        -- image-organization-path-stamping.
+        Feature: string
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is
+        -- DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record DisableAwsOrganizationsFeatureOutput
+        -- Returns true if the request succeeds; otherwise, it returns an error.
+        Return: boolean
+    end
+
+    record DisableAwsOrganizationsManagementInput
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is
+        -- DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record DisableAwsOrganizationsManagementOutput
+        -- Returns true if the request succeeds; otherwise, it returns an error.
+        Return: boolean
+    end
+
     record DisableCapacityManagerInput
         -- Checks whether you have the required permissions for the action, without actually making the request, and provides an error response.
         -- If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
@@ -36963,6 +37024,38 @@ local record M
     record EnableAwsNetworkPerformanceMetricSubscriptionOutput
         -- Indicates whether the subscribe action was successful.
         Output: boolean
+    end
+
+    record EnableAwsOrganizationsFeatureInput
+        -- The feature to enable, for example
+        -- image-organization-path-stamping.
+        Feature: string
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is
+        -- DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record EnableAwsOrganizationsFeatureOutput
+        -- Returns true if the request succeeds; otherwise, it returns an error.
+        Return: boolean
+    end
+
+    record EnableAwsOrganizationsManagementInput
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is
+        -- DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+        -- The features to enable in the specified Amazon Web Services Region when you turn on the integration.
+        -- Features that you pass here need no further enablement in that Region. To enable a
+        -- feature later in the same Region, use
+        -- EnableAwsOrganizationsFeature.
+        Features: {string}
+    end
+
+    record EnableAwsOrganizationsManagementOutput
+        -- Returns true if the request succeeds; otherwise, it returns an error.
+        Return: boolean
     end
 
     record EnableCapacityManagerInput
@@ -37819,6 +37912,11 @@ local record M
         -- aws-backup-vault: Allow AMIs created by Amazon Web Services Backup.
         -- 12-digit account ID: Allow AMIs created by this account. One or more account IDs can be
         -- specified.
+        -- Organization path: Allow AMIs whose owning account is in the specified
+        -- organization or organizational unit (OU). Use the format of the aws:PrincipalOrgPaths
+        -- condition key, for example o-123/* for an organization or
+        -- o-123/r-xxx/ou-def/ for an OU. An AMI matches only if it has an
+        -- organization path. For more information, see Allow AMIs by organization path in the Amazon EC2 User Guide.
         -- none: Allow AMIs created by your own account only.
         -- Maximum: 200 values
         ImageProviders: {string}
@@ -38002,6 +38100,28 @@ local record M
         DataResponses: {DataResponse}
         -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
         NextToken: string
+    end
+
+    record GetAwsOrganizationsFeatureStateInput
+        -- The feature to check, for example
+        -- image-organization-path-stamping.
+        Feature: string
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is
+        -- DryRunOperation. Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    enum AwsOrganizationsFeatureStateValue
+        "enabled"
+        "disabled"
+    end
+
+    record GetAwsOrganizationsFeatureStateOutput
+        -- The feature whose state is returned.
+        Feature: string
+        -- The state of the feature in the specified Amazon Web Services Region.
+        State: string
     end
 
     record GetCapacityManagerAttributesInput
@@ -45968,6 +46088,11 @@ local record M
         -- aws-backup-vault: Allow AMIs created by Amazon Web Services Backup.
         -- 12-digit account ID: Allow AMIs created by the specified accounts. One or more account IDs can be
         -- specified.
+        -- Organization path: Allow AMIs whose owning account is in the specified organization
+        -- or organizational unit (OU). Use the format of the aws:PrincipalOrgPaths
+        -- condition key, for example o-123/* for an organization or
+        -- o-123/r-xxx/ou-def/ for an OU. An AMI matches only if it has an
+        -- organization path. For more information, see Allow AMIs by organization path in the Amazon EC2 User Guide.
         -- none: Allow AMIs created by your own account only. When none is
         -- specified, no other values can be specified.
         -- Maximum: 200 values

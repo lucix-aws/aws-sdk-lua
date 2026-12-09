@@ -76,9 +76,18 @@ local record M
         Message: string
     end
 
+    enum ValidationExceptionReason
+        "SECRET_NOT_FOUND"
+        "CANNOT_ACCESS_SECRET"
+        "CANNOT_DECRYPT_SECRET"
+        "SECRET_HAS_INCORRECT_FORMAT"
+    end
+
     -- The request validation has failed. For details, see the accompanying error message.
     record ValidationException
         Message: string
+        -- The reason that the validation failed. This field is present only when the failure has a specific reason. Valid values: SECRET_NOT_FOUND – The secret with the specified Amazon Resource Name (ARN) does not exist, or it is in a different Region. CANNOT_ACCESS_SECRET – The resource policy of the secret does not allow access to the secret. CANNOT_DECRYPT_SECRET – The KMS key of the secret cannot decrypt the secret. SECRET_HAS_INCORRECT_FORMAT – The content of the secret is in a format that Amazon SES does not understand.
+        Reason: string
     end
 
     record DeleteAddonInstanceInput
@@ -260,6 +269,22 @@ local record M
         NextToken: string
     end
 
+    -- The Amazon Bedrock AgentCore harness that generates the reply.
+    record AgentCoreHarnessReplyEngine
+        -- The Amazon Resource Name (ARN) of the AgentCore harness that generates the reply.
+        AgentHarnessArn: string
+        -- The name of the AgentCore harness endpoint. AgentCore uses DEFAULT when you omit this value.
+        HarnessQualifier: string
+    end
+
+    -- The Amazon Bedrock AgentCore Runtime that generates the reply.
+    record AgentCoreRuntimeReplyEngine
+        -- The Amazon Resource Name (ARN) of the AgentCore Runtime that generates the reply.
+        AgentRuntimeArn: string
+        -- The name of the AgentCore Runtime endpoint. AgentCore uses DEFAULT when you omit this value.
+        RuntimeQualifier: string
+    end
+
     -- The result of an analysis can be used in conditions to trigger actions. Analyses can inspect the email content and report a certain aspect of the email.
     record Analysis
         -- The Amazon Resource Name (ARN) of an Add On.
@@ -321,6 +346,10 @@ local record M
         "FROM"
         "CC"
         "SUBJECT"
+        "MESSAGE_ID"
+        "IN_REPLY_TO"
+        "REFERENCES"
+        "REPLY_TO"
         "ENVELOPE_TO"
         "ENVELOPE_FROM"
     end
@@ -359,6 +388,38 @@ local record M
         Include: {ArchiveFilterCondition}
         -- The filter conditions for emails to exclude.
         Unless: {ArchiveFilterCondition}
+    end
+
+    enum ArchiveThreadLinkState
+        "ROOT"
+        "LINKED"
+        "UNLINKED"
+        "CONFLICT"
+    end
+
+    -- Contains information about one archived message in a thread, including its identifier, timestamp, and link state.
+    record ArchiveThreadMessage
+        -- The archived message ID of the entry. You can use this ID with GetArchiveMessage and GetArchiveMessageContent.
+        ArchivedMessageId: string
+        -- The archived message ID of the parent entry. This member is present only when LinkState is LINKED. When the thread Status is TRUNCATED, the parent can be outside Messages.
+        ParentArchivedMessageId: string
+        -- The time that orders the entry in the thread.
+        ReceivedTimestamp: number
+        -- How the entry relates to its parent entry in the thread. This is a logical parent-child relationship, not a hyperlink. Valid values: ROOT – The entry has no parent. LINKED – Exactly one entry of the thread is the parent. UNLINKED – The entry has a parent, but no entry of the thread is that parent. CONFLICT – The entry has a parent, and more than one entry of the thread matches it.
+        LinkState: string
+    end
+
+    enum ArchiveThreadStatus
+        "COMPLETE"
+        "TRUNCATED"
+    end
+
+    -- Contains the archived messages that belong to one conversation in one archive, along with status information about completeness.
+    record ArchiveMessageThread
+        -- Specifies whether Messages holds every archived message of the conversation. Valid values: COMPLETE – Messages holds every archived message of the conversation. TRUNCATED – The conversation has more archived messages than Messages holds.
+        Status: string
+        -- The entries of the thread, ordered by ReceivedTimestamp and then by ArchivedMessageId. When Status is TRUNCATED, this list holds at most 100 consecutive entries around the requested message.
+        Messages: {ArchiveThreadMessage}
     end
 
     enum RetentionPeriod
@@ -730,6 +791,38 @@ local record M
         ReplaceWith: {string}
     end
 
+    -- The Amazon Web Services Lambda function that generates the reply.
+    record LambdaReplyEngine
+        -- The Amazon Resource Name (ARN) of the Lambda function to invoke.
+        FunctionArn: string
+    end
+
+    -- The engine that generates the reply. You must specify exactly one member.
+    record ReplyEngine
+        -- An Amazon Web Services Lambda function that generates the reply.
+        Lambda: LambdaReplyEngine
+        -- An Amazon Bedrock AgentCore Runtime that generates the reply.
+        AgentCoreRuntime: AgentCoreRuntimeReplyEngine
+        -- An Amazon Bedrock AgentCore harness that generates the reply.
+        AgentCoreHarness: AgentCoreHarnessReplyEngine
+    end
+
+    -- The action to reply to the sender of the email. When executed, this action sends the email to the engine that you specify. The engine generates the reply, or tells the action not to send a reply. The action sends the reply with Amazon SES. The action does not send a reply if the sender of the email is not authenticated, or if the email is an automatic message, such as a bulk or auto-submitted email. A rule can have one Reply action. A rule set can have up to 10 Reply actions.
+    record ReplyAction
+        -- A policy that states what to do in the case of failure. The action will fail if there are configuration errors. For example, the engine no longer exists.
+        ActionFailurePolicy: string
+        -- The Amazon Resource Name (ARN) of the IAM role to use to invoke the engine and to send the reply.
+        RoleArn: string
+        -- The engine that generates the reply.
+        Engine: ReplyEngine
+        -- The email address that the reply is sent from. You can include a display name. For example, Example Support <support@example.com>. The value can have a maximum of 998 characters and cannot contain carriage returns or line feeds.
+        FromEmailAddress: string
+        -- The maximum time in minutes that the email processing can be retried if the reply fails. The maximum value is 2160 minutes (36 hours).
+        RetryTimeMinutes: number
+        -- The name of the Amazon SES configuration set to use when sending the reply.
+        ConfigurationSetName: string
+    end
+
     -- Sends the email to the internet using the ses:SendRawEmail API.
     record SendAction
         -- A policy that states what to do in the case of failure. The action will fail if there are configuration errors. For example, the caller does not have the permissions to call the sendRawEmail API.
@@ -778,6 +871,8 @@ local record M
         Bounce: BounceAction
         -- This action invokes an Amazon Web Services Lambda function to process the email.
         InvokeLambda: InvokeLambdaAction
+        -- This action sends a reply to the sender of the email. An engine that you specify generates the reply. The engine is an Amazon Web Services Lambda function or an Amazon Bedrock AgentCore Runtime.
+        Reply: ReplyAction
     end
 
     enum RuleBooleanEmailAttribute
@@ -797,7 +892,7 @@ local record M
 
     -- The structure type for a boolean condition that provides the address lists and address list attribute to evaluate.
     record RuleIsInAddressList
-        -- The email attribute that needs to be evaluated against the address list.
+        -- The email attribute that needs to be evaluated against the address list. RECIPIENT checks each envelope recipient separately. TO and CC check the message headers, which are the same for every recipient, so the condition is true for all recipients if any header address is on the address list.
         Attribute: string
         -- The address lists that will be used for evaluation.
         AddressLists: {string}
@@ -1002,7 +1097,7 @@ local record M
         DmarcExpression: RuleDmarcExpression
     end
 
-    -- A rule contains conditions, "unless conditions" and actions. For each envelope recipient of an email, if all conditions match and none of the "unless conditions" match, then all of the actions are executed sequentially. If no conditions are provided, the rule always applies and the actions are implicitly executed. If only "unless conditions" are provided, the rule applies if the email does not match the evaluation of the "unless conditions".
+    -- A rule contains conditions, "unless conditions" and actions. For each envelope recipient of an email, if all conditions match and none of the "unless conditions" match, then all of the actions are executed sequentially. Conditions on TO or CC check the message headers, which are the same for every recipient; use RECIPIENT to evaluate each recipient separately. If no conditions are provided, the rule always applies and the actions are implicitly executed. If only "unless conditions" are provided, the rule applies if the email does not match the evaluation of the "unless conditions".
     record Rule
         -- The user-friendly name of the rule.
         Name: string
@@ -1419,6 +1514,8 @@ local record M
         Metadata: Metadata
         -- The SMTP envelope information of the email.
         Envelope: Envelope
+        -- The conversation of the message in this archive. This member is absent when the message has no conversation.
+        Thread: ArchiveMessageThread
     end
 
     -- The request to get the textual content of a specific email message stored in an archive.
@@ -1515,6 +1612,10 @@ local record M
         ReceivedHeaders: {string}
         -- The email message ID this is a reply to.
         InReplyTo: string
+        -- The email addresses in the Reply-To header. The list has at most 100 entries.
+        ReplyTo: {string}
+        -- The message IDs in the References header. The list has at most 100 entries.
+        References: {string}
         -- The user agent that sent the email.
         XMailer: string
         -- The original user agent that sent the email.
@@ -1732,6 +1833,10 @@ local record M
         Type: string
         -- The DNS A Record that identifies your ingress endpoint. Configure your DNS Mail Exchange (MX) record with this value to route emails to Mail Manager.
         ARecord: string
+        -- The identifier of the rule set resource associated with the ingress endpoint.
+        RuleSetId: string
+        -- The identifier of the traffic policy resource associated with the ingress endpoint.
+        TrafficPolicyId: string
     end
 
     record ListIngressPointsInput
@@ -1883,7 +1988,13 @@ local record M
         NextToken: string
     end
 
+    enum RuleSetFilterKey
+        "CONTAINS_ACTION_TYPE"
+    end
+
     record ListRuleSetsInput
+        -- The filters to apply to the list. Each key is a filter name and each value is a filter value. The only supported key is CONTAINS_ACTION_TYPE. For example, the key CONTAINS_ACTION_TYPE with the value REPLY returns only the rule sets that contain at least one Reply action.
+        Filter: {string : string}
         -- If you received a pagination token from a previous call to this API, you can provide it here to continue paginating through the next page of results.
         NextToken: string
         -- The maximum number of rule set resources that are returned per call. You can use NextToken to obtain further rule sets.

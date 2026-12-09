@@ -33,7 +33,7 @@ local record M
     end
 
     record AddLayerVersionPermissionInput
-        -- The name or Amazon Resource Name (ARN) of the layer.
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
         LayerName: string
         -- The version number.
         VersionNumber: number
@@ -4173,6 +4173,107 @@ local record M
         RevisionId: string
     end
 
+    record CreateLayerInput
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
+        LayerName: string
+        -- A description of the layer.
+        Description: string
+        -- A list of tags to apply to the layer.
+        Tags: {string : string}
+    end
+
+    enum LayerLastUpdateStatusReasonCode
+        "InternalError"
+    end
+
+    enum LayerState
+        "Active"
+        "Deleting"
+        "Failed"
+        "Pending"
+    end
+
+    enum LayerStateReasonCode
+        "InternalError"
+    end
+
+    record CreateLayerOutput
+        -- The name of the layer.
+        LayerName: string
+        -- The ARN of the layer.
+        LayerArn: string
+        -- The description of the layer.
+        Description: string
+        -- The current state of the layer. Possible values are Pending, Active, Failed, and Deleting.
+        State: string
+        -- The date and time that the layer was last modified.
+        LastModified: string
+        -- The reason for the layer's current state. You get this value only when State is Failed.
+        StateReason: string
+        -- The reason code for the layer's current state. You get this value only when State is Failed.
+        StateReasonCode: string
+        -- The status of the last update to the layer. CreateLayer doesn't return this value.
+        LastUpdateStatus: string
+        -- The reason for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+        LastUpdateStatusReason: string
+        -- The reason code for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+        LastUpdateStatusReasonCode: string
+    end
+
+    record DeleteLayerInput
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
+        LayerName: string
+    end
+
+    record DeleteLayerOutput
+        -- The name of the layer.
+        LayerName: string
+        -- The ARN of the layer.
+        LayerArn: string
+        -- The description of the layer.
+        Description: string
+        -- The current state of the layer. Possible values are Pending, Active, Failed, and Deleting.
+        State: string
+        -- The date and time that the layer was last modified.
+        LastModified: string
+    end
+
+    record GetLayerInput
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
+        LayerName: string
+    end
+
+    record GetLayerOutput
+        -- The name of the layer.
+        LayerName: string
+        -- The ARN of the layer.
+        LayerArn: string
+        -- The description of the layer.
+        Description: string
+        -- The current state of the layer. Possible values are Pending, Active, Failed, and Deleting.
+        State: string
+        -- The date and time that the layer was last modified.
+        LastModified: string
+        -- The reason for the layer's current state. You get this value only when State is Failed.
+        StateReason: string
+        -- The reason code for the layer's current state. You get this value only when State is Failed.
+        StateReasonCode: string
+        -- The status of the last update to the layer.
+        LastUpdateStatus: string
+        -- The reason for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+        LastUpdateStatusReason: string
+        -- The reason code for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+        LastUpdateStatusReasonCode: string
+    end
+
+    enum LayerStateFilter
+        "None"
+        "Active"
+        "Deleting"
+        "Failed"
+        "Pending"
+    end
+
     record ListLayersInput
         -- The compatible instruction set architecture.
         CompatibleArchitecture: string
@@ -4182,6 +4283,8 @@ local record M
         Marker: string
         -- The maximum number of layers to return.
         MaxItems: number
+        -- Filters the list by layer state. Use None to list only layers that have versions but no layer resource. If you don't specify a state, the list includes every layer, including layers that have versions but no layer resource.
+        States: {string}
     end
 
     -- Details about a version of an Lambda layer.
@@ -4208,7 +4311,11 @@ local record M
         LayerName: string
         -- The Amazon Resource Name (ARN) of the function layer.
         LayerArn: string
-        -- The newest version of the layer.
+        -- The description of the layer. Not returned for layer versions that have no parent layer.
+        Description: string
+        -- The current state of the layer. Possible values are Pending, Active, Failed, and Deleting. Not returned for layer versions that have no parent layer.
+        State: string
+        -- The newest version of the layer. Not returned when the layer has no versions or is in the Deleting state.
         LatestMatchingVersion: LayerVersionsListItem
     end
 
@@ -4219,8 +4326,38 @@ local record M
         Layers: {LayersListItem}
     end
 
+    record UpdateLayerInput
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
+        LayerName: string
+        -- A description of the layer. If you don't specify a description, Lambda keeps the current one. To remove the description, specify an empty string.
+        Description: string
+    end
+
+    record UpdateLayerOutput
+        -- The name of the layer.
+        LayerName: string
+        -- The ARN of the layer.
+        LayerArn: string
+        -- The description of the layer.
+        Description: string
+        -- The current state of the layer. Possible values are Pending, Active, Failed, and Deleting.
+        State: string
+        -- The date and time that the layer was last modified.
+        LastModified: string
+        -- The reason for the layer's current state. You get this value only when State is Failed.
+        StateReason: string
+        -- The reason code for the layer's current state. You get this value only when State is Failed.
+        StateReasonCode: string
+        -- The status of the last update to the layer.
+        LastUpdateStatus: string
+        -- The reason for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+        LastUpdateStatusReason: string
+        -- The reason code for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+        LastUpdateStatusReasonCode: string
+    end
+
     record DeleteLayerVersionInput
-        -- The name or Amazon Resource Name (ARN) of the layer.
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
         LayerName: string
         -- The version number.
         VersionNumber: number
@@ -4230,7 +4367,7 @@ local record M
     end
 
     record GetLayerVersionInput
-        -- The name or Amazon Resource Name (ARN) of the layer.
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
         LayerName: string
         -- The version number.
         VersionNumber: number
@@ -4300,7 +4437,7 @@ local record M
     end
 
     record GetLayerVersionPolicyInput
-        -- The name or Amazon Resource Name (ARN) of the layer.
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
         LayerName: string
         -- The version number.
         VersionNumber: number
@@ -4318,7 +4455,7 @@ local record M
         CompatibleArchitecture: string
         -- A runtime identifier. The following list includes deprecated runtimes. For more information, see Runtime use after deprecation. For a list of all currently supported runtimes, see Supported runtimes.
         CompatibleRuntime: string
-        -- The name or Amazon Resource Name (ARN) of the layer.
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
         LayerName: string
         -- A pagination token returned by a previous call.
         Marker: string
@@ -4348,7 +4485,7 @@ local record M
     end
 
     record PublishLayerVersionInput
-        -- The name or Amazon Resource Name (ARN) of the layer.
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
         LayerName: string
         -- The description of the version.
         Description: string
@@ -4384,7 +4521,7 @@ local record M
     end
 
     record RemoveLayerVersionPermissionInput
-        -- The name or Amazon Resource Name (ARN) of the layer.
+        -- The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
         LayerName: string
         -- The version number.
         VersionNumber: number
@@ -4427,12 +4564,12 @@ local record M
     end
 
     record ListTagsInput
-        -- The resource's Amazon Resource Name (ARN). Note: Lambda does not support adding tags to function aliases or versions.
+        -- The resource's Amazon Resource Name (ARN). Note: Lambda does not support tags on versions or aliases, for example function versions or function aliases.
         Resource: string
     end
 
     record ListTagsOutput
-        -- The function's tags.
+        -- The resource's tags.
         Tags: {string : string}
     end
 
@@ -4590,7 +4727,7 @@ local record M
     end
 
     record TagResourceInput
-        -- The resource's Amazon Resource Name (ARN).
+        -- The resource's Amazon Resource Name (ARN). Note: Lambda does not support adding tags to versions or aliases, for example function versions or function aliases.
         Resource: string
         -- A list of tags to apply to the resource.
         Tags: {string : string}
@@ -4600,7 +4737,7 @@ local record M
     end
 
     record UntagResourceInput
-        -- The resource's Amazon Resource Name (ARN).
+        -- The resource's Amazon Resource Name (ARN). Note: Lambda does not support removing tags from versions or aliases, for example function versions or function aliases.
         Resource: string
         -- A list of tag keys to remove from the resource.
         TagKeys: {string}

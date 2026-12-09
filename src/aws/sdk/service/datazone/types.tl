@@ -124,6 +124,14 @@ local record M
         assetPermissions: {AssetPermission}
     end
 
+    -- The Amazon Web Services account and Region in which a subscription grant is fulfilled. If you don't specify a location, the grant is fulfilled in place, in the same account and Region as the published resource.
+    record SubscribedLocation
+        -- The ID of the Amazon Web Services account in which the subscription grant is fulfilled.
+        accountId: string
+        -- The Amazon Web Services Region in which the subscription grant is fulfilled.
+        region: string
+    end
+
     -- The details of a metadata form.
     record FormOutput
         -- The name of the metadata form.
@@ -335,6 +343,8 @@ local record M
         existingSubscriptionId: string
         -- The metadata form in the subscription request.
         metadataForms: {FormOutput}
+        -- The default location in which subscription grants for this subscription request are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     -- The request has exceeded the specified service quota.
@@ -1798,6 +1808,8 @@ local record M
         subscriptionRequestId: string
         -- Specifies whether the permissions to the asset are retained after the subscription is cancelled.
         retainPermissions: boolean
+        -- The default location in which grants for this subscription are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     -- The information about a cell in a notebook run in Amazon SageMaker Unified Studio.
@@ -4497,6 +4509,42 @@ local record M
         listing: ListingRevisionInput
     end
 
+    -- The details of the subscribed group.
+    record SubscribedGroupInput
+        -- The ID of the subscribed group.
+        identifier: string
+    end
+
+    -- The details of the subscribed IAM principal.
+    record SubscribedIamPrincipalInput
+        -- The ARN of the subscribed IAM principal.
+        identifier: string
+    end
+
+    -- The project that is to be given a subscription grant.
+    record SubscribedProjectInput
+        -- The identifier of the project that is to be given a subscription grant.
+        identifier: string
+    end
+
+    -- The subscribed user.
+    record SubscribedUserInput
+        -- The ID of the subscribed user.
+        identifier: string
+    end
+
+    -- The principal that is to be given a subscriptiong grant.
+    record SubscribedPrincipalInput
+        -- The project that is to be given a subscription grant.
+        project: SubscribedProjectInput
+        -- The subscribed user.
+        user: SubscribedUserInput
+        -- The subscribed group.
+        group: SubscribedGroupInput
+        -- The subscribed IAM principal.
+        iam: SubscribedIamPrincipalInput
+    end
+
     record CreateSubscriptionGrantInput
         -- The ID of the Amazon DataZone domain in which the subscription grant is created.
         domainIdentifier: string
@@ -4510,6 +4558,10 @@ local record M
         assetTargetNames: {AssetTargetNameMap}
         -- A unique, case-sensitive identifier that is provided to ensure the idempotency of the request.
         clientToken: string
+        -- The principal to which the subscription grant is given.
+        subscribedPrincipal: SubscribedPrincipalInput
+        -- The location in which the subscription grant is fulfilled. If you don't specify a location, the grant is fulfilled in place, in the same account and Region as the published resource. If you specify a location, you must provide both the account ID and the Region.
+        subscribedLocation: SubscribedLocation
     end
 
     -- Specifies the error message that is returned if the operation cannot be successfully completed.
@@ -4598,6 +4650,10 @@ local record M
         status: string
         -- The assets for which the subscription grant is created.
         assets: {SubscribedAsset}
+        -- The principal that has the subscription grant.
+        subscribedPrincipal: SubscribedPrincipal
+        -- The location in which the subscription grant is fulfilled.
+        subscribedLocation: SubscribedLocation
         -- The identifier of the subscription grant.
         subscriptionId: string
     end
@@ -4606,42 +4662,6 @@ local record M
     record SubscribedListingInput
         -- The identifier of the published asset for which the subscription grant is to be created.
         identifier: string
-    end
-
-    -- The details of the subscribed group.
-    record SubscribedGroupInput
-        -- The ID of the subscribed group.
-        identifier: string
-    end
-
-    -- The details of the subscribed IAM principal.
-    record SubscribedIamPrincipalInput
-        -- The ARN of the subscribed IAM principal.
-        identifier: string
-    end
-
-    -- The project that is to be given a subscription grant.
-    record SubscribedProjectInput
-        -- The identifier of the project that is to be given a subscription grant.
-        identifier: string
-    end
-
-    -- The subscribed user.
-    record SubscribedUserInput
-        -- The ID of the subscribed user.
-        identifier: string
-    end
-
-    -- The principal that is to be given a subscriptiong grant.
-    record SubscribedPrincipalInput
-        -- The project that is to be given a subscription grant.
-        project: SubscribedProjectInput
-        -- The subscribed user.
-        user: SubscribedUserInput
-        -- The subscribed group.
-        group: SubscribedGroupInput
-        -- The subscribed IAM principal.
-        iam: SubscribedIamPrincipalInput
     end
 
     record CreateSubscriptionRequestInput
@@ -4661,6 +4681,8 @@ local record M
         assetPermissions: {AssetPermission}
         -- The asset scopes of the subscription request.
         assetScopes: {AcceptedAssetScope}
+        -- The default location in which subscription grants for this subscription request are fulfilled. If you don't specify a location, grants are fulfilled in place, in the same account and Region as the published resource.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     record CreateSubscriptionRequestOutput
@@ -4692,6 +4714,8 @@ local record M
         existingSubscriptionId: string
         -- The metadata form included in the subscription request.
         metadataForms: {FormOutput}
+        -- The default location in which subscription grants for this subscription request are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     enum SubscriptionGrantCreationMode
@@ -5635,6 +5659,10 @@ local record M
         status: string
         -- The assets for which the subsctiption grant that is deleted gave access.
         assets: {SubscribedAsset}
+        -- The principal that has the subscription grant.
+        subscribedPrincipal: SubscribedPrincipal
+        -- The location in which the subscription grant is fulfilled.
+        subscribedLocation: SubscribedLocation
         -- The identifier of the subsctiption whose subscription grant is to be deleted.
         subscriptionId: string
     end
@@ -6795,6 +6823,8 @@ local record M
         subscriptionRequestId: string
         -- The retain permissions of the subscription.
         retainPermissions: boolean
+        -- The default location in which grants for this subscription are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     record GetSubscriptionGrantInput
@@ -6827,6 +6857,10 @@ local record M
         status: string
         -- The assets for which the subscription grant is created.
         assets: {SubscribedAsset}
+        -- The principal that has the subscription grant.
+        subscribedPrincipal: SubscribedPrincipal
+        -- The location in which the subscription grant is fulfilled.
+        subscribedLocation: SubscribedLocation
         -- The identifier of the subscription.
         subscriptionId: string
     end
@@ -6867,6 +6901,8 @@ local record M
         existingSubscriptionId: string
         -- The metadata forms included in the subscription request.
         metadataForms: {FormOutput}
+        -- The default location in which subscription grants for this subscription request are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     record GetSubscriptionTargetInput
@@ -8094,6 +8130,8 @@ local record M
         owningUserId: string
         -- The ID of the owning group.
         owningGroupId: string
+        -- The identifier of the user who submitted the originating subscription request. Use this parameter to list subscription grants that the caller submitted, either for themselves or on behalf of a group.
+        requesterId: string
         -- Specifies the way of sorting the results of this action.
         sortBy: string
         -- Specifies the sort order of this action.
@@ -8128,6 +8166,10 @@ local record M
         status: string
         -- The assets included in the subscription grant.
         assets: {SubscribedAsset}
+        -- The principal that has the subscription grant.
+        subscribedPrincipal: SubscribedPrincipal
+        -- The location in which the subscription grant is fulfilled.
+        subscribedLocation: SubscribedLocation
         -- The ID of the subscription.
         subscriptionId: string
     end
@@ -8156,6 +8198,8 @@ local record M
         owningUserId: string
         -- The ID of the owning group.
         owningGroupId: string
+        -- The identifier of the user who submitted the originating subscription request. Use this parameter to list subscription requests that the caller submitted, either for themselves or on behalf of a group.
+        requesterId: string
         -- Specifies the way to sort the results of this action.
         sortBy: string
         -- Specifies the sort order for the results of this action.
@@ -8206,6 +8250,8 @@ local record M
         existingSubscriptionId: string
         -- The summary of the metadata forms.
         metadataFormsSummary: {MetadataFormSummary}
+        -- The default location in which subscription grants for this subscription request are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     record ListSubscriptionRequestsOutput
@@ -8234,6 +8280,8 @@ local record M
         owningGroupId: string
         -- The identifier of the project for the subscription's approver.
         approverProjectId: string
+        -- The identifier of the user who submitted the originating subscription request. Use this parameter to list subscriptions that the caller submitted, either for themselves or on behalf of a group.
+        requesterId: string
         -- Specifies the way in which the results of this action are to be sorted.
         sortBy: string
         -- Specifies the sort order for the results of this action.
@@ -8268,6 +8316,8 @@ local record M
         subscriptionRequestId: string
         -- The retain permissions included in the subscription.
         retainPermissions: boolean
+        -- The default location in which grants for this subscription are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     record ListSubscriptionsOutput
@@ -9294,6 +9344,8 @@ local record M
         existingSubscriptionId: string
         -- Metadata forms included in the subscription request.
         metadataForms: {FormOutput}
+        -- The default location in which subscription grants for this subscription request are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     record RemoveEntityOwnerInput
@@ -9364,6 +9416,8 @@ local record M
         subscriptionRequestId: string
         -- Specifies whether permissions are retained when the subscription is revoked.
         retainPermissions: boolean
+        -- The default location in which grants for this subscription are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     record DeleteRuleInput
@@ -10427,6 +10481,10 @@ local record M
         status: string
         -- The details of the asset for which the subscription grant is created.
         assets: {SubscribedAsset}
+        -- The principal that has the subscription grant.
+        subscribedPrincipal: SubscribedPrincipal
+        -- The location in which the subscription grant is fulfilled.
+        subscribedLocation: SubscribedLocation
         -- The identifier of the subscription.
         subscriptionId: string
     end
@@ -10469,6 +10527,8 @@ local record M
         existingSubscriptionId: string
         -- Metadata forms included in the subscription request.
         metadataForms: {FormOutput}
+        -- The default location in which subscription grants for this subscription request are fulfilled.
+        defaultSubscribedLocation: SubscribedLocation
     end
 
     record UpdateSubscriptionTargetInput

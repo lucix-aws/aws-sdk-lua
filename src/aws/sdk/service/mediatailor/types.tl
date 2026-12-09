@@ -171,6 +171,20 @@ local record M
         StartOffsetMillis: number
     end
 
+    -- Configuration for SCTE-35 segmentation descriptors with a segmentation_type_id of 0x10 (program start) and 0x11 (program end). Both SegmentationUpidType and SegmentationUpid are required.
+    record ProgramStartEndMarkers
+        -- An integer from 0 to 17 that identifies the format of the Unique Program Identifier (UPID), as defined in Table 20 of the SCTE-35 specification. If you specify 0 (not used), SegmentationUpid must be an empty string.
+        SegmentationUpidType: number
+        -- The Unique Program Identifier (UPID) value in the SCTE-35 segmentation descriptor. The format depends on SegmentationUpidType. The value can be up to 255 bytes and can contain only printable ASCII characters. If SegmentationUpidType is 0, specify an empty string.
+        SegmentationUpid: string
+    end
+
+    -- Container for SCTE-35 marker configuration on a program or alternate media item. Markers are emitted only when ProgramStartEndMarkers is specified.
+    record Scte35Markers
+        -- The configuration for program start and end boundary markers. When specified, Channel Assembly emits SCTE-35 segmentation descriptors with a segmentation_type_id of 0x10 (program start) and 0x11 (program end) at the content boundaries.
+        ProgramStartEndMarkers: ProgramStartEndMarkers
+    end
+
     -- A playlist of media (VOD and/or live) to be played instead of the default media on a particular program.
     record AlternateMedia
         -- The name of the source location for alternateMedia.
@@ -186,6 +200,8 @@ local record M
         AdBreaks: {AdBreak}
         -- The duration of the alternateMedia in milliseconds.
         DurationMillis: number
+        -- The SCTE-35 marker configuration for this alternate media item. Configured independently of the parent program's markers.
+        Scte35Markers: Scte35Markers
     end
 
     -- An AudienceMedia object contains an Audience and a list of AlternateMedia.
@@ -1023,6 +1039,8 @@ local record M
         VodSourceName: string
         -- The list of audiences defined in ScheduleEntry.
         Audiences: {string}
+        -- The SCTE-35 marker configuration for the program in this schedule entry, if configured.
+        Scte35Markers: Scte35Markers
     end
 
     -- The segment delivery configuration settings.
@@ -1361,6 +1379,8 @@ local record M
         VodSourceName: string
         -- The list of AudienceMedia defined in program.
         AudienceMedia: {AudienceMedia}
+        -- The SCTE-35 marker configuration for the program. To emit program start and end boundary markers in the output manifests, specify ProgramStartEndMarkers. To disable markers, omit Scte35Markers or include it without ProgramStartEndMarkers.
+        Scte35Markers: Scte35Markers
         -- The tags to assign to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see Tagging AWS Elemental MediaTailor Resources.
         Tags: {string : string}
     end
@@ -1390,6 +1410,8 @@ local record M
         DurationMillis: number
         -- The list of AudienceMedia defined in program.
         AudienceMedia: {AudienceMedia}
+        -- The SCTE-35 marker configuration for the program, if configured.
+        Scte35Markers: Scte35Markers
         -- The tags assigned to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see Tagging AWS Elemental MediaTailor Resources.
         Tags: {string : string}
     end
@@ -1436,6 +1458,8 @@ local record M
         DurationMillis: number
         -- The list of AudienceMedia defined in program.
         AudienceMedia: {AudienceMedia}
+        -- The SCTE-35 marker configuration for the program, if configured.
+        Scte35Markers: Scte35Markers
         -- The tags assigned to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see Tagging AWS Elemental MediaTailor Resources.
         Tags: {string : string}
     end
@@ -1467,6 +1491,8 @@ local record M
         ScheduleConfiguration: UpdateProgramScheduleConfiguration
         -- The list of AudienceMedia defined in program.
         AudienceMedia: {AudienceMedia}
+        -- The SCTE-35 marker configuration for the program. To emit program start and end boundary markers in the output manifests, specify ProgramStartEndMarkers. Omitting Scte35Markers removes any existing marker configuration from the program.
+        Scte35Markers: Scte35Markers
     end
 
     record UpdateProgramOutput
@@ -1494,6 +1520,8 @@ local record M
         ScheduledStartTime: number
         -- The list of AudienceMedia defined in program.
         AudienceMedia: {AudienceMedia}
+        -- The SCTE-35 marker configuration for the program, if configured.
+        Scte35Markers: Scte35Markers
         -- The tags assigned to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see Tagging AWS Elemental MediaTailor Resources.
         Tags: {string : string}
     end

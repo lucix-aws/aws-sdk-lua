@@ -187,6 +187,7 @@ local record M
         "i7i.metal-48xl"
         "r7i.metal-24xl"
         "r7i.metal-48xl"
+        "i7ie.metal-24xl"
     end
 
     -- An object that represents a host. You cannot use dedicatedHostId and placementGroupId together in the same HostInfoForCreateobject. This results in a ValidationException response.

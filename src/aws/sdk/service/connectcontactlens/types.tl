@@ -85,6 +85,51 @@ local record M
         ListFilter: RealTimeContactAnalysisSegmentsFilter
     end
 
+    enum AutomatedInteractionSummaryFailureCode
+        "QUOTA_EXCEEDED"
+        "INSUFFICIENT_CONVERSATION_CONTENT"
+        "FAILED_SAFETY_GUIDELINES"
+        "INVALID_ANALYSIS_CONFIGURATION"
+        "INTERNAL_ERROR"
+        "CRIS_ONLY_FEATURE"
+    end
+
+    enum AutomatedInteractionSummaryStatus
+        "FAILED"
+        "COMPLETED"
+    end
+
+    -- Information about the automated interaction summary. This summary describes the
+    -- self-service part of the contact, such as the customer's interaction with an
+    -- interactive voice response (IVR) system, before the contact reaches an agent.
+    record AutomatedInteractionSummary
+        -- The content of the summary.
+        Content: string
+        -- Whether the summary was successfully COMPLETED or FAILED to be generated.
+        Status: string
+        -- If the summary failed to be generated, one of the following failure codes
+        -- occurs:
+        -- QUOTA_EXCEEDED: The number of concurrent analytics jobs reached
+        -- your service quota.
+        -- INSUFFICIENT_CONVERSATION_CONTENT: The automated interaction did
+        -- not have enough content to generate a summary.
+        -- FAILED_SAFETY_GUIDELINES: The generated summary cannot be
+        -- provided because it failed to meet system safety guidelines.
+        -- INVALID_ANALYSIS_CONFIGURATION: This code occurs when, for
+        -- example, you're using a language that isn't supported by generative AI-powered
+        -- summaries.
+        -- INTERNAL_ERROR: Internal system error.
+        -- CRIS_ONLY_FEATURE: The summary requires cross-Region
+        -- inference, which is not enabled for your instance.
+        FailureCode: string
+    end
+
+    enum InteractionStage
+        "AUTOMATED_INTERACTION"
+        "AGENT_INTERACTION"
+        "AFTER_CONTACT_WORK"
+    end
+
     -- The section of the contact audio where a match was detected.
     record PointOfInterest
         -- The beginning offset (in milliseconds) where the match was detected.
@@ -108,6 +153,14 @@ local record M
         MatchedCategories: {string}
         -- The category rule that was matched and when it occurred in the transcript.
         MatchedDetails: {string : CategoryDetails}
+        -- The stage of the contact in which the categories matched. The value is one of
+        -- the following:
+        -- AGENT_INTERACTION: The part of the contact after an agent
+        -- joins and before the contact disconnects or the agent starts after
+        -- contact work (ACW).
+        -- AFTER_CONTACT_WORK: After contact work (ACW), after the
+        -- conversation with the agent ends.
+        InteractionStage: string
     end
 
     -- An individual value extracted from the conversation, including its content and the
@@ -152,6 +205,11 @@ local record M
         -- MAX_PACKAGE_FEATURE_ONLY: Information extraction is only available
         -- in Amazon Connect Customer instances.
         FailureCode: string
+        -- The stage of the contact from which the information was extracted. For
+        -- extracted information, the value is AGENT_INTERACTION: the part of
+        -- the contact after an agent joins and before the contact disconnects or the agent
+        -- starts after contact work (ACW).
+        InteractionStage: string
     end
 
     enum PostContactSummaryFailureCode
@@ -160,6 +218,7 @@ local record M
         "FAILED_SAFETY_GUIDELINES"
         "INVALID_ANALYSIS_CONFIGURATION"
         "INTERNAL_ERROR"
+        "CRIS_ONLY_FEATURE"
     end
 
     enum PostContactSummaryStatus
@@ -186,7 +245,14 @@ local record M
         -- example, you're using a language that isn't supported by generative AI-powered post-contact
         -- summaries.
         -- INTERNAL_ERROR: Internal system error.
+        -- CRIS_ONLY_FEATURE: The summary requires cross-Region
+        -- inference, which is not enabled for your instance.
         FailureCode: string
+    end
+
+    enum InputType
+        "DTMF"
+        "VOICE"
     end
 
     -- For characters that were detected as issues, where they occur in the
@@ -231,6 +297,18 @@ local record M
         IssuesDetected: {IssueDetected}
         -- The language code detected for this piece of transcript, for example, en-US.
         LanguageCode: string
+        -- The stage of the contact in which this piece of transcript occurred. For
+        -- transcripts, the value is one of the following:
+        -- AUTOMATED_INTERACTION: The self-service part of the contact,
+        -- such as an interactive voice response (IVR) system, before an agent
+        -- joins.
+        -- AGENT_INTERACTION: The part of the contact after an agent
+        -- joins and before the contact disconnects or the agent starts after
+        -- contact work (ACW).
+        InteractionStage: string
+        -- How the customer provided this input. Valid values are VOICE and
+        -- DTMF (keypad entry).
+        InputType: string
     end
 
     -- An analyzed segment for a real-time analysis session.
@@ -243,6 +321,9 @@ local record M
         PostContactSummary: PostContactSummary
         -- The extracted information from the conversation.
         ExtractedInformation: ExtractedInformation
+        -- Information about the automated interaction summary. This summary describes the
+        -- self-service part of the contact, before the contact reaches an agent.
+        AutomatedInteractionSummary: AutomatedInteractionSummary
     end
 
     record ListRealtimeContactAnalysisSegmentsOutput

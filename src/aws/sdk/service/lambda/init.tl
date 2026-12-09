@@ -27,6 +27,7 @@ local record Client
     createEventSourceMapping: function(Client, types.CreateEventSourceMappingInput, ? base_client.InvokeOptions): async.Operation<types.CreateEventSourceMappingOutput>
     createFunction: function(Client, types.CreateFunctionInput, ? base_client.InvokeOptions): async.Operation<types.CreateFunctionOutput>
     createFunctionUrlConfig: function(Client, types.CreateFunctionUrlConfigInput, ? base_client.InvokeOptions): async.Operation<types.CreateFunctionUrlConfigOutput>
+    createLayer: function(Client, types.CreateLayerInput, ? base_client.InvokeOptions): async.Operation<types.CreateLayerOutput>
     deleteAlias: function(Client, types.DeleteAliasInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAliasOutput>
     deleteCapacityProvider: function(Client, types.DeleteCapacityProviderInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCapacityProviderOutput>
     deleteCodeSigningConfig: function(Client, types.DeleteCodeSigningConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCodeSigningConfigOutput>
@@ -37,6 +38,7 @@ local record Client
     deleteFunctionConcurrency: function(Client, types.DeleteFunctionConcurrencyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFunctionConcurrencyOutput>
     deleteFunctionEventInvokeConfig: function(Client, types.DeleteFunctionEventInvokeConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFunctionEventInvokeConfigOutput>
     deleteFunctionUrlConfig: function(Client, types.DeleteFunctionUrlConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteFunctionUrlConfigOutput>
+    deleteLayer: function(Client, types.DeleteLayerInput, ? base_client.InvokeOptions): async.Operation<types.DeleteLayerOutput>
     deleteLayerVersion: function(Client, types.DeleteLayerVersionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteLayerVersionOutput>
     deleteProvisionedConcurrencyConfig: function(Client, types.DeleteProvisionedConcurrencyConfigInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProvisionedConcurrencyConfigOutput>
     deleteResourcePolicy: function(Client, types.DeleteResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteResourcePolicyOutput>
@@ -56,6 +58,7 @@ local record Client
     getFunctionRecursionConfig: function(Client, types.GetFunctionRecursionConfigInput, ? base_client.InvokeOptions): async.Operation<types.GetFunctionRecursionConfigOutput>
     getFunctionScalingConfig: function(Client, types.GetFunctionScalingConfigInput, ? base_client.InvokeOptions): async.Operation<types.GetFunctionScalingConfigOutput>
     getFunctionUrlConfig: function(Client, types.GetFunctionUrlConfigInput, ? base_client.InvokeOptions): async.Operation<types.GetFunctionUrlConfigOutput>
+    getLayer: function(Client, types.GetLayerInput, ? base_client.InvokeOptions): async.Operation<types.GetLayerOutput>
     getLayerVersion: function(Client, types.GetLayerVersionInput, ? base_client.InvokeOptions): async.Operation<types.GetLayerVersionOutput>
     getLayerVersionByArn: function(Client, types.GetLayerVersionByArnInput, ? base_client.InvokeOptions): async.Operation<types.GetLayerVersionByArnOutput>
     getLayerVersionPolicy: function(Client, types.GetLayerVersionPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetLayerVersionPolicyOutput>
@@ -109,6 +112,7 @@ local record Client
     updateFunctionConfiguration: function(Client, types.UpdateFunctionConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFunctionConfigurationOutput>
     updateFunctionEventInvokeConfig: function(Client, types.UpdateFunctionEventInvokeConfigInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFunctionEventInvokeConfigOutput>
     updateFunctionUrlConfig: function(Client, types.UpdateFunctionUrlConfigInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFunctionUrlConfigOutput>
+    updateLayer: function(Client, types.UpdateLayerInput, ? base_client.InvokeOptions): async.Operation<types.UpdateLayerOutput>
 end
 
 local record M
@@ -189,6 +193,10 @@ function C:createFunctionUrlConfig(input: types.CreateFunctionUrlConfigInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateFunctionUrlConfig as schema.OperationSchema, input, options) as async.Operation<types.CreateFunctionUrlConfigOutput>
 end
 
+function C:createLayer(input: types.CreateLayerInput, options?: base_client.InvokeOptions): async.Operation<types.CreateLayerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateLayer as schema.OperationSchema, input, options) as async.Operation<types.CreateLayerOutput>
+end
+
 function C:deleteAlias(input: types.DeleteAliasInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAliasOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAlias as schema.OperationSchema, input, options) as async.Operation<types.DeleteAliasOutput>
 end
@@ -227,6 +235,10 @@ end
 
 function C:deleteFunctionUrlConfig(input: types.DeleteFunctionUrlConfigInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteFunctionUrlConfigOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteFunctionUrlConfig as schema.OperationSchema, input, options) as async.Operation<types.DeleteFunctionUrlConfigOutput>
+end
+
+function C:deleteLayer(input: types.DeleteLayerInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteLayerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteLayer as schema.OperationSchema, input, options) as async.Operation<types.DeleteLayerOutput>
 end
 
 function C:deleteLayerVersion(input: types.DeleteLayerVersionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteLayerVersionOutput>
@@ -303,6 +315,10 @@ end
 
 function C:getFunctionUrlConfig(input: types.GetFunctionUrlConfigInput, options?: base_client.InvokeOptions): async.Operation<types.GetFunctionUrlConfigOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetFunctionUrlConfig as schema.OperationSchema, input, options) as async.Operation<types.GetFunctionUrlConfigOutput>
+end
+
+function C:getLayer(input: types.GetLayerInput, options?: base_client.InvokeOptions): async.Operation<types.GetLayerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetLayer as schema.OperationSchema, input, options) as async.Operation<types.GetLayerOutput>
 end
 
 function C:getLayerVersion(input: types.GetLayerVersionInput, options?: base_client.InvokeOptions): async.Operation<types.GetLayerVersionOutput>
@@ -515,6 +531,10 @@ end
 
 function C:updateFunctionUrlConfig(input: types.UpdateFunctionUrlConfigInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateFunctionUrlConfigOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateFunctionUrlConfig as schema.OperationSchema, input, options) as async.Operation<types.UpdateFunctionUrlConfigOutput>
+end
+
+function C:updateLayer(input: types.UpdateLayerInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateLayerOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateLayer as schema.OperationSchema, input, options) as async.Operation<types.UpdateLayerOutput>
 end
 
 return M

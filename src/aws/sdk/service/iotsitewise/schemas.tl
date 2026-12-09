@@ -202,6 +202,8 @@ M.TimeSeriesSummaries = schema.new({ type = "list", list_member = M.TimeSeriesSu
 
 M.WorkspaceSummaries = schema.new({ type = "list", list_member = M.WorkspaceSummary })
 
+M.RedriveComputeNodeNameList = schema.new({ type = "list", list_member = prelude.String })
+
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
 M.TimeseriesList = schema.new({ type = "list", list_member = M.TimeseriesItem })
@@ -765,6 +767,22 @@ M.ApplicationSummary = schema.new({
             type = "string",
             name = "workspaceName",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ArtifactsPersistenceConfiguration = schema.new({
+    id = id.from(_N, "ArtifactsPersistenceConfiguration"),
+    type = "structure",
+    members = {
+        failedExecutionRetentionInHours = schema.new({
+            id = id.from(_N, "ArtifactsPersistenceConfiguration", "failedExecutionRetentionInHours"),
+            type = "integer",
+            name = "failedExecutionRetentionInHours",
+            target_id = prelude.Integer.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -6445,6 +6463,13 @@ M.CreatePipelineInput = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        artifactsPersistenceConfiguration = schema.new({
+            id = id.from(_N, "CreatePipelineInput", "artifactsPersistenceConfiguration"),
+            type = "structure",
+            name = "artifactsPersistenceConfiguration",
+            target_id = id.from(_N, "ArtifactsPersistenceConfiguration"),
+            target = M.ArtifactsPersistenceConfiguration,
+        }),
         computations = schema.new({
             id = id.from(_N, "CreatePipelineInput", "computations"),
             type = "list",
@@ -7860,6 +7885,59 @@ M.DeletePipelineOutput = schema.new({
             name = "status",
             target_id = id.from(_N, "ResourceStatus"),
             target = M.ResourceStatus,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeletePipelineExecutionArtifactsInput = schema.new({
+    id = id.from(_N, "DeletePipelineExecutionArtifactsRequest"),
+    type = "structure",
+    members = {
+        workspaceName = schema.new({
+            id = id.from(_N, "DeletePipelineExecutionArtifactsInput", "workspaceName"),
+            type = "string",
+            name = "workspaceName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        pipelineName = schema.new({
+            id = id.from(_N, "DeletePipelineExecutionArtifactsInput", "pipelineName"),
+            type = "string",
+            name = "pipelineName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        pipelineExecutionId = schema.new({
+            id = id.from(_N, "DeletePipelineExecutionArtifactsInput", "pipelineExecutionId"),
+            type = "string",
+            name = "pipelineExecutionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeletePipelineExecutionArtifactsOutput = schema.new({
+    id = id.from(_N, "DeletePipelineExecutionArtifactsResponse"),
+    type = "structure",
+    members = {
+        artifactsPersistenceStatus = schema.new({
+            id = id.from(_N, "DeletePipelineExecutionArtifactsOutput", "artifactsPersistenceStatus"),
+            type = "string",
+            name = "artifactsPersistenceStatus",
+            target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -10599,6 +10677,13 @@ M.DescribePipelineOutput = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        artifactsPersistenceConfiguration = schema.new({
+            id = id.from(_N, "DescribePipelineOutput", "artifactsPersistenceConfiguration"),
+            type = "structure",
+            name = "artifactsPersistenceConfiguration",
+            target_id = id.from(_N, "ArtifactsPersistenceConfiguration"),
+            target = M.ArtifactsPersistenceConfiguration,
+        }),
         computations = schema.new({
             id = id.from(_N, "DescribePipelineOutput", "computations"),
             type = "list",
@@ -10815,6 +10900,12 @@ M.ComputeNodeExecutionDetails = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        attemptNumber = schema.new({
+            id = id.from(_N, "ComputeNodeExecutionDetails", "attemptNumber"),
+            type = "integer",
+            name = "attemptNumber",
+            target_id = prelude.Integer.id,
         }),
         dependsOn = schema.new({
             id = id.from(_N, "ComputeNodeExecutionDetails", "dependsOn"),
@@ -11043,6 +11134,25 @@ M.DescribePipelineExecutionOutput = schema.new({
             type = "integer",
             name = "executionPriority",
             target_id = prelude.Integer.id,
+        }),
+        artifactsPersistenceConfiguration = schema.new({
+            id = id.from(_N, "DescribePipelineExecutionOutput", "artifactsPersistenceConfiguration"),
+            type = "structure",
+            name = "artifactsPersistenceConfiguration",
+            target_id = id.from(_N, "ArtifactsPersistenceConfiguration"),
+            target = M.ArtifactsPersistenceConfiguration,
+        }),
+        artifactsPersistenceStatus = schema.new({
+            id = id.from(_N, "DescribePipelineExecutionOutput", "artifactsPersistenceStatus"),
+            type = "string",
+            name = "artifactsPersistenceStatus",
+            target_id = prelude.String.id,
+        }),
+        artifactsPersistenceExpiresAt = schema.new({
+            id = id.from(_N, "DescribePipelineExecutionOutput", "artifactsPersistenceExpiresAt"),
+            type = "timestamp",
+            name = "artifactsPersistenceExpiresAt",
+            target_id = prelude.Timestamp.id,
         }),
         computeNodeExecutionDetails = schema.new({
             id = id.from(_N, "DescribePipelineExecutionOutput", "computeNodeExecutionDetails"),
@@ -17551,6 +17661,85 @@ M.PutStorageConfigurationOutput = schema.new({
     },
 })
 
+M.RedrivePipelineExecutionInput = schema.new({
+    id = id.from(_N, "RedrivePipelineExecutionRequest"),
+    type = "structure",
+    members = {
+        workspaceName = schema.new({
+            id = id.from(_N, "RedrivePipelineExecutionInput", "workspaceName"),
+            type = "string",
+            name = "workspaceName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        pipelineName = schema.new({
+            id = id.from(_N, "RedrivePipelineExecutionInput", "pipelineName"),
+            type = "string",
+            name = "pipelineName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        pipelineExecutionId = schema.new({
+            id = id.from(_N, "RedrivePipelineExecutionInput", "pipelineExecutionId"),
+            type = "string",
+            name = "pipelineExecutionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        computeNodeNames = schema.new({
+            id = id.from(_N, "RedrivePipelineExecutionInput", "computeNodeNames"),
+            type = "list",
+            name = "computeNodeNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "RedrivePipelineExecutionInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.RedrivePipelineExecutionOutput = schema.new({
+    id = id.from(_N, "RedrivePipelineExecutionResponse"),
+    type = "structure",
+    members = {
+        pipelineExecutionId = schema.new({
+            id = id.from(_N, "RedrivePipelineExecutionOutput", "pipelineExecutionId"),
+            type = "string",
+            name = "pipelineExecutionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        computeNodeNames = schema.new({
+            id = id.from(_N, "RedrivePipelineExecutionOutput", "computeNodeNames"),
+            type = "list",
+            name = "computeNodeNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.StartPipelineExecutionInput = schema.new({
     id = id.from(_N, "StartPipelineExecutionRequest"),
     type = "structure",
@@ -17594,6 +17783,13 @@ M.StartPipelineExecutionInput = schema.new({
             type = "integer",
             name = "executionPriority",
             target_id = prelude.Integer.id,
+        }),
+        executionArtifactsPersistenceConfigurationOverrides = schema.new({
+            id = id.from(_N, "StartPipelineExecutionInput", "executionArtifactsPersistenceConfigurationOverrides"),
+            type = "structure",
+            name = "executionArtifactsPersistenceConfigurationOverrides",
+            target_id = id.from(_N, "ArtifactsPersistenceConfiguration"),
+            target = M.ArtifactsPersistenceConfiguration,
         }),
         clientToken = schema.new({
             id = id.from(_N, "StartPipelineExecutionInput", "clientToken"),
@@ -18643,6 +18839,13 @@ M.UpdatePipelineInput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+        artifactsPersistenceConfiguration = schema.new({
+            id = id.from(_N, "UpdatePipelineInput", "artifactsPersistenceConfiguration"),
+            type = "structure",
+            name = "artifactsPersistenceConfiguration",
+            target_id = id.from(_N, "ArtifactsPersistenceConfiguration"),
+            target = M.ArtifactsPersistenceConfiguration,
         }),
         computations = schema.new({
             id = id.from(_N, "UpdatePipelineInput", "computations"),
@@ -19842,6 +20045,18 @@ M.DeletePipeline = schema.operation({
     },
 })
 
+M.DeletePipelineExecutionArtifacts = schema.operation({
+    id = id.from("com.amazonaws.iotsitewise", "DeletePipelineExecutionArtifacts"),
+    input = M.DeletePipelineExecutionArtifactsInput,
+    output = M.DeletePipelineExecutionArtifactsOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/workspaces/{workspaceName}/pipelines/{pipelineName}/executions/{pipelineExecutionId}/artifacts" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeletePortal = schema.operation({
     id = id.from("com.amazonaws.iotsitewise", "DeletePortal"),
     input = M.DeletePortalInput,
@@ -20881,6 +21096,18 @@ M.PutStorageConfiguration = schema.operation({
     output = M.PutStorageConfigurationOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/configuration/account/storage" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.RedrivePipelineExecution = schema.operation({
+    id = id.from("com.amazonaws.iotsitewise", "RedrivePipelineExecution"),
+    input = M.RedrivePipelineExecutionInput,
+    output = M.RedrivePipelineExecutionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/workspaces/{workspaceName}/pipelines/{pipelineName}/executions/{pipelineExecutionId}/redrive" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -60,6 +60,7 @@ local record Client
     deleteDataset: function(Client, types.DeleteDatasetInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDatasetOutput>
     deleteGateway: function(Client, types.DeleteGatewayInput, ? base_client.InvokeOptions): async.Operation<types.DeleteGatewayOutput>
     deletePipeline: function(Client, types.DeletePipelineInput, ? base_client.InvokeOptions): async.Operation<types.DeletePipelineOutput>
+    deletePipelineExecutionArtifacts: function(Client, types.DeletePipelineExecutionArtifactsInput, ? base_client.InvokeOptions): async.Operation<types.DeletePipelineExecutionArtifactsOutput>
     deletePortal: function(Client, types.DeletePortalInput, ? base_client.InvokeOptions): async.Operation<types.DeletePortalOutput>
     deleteProject: function(Client, types.DeleteProjectInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProjectOutput>
     deleteTask: function(Client, types.DeleteTaskInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTaskOutput>
@@ -147,6 +148,7 @@ local record Client
     putDefaultEncryptionConfiguration: function(Client, types.PutDefaultEncryptionConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutDefaultEncryptionConfigurationOutput>
     putLoggingOptions: function(Client, types.PutLoggingOptionsInput, ? base_client.InvokeOptions): async.Operation<types.PutLoggingOptionsOutput>
     putStorageConfiguration: function(Client, types.PutStorageConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutStorageConfigurationOutput>
+    redrivePipelineExecution: function(Client, types.RedrivePipelineExecutionInput, ? base_client.InvokeOptions): async.Operation<types.RedrivePipelineExecutionOutput>
     startPipelineExecution: function(Client, types.StartPipelineExecutionInput, ? base_client.InvokeOptions): async.Operation<types.StartPipelineExecutionOutput>
     startQuery: function(Client, types.StartQueryInput, ? base_client.InvokeOptions): async.Operation<types.StartQueryOutput>
     startSearch: function(Client, types.StartSearchInput, ? base_client.InvokeOptions): async.Operation<types.StartSearchOutput>
@@ -377,6 +379,10 @@ end
 
 function C:deletePipeline(input: types.DeletePipelineInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePipelineOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeletePipeline as schema.OperationSchema, input, options) as async.Operation<types.DeletePipelineOutput>
+end
+
+function C:deletePipelineExecutionArtifacts(input: types.DeletePipelineExecutionArtifactsInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePipelineExecutionArtifactsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeletePipelineExecutionArtifacts as schema.OperationSchema, input, options) as async.Operation<types.DeletePipelineExecutionArtifactsOutput>
 end
 
 function C:deletePortal(input: types.DeletePortalInput, options?: base_client.InvokeOptions): async.Operation<types.DeletePortalOutput>
@@ -725,6 +731,10 @@ end
 
 function C:putStorageConfiguration(input: types.PutStorageConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutStorageConfigurationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutStorageConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutStorageConfigurationOutput>
+end
+
+function C:redrivePipelineExecution(input: types.RedrivePipelineExecutionInput, options?: base_client.InvokeOptions): async.Operation<types.RedrivePipelineExecutionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.RedrivePipelineExecution as schema.OperationSchema, input, options) as async.Operation<types.RedrivePipelineExecutionOutput>
 end
 
 function C:startPipelineExecution(input: types.StartPipelineExecutionInput, options?: base_client.InvokeOptions): async.Operation<types.StartPipelineExecutionOutput>

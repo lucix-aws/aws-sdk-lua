@@ -1414,6 +1414,37 @@ M.Tag = schema.new({
     },
 })
 
+M.MessageThreading = schema.new({
+    id = id.from(_N, "MessageThreading"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "MessageThreading", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        ReplyToLocalPartPrefix = schema.new({
+            id = id.from(_N, "MessageThreading", "ReplyToLocalPartPrefix"),
+            type = "string",
+            name = "ReplyToLocalPartPrefix",
+            target_id = prelude.String.id,
+        }),
+        ReplyToDisplayName = schema.new({
+            id = id.from(_N, "MessageThreading", "ReplyToDisplayName"),
+            type = "string",
+            name = "ReplyToDisplayName",
+            target_id = prelude.String.id,
+        }),
+        ReplyRuleSetArn = schema.new({
+            id = id.from(_N, "MessageThreading", "ReplyRuleSetArn"),
+            type = "string",
+            name = "ReplyRuleSetArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.TrackingOptions = schema.new({
     id = id.from(_N, "TrackingOptions"),
     type = "structure",
@@ -1424,7 +1455,7 @@ M.TrackingOptions = schema.new({
             name = "CustomRedirectDomain",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "" },
             },
         }),
         HttpsPolicy = schema.new({
@@ -1432,6 +1463,13 @@ M.TrackingOptions = schema.new({
             type = "string",
             name = "HttpsPolicy",
             target_id = prelude.String.id,
+        }),
+        MessageThreading = schema.new({
+            id = id.from(_N, "TrackingOptions", "MessageThreading"),
+            type = "structure",
+            name = "MessageThreading",
+            target_id = id.from(_N, "MessageThreading"),
+            target = M.MessageThreading,
         }),
     },
 })
@@ -8605,6 +8643,13 @@ M.UpdateConfigurationSetInput = schema.new({
             name = "MessageSecurityOptions",
             target_id = id.from(_N, "MessageSecurityOptions"),
             target = M.MessageSecurityOptions,
+        }),
+        TrackingOptions = schema.new({
+            id = id.from(_N, "UpdateConfigurationSetInput", "TrackingOptions"),
+            type = "structure",
+            name = "TrackingOptions",
+            target_id = id.from(_N, "TrackingOptions"),
+            target = M.TrackingOptions,
         }),
     },
 })

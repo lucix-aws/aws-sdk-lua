@@ -366,6 +366,45 @@ M.ClipRange = schema.new({
     },
 })
 
+M.ProgramStartEndMarkers = schema.new({
+    id = id.from(_N, "ProgramStartEndMarkers"),
+    type = "structure",
+    members = {
+        SegmentationUpidType = schema.new({
+            id = id.from(_N, "ProgramStartEndMarkers", "SegmentationUpidType"),
+            type = "integer",
+            name = "SegmentationUpidType",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        SegmentationUpid = schema.new({
+            id = id.from(_N, "ProgramStartEndMarkers", "SegmentationUpid"),
+            type = "string",
+            name = "SegmentationUpid",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Scte35Markers = schema.new({
+    id = id.from(_N, "Scte35Markers"),
+    type = "structure",
+    members = {
+        ProgramStartEndMarkers = schema.new({
+            id = id.from(_N, "Scte35Markers", "ProgramStartEndMarkers"),
+            type = "structure",
+            name = "ProgramStartEndMarkers",
+            target_id = id.from(_N, "ProgramStartEndMarkers"),
+            target = M.ProgramStartEndMarkers,
+        }),
+    },
+})
+
 M.AlternateMedia = schema.new({
     id = id.from(_N, "AlternateMedia"),
     type = "structure",
@@ -413,6 +452,13 @@ M.AlternateMedia = schema.new({
             type = "long",
             name = "DurationMillis",
             target_id = prelude.Long.id,
+        }),
+        Scte35Markers = schema.new({
+            id = id.from(_N, "AlternateMedia", "Scte35Markers"),
+            type = "structure",
+            name = "Scte35Markers",
+            target_id = id.from(_N, "Scte35Markers"),
+            target = M.Scte35Markers,
         }),
     },
 })
@@ -2491,6 +2537,13 @@ M.ScheduleEntry = schema.new({
             target_id = prelude.Document.id,
             list_member = prelude.String,
         }),
+        Scte35Markers = schema.new({
+            id = id.from(_N, "ScheduleEntry", "Scte35Markers"),
+            type = "structure",
+            name = "Scte35Markers",
+            target_id = id.from(_N, "Scte35Markers"),
+            target = M.Scte35Markers,
+        }),
     },
 })
 
@@ -3527,6 +3580,13 @@ M.CreateProgramInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.AudienceMedia,
         }),
+        Scte35Markers = schema.new({
+            id = id.from(_N, "CreateProgramInput", "Scte35Markers"),
+            type = "structure",
+            name = "Scte35Markers",
+            target_id = id.from(_N, "Scte35Markers"),
+            target = M.Scte35Markers,
+        }),
         Tags = schema.new({
             id = id.from(_N, "CreateProgramInput", "Tags"),
             type = "map",
@@ -3625,6 +3685,13 @@ M.CreateProgramOutput = schema.new({
             name = "AudienceMedia",
             target_id = prelude.Document.id,
             list_member = M.AudienceMedia,
+        }),
+        Scte35Markers = schema.new({
+            id = id.from(_N, "CreateProgramOutput", "Scte35Markers"),
+            type = "structure",
+            name = "Scte35Markers",
+            target_id = id.from(_N, "Scte35Markers"),
+            target = M.Scte35Markers,
         }),
         Tags = schema.new({
             id = id.from(_N, "CreateProgramOutput", "Tags"),
@@ -3784,6 +3851,13 @@ M.DescribeProgramOutput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.AudienceMedia,
         }),
+        Scte35Markers = schema.new({
+            id = id.from(_N, "DescribeProgramOutput", "Scte35Markers"),
+            type = "structure",
+            name = "Scte35Markers",
+            target_id = id.from(_N, "Scte35Markers"),
+            target = M.Scte35Markers,
+        }),
         Tags = schema.new({
             id = id.from(_N, "DescribeProgramOutput", "Tags"),
             type = "map",
@@ -3886,6 +3960,13 @@ M.UpdateProgramInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.AudienceMedia,
         }),
+        Scte35Markers = schema.new({
+            id = id.from(_N, "UpdateProgramInput", "Scte35Markers"),
+            type = "structure",
+            name = "Scte35Markers",
+            target_id = id.from(_N, "Scte35Markers"),
+            target = M.Scte35Markers,
+        }),
     },
 })
 
@@ -3973,6 +4054,13 @@ M.UpdateProgramOutput = schema.new({
             name = "AudienceMedia",
             target_id = prelude.Document.id,
             list_member = M.AudienceMedia,
+        }),
+        Scte35Markers = schema.new({
+            id = id.from(_N, "UpdateProgramOutput", "Scte35Markers"),
+            type = "structure",
+            name = "Scte35Markers",
+            target_id = id.from(_N, "Scte35Markers"),
+            target = M.Scte35Markers,
         }),
         Tags = schema.new({
             id = id.from(_N, "UpdateProgramOutput", "Tags"),

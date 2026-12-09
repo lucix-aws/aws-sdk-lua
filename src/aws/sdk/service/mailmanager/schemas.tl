@@ -38,6 +38,8 @@ M.IngressPointsList = schema.new({ type = "list", list_member = M.IngressPoint }
 
 M.Relays = schema.new({ type = "list", list_member = M.Relay })
 
+M.RuleSetFilter = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.RuleSets = schema.new({ type = "list", list_member = M.RuleSet })
 
 M.TrafficPolicyList = schema.new({ type = "list", list_member = M.TrafficPolicy })
@@ -48,11 +50,17 @@ M.ArchiveFilterConditions = schema.new({ type = "list", list_member = M.ArchiveF
 
 M.StringList = schema.new({ type = "list", list_member = prelude.String })
 
+M.ArchiveThreadMessageList = schema.new({ type = "list", list_member = M.ArchiveThreadMessage })
+
 M.RuleConditions = schema.new({ type = "list", list_member = M.RuleCondition })
 
 M.RuleActions = schema.new({ type = "list", list_member = M.RuleAction })
 
 M.EmailReceivedHeadersList = schema.new({ type = "list", list_member = prelude.String })
+
+M.EmailReplyToList = schema.new({ type = "list", list_member = prelude.String })
+
+M.EmailReferencesList = schema.new({ type = "list", list_member = prelude.String })
 
 M.PolicyConditions = schema.new({ type = "list", list_member = M.PolicyCondition })
 
@@ -286,6 +294,12 @@ M.ValidationException = schema.new({
             id = id.from(_N, "ValidationException", "Message"),
             type = "string",
             name = "Message",
+            target_id = prelude.String.id,
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "ValidationException", "Reason"),
+            type = "string",
+            name = "Reason",
             target_id = prelude.String.id,
         }),
     },
@@ -838,6 +852,50 @@ M.ListAddressListsOutput = schema.new({
     },
 })
 
+M.AgentCoreHarnessReplyEngine = schema.new({
+    id = id.from(_N, "AgentCoreHarnessReplyEngine"),
+    type = "structure",
+    members = {
+        AgentHarnessArn = schema.new({
+            id = id.from(_N, "AgentCoreHarnessReplyEngine", "AgentHarnessArn"),
+            type = "string",
+            name = "AgentHarnessArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        HarnessQualifier = schema.new({
+            id = id.from(_N, "AgentCoreHarnessReplyEngine", "HarnessQualifier"),
+            type = "string",
+            name = "HarnessQualifier",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AgentCoreRuntimeReplyEngine = schema.new({
+    id = id.from(_N, "AgentCoreRuntimeReplyEngine"),
+    type = "structure",
+    members = {
+        AgentRuntimeArn = schema.new({
+            id = id.from(_N, "AgentCoreRuntimeReplyEngine", "AgentRuntimeArn"),
+            type = "string",
+            name = "AgentRuntimeArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RuntimeQualifier = schema.new({
+            id = id.from(_N, "AgentCoreRuntimeReplyEngine", "RuntimeQualifier"),
+            type = "string",
+            name = "RuntimeQualifier",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.Analysis = schema.new({
     id = id.from(_N, "Analysis"),
     type = "structure",
@@ -1045,6 +1103,72 @@ M.ArchiveFilters = schema.new({
             name = "Unless",
             target_id = prelude.Document.id,
             list_member = M.ArchiveFilterCondition,
+        }),
+    },
+})
+
+M.ArchiveThreadMessage = schema.new({
+    id = id.from(_N, "ArchiveThreadMessage"),
+    type = "structure",
+    members = {
+        ArchivedMessageId = schema.new({
+            id = id.from(_N, "ArchiveThreadMessage", "ArchivedMessageId"),
+            type = "string",
+            name = "ArchivedMessageId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ParentArchivedMessageId = schema.new({
+            id = id.from(_N, "ArchiveThreadMessage", "ParentArchivedMessageId"),
+            type = "string",
+            name = "ParentArchivedMessageId",
+            target_id = prelude.String.id,
+        }),
+        ReceivedTimestamp = schema.new({
+            id = id.from(_N, "ArchiveThreadMessage", "ReceivedTimestamp"),
+            type = "timestamp",
+            name = "ReceivedTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LinkState = schema.new({
+            id = id.from(_N, "ArchiveThreadMessage", "LinkState"),
+            type = "string",
+            name = "LinkState",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ArchiveMessageThread = schema.new({
+    id = id.from(_N, "ArchiveMessageThread"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "ArchiveMessageThread", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Messages = schema.new({
+            id = id.from(_N, "ArchiveMessageThread", "Messages"),
+            type = "list",
+            name = "Messages",
+            target_id = prelude.Document.id,
+            list_member = M.ArchiveThreadMessage,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1987,6 +2111,103 @@ M.ReplaceRecipientAction = schema.new({
     },
 })
 
+M.LambdaReplyEngine = schema.new({
+    id = id.from(_N, "LambdaReplyEngine"),
+    type = "structure",
+    members = {
+        FunctionArn = schema.new({
+            id = id.from(_N, "LambdaReplyEngine", "FunctionArn"),
+            type = "string",
+            name = "FunctionArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ReplyEngine = schema.new({
+    id = id.from(_N, "ReplyEngine"),
+    type = "union",
+    members = {
+        Lambda = schema.new({
+            id = id.from(_N, "ReplyEngine", "Lambda"),
+            type = "structure",
+            name = "Lambda",
+            target_id = id.from(_N, "LambdaReplyEngine"),
+            target = M.LambdaReplyEngine,
+        }),
+        AgentCoreRuntime = schema.new({
+            id = id.from(_N, "ReplyEngine", "AgentCoreRuntime"),
+            type = "structure",
+            name = "AgentCoreRuntime",
+            target_id = id.from(_N, "AgentCoreRuntimeReplyEngine"),
+            target = M.AgentCoreRuntimeReplyEngine,
+        }),
+        AgentCoreHarness = schema.new({
+            id = id.from(_N, "ReplyEngine", "AgentCoreHarness"),
+            type = "structure",
+            name = "AgentCoreHarness",
+            target_id = id.from(_N, "AgentCoreHarnessReplyEngine"),
+            target = M.AgentCoreHarnessReplyEngine,
+        }),
+    },
+})
+
+M.ReplyAction = schema.new({
+    id = id.from(_N, "ReplyAction"),
+    type = "structure",
+    members = {
+        ActionFailurePolicy = schema.new({
+            id = id.from(_N, "ReplyAction", "ActionFailurePolicy"),
+            type = "string",
+            name = "ActionFailurePolicy",
+            target_id = prelude.String.id,
+        }),
+        RoleArn = schema.new({
+            id = id.from(_N, "ReplyAction", "RoleArn"),
+            type = "string",
+            name = "RoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Engine = schema.new({
+            id = id.from(_N, "ReplyAction", "Engine"),
+            type = "union",
+            name = "Engine",
+            target_id = id.from(_N, "ReplyEngine"),
+            target = M.ReplyEngine,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FromEmailAddress = schema.new({
+            id = id.from(_N, "ReplyAction", "FromEmailAddress"),
+            type = "string",
+            name = "FromEmailAddress",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RetryTimeMinutes = schema.new({
+            id = id.from(_N, "ReplyAction", "RetryTimeMinutes"),
+            type = "integer",
+            name = "RetryTimeMinutes",
+            target_id = prelude.Integer.id,
+        }),
+        ConfigurationSetName = schema.new({
+            id = id.from(_N, "ReplyAction", "ConfigurationSetName"),
+            type = "string",
+            name = "ConfigurationSetName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.SendAction = schema.new({
     id = id.from(_N, "SendAction"),
     type = "structure",
@@ -2139,6 +2360,13 @@ M.RuleAction = schema.new({
             name = "InvokeLambda",
             target_id = id.from(_N, "InvokeLambdaAction"),
             target = M.InvokeLambdaAction,
+        }),
+        Reply = schema.new({
+            id = id.from(_N, "RuleAction", "Reply"),
+            type = "structure",
+            name = "Reply",
+            target_id = id.from(_N, "ReplyAction"),
+            target = M.ReplyAction,
         }),
     },
 })
@@ -3582,6 +3810,13 @@ M.GetArchiveMessageOutput = schema.new({
             target_id = id.from(_N, "Envelope"),
             target = M.Envelope,
         }),
+        Thread = schema.new({
+            id = id.from(_N, "GetArchiveMessageOutput", "Thread"),
+            type = "structure",
+            name = "Thread",
+            target_id = id.from(_N, "ArchiveMessageThread"),
+            target = M.ArchiveMessageThread,
+        }),
     },
 })
 
@@ -3818,6 +4053,20 @@ M.Row = schema.new({
             type = "string",
             name = "InReplyTo",
             target_id = prelude.String.id,
+        }),
+        ReplyTo = schema.new({
+            id = id.from(_N, "Row", "ReplyTo"),
+            type = "list",
+            name = "ReplyTo",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        References = schema.new({
+            id = id.from(_N, "Row", "References"),
+            type = "list",
+            name = "References",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
         XMailer = schema.new({
             id = id.from(_N, "Row", "XMailer"),
@@ -4480,6 +4729,18 @@ M.IngressPoint = schema.new({
             name = "ARecord",
             target_id = prelude.String.id,
         }),
+        RuleSetId = schema.new({
+            id = id.from(_N, "IngressPoint", "RuleSetId"),
+            type = "string",
+            name = "RuleSetId",
+            target_id = prelude.String.id,
+        }),
+        TrafficPolicyId = schema.new({
+            id = id.from(_N, "IngressPoint", "TrafficPolicyId"),
+            type = "string",
+            name = "TrafficPolicyId",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -4901,6 +5162,14 @@ M.ListRuleSetsInput = schema.new({
     id = id.from(_N, "ListRuleSetsRequest"),
     type = "structure",
     members = {
+        Filter = schema.new({
+            id = id.from(_N, "ListRuleSetsInput", "Filter"),
+            type = "map",
+            name = "Filter",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
         NextToken = schema.new({
             id = id.from(_N, "ListRuleSetsInput", "NextToken"),
             type = "string",

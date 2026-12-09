@@ -62,6 +62,8 @@ M.ServiceFunctionList = schema.new({ type = "list", list_member = M.ServiceFunct
 
 M.ServiceSummaryList = schema.new({ type = "list", list_member = M.ServiceSummary })
 
+M.ServiceScoreEventList = schema.new({ type = "list", list_member = M.ServiceScoreEvent })
+
 M.ServiceTopologyEdgeSummaryList = schema.new({ type = "list", list_member = M.ServiceTopologyEdgeSummary })
 
 M.SystemEventTypeList = schema.new({ type = "list", list_member = prelude.String })
@@ -109,6 +111,8 @@ M.InfrastructureAndCodeRecommendationsList = schema.new({ type = "list", list_me
 M.ObservabilityRecommendationsList = schema.new({ type = "list", list_member = M.ObservabilityRecommendation })
 
 M.TestingRecommendationsList = schema.new({ type = "list", list_member = M.TestingRecommendation })
+
+M.ScoreSignalList = schema.new({ type = "list", list_member = M.ScoreSignal })
 
 M.ExperimentDetailsList = schema.new({ type = "list", list_member = M.ExperimentDetails })
 
@@ -1782,6 +1786,182 @@ M.EffectivePolicyValues = schema.new({
     },
 })
 
+M.FailureModeFindingResolutionRateDetails = schema.new({
+    id = id.from(_N, "FailureModeFindingResolutionRateDetails"),
+    type = "structure",
+    members = {
+        resolvedFindingCount = schema.new({
+            id = id.from(_N, "FailureModeFindingResolutionRateDetails", "resolvedFindingCount"),
+            type = "integer",
+            name = "resolvedFindingCount",
+            target_id = prelude.Integer.id,
+        }),
+        totalResolutionDays = schema.new({
+            id = id.from(_N, "FailureModeFindingResolutionRateDetails", "totalResolutionDays"),
+            type = "integer",
+            name = "totalResolutionDays",
+            target_id = prelude.Integer.id,
+        }),
+        openFindingCount = schema.new({
+            id = id.from(_N, "FailureModeFindingResolutionRateDetails", "openFindingCount"),
+            type = "integer",
+            name = "openFindingCount",
+            target_id = prelude.Integer.id,
+        }),
+        totalOpenDays = schema.new({
+            id = id.from(_N, "FailureModeFindingResolutionRateDetails", "totalOpenDays"),
+            type = "integer",
+            name = "totalOpenDays",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.FailureModeFindingSeverityDetails = schema.new({
+    id = id.from(_N, "FailureModeFindingSeverityDetails"),
+    type = "structure",
+    members = {
+        openHighFindingCount = schema.new({
+            id = id.from(_N, "FailureModeFindingSeverityDetails", "openHighFindingCount"),
+            type = "integer",
+            name = "openHighFindingCount",
+            target_id = prelude.Integer.id,
+        }),
+        openMediumFindingCount = schema.new({
+            id = id.from(_N, "FailureModeFindingSeverityDetails", "openMediumFindingCount"),
+            type = "integer",
+            name = "openMediumFindingCount",
+            target_id = prelude.Integer.id,
+        }),
+        openLowFindingCount = schema.new({
+            id = id.from(_N, "FailureModeFindingSeverityDetails", "openLowFindingCount"),
+            type = "integer",
+            name = "openLowFindingCount",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.TestRunSuccessRateDetails = schema.new({
+    id = id.from(_N, "TestRunSuccessRateDetails"),
+    type = "structure",
+    members = {
+        totalTestRunCount = schema.new({
+            id = id.from(_N, "TestRunSuccessRateDetails", "totalTestRunCount"),
+            type = "integer",
+            name = "totalTestRunCount",
+            target_id = prelude.Integer.id,
+        }),
+        passedTestRunCount = schema.new({
+            id = id.from(_N, "TestRunSuccessRateDetails", "passedTestRunCount"),
+            type = "integer",
+            name = "passedTestRunCount",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ScoreSignalDetails = schema.new({
+    id = id.from(_N, "ScoreSignalDetails"),
+    type = "union",
+    members = {
+        failureModeFindingSeverity = schema.new({
+            id = id.from(_N, "ScoreSignalDetails", "failureModeFindingSeverity"),
+            type = "structure",
+            name = "failureModeFindingSeverity",
+            target_id = id.from(_N, "FailureModeFindingSeverityDetails"),
+            target = M.FailureModeFindingSeverityDetails,
+        }),
+        failureModeFindingResolutionRate = schema.new({
+            id = id.from(_N, "ScoreSignalDetails", "failureModeFindingResolutionRate"),
+            type = "structure",
+            name = "failureModeFindingResolutionRate",
+            target_id = id.from(_N, "FailureModeFindingResolutionRateDetails"),
+            target = M.FailureModeFindingResolutionRateDetails,
+        }),
+        testRunSuccessRate = schema.new({
+            id = id.from(_N, "ScoreSignalDetails", "testRunSuccessRate"),
+            type = "structure",
+            name = "testRunSuccessRate",
+            target_id = id.from(_N, "TestRunSuccessRateDetails"),
+            target = M.TestRunSuccessRateDetails,
+        }),
+    },
+})
+
+M.ScoreSignal = schema.new({
+    id = id.from(_N, "ScoreSignal"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "ScoreSignal", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        weight = schema.new({
+            id = id.from(_N, "ScoreSignal", "weight"),
+            type = "integer",
+            name = "weight",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "ScoreSignal", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        subScore = schema.new({
+            id = id.from(_N, "ScoreSignal", "subScore"),
+            type = "double",
+            name = "subScore",
+            target_id = prelude.Double.id,
+        }),
+        details = schema.new({
+            id = id.from(_N, "ScoreSignal", "details"),
+            type = "union",
+            name = "details",
+            target_id = id.from(_N, "ScoreSignalDetails"),
+            target = M.ScoreSignalDetails,
+        }),
+    },
+})
+
+M.ResilienceScore = schema.new({
+    id = id.from(_N, "ResilienceScore"),
+    type = "structure",
+    members = {
+        score = schema.new({
+            id = id.from(_N, "ResilienceScore", "score"),
+            type = "double",
+            name = "score",
+            target_id = prelude.Double.id,
+        }),
+        band = schema.new({
+            id = id.from(_N, "ResilienceScore", "band"),
+            type = "string",
+            name = "band",
+            target_id = prelude.String.id,
+        }),
+        signals = schema.new({
+            id = id.from(_N, "ResilienceScore", "signals"),
+            type = "list",
+            name = "signals",
+            target_id = prelude.Document.id,
+            list_member = M.ScoreSignal,
+        }),
+    },
+})
+
 M.ResourceDiscoveryStatus = schema.new({
     id = id.from(_N, "ResourceDiscoveryStatus"),
     type = "structure",
@@ -1972,6 +2152,13 @@ M.Service = schema.new({
             name = "devOpsAgentConfiguration",
             target_id = id.from(_N, "DevOpsAgentConfigurationView"),
             target = M.DevOpsAgentConfigurationView,
+        }),
+        resilienceScore = schema.new({
+            id = id.from(_N, "Service", "resilienceScore"),
+            type = "structure",
+            name = "resilienceScore",
+            target_id = id.from(_N, "ResilienceScore"),
+            target = M.ResilienceScore,
         }),
         createdAt = schema.new({
             id = id.from(_N, "Service", "createdAt"),
@@ -3494,6 +3681,129 @@ M.ExperimentDetails = schema.new({
     },
 })
 
+M.FailureModeAssessmentRecencySignal = schema.new({
+    id = id.from(_N, "FailureModeAssessmentRecencySignal"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "FailureModeAssessmentRecencySignal", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        weight = schema.new({
+            id = id.from(_N, "FailureModeAssessmentRecencySignal", "weight"),
+            type = "integer",
+            name = "weight",
+            target_id = prelude.Integer.id,
+        }),
+        stalenessThresholdDays = schema.new({
+            id = id.from(_N, "FailureModeAssessmentRecencySignal", "stalenessThresholdDays"),
+            type = "integer",
+            name = "stalenessThresholdDays",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.FailureModeFindingResolutionRateSignal = schema.new({
+    id = id.from(_N, "FailureModeFindingResolutionRateSignal"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "FailureModeFindingResolutionRateSignal", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        weight = schema.new({
+            id = id.from(_N, "FailureModeFindingResolutionRateSignal", "weight"),
+            type = "integer",
+            name = "weight",
+            target_id = prelude.Integer.id,
+        }),
+        resolutionTargetDays = schema.new({
+            id = id.from(_N, "FailureModeFindingResolutionRateSignal", "resolutionTargetDays"),
+            type = "integer",
+            name = "resolutionTargetDays",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.FailureModeFindingSeveritySignal = schema.new({
+    id = id.from(_N, "FailureModeFindingSeveritySignal"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "FailureModeFindingSeveritySignal", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        weight = schema.new({
+            id = id.from(_N, "FailureModeFindingSeveritySignal", "weight"),
+            type = "integer",
+            name = "weight",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.PolicyAchievabilitySignal = schema.new({
+    id = id.from(_N, "PolicyAchievabilitySignal"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "PolicyAchievabilitySignal", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        weight = schema.new({
+            id = id.from(_N, "PolicyAchievabilitySignal", "weight"),
+            type = "integer",
+            name = "weight",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.FailureModeAssessmentSignals = schema.new({
+    id = id.from(_N, "FailureModeAssessmentSignals"),
+    type = "structure",
+    members = {
+        failureModeFindingSeverity = schema.new({
+            id = id.from(_N, "FailureModeAssessmentSignals", "failureModeFindingSeverity"),
+            type = "structure",
+            name = "failureModeFindingSeverity",
+            target_id = id.from(_N, "FailureModeFindingSeveritySignal"),
+            target = M.FailureModeFindingSeveritySignal,
+        }),
+        failureModeFindingResolutionRate = schema.new({
+            id = id.from(_N, "FailureModeAssessmentSignals", "failureModeFindingResolutionRate"),
+            type = "structure",
+            name = "failureModeFindingResolutionRate",
+            target_id = id.from(_N, "FailureModeFindingResolutionRateSignal"),
+            target = M.FailureModeFindingResolutionRateSignal,
+        }),
+        policyAchievability = schema.new({
+            id = id.from(_N, "FailureModeAssessmentSignals", "policyAchievability"),
+            type = "structure",
+            name = "policyAchievability",
+            target_id = id.from(_N, "PolicyAchievabilitySignal"),
+            target = M.PolicyAchievabilitySignal,
+        }),
+        failureModeAssessmentRecency = schema.new({
+            id = id.from(_N, "FailureModeAssessmentSignals", "failureModeAssessmentRecency"),
+            type = "structure",
+            name = "failureModeAssessmentRecency",
+            target_id = id.from(_N, "FailureModeAssessmentRecencySignal"),
+            target = M.FailureModeAssessmentRecencySignal,
+        }),
+    },
+})
+
 M.InfrastructureAndCodeRecommendation = schema.new({
     id = id.from(_N, "InfrastructureAndCodeRecommendation"),
     type = "structure",
@@ -3836,6 +4146,202 @@ M.GetPolicyOutput = schema.new({
             name = "policy",
             target_id = id.from(_N, "Policy"),
             target = M.Policy,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ScoreThresholds = schema.new({
+    id = id.from(_N, "ScoreThresholds"),
+    type = "structure",
+    members = {
+        good = schema.new({
+            id = id.from(_N, "ScoreThresholds", "good"),
+            type = "integer",
+            name = "good",
+            target_id = prelude.Integer.id,
+        }),
+        fair = schema.new({
+            id = id.from(_N, "ScoreThresholds", "fair"),
+            type = "integer",
+            name = "fair",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.TestRunSuccessRateSignal = schema.new({
+    id = id.from(_N, "TestRunSuccessRateSignal"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "TestRunSuccessRateSignal", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        weight = schema.new({
+            id = id.from(_N, "TestRunSuccessRateSignal", "weight"),
+            type = "integer",
+            name = "weight",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.ResilienceTestingSignals = schema.new({
+    id = id.from(_N, "ResilienceTestingSignals"),
+    type = "structure",
+    members = {
+        testRunSuccessRate = schema.new({
+            id = id.from(_N, "ResilienceTestingSignals", "testRunSuccessRate"),
+            type = "structure",
+            name = "testRunSuccessRate",
+            target_id = id.from(_N, "TestRunSuccessRateSignal"),
+            target = M.TestRunSuccessRateSignal,
+        }),
+    },
+})
+
+M.ScoringSignals = schema.new({
+    id = id.from(_N, "ScoringSignals"),
+    type = "structure",
+    members = {
+        failureModeAssessment = schema.new({
+            id = id.from(_N, "ScoringSignals", "failureModeAssessment"),
+            type = "structure",
+            name = "failureModeAssessment",
+            target_id = id.from(_N, "FailureModeAssessmentSignals"),
+            target = M.FailureModeAssessmentSignals,
+        }),
+        resilienceTesting = schema.new({
+            id = id.from(_N, "ScoringSignals", "resilienceTesting"),
+            type = "structure",
+            name = "resilienceTesting",
+            target_id = id.from(_N, "ResilienceTestingSignals"),
+            target = M.ResilienceTestingSignals,
+        }),
+    },
+})
+
+M.GetResilienceScoreInput = schema.new({
+    id = id.from(_N, "GetResilienceScoreRequest"),
+    type = "structure",
+    members = {
+        serviceArn = schema.new({
+            id = id.from(_N, "GetResilienceScoreInput", "serviceArn"),
+            type = "string",
+            name = "serviceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        signals = schema.new({
+            id = id.from(_N, "GetResilienceScoreInput", "signals"),
+            type = "structure",
+            name = "signals",
+            target_id = id.from(_N, "ScoringSignals"),
+            target = M.ScoringSignals,
+        }),
+        scoreThresholds = schema.new({
+            id = id.from(_N, "GetResilienceScoreInput", "scoreThresholds"),
+            type = "structure",
+            name = "scoreThresholds",
+            target_id = id.from(_N, "ScoreThresholds"),
+            target = M.ScoreThresholds,
+        }),
+    },
+})
+
+M.GetResilienceScoreOutput = schema.new({
+    id = id.from(_N, "GetResilienceScoreResponse"),
+    type = "structure",
+    members = {
+        serviceArn = schema.new({
+            id = id.from(_N, "GetResilienceScoreOutput", "serviceArn"),
+            type = "string",
+            name = "serviceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resilienceScore = schema.new({
+            id = id.from(_N, "GetResilienceScoreOutput", "resilienceScore"),
+            type = "structure",
+            name = "resilienceScore",
+            target_id = id.from(_N, "ResilienceScore"),
+            target = M.ResilienceScore,
+        }),
+    },
+})
+
+M.GetScoringConfigurationInput = schema.new({
+    id = id.from(_N, "GetScoringConfigurationRequest"),
+    type = "structure",
+})
+
+M.ScoringConfiguration = schema.new({
+    id = id.from(_N, "ScoringConfiguration"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "ScoringConfiguration", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        scope = schema.new({
+            id = id.from(_N, "ScoringConfiguration", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
+        }),
+        source = schema.new({
+            id = id.from(_N, "ScoringConfiguration", "source"),
+            type = "string",
+            name = "source",
+            target_id = prelude.String.id,
+        }),
+        signals = schema.new({
+            id = id.from(_N, "ScoringConfiguration", "signals"),
+            type = "structure",
+            name = "signals",
+            target_id = id.from(_N, "ScoringSignals"),
+            target = M.ScoringSignals,
+        }),
+        scoreThresholds = schema.new({
+            id = id.from(_N, "ScoringConfiguration", "scoreThresholds"),
+            type = "structure",
+            name = "scoreThresholds",
+            target_id = id.from(_N, "ScoreThresholds"),
+            target = M.ScoreThresholds,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "ScoringConfiguration", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.GetScoringConfigurationOutput = schema.new({
+    id = id.from(_N, "GetScoringConfigurationResponse"),
+    type = "structure",
+    members = {
+        scoringConfiguration = schema.new({
+            id = id.from(_N, "GetScoringConfigurationOutput", "scoringConfiguration"),
+            type = "structure",
+            name = "scoringConfiguration",
+            target_id = id.from(_N, "ScoringConfiguration"),
+            target = M.ScoringConfiguration,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -4186,6 +4692,12 @@ M.TestRun = schema.new({
             id = id.from(_N, "TestRun", "errorMessage"),
             type = "string",
             name = "errorMessage",
+            target_id = prelude.String.id,
+        }),
+        reasonCode = schema.new({
+            id = id.from(_N, "TestRun", "reasonCode"),
+            type = "string",
+            name = "reasonCode",
             target_id = prelude.String.id,
         }),
         stopConditions = schema.new({
@@ -6012,6 +6524,12 @@ M.ServiceAchievabilityUpdatedMetadata = schema.new({
             name = "multiRegionRtoRpo",
             target_id = prelude.String.id,
         }),
+        dataRecoveryTimeBetweenBackups = schema.new({
+            id = id.from(_N, "ServiceAchievabilityUpdatedMetadata", "dataRecoveryTimeBetweenBackups"),
+            type = "string",
+            name = "dataRecoveryTimeBetweenBackups",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -6721,6 +7239,25 @@ M.ListServicesInput = schema.new({
     },
 })
 
+M.ResilienceScoreSummary = schema.new({
+    id = id.from(_N, "ResilienceScoreSummary"),
+    type = "structure",
+    members = {
+        score = schema.new({
+            id = id.from(_N, "ResilienceScoreSummary", "score"),
+            type = "double",
+            name = "score",
+            target_id = prelude.Double.id,
+        }),
+        band = schema.new({
+            id = id.from(_N, "ResilienceScoreSummary", "band"),
+            type = "string",
+            name = "band",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ServiceSummary = schema.new({
     id = id.from(_N, "ServiceSummary"),
     type = "structure",
@@ -6825,6 +7362,13 @@ M.ServiceSummary = schema.new({
             name = "accountId",
             target_id = prelude.String.id,
         }),
+        resilienceScore = schema.new({
+            id = id.from(_N, "ServiceSummary", "resilienceScore"),
+            type = "structure",
+            name = "resilienceScore",
+            target_id = id.from(_N, "ResilienceScoreSummary"),
+            target = M.ResilienceScoreSummary,
+        }),
         createdAt = schema.new({
             id = id.from(_N, "ServiceSummary", "createdAt"),
             type = "timestamp",
@@ -6856,6 +7400,173 @@ M.ListServicesOutput = schema.new({
         }),
         nextToken = schema.new({
             id = id.from(_N, "ListServicesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListServiceScoreEventsInput = schema.new({
+    id = id.from(_N, "ListServiceScoreEventsRequest"),
+    type = "structure",
+    members = {
+        serviceArn = schema.new({
+            id = id.from(_N, "ListServiceScoreEventsInput", "serviceArn"),
+            type = "string",
+            name = "serviceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "serviceArn" },
+            },
+        }),
+        startTime = schema.new({
+            id = id.from(_N, "ListServiceScoreEventsInput", "startTime"),
+            type = "timestamp",
+            name = "startTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "startTime" },
+            },
+        }),
+        endTime = schema.new({
+            id = id.from(_N, "ListServiceScoreEventsInput", "endTime"),
+            type = "timestamp",
+            name = "endTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "endTime" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListServiceScoreEventsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 100 },
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListServiceScoreEventsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ServiceScoreEventDetails = schema.new({
+    id = id.from(_N, "ServiceScoreEventDetails"),
+    type = "structure",
+    members = {
+        title = schema.new({
+            id = id.from(_N, "ServiceScoreEventDetails", "title"),
+            type = "string",
+            name = "title",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "ServiceScoreEventDetails", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ServiceScoreEvent = schema.new({
+    id = id.from(_N, "ServiceScoreEvent"),
+    type = "structure",
+    members = {
+        eventId = schema.new({
+            id = id.from(_N, "ServiceScoreEvent", "eventId"),
+            type = "string",
+            name = "eventId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        timestamp = schema.new({
+            id = id.from(_N, "ServiceScoreEvent", "timestamp"),
+            type = "timestamp",
+            name = "timestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        serviceArn = schema.new({
+            id = id.from(_N, "ServiceScoreEvent", "serviceArn"),
+            type = "string",
+            name = "serviceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        eventType = schema.new({
+            id = id.from(_N, "ServiceScoreEvent", "eventType"),
+            type = "string",
+            name = "eventType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        oldScore = schema.new({
+            id = id.from(_N, "ServiceScoreEvent", "oldScore"),
+            type = "double",
+            name = "oldScore",
+            target_id = prelude.Double.id,
+        }),
+        newScore = schema.new({
+            id = id.from(_N, "ServiceScoreEvent", "newScore"),
+            type = "double",
+            name = "newScore",
+            target_id = prelude.Double.id,
+        }),
+        band = schema.new({
+            id = id.from(_N, "ServiceScoreEvent", "band"),
+            type = "string",
+            name = "band",
+            target_id = prelude.String.id,
+        }),
+        eventDetails = schema.new({
+            id = id.from(_N, "ServiceScoreEvent", "eventDetails"),
+            type = "structure",
+            name = "eventDetails",
+            target_id = id.from(_N, "ServiceScoreEventDetails"),
+            target = M.ServiceScoreEventDetails,
+        }),
+    },
+})
+
+M.ListServiceScoreEventsOutput = schema.new({
+    id = id.from(_N, "ListServiceScoreEventsResponse"),
+    type = "structure",
+    members = {
+        events = schema.new({
+            id = id.from(_N, "ListServiceScoreEventsOutput", "events"),
+            type = "list",
+            name = "events",
+            target_id = prelude.Document.id,
+            list_member = M.ServiceScoreEvent,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListServiceScoreEventsOutput", "nextToken"),
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
@@ -8008,6 +8719,12 @@ M.TestRunSummary = schema.new({
             name = "errorMessage",
             target_id = prelude.String.id,
         }),
+        reasonCode = schema.new({
+            id = id.from(_N, "TestRunSummary", "reasonCode"),
+            type = "string",
+            name = "reasonCode",
+            target_id = prelude.String.id,
+        }),
         accountTargeting = schema.new({
             id = id.from(_N, "TestRunSummary", "accountTargeting"),
             type = "string",
@@ -8898,6 +9615,62 @@ M.ListUserJourneysOutput = schema.new({
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutScoringConfigurationInput = schema.new({
+    id = id.from(_N, "PutScoringConfigurationRequest"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "PutScoringConfigurationInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        scope = schema.new({
+            id = id.from(_N, "PutScoringConfigurationInput", "scope"),
+            type = "string",
+            name = "scope",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        signals = schema.new({
+            id = id.from(_N, "PutScoringConfigurationInput", "signals"),
+            type = "structure",
+            name = "signals",
+            target_id = id.from(_N, "ScoringSignals"),
+            target = M.ScoringSignals,
+        }),
+        scoreThresholds = schema.new({
+            id = id.from(_N, "PutScoringConfigurationInput", "scoreThresholds"),
+            type = "structure",
+            name = "scoreThresholds",
+            target_id = id.from(_N, "ScoreThresholds"),
+            target = M.ScoreThresholds,
+        }),
+    },
+})
+
+M.PutScoringConfigurationOutput = schema.new({
+    id = id.from(_N, "PutScoringConfigurationResponse"),
+    type = "structure",
+    members = {
+        scoringConfiguration = schema.new({
+            id = id.from(_N, "PutScoringConfigurationOutput", "scoringConfiguration"),
+            type = "structure",
+            name = "scoringConfiguration",
+            target_id = id.from(_N, "ScoringConfiguration"),
+            target = M.ScoringConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -10113,6 +10886,30 @@ M.GetPolicy = schema.operation({
     },
 })
 
+M.GetResilienceScore = schema.operation({
+    id = id.from("com.amazonaws.resiliencehubv2", "GetResilienceScore"),
+    input = M.GetResilienceScoreInput,
+    output = M.GetResilienceScoreOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v2/get-resilience-score" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetScoringConfiguration = schema.operation({
+    id = id.from("com.amazonaws.resiliencehubv2", "GetScoringConfiguration"),
+    input = M.GetScoringConfigurationInput,
+    output = M.GetScoringConfigurationOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v2/get-scoring-configuration" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetService = schema.operation({
     id = id.from("com.amazonaws.resiliencehubv2", "GetService"),
     input = M.GetServiceInput,
@@ -10365,6 +11162,18 @@ M.ListServices = schema.operation({
     },
 })
 
+M.ListServiceScoreEvents = schema.operation({
+    id = id.from("com.amazonaws.resiliencehubv2", "ListServiceScoreEvents"),
+    input = M.ListServiceScoreEventsInput,
+    output = M.ListServiceScoreEventsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v2/list-service-score-events" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListServiceTopologyEdges = schema.operation({
     id = id.from("com.amazonaws.resiliencehubv2", "ListServiceTopologyEdges"),
     input = M.ListServiceTopologyEdgesInput,
@@ -10515,6 +11324,18 @@ M.ListUserJourneys = schema.operation({
     output = M.ListUserJourneysOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/v2/list-user-journeys" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutScoringConfiguration = schema.operation({
+    id = id.from("com.amazonaws.resiliencehubv2", "PutScoringConfiguration"),
+    input = M.PutScoringConfigurationInput,
+    output = M.PutScoringConfigurationOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v2/put-scoring-configuration" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

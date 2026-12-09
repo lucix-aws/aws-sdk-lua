@@ -2098,6 +2098,12 @@ M.GetFindingMetricsOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        totalFindingsInvestigated = schema.new({
+            id = id.from(_N, "GetFindingMetricsOutput", "totalFindingsInvestigated"),
+            type = "long",
+            name = "totalFindingsInvestigated",
+            target_id = prelude.Long.id,
+        }),
         findingsInvestigated = schema.new({
             id = id.from(_N, "GetFindingMetricsOutput", "findingsInvestigated"),
             type = "long",
@@ -2143,6 +2149,12 @@ M.GetFindingMetricsOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        findingsTriagedInProgress = schema.new({
+            id = id.from(_N, "GetFindingMetricsOutput", "findingsTriagedInProgress"),
+            type = "long",
+            name = "findingsTriagedInProgress",
+            target_id = prelude.Long.id,
+        }),
         findingsInvestigatedInProgress = schema.new({
             id = id.from(_N, "GetFindingMetricsOutput", "findingsInvestigatedInProgress"),
             type = "long",
@@ -2160,6 +2172,12 @@ M.GetFindingMetricsOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        postureFindings = schema.new({
+            id = id.from(_N, "GetFindingMetricsOutput", "postureFindings"),
+            type = "long",
+            name = "postureFindings",
+            target_id = prelude.Long.id,
         }),
     },
 })

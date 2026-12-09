@@ -60,6 +60,8 @@ M.FunctionUrlConfigList = schema.new({ type = "list", list_member = M.FunctionUr
 
 M.AliasList = schema.new({ type = "list", list_member = M.AliasConfiguration })
 
+M.LayerStateFilters = schema.new({ type = "list", list_member = prelude.String })
+
 M.LayersList = schema.new({ type = "list", list_member = M.LayersListItem })
 
 M.LayerVersionsList = schema.new({ type = "list", list_member = M.LayerVersionsListItem })
@@ -11889,6 +11891,241 @@ M.GetResourcePolicyOutput = schema.new({
     },
 })
 
+M.CreateLayerInput = schema.new({
+    id = id.from(_N, "CreateLayerRequest"),
+    type = "structure",
+    members = {
+        LayerName = schema.new({
+            id = id.from(_N, "CreateLayerInput", "LayerName"),
+            type = "string",
+            name = "LayerName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateLayerInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateLayerInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CreateLayerOutput = schema.new({
+    id = id.from(_N, "CreateLayerResponse"),
+    type = "structure",
+    members = {
+        LayerName = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "LayerName"),
+            type = "string",
+            name = "LayerName",
+            target_id = prelude.String.id,
+        }),
+        LayerArn = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "LayerArn"),
+            type = "string",
+            name = "LayerArn",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        LastModified = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "LastModified"),
+            type = "string",
+            name = "LastModified",
+            target_id = prelude.String.id,
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+        }),
+        StateReasonCode = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "StateReasonCode"),
+            type = "string",
+            name = "StateReasonCode",
+            target_id = prelude.String.id,
+        }),
+        LastUpdateStatus = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "LastUpdateStatus"),
+            type = "string",
+            name = "LastUpdateStatus",
+            target_id = prelude.String.id,
+        }),
+        LastUpdateStatusReason = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "LastUpdateStatusReason"),
+            type = "string",
+            name = "LastUpdateStatusReason",
+            target_id = prelude.String.id,
+        }),
+        LastUpdateStatusReasonCode = schema.new({
+            id = id.from(_N, "CreateLayerOutput", "LastUpdateStatusReasonCode"),
+            type = "string",
+            name = "LastUpdateStatusReasonCode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteLayerInput = schema.new({
+    id = id.from(_N, "DeleteLayerRequest"),
+    type = "structure",
+    members = {
+        LayerName = schema.new({
+            id = id.from(_N, "DeleteLayerInput", "LayerName"),
+            type = "string",
+            name = "LayerName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteLayerOutput = schema.new({
+    id = id.from(_N, "DeleteLayerResponse"),
+    type = "structure",
+    members = {
+        LayerName = schema.new({
+            id = id.from(_N, "DeleteLayerOutput", "LayerName"),
+            type = "string",
+            name = "LayerName",
+            target_id = prelude.String.id,
+        }),
+        LayerArn = schema.new({
+            id = id.from(_N, "DeleteLayerOutput", "LayerArn"),
+            type = "string",
+            name = "LayerArn",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "DeleteLayerOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "DeleteLayerOutput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        LastModified = schema.new({
+            id = id.from(_N, "DeleteLayerOutput", "LastModified"),
+            type = "string",
+            name = "LastModified",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetLayerInput = schema.new({
+    id = id.from(_N, "GetLayerRequest"),
+    type = "structure",
+    members = {
+        LayerName = schema.new({
+            id = id.from(_N, "GetLayerInput", "LayerName"),
+            type = "string",
+            name = "LayerName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetLayerOutput = schema.new({
+    id = id.from(_N, "GetLayerResponse"),
+    type = "structure",
+    members = {
+        LayerName = schema.new({
+            id = id.from(_N, "GetLayerOutput", "LayerName"),
+            type = "string",
+            name = "LayerName",
+            target_id = prelude.String.id,
+        }),
+        LayerArn = schema.new({
+            id = id.from(_N, "GetLayerOutput", "LayerArn"),
+            type = "string",
+            name = "LayerArn",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "GetLayerOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "GetLayerOutput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        LastModified = schema.new({
+            id = id.from(_N, "GetLayerOutput", "LastModified"),
+            type = "string",
+            name = "LastModified",
+            target_id = prelude.String.id,
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "GetLayerOutput", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+        }),
+        StateReasonCode = schema.new({
+            id = id.from(_N, "GetLayerOutput", "StateReasonCode"),
+            type = "string",
+            name = "StateReasonCode",
+            target_id = prelude.String.id,
+        }),
+        LastUpdateStatus = schema.new({
+            id = id.from(_N, "GetLayerOutput", "LastUpdateStatus"),
+            type = "string",
+            name = "LastUpdateStatus",
+            target_id = prelude.String.id,
+        }),
+        LastUpdateStatusReason = schema.new({
+            id = id.from(_N, "GetLayerOutput", "LastUpdateStatusReason"),
+            type = "string",
+            name = "LastUpdateStatusReason",
+            target_id = prelude.String.id,
+        }),
+        LastUpdateStatusReasonCode = schema.new({
+            id = id.from(_N, "GetLayerOutput", "LastUpdateStatusReasonCode"),
+            type = "string",
+            name = "LastUpdateStatusReasonCode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListLayersInput = schema.new({
     id = id.from(_N, "ListLayersRequest"),
     type = "structure",
@@ -11927,6 +12164,16 @@ M.ListLayersInput = schema.new({
             target_id = prelude.Integer.id,
             traits = {
                 [traits.HTTP_QUERY] = { name = "MaxItems" },
+            },
+        }),
+        States = schema.new({
+            id = id.from(_N, "ListLayersInput", "States"),
+            type = "list",
+            name = "States",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "States" },
             },
         }),
     },
@@ -12002,6 +12249,18 @@ M.LayersListItem = schema.new({
             name = "LayerArn",
             target_id = prelude.String.id,
         }),
+        Description = schema.new({
+            id = id.from(_N, "LayersListItem", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "LayersListItem", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
         LatestMatchingVersion = schema.new({
             id = id.from(_N, "LayersListItem", "LatestMatchingVersion"),
             type = "structure",
@@ -12028,6 +12287,96 @@ M.ListLayersOutput = schema.new({
             name = "Layers",
             target_id = prelude.Document.id,
             list_member = M.LayersListItem,
+        }),
+    },
+})
+
+M.UpdateLayerInput = schema.new({
+    id = id.from(_N, "UpdateLayerRequest"),
+    type = "structure",
+    members = {
+        LayerName = schema.new({
+            id = id.from(_N, "UpdateLayerInput", "LayerName"),
+            type = "string",
+            name = "LayerName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "UpdateLayerInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateLayerOutput = schema.new({
+    id = id.from(_N, "UpdateLayerResponse"),
+    type = "structure",
+    members = {
+        LayerName = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "LayerName"),
+            type = "string",
+            name = "LayerName",
+            target_id = prelude.String.id,
+        }),
+        LayerArn = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "LayerArn"),
+            type = "string",
+            name = "LayerArn",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        LastModified = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "LastModified"),
+            type = "string",
+            name = "LastModified",
+            target_id = prelude.String.id,
+        }),
+        StateReason = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "StateReason"),
+            type = "string",
+            name = "StateReason",
+            target_id = prelude.String.id,
+        }),
+        StateReasonCode = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "StateReasonCode"),
+            type = "string",
+            name = "StateReasonCode",
+            target_id = prelude.String.id,
+        }),
+        LastUpdateStatus = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "LastUpdateStatus"),
+            type = "string",
+            name = "LastUpdateStatus",
+            target_id = prelude.String.id,
+        }),
+        LastUpdateStatusReason = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "LastUpdateStatusReason"),
+            type = "string",
+            name = "LastUpdateStatusReason",
+            target_id = prelude.String.id,
+        }),
+        LastUpdateStatusReasonCode = schema.new({
+            id = id.from(_N, "UpdateLayerOutput", "LastUpdateStatusReasonCode"),
+            type = "string",
+            name = "LastUpdateStatusReasonCode",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -13503,6 +13852,18 @@ M.CreateFunctionUrlConfig = schema.operation({
     },
 })
 
+M.CreateLayer = schema.operation({
+    id = id.from("com.amazonaws.lambda", "CreateLayer"),
+    input = M.CreateLayerInput,
+    output = M.CreateLayerOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2018-10-31/layers" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteAlias = schema.operation({
     id = id.from("com.amazonaws.lambda", "DeleteAlias"),
     input = M.DeleteAliasInput,
@@ -13617,6 +13978,18 @@ M.DeleteFunctionUrlConfig = schema.operation({
     output = M.DeleteFunctionUrlConfigOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/2021-10-31/functions/{FunctionName}/url" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteLayer = schema.operation({
+    id = id.from("com.amazonaws.lambda", "DeleteLayer"),
+    input = M.DeleteLayerInput,
+    output = M.DeleteLayerOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/2018-10-31/layers/{LayerName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -13845,6 +14218,18 @@ M.GetFunctionUrlConfig = schema.operation({
     output = M.GetFunctionUrlConfigOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/2021-10-31/functions/{FunctionName}/url" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetLayer = schema.operation({
+    id = id.from("com.amazonaws.lambda", "GetLayer"),
+    input = M.GetLayerInput,
+    output = M.GetLayerOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2018-10-31/layers/{LayerName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -14482,6 +14867,18 @@ M.UpdateFunctionUrlConfig = schema.operation({
     output = M.UpdateFunctionUrlConfigOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/2021-10-31/functions/{FunctionName}/url" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateLayer = schema.operation({
+    id = id.from("com.amazonaws.lambda", "UpdateLayer"),
+    input = M.UpdateLayerInput,
+    output = M.UpdateLayerOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/2018-10-31/layers/{LayerName}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

@@ -545,6 +545,8 @@ local record Client
     disableAllowedImagesSettings: function(Client, types.DisableAllowedImagesSettingsInput, ? base_client.InvokeOptions): async.Operation<types.DisableAllowedImagesSettingsOutput>
     disableApplicationStatusCheckSuppression: function(Client, types.DisableApplicationStatusCheckSuppressionInput, ? base_client.InvokeOptions): async.Operation<types.DisableApplicationStatusCheckSuppressionOutput>
     disableAwsNetworkPerformanceMetricSubscription: function(Client, types.DisableAwsNetworkPerformanceMetricSubscriptionInput, ? base_client.InvokeOptions): async.Operation<types.DisableAwsNetworkPerformanceMetricSubscriptionOutput>
+    disableAwsOrganizationsFeature: function(Client, types.DisableAwsOrganizationsFeatureInput, ? base_client.InvokeOptions): async.Operation<types.DisableAwsOrganizationsFeatureOutput>
+    disableAwsOrganizationsManagement: function(Client, types.DisableAwsOrganizationsManagementInput, ? base_client.InvokeOptions): async.Operation<types.DisableAwsOrganizationsManagementOutput>
     disableCapacityManager: function(Client, types.DisableCapacityManagerInput, ? base_client.InvokeOptions): async.Operation<types.DisableCapacityManagerOutput>
     disableEbsEncryptionByDefault: function(Client, types.DisableEbsEncryptionByDefaultInput, ? base_client.InvokeOptions): async.Operation<types.DisableEbsEncryptionByDefaultOutput>
     disableFastLaunch: function(Client, types.DisableFastLaunchInput, ? base_client.InvokeOptions): async.Operation<types.DisableFastLaunchOutput>
@@ -588,6 +590,8 @@ local record Client
     enableAllowedImagesSettings: function(Client, types.EnableAllowedImagesSettingsInput, ? base_client.InvokeOptions): async.Operation<types.EnableAllowedImagesSettingsOutput>
     enableApplicationStatusCheckSuppression: function(Client, types.EnableApplicationStatusCheckSuppressionInput, ? base_client.InvokeOptions): async.Operation<types.EnableApplicationStatusCheckSuppressionOutput>
     enableAwsNetworkPerformanceMetricSubscription: function(Client, types.EnableAwsNetworkPerformanceMetricSubscriptionInput, ? base_client.InvokeOptions): async.Operation<types.EnableAwsNetworkPerformanceMetricSubscriptionOutput>
+    enableAwsOrganizationsFeature: function(Client, types.EnableAwsOrganizationsFeatureInput, ? base_client.InvokeOptions): async.Operation<types.EnableAwsOrganizationsFeatureOutput>
+    enableAwsOrganizationsManagement: function(Client, types.EnableAwsOrganizationsManagementInput, ? base_client.InvokeOptions): async.Operation<types.EnableAwsOrganizationsManagementOutput>
     enableCapacityManager: function(Client, types.EnableCapacityManagerInput, ? base_client.InvokeOptions): async.Operation<types.EnableCapacityManagerOutput>
     enableEbsEncryptionByDefault: function(Client, types.EnableEbsEncryptionByDefaultInput, ? base_client.InvokeOptions): async.Operation<types.EnableEbsEncryptionByDefaultOutput>
     enableFastLaunch: function(Client, types.EnableFastLaunchInput, ? base_client.InvokeOptions): async.Operation<types.EnableFastLaunchOutput>
@@ -620,6 +624,7 @@ local record Client
     getAssociatedEnclaveCertificateIamRoles: function(Client, types.GetAssociatedEnclaveCertificateIamRolesInput, ? base_client.InvokeOptions): async.Operation<types.GetAssociatedEnclaveCertificateIamRolesOutput>
     getAssociatedIpv6PoolCidrs: function(Client, types.GetAssociatedIpv6PoolCidrsInput, ? base_client.InvokeOptions): async.Operation<types.GetAssociatedIpv6PoolCidrsOutput>
     getAwsNetworkPerformanceData: function(Client, types.GetAwsNetworkPerformanceDataInput, ? base_client.InvokeOptions): async.Operation<types.GetAwsNetworkPerformanceDataOutput>
+    getAwsOrganizationsFeatureState: function(Client, types.GetAwsOrganizationsFeatureStateInput, ? base_client.InvokeOptions): async.Operation<types.GetAwsOrganizationsFeatureStateOutput>
     getCapacityManagerAttributes: function(Client, types.GetCapacityManagerAttributesInput, ? base_client.InvokeOptions): async.Operation<types.GetCapacityManagerAttributesOutput>
     getCapacityManagerMetricData: function(Client, types.GetCapacityManagerMetricDataInput, ? base_client.InvokeOptions): async.Operation<types.GetCapacityManagerMetricDataOutput>
     getCapacityManagerMetricDimensions: function(Client, types.GetCapacityManagerMetricDimensionsInput, ? base_client.InvokeOptions): async.Operation<types.GetCapacityManagerMetricDimensionsOutput>
@@ -3032,6 +3037,14 @@ function C:disableAwsNetworkPerformanceMetricSubscription(input: types.DisableAw
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisableAwsNetworkPerformanceMetricSubscription as schema.OperationSchema, input, options) as async.Operation<types.DisableAwsNetworkPerformanceMetricSubscriptionOutput>
 end
 
+function C:disableAwsOrganizationsFeature(input: types.DisableAwsOrganizationsFeatureInput, options?: base_client.InvokeOptions): async.Operation<types.DisableAwsOrganizationsFeatureOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisableAwsOrganizationsFeature as schema.OperationSchema, input, options) as async.Operation<types.DisableAwsOrganizationsFeatureOutput>
+end
+
+function C:disableAwsOrganizationsManagement(input: types.DisableAwsOrganizationsManagementInput, options?: base_client.InvokeOptions): async.Operation<types.DisableAwsOrganizationsManagementOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisableAwsOrganizationsManagement as schema.OperationSchema, input, options) as async.Operation<types.DisableAwsOrganizationsManagementOutput>
+end
+
 function C:disableCapacityManager(input: types.DisableCapacityManagerInput, options?: base_client.InvokeOptions): async.Operation<types.DisableCapacityManagerOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisableCapacityManager as schema.OperationSchema, input, options) as async.Operation<types.DisableCapacityManagerOutput>
 end
@@ -3204,6 +3217,14 @@ function C:enableAwsNetworkPerformanceMetricSubscription(input: types.EnableAwsN
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.EnableAwsNetworkPerformanceMetricSubscription as schema.OperationSchema, input, options) as async.Operation<types.EnableAwsNetworkPerformanceMetricSubscriptionOutput>
 end
 
+function C:enableAwsOrganizationsFeature(input: types.EnableAwsOrganizationsFeatureInput, options?: base_client.InvokeOptions): async.Operation<types.EnableAwsOrganizationsFeatureOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.EnableAwsOrganizationsFeature as schema.OperationSchema, input, options) as async.Operation<types.EnableAwsOrganizationsFeatureOutput>
+end
+
+function C:enableAwsOrganizationsManagement(input: types.EnableAwsOrganizationsManagementInput, options?: base_client.InvokeOptions): async.Operation<types.EnableAwsOrganizationsManagementOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.EnableAwsOrganizationsManagement as schema.OperationSchema, input, options) as async.Operation<types.EnableAwsOrganizationsManagementOutput>
+end
+
 function C:enableCapacityManager(input: types.EnableCapacityManagerInput, options?: base_client.InvokeOptions): async.Operation<types.EnableCapacityManagerOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.EnableCapacityManager as schema.OperationSchema, input, options) as async.Operation<types.EnableCapacityManagerOutput>
 end
@@ -3330,6 +3351,10 @@ end
 
 function C:getAwsNetworkPerformanceData(input: types.GetAwsNetworkPerformanceDataInput, options?: base_client.InvokeOptions): async.Operation<types.GetAwsNetworkPerformanceDataOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAwsNetworkPerformanceData as schema.OperationSchema, input, options) as async.Operation<types.GetAwsNetworkPerformanceDataOutput>
+end
+
+function C:getAwsOrganizationsFeatureState(input: types.GetAwsOrganizationsFeatureStateInput, options?: base_client.InvokeOptions): async.Operation<types.GetAwsOrganizationsFeatureStateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAwsOrganizationsFeatureState as schema.OperationSchema, input, options) as async.Operation<types.GetAwsOrganizationsFeatureStateOutput>
 end
 
 function C:getCapacityManagerAttributes(input: types.GetCapacityManagerAttributesInput, options?: base_client.InvokeOptions): async.Operation<types.GetCapacityManagerAttributesOutput>

@@ -7062,6 +7062,7 @@ local record M
         "ENHANCED_CHAT_MONITORING"
         "MULTI_PARTY_CHAT_CONFERENCE"
         "MESSAGE_STREAMING"
+        "LIVE_SCREEN_MONITORING"
     end
 
     record DescribeInstanceAttributeInput
@@ -17164,6 +17165,10 @@ local record M
         -- If you set the attribute type AUTO_MUTE_AGENT_ON_HOLD to true, the system
         -- automatically mutes agents while they're on hold and unmutes them when they resume the contact. Agents can't
         -- change their mute state while on hold.
+        -- If you set the attribute type LIVE_SCREEN_MONITORING to true, Amazon Connect
+        -- records live screen monitoring sessions. The instance must also have a storage configuration for the
+        -- SCREEN_RECORDINGS resource type.
+        -- For more information about storage configurations, see AssociateInstanceStorageConfig.
         AttributeType: string
         -- The value for the attribute. Maximum character limit is 100.
         Value: string

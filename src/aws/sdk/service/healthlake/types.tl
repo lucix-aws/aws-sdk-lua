@@ -463,7 +463,7 @@ local record M
         "DISABLED"
     end
 
-    -- The backup configuration for the data store.
+    -- The backup configuration for the data store. Backup is in preview and is available only to allowlisted accounts.
     record BackupConfiguration
         -- The backup status of the data store.
         Status: string
@@ -480,7 +480,7 @@ local record M
         "AWS_OWNED_KMS_KEY"
     end
 
-    -- Configuration for continuous backup (point-in-time) restore.
+    -- Configuration for continuous backup (point-in-time) restore. Restore is in preview and is available only to allowlisted accounts.
     record ContinuousBackupRestoreConfiguration
         -- The point in time to restore the data store to, specified as a UTC timestamp.
         RestorePointTime: number
@@ -574,7 +574,7 @@ local record M
         NlpConfiguration: NlpConfiguration
         -- The profile configuration for the data store.
         ProfileConfiguration: ProfileConfiguration
-        -- The backup configuration for the data store.
+        -- The backup configuration for the data store. Backup is in preview and is available only to allowlisted accounts.
         BackupConfiguration: BackupConfiguration
     end
 
@@ -599,7 +599,7 @@ local record M
         DatastoreEndpoint: string
     end
 
-    -- The backup status information for the data store.
+    -- The backup status information for the data store. Backup is in preview and is available only to allowlisted accounts.
     record DatastoreBackupStatus
         -- The backup configuration for the data store.
         Configuration: BackupConfiguration
@@ -668,7 +668,7 @@ local record M
         AnalyticsConfiguration: AnalyticsConfiguration
         -- The profile configuration for the data store.
         ProfileConfiguration: ProfileConfiguration
-        -- The backup status information for the data store.
+        -- The backup status information for the data store. Backup is in preview and is available only to allowlisted accounts.
         BackupStatusInfo: DatastoreBackupStatus
     end
 
@@ -1026,7 +1026,7 @@ local record M
         Tags: {Tag}
     end
 
-    -- Specifies the type and parameters for the restore operation.
+    -- Specifies the type and parameters for the restore operation. Restore is in preview and is available only to allowlisted accounts.
     record RestoreConfiguration
         -- Configuration for restoring from continuous backup to a specific point in time.
         ContinuousBackupRestoreConfiguration: ContinuousBackupRestoreConfiguration
@@ -1154,7 +1154,7 @@ local record M
         ProfileConfiguration: ProfileConfiguration
         -- The identity provider configuration for the data store.
         IdentityProviderConfiguration: IdentityProviderConfiguration
-        -- The backup configuration for the data store.
+        -- The backup configuration for the data store. Backup is in preview and is available only to allowlisted accounts.
         BackupConfiguration: BackupConfiguration
     end
 

@@ -2713,6 +2713,36 @@ M.StackSetNotEmptyException = schema.new({
     },
 })
 
+M.DeleteTypePolicyInput = schema.new({
+    id = id.from(_N, "DeleteTypePolicyInput"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "DeleteTypePolicyInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TypeName = schema.new({
+            id = id.from(_N, "DeleteTypePolicyInput", "TypeName"),
+            type = "string",
+            name = "TypeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteTypePolicyOutput = schema.new({
+    id = id.from(_N, "DeleteTypePolicyOutput"),
+    type = "structure",
+})
+
 M.DeregisterTypeInput = schema.new({
     id = id.from(_N, "DeregisterTypeInput"),
     type = "structure",
@@ -6638,6 +6668,79 @@ M.GetTemplateSummaryOutput = schema.new({
     },
 })
 
+M.GetTypePolicyInput = schema.new({
+    id = id.from(_N, "GetTypePolicyInput"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "GetTypePolicyInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TypeName = schema.new({
+            id = id.from(_N, "GetTypePolicyInput", "TypeName"),
+            type = "string",
+            name = "TypeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetTypePolicyOutput = schema.new({
+    id = id.from(_N, "GetTypePolicyOutput"),
+    type = "structure",
+    members = {
+        PolicyDocument = schema.new({
+            id = id.from(_N, "GetTypePolicyOutput", "PolicyDocument"),
+            type = "string",
+            name = "PolicyDocument",
+            target_id = prelude.String.id,
+        }),
+        OrganizationId = schema.new({
+            id = id.from(_N, "GetTypePolicyOutput", "OrganizationId"),
+            type = "string",
+            name = "OrganizationId",
+            target_id = prelude.String.id,
+        }),
+        OwnerAccountId = schema.new({
+            id = id.from(_N, "GetTypePolicyOutput", "OwnerAccountId"),
+            type = "string",
+            name = "OwnerAccountId",
+            target_id = prelude.String.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetTypePolicyOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.TypePolicyNotFoundException = schema.new({
+    id = id.from(_N, "TypePolicyNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "TypePolicyNotFoundException", httpResponseCode = 404 },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "TypePolicyNotFoundException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ImportStacksToStackSetInput = schema.new({
     id = id.from(_N, "ImportStacksToStackSetInput"),
     type = "structure",
@@ -9084,6 +9187,62 @@ M.PublishTypeOutput = schema.new({
     },
 })
 
+M.PutTypePolicyInput = schema.new({
+    id = id.from(_N, "PutTypePolicyInput"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "PutTypePolicyInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TypeName = schema.new({
+            id = id.from(_N, "PutTypePolicyInput", "TypeName"),
+            type = "string",
+            name = "TypeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PolicyDocument = schema.new({
+            id = id.from(_N, "PutTypePolicyInput", "PolicyDocument"),
+            type = "string",
+            name = "PolicyDocument",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutTypePolicyOutput = schema.new({
+    id = id.from(_N, "PutTypePolicyOutput"),
+    type = "structure",
+})
+
+M.ValidationException = schema.new({
+    id = id.from(_N, "ValidationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+        [traits.AWS_QUERY_ERROR] = { code = "ValidationException", httpResponseCode = 400 },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "ValidationException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.InvalidStateTransitionException = schema.new({
     id = id.from(_N, "InvalidStateTransitionException"),
     type = "structure",
@@ -10502,6 +10661,17 @@ M.DeleteStackSet = schema.operation({
     },
 })
 
+M.DeleteTypePolicy = schema.operation({
+    id = id.from("com.amazonaws.cloudformation", "DeleteTypePolicy"),
+    input = M.DeleteTypePolicyInput,
+    output = M.DeleteTypePolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeregisterType = schema.operation({
     id = id.from("com.amazonaws.cloudformation", "DeregisterType"),
     input = M.DeregisterTypeInput,
@@ -10854,6 +11024,17 @@ M.GetTemplateSummary = schema.operation({
     },
 })
 
+M.GetTypePolicy = schema.operation({
+    id = id.from("com.amazonaws.cloudformation", "GetTypePolicy"),
+    input = M.GetTypePolicyInput,
+    output = M.GetTypePolicyOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ImportStacksToStackSet = schema.operation({
     id = id.from("com.amazonaws.cloudformation", "ImportStacksToStackSet"),
     input = M.ImportStacksToStackSetInput,
@@ -11100,6 +11281,17 @@ M.PublishType = schema.operation({
     id = id.from("com.amazonaws.cloudformation", "PublishType"),
     input = M.PublishTypeInput,
     output = M.PublishTypeOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutTypePolicy = schema.operation({
+    id = id.from("com.amazonaws.cloudformation", "PutTypePolicy"),
+    input = M.PutTypePolicyInput,
+    output = M.PutTypePolicyOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

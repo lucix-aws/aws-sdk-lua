@@ -23,6 +23,7 @@ local record Client
     createProcurementPortalPreference: function(Client, types.CreateProcurementPortalPreferenceInput, ? base_client.InvokeOptions): async.Operation<types.CreateProcurementPortalPreferenceOutput>
     deleteInvoiceUnit: function(Client, types.DeleteInvoiceUnitInput, ? base_client.InvokeOptions): async.Operation<types.DeleteInvoiceUnitOutput>
     deleteProcurementPortalPreference: function(Client, types.DeleteProcurementPortalPreferenceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProcurementPortalPreferenceOutput>
+    getEinvoiceDocument: function(Client, types.GetEinvoiceDocumentInput, ? base_client.InvokeOptions): async.Operation<types.GetEinvoiceDocumentOutput>
     getInvoicePDF: function(Client, types.GetInvoicePDFInput, ? base_client.InvokeOptions): async.Operation<types.GetInvoicePDFOutput>
     getInvoiceUnit: function(Client, types.GetInvoiceUnitInput, ? base_client.InvokeOptions): async.Operation<types.GetInvoiceUnitOutput>
     getProcurementPortalPreference: function(Client, types.GetProcurementPortalPreferenceInput, ? base_client.InvokeOptions): async.Operation<types.GetProcurementPortalPreferenceOutput>
@@ -101,6 +102,10 @@ end
 
 function C:deleteProcurementPortalPreference(input: types.DeleteProcurementPortalPreferenceInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteProcurementPortalPreferenceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteProcurementPortalPreference as schema.OperationSchema, input, options) as async.Operation<types.DeleteProcurementPortalPreferenceOutput>
+end
+
+function C:getEinvoiceDocument(input: types.GetEinvoiceDocumentInput, options?: base_client.InvokeOptions): async.Operation<types.GetEinvoiceDocumentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetEinvoiceDocument as schema.OperationSchema, input, options) as async.Operation<types.GetEinvoiceDocumentOutput>
 end
 
 function C:getInvoicePDF(input: types.GetInvoicePDFInput, options?: base_client.InvokeOptions): async.Operation<types.GetInvoicePDFOutput>

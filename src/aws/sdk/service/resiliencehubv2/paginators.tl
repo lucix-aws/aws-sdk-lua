@@ -220,6 +220,24 @@ function M.items_list_service_functions(client, input)
     })
 end
 
+--- Returns a page iterator for listServiceScoreEvents.
+function M.pages_list_service_score_events(client, input)
+    return paginator.pages(client, "listServiceScoreEvents", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "events",
+    })
+end
+
+--- Returns an item iterator for listServiceScoreEvents.
+function M.items_list_service_score_events(client, input)
+    return paginator.items(client, "listServiceScoreEvents", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "events",
+    })
+end
+
 --- Returns a page iterator for listServiceTopologyEdges.
 function M.pages_list_service_topology_edges(client, input)
     return paginator.pages(client, "listServiceTopologyEdges", input, {

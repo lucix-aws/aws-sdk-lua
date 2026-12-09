@@ -884,6 +884,8 @@ M.EipAssociationIdList = schema.new({ type = "list", list_member = prelude.Strin
 
 M.FlexCostAllocationPolicyDisassociateAssociationIdList = schema.new({ type = "list", list_member = prelude.String })
 
+M.AwsOrganizationsFeatureList = schema.new({ type = "list", list_member = prelude.String })
+
 M.EnableFastSnapshotRestoreSuccessSet = schema.new({ type = "list", list_member = M.EnableFastSnapshotRestoreSuccessItem })
 
 M.EnableFastSnapshotRestoreErrorSet = schema.new({ type = "list", list_member = M.EnableFastSnapshotRestoreErrorItem })
@@ -1453,6 +1455,8 @@ M.HostInstanceList = schema.new({ type = "list", list_member = M.HostInstance })
 M.ResourceTypeOptionList = schema.new({ type = "list", list_member = M.ResourceTypeOption })
 
 M.ImageWatermarkList = schema.new({ type = "list", list_member = M.ImageWatermark })
+
+M.OwnerOrganizationPathList = schema.new({ type = "list", list_member = M.OwnerOrganizationPath })
 
 M.ImageUsageResourceTypeList = schema.new({ type = "list", list_member = M.ImageUsageResourceType })
 
@@ -64260,6 +64264,23 @@ M.InstanceTypeSpecification = schema.new({
     },
 })
 
+M.OwnerOrganizationPath = schema.new({
+    id = id.from(_N, "OwnerOrganizationPath"),
+    type = "structure",
+    members = {
+        Path = schema.new({
+            id = id.from(_N, "OwnerOrganizationPath", "Path"),
+            type = "string",
+            name = "Path",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "path" },
+                [traits.EC2_QUERY_NAME] = { name = "Path" },
+            },
+        }),
+    },
+})
+
 M.ScanResults = schema.new({
     id = id.from(_N, "ScanResults"),
     type = "structure",
@@ -64635,6 +64656,17 @@ M.Image = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "instanceTypeSpecification" },
                 [traits.EC2_QUERY_NAME] = { name = "InstanceTypeSpecification" },
+            },
+        }),
+        OwnerOrganizationPaths = schema.new({
+            id = id.from(_N, "Image", "OwnerOrganizationPaths"),
+            type = "list",
+            name = "OwnerOrganizationPaths",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "structure", target = M.OwnerOrganizationPath, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "ownerOrganizationPathSet" },
+                [traits.EC2_QUERY_NAME] = { name = "OwnerOrganizationPathSet" },
             },
         }),
         ImageId = schema.new({
@@ -89103,6 +89135,75 @@ M.DisableAwsNetworkPerformanceMetricSubscriptionOutput = schema.new({
     },
 })
 
+M.DisableAwsOrganizationsFeatureInput = schema.new({
+    id = id.from(_N, "DisableAwsOrganizationsFeatureRequest"),
+    type = "structure",
+    members = {
+        Feature = schema.new({
+            id = id.from(_N, "DisableAwsOrganizationsFeatureInput", "Feature"),
+            type = "string",
+            name = "Feature",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DisableAwsOrganizationsFeatureInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.DisableAwsOrganizationsFeatureOutput = schema.new({
+    id = id.from(_N, "DisableAwsOrganizationsFeatureResult"),
+    type = "structure",
+    members = {
+        Return = schema.new({
+            id = id.from(_N, "DisableAwsOrganizationsFeatureOutput", "Return"),
+            type = "boolean",
+            name = "Return",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "return" },
+                [traits.EC2_QUERY_NAME] = { name = "Return" },
+            },
+        }),
+    },
+})
+
+M.DisableAwsOrganizationsManagementInput = schema.new({
+    id = id.from(_N, "DisableAwsOrganizationsManagementRequest"),
+    type = "structure",
+    members = {
+        DryRun = schema.new({
+            id = id.from(_N, "DisableAwsOrganizationsManagementInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.DisableAwsOrganizationsManagementOutput = schema.new({
+    id = id.from(_N, "DisableAwsOrganizationsManagementResult"),
+    type = "structure",
+    members = {
+        Return = schema.new({
+            id = id.from(_N, "DisableAwsOrganizationsManagementOutput", "Return"),
+            type = "boolean",
+            name = "Return",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "return" },
+                [traits.EC2_QUERY_NAME] = { name = "Return" },
+            },
+        }),
+    },
+})
+
 M.DisableCapacityManagerInput = schema.new({
     id = id.from(_N, "DisableCapacityManagerRequest"),
     type = "structure",
@@ -91540,6 +91641,85 @@ M.EnableAwsNetworkPerformanceMetricSubscriptionOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "output" },
                 [traits.EC2_QUERY_NAME] = { name = "Output" },
+            },
+        }),
+    },
+})
+
+M.EnableAwsOrganizationsFeatureInput = schema.new({
+    id = id.from(_N, "EnableAwsOrganizationsFeatureRequest"),
+    type = "structure",
+    members = {
+        Feature = schema.new({
+            id = id.from(_N, "EnableAwsOrganizationsFeatureInput", "Feature"),
+            type = "string",
+            name = "Feature",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "EnableAwsOrganizationsFeatureInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.EnableAwsOrganizationsFeatureOutput = schema.new({
+    id = id.from(_N, "EnableAwsOrganizationsFeatureResult"),
+    type = "structure",
+    members = {
+        Return = schema.new({
+            id = id.from(_N, "EnableAwsOrganizationsFeatureOutput", "Return"),
+            type = "boolean",
+            name = "Return",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "return" },
+                [traits.EC2_QUERY_NAME] = { name = "Return" },
+            },
+        }),
+    },
+})
+
+M.EnableAwsOrganizationsManagementInput = schema.new({
+    id = id.from(_N, "EnableAwsOrganizationsManagementRequest"),
+    type = "structure",
+    members = {
+        DryRun = schema.new({
+            id = id.from(_N, "EnableAwsOrganizationsManagementInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+        Features = schema.new({
+            id = id.from(_N, "EnableAwsOrganizationsManagementInput", "Features"),
+            type = "list",
+            name = "Features",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "string", target = prelude.String, traits = { [traits.XML_NAME] = { name = "item" } } }),
+            traits = {
+                [traits.XML_NAME] = { name = "Feature" },
+            },
+        }),
+    },
+})
+
+M.EnableAwsOrganizationsManagementOutput = schema.new({
+    id = id.from(_N, "EnableAwsOrganizationsManagementResult"),
+    type = "structure",
+    members = {
+        Return = schema.new({
+            id = id.from(_N, "EnableAwsOrganizationsManagementOutput", "Return"),
+            type = "boolean",
+            name = "Return",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.XML_NAME] = { name = "return" },
+                [traits.EC2_QUERY_NAME] = { name = "Return" },
             },
         }),
     },
@@ -94387,6 +94567,55 @@ M.GetAwsNetworkPerformanceDataOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "nextToken" },
                 [traits.EC2_QUERY_NAME] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.GetAwsOrganizationsFeatureStateInput = schema.new({
+    id = id.from(_N, "GetAwsOrganizationsFeatureStateRequest"),
+    type = "structure",
+    members = {
+        Feature = schema.new({
+            id = id.from(_N, "GetAwsOrganizationsFeatureStateInput", "Feature"),
+            type = "string",
+            name = "Feature",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "GetAwsOrganizationsFeatureStateInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.GetAwsOrganizationsFeatureStateOutput = schema.new({
+    id = id.from(_N, "GetAwsOrganizationsFeatureStateResult"),
+    type = "structure",
+    members = {
+        Feature = schema.new({
+            id = id.from(_N, "GetAwsOrganizationsFeatureStateOutput", "Feature"),
+            type = "string",
+            name = "Feature",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "feature" },
+                [traits.EC2_QUERY_NAME] = { name = "Feature" },
+            },
+        }),
+        State = schema.new({
+            id = id.from(_N, "GetAwsOrganizationsFeatureStateOutput", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "state" },
+                [traits.EC2_QUERY_NAME] = { name = "State" },
             },
         }),
     },
@@ -126060,6 +126289,28 @@ M.DisableAwsNetworkPerformanceMetricSubscription = schema.operation({
     },
 })
 
+M.DisableAwsOrganizationsFeature = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DisableAwsOrganizationsFeature"),
+    input = M.DisableAwsOrganizationsFeatureInput,
+    output = M.DisableAwsOrganizationsFeatureOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DisableAwsOrganizationsManagement = schema.operation({
+    id = id.from("com.amazonaws.ec2", "DisableAwsOrganizationsManagement"),
+    input = M.DisableAwsOrganizationsManagementInput,
+    output = M.DisableAwsOrganizationsManagementOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DisableCapacityManager = schema.operation({
     id = id.from("com.amazonaws.ec2", "DisableCapacityManager"),
     input = M.DisableCapacityManagerInput,
@@ -126533,6 +126784,28 @@ M.EnableAwsNetworkPerformanceMetricSubscription = schema.operation({
     },
 })
 
+M.EnableAwsOrganizationsFeature = schema.operation({
+    id = id.from("com.amazonaws.ec2", "EnableAwsOrganizationsFeature"),
+    input = M.EnableAwsOrganizationsFeatureInput,
+    output = M.EnableAwsOrganizationsFeatureOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.EnableAwsOrganizationsManagement = schema.operation({
+    id = id.from("com.amazonaws.ec2", "EnableAwsOrganizationsManagement"),
+    input = M.EnableAwsOrganizationsManagementInput,
+    output = M.EnableAwsOrganizationsManagementOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.EnableCapacityManager = schema.operation({
     id = id.from("com.amazonaws.ec2", "EnableCapacityManager"),
     input = M.EnableCapacityManagerInput,
@@ -126878,6 +127151,17 @@ M.GetAwsNetworkPerformanceData = schema.operation({
     id = id.from("com.amazonaws.ec2", "GetAwsNetworkPerformanceData"),
     input = M.GetAwsNetworkPerformanceDataInput,
     output = M.GetAwsNetworkPerformanceDataOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAwsOrganizationsFeatureState = schema.operation({
+    id = id.from("com.amazonaws.ec2", "GetAwsOrganizationsFeatureState"),
+    input = M.GetAwsOrganizationsFeatureStateInput,
+    output = M.GetAwsOrganizationsFeatureStateOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

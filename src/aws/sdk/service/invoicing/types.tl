@@ -294,15 +294,15 @@ local record M
 
     -- Specifies the preferences for e-invoice delivery, including document types, attachment types, and customization settings.
     record EinvoiceDeliveryPreference
-        -- The types of e-invoice documents to be delivered.
+        -- The types of e-invoice documents to be delivered. A CUSTOM preference doesn't support AWS_REQUEST_FOR_PAYMENT.
         EinvoiceDeliveryDocumentTypes: {string}
-        -- The types of attachments to include with the e-invoice delivery.
+        -- The types of attachments to include with the e-invoice delivery. Not supported for a CUSTOM preference.
         EinvoiceDeliveryAttachmentTypes: {string}
-        -- The communication protocol to use for e-invoice delivery. The value depends on the portal: For Zip, use Universal Business Language (UBL). For all other procurement portals, use commerce eXtensible Markup Language (cXML).
+        -- The communication protocol to use for e-invoice delivery. The value depends on the portal: For Zip, use Universal Business Language (UBL). For CUSTOM, this is a placeholder. Set it to CXML. For all other procurement portals, use commerce eXtensible Markup Language (cXML).
         Protocol: string
-        -- The sources of purchase order data to use for e-invoice generation and delivery.
+        -- The sources of purchase order data to use for e-invoice generation and delivery. A CUSTOM preference doesn't support an entry for AWS_REQUEST_FOR_PAYMENT.
         PurchaseOrderDataSources: {PurchaseOrderDataSource}
-        -- The method to use for testing the connection to the procurement portal.
+        -- The method to use for testing the connection to the procurement portal. For a CUSTOM preference, this is a placeholder. Set it to PROD_ENV_DOLLAR_TEST; TEST_ENV_REPLAY_TEST isn't supported. Amazon Web Services sends one test event with the e-invoice ID TEST-EINVOICE instead.
         ConnectionTestingMethod: string
         -- The date when e-invoice delivery should be activated for this preference.
         EinvoiceDeliveryActivationDate: number
@@ -318,6 +318,7 @@ local record M
         "SAP_BUSINESS_NETWORK"
         "COUPA"
         "ZIP"
+        "CUSTOM"
     end
 
     -- Specifies criteria for selecting which invoices should be processed using a particular procurement portal preference.
@@ -351,36 +352,36 @@ local record M
     end
 
     record CreateProcurementPortalPreferenceInput
-        -- The name of the procurement portal.
+        -- The name of the procurement portal. Valid values: SAP_BUSINESS_NETWORK: Deliver e-invoices to SAP Business Network. COUPA: Deliver e-invoices to Coupa. CUSTOM: Receive an Amazon EventBridge event for each matching e-invoice instead of delivering e-invoices to a procurement portal. After you create the preference, Amazon Web Services sends one test event with the e-invoice ID TEST-EINVOICE.
         ProcurementPortalName: string
-        -- The domain identifier for the buyer in the procurement portal.
+        -- The domain identifier for the buyer in the procurement portal. For a CUSTOM preference, this is a placeholder. Set it to NetworkID.
         BuyerDomain: string
-        -- The unique identifier for the buyer in the procurement portal.
+        -- The unique identifier for the buyer in the procurement portal. For a CUSTOM preference, specify a label of your choice, without spaces.
         BuyerIdentifier: string
         -- The production email address that receives customer invoices for Zip.
         EinvoiceDeliveryEmail: string
-        -- The domain identifier for the supplier in the procurement portal.
+        -- The domain identifier for the supplier in the procurement portal. For a CUSTOM preference, this is a placeholder. Set it to NetworkID.
         SupplierDomain: string
-        -- Specifies the supplier identifier in the procurement portal. The value depends on the portal: For Coupa, specify a free-form value. For all other portals, call ListProcurementPortals to get the portal identifier, and then call ListProcurementPortalSuppliers. Use the exact SupplierIdentifier that the operation returns for the appropriate environment.
+        -- Specifies the supplier identifier in the procurement portal. The value depends on the portal: For Coupa, specify a free-form value. For CUSTOM, this is a placeholder. Set it to AWS. For all other portals, call ListProcurementPortals to get the portal identifier, and then call ListProcurementPortalSuppliers. Use the exact SupplierIdentifier that the operation returns for the appropriate environment.
         SupplierIdentifier: string
         Selector: ProcurementPortalPreferenceSelector
-        -- The shared secret or authentication credential used to establish secure communication with the procurement portal. This value must be encrypted at rest.
+        -- The shared secret or authentication credential used to establish secure communication with the procurement portal. This value must be encrypted at rest. Not supported for a CUSTOM preference.
         ProcurementPortalSharedSecret: string
-        -- The endpoint URL where e-invoices will be delivered to the procurement portal. Must be a valid HTTPS URL.
+        -- The endpoint URL where e-invoices will be delivered to the procurement portal. Must be a valid HTTPS URL. Not supported for a CUSTOM preference.
         ProcurementPortalInstanceEndpoint: string
-        -- Configuration settings for the test environment of the procurement portal. Includes test credentials and endpoints that are used for validation before production deployment.
+        -- Configuration settings for the test environment of the procurement portal. Includes test credentials and endpoints that are used for validation before production deployment. Not supported for a CUSTOM preference.
         TestEnvPreference: TestEnvPreferenceInput
-        -- Indicates whether e-invoice delivery is enabled for this procurement portal preference. Set to true to enable e-invoice delivery, false to disable.
+        -- Indicates whether e-invoice delivery is enabled for this procurement portal preference. Set to true to enable e-invoice delivery, false to disable. A CUSTOM preference sends events only when this is true.
         EinvoiceDeliveryEnabled: boolean
         -- Specifies the e-invoice delivery configuration including document types, attachment types, and customization settings for the portal.
         EinvoiceDeliveryPreference: EinvoiceDeliveryPreference
-        -- Indicates whether purchase order retrieval is enabled for this procurement portal preference. Set to true to enable PO retrieval, false to disable.
+        -- Indicates whether purchase order retrieval is enabled for this procurement portal preference. Set to true to enable PO retrieval, false to disable. Must be false for a CUSTOM preference.
         PurchaseOrderRetrievalEnabled: boolean
         -- Specifies whether Amazon Web Services Marketplace PunchOut is enabled for this procurement portal connection. The default value is false.
         MarketplacePunchOutEnabled: boolean
         -- The configuration for Amazon Web Services Marketplace PunchOut. This member is required for Coupa when MarketplacePunchOutEnabled is true.
         MarketplacePunchOutPreference: MarketplacePunchOutPreference
-        -- List of contact information for portal administrators and technical contacts responsible for the e-invoice integration.
+        -- List of contact information for portal administrators and technical contacts responsible for the e-invoice integration. Specify exactly one contact when EinvoiceDeliveryEnabled or PurchaseOrderRetrievalEnabled is true, for every procurement portal except CUSTOM. For a CUSTOM preference, omit this member.
         Contacts: {Contact}
         -- The tags to apply to this procurement portal preference resource. Each tag consists of a key and an optional value.
         ResourceTags: {ResourceTag}
@@ -440,6 +441,11 @@ local record M
         ProcurementPortalPreferenceArn: string
     end
 
+    enum DocumentFormat
+        "UBL_2_1"
+        "CXML_1_2"
+    end
+
     enum EinvoiceDeliveryStatus
         "DELIVERED"
         "NOT_DELIVERED"
@@ -477,6 +483,22 @@ local record M
         Accounts: {string}
         -- A list of Amazon Web Services account IDs used to filter invoice units. These are payer accounts from other Organizations that have delegated their billing responsibility to the receiver account through the billing transfer feature.
         BillSourceAccounts: {string}
+    end
+
+    record GetEinvoiceDocumentInput
+        -- The ID of the e-invoice to get the document for.
+        EinvoiceId: string
+        -- The standard format to return the e-invoice document in.
+        DocumentFormat: string
+    end
+
+    record GetEinvoiceDocumentOutput
+        -- The ID of the e-invoice that the document was generated for.
+        EinvoiceId: string
+        -- The standard format that the document was generated in.
+        DocumentFormat: string
+        -- The e-invoice document, as an XML string in the requested format.
+        Document: string
     end
 
     record GetInvoicePDFInput
@@ -615,7 +637,7 @@ local record M
         MarketplacePunchOutEnabled: boolean
         -- The Amazon Web Services Marketplace PunchOut configuration for this procurement portal preference. This is present when MarketplacePunchOutEnabled is true.
         MarketplacePunchOutPreference: MarketplacePunchOutPreference
-        -- List of contact information for portal administrators and technical contacts.
+        -- List of contact information for portal administrators and technical contacts. This list is empty for a CUSTOM preference.
         Contacts: {Contact}
         -- The current status of the e-invoice delivery preference.
         EinvoiceDeliveryPreferenceStatus: string
@@ -925,23 +947,23 @@ local record M
         -- The Amazon Resource Name (ARN) of the procurement portal preference to update.
         ProcurementPortalPreferenceArn: string
         Selector: ProcurementPortalPreferenceSelector
-        -- The updated shared secret or authentication credential for the procurement portal. This value must be encrypted at rest.
+        -- The updated shared secret or authentication credential for the procurement portal. This value must be encrypted at rest. Not supported for a CUSTOM preference.
         ProcurementPortalSharedSecret: string
-        -- The updated endpoint URL where e-invoices will be delivered to the procurement portal. Must be a valid HTTPS URL.
+        -- The updated endpoint URL where e-invoices will be delivered to the procurement portal. Must be a valid HTTPS URL. Not supported for a CUSTOM preference.
         ProcurementPortalInstanceEndpoint: string
-        -- Updated configuration settings for the test environment of the procurement portal.
+        -- Updated configuration settings for the test environment of the procurement portal. Not supported for a CUSTOM preference.
         TestEnvPreference: TestEnvPreferenceInput
         -- Updated flag indicating whether e-invoice delivery is enabled for this procurement portal preference.
         EinvoiceDeliveryEnabled: boolean
         -- Updated e-invoice delivery configuration including document types, attachment types, and customization settings for the portal.
         EinvoiceDeliveryPreference: EinvoiceDeliveryPreference
-        -- Updated flag indicating whether purchase order retrieval is enabled for this procurement portal preference.
+        -- Updated flag indicating whether purchase order retrieval is enabled for this procurement portal preference. Must be false for a CUSTOM preference.
         PurchaseOrderRetrievalEnabled: boolean
         -- Specifies whether Amazon Web Services Marketplace PunchOut is enabled for this connection. The default value is false.
         MarketplacePunchOutEnabled: boolean
         -- The configuration for Amazon Web Services Marketplace PunchOut. This member is required for Coupa when MarketplacePunchOutEnabled is true.
         MarketplacePunchOutPreference: MarketplacePunchOutPreference
-        -- Updated list of contact information for portal administrators and technical contacts.
+        -- Updated list of contact information for portal administrators and technical contacts. Specify exactly one contact when EinvoiceDeliveryEnabled or PurchaseOrderRetrievalEnabled is true, for every procurement portal except CUSTOM. For a CUSTOM preference, omit this member.
         Contacts: {Contact}
         -- A unique, case-sensitive identifier that you provide to ensure idempotency of the request.
         ClientToken: string

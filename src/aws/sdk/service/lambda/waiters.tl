@@ -186,6 +186,86 @@ function M.wait_until_function_updated_v2(client, input, options)
     }, options)
 end
 
+--- Wait until LayerActive.
+function M.wait_until_layer_active(client, input, options)
+    return waiter.wait(client, "getLayer", input, {
+        min_delay = 1,
+        max_delay = 300,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "State",
+                        expected = "Active",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "State",
+                        expected = "Failed",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
+                state = "retry",
+                matcher = {
+                    output = {
+                        path = "State",
+                        expected = "Pending",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until LayerUpdated.
+function M.wait_until_layer_updated(client, input, options)
+    return waiter.wait(client, "getLayer", input, {
+        min_delay = 1,
+        max_delay = 300,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "LastUpdateStatus",
+                        expected = "Successful",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "LastUpdateStatus",
+                        expected = "Failed",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+            {
+                state = "retry",
+                matcher = {
+                    output = {
+                        path = "LastUpdateStatus",
+                        expected = "InProgress",
+                        comparator = "stringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
 --- Wait until PublishedVersionActive.
 function M.wait_until_published_version_active(client, input, options)
     return waiter.wait(client, "getFunctionConfiguration", input, {

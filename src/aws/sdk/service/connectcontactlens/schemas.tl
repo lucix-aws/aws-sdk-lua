@@ -202,6 +202,34 @@ M.ListRealtimeContactAnalysisSegmentsInput = schema.new({
     },
 })
 
+M.AutomatedInteractionSummary = schema.new({
+    id = id.from(_N, "AutomatedInteractionSummary"),
+    type = "structure",
+    members = {
+        Content = schema.new({
+            id = id.from(_N, "AutomatedInteractionSummary", "Content"),
+            type = "string",
+            name = "Content",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AutomatedInteractionSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FailureCode = schema.new({
+            id = id.from(_N, "AutomatedInteractionSummary", "FailureCode"),
+            type = "string",
+            name = "FailureCode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.PointOfInterest = schema.new({
     id = id.from(_N, "PointOfInterest"),
     type = "structure",
@@ -275,6 +303,12 @@ M.Categories = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        InteractionStage = schema.new({
+            id = id.from(_N, "Categories", "InteractionStage"),
+            type = "string",
+            name = "InteractionStage",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -343,6 +377,12 @@ M.ExtractedInformation = schema.new({
             id = id.from(_N, "ExtractedInformation", "FailureCode"),
             type = "string",
             name = "FailureCode",
+            target_id = prelude.String.id,
+        }),
+        InteractionStage = schema.new({
+            id = id.from(_N, "ExtractedInformation", "InteractionStage"),
+            type = "string",
+            name = "InteractionStage",
             target_id = prelude.String.id,
         }),
     },
@@ -495,6 +535,18 @@ M.Transcript = schema.new({
             name = "LanguageCode",
             target_id = prelude.String.id,
         }),
+        InteractionStage = schema.new({
+            id = id.from(_N, "Transcript", "InteractionStage"),
+            type = "string",
+            name = "InteractionStage",
+            target_id = prelude.String.id,
+        }),
+        InputType = schema.new({
+            id = id.from(_N, "Transcript", "InputType"),
+            type = "string",
+            name = "InputType",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -529,6 +581,13 @@ M.RealtimeContactAnalysisSegment = schema.new({
             name = "ExtractedInformation",
             target_id = id.from(_N, "ExtractedInformation"),
             target = M.ExtractedInformation,
+        }),
+        AutomatedInteractionSummary = schema.new({
+            id = id.from(_N, "RealtimeContactAnalysisSegment", "AutomatedInteractionSummary"),
+            type = "structure",
+            name = "AutomatedInteractionSummary",
+            target_id = id.from(_N, "AutomatedInteractionSummary"),
+            target = M.AutomatedInteractionSummary,
         }),
     },
 })
