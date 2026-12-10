@@ -20,7 +20,13 @@ M.ConnectionSummariesList = schema.new({ type = "list", list_member = M.Connecti
 
 M.EnvironmentList = schema.new({ type = "list", list_member = M.Environment })
 
+M.PartnerAvailabilitySearchSummaryList = schema.new({ type = "list", list_member = M.PartnerAvailabilitySearchSummary })
+
+M.PartnerAvailabilitySearchResultList = schema.new({ type = "list", list_member = M.PartnerAvailabilitySearchResult })
+
 M.BandwidthList = schema.new({ type = "list", list_member = prelude.String })
+
+M.PortTypeList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AttachPoint = schema.new({
     id = id.from(_N, "AttachPoint"),
@@ -279,6 +285,22 @@ M.AccessDeniedException = schema.new({
     },
 })
 
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConflictException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.InterconnectClientException = schema.new({
     id = id.from(_N, "InterconnectClientException"),
     type = "structure",
@@ -380,6 +402,64 @@ M.ThrottlingException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.Address = schema.new({
+    id = id.from(_N, "Address"),
+    type = "structure",
+    members = {
+        street = schema.new({
+            id = id.from(_N, "Address", "street"),
+            type = "string",
+            name = "street",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        addressNumber = schema.new({
+            id = id.from(_N, "Address", "addressNumber"),
+            type = "string",
+            name = "addressNumber",
+            target_id = prelude.String.id,
+        }),
+        locality = schema.new({
+            id = id.from(_N, "Address", "locality"),
+            type = "string",
+            name = "locality",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        region = schema.new({
+            id = id.from(_N, "Address", "region"),
+            type = "string",
+            name = "region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        postalCode = schema.new({
+            id = id.from(_N, "Address", "postalCode"),
+            type = "string",
+            name = "postalCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        country = schema.new({
+            id = id.from(_N, "Address", "country"),
+            type = "string",
+            name = "country",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1056,6 +1136,222 @@ M.ListEnvironmentsOutput = schema.new({
     },
 })
 
+M.EstimatedInstallationTime = schema.new({
+    id = id.from(_N, "EstimatedInstallationTime"),
+    type = "structure",
+    members = {
+        min = schema.new({
+            id = id.from(_N, "EstimatedInstallationTime", "min"),
+            type = "integer",
+            name = "min",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        max = schema.new({
+            id = id.from(_N, "EstimatedInstallationTime", "max"),
+            type = "integer",
+            name = "max",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        unit = schema.new({
+            id = id.from(_N, "EstimatedInstallationTime", "unit"),
+            type = "string",
+            name = "unit",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetPartnerAvailabilitySearchInput = schema.new({
+    id = id.from(_N, "GetPartnerAvailabilitySearchRequest"),
+    type = "structure",
+    members = {
+        searchIdentifier = schema.new({
+            id = id.from(_N, "GetPartnerAvailabilitySearchInput", "searchIdentifier"),
+            type = "string",
+            name = "searchIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PartnerAvailabilitySearchMetadata = schema.new({
+    id = id.from(_N, "PartnerAvailabilitySearchMetadata"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchMetadata", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchMetadata", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchMetadata", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchMetadata", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        address = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchMetadata", "address"),
+            type = "structure",
+            name = "address",
+            target_id = id.from(_N, "Address"),
+            target = M.Address,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PartnerAvailabilitySearchResult = schema.new({
+    id = id.from(_N, "PartnerAvailabilitySearchResult"),
+    type = "structure",
+    members = {
+        partnerId = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "partnerId"),
+            type = "string",
+            name = "partnerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        partnerName = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "partnerName"),
+            type = "string",
+            name = "partnerName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        canonicalAddress = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "canonicalAddress"),
+            type = "structure",
+            name = "canonicalAddress",
+            target_id = id.from(_N, "Address"),
+            target = M.Address,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        availableBandwidths = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "availableBandwidths"),
+            type = "list",
+            name = "availableBandwidths",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        estimatedInstallationTime = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "estimatedInstallationTime"),
+            type = "structure",
+            name = "estimatedInstallationTime",
+            target_id = id.from(_N, "EstimatedInstallationTime"),
+            target = M.EstimatedInstallationTime,
+        }),
+        portTypes = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "portTypes"),
+            type = "list",
+            name = "portTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        sla = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "sla"),
+            type = "double",
+            name = "sla",
+            target_id = prelude.Double.id,
+        }),
+        partnerPortal = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "partnerPortal"),
+            type = "string",
+            name = "partnerPortal",
+            target_id = prelude.String.id,
+        }),
+        moreInformationUri = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchResult", "moreInformationUri"),
+            type = "string",
+            name = "moreInformationUri",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetPartnerAvailabilitySearchOutput = schema.new({
+    id = id.from(_N, "GetPartnerAvailabilitySearchResponse"),
+    type = "structure",
+    members = {
+        metadata = schema.new({
+            id = id.from(_N, "GetPartnerAvailabilitySearchOutput", "metadata"),
+            type = "structure",
+            name = "metadata",
+            target_id = id.from(_N, "PartnerAvailabilitySearchMetadata"),
+            target = M.PartnerAvailabilitySearchMetadata,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        results = schema.new({
+            id = id.from(_N, "GetPartnerAvailabilitySearchOutput", "results"),
+            type = "list",
+            name = "results",
+            target_id = prelude.Document.id,
+            list_member = M.PartnerAvailabilitySearchResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ListAttachPointsInput = schema.new({
     id = id.from(_N, "ListAttachPointsRequest"),
     type = "structure",
@@ -1134,6 +1430,149 @@ M.ListTagsForResourceOutput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+    },
+})
+
+M.ListPartnerAvailabilitySearchesInput = schema.new({
+    id = id.from(_N, "ListPartnerAvailabilitySearchesRequest"),
+    type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListPartnerAvailabilitySearchesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListPartnerAvailabilitySearchesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PartnerAvailabilitySearchSummary = schema.new({
+    id = id.from(_N, "PartnerAvailabilitySearchSummary"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchSummary", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "PartnerAvailabilitySearchSummary", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListPartnerAvailabilitySearchesOutput = schema.new({
+    id = id.from(_N, "ListPartnerAvailabilitySearchesResponse"),
+    type = "structure",
+    members = {
+        items = schema.new({
+            id = id.from(_N, "ListPartnerAvailabilitySearchesOutput", "items"),
+            type = "list",
+            name = "items",
+            target_id = prelude.Document.id,
+            list_member = M.PartnerAvailabilitySearchSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListPartnerAvailabilitySearchesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StartPartnerAvailabilitySearchInput = schema.new({
+    id = id.from(_N, "StartPartnerAvailabilitySearchRequest"),
+    type = "structure",
+    members = {
+        address = schema.new({
+            id = id.from(_N, "StartPartnerAvailabilitySearchInput", "address"),
+            type = "structure",
+            name = "address",
+            target_id = id.from(_N, "Address"),
+            target = M.Address,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        bandwidth = schema.new({
+            id = id.from(_N, "StartPartnerAvailabilitySearchInput", "bandwidth"),
+            type = "string",
+            name = "bandwidth",
+            target_id = prelude.String.id,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "StartPartnerAvailabilitySearchInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.StartPartnerAvailabilitySearchOutput = schema.new({
+    id = id.from(_N, "StartPartnerAvailabilitySearchResponse"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "StartPartnerAvailabilitySearchOutput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        canonicalAddress = schema.new({
+            id = id.from(_N, "StartPartnerAvailabilitySearchOutput", "canonicalAddress"),
+            type = "structure",
+            name = "canonicalAddress",
+            target_id = id.from(_N, "Address"),
+            target = M.Address,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1292,6 +1731,17 @@ M.GetEnvironment = schema.operation({
     },
 })
 
+M.GetPartnerAvailabilitySearch = schema.operation({
+    id = id.from("com.amazonaws.interconnect", "GetPartnerAvailabilitySearch"),
+    input = M.GetPartnerAvailabilitySearchInput,
+    output = M.GetPartnerAvailabilitySearchOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListAttachPoints = schema.operation({
     id = id.from("com.amazonaws.interconnect", "ListAttachPoints"),
     input = M.ListAttachPointsInput,
@@ -1325,10 +1775,32 @@ M.ListEnvironments = schema.operation({
     },
 })
 
+M.ListPartnerAvailabilitySearches = schema.operation({
+    id = id.from("com.amazonaws.interconnect", "ListPartnerAvailabilitySearches"),
+    input = M.ListPartnerAvailabilitySearchesInput,
+    output = M.ListPartnerAvailabilitySearchesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListTagsForResource = schema.operation({
     id = id.from("com.amazonaws.interconnect", "ListTagsForResource"),
     input = M.ListTagsForResourceInput,
     output = M.ListTagsForResourceOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartPartnerAvailabilitySearch = schema.operation({
+    id = id.from("com.amazonaws.interconnect", "StartPartnerAvailabilitySearch"),
+    input = M.StartPartnerAvailabilitySearchInput,
+    output = M.StartPartnerAvailabilitySearchOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

@@ -27,6 +27,7 @@ local record Client
     deleteWhatsAppFlow: function(Client, types.DeleteWhatsAppFlowInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWhatsAppFlowOutput>
     deleteWhatsAppMessageMedia: function(Client, types.DeleteWhatsAppMessageMediaInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWhatsAppMessageMediaOutput>
     deleteWhatsAppMessageTemplate: function(Client, types.DeleteWhatsAppMessageTemplateInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWhatsAppMessageTemplateOutput>
+    deleteWhatsAppUsername: function(Client, types.DeleteWhatsAppUsernameInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWhatsAppUsernameOutput>
     deprecateWhatsAppFlow: function(Client, types.DeprecateWhatsAppFlowInput, ? base_client.InvokeOptions): async.Operation<types.DeprecateWhatsAppFlowOutput>
     disassociateWhatsAppBusinessAccount: function(Client, types.DisassociateWhatsAppBusinessAccountInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateWhatsAppBusinessAccountOutput>
     getLinkedWhatsAppBusinessAccount: function(Client, types.GetLinkedWhatsAppBusinessAccountInput, ? base_client.InvokeOptions): async.Operation<types.GetLinkedWhatsAppBusinessAccountOutput>
@@ -43,6 +44,7 @@ local record Client
     listWhatsAppFlows: function(Client, types.ListWhatsAppFlowsInput, ? base_client.InvokeOptions): async.Operation<types.ListWhatsAppFlowsOutput>
     listWhatsAppMessageTemplates: function(Client, types.ListWhatsAppMessageTemplatesInput, ? base_client.InvokeOptions): async.Operation<types.ListWhatsAppMessageTemplatesOutput>
     listWhatsAppTemplateLibrary: function(Client, types.ListWhatsAppTemplateLibraryInput, ? base_client.InvokeOptions): async.Operation<types.ListWhatsAppTemplateLibraryOutput>
+    listWhatsAppUsernameSuggestions: function(Client, types.ListWhatsAppUsernameSuggestionsInput, ? base_client.InvokeOptions): async.Operation<types.ListWhatsAppUsernameSuggestionsOutput>
     postWhatsAppMessageMedia: function(Client, types.PostWhatsAppMessageMediaInput, ? base_client.InvokeOptions): async.Operation<types.PostWhatsAppMessageMediaOutput>
     publishWhatsAppFlow: function(Client, types.PublishWhatsAppFlowInput, ? base_client.InvokeOptions): async.Operation<types.PublishWhatsAppFlowOutput>
     putWhatsAppBusinessAccountEventDestinations: function(Client, types.PutWhatsAppBusinessAccountEventDestinationsInput, ? base_client.InvokeOptions): async.Operation<types.PutWhatsAppBusinessAccountEventDestinationsOutput>
@@ -56,6 +58,7 @@ local record Client
     updateWhatsAppFlow: function(Client, types.UpdateWhatsAppFlowInput, ? base_client.InvokeOptions): async.Operation<types.UpdateWhatsAppFlowOutput>
     updateWhatsAppFlowAssets: function(Client, types.UpdateWhatsAppFlowAssetsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateWhatsAppFlowAssetsOutput>
     updateWhatsAppMessageTemplate: function(Client, types.UpdateWhatsAppMessageTemplateInput, ? base_client.InvokeOptions): async.Operation<types.UpdateWhatsAppMessageTemplateOutput>
+    updateWhatsAppUsername: function(Client, types.UpdateWhatsAppUsernameInput, ? base_client.InvokeOptions): async.Operation<types.UpdateWhatsAppUsernameOutput>
 end
 
 local record M
@@ -136,6 +139,10 @@ function C:deleteWhatsAppMessageTemplate(input: types.DeleteWhatsAppMessageTempl
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWhatsAppMessageTemplate as schema.OperationSchema, input, options) as async.Operation<types.DeleteWhatsAppMessageTemplateOutput>
 end
 
+function C:deleteWhatsAppUsername(input: types.DeleteWhatsAppUsernameInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteWhatsAppUsernameOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteWhatsAppUsername as schema.OperationSchema, input, options) as async.Operation<types.DeleteWhatsAppUsernameOutput>
+end
+
 function C:deprecateWhatsAppFlow(input: types.DeprecateWhatsAppFlowInput, options?: base_client.InvokeOptions): async.Operation<types.DeprecateWhatsAppFlowOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeprecateWhatsAppFlow as schema.OperationSchema, input, options) as async.Operation<types.DeprecateWhatsAppFlowOutput>
 end
@@ -200,6 +207,10 @@ function C:listWhatsAppTemplateLibrary(input: types.ListWhatsAppTemplateLibraryI
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListWhatsAppTemplateLibrary as schema.OperationSchema, input, options) as async.Operation<types.ListWhatsAppTemplateLibraryOutput>
 end
 
+function C:listWhatsAppUsernameSuggestions(input: types.ListWhatsAppUsernameSuggestionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListWhatsAppUsernameSuggestionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListWhatsAppUsernameSuggestions as schema.OperationSchema, input, options) as async.Operation<types.ListWhatsAppUsernameSuggestionsOutput>
+end
+
 function C:postWhatsAppMessageMedia(input: types.PostWhatsAppMessageMediaInput, options?: base_client.InvokeOptions): async.Operation<types.PostWhatsAppMessageMediaOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PostWhatsAppMessageMedia as schema.OperationSchema, input, options) as async.Operation<types.PostWhatsAppMessageMediaOutput>
 end
@@ -250,6 +261,10 @@ end
 
 function C:updateWhatsAppMessageTemplate(input: types.UpdateWhatsAppMessageTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateWhatsAppMessageTemplateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateWhatsAppMessageTemplate as schema.OperationSchema, input, options) as async.Operation<types.UpdateWhatsAppMessageTemplateOutput>
+end
+
+function C:updateWhatsAppUsername(input: types.UpdateWhatsAppUsernameInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateWhatsAppUsernameOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateWhatsAppUsername as schema.OperationSchema, input, options) as async.Operation<types.UpdateWhatsAppUsernameOutput>
 end
 
 return M

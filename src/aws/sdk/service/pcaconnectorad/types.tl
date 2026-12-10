@@ -7,27 +7,21 @@ local record M
         "DENY"
     end
 
-    -- Allow or deny permissions for an Active Directory group to enroll or autoenroll certificates for a
-    -- template.
+    -- Allow or deny permissions for an Active Directory group to enroll or autoenroll certificates for a template.
     record AccessRights
-        -- Allow or deny an Active Directory group from enrolling certificates issued against a
-        -- template.
+        -- Allow or deny an Active Directory group from enrolling certificates issued against a template.
         Enroll: string
-        -- Allow or deny an Active Directory group from autoenrolling certificates issued against a template.
-        -- The Active Directory group must be allowed to enroll to allow autoenrollment
+        -- Allow or deny an Active Directory group from autoenrolling certificates issued against a template. The Active Directory group must be allowed to enroll to allow autoenrollment
         AutoEnroll: string
     end
 
-    -- An access control entry allows or denies Active Directory groups based on their security
-    -- identifiers (SIDs) from enrolling and/or autoenrolling with the template.
+    -- An access control entry allows or denies Active Directory groups based on their security identifiers (SIDs) from enrolling and/or autoenrolling with the template.
     record AccessControlEntry
         -- Name of the Active Directory group. This name does not need to match the group name in Active Directory.
         GroupDisplayName: string
-        -- Security identifier (SID) of the group object from Active Directory. The SID starts with
-        -- "S-".
+        -- Security identifier (SID) of the group object from Active Directory. The SID starts with "S-".
         GroupSecurityIdentifier: string
-        -- Permissions to allow or deny an Active Directory group to enroll or autoenroll certificates issued
-        -- against a template.
+        -- Permissions to allow or deny an Active Directory group to enroll or autoenroll certificates issued against a template.
         AccessRights: AccessRights
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         TemplateArn: string
@@ -37,16 +31,13 @@ local record M
         UpdatedAt: number
     end
 
-    -- Summary of group access control entries that allow or deny Active Directory groups based on their
-    -- security identifiers (SIDs) from enrolling and/or autofenrolling with the template.
+    -- Summary of group access control entries that allow or deny Active Directory groups based on their security identifiers (SIDs) from enrolling and/or autofenrolling with the template.
     record AccessControlEntrySummary
         -- Name of the Active Directory group. This name does not need to match the group name in Active Directory.
         GroupDisplayName: string
-        -- Security identifier (SID) of the group object from Active Directory. The SID starts with
-        -- "S-".
+        -- Security identifier (SID) of the group object from Active Directory. The SID starts with "S-".
         GroupSecurityIdentifier: string
-        -- Allow or deny an Active Directory group from enrolling and autoenrolling certificates issued against
-        -- a template.
+        -- Allow or deny an Active Directory group from enrolling and autoenrolling certificates issued against a template.
         AccessRights: AccessRights
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         TemplateArn: string
@@ -56,11 +47,7 @@ local record M
         UpdatedAt: number
     end
 
-    -- You can receive this error if you attempt to create a resource share when you don't have
-    -- the required permissions. This can be caused by insufficient permissions in policies
-    -- attached to your Amazon Web Services Identity and Access Management (IAM) principal. It can also happen
-    -- because of restrictions in place from an Amazon Web Services Organizations service control policy (SCP)
-    -- that affects your Amazon Web Services account.
+    -- You can receive this error if you attempt to create a resource share when you don't have the required permissions. This can be caused by insufficient permissions in policies attached to your Amazon Web Services Identity and Access Management (IAM) principal. It can also happen because of restrictions in place from an Amazon Web Services Organizations service control policy (SCP) that affects your Amazon Web Services account.
     record AccessDeniedException
         Message: string
     end
@@ -159,14 +146,7 @@ local record M
         "YEARS"
     end
 
-    -- Information describing the end of the validity period of the certificate. This parameter
-    -- sets the “Not After” date for the certificate. Certificate validity is the period of time
-    -- during which a certificate is valid. Validity can be expressed as an explicit date and time
-    -- when the certificate expires, or as a span of time after issuance, stated in hours, days,
-    -- months, or years. For more information, see Validity in RFC 5280. This value is unaffected
-    -- when ValidityNotBefore is also specified. For example, if Validity is set to 20 days in the
-    -- future, the certificate will expire 20 days from issuance time regardless of the
-    -- ValidityNotBefore value.
+    -- Information describing the end of the validity period of the certificate. This parameter sets the “Not After” date for the certificate. Certificate validity is the period of time during which a certificate is valid. Validity can be expressed as an explicit date and time when the certificate expires, or as a span of time after issuance, stated in hours, days, months, or years. For more information, see Validity in RFC 5280. This value is unaffected when ValidityNotBefore is also specified. For example, if Validity is set to 20 days in the future, the certificate will expire 20 days from issuance time regardless of the ValidityNotBefore value.
     record ValidityPeriod
         -- The unit of time. You can select hours, days, weeks, months, and years.
         PeriodType: string
@@ -174,26 +154,11 @@ local record M
         Period: number
     end
 
-    -- Information describing the end of the validity period of the certificate. This parameter
-    -- sets the “Not After” date for the certificate. Certificate validity is the period of time
-    -- during which a certificate is valid. Validity can be expressed as an explicit date and time
-    -- when the certificate expires, or as a span of time after issuance, stated in days, months,
-    -- or years. For more information, see Validity in RFC 5280. This value is unaffected when
-    -- ValidityNotBefore is also specified. For example, if Validity is set to 20 days in the
-    -- future, the certificate will expire 20 days from issuance time regardless of the
-    -- ValidityNotBefore value.
+    -- Information describing the end of the validity period of the certificate. This parameter sets the “Not After” date for the certificate. Certificate validity is the period of time during which a certificate is valid. Validity can be expressed as an explicit date and time when the certificate expires, or as a span of time after issuance, stated in days, months, or years. For more information, see Validity in RFC 5280. This value is unaffected when ValidityNotBefore is also specified. For example, if Validity is set to 20 days in the future, the certificate will expire 20 days from issuance time regardless of the ValidityNotBefore value.
     record CertificateValidity
-        -- Information describing the end of the validity period of the certificate. This parameter
-        -- sets the “Not After” date for the certificate. Certificate validity is the period of time
-        -- during which a certificate is valid. Validity can be expressed as an explicit date and time
-        -- when the certificate expires, or as a span of time after issuance, stated in days, months,
-        -- or years. For more information, see Validity in RFC 5280. This value is unaffected when
-        -- ValidityNotBefore is also specified. For example, if Validity is set to 20 days in the
-        -- future, the certificate will expire 20 days from issuance time regardless of the
-        -- ValidityNotBefore value.
+        -- Information describing the end of the validity period of the certificate. This parameter sets the “Not After” date for the certificate. Certificate validity is the period of time during which a certificate is valid. Validity can be expressed as an explicit date and time when the certificate expires, or as a span of time after issuance, stated in days, months, or years. For more information, see Validity in RFC 5280. This value is unaffected when ValidityNotBefore is also specified. For example, if Validity is set to 20 days in the future, the certificate will expire 20 days from issuance time regardless of the ValidityNotBefore value.
         ValidityPeriod: ValidityPeriod
-        -- Renewal period is the period of time before certificate expiration when a new
-        -- certificate will be requested.
+        -- Renewal period is the period of time before certificate expiration when a new certificate will be requested.
         RenewalPeriod: ValidityPeriod
     end
 
@@ -220,8 +185,7 @@ local record M
         "WINDOWS_SERVER_2016"
     end
 
-    -- This request cannot be completed for one of the following reasons because the requested
-    -- resource was being concurrently modified by another request.
+    -- This request cannot be completed for one of the following reasons because the requested resource was being concurrently modified by another request.
     record ConflictException
         Message: string
         -- The identifier of the Amazon Web Services resource.
@@ -260,21 +224,17 @@ local record M
     record VpcInformation
         -- The VPC IP address type.
         IpAddressType: string
-        -- The security groups used with the connector. You can use a maximum of 4 security groups
-        -- with a connector.
+        -- The security groups used with the connector. You can use a maximum of 4 security groups with a connector.
         SecurityGroupIds: {string}
     end
 
-    -- Amazon Web Services Private CA Connector for Active Directory is a service that links your Active Directory with Amazon Web Services Private CA. The connector brokers the
-    -- exchange of certificates from Amazon Web Services Private CA to domain-joined users and machines managed with
-    -- Active Directory.
+    -- Amazon Web Services Private CA Connector for Active Directory is a service that links your Active Directory with Amazon Web Services Private CA. The connector brokers the exchange of certificates from Amazon Web Services Private CA to domain-joined users and machines managed with Active Directory.
     record Connector
         -- The Amazon Resource Name (ARN) that was returned when you called CreateConnector.
         Arn: string
         -- The Amazon Resource Name (ARN) of the certificate authority being used.
         CertificateAuthorityArn: string
-        -- Certificate enrollment endpoint for Active Directory domain-joined objects reach out to when
-        -- requesting certificates.
+        -- Certificate enrollment endpoint for Active Directory domain-joined objects reach out to when requesting certificates.
         CertificateEnrollmentPolicyServerEndpoint: string
         -- The identifier of the Active Directory.
         DirectoryId: string
@@ -290,15 +250,13 @@ local record M
         UpdatedAt: number
     end
 
-    -- Summary description of the Amazon Web Services Private CA AD connectors belonging to an Amazon Web Services
-    -- account.
+    -- Summary description of the Amazon Web Services Private CA AD connectors belonging to an Amazon Web Services account.
     record ConnectorSummary
         -- The Amazon Resource Name (ARN) that was returned when you called CreateConnector.
         Arn: string
         -- The Amazon Resource Name (ARN) of the certificate authority being used.
         CertificateAuthorityArn: string
-        -- Certificate enrollment endpoint for Active Directory domain-joined objects to request
-        -- certificates.
+        -- Certificate enrollment endpoint for Active Directory domain-joined objects to request certificates.
         CertificateEnrollmentPolicyServerEndpoint: string
         -- The identifier of the Active Directory.
         DirectoryId: string
@@ -332,14 +290,12 @@ local record M
         ConnectorArn: string
     end
 
-    -- The request processing has failed because of an unknown error, exception or failure with
-    -- an internal server.
+    -- The request processing has failed because of an unknown error, exception or failure with an internal server.
     record InternalServerException
         Message: string
     end
 
-    -- The operation tried to access a nonexistent resource. The resource might not be
-    -- specified correctly, or its status might not be ACTIVE.
+    -- The operation tried to access a nonexistent resource. The resource might not be specified correctly, or its status might not be ACTIVE.
     record ResourceNotFoundException
         Message: string
         -- The identifier of the Amazon Web Services resource.
@@ -372,8 +328,8 @@ local record M
 
     enum ValidationExceptionReason
         "FIELD_VALIDATION_FAILED"
-        "INVALID_CA_SUBJECT"
         "INVALID_PERMISSION"
+        "INVALID_CA_SUBJECT"
         "INVALID_STATE"
         "MISMATCHED_CONNECTOR"
         "MISMATCHED_VPC"
@@ -382,12 +338,10 @@ local record M
         "OTHER"
     end
 
-    -- An input validation error occurred. For example, invalid characters in a template name,
-    -- or if a pagination token is invalid.
+    -- An input validation error occurred. For example, invalid characters in a template name, or if a pagination token is invalid.
     record ValidationException
         Message: string
-        -- The reason for the validation error. This won't be return for every
-        -- validation exception.
+        -- The reason for the validation error. This won't be return for every validation exception.
         Reason: string
     end
 
@@ -410,24 +364,16 @@ local record M
     end
 
     record ListConnectorsInput
-        -- Use this parameter when paginating results to specify the maximum number of items to
-        -- return in the response on each page. If additional items exist beyond the number you
-        -- specify, the NextToken element is sent in the response. Use this
-        -- NextToken value in a subsequent request to retrieve additional
-        -- items.
+        -- Use this parameter when paginating results to specify the maximum number of items to return in the response on each page. If additional items exist beyond the number you specify, the NextToken element is sent in the response. Use this NextToken value in a subsequent request to retrieve additional items.
         MaxResults: number
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken
-        -- parameter from the response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
     end
 
     record ListConnectorsOutput
         -- Summary information about each connector you have created.
         Connectors: {ConnectorSummary}
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken parameter from the
-        -- response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
     end
 
@@ -461,66 +407,51 @@ local record M
     record EnrollmentFlagsV2
         -- Include symmetric algorithms allowed by the subject.
         IncludeSymmetricAlgorithms: boolean
-        -- Require user interaction when the subject is enrolled and the private key associated
-        -- with the certificate is used.
+        -- Require user interaction when the subject is enrolled and the private key associated with the certificate is used.
         UserInteractionRequired: boolean
         -- Delete expired or revoked certificates instead of archiving them.
         RemoveInvalidCertificateFromPersonalStore: boolean
-        -- This flag instructs the CA to not include the security extension
-        -- szOID_NTDS_CA_SECURITY_EXT (OID:1.3.6.1.4.1.311.25.2), as specified in [MS-WCCE] sections
-        -- 2.2.2.7.7.4 and 3.2.2.6.2.1.4.5.9, in the issued certificate. This addresses a Windows
-        -- Kerberos elevation-of-privilege vulnerability.
+        -- This flag instructs the CA to not include the security extension szOID_NTDS_CA_SECURITY_EXT (OID:1.3.6.1.4.1.311.25.2), as specified in [MS-WCCE] sections 2.2.2.7.7.4 and 3.2.2.6.2.1.4.5.9, in the issued certificate. This addresses a Windows Kerberos elevation-of-privilege vulnerability.
         NoSecurityExtension: boolean
         -- Allow renewal using the same key.
         EnableKeyReuseOnNtTokenKeysetStorageFull: boolean
     end
 
-    -- The key usage flags represent the purpose (e.g., encipherment, signature) of the key
-    -- contained in the certificate.
+    -- The key usage flags represent the purpose (e.g., encipherment, signature) of the key contained in the certificate.
     record KeyUsageFlags
-        -- The digitalSignature is asserted when the subject public key is used for verifying
-        -- digital signatures.
+        -- The digitalSignature is asserted when the subject public key is used for verifying digital signatures.
         DigitalSignature: boolean
-        -- NonRepudiation is asserted when the subject public key is used to verify digital
-        -- signatures.
+        -- NonRepudiation is asserted when the subject public key is used to verify digital signatures.
         NonRepudiation: boolean
-        -- KeyEncipherment is asserted when the subject public key is used for enciphering private
-        -- or secret keys, i.e., for key transport.
+        -- KeyEncipherment is asserted when the subject public key is used for enciphering private or secret keys, i.e., for key transport.
         KeyEncipherment: boolean
-        -- DataEncipherment is asserted when the subject public key is used for directly
-        -- enciphering raw user data without the use of an intermediate symmetric cipher.
+        -- DataEncipherment is asserted when the subject public key is used for directly enciphering raw user data without the use of an intermediate symmetric cipher.
         DataEncipherment: boolean
         -- KeyAgreement is asserted when the subject public key is used for key agreement.
         KeyAgreement: boolean
     end
 
-    -- The key usage extension defines the purpose (e.g., encipherment, signature) of the key
-    -- contained in the certificate.
+    -- The key usage extension defines the purpose (e.g., encipherment, signature) of the key contained in the certificate.
     record KeyUsage
         -- Sets the key usage extension to critical.
         Critical: boolean
-        -- The key usage flags represent the purpose (e.g., encipherment, signature) of the key
-        -- contained in the certificate.
+        -- The key usage flags represent the purpose (e.g., encipherment, signature) of the key contained in the certificate.
         UsageFlags: KeyUsageFlags
     end
 
     -- Certificate extensions for v2 template schema
     record ExtensionsV2
-        -- The key usage extension defines the purpose (e.g., encipherment, signature, certificate
-        -- signing) of the key contained in the certificate.
+        -- The key usage extension defines the purpose (e.g., encipherment, signature, certificate signing) of the key contained in the certificate.
         KeyUsage: KeyUsage
         -- Application policies specify what the certificate is used for and its purpose.
         ApplicationPolicies: ApplicationPolicies
     end
 
-    -- General flags for v2 template schema that defines if the template is for a machine or a
-    -- user and if the template can be issued using autoenrollment.
+    -- General flags for v2 template schema that defines if the template is for a machine or a user and if the template can be issued using autoenrollment.
     record GeneralFlagsV2
-        -- Allows certificate issuance using autoenrollment. Set to TRUE to allow
-        -- autoenrollment.
+        -- Allows certificate issuance using autoenrollment. Set to TRUE to allow autoenrollment.
         AutoEnrollment: boolean
-        -- Defines if the template is for machines or users. Set to TRUE if the template is for
-        -- machines. Set to FALSE if the template is for users.
+        -- Defines if the template is for machines or users. Set to TRUE if the template is for machines. Set to FALSE if the template is for users.
         MachineType: boolean
     end
 
@@ -533,15 +464,13 @@ local record M
     record PrivateKeyAttributesV2
         -- Set the minimum key length of the private key.
         MinimalKeyLength: number
-        -- Defines the purpose of the private key. Set it to "KEY_EXCHANGE" or "SIGNATURE"
-        -- value.
+        -- Defines the purpose of the private key. Set it to "KEY_EXCHANGE" or "SIGNATURE" value.
         KeySpec: string
         -- Defines the cryptographic providers used to generate the private key.
         CryptoProviders: {string}
     end
 
-    -- Private key flags for v2 templates specify the client compatibility, if the private key
-    -- can be exported, and if user input is required when using a private key.
+    -- Private key flags for v2 templates specify the client compatibility, if the private key can be exported, and if user input is required when using a private key.
     record PrivateKeyFlagsV2
         -- Allows the private key to be exported.
         ExportableKey: boolean
@@ -551,13 +480,7 @@ local record M
         ClientVersion: string
     end
 
-    -- Information to include in the subject name and alternate subject name of the
-    -- certificate. The subject name can be common name, directory path, DNS as common name, or
-    -- left blank. You can optionally include email to the subject name for user templates. If you
-    -- leave the subject name blank then you must set a subject alternate name. The subject
-    -- alternate name (SAN) can include globally unique identifier (GUID), DNS, domain DNS, email,
-    -- service principal name (SPN), and user principal name (UPN). You can leave the SAN blank.
-    -- If you leave the SAN blank, then you must set a subject name.
+    -- Information to include in the subject name and alternate subject name of the certificate. The subject name can be common name, directory path, DNS as common name, or left blank. You can optionally include email to the subject name for user templates. If you leave the subject name blank then you must set a subject alternate name. The subject alternate name (SAN) can include globally unique identifier (GUID), DNS, domain DNS, email, service principal name (SPN), and user principal name (UPN). You can leave the SAN blank. If you leave the SAN blank, then you must set a subject name.
     record SubjectNameFlagsV2
         -- Include the domain DNS in the subject alternate name.
         SanRequireDomainDns: boolean
@@ -587,24 +510,17 @@ local record M
         CertificateValidity: CertificateValidity
         -- List of templates in Active Directory that are superseded by this template.
         SupersededTemplates: {string}
-        -- Private key attributes allow you to specify the minimal key length, key spec, and
-        -- cryptographic providers for the private key of a certificate for v2 templates. V2 templates
-        -- allow you to use Legacy Cryptographic Service Providers.
+        -- Private key attributes allow you to specify the minimal key length, key spec, and cryptographic providers for the private key of a certificate for v2 templates. V2 templates allow you to use Legacy Cryptographic Service Providers.
         PrivateKeyAttributes: PrivateKeyAttributesV2
-        -- Private key flags for v2 templates specify the client compatibility, if the private key
-        -- can be exported, and if user input is required when using a private key.
+        -- Private key flags for v2 templates specify the client compatibility, if the private key can be exported, and if user input is required when using a private key.
         PrivateKeyFlags: PrivateKeyFlagsV2
-        -- Enrollment flags describe the enrollment settings for certificates such as using the
-        -- existing private key and deleting expired or revoked certificates.
+        -- Enrollment flags describe the enrollment settings for certificates such as using the existing private key and deleting expired or revoked certificates.
         EnrollmentFlags: EnrollmentFlagsV2
-        -- Subject name flags describe the subject name and subject alternate name that is included
-        -- in a certificate.
+        -- Subject name flags describe the subject name and subject alternate name that is included in a certificate.
         SubjectNameFlags: SubjectNameFlagsV2
-        -- General flags describe whether the template is used for computers or users and if the
-        -- template can be used with autoenrollment.
+        -- General flags describe whether the template is used for computers or users and if the template can be used with autoenrollment.
         GeneralFlags: GeneralFlagsV2
-        -- Extensions describe the key usage extensions and application policies for a
-        -- template.
+        -- Extensions describe the key usage extensions and application policies for a template.
         Extensions: ExtensionsV2
     end
 
@@ -612,15 +528,11 @@ local record M
     record EnrollmentFlagsV3
         -- Include symmetric algorithms allowed by the subject.
         IncludeSymmetricAlgorithms: boolean
-        -- Require user interaction when the subject is enrolled and the private key associated
-        -- with the certificate is used.
+        -- Require user interaction when the subject is enrolled and the private key associated with the certificate is used.
         UserInteractionRequired: boolean
         -- Delete expired or revoked certificates instead of archiving them.
         RemoveInvalidCertificateFromPersonalStore: boolean
-        -- This flag instructs the CA to not include the security extension
-        -- szOID_NTDS_CA_SECURITY_EXT (OID:1.3.6.1.4.1.311.25.2), as specified in [MS-WCCE] sections
-        -- 2.2.2.7.7.4 and 3.2.2.6.2.1.4.5.9, in the issued certificate. This addresses a Windows
-        -- Kerberos elevation-of-privilege vulnerability.
+        -- This flag instructs the CA to not include the security extension szOID_NTDS_CA_SECURITY_EXT (OID:1.3.6.1.4.1.311.25.2), as specified in [MS-WCCE] sections 2.2.2.7.7.4 and 3.2.2.6.2.1.4.5.9, in the issued certificate. This addresses a Windows Kerberos elevation-of-privilege vulnerability.
         NoSecurityExtension: boolean
         -- Allow renewal using the same key.
         EnableKeyReuseOnNtTokenKeysetStorageFull: boolean
@@ -628,21 +540,17 @@ local record M
 
     -- Certificate extensions for v3 template schema
     record ExtensionsV3
-        -- The key usage extension defines the purpose (e.g., encipherment, signature, certificate
-        -- signing) of the key contained in the certificate.
+        -- The key usage extension defines the purpose (e.g., encipherment, signature, certificate signing) of the key contained in the certificate.
         KeyUsage: KeyUsage
         -- Application policies specify what the certificate is used for and its purpose.
         ApplicationPolicies: ApplicationPolicies
     end
 
-    -- General flags for v3 template schema that defines if the template is for a machine or a
-    -- user and if the template can be issued using autoenrollment.
+    -- General flags for v3 template schema that defines if the template is for a machine or a user and if the template can be issued using autoenrollment.
     record GeneralFlagsV3
-        -- Allows certificate issuance using autoenrollment. Set to TRUE to allow
-        -- autoenrollment.
+        -- Allows certificate issuance using autoenrollment. Set to TRUE to allow autoenrollment.
         AutoEnrollment: boolean
-        -- Defines if the template is for machines or users. Set to TRUE if the template is for
-        -- machines. Set to FALSE if the template is for users
+        -- Defines if the template is for machines or users. Set to TRUE if the template is for machines. Set to FALSE if the template is for users
         MachineType: boolean
     end
 
@@ -673,15 +581,11 @@ local record M
         "ALL"
     end
 
-    -- The key usage property defines the purpose of the private key contained in the
-    -- certificate. You can specify specific purposes using property flags or all by using
-    -- property type ALL.
+    -- The key usage property defines the purpose of the private key contained in the certificate. You can specify specific purposes using property flags or all by using property type ALL.
     record KeyUsageProperty
-        -- You can specify all key usages using property type ALL. You can use property type or
-        -- property flags but not both.
+        -- You can specify all key usages using property type ALL. You can use property type or property flags but not both.
         PropertyType: string
-        -- You can specify key usage for encryption, key agreement, and signature. You can use
-        -- property flags or property type but not both.
+        -- You can specify key usage for encryption, key agreement, and signature. You can use property flags or property type but not both.
         PropertyFlags: KeyUsagePropertyFlags
     end
 
@@ -689,41 +593,29 @@ local record M
     record PrivateKeyAttributesV3
         -- Set the minimum key length of the private key.
         MinimalKeyLength: number
-        -- Defines the purpose of the private key. Set it to "KEY_EXCHANGE" or "SIGNATURE"
-        -- value.
+        -- Defines the purpose of the private key. Set it to "KEY_EXCHANGE" or "SIGNATURE" value.
         KeySpec: string
         -- Defines the cryptographic providers used to generate the private key.
         CryptoProviders: {string}
-        -- The key usage property defines the purpose of the private key contained in the
-        -- certificate. You can specify specific purposes using property flags or all by using
-        -- property type ALL.
+        -- The key usage property defines the purpose of the private key contained in the certificate. You can specify specific purposes using property flags or all by using property type ALL.
         KeyUsageProperty: KeyUsageProperty
         -- Defines the algorithm used to generate the private key.
         Algorithm: string
     end
 
-    -- Private key flags for v3 templates specify the client compatibility, if the private key
-    -- can be exported, if user input is required when using a private key, and if an alternate
-    -- signature algorithm should be used.
+    -- Private key flags for v3 templates specify the client compatibility, if the private key can be exported, if user input is required when using a private key, and if an alternate signature algorithm should be used.
     record PrivateKeyFlagsV3
         -- Allows the private key to be exported.
         ExportableKey: boolean
         -- Requirer user input when using the private key for enrollment.
         StrongKeyProtectionRequired: boolean
-        -- Reguires the PKCS #1 v2.1 signature format for certificates. You should verify that your
-        -- CA, objects, and applications can accept this signature format.
+        -- Reguires the PKCS #1 v2.1 signature format for certificates. You should verify that your CA, objects, and applications can accept this signature format.
         RequireAlternateSignatureAlgorithm: boolean
         -- Defines the minimum client compatibility.
         ClientVersion: string
     end
 
-    -- Information to include in the subject name and alternate subject name of the
-    -- certificate. The subject name can be common name, directory path, DNS as common name, or
-    -- left blank. You can optionally include email to the subject name for user templates. If you
-    -- leave the subject name blank then you must set a subject alternate name. The subject
-    -- alternate name (SAN) can include globally unique identifier (GUID), DNS, domain DNS, email,
-    -- service principal name (SPN), and user principal name (UPN). You can leave the SAN blank.
-    -- If you leave the SAN blank, then you must set a subject name.
+    -- Information to include in the subject name and alternate subject name of the certificate. The subject name can be common name, directory path, DNS as common name, or left blank. You can optionally include email to the subject name for user templates. If you leave the subject name blank then you must set a subject alternate name. The subject alternate name (SAN) can include globally unique identifier (GUID), DNS, domain DNS, email, service principal name (SPN), and user principal name (UPN). You can leave the SAN blank. If you leave the SAN blank, then you must set a subject name.
     record SubjectNameFlagsV3
         -- Include the domain DNS in the subject alternate name.
         SanRequireDomainDns: boolean
@@ -753,27 +645,19 @@ local record M
         CertificateValidity: CertificateValidity
         -- List of templates in Active Directory that are superseded by this template.
         SupersededTemplates: {string}
-        -- Private key attributes allow you to specify the algorithm, minimal key length, key spec,
-        -- key usage, and cryptographic providers for the private key of a certificate for v3
-        -- templates. V3 templates allow you to use Key Storage Providers.
+        -- Private key attributes allow you to specify the algorithm, minimal key length, key spec, key usage, and cryptographic providers for the private key of a certificate for v3 templates. V3 templates allow you to use Key Storage Providers.
         PrivateKeyAttributes: PrivateKeyAttributesV3
-        -- Private key flags for v3 templates specify the client compatibility, if the private key
-        -- can be exported, if user input is required when using a private key, and if an alternate
-        -- signature algorithm should be used.
+        -- Private key flags for v3 templates specify the client compatibility, if the private key can be exported, if user input is required when using a private key, and if an alternate signature algorithm should be used.
         PrivateKeyFlags: PrivateKeyFlagsV3
-        -- Enrollment flags describe the enrollment settings for certificates such as using the
-        -- existing private key and deleting expired or revoked certificates.
+        -- Enrollment flags describe the enrollment settings for certificates such as using the existing private key and deleting expired or revoked certificates.
         EnrollmentFlags: EnrollmentFlagsV3
-        -- Subject name flags describe the subject name and subject alternate name that is included
-        -- in a certificate.
+        -- Subject name flags describe the subject name and subject alternate name that is included in a certificate.
         SubjectNameFlags: SubjectNameFlagsV3
-        -- General flags describe whether the template is used for computers or users and if the
-        -- template can be used with autoenrollment.
+        -- General flags describe whether the template is used for computers or users and if the template can be used with autoenrollment.
         GeneralFlags: GeneralFlagsV3
         -- Specifies the hash algorithm used to hash the private key.
         HashAlgorithm: string
-        -- Extensions describe the key usage extensions and application policies for a
-        -- template.
+        -- Extensions describe the key usage extensions and application policies for a template.
         Extensions: ExtensionsV3
     end
 
@@ -781,15 +665,11 @@ local record M
     record EnrollmentFlagsV4
         -- Include symmetric algorithms allowed by the subject.
         IncludeSymmetricAlgorithms: boolean
-        -- Require user interaction when the subject is enrolled and the private key associated
-        -- with the certificate is used.
+        -- Require user interaction when the subject is enrolled and the private key associated with the certificate is used.
         UserInteractionRequired: boolean
         -- Delete expired or revoked certificates instead of archiving them.
         RemoveInvalidCertificateFromPersonalStore: boolean
-        -- This flag instructs the CA to not include the security extension
-        -- szOID_NTDS_CA_SECURITY_EXT (OID:1.3.6.1.4.1.311.25.2), as specified in [MS-WCCE] sections
-        -- 2.2.2.7.7.4 and 3.2.2.6.2.1.4.5.9, in the issued certificate. This addresses a Windows
-        -- Kerberos elevation-of-privilege vulnerability.
+        -- This flag instructs the CA to not include the security extension szOID_NTDS_CA_SECURITY_EXT (OID:1.3.6.1.4.1.311.25.2), as specified in [MS-WCCE] sections 2.2.2.7.7.4 and 3.2.2.6.2.1.4.5.9, in the issued certificate. This addresses a Windows Kerberos elevation-of-privilege vulnerability.
         NoSecurityExtension: boolean
         -- Allow renewal using the same key.
         EnableKeyReuseOnNtTokenKeysetStorageFull: boolean
@@ -797,21 +677,17 @@ local record M
 
     -- Certificate extensions for v4 template schema
     record ExtensionsV4
-        -- The key usage extension defines the purpose (e.g., encipherment, signature) of the key
-        -- contained in the certificate.
+        -- The key usage extension defines the purpose (e.g., encipherment, signature) of the key contained in the certificate.
         KeyUsage: KeyUsage
         -- Application policies specify what the certificate is used for and its purpose.
         ApplicationPolicies: ApplicationPolicies
     end
 
-    -- General flags for v4 template schema that defines if the template is for a machine or a
-    -- user and if the template can be issued using autoenrollment.
+    -- General flags for v4 template schema that defines if the template is for a machine or a user and if the template can be issued using autoenrollment.
     record GeneralFlagsV4
-        -- Allows certificate issuance using autoenrollment. Set to TRUE to allow
-        -- autoenrollment.
+        -- Allows certificate issuance using autoenrollment. Set to TRUE to allow autoenrollment.
         AutoEnrollment: boolean
-        -- Defines if the template is for machines or users. Set to TRUE if the template is for
-        -- machines. Set to FALSE if the template is for users
+        -- Defines if the template is for machines or users. Set to TRUE if the template is for machines. Set to FALSE if the template is for users
         MachineType: boolean
     end
 
@@ -819,48 +695,33 @@ local record M
     record PrivateKeyAttributesV4
         -- Set the minimum key length of the private key.
         MinimalKeyLength: number
-        -- Defines the purpose of the private key. Set it to "KEY_EXCHANGE" or "SIGNATURE"
-        -- value.
+        -- Defines the purpose of the private key. Set it to "KEY_EXCHANGE" or "SIGNATURE" value.
         KeySpec: string
         -- Defines the cryptographic providers used to generate the private key.
         CryptoProviders: {string}
-        -- The key usage property defines the purpose of the private key contained in the
-        -- certificate. You can specify specific purposes using property flags or all by using
-        -- property type ALL.
+        -- The key usage property defines the purpose of the private key contained in the certificate. You can specify specific purposes using property flags or all by using property type ALL.
         KeyUsageProperty: KeyUsageProperty
         -- Defines the algorithm used to generate the private key.
         Algorithm: string
     end
 
-    -- Private key flags for v4 templates specify the client compatibility, if the private key
-    -- can be exported, if user input is required when using a private key, if an alternate
-    -- signature algorithm should be used, and if certificates are renewed using the same private
-    -- key.
+    -- Private key flags for v4 templates specify the client compatibility, if the private key can be exported, if user input is required when using a private key, if an alternate signature algorithm should be used, and if certificates are renewed using the same private key.
     record PrivateKeyFlagsV4
         -- Allows the private key to be exported.
         ExportableKey: boolean
         -- Require user input when using the private key for enrollment.
         StrongKeyProtectionRequired: boolean
-        -- Requires the PKCS #1 v2.1 signature format for certificates. You should verify that your
-        -- CA, objects, and applications can accept this signature format.
+        -- Requires the PKCS #1 v2.1 signature format for certificates. You should verify that your CA, objects, and applications can accept this signature format.
         RequireAlternateSignatureAlgorithm: boolean
         -- Renew certificate using the same private key.
         RequireSameKeyRenewal: boolean
-        -- Specifies the cryptographic service provider category used to generate private keys. Set
-        -- to TRUE to use Legacy Cryptographic Service Providers and FALSE to use Key Storage
-        -- Providers.
+        -- Specifies the cryptographic service provider category used to generate private keys. Set to TRUE to use Legacy Cryptographic Service Providers and FALSE to use Key Storage Providers.
         UseLegacyProvider: boolean
         -- Defines the minimum client compatibility.
         ClientVersion: string
     end
 
-    -- Information to include in the subject name and alternate subject name of the
-    -- certificate. The subject name can be common name, directory path, DNS as common name, or
-    -- left blank. You can optionally include email to the subject name for user templates. If you
-    -- leave the subject name blank then you must set a subject alternate name. The subject
-    -- alternate name (SAN) can include globally unique identifier (GUID), DNS, domain DNS, email,
-    -- service principal name (SPN), and user principal name (UPN). You can leave the SAN blank.
-    -- If you leave the SAN blank, then you must set a subject name.
+    -- Information to include in the subject name and alternate subject name of the certificate. The subject name can be common name, directory path, DNS as common name, or left blank. You can optionally include email to the subject name for user templates. If you leave the subject name blank then you must set a subject alternate name. The subject alternate name (SAN) can include globally unique identifier (GUID), DNS, domain DNS, email, service principal name (SPN), and user principal name (UPN). You can leave the SAN blank. If you leave the SAN blank, then you must set a subject name.
     record SubjectNameFlagsV4
         -- Include the domain DNS in the subject alternate name.
         SanRequireDomainDns: boolean
@@ -884,55 +745,35 @@ local record M
         RequireDirectoryPath: boolean
     end
 
-    -- v4 template schema that can use either Legacy Cryptographic Providers or Key Storage
-    -- Providers.
+    -- v4 template schema that can use either Legacy Cryptographic Providers or Key Storage Providers.
     record TemplateV4
         -- Certificate validity describes the validity and renewal periods of a certificate.
         CertificateValidity: CertificateValidity
         -- List of templates in Active Directory that are superseded by this template.
         SupersededTemplates: {string}
-        -- Private key attributes allow you to specify the minimal key length, key spec, key usage,
-        -- and cryptographic providers for the private key of a certificate for v4 templates. V4
-        -- templates allow you to use either Key Storage Providers or Legacy Cryptographic Service
-        -- Providers. You specify the cryptography provider category in private key flags.
+        -- Private key attributes allow you to specify the minimal key length, key spec, key usage, and cryptographic providers for the private key of a certificate for v4 templates. V4 templates allow you to use either Key Storage Providers or Legacy Cryptographic Service Providers. You specify the cryptography provider category in private key flags.
         PrivateKeyAttributes: PrivateKeyAttributesV4
-        -- Private key flags for v4 templates specify the client compatibility, if the private key
-        -- can be exported, if user input is required when using a private key, if an alternate
-        -- signature algorithm should be used, and if certificates are renewed using the same private
-        -- key.
+        -- Private key flags for v4 templates specify the client compatibility, if the private key can be exported, if user input is required when using a private key, if an alternate signature algorithm should be used, and if certificates are renewed using the same private key.
         PrivateKeyFlags: PrivateKeyFlagsV4
-        -- Enrollment flags describe the enrollment settings for certificates using the existing
-        -- private key and deleting expired or revoked certificates.
+        -- Enrollment flags describe the enrollment settings for certificates using the existing private key and deleting expired or revoked certificates.
         EnrollmentFlags: EnrollmentFlagsV4
-        -- Subject name flags describe the subject name and subject alternate name that is included
-        -- in a certificate.
+        -- Subject name flags describe the subject name and subject alternate name that is included in a certificate.
         SubjectNameFlags: SubjectNameFlagsV4
-        -- General flags describe whether the template is used for computers or users and if the
-        -- template can be used with autoenrollment.
+        -- General flags describe whether the template is used for computers or users and if the template can be used with autoenrollment.
         GeneralFlags: GeneralFlagsV4
-        -- Specifies the hash algorithm used to hash the private key. Hash algorithm can only be
-        -- specified when using Key Storage Providers.
+        -- Specifies the hash algorithm used to hash the private key. Hash algorithm can only be specified when using Key Storage Providers.
         HashAlgorithm: string
-        -- Extensions describe the key usage extensions and application policies for a
-        -- template.
+        -- Extensions describe the key usage extensions and application policies for a template.
         Extensions: ExtensionsV4
     end
 
-    -- Template configuration to define the information included in certificates. Define
-    -- certificate validity and renewal periods, certificate request handling and enrollment
-    -- options, key usage extensions, application policies, and cryptography settings.
+    -- Template configuration to define the information included in certificates. Define certificate validity and renewal periods, certificate request handling and enrollment options, key usage extensions, application policies, and cryptography settings.
     record TemplateDefinition
-        -- Template configuration to define the information included in certificates. Define
-        -- certificate validity and renewal periods, certificate request handling and enrollment
-        -- options, key usage extensions, application policies, and cryptography settings.
+        -- Template configuration to define the information included in certificates. Define certificate validity and renewal periods, certificate request handling and enrollment options, key usage extensions, application policies, and cryptography settings.
         TemplateV2: TemplateV2
-        -- Template configuration to define the information included in certificates. Define
-        -- certificate validity and renewal periods, certificate request handling and enrollment
-        -- options, key usage extensions, application policies, and cryptography settings.
+        -- Template configuration to define the information included in certificates. Define certificate validity and renewal periods, certificate request handling and enrollment options, key usage extensions, application policies, and cryptography settings.
         TemplateV3: TemplateV3
-        -- Template configuration to define the information included in certificates. Define
-        -- certificate validity and renewal periods, certificate request handling and enrollment
-        -- options, key usage extensions, application policies, and cryptography settings.
+        -- Template configuration to define the information included in certificates. Define certificate validity and renewal periods, certificate request handling and enrollment options, key usage extensions, application policies, and cryptography settings.
         TemplateV4: TemplateV4
     end
 
@@ -941,9 +782,7 @@ local record M
         ConnectorArn: string
         -- Name of the template. The template name must be unique.
         Name: string
-        -- Template configuration to define the information included in certificates. Define
-        -- certificate validity and renewal periods, certificate request handling and enrollment
-        -- options, key usage extensions, application policies, and cryptography settings.
+        -- Template configuration to define the information included in certificates. Define certificate validity and renewal periods, certificate request handling and enrollment options, key usage extensions, application policies, and cryptography settings.
         Definition: TemplateDefinition
         -- Idempotency token.
         ClientToken: string
@@ -959,13 +798,11 @@ local record M
     record CreateTemplateGroupAccessControlEntryInput
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         TemplateArn: string
-        -- Security identifier (SID) of the group object from Active Directory. The SID starts with
-        -- "S-".
+        -- Security identifier (SID) of the group object from Active Directory. The SID starts with "S-".
         GroupSecurityIdentifier: string
         -- Name of the Active Directory group. This name does not need to match the group name in Active Directory.
         GroupDisplayName: string
-        -- Allow or deny permissions for an Active Directory group to enroll or autoenroll certificates for a
-        -- template.
+        -- Allow or deny permissions for an Active Directory group to enroll or autoenroll certificates for a template.
         AccessRights: AccessRights
         -- Idempotency token.
         ClientToken: string
@@ -1003,8 +840,7 @@ local record M
     record DeleteTemplateGroupAccessControlEntryInput
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         TemplateArn: string
-        -- Security identifier (SID) of the group object from Active Directory. The SID starts with
-        -- "S-".
+        -- Security identifier (SID) of the group object from Active Directory. The SID starts with "S-".
         GroupSecurityIdentifier: string
     end
 
@@ -1027,18 +863,15 @@ local record M
         "INTERNAL_FAILURE"
     end
 
-    -- The directory registration represents the authorization of the connector service with a
-    -- directory.
+    -- The directory registration represents the authorization of the connector service with a directory.
     record DirectoryRegistration
-        -- The Amazon Resource Name (ARN) that was returned when you called
-        -- CreateDirectoryRegistration.
+        -- The Amazon Resource Name (ARN) that was returned when you called CreateDirectoryRegistration.
         Arn: string
         -- The identifier of the Active Directory.
         DirectoryId: string
         -- Status of the directory registration.
         Status: string
-        -- Additional information about the directory registration status if the status is
-        -- failed.
+        -- Additional information about the directory registration status if the status is failed.
         StatusReason: string
         -- The date and time that the directory registration was created.
         CreatedAt: number
@@ -1046,8 +879,7 @@ local record M
         UpdatedAt: number
     end
 
-    -- The directory registration represents the authorization of the connector service with
-    -- the Active Directory.
+    -- The directory registration represents the authorization of the connector service with the Active Directory.
     record DirectoryRegistrationSummary
         -- The Amazon Resource Name (ARN) that was returned when you called CreateDirectoryRegistration.
         Arn: string
@@ -1055,8 +887,7 @@ local record M
         DirectoryId: string
         -- Status of the directory registration.
         Status: string
-        -- Additional information about the directory registration status if the status is
-        -- failed.
+        -- Additional information about the directory registration status if the status is failed.
         StatusReason: string
         -- The date and time that the directory registration was created.
         CreatedAt: number
@@ -1070,30 +901,21 @@ local record M
     end
 
     record GetDirectoryRegistrationOutput
-        -- The directory registration represents the authorization of the connector service with a
-        -- directory.
+        -- The directory registration represents the authorization of the connector service with a directory.
         DirectoryRegistration: DirectoryRegistration
     end
 
     record ListDirectoryRegistrationsInput
-        -- Use this parameter when paginating results to specify the maximum number of items to
-        -- return in the response on each page. If additional items exist beyond the number you
-        -- specify, the NextToken element is sent in the response. Use this
-        -- NextToken value in a subsequent request to retrieve additional
-        -- items.
+        -- Use this parameter when paginating results to specify the maximum number of items to return in the response on each page. If additional items exist beyond the number you specify, the NextToken element is sent in the response. Use this NextToken value in a subsequent request to retrieve additional items.
         MaxResults: number
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken
-        -- parameter from the response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
     end
 
     record ListDirectoryRegistrationsOutput
         -- Summary information about each directory registration you have created.
         DirectoryRegistrations: {DirectoryRegistrationSummary}
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken
-        -- parameter from the response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
     end
 
@@ -1118,6 +940,7 @@ local record M
         "SPN_EXISTS_ON_DIFFERENT_AD_OBJECT"
         "SPN_LIMIT_EXCEEDED"
         "INTERNAL_FAILURE"
+        "DIRECTORY_NOT_ACTIVE"
     end
 
     -- The service principal name that the connector uses to authenticate with Active Directory.
@@ -1128,8 +951,7 @@ local record M
         ConnectorArn: string
         -- The status of a service principal name.
         Status: string
-        -- Additional information for the status of a service principal name if the status is
-        -- failed.
+        -- Additional information for the status of a service principal name if the status is failed.
         StatusReason: string
         -- The date and time that the service principal name was created.
         CreatedAt: number
@@ -1147,14 +969,11 @@ local record M
         TemplateArn: string
     end
 
-    -- The revision version of the template. Template updates will increment the minor
-    -- revision. Re-enrolling all certificate holders will increment the major revision.
+    -- The revision version of the template. Template updates will increment the minor revision. Re-enrolling all certificate holders will increment the major revision.
     record TemplateRevision
-        -- The revision version of the template. Re-enrolling all certificate holders will
-        -- increment the major revision.
+        -- The revision version of the template. Re-enrolling all certificate holders will increment the major revision.
         MajorRevision: number
-        -- The revision version of the template. Re-enrolling all certificate holders will
-        -- increment the major revision.
+        -- The revision version of the template. Re-enrolling all certificate holders will increment the major revision.
         MinorRevision: number
     end
 
@@ -1163,28 +982,23 @@ local record M
         "DELETING"
     end
 
-    -- An Active Directory compatible certificate template. Connectors issue certificates against these
-    -- templates based on the requestor's Active Directory group membership.
+    -- An Active Directory compatible certificate template. Connectors issue certificates against these templates based on the requestor's Active Directory group membership.
     record Template
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         Arn: string
         -- The Amazon Resource Name (ARN) that was returned when you called CreateConnector.
         ConnectorArn: string
-        -- Template configuration to define the information included in certificates. Define
-        -- certificate validity and renewal periods, certificate request handling and enrollment
-        -- options, key usage extensions, application policies, and cryptography settings.
+        -- Template configuration to define the information included in certificates. Define certificate validity and renewal periods, certificate request handling and enrollment options, key usage extensions, application policies, and cryptography settings.
         Definition: TemplateDefinition
         -- Name of the templates. Template names must be unique.
         Name: string
         -- Object identifier of a template.
         ObjectIdentifier: string
-        -- The template schema version. Template schema versions can be v2, v3, or v4. The template
-        -- configuration options change based on the template schema version.
+        -- The template schema version. Template schema versions can be v2, v3, or v4. The template configuration options change based on the template schema version.
         PolicySchema: number
         -- Status of the template. Status can be creating, active, deleting, or failed.
         Status: string
-        -- The version of the template. Template updates will increment the minor revision.
-        -- Re-enrolling all certificate holders will increment the major revision.
+        -- The version of the template. Template updates will increment the minor revision. Re-enrolling all certificate holders will increment the major revision.
         Revision: TemplateRevision
         -- The date and time that the template was created.
         CreatedAt: number
@@ -1193,35 +1007,26 @@ local record M
     end
 
     record GetTemplateOutput
-        -- A certificate template that the connector uses to issue certificates from a private
-        -- CA.
+        -- A certificate template that the connector uses to issue certificates from a private CA.
         Template: Template
     end
 
     record GetTemplateGroupAccessControlEntryInput
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         TemplateArn: string
-        -- Security identifier (SID) of the group object from Active Directory. The SID starts with
-        -- "S-".
+        -- Security identifier (SID) of the group object from Active Directory. The SID starts with "S-".
         GroupSecurityIdentifier: string
     end
 
     record GetTemplateGroupAccessControlEntryOutput
-        -- An access control entry allows or denies an Active Directory group from enrolling and/or
-        -- autoenrolling with a template.
+        -- An access control entry allows or denies an Active Directory group from enrolling and/or autoenrolling with a template.
         AccessControlEntry: AccessControlEntry
     end
 
     record ListServicePrincipalNamesInput
-        -- Use this parameter when paginating results to specify the maximum number of items to
-        -- return in the response on each page. If additional items exist beyond the number you
-        -- specify, the NextToken element is sent in the response. Use this
-        -- NextToken value in a subsequent request to retrieve additional
-        -- items.
+        -- Use this parameter when paginating results to specify the maximum number of items to return in the response on each page. If additional items exist beyond the number you specify, the NextToken element is sent in the response. Use this NextToken value in a subsequent request to retrieve additional items.
         MaxResults: number
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken
-        -- parameter from the response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
         -- The Amazon Resource Name (ARN) that was returned when you called CreateDirectoryRegistration.
         DirectoryRegistrationArn: string
@@ -1235,8 +1040,7 @@ local record M
         ConnectorArn: string
         -- The status of a service principal name.
         Status: string
-        -- Additional information for the status of a service principal name if the status is
-        -- failed.
+        -- Additional information for the status of a service principal name if the status is failed.
         StatusReason: string
         -- The date and time that the service principal name was created.
         CreatedAt: number
@@ -1245,12 +1049,9 @@ local record M
     end
 
     record ListServicePrincipalNamesOutput
-        -- The service principal name, if any, that the connector uses to authenticate with
-        -- Active Directory.
+        -- The service principal name, if any, that the connector uses to authenticate with Active Directory.
         ServicePrincipalNames: {ServicePrincipalNameSummary}
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken
-        -- parameter from the response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
     end
 
@@ -1265,67 +1066,47 @@ local record M
     end
 
     record ListTemplateGroupAccessControlEntriesInput
-        -- Use this parameter when paginating results to specify the maximum number of items to
-        -- return in the response on each page. If additional items exist beyond the number you
-        -- specify, the NextToken element is sent in the response. Use this
-        -- NextToken value in a subsequent request to retrieve additional
-        -- items.
+        -- Use this parameter when paginating results to specify the maximum number of items to return in the response on each page. If additional items exist beyond the number you specify, the NextToken element is sent in the response. Use this NextToken value in a subsequent request to retrieve additional items.
         MaxResults: number
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken
-        -- parameter from the response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         TemplateArn: string
     end
 
     record ListTemplateGroupAccessControlEntriesOutput
-        -- An access control entry grants or denies permission to an Active Directory group to enroll
-        -- certificates for a template.
+        -- An access control entry grants or denies permission to an Active Directory group to enroll certificates for a template.
         AccessControlEntries: {AccessControlEntrySummary}
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken
-        -- parameter from the response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
     end
 
     record ListTemplatesInput
-        -- Use this parameter when paginating results to specify the maximum number of items to
-        -- return in the response on each page. If additional items exist beyond the number you
-        -- specify, the NextToken element is sent in the response. Use this
-        -- NextToken value in a subsequent request to retrieve additional
-        -- items.
+        -- Use this parameter when paginating results to specify the maximum number of items to return in the response on each page. If additional items exist beyond the number you specify, the NextToken element is sent in the response. Use this NextToken value in a subsequent request to retrieve additional items.
         MaxResults: number
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken
-        -- parameter from the response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
         -- The Amazon Resource Name (ARN) that was returned when you called CreateConnector.
         ConnectorArn: string
     end
 
-    -- An Active Directory compatible certificate template. Connectors issue certificates against these
-    -- templates based on the requestor's Active Directory group membership.
+    -- An Active Directory compatible certificate template. Connectors issue certificates against these templates based on the requestor's Active Directory group membership.
     record TemplateSummary
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         Arn: string
         -- The Amazon Resource Name (ARN) that was returned when you called CreateConnector.
         ConnectorArn: string
-        -- Template configuration to define the information included in certificates. Define
-        -- certificate validity and renewal periods, certificate request handling and enrollment
-        -- options, key usage extensions, application policies, and cryptography settings.
+        -- Template configuration to define the information included in certificates. Define certificate validity and renewal periods, certificate request handling and enrollment options, key usage extensions, application policies, and cryptography settings.
         Definition: TemplateDefinition
         -- Name of the template. The template name must be unique.
         Name: string
         -- Object identifier of a template.
         ObjectIdentifier: string
-        -- The template schema version. Template schema versions can be v2, v3, or v4. The template
-        -- configuration options change based on the template schema version.
+        -- The template schema version. Template schema versions can be v2, v3, or v4. The template configuration options change based on the template schema version.
         PolicySchema: number
         -- Status of the template. Status can be creating, active, deleting, or failed.
         Status: string
-        -- The revision version of the template. Template updates will increment the minor
-        -- revision. Re-enrolling all certificate holders will increment the major revision.
+        -- The revision version of the template. Template updates will increment the minor revision. Re-enrolling all certificate holders will increment the major revision.
         Revision: TemplateRevision
         -- The date and time that the template was created.
         CreatedAt: number
@@ -1336,9 +1117,7 @@ local record M
     record ListTemplatesOutput
         -- Custom configuration templates used when issuing a certificate.
         Templates: {TemplateSummary}
-        -- Use this parameter when paginating results in a subsequent request after you receive a
-        -- response with truncated results. Set it to the value of the NextToken
-        -- parameter from the response you just received.
+        -- Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
         NextToken: string
     end
 
@@ -1355,13 +1134,11 @@ local record M
     record UpdateTemplateGroupAccessControlEntryInput
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         TemplateArn: string
-        -- Security identifier (SID) of the group object from Active Directory. The SID starts with
-        -- "S-".
+        -- Security identifier (SID) of the group object from Active Directory. The SID starts with "S-".
         GroupSecurityIdentifier: string
         -- Name of the Active Directory group. This name does not need to match the group name in Active Directory.
         GroupDisplayName: string
-        -- Allow or deny permissions for an Active Directory group to enroll or autoenroll certificates for a
-        -- template.
+        -- Allow or deny permissions for an Active Directory group to enroll or autoenroll certificates for a template.
         AccessRights: AccessRights
     end
 
@@ -1371,13 +1148,9 @@ local record M
     record UpdateTemplateInput
         -- The Amazon Resource Name (ARN) that was returned when you called CreateTemplate.
         TemplateArn: string
-        -- Template configuration to define the information included in certificates. Define
-        -- certificate validity and renewal periods, certificate request handling and enrollment
-        -- options, key usage extensions, application policies, and cryptography settings.
+        -- Template configuration to define the information included in certificates. Define certificate validity and renewal periods, certificate request handling and enrollment options, key usage extensions, application policies, and cryptography settings.
         Definition: TemplateDefinition
-        -- This setting allows the major version of a template to be increased automatically. All
-        -- members of Active Directory groups that are allowed to enroll with a template will receive a new
-        -- certificate issued using that template.
+        -- This setting allows the major version of a template to be increased automatically. All members of Active Directory groups that are allowed to enroll with a template will receive a new certificate issued using that template.
         ReenrollAllCertificateHolders: boolean
     end
 
@@ -1387,8 +1160,7 @@ local record M
     record UntagResourceInput
         -- The Amazon Resource Name (ARN) that was returned when you created the resource.
         ResourceArn: string
-        -- Specifies a list of tag keys that you want to remove from the specified
-        -- resources.
+        -- Specifies a list of tag keys that you want to remove from the specified resources.
         TagKeys: {string}
     end
 

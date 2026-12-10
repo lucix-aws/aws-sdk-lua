@@ -24,10 +24,13 @@ local record Client
     describeConnectionProposal: function(Client, types.DescribeConnectionProposalInput, ? base_client.InvokeOptions): async.Operation<types.DescribeConnectionProposalOutput>
     getConnection: function(Client, types.GetConnectionInput, ? base_client.InvokeOptions): async.Operation<types.GetConnectionOutput>
     getEnvironment: function(Client, types.GetEnvironmentInput, ? base_client.InvokeOptions): async.Operation<types.GetEnvironmentOutput>
+    getPartnerAvailabilitySearch: function(Client, types.GetPartnerAvailabilitySearchInput, ? base_client.InvokeOptions): async.Operation<types.GetPartnerAvailabilitySearchOutput>
     listAttachPoints: function(Client, types.ListAttachPointsInput, ? base_client.InvokeOptions): async.Operation<types.ListAttachPointsOutput>
     listConnections: function(Client, types.ListConnectionsInput, ? base_client.InvokeOptions): async.Operation<types.ListConnectionsOutput>
     listEnvironments: function(Client, types.ListEnvironmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListEnvironmentsOutput>
+    listPartnerAvailabilitySearches: function(Client, types.ListPartnerAvailabilitySearchesInput, ? base_client.InvokeOptions): async.Operation<types.ListPartnerAvailabilitySearchesOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    startPartnerAvailabilitySearch: function(Client, types.StartPartnerAvailabilitySearchInput, ? base_client.InvokeOptions): async.Operation<types.StartPartnerAvailabilitySearchOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateConnection: function(Client, types.UpdateConnectionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateConnectionOutput>
@@ -99,6 +102,10 @@ function C:getEnvironment(input: types.GetEnvironmentInput, options?: base_clien
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetEnvironment as schema.OperationSchema, input, options) as async.Operation<types.GetEnvironmentOutput>
 end
 
+function C:getPartnerAvailabilitySearch(input: types.GetPartnerAvailabilitySearchInput, options?: base_client.InvokeOptions): async.Operation<types.GetPartnerAvailabilitySearchOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPartnerAvailabilitySearch as schema.OperationSchema, input, options) as async.Operation<types.GetPartnerAvailabilitySearchOutput>
+end
+
 function C:listAttachPoints(input: types.ListAttachPointsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAttachPointsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAttachPoints as schema.OperationSchema, input, options) as async.Operation<types.ListAttachPointsOutput>
 end
@@ -111,8 +118,16 @@ function C:listEnvironments(input: types.ListEnvironmentsInput, options?: base_c
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListEnvironments as schema.OperationSchema, input, options) as async.Operation<types.ListEnvironmentsOutput>
 end
 
+function C:listPartnerAvailabilitySearches(input: types.ListPartnerAvailabilitySearchesInput, options?: base_client.InvokeOptions): async.Operation<types.ListPartnerAvailabilitySearchesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPartnerAvailabilitySearches as schema.OperationSchema, input, options) as async.Operation<types.ListPartnerAvailabilitySearchesOutput>
+end
+
 function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
+end
+
+function C:startPartnerAvailabilitySearch(input: types.StartPartnerAvailabilitySearchInput, options?: base_client.InvokeOptions): async.Operation<types.StartPartnerAvailabilitySearchOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartPartnerAvailabilitySearch as schema.OperationSchema, input, options) as async.Operation<types.StartPartnerAvailabilitySearchOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>

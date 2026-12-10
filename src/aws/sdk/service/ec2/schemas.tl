@@ -14318,6 +14318,33 @@ M.OperatorResponse = schema.new({
     },
 })
 
+M.VolumePlacementResponse = schema.new({
+    id = id.from(_N, "VolumePlacementResponse"),
+    type = "structure",
+    members = {
+        GroupId = schema.new({
+            id = id.from(_N, "VolumePlacementResponse", "GroupId"),
+            type = "string",
+            name = "GroupId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "groupId" },
+                [traits.EC2_QUERY_NAME] = { name = "GroupId" },
+            },
+        }),
+        PartitionNumber = schema.new({
+            id = id.from(_N, "VolumePlacementResponse", "PartitionNumber"),
+            type = "integer",
+            name = "PartitionNumber",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "partitionNumber" },
+                [traits.EC2_QUERY_NAME] = { name = "PartitionNumber" },
+            },
+        }),
+    },
+})
+
 M.Volume = schema.new({
     id = id.from(_N, "Volume"),
     type = "structure",
@@ -14442,6 +14469,17 @@ M.Volume = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "volumeInitializationRate" },
                 [traits.EC2_QUERY_NAME] = { name = "VolumeInitializationRate" },
+            },
+        }),
+        VolumePlacement = schema.new({
+            id = id.from(_N, "Volume", "VolumePlacement"),
+            type = "structure",
+            name = "VolumePlacement",
+            target_id = id.from(_N, "VolumePlacementResponse"),
+            target = M.VolumePlacementResponse,
+            traits = {
+                [traits.XML_NAME] = { name = "volumePlacement" },
+                [traits.EC2_QUERY_NAME] = { name = "VolumePlacement" },
             },
         }),
         VolumeArn = schema.new({
@@ -21938,6 +21976,25 @@ M.CreateFpgaImageOutput = schema.new({
     },
 })
 
+M.VolumePlacement = schema.new({
+    id = id.from(_N, "VolumePlacement"),
+    type = "structure",
+    members = {
+        GroupId = schema.new({
+            id = id.from(_N, "VolumePlacement", "GroupId"),
+            type = "string",
+            name = "GroupId",
+            target_id = prelude.String.id,
+        }),
+        PartitionNumber = schema.new({
+            id = id.from(_N, "VolumePlacement", "PartitionNumber"),
+            type = "integer",
+            name = "PartitionNumber",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
 M.EbsBlockDevice = schema.new({
     id = id.from(_N, "EbsBlockDevice"),
     type = "structure",
@@ -22070,6 +22127,13 @@ M.EbsBlockDevice = schema.new({
             type = "integer",
             name = "EbsCardIndex",
             target_id = prelude.Integer.id,
+        }),
+        VolumePlacement = schema.new({
+            id = id.from(_N, "EbsBlockDevice", "VolumePlacement"),
+            type = "structure",
+            name = "VolumePlacement",
+            target_id = id.from(_N, "VolumePlacement"),
+            target = M.VolumePlacement,
         }),
     },
 })
@@ -44439,6 +44503,13 @@ M.CreateVolumeInput = schema.new({
                 [traits.IDEMPOTENCY_TOKEN] = {},
             },
         }),
+        VolumePlacement = schema.new({
+            id = id.from(_N, "CreateVolumeInput", "VolumePlacement"),
+            type = "structure",
+            name = "VolumePlacement",
+            target_id = id.from(_N, "VolumePlacement"),
+            target = M.VolumePlacement,
+        }),
         VolumeInitializationRate = schema.new({
             id = id.from(_N, "CreateVolumeInput", "VolumeInitializationRate"),
             type = "integer",
@@ -44602,6 +44673,17 @@ M.CreateVolumeOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "volumeInitializationRate" },
                 [traits.EC2_QUERY_NAME] = { name = "VolumeInitializationRate" },
+            },
+        }),
+        VolumePlacement = schema.new({
+            id = id.from(_N, "CreateVolumeOutput", "VolumePlacement"),
+            type = "structure",
+            name = "VolumePlacement",
+            target_id = id.from(_N, "VolumePlacementResponse"),
+            target = M.VolumePlacementResponse,
+            traits = {
+                [traits.XML_NAME] = { name = "volumePlacement" },
+                [traits.EC2_QUERY_NAME] = { name = "VolumePlacement" },
             },
         }),
         VolumeArn = schema.new({

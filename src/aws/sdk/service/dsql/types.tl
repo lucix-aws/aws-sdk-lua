@@ -41,10 +41,40 @@ local record M
 
     -- Defines the structure for multi-Region cluster configurations, containing the witness region and linked cluster settings.
     record MultiRegionProperties
-        -- The Region that serves as the witness region for a multi-Region cluster. The witness Region helps maintain cluster consistency and quorum.
+        -- The Amazon Web Services Region that serves as the witness region for a multi-Region cluster. The witness Region helps maintain cluster consistency and quorum.
         witnessRegion: string
-        -- The set of peered clusters that form the multi-Region cluster configuration. Each peered cluster represents a database instance in a different Region.
+        -- The set of peered clusters that form the multi-Region cluster configuration. Each peered cluster represents a database instance in a different Amazon Web Services Region.
         clusters: {string}
+    end
+
+    -- Specifies a point in time to nanosecond precision, as a number of whole seconds since the Unix epoch (1970-01-01T00:00:00Z) plus a number of nanoseconds within that second. Use it when you need finer precision than a timestamp.
+    record Timespec
+        -- The number of whole seconds since the Unix epoch (1970-01-01T00:00:00Z). The maximum value is 9999-12-31T23:59:59Z.
+        seconds: number
+        -- The number of nanoseconds after seconds. The default is 0.
+        nanoseconds: number
+    end
+
+    -- Specifies a point in a source cluster's history, either as a timestamp to millisecond precision or as a Timespec to nanosecond precision. Specify exactly one.
+    record PointInTimeTarget
+        -- The point in time, to millisecond precision.
+        timestamp: number
+        -- The point in time, to nanosecond precision.
+        timespec: Timespec
+    end
+
+    -- Specifies the source cluster and the point in its history to create a new cluster from. The point in time must be within the source cluster's recovery window. Creating a cluster from a source doesn't change the source cluster.
+    record PointInTimeSource
+        -- The source cluster's ID or ARN. You can specify the source cluster as either of the following: The source cluster ID. The source cluster ARN. The source cluster must be in the same partition, Amazon Web Services Region, and account as the new cluster. You can specify a deleted cluster whose recovery window hasn't closed.
+        sourceClusterIdentifier: string
+        -- The point in the source cluster's history to create the cluster from.
+        target: PointInTimeTarget
+    end
+
+    -- Specifies where a new cluster's data comes from. To create a cluster from a source cluster's data at a point in time, specify pointInTime. If you don't specify a source, the cluster is created empty.
+    record ClusterSource
+        -- Creates the cluster from a source cluster's data at a point in time.
+        pointInTime: PointInTimeSource
     end
 
     record CreateClusterInput
@@ -60,7 +90,11 @@ local record M
         multiRegionProperties: MultiRegionProperties
         -- An optional resource-based policy document in JSON format that defines access permissions for the cluster.
         policy: string
-        -- The metric groups to enable for advanced monitoring on the cluster. Advanced monitoring collects detailed, query-level database metrics to help you analyze and resolve performance issues. If you omit this parameter, no metric groups are enabled.
+        -- The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you don't specify recoveryPeriodInDays and you create a new cluster, it defaults to 0. If you create a cluster from a source and don't specify it, the new cluster copies the source cluster's recovery period.
+        recoveryPeriodInDays: number
+        -- The data to create the cluster from. To create a cluster from a source cluster's data at a point in time, specify pointInTime. If you omit this parameter, the cluster is created empty. Creating a cluster from a source doesn't change the source cluster. The new cluster is CREATING until its data is restored. While it is, GetCluster returns its progress in creationProgressPercent. To create a multi-Region cluster from a multi-Region source, call CreateCluster in each Region with that Region's source cluster and the same point in time, then peer the new clusters. If the Regions don't agree on the source, the clusters fail when they peer, and GetCluster returns the reason in statusReason.
+        source: ClusterSource
+        -- The metric groups to enable for advanced monitoring on the cluster. Advanced monitoring collects detailed database metrics and logs to help you analyze and resolve performance issues. If you omit this parameter, no metric groups are enabled.
         metricGroups: {MetricGroupRequest}
         -- An optional field that controls whether to bypass the lockout prevention check. When set to true, this parameter allows you to apply a policy that might lock you out of the cluster. Use with caution.
         bypassPolicyLockoutSafetyCheck: boolean
@@ -94,6 +128,28 @@ local record M
         metricGroup: string
     end
 
+    -- Contains a cluster's point-in-time recovery settings and recovery window. You can recover a cluster to any point from earliestRecoverableTime to the current time. After you delete a cluster, you can recover it until recoverableUntil.
+    record RecoveryDetails
+        -- The earliest point in time that you can recover the cluster to. Absent when recoveryPeriodInDays is 0.
+        earliestRecoverableTime: number
+        -- The number of days that you can recover the cluster to an earlier point in time. A value of 0 means that the cluster is opted out of point-in-time recovery.
+        recoveryPeriodInDays: number
+        -- The time when the recovery window of a deleted cluster closes: its deletion time plus its recovery period. After this time, you can no longer recover the cluster. Present only when the status is DELETED.
+        recoverableUntil: number
+    end
+
+    -- Contains information about the source cluster that you created a cluster from.
+    record PointInTimeSourceDetails
+        -- The ARN of the source cluster.
+        sourceClusterArn: string
+    end
+
+    -- Contains information about the source that you created a cluster from, including the source cluster's ARN.
+    record ClusterSourceDetails
+        -- The source cluster that the cluster was created from.
+        pointInTime: PointInTimeSourceDetails
+    end
+
     -- The output of a created cluster.
     record CreateClusterOutput
         -- The ID of the created cluster.
@@ -102,7 +158,7 @@ local record M
         arn: string
         -- The status of the created cluster.
         status: string
-        -- The time of when created the cluster.
+        -- The time when Aurora DSQL created the cluster.
         creationTime: number
         -- The multi-Region cluster configuration details that were set during cluster creation
         multiRegionProperties: MultiRegionProperties
@@ -112,6 +168,10 @@ local record M
         deletionProtectionEnabled: boolean
         -- The connection endpoint for the created cluster.
         endpoint: string
+        -- The point-in-time recovery settings of the created cluster.
+        recoveryDetails: RecoveryDetails
+        -- The source cluster that you created the cluster from. Absent if you created an empty cluster.
+        source: ClusterSourceDetails
         -- The metric groups that you enabled for advanced monitoring on the created cluster.
         metricGroups: {MetricGroupResponse}
     end
@@ -121,6 +181,15 @@ local record M
         message: string
         -- Retry after seconds.
         retryAfterSeconds: number
+    end
+
+    -- The resource could not be found.
+    record ResourceNotFoundException
+        message: string
+        -- The resource ID could not be found.
+        resourceId: string
+        -- The resource type could not be found.
+        resourceType: string
     end
 
     -- The service limit was exceeded.
@@ -193,15 +262,6 @@ local record M
         creationTime: number
     end
 
-    -- The resource could not be found.
-    record ResourceNotFoundException
-        message: string
-        -- The resource ID could not be found.
-        resourceId: string
-        -- The resource type could not be found.
-        resourceType: string
-    end
-
     record DeleteClusterPolicyInput
         identifier: string
         -- The expected version of the policy to delete. This parameter ensures that you're deleting the correct version of the policy and helps prevent accidental deletions.
@@ -217,6 +277,27 @@ local record M
     record GetClusterInput
         -- The ID of the cluster to retrieve.
         identifier: string
+        -- Specifies whether to return a deleted cluster that you can still recover. If true, a deleted cluster is returned with the status DELETED until its recovery window closes. If you omit this parameter or specify false, a deleted cluster isn't found.
+        includeDeleted: boolean
+    end
+
+    enum ClusterStatusReasonCode
+        "SOURCE_CMK_INACCESSIBLE"
+        "CLUSTER_CMK_INACCESSIBLE"
+        "REMOTE_CLUSTER_SOURCE_CMK_INACCESSIBLE"
+        "REMOTE_CLUSTER_CMK_INACCESSIBLE"
+        "SOURCE_TIME_OUT_OF_RANGE"
+        "REMOTE_CLUSTER_SOURCE_TIME_OUT_OF_RANGE"
+        "REMOTE_SOURCE_CLUSTER_ID_MISMATCH"
+        "REMOTE_SOURCE_TIME_MISMATCH"
+        "REMOTE_SOURCE_PRESENCE_MISMATCH"
+        "INTERNAL_ERROR"
+    end
+
+    -- Contains the reason that a cluster is in its current status. GetCluster returns it when the status is FAILED, for example when a cluster that you create from a source can't be restored.
+    record ClusterStatusReason
+        -- The reason code.
+        error: string
     end
 
     -- The output of a cluster.
@@ -231,6 +312,8 @@ local record M
         creationTime: number
         -- Whether deletion protection is enabled in this cluster.
         deletionProtectionEnabled: boolean
+        -- The time when you deleted the cluster. Present only when the status is DELETED.
+        deletionTime: number
         -- Returns the current multi-Region cluster configuration, including witness region and linked cluster information.
         multiRegionProperties: MultiRegionProperties
         tags: {string : string}
@@ -238,6 +321,14 @@ local record M
         encryptionDetails: EncryptionDetails
         -- The connection endpoint for the cluster.
         endpoint: string
+        -- The point-in-time recovery settings and recovery window of the cluster.
+        recoveryDetails: RecoveryDetails
+        -- The source cluster that you created the cluster from. Absent if you created an empty cluster.
+        source: ClusterSourceDetails
+        -- The percentage of the cluster's data restored so far when you create the cluster from a source. Present only while a cluster that you create from a source is CREATING.
+        creationProgressPercent: number
+        -- The reason that the cluster is in its current status. Present only when the status is FAILED.
+        statusReason: ClusterStatusReason
         -- The metric groups that you enabled for advanced monitoring on the cluster. If you haven't enabled any metric groups, the list is empty.
         metricGroups: {MetricGroupResponse}
     end
@@ -271,6 +362,8 @@ local record M
         maxResults: number
         -- If your initial ListClusters operation returns a nextToken, you can include the returned nextToken in following ListClusters operations, which returns results in the next page.
         nextToken: string
+        -- Specifies whether to include deleted clusters that you can still recover. If true, the list includes deleted clusters whose recovery window hasn't closed. If you omit this parameter or specify false, deleted clusters aren't listed.
+        includeDeleted: boolean
     end
 
     -- A summary of the properties of a cluster.
@@ -315,6 +408,8 @@ local record M
         clientToken: string
         -- The new multi-Region cluster configuration settings to be applied during an update operation.
         multiRegionProperties: MultiRegionProperties
+        -- The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you omit this parameter, the recovery period doesn't change.
+        recoveryPeriodInDays: number
         -- The complete set of metric groups to enable for advanced monitoring on the cluster. This list replaces the current set, so any metric group that you don't include is disabled. To disable all metric groups, specify an empty list ([]). If you omit this parameter, the current setting doesn't change. To view the metric groups enabled on a cluster, use GetCluster.
         metricGroups: {MetricGroupRequest}
     end
@@ -387,7 +482,7 @@ local record M
         arn: string
         -- The status of the created stream.
         status: string
-        -- The time when created the stream.
+        -- The time when Aurora DSQL created the stream.
         creationTime: number
         -- The ordering mode of the created stream.
         ordering: string

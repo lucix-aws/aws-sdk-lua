@@ -2,7 +2,7 @@
 
 local record M
 
-    -- Identifies an attach point to use with a Connection.
+    -- A generalization of an Amazon Web Services network location to which a Connection can be attached. Currently, the only supported type of AttachPoint is a DirectConnect Gateway.
     record AttachPoint
         -- Identifies an DirectConnect Gateway attach point by DirectConnectGatewayID.
         directConnectGateway: string
@@ -11,7 +11,7 @@ local record M
     end
 
     record AcceptConnectionProposalInput
-        -- The Attach Point to which the connection should be associated.
+        -- The AttachPoint to which the connection should be associated.
         attachPoint: AttachPoint
         -- An Activation Key that was generated on a supported partner's portal. This key captures the desired parameters from the initial creation request. The details of this request can be described using with DescribeConnectionProposal.
         activationKey: string
@@ -23,7 +23,7 @@ local record M
         clientToken: string
     end
 
-    -- Describes the respective AWS Interconnect Partner organization.
+    -- Describes the respective Amazon Web Services Interconnect Partner organization.
     record Provider
         -- The provider's name. Specifically, connections to/from this Cloud Service Provider will be considered Multicloud connections.
         cloudServiceProvider: string
@@ -42,33 +42,33 @@ local record M
         "updating"
     end
 
-    -- The object describing the provided connectivity from the AWS region to the partner location.
+    -- The object describing the provided connectivity from the Amazon Web Services region to the partner location.
     record Connection
         -- The short identifier of the connection object.
         id: string
         -- An ARN of a Connection object.
         arn: string
-        -- A descriptive name for the connection.
+        -- A descriptive name for the Connection.
         description: string
-        -- The specific selected bandwidth of this connection.
+        -- The specific selected bandwidth of this Connection.
         bandwidth: string
-        -- The Attach Point to which the connection should be associated."
+        -- The Attach Point to which the Connection should be associated.
         attachPoint: AttachPoint
-        -- The specific Environment this connection is placed upon.
+        -- The specific Environment this Connection is placed upon.
         environmentId: string
         -- The provider on the remote side of this Connection.
         provider: Provider
         -- The provider specific location on the remote side of this Connection
         location: string
-        -- requested: The initial state of a connection. The state will remain here until the Connection is accepted on the Partner portal. pending: The connection has been accepted and is being provisioned between AWS and the Partner. available: The connection has been fully provisioned between AWS and the Partner. deleting: The connection is being deleted. deleted: The connection has been deleted. failed: The connection has failed to be created. updating: The connection is being updated.
+        -- requested: The initial state of a connection. The state will remain here until the Connection is accepted on the Partner portal. pending: The connection has been accepted and is being provisioned between Amazon Web Services and the Partner. available: The connection has been fully provisioned between Amazon Web Services and the Partner. deleting: The connection is being deleted. deleted: The connection has been deleted. failed: The connection has failed to be created. updating: The connection is being updated.
         state: string
-        -- An identifier used by both AWS and the remote partner to identify the specific connection.
+        -- An identifier used by both Amazon Web Services and the remote partner to identify the specific Connection.
         sharedId: string
-        -- The billing tier this connection is currently assigned.
+        -- The billing tier this Connection is currently assigned.
         billingTier: number
         -- The account that owns this Connection
         ownerAccount: string
-        -- The Activation Key associated to this connection.
+        -- The Activation Key associated to this Connection.
         activationKey: string
         -- The tags on the Connection
         tags: {string : string}
@@ -81,6 +81,11 @@ local record M
 
     -- The calling principal is not allowed to access the specified resource, or the resource does not exist.
     record AccessDeniedException
+        message: string
+    end
+
+    -- The request was denied due to a conflict.
+    record ConflictException
         message: string
     end
 
@@ -114,6 +119,22 @@ local record M
         message: string
     end
 
+    -- A physical street address.
+    record Address
+        -- The street name.
+        street: string
+        -- The building or street number.
+        addressNumber: string
+        -- The city or locality.
+        locality: string
+        -- The state, province or region.
+        region: string
+        -- The postal code.
+        postalCode: string
+        -- The ISO 3166 two-letter or three-letter country code.
+        country: string
+    end
+
     enum AttachPointType
         "DirectConnectGateway"
     end
@@ -145,7 +166,7 @@ local record M
         description: string
         -- The desired bandwidth of the requested Connection
         bandwidth: string
-        -- The Attach Point to which the connection should be associated."
+        -- The AttachPoint to which the connection should be associated.
         attachPoint: AttachPoint
         -- The identifier of the Environment across which this Connection should be created. The available Environment objects can be determined using ListEnvironments.
         environmentId: string
@@ -209,7 +230,7 @@ local record M
         description: string
         -- The bandwidth of the Connection
         bandwidth: string
-        -- The Attach Point to which the connection should be associated.
+        -- The Attach Point to which the Connection should be associated.
         attachPoint: AttachPoint
         -- The Environment that this Connection is created on.
         environmentId: string
@@ -217,11 +238,11 @@ local record M
         provider: Provider
         -- The provider specific location at the remote end of this Connection
         location: string
-        -- requested: The initial state of a connection. The state will remain here until the Connection is accepted on the Partner portal. pending: The connection has been accepted and is being provisioned between AWS and the Partner. available: The connection has been fully provisioned between AWS and the Partner. deleting: The connection is being deleted. deleted: The connection has been deleted. failed: The connection has failed to be created. updating: The connection is being updated.
+        -- requested: The initial state of a connection. The state will remain here until the Connection is accepted on the Partner portal. pending: The connection has been accepted and is being provisioned between Amazon Web Services and the Partner. available: The connection has been fully provisioned between Amazon Web Services and the Partner. deleting: The connection is being deleted. deleted: The connection has been deleted. failed: The connection has failed to be created. updating: The connection is being updated.
         state: string
-        -- An identifier used by both AWS and the remote partner to identify the specific connection.
+        -- An identifier used by both Amazon Web Services and the remote partner to identify the specific Connection.
         sharedId: string
-        -- The billing tier this connection is currently assigned.
+        -- The billing tier this Connection is currently assigned.
         billingTier: number
     end
 
@@ -275,7 +296,7 @@ local record M
         "unavailable"
     end
 
-    -- Defines the logical topology that an AWS Interconnect Connection is created upon. Specifically, an Environment defines the partner The remote Cloud Service Provider of this resource. or The remote Last Mile Provider of this resource. and the region or location specification to which an AWS Interconnect Connection can be made.
+    -- Defines the logical topology that an Amazon Web Services Interconnect Connection is created upon. Specifically, an Environment defines the partner The remote Cloud Service Provider of this resource. or The remote Last Mile Provider of this resource. and the region or location specification to which an Amazon Web Services Interconnect Connection can be made.
     record Environment
         -- The provider on the remote side of this Connection.
         provider: Provider
@@ -321,6 +342,79 @@ local record M
         nextToken: string
     end
 
+    enum EstimatedInstallationTimeUnit
+        "CALENDAR_DAYS"
+        "BUSINESS_DAYS"
+        "WEEKS"
+    end
+
+    -- Contains the estimated range of time for a partner to install connectivity at the searched address, expressed as a low and high value with a unit.
+    record EstimatedInstallationTime
+        -- The low end of the estimated range.
+        min: number
+        -- The high end of the estimated range.
+        max: number
+        -- The unit of the range. Possible values: CALENDAR_DAYS – Calendar days. BUSINESS_DAYS – Business days. WEEKS – Weeks.
+        unit: string
+    end
+
+    record GetPartnerAvailabilitySearchInput
+        -- The identifier of the search, as returned by StartPartnerAvailabilitySearch.
+        searchIdentifier: string
+    end
+
+    enum SearchStatus
+        "PENDING"
+        "PARTIAL"
+        "COMPLETE"
+        "FAILED"
+    end
+
+    -- Contains metadata about a partner availability search, including its identifier, status, searched address, and timestamps.
+    record PartnerAvailabilitySearchMetadata
+        -- The identifier of the search.
+        id: string
+        -- The status of the search. Possible values: PENDING – The search is running and is waiting for partners to respond. COMPLETE – All partners responded. PARTIAL – Some partners responded and some did not. FAILED – No partner responded.
+        status: string
+        -- The time the search started.
+        createdAt: number
+        -- The time the search was last updated.
+        updatedAt: number
+        -- The standardized Address that was searched.
+        address: Address
+    end
+
+    -- The connectivity that one partner offers at the searched address.
+    record PartnerAvailabilitySearchResult
+        -- The identifier of the partner.
+        partnerId: string
+        -- The name of the partner.
+        partnerName: string
+        -- The Address as standardized by the partner.
+        canonicalAddress: Address
+        -- The bandwidths the partner offers at the address.
+        availableBandwidths: {string}
+        -- The partner's coverage at the address. Possible values: ON_NET – The address is on the partner's network. NEAR_BY_FACILITY – The partner has a facility near the address. AVAILABLE – The partner can provide connectivity at the address. NOT_AVAILABLE – The partner cannot provide connectivity at the address.
+        status: string
+        -- The EstimatedInstallationTime for the partner to install connectivity at the address.
+        estimatedInstallationTime: EstimatedInstallationTime
+        -- The port types the partner offers at the address.
+        portTypes: {string}
+        -- The partner's service level agreement (SLA), as an availability percentage. For example, 99.95.
+        sla: number
+        -- A link to the partner's portal, where you can order connectivity at the address.
+        partnerPortal: string
+        -- A link to more information from the partner about connectivity at the address.
+        moreInformationUri: string
+    end
+
+    record GetPartnerAvailabilitySearchOutput
+        -- The PartnerAvailabilitySearchMetadata of the search, including its status.
+        metadata: PartnerAvailabilitySearchMetadata
+        -- The PartnerAvailabilitySearchResult objects received so far, one for each partner that has responded.
+        results: {PartnerAvailabilitySearchResult}
+    end
+
     record ListAttachPointsInput
         -- The identifier of the Environment for which to list valid Attach Points.
         environmentId: string
@@ -338,7 +432,7 @@ local record M
     end
 
     record ListTagsForResourceInput
-        -- The resource ARN for which to list tags.
+        -- The resource ARN for which to list tags. Currently this must be an ARN for a Connection resource.
         arn: string
     end
 
@@ -347,8 +441,50 @@ local record M
         tags: {string : string}
     end
 
+    record ListPartnerAvailabilitySearchesInput
+        -- The max number of list results in a single paginated response. The default is 100.
+        maxResults: number
+        -- A pagination token from a previous paginated response indicating you wish to get the next page of results.
+        nextToken: string
+    end
+
+    -- Contains summary information about a partner availability search: its identifier, status, and timestamps. For more information about the searched address, see GetPartnerAvailabilitySearch.
+    record PartnerAvailabilitySearchSummary
+        -- The identifier of the search.
+        id: string
+        -- The status of the search. Possible values: PENDING – The search is running and is waiting for partners to respond. COMPLETE – All partners responded. PARTIAL – Some partners responded and some did not. FAILED – No partner responded.
+        status: string
+        -- The time the search started.
+        createdAt: number
+        -- The time the search was last updated.
+        updatedAt: number
+    end
+
+    record ListPartnerAvailabilitySearchesOutput
+        -- The list of PartnerAvailabilitySearchSummary objects.
+        items: {PartnerAvailabilitySearchSummary}
+        -- A pagination token for use in subsequent calls to fetch the next page of results.
+        nextToken: string
+    end
+
+    record StartPartnerAvailabilitySearchInput
+        -- The Address to search for partner connectivity.
+        address: Address
+        -- Limit results to partners that offer this bandwidth, for example 1Gbps.
+        bandwidth: string
+        -- A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request, the service returns the result of the original request and does not start a new search.
+        clientToken: string
+    end
+
+    record StartPartnerAvailabilitySearchOutput
+        -- The identifier of the search.
+        id: string
+        -- The standardized form of the requested Address that the search uses.
+        canonicalAddress: Address
+    end
+
     record TagResourceInput
-        -- The ARN of the resource that should receive the new tags.
+        -- The ARN of the resource that should receive the new tags. Currently this must be an ARN for a Connection resource.
         arn: string
         -- A map of tags to apply to the specified resource.
         tags: {string : string}
@@ -358,7 +494,7 @@ local record M
     end
 
     record UntagResourceInput
-        -- The ARN of the resource from which the specified tags should be removed.
+        -- The ARN of the resource from which the specified tags should be removed. Currently this must be an ARN for a Connection resource.
         arn: string
         -- The list of tag keys that should be removed from the resource.
         tagKeys: {string}

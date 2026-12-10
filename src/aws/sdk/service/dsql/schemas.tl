@@ -112,6 +112,91 @@ M.MultiRegionProperties = schema.new({
     },
 })
 
+M.Timespec = schema.new({
+    id = id.from(_N, "Timespec"),
+    type = "structure",
+    members = {
+        seconds = schema.new({
+            id = id.from(_N, "Timespec", "seconds"),
+            type = "long",
+            name = "seconds",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nanoseconds = schema.new({
+            id = id.from(_N, "Timespec", "nanoseconds"),
+            type = "integer",
+            name = "nanoseconds",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+    },
+})
+
+M.PointInTimeTarget = schema.new({
+    id = id.from(_N, "PointInTimeTarget"),
+    type = "union",
+    members = {
+        timestamp = schema.new({
+            id = id.from(_N, "PointInTimeTarget", "timestamp"),
+            type = "timestamp",
+            name = "timestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+        timespec = schema.new({
+            id = id.from(_N, "PointInTimeTarget", "timespec"),
+            type = "structure",
+            name = "timespec",
+            target_id = id.from(_N, "Timespec"),
+            target = M.Timespec,
+        }),
+    },
+})
+
+M.PointInTimeSource = schema.new({
+    id = id.from(_N, "PointInTimeSource"),
+    type = "structure",
+    members = {
+        sourceClusterIdentifier = schema.new({
+            id = id.from(_N, "PointInTimeSource", "sourceClusterIdentifier"),
+            type = "string",
+            name = "sourceClusterIdentifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        target = schema.new({
+            id = id.from(_N, "PointInTimeSource", "target"),
+            type = "union",
+            name = "target",
+            target_id = id.from(_N, "PointInTimeTarget"),
+            target = M.PointInTimeTarget,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ClusterSource = schema.new({
+    id = id.from(_N, "ClusterSource"),
+    type = "union",
+    members = {
+        pointInTime = schema.new({
+            id = id.from(_N, "ClusterSource", "pointInTime"),
+            type = "structure",
+            name = "pointInTime",
+            target_id = id.from(_N, "PointInTimeSource"),
+            target = M.PointInTimeSource,
+        }),
+    },
+})
+
 M.CreateClusterInput = schema.new({
     id = id.from(_N, "CreateClusterInput"),
     type = "structure",
@@ -160,6 +245,19 @@ M.CreateClusterInput = schema.new({
             type = "string",
             name = "policy",
             target_id = prelude.String.id,
+        }),
+        recoveryPeriodInDays = schema.new({
+            id = id.from(_N, "CreateClusterInput", "recoveryPeriodInDays"),
+            type = "integer",
+            name = "recoveryPeriodInDays",
+            target_id = prelude.Integer.id,
+        }),
+        source = schema.new({
+            id = id.from(_N, "CreateClusterInput", "source"),
+            type = "union",
+            name = "source",
+            target_id = id.from(_N, "ClusterSource"),
+            target = M.ClusterSource,
         }),
         metricGroups = schema.new({
             id = id.from(_N, "CreateClusterInput", "metricGroups"),
@@ -223,6 +321,64 @@ M.MetricGroupResponse = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.RecoveryDetails = schema.new({
+    id = id.from(_N, "RecoveryDetails"),
+    type = "structure",
+    members = {
+        earliestRecoverableTime = schema.new({
+            id = id.from(_N, "RecoveryDetails", "earliestRecoverableTime"),
+            type = "timestamp",
+            name = "earliestRecoverableTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        recoveryPeriodInDays = schema.new({
+            id = id.from(_N, "RecoveryDetails", "recoveryPeriodInDays"),
+            type = "integer",
+            name = "recoveryPeriodInDays",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        recoverableUntil = schema.new({
+            id = id.from(_N, "RecoveryDetails", "recoverableUntil"),
+            type = "timestamp",
+            name = "recoverableUntil",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.PointInTimeSourceDetails = schema.new({
+    id = id.from(_N, "PointInTimeSourceDetails"),
+    type = "structure",
+    members = {
+        sourceClusterArn = schema.new({
+            id = id.from(_N, "PointInTimeSourceDetails", "sourceClusterArn"),
+            type = "string",
+            name = "sourceClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ClusterSourceDetails = schema.new({
+    id = id.from(_N, "ClusterSourceDetails"),
+    type = "union",
+    members = {
+        pointInTime = schema.new({
+            id = id.from(_N, "ClusterSourceDetails", "pointInTime"),
+            type = "structure",
+            name = "pointInTime",
+            target_id = id.from(_N, "PointInTimeSourceDetails"),
+            target = M.PointInTimeSourceDetails,
         }),
     },
 })
@@ -296,6 +452,20 @@ M.CreateClusterOutput = schema.new({
             name = "endpoint",
             target_id = prelude.String.id,
         }),
+        recoveryDetails = schema.new({
+            id = id.from(_N, "CreateClusterOutput", "recoveryDetails"),
+            type = "structure",
+            name = "recoveryDetails",
+            target_id = id.from(_N, "RecoveryDetails"),
+            target = M.RecoveryDetails,
+        }),
+        source = schema.new({
+            id = id.from(_N, "CreateClusterOutput", "source"),
+            type = "union",
+            name = "source",
+            target_id = id.from(_N, "ClusterSourceDetails"),
+            target = M.ClusterSourceDetails,
+        }),
         metricGroups = schema.new({
             id = id.from(_N, "CreateClusterOutput", "metricGroups"),
             type = "list",
@@ -329,6 +499,43 @@ M.InternalServerException = schema.new({
             target_id = prelude.Integer.id,
             traits = {
                 [traits.HTTP_HEADER] = { name = "Retry-After" },
+            },
+        }),
+    },
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
             },
         }),
     },
@@ -559,43 +766,6 @@ M.DeleteClusterOutput = schema.new({
     },
 })
 
-M.ResourceNotFoundException = schema.new({
-    id = id.from(_N, "ResourceNotFoundException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceId = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "resourceId"),
-            type = "string",
-            name = "resourceId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceType = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "resourceType"),
-            type = "string",
-            name = "resourceType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
 M.DeleteClusterPolicyInput = schema.new({
     id = id.from(_N, "DeleteClusterPolicyInput"),
     type = "structure",
@@ -662,6 +832,31 @@ M.GetClusterInput = schema.new({
                 [traits.HTTP_LABEL] = {},
             },
         }),
+        includeDeleted = schema.new({
+            id = id.from(_N, "GetClusterInput", "includeDeleted"),
+            type = "boolean",
+            name = "includeDeleted",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "include-deleted" },
+            },
+        }),
+    },
+})
+
+M.ClusterStatusReason = schema.new({
+    id = id.from(_N, "ClusterStatusReason"),
+    type = "structure",
+    members = {
+        error = schema.new({
+            id = id.from(_N, "ClusterStatusReason", "error"),
+            type = "string",
+            name = "error",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
     },
 })
 
@@ -714,6 +909,12 @@ M.GetClusterOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        deletionTime = schema.new({
+            id = id.from(_N, "GetClusterOutput", "deletionTime"),
+            type = "timestamp",
+            name = "deletionTime",
+            target_id = prelude.Timestamp.id,
+        }),
         multiRegionProperties = schema.new({
             id = id.from(_N, "GetClusterOutput", "multiRegionProperties"),
             type = "structure",
@@ -741,6 +942,33 @@ M.GetClusterOutput = schema.new({
             type = "string",
             name = "endpoint",
             target_id = prelude.String.id,
+        }),
+        recoveryDetails = schema.new({
+            id = id.from(_N, "GetClusterOutput", "recoveryDetails"),
+            type = "structure",
+            name = "recoveryDetails",
+            target_id = id.from(_N, "RecoveryDetails"),
+            target = M.RecoveryDetails,
+        }),
+        source = schema.new({
+            id = id.from(_N, "GetClusterOutput", "source"),
+            type = "union",
+            name = "source",
+            target_id = id.from(_N, "ClusterSourceDetails"),
+            target = M.ClusterSourceDetails,
+        }),
+        creationProgressPercent = schema.new({
+            id = id.from(_N, "GetClusterOutput", "creationProgressPercent"),
+            type = "integer",
+            name = "creationProgressPercent",
+            target_id = prelude.Integer.id,
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "GetClusterOutput", "statusReason"),
+            type = "structure",
+            name = "statusReason",
+            target_id = id.from(_N, "ClusterStatusReason"),
+            target = M.ClusterStatusReason,
         }),
         metricGroups = schema.new({
             id = id.from(_N, "GetClusterOutput", "metricGroups"),
@@ -854,6 +1082,15 @@ M.ListClustersInput = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.HTTP_QUERY] = { name = "next-token" },
+            },
+        }),
+        includeDeleted = schema.new({
+            id = id.from(_N, "ListClustersInput", "includeDeleted"),
+            type = "boolean",
+            name = "includeDeleted",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "include-deleted" },
             },
         }),
     },
@@ -1014,6 +1251,12 @@ M.UpdateClusterInput = schema.new({
             name = "multiRegionProperties",
             target_id = id.from(_N, "MultiRegionProperties"),
             target = M.MultiRegionProperties,
+        }),
+        recoveryPeriodInDays = schema.new({
+            id = id.from(_N, "UpdateClusterInput", "recoveryPeriodInDays"),
+            type = "integer",
+            name = "recoveryPeriodInDays",
+            target_id = prelude.Integer.id,
         }),
         metricGroups = schema.new({
             id = id.from(_N, "UpdateClusterInput", "metricGroups"),

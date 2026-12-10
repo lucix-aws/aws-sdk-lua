@@ -941,6 +941,124 @@ M.GetVectorBucketOutput = schema.new({
     },
 })
 
+M.GetVectorBucketLoggingInput = schema.new({
+    id = id.from(_N, "GetVectorBucketLoggingInput"),
+    type = "structure",
+    members = {
+        vectorBucketName = schema.new({
+            id = id.from(_N, "GetVectorBucketLoggingInput", "vectorBucketName"),
+            type = "string",
+            name = "vectorBucketName",
+            target_id = prelude.String.id,
+        }),
+        vectorBucketArn = schema.new({
+            id = id.from(_N, "GetVectorBucketLoggingInput", "vectorBucketArn"),
+            type = "string",
+            name = "vectorBucketArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PartitionedPrefix = schema.new({
+    id = id.from(_N, "PartitionedPrefix"),
+    type = "structure",
+    members = {
+        partitionDateSource = schema.new({
+            id = id.from(_N, "PartitionedPrefix", "partitionDateSource"),
+            type = "string",
+            name = "partitionDateSource",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TargetObjectKeyFormat = schema.new({
+    id = id.from(_N, "TargetObjectKeyFormat"),
+    type = "structure",
+    members = {
+        partitionedPrefix = schema.new({
+            id = id.from(_N, "TargetObjectKeyFormat", "partitionedPrefix"),
+            type = "structure",
+            name = "partitionedPrefix",
+            target_id = id.from(_N, "PartitionedPrefix"),
+            target = M.PartitionedPrefix,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.LoggingEnabled = schema.new({
+    id = id.from(_N, "LoggingEnabled"),
+    type = "structure",
+    members = {
+        targetBucket = schema.new({
+            id = id.from(_N, "LoggingEnabled", "targetBucket"),
+            type = "string",
+            name = "targetBucket",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        targetPrefix = schema.new({
+            id = id.from(_N, "LoggingEnabled", "targetPrefix"),
+            type = "string",
+            name = "targetPrefix",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        targetObjectKeyFormat = schema.new({
+            id = id.from(_N, "LoggingEnabled", "targetObjectKeyFormat"),
+            type = "structure",
+            name = "targetObjectKeyFormat",
+            target_id = id.from(_N, "TargetObjectKeyFormat"),
+            target = M.TargetObjectKeyFormat,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.VectorBucketLoggingStatus = schema.new({
+    id = id.from(_N, "VectorBucketLoggingStatus"),
+    type = "structure",
+    members = {
+        loggingEnabled = schema.new({
+            id = id.from(_N, "VectorBucketLoggingStatus", "loggingEnabled"),
+            type = "structure",
+            name = "loggingEnabled",
+            target_id = id.from(_N, "LoggingEnabled"),
+            target = M.LoggingEnabled,
+        }),
+    },
+})
+
+M.GetVectorBucketLoggingOutput = schema.new({
+    id = id.from(_N, "GetVectorBucketLoggingOutput"),
+    type = "structure",
+    members = {
+        vectorBucketLoggingStatus = schema.new({
+            id = id.from(_N, "GetVectorBucketLoggingOutput", "vectorBucketLoggingStatus"),
+            type = "structure",
+            name = "vectorBucketLoggingStatus",
+            target_id = id.from(_N, "VectorBucketLoggingStatus"),
+            target = M.VectorBucketLoggingStatus,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetVectorBucketPolicyInput = schema.new({
     id = id.from(_N, "GetVectorBucketPolicyInput"),
     type = "structure",
@@ -1848,6 +1966,40 @@ M.PutVectorBucketDefaultIndexModeOutput = schema.new({
     type = "structure",
 })
 
+M.PutVectorBucketLoggingInput = schema.new({
+    id = id.from(_N, "PutVectorBucketLoggingInput"),
+    type = "structure",
+    members = {
+        vectorBucketName = schema.new({
+            id = id.from(_N, "PutVectorBucketLoggingInput", "vectorBucketName"),
+            type = "string",
+            name = "vectorBucketName",
+            target_id = prelude.String.id,
+        }),
+        vectorBucketArn = schema.new({
+            id = id.from(_N, "PutVectorBucketLoggingInput", "vectorBucketArn"),
+            type = "string",
+            name = "vectorBucketArn",
+            target_id = prelude.String.id,
+        }),
+        vectorBucketLoggingStatus = schema.new({
+            id = id.from(_N, "PutVectorBucketLoggingInput", "vectorBucketLoggingStatus"),
+            type = "structure",
+            name = "vectorBucketLoggingStatus",
+            target_id = id.from(_N, "VectorBucketLoggingStatus"),
+            target = M.VectorBucketLoggingStatus,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutVectorBucketLoggingOutput = schema.new({
+    id = id.from(_N, "PutVectorBucketLoggingOutput"),
+    type = "structure",
+})
+
 M.PutVectorBucketPolicyInput = schema.new({
     id = id.from(_N, "PutVectorBucketPolicyInput"),
     type = "structure",
@@ -2068,6 +2220,18 @@ M.GetVectorBucket = schema.operation({
     },
 })
 
+M.GetVectorBucketLogging = schema.operation({
+    id = id.from("com.amazonaws.s3vectors", "GetVectorBucketLogging"),
+    input = M.GetVectorBucketLoggingInput,
+    output = M.GetVectorBucketLoggingOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/GetVectorBucketLogging" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetVectorBucketPolicy = schema.operation({
     id = id.from("com.amazonaws.s3vectors", "GetVectorBucketPolicy"),
     input = M.GetVectorBucketPolicyInput,
@@ -2146,6 +2310,18 @@ M.PutVectorBucketDefaultIndexMode = schema.operation({
     output = M.PutVectorBucketDefaultIndexModeOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/PutVectorBucketDefaultIndexMode" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutVectorBucketLogging = schema.operation({
+    id = id.from("com.amazonaws.s3vectors", "PutVectorBucketLogging"),
+    input = M.PutVectorBucketLoggingInput,
+    output = M.PutVectorBucketLoggingOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/PutVectorBucketLogging" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

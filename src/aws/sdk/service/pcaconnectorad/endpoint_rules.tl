@@ -4,12 +4,6 @@ return
 {
     version = "1.0",
     parameters = {
-        Region = {
-            builtIn = "AWS::Region",
-            required = false,
-            documentation = "The AWS region used to dispatch the request.",
-            type = "string",
-        },
         UseDualStack = {
             builtIn = "AWS::UseDualStack",
             required = true,
@@ -28,6 +22,12 @@ return
             builtIn = "SDK::Endpoint",
             required = false,
             documentation = "Override the endpoint used to send this request",
+            type = "string",
+        },
+        Region = {
+            builtIn = "AWS::Region",
+            required = false,
+            documentation = "The AWS region used to dispatch the request.",
             type = "string",
         },
     },
@@ -125,6 +125,92 @@ return
                                 {
                                     conditions = {
                                         {
+                                            fn = "stringEquals",
+                                            argv = {
+                                                {
+                                                    fn = "getAttr",
+                                                    argv = {
+                                                        {
+                                                            ref = "PartitionResult",
+                                                        },
+                                                        "name",
+                                                    },
+                                                },
+                                                "aws-us-gov",
+                                            },
+                                        },
+                                        {
+                                            fn = "booleanEquals",
+                                            argv = {
+                                                {
+                                                    ref = "UseFIPS",
+                                                },
+                                                true,
+                                            },
+                                        },
+                                        {
+                                            fn = "booleanEquals",
+                                            argv = {
+                                                {
+                                                    ref = "UseDualStack",
+                                                },
+                                                false,
+                                            },
+                                        },
+                                    },
+                                    endpoint = {
+                                        url = "https://pca-connector-ad.{Region}.{PartitionResult#dnsSuffix}",
+                                        properties = {},
+                                        headers = {},
+                                    },
+                                    type = "endpoint",
+                                },
+                                {
+                                    conditions = {
+                                        {
+                                            fn = "stringEquals",
+                                            argv = {
+                                                {
+                                                    fn = "getAttr",
+                                                    argv = {
+                                                        {
+                                                            ref = "PartitionResult",
+                                                        },
+                                                        "name",
+                                                    },
+                                                },
+                                                "aws-us-gov",
+                                            },
+                                        },
+                                        {
+                                            fn = "booleanEquals",
+                                            argv = {
+                                                {
+                                                    ref = "UseFIPS",
+                                                },
+                                                true,
+                                            },
+                                        },
+                                        {
+                                            fn = "booleanEquals",
+                                            argv = {
+                                                {
+                                                    ref = "UseDualStack",
+                                                },
+                                                true,
+                                            },
+                                        },
+                                    },
+                                    endpoint = {
+                                        url = "https://pca-connector-ad.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                        properties = {},
+                                        headers = {},
+                                    },
+                                    type = "endpoint",
+                                },
+                                {
+                                    conditions = {
+                                        {
                                             fn = "booleanEquals",
                                             argv = {
                                                 {
@@ -180,18 +266,12 @@ return
                                             rules = {
                                                 {
                                                     conditions = {},
-                                                    rules = {
-                                                        {
-                                                            conditions = {},
-                                                            endpoint = {
-                                                                url = "https://pca-connector-ad-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
-                                                                properties = {},
-                                                                headers = {},
-                                                            },
-                                                            type = "endpoint",
-                                                        },
+                                                    endpoint = {
+                                                        url = "https://pca-connector-ad-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                        properties = {},
+                                                        headers = {},
                                                     },
-                                                    type = "tree",
+                                                    type = "endpoint",
                                                 },
                                             },
                                             type = "tree",
@@ -215,6 +295,15 @@ return
                                                 true,
                                             },
                                         },
+                                        {
+                                            fn = "booleanEquals",
+                                            argv = {
+                                                {
+                                                    ref = "UseDualStack",
+                                                },
+                                                false,
+                                            },
+                                        },
                                     },
                                     rules = {
                                         {
@@ -238,18 +327,12 @@ return
                                             rules = {
                                                 {
                                                     conditions = {},
-                                                    rules = {
-                                                        {
-                                                            conditions = {},
-                                                            endpoint = {
-                                                                url = "https://pca-connector-ad-fips.{Region}.{PartitionResult#dnsSuffix}",
-                                                                properties = {},
-                                                                headers = {},
-                                                            },
-                                                            type = "endpoint",
-                                                        },
+                                                    endpoint = {
+                                                        url = "https://pca-connector-ad-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                                        properties = {},
+                                                        headers = {},
                                                     },
-                                                    type = "tree",
+                                                    type = "endpoint",
                                                 },
                                             },
                                             type = "tree",
@@ -264,6 +347,15 @@ return
                                 },
                                 {
                                     conditions = {
+                                        {
+                                            fn = "booleanEquals",
+                                            argv = {
+                                                {
+                                                    ref = "UseFIPS",
+                                                },
+                                                false,
+                                            },
+                                        },
                                         {
                                             fn = "booleanEquals",
                                             argv = {
@@ -296,18 +388,12 @@ return
                                             rules = {
                                                 {
                                                     conditions = {},
-                                                    rules = {
-                                                        {
-                                                            conditions = {},
-                                                            endpoint = {
-                                                                url = "https://pca-connector-ad.{Region}.{PartitionResult#dualStackDnsSuffix}",
-                                                                properties = {},
-                                                                headers = {},
-                                                            },
-                                                            type = "endpoint",
-                                                        },
+                                                    endpoint = {
+                                                        url = "https://pca-connector-ad.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                                        properties = {},
+                                                        headers = {},
                                                     },
-                                                    type = "tree",
+                                                    type = "endpoint",
                                                 },
                                             },
                                             type = "tree",
@@ -322,18 +408,12 @@ return
                                 },
                                 {
                                     conditions = {},
-                                    rules = {
-                                        {
-                                            conditions = {},
-                                            endpoint = {
-                                                url = "https://pca-connector-ad.{Region}.{PartitionResult#dnsSuffix}",
-                                                properties = {},
-                                                headers = {},
-                                            },
-                                            type = "endpoint",
-                                        },
+                                    endpoint = {
+                                        url = "https://pca-connector-ad.{Region}.{PartitionResult#dnsSuffix}",
+                                        properties = {},
+                                        headers = {},
                                     },
-                                    type = "tree",
+                                    type = "endpoint",
                                 },
                             },
                             type = "tree",

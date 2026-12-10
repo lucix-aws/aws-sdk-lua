@@ -38,6 +38,8 @@ M.OfferAssociatedEntityList = schema.new({ type = "list", list_member = M.OfferA
 
 M.PurchaseOptionBadgeList = schema.new({ type = "list", list_member = M.PurchaseOptionBadge })
 
+M.SellerComplianceDocumentMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.SellerComplianceDocumentList })
+
 M.OfferSetAssociatedEntityList = schema.new({ type = "list", list_member = M.OfferSetAssociatedEntity })
 
 M.OfferTermsList = schema.new({ type = "list", list_member = M.OfferTerm })
@@ -62,6 +64,8 @@ M.ListingSummaryList = schema.new({ type = "list", list_member = M.ListingSummar
 
 M.ReviewSourceSummaryList = schema.new({ type = "list", list_member = M.ReviewSourceSummary })
 
+M.SellerComplianceDocumentList = schema.new({ type = "list", list_member = M.SellerComplianceDocument })
+
 M.ListingFacetList = schema.new({ type = "list", list_member = M.ListingFacet })
 
 M.PurchaseOptionFilterValueList = schema.new({ type = "list", list_member = prelude.String })
@@ -83,6 +87,8 @@ M.ScheduleList = schema.new({ type = "list", list_member = M.ScheduleItem })
 M.TermTemplateList = schema.new({ type = "list", list_member = M.TermTemplate })
 
 M.UsageBasedRateCardList = schema.new({ type = "list", list_member = M.UsageBasedRateCardItem })
+
+M.VariablePaymentRequestApprovalStrategyList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AmazonMachineImageOperatingSystemList = schema.new({ type = "list", list_member = M.AmazonMachineImageOperatingSystem })
 
@@ -1415,6 +1421,46 @@ M.PurchaseOptionBadge = schema.new({
     },
 })
 
+M.SellerComplianceDocument = schema.new({
+    id = id.from(_N, "SellerComplianceDocument"),
+    type = "structure",
+    members = {
+        contentType = schema.new({
+            id = id.from(_N, "SellerComplianceDocument", "contentType"),
+            type = "string",
+            name = "contentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "SellerComplianceDocument", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "SellerComplianceDocument", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+        }),
+        documentType = schema.new({
+            id = id.from(_N, "SellerComplianceDocument", "documentType"),
+            type = "string",
+            name = "documentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetOfferOutput = schema.new({
     id = id.from(_N, "GetOfferOutput"),
     type = "structure",
@@ -1496,6 +1542,12 @@ M.GetOfferOutput = schema.new({
             name = "replacementAgreementId",
             target_id = prelude.String.id,
         }),
+        amendmentAgreementId = schema.new({
+            id = id.from(_N, "GetOfferOutput", "amendmentAgreementId"),
+            type = "string",
+            name = "amendmentAgreementId",
+            target_id = prelude.String.id,
+        }),
         pricingModel = schema.new({
             id = id.from(_N, "GetOfferOutput", "pricingModel"),
             type = "structure",
@@ -1515,6 +1567,14 @@ M.GetOfferOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        sellerComplianceDocuments = schema.new({
+            id = id.from(_N, "GetOfferOutput", "sellerComplianceDocuments"),
+            type = "map",
+            name = "sellerComplianceDocuments",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = schema.new({ type = "list", list_member = M.SellerComplianceDocument }),
         }),
     },
 })
@@ -2717,6 +2777,17 @@ M.VariablePaymentTerm = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        paymentRequestApprovalStrategies = schema.new({
+            id = id.from(_N, "VariablePaymentTerm", "paymentRequestApprovalStrategies"),
+            type = "list",
+            name = "paymentRequestApprovalStrategies",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
+            },
+        }),
     },
 })
 
@@ -3072,6 +3143,52 @@ M.ListFulfillmentOptionsInput = schema.new({
     },
 })
 
+M.AwsVpcSseConnectFulfillmentOption = schema.new({
+    id = id.from(_N, "AwsVpcSseConnectFulfillmentOption"),
+    type = "structure",
+    members = {
+        fulfillmentOptionId = schema.new({
+            id = id.from(_N, "AwsVpcSseConnectFulfillmentOption", "fulfillmentOptionId"),
+            type = "string",
+            name = "fulfillmentOptionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fulfillmentOptionType = schema.new({
+            id = id.from(_N, "AwsVpcSseConnectFulfillmentOption", "fulfillmentOptionType"),
+            type = "string",
+            name = "fulfillmentOptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fulfillmentOptionDisplayName = schema.new({
+            id = id.from(_N, "AwsVpcSseConnectFulfillmentOption", "fulfillmentOptionDisplayName"),
+            type = "string",
+            name = "fulfillmentOptionDisplayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        usageInstructions = schema.new({
+            id = id.from(_N, "AwsVpcSseConnectFulfillmentOption", "usageInstructions"),
+            type = "string",
+            name = "usageInstructions",
+            target_id = prelude.String.id,
+        }),
+        fulfillmentUrl = schema.new({
+            id = id.from(_N, "AwsVpcSseConnectFulfillmentOption", "fulfillmentUrl"),
+            type = "string",
+            name = "fulfillmentUrl",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CloudFormationFulfillmentOption = schema.new({
     id = id.from(_N, "CloudFormationFulfillmentOption"),
     type = "structure",
@@ -3263,6 +3380,52 @@ M.ContainerFulfillmentOption = schema.new({
     },
 })
 
+M.DataAsAServiceFulfillmentOption = schema.new({
+    id = id.from(_N, "DataAsAServiceFulfillmentOption"),
+    type = "structure",
+    members = {
+        fulfillmentOptionId = schema.new({
+            id = id.from(_N, "DataAsAServiceFulfillmentOption", "fulfillmentOptionId"),
+            type = "string",
+            name = "fulfillmentOptionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fulfillmentOptionType = schema.new({
+            id = id.from(_N, "DataAsAServiceFulfillmentOption", "fulfillmentOptionType"),
+            type = "string",
+            name = "fulfillmentOptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fulfillmentOptionDisplayName = schema.new({
+            id = id.from(_N, "DataAsAServiceFulfillmentOption", "fulfillmentOptionDisplayName"),
+            type = "string",
+            name = "fulfillmentOptionDisplayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        usageInstructions = schema.new({
+            id = id.from(_N, "DataAsAServiceFulfillmentOption", "usageInstructions"),
+            type = "string",
+            name = "usageInstructions",
+            target_id = prelude.String.id,
+        }),
+        fulfillmentUrl = schema.new({
+            id = id.from(_N, "DataAsAServiceFulfillmentOption", "fulfillmentUrl"),
+            type = "string",
+            name = "fulfillmentUrl",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DataArtifact = schema.new({
     id = id.from(_N, "DataArtifact"),
     type = "structure",
@@ -3411,6 +3574,52 @@ M.Ec2ImageBuilderComponentFulfillmentOption = schema.new({
             id = id.from(_N, "Ec2ImageBuilderComponentFulfillmentOption", "usageInstructions"),
             type = "string",
             name = "usageInstructions",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.EcrPublicFulfillmentOption = schema.new({
+    id = id.from(_N, "EcrPublicFulfillmentOption"),
+    type = "structure",
+    members = {
+        fulfillmentOptionId = schema.new({
+            id = id.from(_N, "EcrPublicFulfillmentOption", "fulfillmentOptionId"),
+            type = "string",
+            name = "fulfillmentOptionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fulfillmentOptionType = schema.new({
+            id = id.from(_N, "EcrPublicFulfillmentOption", "fulfillmentOptionType"),
+            type = "string",
+            name = "fulfillmentOptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fulfillmentOptionDisplayName = schema.new({
+            id = id.from(_N, "EcrPublicFulfillmentOption", "fulfillmentOptionDisplayName"),
+            type = "string",
+            name = "fulfillmentOptionDisplayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        usageInstructions = schema.new({
+            id = id.from(_N, "EcrPublicFulfillmentOption", "usageInstructions"),
+            type = "string",
+            name = "usageInstructions",
+            target_id = prelude.String.id,
+        }),
+        fulfillmentUrl = schema.new({
+            id = id.from(_N, "EcrPublicFulfillmentOption", "fulfillmentUrl"),
+            type = "string",
+            name = "fulfillmentUrl",
             target_id = prelude.String.id,
         }),
     },
@@ -3646,6 +3855,52 @@ M.ProfessionalServicesFulfillmentOption = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.RtbModuleFulfillmentOption = schema.new({
+    id = id.from(_N, "RtbModuleFulfillmentOption"),
+    type = "structure",
+    members = {
+        fulfillmentOptionId = schema.new({
+            id = id.from(_N, "RtbModuleFulfillmentOption", "fulfillmentOptionId"),
+            type = "string",
+            name = "fulfillmentOptionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fulfillmentOptionType = schema.new({
+            id = id.from(_N, "RtbModuleFulfillmentOption", "fulfillmentOptionType"),
+            type = "string",
+            name = "fulfillmentOptionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fulfillmentOptionDisplayName = schema.new({
+            id = id.from(_N, "RtbModuleFulfillmentOption", "fulfillmentOptionDisplayName"),
+            type = "string",
+            name = "fulfillmentOptionDisplayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        usageInstructions = schema.new({
+            id = id.from(_N, "RtbModuleFulfillmentOption", "usageInstructions"),
+            type = "string",
+            name = "usageInstructions",
+            target_id = prelude.String.id,
+        }),
+        fulfillmentUrl = schema.new({
+            id = id.from(_N, "RtbModuleFulfillmentOption", "fulfillmentUrl"),
+            type = "string",
+            name = "fulfillmentUrl",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -4063,6 +4318,34 @@ M.FulfillmentOption = schema.new({
             name = "sageMakerModelFulfillmentOption",
             target_id = id.from(_N, "SageMakerModelFulfillmentOption"),
             target = M.SageMakerModelFulfillmentOption,
+        }),
+        rtbModuleFulfillmentOption = schema.new({
+            id = id.from(_N, "FulfillmentOption", "rtbModuleFulfillmentOption"),
+            type = "structure",
+            name = "rtbModuleFulfillmentOption",
+            target_id = id.from(_N, "RtbModuleFulfillmentOption"),
+            target = M.RtbModuleFulfillmentOption,
+        }),
+        ecrPublicFulfillmentOption = schema.new({
+            id = id.from(_N, "FulfillmentOption", "ecrPublicFulfillmentOption"),
+            type = "structure",
+            name = "ecrPublicFulfillmentOption",
+            target_id = id.from(_N, "EcrPublicFulfillmentOption"),
+            target = M.EcrPublicFulfillmentOption,
+        }),
+        dataAsAServiceFulfillmentOption = schema.new({
+            id = id.from(_N, "FulfillmentOption", "dataAsAServiceFulfillmentOption"),
+            type = "structure",
+            name = "dataAsAServiceFulfillmentOption",
+            target_id = id.from(_N, "DataAsAServiceFulfillmentOption"),
+            target = M.DataAsAServiceFulfillmentOption,
+        }),
+        awsVpcSseConnectFulfillmentOption = schema.new({
+            id = id.from(_N, "FulfillmentOption", "awsVpcSseConnectFulfillmentOption"),
+            type = "structure",
+            name = "awsVpcSseConnectFulfillmentOption",
+            target_id = id.from(_N, "AwsVpcSseConnectFulfillmentOption"),
+            target = M.AwsVpcSseConnectFulfillmentOption,
         }),
     },
 })

@@ -1256,6 +1256,7 @@ local record M
         "RUBY_3_3"
         "DOTNET_8"
         "NODEJS_20_X"
+        "NODEJS_26_X"
     end
 
     -- The VPC security groups and subnets that are attached to an Amazon Web Services Lambda function. For more information, see VPC Settings.

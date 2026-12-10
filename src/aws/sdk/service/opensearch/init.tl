@@ -28,11 +28,14 @@ local record Client
     attachDataSource: function(Client, types.AttachDataSourceInput, ? base_client.InvokeOptions): async.Operation<types.AttachDataSourceOutput>
     authorizeVpcEndpointAccess: function(Client, types.AuthorizeVpcEndpointAccessInput, ? base_client.InvokeOptions): async.Operation<types.AuthorizeVpcEndpointAccessOutput>
     cancelDomainConfigChange: function(Client, types.CancelDomainConfigChangeInput, ? base_client.InvokeOptions): async.Operation<types.CancelDomainConfigChangeOutput>
+    cancelIngestionJob: function(Client, types.CancelIngestionJobInput, ? base_client.InvokeOptions): async.Operation<types.CancelIngestionJobOutput>
     cancelServiceSoftwareUpdate: function(Client, types.CancelServiceSoftwareUpdateInput, ? base_client.InvokeOptions): async.Operation<types.CancelServiceSoftwareUpdateOutput>
     compareDomainConfiguration: function(Client, types.CompareDomainConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.CompareDomainConfigurationOutput>
     createApplication: function(Client, types.CreateApplicationInput, ? base_client.InvokeOptions): async.Operation<types.CreateApplicationOutput>
     createDomain: function(Client, types.CreateDomainInput, ? base_client.InvokeOptions): async.Operation<types.CreateDomainOutput>
     createIndex: function(Client, types.CreateIndexInput, ? base_client.InvokeOptions): async.Operation<types.CreateIndexOutput>
+    createIngestionJob: function(Client, types.CreateIngestionJobInput, ? base_client.InvokeOptions): async.Operation<types.CreateIngestionJobOutput>
+    createIngestionStream: function(Client, types.CreateIngestionStreamInput, ? base_client.InvokeOptions): async.Operation<types.CreateIngestionStreamOutput>
     createOutboundConnection: function(Client, types.CreateOutboundConnectionInput, ? base_client.InvokeOptions): async.Operation<types.CreateOutboundConnectionOutput>
     createPackage: function(Client, types.CreatePackageInput, ? base_client.InvokeOptions): async.Operation<types.CreatePackageOutput>
     createVpcEndpoint: function(Client, types.CreateVpcEndpointInput, ? base_client.InvokeOptions): async.Operation<types.CreateVpcEndpointOutput>
@@ -42,6 +45,7 @@ local record Client
     deleteDomain: function(Client, types.DeleteDomainInput, ? base_client.InvokeOptions): async.Operation<types.DeleteDomainOutput>
     deleteInboundConnection: function(Client, types.DeleteInboundConnectionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteInboundConnectionOutput>
     deleteIndex: function(Client, types.DeleteIndexInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIndexOutput>
+    deleteIngestionStream: function(Client, types.DeleteIngestionStreamInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIngestionStreamOutput>
     deleteOutboundConnection: function(Client, types.DeleteOutboundConnectionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteOutboundConnectionOutput>
     deletePackage: function(Client, types.DeletePackageInput, ? base_client.InvokeOptions): async.Operation<types.DeletePackageOutput>
     deleteVpcEndpoint: function(Client, types.DeleteVpcEndpointInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVpcEndpointOutput>
@@ -76,6 +80,8 @@ local record Client
     getDirectQueryDataSource: function(Client, types.GetDirectQueryDataSourceInput, ? base_client.InvokeOptions): async.Operation<types.GetDirectQueryDataSourceOutput>
     getDomainMaintenanceStatus: function(Client, types.GetDomainMaintenanceStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetDomainMaintenanceStatusOutput>
     getIndex: function(Client, types.GetIndexInput, ? base_client.InvokeOptions): async.Operation<types.GetIndexOutput>
+    getIngestionJob: function(Client, types.GetIngestionJobInput, ? base_client.InvokeOptions): async.Operation<types.GetIngestionJobOutput>
+    getIngestionStream: function(Client, types.GetIngestionStreamInput, ? base_client.InvokeOptions): async.Operation<types.GetIngestionStreamOutput>
     getMigration: function(Client, types.GetMigrationInput, ? base_client.InvokeOptions): async.Operation<types.GetMigrationOutput>
     getPackageVersionHistory: function(Client, types.GetPackageVersionHistoryInput, ? base_client.InvokeOptions): async.Operation<types.GetPackageVersionHistoryOutput>
     getUpgradeHistory: function(Client, types.GetUpgradeHistoryInput, ? base_client.InvokeOptions): async.Operation<types.GetUpgradeHistoryOutput>
@@ -88,6 +94,8 @@ local record Client
     listDomainMaintenances: function(Client, types.ListDomainMaintenancesInput, ? base_client.InvokeOptions): async.Operation<types.ListDomainMaintenancesOutput>
     listDomainNames: function(Client, types.ListDomainNamesInput, ? base_client.InvokeOptions): async.Operation<types.ListDomainNamesOutput>
     listDomainsForPackage: function(Client, types.ListDomainsForPackageInput, ? base_client.InvokeOptions): async.Operation<types.ListDomainsForPackageOutput>
+    listIngestionJobs: function(Client, types.ListIngestionJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListIngestionJobsOutput>
+    listIngestionStreams: function(Client, types.ListIngestionStreamsInput, ? base_client.InvokeOptions): async.Operation<types.ListIngestionStreamsOutput>
     listInsights: function(Client, types.ListInsightsInput, ? base_client.InvokeOptions): async.Operation<types.ListInsightsOutput>
     listInstanceTypeDetails: function(Client, types.ListInstanceTypeDetailsInput, ? base_client.InvokeOptions): async.Operation<types.ListInstanceTypeDetailsOutput>
     listMigrations: function(Client, types.ListMigrationsInput, ? base_client.InvokeOptions): async.Operation<types.ListMigrationsOutput>
@@ -205,6 +213,10 @@ function C:cancelDomainConfigChange(input: types.CancelDomainConfigChangeInput, 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelDomainConfigChange as schema.OperationSchema, input, options) as async.Operation<types.CancelDomainConfigChangeOutput>
 end
 
+function C:cancelIngestionJob(input: types.CancelIngestionJobInput, options?: base_client.InvokeOptions): async.Operation<types.CancelIngestionJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelIngestionJob as schema.OperationSchema, input, options) as async.Operation<types.CancelIngestionJobOutput>
+end
+
 function C:cancelServiceSoftwareUpdate(input: types.CancelServiceSoftwareUpdateInput, options?: base_client.InvokeOptions): async.Operation<types.CancelServiceSoftwareUpdateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelServiceSoftwareUpdate as schema.OperationSchema, input, options) as async.Operation<types.CancelServiceSoftwareUpdateOutput>
 end
@@ -223,6 +235,14 @@ end
 
 function C:createIndex(input: types.CreateIndexInput, options?: base_client.InvokeOptions): async.Operation<types.CreateIndexOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateIndex as schema.OperationSchema, input, options) as async.Operation<types.CreateIndexOutput>
+end
+
+function C:createIngestionJob(input: types.CreateIngestionJobInput, options?: base_client.InvokeOptions): async.Operation<types.CreateIngestionJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateIngestionJob as schema.OperationSchema, input, options) as async.Operation<types.CreateIngestionJobOutput>
+end
+
+function C:createIngestionStream(input: types.CreateIngestionStreamInput, options?: base_client.InvokeOptions): async.Operation<types.CreateIngestionStreamOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateIngestionStream as schema.OperationSchema, input, options) as async.Operation<types.CreateIngestionStreamOutput>
 end
 
 function C:createOutboundConnection(input: types.CreateOutboundConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateOutboundConnectionOutput>
@@ -259,6 +279,10 @@ end
 
 function C:deleteIndex(input: types.DeleteIndexInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteIndexOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteIndex as schema.OperationSchema, input, options) as async.Operation<types.DeleteIndexOutput>
+end
+
+function C:deleteIngestionStream(input: types.DeleteIngestionStreamInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteIngestionStreamOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteIngestionStream as schema.OperationSchema, input, options) as async.Operation<types.DeleteIngestionStreamOutput>
 end
 
 function C:deleteOutboundConnection(input: types.DeleteOutboundConnectionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteOutboundConnectionOutput>
@@ -397,6 +421,14 @@ function C:getIndex(input: types.GetIndexInput, options?: base_client.InvokeOpti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIndex as schema.OperationSchema, input, options) as async.Operation<types.GetIndexOutput>
 end
 
+function C:getIngestionJob(input: types.GetIngestionJobInput, options?: base_client.InvokeOptions): async.Operation<types.GetIngestionJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIngestionJob as schema.OperationSchema, input, options) as async.Operation<types.GetIngestionJobOutput>
+end
+
+function C:getIngestionStream(input: types.GetIngestionStreamInput, options?: base_client.InvokeOptions): async.Operation<types.GetIngestionStreamOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetIngestionStream as schema.OperationSchema, input, options) as async.Operation<types.GetIngestionStreamOutput>
+end
+
 function C:getMigration(input: types.GetMigrationInput, options?: base_client.InvokeOptions): async.Operation<types.GetMigrationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetMigration as schema.OperationSchema, input, options) as async.Operation<types.GetMigrationOutput>
 end
@@ -443,6 +475,14 @@ end
 
 function C:listDomainsForPackage(input: types.ListDomainsForPackageInput, options?: base_client.InvokeOptions): async.Operation<types.ListDomainsForPackageOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDomainsForPackage as schema.OperationSchema, input, options) as async.Operation<types.ListDomainsForPackageOutput>
+end
+
+function C:listIngestionJobs(input: types.ListIngestionJobsInput, options?: base_client.InvokeOptions): async.Operation<types.ListIngestionJobsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIngestionJobs as schema.OperationSchema, input, options) as async.Operation<types.ListIngestionJobsOutput>
+end
+
+function C:listIngestionStreams(input: types.ListIngestionStreamsInput, options?: base_client.InvokeOptions): async.Operation<types.ListIngestionStreamsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIngestionStreams as schema.OperationSchema, input, options) as async.Operation<types.ListIngestionStreamsOutput>
 end
 
 function C:listInsights(input: types.ListInsightsInput, options?: base_client.InvokeOptions): async.Operation<types.ListInsightsOutput>

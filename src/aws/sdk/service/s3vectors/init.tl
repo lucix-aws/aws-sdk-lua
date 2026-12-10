@@ -26,6 +26,7 @@ local record Client
     deleteVectors: function(Client, types.DeleteVectorsInput, ? base_client.InvokeOptions): async.Operation<types.DeleteVectorsOutput>
     getIndex: function(Client, types.GetIndexInput, ? base_client.InvokeOptions): async.Operation<types.GetIndexOutput>
     getVectorBucket: function(Client, types.GetVectorBucketInput, ? base_client.InvokeOptions): async.Operation<types.GetVectorBucketOutput>
+    getVectorBucketLogging: function(Client, types.GetVectorBucketLoggingInput, ? base_client.InvokeOptions): async.Operation<types.GetVectorBucketLoggingOutput>
     getVectorBucketPolicy: function(Client, types.GetVectorBucketPolicyInput, ? base_client.InvokeOptions): async.Operation<types.GetVectorBucketPolicyOutput>
     getVectors: function(Client, types.GetVectorsInput, ? base_client.InvokeOptions): async.Operation<types.GetVectorsOutput>
     listIndexes: function(Client, types.ListIndexesInput, ? base_client.InvokeOptions): async.Operation<types.ListIndexesOutput>
@@ -33,6 +34,7 @@ local record Client
     listVectorBuckets: function(Client, types.ListVectorBucketsInput, ? base_client.InvokeOptions): async.Operation<types.ListVectorBucketsOutput>
     listVectors: function(Client, types.ListVectorsInput, ? base_client.InvokeOptions): async.Operation<types.ListVectorsOutput>
     putVectorBucketDefaultIndexMode: function(Client, types.PutVectorBucketDefaultIndexModeInput, ? base_client.InvokeOptions): async.Operation<types.PutVectorBucketDefaultIndexModeOutput>
+    putVectorBucketLogging: function(Client, types.PutVectorBucketLoggingInput, ? base_client.InvokeOptions): async.Operation<types.PutVectorBucketLoggingOutput>
     putVectorBucketPolicy: function(Client, types.PutVectorBucketPolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutVectorBucketPolicyOutput>
     putVectors: function(Client, types.PutVectorsInput, ? base_client.InvokeOptions): async.Operation<types.PutVectorsOutput>
     queryVectors: function(Client, types.QueryVectorsInput, ? base_client.InvokeOptions): async.Operation<types.QueryVectorsOutput>
@@ -116,6 +118,10 @@ function C:getVectorBucket(input: types.GetVectorBucketInput, options?: base_cli
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetVectorBucket as schema.OperationSchema, input, options) as async.Operation<types.GetVectorBucketOutput>
 end
 
+function C:getVectorBucketLogging(input: types.GetVectorBucketLoggingInput, options?: base_client.InvokeOptions): async.Operation<types.GetVectorBucketLoggingOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetVectorBucketLogging as schema.OperationSchema, input, options) as async.Operation<types.GetVectorBucketLoggingOutput>
+end
+
 function C:getVectorBucketPolicy(input: types.GetVectorBucketPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.GetVectorBucketPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetVectorBucketPolicy as schema.OperationSchema, input, options) as async.Operation<types.GetVectorBucketPolicyOutput>
 end
@@ -142,6 +148,10 @@ end
 
 function C:putVectorBucketDefaultIndexMode(input: types.PutVectorBucketDefaultIndexModeInput, options?: base_client.InvokeOptions): async.Operation<types.PutVectorBucketDefaultIndexModeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutVectorBucketDefaultIndexMode as schema.OperationSchema, input, options) as async.Operation<types.PutVectorBucketDefaultIndexModeOutput>
+end
+
+function C:putVectorBucketLogging(input: types.PutVectorBucketLoggingInput, options?: base_client.InvokeOptions): async.Operation<types.PutVectorBucketLoggingOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutVectorBucketLogging as schema.OperationSchema, input, options) as async.Operation<types.PutVectorBucketLoggingOutput>
 end
 
 function C:putVectorBucketPolicy(input: types.PutVectorBucketPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutVectorBucketPolicyOutput>

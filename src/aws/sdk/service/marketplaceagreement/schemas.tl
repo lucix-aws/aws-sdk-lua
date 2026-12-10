@@ -86,7 +86,11 @@ M.ScheduleList = schema.new({ type = "list", list_member = M.ScheduleItem })
 
 M.GrantList = schema.new({ type = "list", list_member = M.GrantItem })
 
+M.PaymentRequestApprovalStrategyList = schema.new({ type = "list", list_member = prelude.String })
+
 M.DimensionList = schema.new({ type = "list", list_member = M.Dimension })
+
+M.BuyerAgreementApprovalPolicyRules = schema.new({ type = "list", list_member = M.BuyerAgreementApprovalPolicyRule })
 
 M.BuyerApproverOutcomes = schema.new({ type = "list", list_member = M.ApproverOutcome })
 
@@ -1498,6 +1502,13 @@ M.VariablePaymentTerm = schema.new({
             target_id = id.from(_N, "VariablePaymentTermConfiguration"),
             target = M.VariablePaymentTermConfiguration,
         }),
+        paymentRequestApprovalStrategies = schema.new({
+            id = id.from(_N, "VariablePaymentTerm", "paymentRequestApprovalStrategies"),
+            type = "list",
+            name = "paymentRequestApprovalStrategies",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
     },
 })
 
@@ -1812,6 +1823,54 @@ M.BuyerAgreementApprovalPlanLevel = schema.new({
     },
 })
 
+M.BuyerAgreementApprovalPolicyRule = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalPolicyRule"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPolicyRule", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BuyerAgreementApprovalPolicySource = schema.new({
+    id = id.from(_N, "BuyerAgreementApprovalPolicySource"),
+    type = "structure",
+    members = {
+        approvalPolicyId = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPolicySource", "approvalPolicyId"),
+            type = "string",
+            name = "approvalPolicyId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        approvalPolicyRevision = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPolicySource", "approvalPolicyRevision"),
+            type = "long",
+            name = "approvalPolicyRevision",
+            target_id = prelude.Long.id,
+        }),
+        matchedRules = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPolicySource", "matchedRules"),
+            type = "list",
+            name = "matchedRules",
+            target_id = prelude.Document.id,
+            list_member = M.BuyerAgreementApprovalPolicyRule,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.BuyerAgreementApprovalPlan = schema.new({
     id = id.from(_N, "BuyerAgreementApprovalPlan"),
     type = "structure",
@@ -1840,6 +1899,13 @@ M.BuyerAgreementApprovalPlan = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        policySource = schema.new({
+            id = id.from(_N, "BuyerAgreementApprovalPlan", "policySource"),
+            type = "structure",
+            name = "policySource",
+            target_id = id.from(_N, "BuyerAgreementApprovalPolicySource"),
+            target = M.BuyerAgreementApprovalPolicySource,
         }),
     },
 })
@@ -4222,6 +4288,12 @@ M.GetAgreementPaymentRequestOutput = schema.new({
             name = "description",
             target_id = prelude.String.id,
         }),
+        invoiceDescription = schema.new({
+            id = id.from(_N, "GetAgreementPaymentRequestOutput", "invoiceDescription"),
+            type = "string",
+            name = "invoiceDescription",
+            target_id = prelude.String.id,
+        }),
         chargeId = schema.new({
             id = id.from(_N, "GetAgreementPaymentRequestOutput", "chargeId"),
             type = "string",
@@ -4238,6 +4310,12 @@ M.GetAgreementPaymentRequestOutput = schema.new({
             id = id.from(_N, "GetAgreementPaymentRequestOutput", "currencyCode"),
             type = "string",
             name = "currencyCode",
+            target_id = prelude.String.id,
+        }),
+        invoiceId = schema.new({
+            id = id.from(_N, "GetAgreementPaymentRequestOutput", "invoiceId"),
+            type = "string",
+            name = "invoiceId",
             target_id = prelude.String.id,
         }),
         createdAt = schema.new({
@@ -5061,6 +5139,12 @@ M.PaymentRequestSummary = schema.new({
             name = "currencyCode",
             target_id = prelude.String.id,
         }),
+        invoiceId = schema.new({
+            id = id.from(_N, "PaymentRequestSummary", "invoiceId"),
+            type = "string",
+            name = "invoiceId",
+            target_id = prelude.String.id,
+        }),
         createdAt = schema.new({
             id = id.from(_N, "PaymentRequestSummary", "createdAt"),
             type = "timestamp",
@@ -5810,6 +5894,12 @@ M.SendAgreementPaymentRequestInput = schema.new({
             name = "description",
             target_id = prelude.String.id,
         }),
+        invoiceDescription = schema.new({
+            id = id.from(_N, "SendAgreementPaymentRequestInput", "invoiceDescription"),
+            type = "string",
+            name = "invoiceDescription",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -5845,6 +5935,12 @@ M.SendAgreementPaymentRequestOutput = schema.new({
             id = id.from(_N, "SendAgreementPaymentRequestOutput", "description"),
             type = "string",
             name = "description",
+            target_id = prelude.String.id,
+        }),
+        invoiceDescription = schema.new({
+            id = id.from(_N, "SendAgreementPaymentRequestOutput", "invoiceDescription"),
+            type = "string",
+            name = "invoiceDescription",
             target_id = prelude.String.id,
         }),
         chargeAmount = schema.new({

@@ -126,6 +126,10 @@ local record M
         qualityRating: string
         -- The geographic region where the WhatsApp phone number's data is stored and processed.
         dataLocalizationRegion: string
+        -- The business username of the phone number. Omitted when the phone number has no username.
+        username: string
+        -- The status of the phone number's username: approved or reserved. Omitted when the phone number has no username.
+        usernameStatus: string
     end
 
     -- Contains your WhatsApp registration status and details of any unregistered WhatsApp
@@ -382,6 +386,14 @@ local record M
     end
 
     record DeleteWhatsAppMessageTemplateOutput
+    end
+
+    record DeleteWhatsAppUsernameInput
+        -- The unique identifier of the phone number whose username to delete. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use GetLinkedWhatsAppBusinessAccount to find a phone number's ID.
+        originationPhoneNumberId: string
+    end
+
+    record DeleteWhatsAppUsernameOutput
     end
 
     record DeprecateWhatsAppFlowInput
@@ -1037,6 +1049,16 @@ local record M
     record UpdateWhatsAppMessageTemplateOutput
     end
 
+    record ListWhatsAppUsernameSuggestionsInput
+        -- The unique identifier of the phone number to list username suggestions for. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use GetLinkedWhatsAppBusinessAccount to find a phone number's ID.
+        originationPhoneNumberId: string
+    end
+
+    record ListWhatsAppUsernameSuggestionsOutput
+        -- The usernames that Meta reserved for the business portfolio. The list is empty when there are none.
+        metaUsernameSuggestions: {string}
+    end
+
     record PostWhatsAppMessageMediaInput
         -- The ID of the phone number to associate with the WhatsApp media file. The phone number
         -- identifiers are formatted as phone-number-id-01234567890123456789012345678901.
@@ -1112,6 +1134,21 @@ local record M
     record UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput
         -- The unique identifier of the phone number that was updated.
         phoneNumberId: string
+    end
+
+    record UpdateWhatsAppUsernameInput
+        -- The unique identifier of the phone number to set the username for. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use GetLinkedWhatsAppBusinessAccount to find a phone number's ID.
+        originationPhoneNumberId: string
+        -- The username to adopt. A username is 3 to 35 characters long and can contain only lowercase letters (a-z), digits (0-9), periods (.), and underscores (_). It must contain at least one letter, can't start or end with a period or contain two consecutive periods, can't start with www, and can't end with a domain suffix such as .com.
+        -- Usernames are compared without regard to case. Meta can reject a username that meets these rules. If a Facebook Page or Instagram account already uses the username, you must link your phone number to that account first.
+        username: string
+        -- What to do when another phone number in the same business portfolio already uses the username. Valid values are none and force_transfer. With none, the default, the request fails. With force_transfer, the username moves from the other phone number to this one.
+        transferAction: string
+    end
+
+    record UpdateWhatsAppUsernameOutput
+        -- The status of the username. Valid values are approved, when WhatsApp users can see the username, and reserved, when the username is held for the phone number but not yet visible.
+        status: string
     end
 
     record ListTagsForResourceInput

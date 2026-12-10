@@ -1388,6 +1388,48 @@ local record M
         IpAddressType: string
         -- The port on which the target control agent and application load balancer exchange management traffic for the target optimizer feature.
         TargetControlPort: number
+        -- Specifies whether to enable QUIC connection ID encryption for the target group. You can enable it only
+        -- if the protocol is QUIC or TCP_QUIC and the IP address type is ipv4.
+        -- The default is false.
+        -- If you enable it, Elastic Load Balancing creates a secret in your Amazon Web Services account that it
+        -- manages for you in Amazon Web Services Secrets Manager (Secrets Manager), and rotates the encryption keys
+        -- automatically. Your targets read their keys from the secret and use them to encrypt the server ID and the
+        -- nonce in the connection IDs that they generate. You can't enable or disable QUIC connection ID encryption after you
+        -- create the target group. For more information, see Encrypt QUIC connection IDs for your
+        -- Network Load Balancer target groups.
+        QuicCidEncryptionEnabled: boolean
+    end
+
+    enum QuicCidEncryptionSecretReasonEnum
+        "Secret.AccessDenied"
+        "Secret.Deleted"
+    end
+
+    enum QuicCidEncryptionSecretStatusEnum
+        "active"
+        "impaired"
+    end
+
+    -- Describes the QUIC connection ID encryption settings for a target group, including the secret that holds
+    -- the encryption keys and the status of that secret.
+    record QuicCidEncryption
+        -- The Amazon Resource Name (ARN) of the secret that Elastic Load Balancing manages for you in Secrets
+        -- Manager. Your targets read their encryption keys from this secret.
+        SecretArn: string
+        -- The status of the secret. The possible values are:
+        -- active – The secret is available for normal use and rotation.
+        -- impaired – The load balancer can't rotate the secret. For the cause, see
+        -- Reason.
+        SecretStatus: string
+        -- The reason that the secret status is impaired. The possible values are:
+        -- Secret.AccessDenied – Your keys are still readable and your connections are unaffected,
+        -- but the load balancer can't rotate the secret. Restore access to the secret for Elastic Load
+        -- Balancing.
+        -- Secret.Deleted – The secret no longer exists, so your targets can't read keys. If the
+        -- secret is still in its recovery window, restore it and then set a rotation schedule in Secrets Manager.
+        -- Otherwise, create a new target group.
+        -- After you correct the condition, the status stays impaired until the next rotation.
+        Reason: string
     end
 
     -- Information about a target group.
@@ -1443,6 +1485,9 @@ local record M
         IpAddressType: string
         -- The port on which the target control agent and application load balancer exchange management traffic for the target optimizer feature.
         TargetControlPort: number
+        -- The QUIC connection ID encryption settings for the target group. This appears only if QUIC connection ID
+        -- encryption is enabled for the target group.
+        QuicCidEncryption: QuicCidEncryption
     end
 
     record CreateTargetGroupOutput

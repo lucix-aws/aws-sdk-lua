@@ -2,9 +2,192 @@
 
 local record M
 
+    enum AcceptanceStatus
+        "ACCEPTED"
+        "WITHDRAWN"
+        "REVOKED"
+    end
+
     -- You do not have sufficient access to perform this action.
     record AccessDeniedException
         message: string
+    end
+
+    enum AgreementStatus
+        "ACTIVE"
+        "INACTIVE"
+        "ARCHIVED"
+    end
+
+    -- Describes an agreement, such as the terms for a feature.
+    record Agreement
+        -- The name of the agreement.
+        agreementName: string
+        -- The version of the agreement.
+        agreementVersion: string
+        -- A presigned URL for the agreement document. The URL expires after 1 hour. The response includes it only when you request the document, for example with GetAgreement.
+        agreementUrl: string
+        -- The status of the agreement: ACTIVE, INACTIVE, or ARCHIVED.
+        agreementStatus: string
+        -- The date and time that the agreement was archived.
+        archivedAt: number
+        -- The date and time that the agreement takes effect.
+        effectiveAt: number
+        -- The date and time that the agreement expires.
+        expiresAt: number
+    end
+
+    -- Describes a tag as a key and value pair that you can associate with a resource.
+    record Tag
+        -- The key of the tag.
+        key: string
+        -- The value of the tag.
+        value: string
+    end
+
+    -- Describes an agreement that your account accepted, and the version that you accepted.
+    record AgreementAcceptance
+        -- The unique identifier of the agreement acceptance.
+        acceptanceId: string
+        -- The Amazon Resource Name (ARN) of the agreement acceptance.
+        acceptanceArn: string
+        -- The ID of the AWS account that accepted the agreement.
+        accountId: string
+        -- The AWS Region where you created the agreement acceptance. Call GetAgreementAcceptance, UpdateAgreementAcceptance, and DeleteAgreementAcceptance for it in this Region.
+        homeRegion: string
+        -- The status of the agreement acceptance: ACCEPTED, WITHDRAWN, or REVOKED. Only AWS sets the REVOKED status.
+        acceptanceStatus: string
+        -- The name of the agreement that was accepted.
+        agreementName: string
+        -- The version of the agreement that was accepted.
+        acceptedAgreementVersion: string
+        -- The agreement that was accepted. The response includes it only when you request it.
+        agreement: Agreement
+        -- The date and time that the agreement acceptance was created.
+        createdAt: number
+        -- The date and time that the agreement acceptance was last updated.
+        updatedAt: number
+        -- An array of key and value pair tags that you associate with the agreement acceptance.
+        tags: {Tag}
+    end
+
+    -- The request conflicts with the current state of the resource.
+    record ConflictException
+        message: string
+        -- The identifier of the resource that the request conflicts with.
+        resourceId: string
+        -- The type of the resource that the request conflicts with.
+        resourceType: string
+    end
+
+    record CreateAgreementAcceptanceInput
+        -- The name of the agreement to accept.
+        agreementName: string
+        -- An array of key and value pair tags that you associate with the agreement acceptance.
+        tags: {Tag}
+    end
+
+    record CreateAgreementAcceptanceOutput
+        -- The agreement acceptance that you created. The acceptance includes the agreement, so you can see the terms that you accepted.
+        agreementAcceptance: AgreementAcceptance
+    end
+
+    -- An unexpected error occurred during the processing of the request.
+    record InternalServerException
+        message: string
+    end
+
+    -- The request would exceed a service quota for your account.
+    record ServiceQuotaExceededException
+        message: string
+    end
+
+    -- The request was denied because it exceeded the allowed request rate.
+    record ThrottlingException
+        message: string
+    end
+
+    -- Describes a field in the request that failed to satisfy the modeled constraints of the service.
+    record ValidationExceptionField
+        -- A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints.
+        path: string
+        -- A detailed description of the validation failure.
+        message: string
+    end
+
+    -- The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
+    record ValidationException
+        -- A summary of the validation failure.
+        message: string
+        -- A list of the specific failures that were found while validating the input. A member can appear in the list more than once if it failed to satisfy multiple constraints.
+        fieldList: {ValidationExceptionField}
+    end
+
+    record DeleteAgreementAcceptanceInput
+        -- The unique identifier of the agreement acceptance. You can specify one of the following: The bare ID The full Amazon Resource Name (ARN)
+        acceptanceId: string
+    end
+
+    record DeleteAgreementAcceptanceOutput
+    end
+
+    -- The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
+    record ResourceNotFoundException
+        message: string
+        -- The identifier of the resource that could not be found.
+        resourceId: string
+        -- The type of the resource that could not be found.
+        resourceType: string
+    end
+
+    record GetAgreementAcceptanceInput
+        -- The unique identifier of the agreement acceptance. You can specify one of the following: The bare ID The full Amazon Resource Name (ARN)
+        acceptanceId: string
+        -- Specifies whether to include the agreement, with a presigned URL for its document, in the response. The default is false.
+        includeAgreement: boolean
+    end
+
+    record GetAgreementAcceptanceOutput
+        -- The agreement acceptance.
+        agreementAcceptance: AgreementAcceptance
+    end
+
+    -- A filter to apply to a list operation.
+    record Filter
+        -- The name of the filter. Each list operation documents the names that it supports.
+        name: string
+        -- The values to filter on.
+        values: {string}
+    end
+
+    record ListAgreementAcceptancesInput
+        -- The maximum number of results to return for each page. The default and the maximum are 100.
+        maxResults: number
+        -- The token to retrieve the next page of results. Specify the nextToken value that a previous response returned.
+        nextToken: string
+        -- The filters to apply to the list. The supported filter names are agreementName and acceptanceStatus.
+        filters: {Filter}
+    end
+
+    record ListAgreementAcceptancesOutput
+        -- The agreement acceptances in your account.
+        agreementAcceptances: {AgreementAcceptance}
+        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+        nextToken: string
+    end
+
+    record UpdateAgreementAcceptanceInput
+        -- The unique identifier of the agreement acceptance. You can specify one of the following: The bare ID The full Amazon Resource Name (ARN)
+        acceptanceId: string
+        -- The new status of the agreement acceptance: WITHDRAWN or ACCEPTED. You can't specify REVOKED, because only AWS revokes agreement acceptances. To change the status from WITHDRAWN to ACCEPTED, you must also specify acceptedAgreementVersion.
+        acceptanceStatus: string
+        -- The version of the agreement to accept. It must be the latest version of the agreement. Don't specify it together with an acceptanceStatus of WITHDRAWN.
+        acceptedAgreementVersion: string
+    end
+
+    record UpdateAgreementAcceptanceOutput
+        -- The agreement acceptance after the update.
+        agreementAcceptance: AgreementAcceptance
     end
 
     enum BrandProfileAttributeType
@@ -81,94 +264,6 @@ local record M
         updatedAt: number
     end
 
-    -- The delivery parameters for the preapproved notify-template route over the SMS or voice channels.
-    record NotifyParameters
-        -- The identifier of a preapproved notify template for the SMS or voice channels.
-        notifyTemplateId: string
-        -- The Amazon Polly voice ID used when the notify template is delivered over the voice channel.
-        voiceId: string
-    end
-
-    -- The delivery parameters for the text channel, which delivers over SMS or RCS.
-    record TextParameters
-        -- The freeform message template used to render the one-time passcode for the SMS or RCS channels. The template must contain the code placeholder.
-        inlineTemplateBody: string
-        -- A map of country-specific parameters that control one-time passcode delivery.
-        destinationCountryParameters: {string : string}
-    end
-
-    enum VoiceMessageBodyTextType
-        "TEXT"
-        "SSML"
-    end
-
-    -- The delivery parameters for the voice channel.
-    record VoiceParameters
-        -- The freeform message template used to render the one-time passcode for the voice channel. The template must contain the code placeholder.
-        inlineTemplateBody: string
-        -- The BCP 47 language code used to render the voice message.
-        languageCode: string
-        -- The Amazon Polly voice ID used for the voice channel.
-        voiceId: string
-        -- The format of the voice message body. Valid values are TEXT and SSML.
-        voiceMessageBodyTextType: string
-    end
-
-    -- The delivery parameters for the WhatsApp channel.
-    record WhatsAppParameters
-        -- The name of the Meta-approved WhatsApp authentication template.
-        whatsAppTemplateName: string
-        -- The BCP 47 language code used to render the template. This value is required for the WhatsApp channel.
-        languageCode: string
-    end
-
-    -- The channel-specific parameters used to render and deliver a one-time passcode. Each member configures the parameters for one delivery route. Populate only the channels that a configuration or send request supports. A notify code configuration can carry every channel at once, and a send request resolves to a single route that selects the matching channel at send time.
-    record ChannelParameters
-        -- The parameters for the text channel, which delivers over SMS or RCS.
-        text: TextParameters
-        -- The parameters for the voice channel.
-        voice: VoiceParameters
-        -- The parameters for the preapproved notify-template route over the SMS or voice channels.
-        notify: NotifyParameters
-        -- The parameters for the WhatsApp channel.
-        whatsApp: WhatsAppParameters
-    end
-
-    enum CodeType
-        "NUMERIC"
-        "ALPHA"
-        "ALPHANUMERIC"
-    end
-
-    -- The passcode policy parameters that are grouped for reuse across a notify code configuration and its create request. Each member is optional. When you omit a member on a create request, no value is applied at create time and the default is applied when a passcode is sent.
-    record CodeConfigurationParameters
-        -- The character set used to generate the one-time passcode. Valid values are NUMERIC (digits only), ALPHA (uppercase letters only), and ALPHANUMERIC (uppercase letters and digits). When you do not specify a value, the default is applied when a passcode is sent.
-        codeType: string
-        -- The number of characters in the one-time passcode. Valid values range from 4 through 8. When you do not specify a value, the default is applied when a passcode is sent.
-        codeLength: number
-        -- The length of time, in minutes, that the one-time passcode remains valid. Valid values range from 1 through 60. When you do not specify a value, the default is applied when a passcode is sent.
-        validityPeriodMinutes: number
-        -- The maximum number of validation attempts that are allowed before the verification is locked. Valid values range from 1 through 5. When you do not specify a value, the default is applied when a passcode is sent.
-        maxAttempts: number
-    end
-
-    -- The request conflicts with the current state of the resource.
-    record ConflictException
-        message: string
-        -- The identifier of the resource that the request conflicts with.
-        resourceId: string
-        -- The type of the resource that the request conflicts with.
-        resourceType: string
-    end
-
-    -- Describes a tag as a key and value pair that you can associate with a resource.
-    record Tag
-        -- The key of the tag.
-        key: string
-        -- The value of the tag.
-        value: string
-    end
-
     record CreateBrandProfileInput
         -- The name of the brand profile. The name can contain alphanumeric characters, underscores, hyphens, and spaces.
         brandProfileName: string
@@ -199,40 +294,6 @@ local record M
         attributesCreated: number
     end
 
-    -- An unexpected error occurred during the processing of the request.
-    record InternalServerException
-        message: string
-    end
-
-    -- The request would exceed a service quota for your account.
-    record ServiceQuotaExceededException
-        message: string
-    end
-
-    -- The request was denied because it exceeded the allowed request rate.
-    record ThrottlingException
-        message: string
-    end
-
-    -- Describes one specific validation failure for an input member.
-    record ValidationExceptionField
-        -- A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints.
-        path: string
-        -- A detailed description of the validation failure.
-        message: string
-    end
-
-    -- A standard error for input validation failures.
-    -- This should be thrown by services when a member of the input structure
-    -- falls outside of the modeled or documented constraints.
-    record ValidationException
-        -- A summary of the validation failure.
-        message: string
-        -- A list of specific failures encountered while validating the input.
-        -- A member can appear in this list more than once if it failed to satisfy multiple constraints.
-        fieldList: {ValidationExceptionField}
-    end
-
     record CreateBrandProfileAttributesInput
         -- The unique identifier of the brand profile. You can specify either the bare ID or the full Amazon Resource Name (ARN).
         brandProfileId: string
@@ -245,15 +306,6 @@ local record M
     record CreateBrandProfileAttributesOutput
         -- The brand profile attributes.
         attributes: {BrandProfileAttributeOutput}
-    end
-
-    -- The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
-    record ResourceNotFoundException
-        message: string
-        -- The identifier of the resource that could not be found.
-        resourceId: string
-        -- The type of the resource that could not be found.
-        resourceType: string
     end
 
     record CreateBrandProfileFromRegistrationInput
@@ -280,46 +332,6 @@ local record M
     record CreateBrandProfileFromRegistrationOutput
         -- The results of the operation. Each result pairs a requested item with the asynchronous job that processes it.
         results: {JobResult}
-    end
-
-    record CreateNotifyCodeConfigurationInput
-        -- The name of the notify code configuration.
-        notifyCodeConfigurationName: string
-        -- The passcode policy parameters, including the code type, length, validity period, and maximum number of attempts. Each member is optional. When you omit a member, no value is applied at create time and the default is applied when a passcode is sent.
-        codeConfigurationParameters: CodeConfigurationParameters
-        -- The channel-specific parameters used to render and deliver the one-time passcode. Provide parameters for any subset of channels. Each member configures one delivery route, and the route that is selected at send time uses the matching channel.
-        channelParameters: ChannelParameters
-        -- Specifies whether deletion protection is enabled. When enabled, the resource cannot be deleted until deletion protection is turned off.
-        deletionProtectionEnabled: boolean
-        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you do not specify a client token, the AWS SDK automatically generates one.
-        clientToken: string
-        -- An array of key and value pair tags that are associated with the resource.
-        tags: {Tag}
-    end
-
-    -- Contains the settings of a notify code configuration, which is a reusable one-time passcode policy.
-    record NotifyCodeConfiguration
-        -- The unique identifier of the notify code configuration.
-        notifyCodeConfigurationId: string
-        -- The Amazon Resource Name (ARN) of the notify code configuration.
-        notifyCodeConfigurationArn: string
-        -- The name of the notify code configuration.
-        notifyCodeConfigurationName: string
-        -- The passcode policy parameters, including the code type, length, validity period, and maximum number of attempts.
-        codeConfigurationParameters: CodeConfigurationParameters
-        -- The channel-specific parameters used to render and deliver the one-time passcode. A configuration can carry parameters for every channel at once, and the send route selects the matching channel at send time.
-        channelParameters: ChannelParameters
-        -- Specifies whether deletion protection is enabled. When enabled, the resource cannot be deleted until deletion protection is turned off.
-        deletionProtectionEnabled: boolean
-        -- The time when the resource was created, in Unix epoch time.
-        createdAt: number
-        -- The time when the resource was last updated, in Unix epoch time.
-        updatedAt: number
-    end
-
-    record CreateNotifyCodeConfigurationOutput
-        -- The notify code configuration resource.
-        notifyCodeConfiguration: NotifyCodeConfiguration
     end
 
     record CreateRegistrationsFromBrandProfileInput
@@ -362,14 +374,6 @@ local record M
         brandProfileId: string
         -- The name of the brand profile attribute. The name is unique within a brand profile.
         attributeName: string
-    end
-
-    record DeleteNotifyCodeConfigurationInput
-        -- The unique identifier of the notify code configuration. You can specify either the bare ID or the full Amazon Resource Name (ARN).
-        notifyCodeConfigurationId: string
-    end
-
-    record DeleteNotifyCodeConfigurationOutput
     end
 
     record GetBrandProfileInput
@@ -424,66 +428,6 @@ local record M
         updatedAt: number
     end
 
-    record GetJobInput
-        -- The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
-        jobId: string
-    end
-
-    enum JobResourceType
-        "REGISTRATION"
-        "BRAND_PROFILE"
-    end
-
-    -- Contains information about a resource that was created or updated by an asynchronous job.
-    record JobResource
-        -- The type of the resource that the job created or updated.
-        resourceType: string
-        -- The identifier of the resource that the job created or updated.
-        resourceId: string
-        -- The Amazon Resource Name (ARN) of the resource.
-        resourceArn: string
-    end
-
-    enum JobStatus
-        "SUCCESS"
-        "PROCESSING"
-        "FAILED"
-    end
-
-    -- Information about an async job tracked by the service. GetJob returns
-    -- the full `Job`, which may grow detail-only fields that are not part of
-    -- the `JobSummary` list view.
-    record GetJobOutput
-        -- The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
-        jobId: string
-        -- The current lifecycle status of the job.
-        status: string
-        -- The type of mutating operation that created the job.
-        operationType: string
-        -- The time when the resource was created, in Unix epoch time.
-        createdAt: number
-        -- The time when the resource was last updated, in Unix epoch time.
-        updatedAt: number
-        -- The brand profile that the job operates on. This value is absent for operations that create a brand profile.
-        brandProfileId: string
-        -- A machine-readable code that identifies why the job failed. This value is present only when the job status is FAILED.
-        errorCode: string
-        -- A human-readable description of why the job failed. This value is present only when the job status is FAILED.
-        errorMessage: string
-        -- The resources that were created or updated by the job.
-        resources: {JobResource}
-    end
-
-    record GetNotifyCodeConfigurationInput
-        -- The unique identifier of the notify code configuration. You can specify either the bare ID or the full Amazon Resource Name (ARN).
-        notifyCodeConfigurationId: string
-    end
-
-    record GetNotifyCodeConfigurationOutput
-        -- The notify code configuration resource.
-        notifyCodeConfiguration: NotifyCodeConfiguration
-    end
-
     record ListBrandProfileAttributesInput
         -- The unique identifier of the brand profile. You can specify either the bare ID or the full Amazon Resource Name (ARN).
         brandProfileId: string
@@ -514,62 +458,6 @@ local record M
         nextToken: string
     end
 
-    record ListJobsInput
-        -- The maximum number of results to return per page.
-        maxResults: number
-        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
-        nextToken: string
-        -- Filters the results to jobs that have the specified status.
-        status: string
-        -- Filters the results to jobs for the specified brand profile.
-        brandProfileId: string
-        -- Filters the results to jobs of the specified operation type.
-        operationType: string
-    end
-
-    -- Contains summary information about an asynchronous job in a list response.
-    record JobSummary
-        -- The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
-        jobId: string
-        -- The current lifecycle status of the job.
-        status: string
-        -- The type of mutating operation that created the job.
-        operationType: string
-        -- The time when the resource was created, in Unix epoch time.
-        createdAt: number
-        -- The time when the resource was last updated, in Unix epoch time.
-        updatedAt: number
-        -- The brand profile that the job operates on. This value is absent for operations that create a brand profile.
-        brandProfileId: string
-        -- A machine-readable code that identifies why the job failed. This value is present only when the job status is FAILED.
-        errorCode: string
-        -- A human-readable description of why the job failed. This value is present only when the job status is FAILED.
-        errorMessage: string
-        -- The resources that were created or updated by the job.
-        resources: {JobResource}
-    end
-
-    record ListJobsOutput
-        -- The list of asynchronous jobs.
-        jobs: {JobSummary}
-        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
-        nextToken: string
-    end
-
-    record ListNotifyCodeConfigurationsInput
-        -- The maximum number of results to return per page.
-        maxResults: number
-        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
-        nextToken: string
-    end
-
-    record ListNotifyCodeConfigurationsOutput
-        -- The list of notify code configurations.
-        notifyCodeConfigurations: {NotifyCodeConfiguration}
-        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
-        nextToken: string
-    end
-
     record ListRegistrationsFromBrandProfileInput
         -- The unique identifier of the brand profile. You can specify either the bare ID or the full Amazon Resource Name (ARN).
         brandProfileId: string
@@ -596,70 +484,6 @@ local record M
         registrationAssociations: {RegistrationAssociationSummary}
         -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
         nextToken: string
-    end
-
-    record ListTagsForResourceInput
-        -- The Amazon Resource Name (ARN) of the resource.
-        resourceArn: string
-    end
-
-    record ListTagsForResourceOutput
-        -- An array of key and value pair tags that are associated with the resource.
-        tags: {Tag}
-    end
-
-    enum NotifyChannel
-        "TEXT"
-        "VOICE"
-        "WHATSAPP"
-    end
-
-    record SendNotifyCodeVerificationInput
-        -- The channel used to deliver the one-time passcode to the recipient.
-        channel: string
-        -- The recipient identifier. For the TEXT and VOICE channels, specify an E.164 phone number. For the WhatsApp channel, specify a WhatsApp address.
-        destinationIdentity: string
-        -- The identity used to send the message, such as a phone number, sender ID, or pool that is owned by your account.
-        originationIdentity: string
-        -- The identifier or Amazon Resource Name (ARN) of the notify code configuration that supplies the passcode policy and template defaults. When you do not specify a configuration, you must supply the template in the request.
-        notifyCodeConfiguration: string
-        -- The channel-specific parameters used to render and deliver the one-time passcode for this request. The route that is derived from the channel and the origination identity selects the matching channel. When you do not specify channel parameters, the service uses the parameters from the referenced notify code configuration.
-        overrideChannelParameters: ChannelParameters
-        -- The per-send overrides for the passcode policy parameters, including the code type, length, validity period, and maximum number of attempts. These values override the values from the referenced notify code configuration. When you do not specify a value, the value from the configuration is used, and if neither is set, the service default applies.
-        overrideCodeConfigurationParameters: CodeConfigurationParameters
-        -- The name of the configuration set used to control how delivery events for the message are handled.
-        configurationSetName: string
-        -- A map of custom key and value pairs that are propagated to the delivery events for this verification.
-        context: {string : string}
-        -- A caller-supplied reference identifier that binds a send request to a later validate request. Specify the same value in both requests.
-        referenceId: string
-    end
-
-    record SendNotifyCodeVerificationOutput
-        -- The service-generated identifier for the verification.
-        verificationId: string
-        -- The service-generated identifier for the message that delivers the one-time passcode.
-        messageId: string
-    end
-
-    record TagResourceInput
-        -- The Amazon Resource Name (ARN) of the resource.
-        resourceArn: string
-        -- An array of key and value pair tags that are associated with the resource.
-        tags: {Tag}
-    end
-
-    record TagResourceOutput
-    end
-
-    record UntagResourceInput
-        -- The Amazon Resource Name (ARN) of the resource.
-        resourceArn: string
-        -- The list of tag keys to remove from the resource.
-        tagKeys: {string}
-    end
-
-    record UntagResourceOutput
     end
 
     record UpdateBrandProfileInput
@@ -747,6 +571,295 @@ local record M
         results: {JobResult}
     end
 
+    record UpdateRegistrationsFromBrandProfileInput
+        -- The unique identifier of the brand profile. You can specify either the bare ID or the full Amazon Resource Name (ARN).
+        brandProfileId: string
+        -- The identifiers of the registrations.
+        registrationIds: {string}
+        -- Specifies whether to use semantic field mapping between brand profile attributes and registration fields. The default is true. When false, the service maps fields using a fixed set of standard field types.
+        smartMatch: boolean
+        -- Specifies how the service resolves an attribute that already exists. REPLACE overwrites the existing value with the incoming value. PRESERVE keeps the existing value.
+        onAttributeConflict: string
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you do not specify a client token, the AWS SDK automatically generates one.
+        clientToken: string
+    end
+
+    record UpdateRegistrationsFromBrandProfileOutput
+        -- The results of the operation. Each result pairs a requested item with the asynchronous job that processes it.
+        results: {JobResult}
+    end
+
+    -- The delivery parameters for the preapproved notify-template route over the SMS or voice channels.
+    record NotifyParameters
+        -- The identifier of a preapproved notify template for the SMS or voice channels.
+        notifyTemplateId: string
+        -- The Amazon Polly voice ID used when the notify template is delivered over the voice channel.
+        voiceId: string
+    end
+
+    -- The delivery parameters for the text channel, which delivers over SMS or RCS.
+    record TextParameters
+        -- The freeform message template used to render the one-time passcode for the SMS or RCS channels. The template must contain the code placeholder.
+        inlineTemplateBody: string
+        -- A map of country-specific parameters that control one-time passcode delivery.
+        destinationCountryParameters: {string : string}
+    end
+
+    enum VoiceMessageBodyTextType
+        "TEXT"
+        "SSML"
+    end
+
+    -- The delivery parameters for the voice channel.
+    record VoiceParameters
+        -- The freeform message template used to render the one-time passcode for the voice channel. The template must contain the code placeholder.
+        inlineTemplateBody: string
+        -- The BCP 47 language code used to render the voice message.
+        languageCode: string
+        -- The Amazon Polly voice ID used for the voice channel.
+        voiceId: string
+        -- The format of the voice message body. Valid values are TEXT and SSML.
+        voiceMessageBodyTextType: string
+    end
+
+    -- The delivery parameters for the WhatsApp channel.
+    record WhatsAppParameters
+        -- The name of the Meta-approved WhatsApp authentication template.
+        whatsAppTemplateName: string
+        -- The BCP 47 language code used to render the template. This value is required for the WhatsApp channel.
+        languageCode: string
+    end
+
+    -- The channel-specific parameters used to render and deliver a one-time passcode. Each member configures the parameters for one delivery route. Populate only the channels that a configuration or send request supports. A notify code configuration can carry every channel at once, and a send request resolves to a single route that selects the matching channel at send time.
+    record ChannelParameters
+        -- The parameters for the text channel, which delivers over SMS or RCS.
+        text: TextParameters
+        -- The parameters for the voice channel.
+        voice: VoiceParameters
+        -- The parameters for the preapproved notify-template route over the SMS or voice channels.
+        notify: NotifyParameters
+        -- The parameters for the WhatsApp channel.
+        whatsApp: WhatsAppParameters
+    end
+
+    enum CodeType
+        "NUMERIC"
+        "ALPHA"
+        "ALPHANUMERIC"
+    end
+
+    -- The passcode policy parameters that are grouped for reuse across a notify code configuration and its create request. Each member is optional. When you omit a member on a create request, no value is applied at create time and the default is applied when a passcode is sent.
+    record CodeConfigurationParameters
+        -- The character set used to generate the one-time passcode. Valid values are NUMERIC (digits only), ALPHA (uppercase letters only), and ALPHANUMERIC (uppercase letters and digits). When you do not specify a value, the default is applied when a passcode is sent.
+        codeType: string
+        -- The number of characters in the one-time passcode. Valid values range from 4 through 8. When you do not specify a value, the default is applied when a passcode is sent.
+        codeLength: number
+        -- The length of time, in minutes, that the one-time passcode remains valid. Valid values range from 1 through 60. When you do not specify a value, the default is applied when a passcode is sent.
+        validityPeriodMinutes: number
+        -- The maximum number of validation attempts that are allowed before the verification is locked. Valid values range from 1 through 5. When you do not specify a value, the default is applied when a passcode is sent.
+        maxAttempts: number
+    end
+
+    record CreateNotifyCodeConfigurationInput
+        -- The name of the notify code configuration.
+        notifyCodeConfigurationName: string
+        -- The passcode policy parameters, including the code type, length, validity period, and maximum number of attempts. Each member is optional. When you omit a member, no value is applied at create time and the default is applied when a passcode is sent.
+        codeConfigurationParameters: CodeConfigurationParameters
+        -- The channel-specific parameters used to render and deliver the one-time passcode. Provide parameters for any subset of channels. Each member configures one delivery route, and the route that is selected at send time uses the matching channel.
+        channelParameters: ChannelParameters
+        -- Specifies whether deletion protection is enabled. When enabled, the resource cannot be deleted until deletion protection is turned off.
+        deletionProtectionEnabled: boolean
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you do not specify a client token, the AWS SDK automatically generates one.
+        clientToken: string
+        -- An array of key and value pair tags that are associated with the resource.
+        tags: {Tag}
+    end
+
+    -- Contains the settings of a notify code configuration, which is a reusable one-time passcode policy.
+    record NotifyCodeConfiguration
+        -- The unique identifier of the notify code configuration.
+        notifyCodeConfigurationId: string
+        -- The Amazon Resource Name (ARN) of the notify code configuration.
+        notifyCodeConfigurationArn: string
+        -- The name of the notify code configuration.
+        notifyCodeConfigurationName: string
+        -- The passcode policy parameters, including the code type, length, validity period, and maximum number of attempts.
+        codeConfigurationParameters: CodeConfigurationParameters
+        -- The channel-specific parameters used to render and deliver the one-time passcode. A configuration can carry parameters for every channel at once, and the send route selects the matching channel at send time.
+        channelParameters: ChannelParameters
+        -- Specifies whether deletion protection is enabled. When enabled, the resource cannot be deleted until deletion protection is turned off.
+        deletionProtectionEnabled: boolean
+        -- The time when the resource was created, in Unix epoch time.
+        createdAt: number
+        -- The time when the resource was last updated, in Unix epoch time.
+        updatedAt: number
+    end
+
+    record CreateNotifyCodeConfigurationOutput
+        -- The notify code configuration resource.
+        notifyCodeConfiguration: NotifyCodeConfiguration
+    end
+
+    record DeleteNotifyCodeConfigurationInput
+        -- The unique identifier of the notify code configuration. You can specify either the bare ID or the full Amazon Resource Name (ARN).
+        notifyCodeConfigurationId: string
+    end
+
+    record DeleteNotifyCodeConfigurationOutput
+    end
+
+    record GetAgreementInput
+        -- The name of the agreement.
+        agreementName: string
+        -- The version of the agreement. The default is the latest version.
+        agreementVersion: string
+    end
+
+    record GetAgreementOutput
+        -- The agreement.
+        agreement: Agreement
+    end
+
+    record GetJobInput
+        -- The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
+        jobId: string
+    end
+
+    enum JobResourceType
+        "REGISTRATION"
+        "BRAND_PROFILE"
+    end
+
+    -- Contains information about a resource that was created or updated by an asynchronous job.
+    record JobResource
+        -- The type of the resource that the job created or updated.
+        resourceType: string
+        -- The identifier of the resource that the job created or updated.
+        resourceId: string
+        -- The Amazon Resource Name (ARN) of the resource.
+        resourceArn: string
+    end
+
+    enum JobStatus
+        "SUCCESS"
+        "PROCESSING"
+        "FAILED"
+    end
+
+    -- Describes an asynchronous job that the service tracks. GetJob returns all of the details of a job.
+    record GetJobOutput
+        -- The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
+        jobId: string
+        -- The current lifecycle status of the job.
+        status: string
+        -- The type of mutating operation that created the job.
+        operationType: string
+        -- The time when the resource was created, in Unix epoch time.
+        createdAt: number
+        -- The time when the resource was last updated, in Unix epoch time.
+        updatedAt: number
+        -- The brand profile that the job operates on. This value is absent for operations that create a brand profile.
+        brandProfileId: string
+        -- A machine-readable code that identifies why the job failed. This value is present only when the job status is FAILED.
+        errorCode: string
+        -- A human-readable description of why the job failed. This value is present only when the job status is FAILED.
+        errorMessage: string
+        -- The resources that were created or updated by the job.
+        resources: {JobResource}
+    end
+
+    record ListAgreementsInput
+        -- The maximum number of results to return for each page. The default and the maximum are 100.
+        maxResults: number
+        -- The token to retrieve the next page of results. Specify the nextToken value that a previous response returned.
+        nextToken: string
+        -- The filters to apply to the list. The supported filter names are agreementName and agreementStatus.
+        filters: {Filter}
+    end
+
+    record ListAgreementsOutput
+        -- The agreements.
+        agreements: {Agreement}
+        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+        nextToken: string
+    end
+
+    record ListJobsInput
+        -- The maximum number of results to return per page.
+        maxResults: number
+        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+        nextToken: string
+        -- Filters the results to jobs that have the specified status.
+        status: string
+        -- Filters the results to jobs for the specified brand profile.
+        brandProfileId: string
+        -- Filters the results to jobs of the specified operation type.
+        operationType: string
+    end
+
+    -- Contains summary information about an asynchronous job in a list response.
+    record JobSummary
+        -- The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
+        jobId: string
+        -- The current lifecycle status of the job.
+        status: string
+        -- The type of mutating operation that created the job.
+        operationType: string
+        -- The time when the resource was created, in Unix epoch time.
+        createdAt: number
+        -- The time when the resource was last updated, in Unix epoch time.
+        updatedAt: number
+        -- The brand profile that the job operates on. This value is absent for operations that create a brand profile.
+        brandProfileId: string
+        -- A machine-readable code that identifies why the job failed. This value is present only when the job status is FAILED.
+        errorCode: string
+        -- A human-readable description of why the job failed. This value is present only when the job status is FAILED.
+        errorMessage: string
+        -- The resources that were created or updated by the job.
+        resources: {JobResource}
+    end
+
+    record ListJobsOutput
+        -- The list of asynchronous jobs.
+        jobs: {JobSummary}
+        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+        nextToken: string
+    end
+
+    record ListTagsForResourceInput
+        -- The Amazon Resource Name (ARN) of the resource.
+        resourceArn: string
+    end
+
+    record ListTagsForResourceOutput
+        -- An array of key and value pair tags that are associated with the resource.
+        tags: {Tag}
+    end
+
+    record GetNotifyCodeConfigurationInput
+        -- The unique identifier of the notify code configuration. You can specify either the bare ID or the full Amazon Resource Name (ARN).
+        notifyCodeConfigurationId: string
+    end
+
+    record GetNotifyCodeConfigurationOutput
+        -- The notify code configuration resource.
+        notifyCodeConfiguration: NotifyCodeConfiguration
+    end
+
+    record ListNotifyCodeConfigurationsInput
+        -- The maximum number of results to return per page.
+        maxResults: number
+        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+        nextToken: string
+    end
+
+    record ListNotifyCodeConfigurationsOutput
+        -- The list of notify code configurations.
+        notifyCodeConfigurations: {NotifyCodeConfiguration}
+        -- The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+        nextToken: string
+    end
+
     -- The updated delivery parameters for the preapproved notify-template route. Absent members preserve the current value, and the empty sentinel on a member clears it.
     record UpdateNotifyParameters
         -- The updated identifier of a preapproved notify template for the SMS or voice channels. An empty string clears the previously stored value.
@@ -825,22 +938,58 @@ local record M
         notifyCodeConfiguration: NotifyCodeConfiguration
     end
 
-    record UpdateRegistrationsFromBrandProfileInput
-        -- The unique identifier of the brand profile. You can specify either the bare ID or the full Amazon Resource Name (ARN).
-        brandProfileId: string
-        -- The identifiers of the registrations.
-        registrationIds: {string}
-        -- Specifies whether to use semantic field mapping between brand profile attributes and registration fields. The default is true. When false, the service maps fields using a fixed set of standard field types.
-        smartMatch: boolean
-        -- Specifies how the service resolves an attribute that already exists. REPLACE overwrites the existing value with the incoming value. PRESERVE keeps the existing value.
-        onAttributeConflict: string
-        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you do not specify a client token, the AWS SDK automatically generates one.
-        clientToken: string
+    enum NotifyChannel
+        "TEXT"
+        "VOICE"
+        "WHATSAPP"
     end
 
-    record UpdateRegistrationsFromBrandProfileOutput
-        -- The results of the operation. Each result pairs a requested item with the asynchronous job that processes it.
-        results: {JobResult}
+    record SendNotifyCodeVerificationInput
+        -- The channel used to deliver the one-time passcode to the recipient.
+        channel: string
+        -- The recipient identifier. For the TEXT and VOICE channels, specify an E.164 phone number. For the WhatsApp channel, specify a WhatsApp address.
+        destinationIdentity: string
+        -- The identity used to send the message, such as a phone number, sender ID, or pool that is owned by your account.
+        originationIdentity: string
+        -- The identifier or Amazon Resource Name (ARN) of the notify code configuration that supplies the passcode policy and template defaults. When you do not specify a configuration, you must supply the template in the request.
+        notifyCodeConfiguration: string
+        -- The channel-specific parameters used to render and deliver the one-time passcode for this request. The route that is derived from the channel and the origination identity selects the matching channel. When you do not specify channel parameters, the service uses the parameters from the referenced notify code configuration.
+        overrideChannelParameters: ChannelParameters
+        -- The per-send overrides for the passcode policy parameters, including the code type, length, validity period, and maximum number of attempts. These values override the values from the referenced notify code configuration. When you do not specify a value, the value from the configuration is used, and if neither is set, the service default applies.
+        overrideCodeConfigurationParameters: CodeConfigurationParameters
+        -- The name of the configuration set used to control how delivery events for the message are handled.
+        configurationSetName: string
+        -- A map of custom key and value pairs that are propagated to the delivery events for this verification.
+        context: {string : string}
+        -- A caller-supplied reference identifier that binds a send request to a later validate request. Specify the same value in both requests.
+        referenceId: string
+    end
+
+    record SendNotifyCodeVerificationOutput
+        -- The service-generated identifier for the verification.
+        verificationId: string
+        -- The service-generated identifier for the message that delivers the one-time passcode.
+        messageId: string
+    end
+
+    record TagResourceInput
+        -- The Amazon Resource Name (ARN) of the resource.
+        resourceArn: string
+        -- An array of key and value pair tags that are associated with the resource.
+        tags: {Tag}
+    end
+
+    record TagResourceOutput
+    end
+
+    record UntagResourceInput
+        -- The Amazon Resource Name (ARN) of the resource.
+        resourceArn: string
+        -- The list of tag keys to remove from the resource.
+        tagKeys: {string}
+    end
+
+    record UntagResourceOutput
     end
 
     record ValidateNotifyCodeVerificationInput

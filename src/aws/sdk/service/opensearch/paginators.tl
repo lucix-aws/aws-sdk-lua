@@ -102,6 +102,42 @@ function M.pages_list_domains_for_package(client, input)
     })
 end
 
+--- Returns a page iterator for listIngestionJobs.
+function M.pages_list_ingestion_jobs(client, input)
+    return paginator.pages(client, "listIngestionJobs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "IngestionJobSummaries",
+    })
+end
+
+--- Returns an item iterator for listIngestionJobs.
+function M.items_list_ingestion_jobs(client, input)
+    return paginator.items(client, "listIngestionJobs", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "IngestionJobSummaries",
+    })
+end
+
+--- Returns a page iterator for listIngestionStreams.
+function M.pages_list_ingestion_streams(client, input)
+    return paginator.pages(client, "listIngestionStreams", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "IngestionStreamSummaries",
+    })
+end
+
+--- Returns an item iterator for listIngestionStreams.
+function M.items_list_ingestion_streams(client, input)
+    return paginator.items(client, "listIngestionStreams", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "IngestionStreamSummaries",
+    })
+end
+
 --- Returns a page iterator for listInstanceTypeDetails.
 function M.pages_list_instance_type_details(client, input)
     return paginator.pages(client, "listInstanceTypeDetails", input, {

@@ -2,7 +2,7 @@
 
 local record M
 
-    -- You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    -- You don't have sufficient access to perform this operation. For the permissions that each operation requires, see Access control for the AWS Marketplace Discovery API in the AWS Marketplace Developer Guide.
     record AccessDeniedException
         message: string
     end
@@ -28,6 +28,10 @@ local record M
         "SAAS"
         "SAGEMAKER_ALGORITHM"
         "SAGEMAKER_MODEL"
+        "RTB_MODULE"
+        "ECR_PUBLIC"
+        "DATA_AS_A_SERVICE"
+        "AWS_VPC_SSE_CONNECT"
     end
 
     -- Describes an operating system that an AMI fulfillment option supports.
@@ -458,6 +462,7 @@ local record M
         "FUTURE_DATED"
         "REPLACEMENT_OFFER"
         "AUTO_RENEW"
+        "AMENDMENT"
     end
 
     -- A badge indicating a special attribute of a purchase option, such as private pricing or future-dated.
@@ -466,6 +471,24 @@ local record M
         displayName: string
         -- The machine-readable type of the badge. See PurchaseOptionBadgeType for the values.
         badgeType: string
+    end
+
+    enum SellerComplianceDocumentType
+        "IN_NO_PERMANENT_ESTABLISHMENT_DECLARATION"
+        "IN_TAX_RESIDENCY_CERTIFICATE"
+        "IN_FORM_41"
+    end
+
+    -- A tax or regulatory compliance document that the seller provides.
+    record SellerComplianceDocument
+        -- The format of the document value.
+        contentType: string
+        -- The document value.
+        value: string
+        -- The document name.
+        displayName: string
+        -- The type of compliance document.
+        documentType: string
     end
 
     record GetOfferOutput
@@ -489,10 +512,14 @@ local record M
         agreementProposalId: string
         -- The identifier of the existing agreement that this offer would replace.
         replacementAgreementId: string
+        -- The identifier of the existing agreement that this offer would amend.
+        amendmentAgreementId: string
         -- The pricing model that determines how you are charged, such as usage-based, contract, Bring Your Own License (BYOL), or free.
         pricingModel: PricingModel
         -- Badges indicating special attributes of the offer, such as private pricing, future-dated, or replacement offer.
         badges: {PurchaseOptionBadge}
+        -- Compliance documents provided by the seller.
+        sellerComplianceDocuments: {string : {SellerComplianceDocument}}
     end
 
     record GetOfferSetInput
@@ -856,6 +883,12 @@ local record M
         agreementStartDate: number
     end
 
+    enum VariablePaymentRequestApprovalStrategy
+        "AUTO_APPROVE_ON_CREATION"
+        "AUTO_APPROVE_ON_EXPIRATION"
+        "WAIT_FOR_APPROVAL"
+    end
+
     -- Describes a variable payment term with a maximum total charge amount.
     record VariablePaymentTerm
         -- The unique identifier of the term.
@@ -864,6 +897,8 @@ local record M
         currencyCode: string
         -- The maximum total amount that can be charged under this term.
         maxTotalChargeAmount: string
+        -- The payment request approval strategies that you can choose from when you accept the term. See VariablePaymentRequestApprovalStrategy for the values.
+        paymentRequestApprovalStrategies: {string}
     end
 
     -- A term attached to an offer. Each element contains exactly one term type, such as a pricing term, legal term, or payment schedule term.
@@ -954,6 +989,20 @@ local record M
         nextToken: string
     end
 
+    -- Describes an AWS VPC SSE Connect fulfillment option.
+    record AwsVpcSseConnectFulfillmentOption
+        -- The unique identifier of the fulfillment option.
+        fulfillmentOptionId: string
+        -- The category of the fulfillment option.
+        fulfillmentOptionType: string
+        -- A human-readable name for the fulfillment option type.
+        fulfillmentOptionDisplayName: string
+        -- Instructions on how to access and use this fulfillment option.
+        usageInstructions: string
+        -- The URL where you complete fulfillment of the product after you subscribe.
+        fulfillmentUrl: string
+    end
+
     -- Describes an AWS CloudFormation template fulfillment option for infrastructure deployment.
     record CloudFormationFulfillmentOption
         -- The unique identifier of the fulfillment option.
@@ -1012,6 +1061,20 @@ local record M
         usageInstructions: string
     end
 
+    -- Describes a Data as a Service fulfillment option, where the seller delivers data to you as a service.
+    record DataAsAServiceFulfillmentOption
+        -- The unique identifier of the fulfillment option.
+        fulfillmentOptionId: string
+        -- The category of the fulfillment option.
+        fulfillmentOptionType: string
+        -- A human-readable name for the fulfillment option type.
+        fulfillmentOptionDisplayName: string
+        -- Instructions on how to access and use this fulfillment option.
+        usageInstructions: string
+        -- The URL where you complete fulfillment of the product after you subscribe.
+        fulfillmentUrl: string
+    end
+
     -- Describes a data artifact within a Data Exchange fulfillment option.
     record DataArtifact
         -- A description of the data artifact.
@@ -1056,6 +1119,20 @@ local record M
         releaseNotes: string
         -- Instructions on how to deploy and use this EC2 Image Builder component.
         usageInstructions: string
+    end
+
+    -- Describes an Amazon Elastic Container Registry (Amazon ECR) Public fulfillment option, where you pull the seller's container images from Amazon ECR Public.
+    record EcrPublicFulfillmentOption
+        -- The unique identifier of the fulfillment option.
+        fulfillmentOptionId: string
+        -- The category of the fulfillment option.
+        fulfillmentOptionType: string
+        -- A human-readable name for the fulfillment option type.
+        fulfillmentOptionDisplayName: string
+        -- Instructions on how to access and use this fulfillment option.
+        usageInstructions: string
+        -- The URL where you complete fulfillment of the product after you subscribe.
+        fulfillmentUrl: string
     end
 
     -- Describes an operating system that an Amazon EKS add-on fulfillment option supports.
@@ -1126,6 +1203,20 @@ local record M
         fulfillmentOptionType: string
         -- A human-readable name for the fulfillment option type.
         fulfillmentOptionDisplayName: string
+    end
+
+    -- Describes an AWS RTB Fabric Module fulfillment option, where you attach the seller's module to your AWS RTB Fabric links.
+    record RtbModuleFulfillmentOption
+        -- The unique identifier of the fulfillment option.
+        fulfillmentOptionId: string
+        -- The category of the fulfillment option.
+        fulfillmentOptionType: string
+        -- A human-readable name for the fulfillment option type.
+        fulfillmentOptionDisplayName: string
+        -- Instructions on how to access and use this fulfillment option.
+        usageInstructions: string
+        -- The URL where you complete fulfillment of the product after you subscribe.
+        fulfillmentUrl: string
     end
 
     -- Contains a single AWS CloudFormation deployment template for a Software as a Service (SaaS) product.
@@ -1259,6 +1350,14 @@ local record M
         sageMakerAlgorithmFulfillmentOption: SageMakerAlgorithmFulfillmentOption
         -- An Amazon SageMaker model fulfillment option.
         sageMakerModelFulfillmentOption: SageMakerModelFulfillmentOption
+        -- An AWS RTB Fabric Module fulfillment option for a module that you attach to your AWS RTB Fabric links.
+        rtbModuleFulfillmentOption: RtbModuleFulfillmentOption
+        -- An Amazon ECR Public fulfillment option for container images that you pull from Amazon ECR Public.
+        ecrPublicFulfillmentOption: EcrPublicFulfillmentOption
+        -- A Data as a Service fulfillment option for data that the seller delivers to you as a service.
+        dataAsAServiceFulfillmentOption: DataAsAServiceFulfillmentOption
+        -- An AWS VPC SSE Connect fulfillment option.
+        awsVpcSseConnectFulfillmentOption: AwsVpcSseConnectFulfillmentOption
     end
 
     record ListFulfillmentOptionsOutput
@@ -1286,7 +1385,7 @@ local record M
         locale: string
         -- The unique identifier of the listing whose attributes are requested.
         listingId: string
-        -- The attribute types to retrieve. Specify one or more of the following values: CASE_STUDY Case studies associated with the listing. SPECIALIZATION_DETAIL Specializations earned for the listing. TRUST_CENTER_CERTIFICATION Trust center certifications associated with the listing. TRUST_CENTER_CONTROL Trust center controls associated with the listing. TRUST_CENTER_DOCUMENT Trust center documents associated with the listing. TRUST_CENTER_FAQ The trust center FAQ associated with the listing. TRUST_CENTER_SOURCE Trust center sources associated with the listing. TRUST_CENTER_UPDATE Trust center updates associated with the listing.
+        -- The attribute types to retrieve. Specify one or more of the following values: CASE_STUDY Case studies associated with the listing. SPECIALIZATION_DETAIL Specializations earned for the listing. TRUST_CENTER_CERTIFICATION Trust center certifications associated with the listing. TRUST_CENTER_CONTROL Trust center controls associated with the listing. TRUST_CENTER_DOCUMENT Trust center documents associated with the listing. TRUST_CENTER_FAQ The trust center FAQ associated with the listing. TRUST_CENTER_SOURCE Trust center sources associated with the listing. TRUST_CENTER_UPDATE Trust center updates associated with the listing. The order of these values does not control the order of attribute types in the response.
         attributeTypes: {string}
         -- The maximum number of attributes to return in each call. If you omit this field, the default is 25. Use nextToken to retrieve the next page.
         maxResults: number
@@ -1494,7 +1593,7 @@ local record M
     record ListListingAttributesOutput
         -- The locale of the returned content. See Locale for details.
         locale: string
-        -- The requested attributes. Each entry contains one attribute type.
+        -- The requested attributes. Each entry contains one attribute type. The order of attribute types in this list is not guaranteed.
         listingAttributes: {ListingAttributeResults}
         -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
@@ -1609,7 +1708,7 @@ local record M
     record SearchFilter
         -- The type of filter to apply. See filterValues for the supported types and their values.
         filterType: string
-        -- The values to filter by. Term filters accept multiple values, and a result matches if it has any of them. Range filters accept a single value. The supported values for each filterType are as follows: CATEGORY One or more category identifiers. Matches listings in those categories. CERTIFICATES One or more certification identifiers, such as ISO_27001 or SOC2_TYPE_2. Matches listings that hold those certifications. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS. Matches listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE One or more fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. Matches listings that you can deploy or access in those ways. MAX_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or below that value. MIN_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or above that value. NUMBER_OF_PRODUCTS SINGLE_PRODUCT or MULTI_PRODUCT. Matches single-product listings or multi-product solutions. PRICING_MODEL One or more of BYOL, CONTRACT, FREE, and USAGE. Matches listings with offers that use those pricing models. PRICING_UNIT One or more pricing units, such as USERS, HOSTS, or REQUESTS. Matches listings that bill by those units. PRODUCT_ID One or more product identifiers. Matches listings that contain those products. PUBLISHER One or more publisher identifiers. Matches listings from those sellers. SELLER_ENGAGEMENT One or more SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. Matches listings that offer those ways to engage with the seller. SPECIALIZATION One or more specialization identifiers. Matches listings that earned those specializations. SPECIALIZATION_CATEGORY One or more specialization category identifiers. Matches listings that earned a category under a specialization. TRUST_CENTER The single value HAS_TRUST_CENTER. Matches listings that have a trust center. Use SearchFacets to retrieve the values available for CATEGORY, PUBLISHER, CERTIFICATES, SPECIALIZATION, and SPECIALIZATION_CATEGORY.
+        -- The values to filter by. Term filters accept multiple values, and a result matches if it has any of them. Range filters accept a single value. For filter types that have a facet type of the same name, use SearchFacets to retrieve the available values. The supported values for each filterType are as follows: CATEGORY One or more category identifiers. Matches listings in those categories. CERTIFICATES One or more certification identifiers, such as ISO_27001 or SOC2_TYPE_2. Matches listings that hold those certifications. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS. Matches listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE One or more fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. Matches listings that you can deploy or access in those ways. MAX_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or below that value. MIN_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or above that value. NUMBER_OF_PRODUCTS SINGLE_PRODUCT or MULTI_PRODUCT. Matches single-product listings or multi-product solutions. PRICING_MODEL One or more of BYOL, CONTRACT, FREE, and USAGE. Matches listings with offers that use those pricing models. PRICING_UNIT One or more pricing units, such as USERS, HOSTS, or REQUESTS. Matches listings that bill by those units. PRODUCT_ID One or more product identifiers. Matches listings that contain those products. PUBLISHER One or more publisher identifiers. Matches listings from those sellers. SELLER_ENGAGEMENT One or more SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. Matches listings that offer those ways to engage with the seller. SPECIALIZATION One or more specialization identifiers. Matches listings that earned those specializations. SPECIALIZATION_CATEGORY One or more specialization category identifiers. Matches listings that earned a category under a specialization. TRUST_CENTER The single value HAS_TRUST_CENTER. Matches listings that have a trust center.
         filterValues: {string}
     end
 
@@ -1620,7 +1719,7 @@ local record M
         searchText: string
         -- Filters to apply before retrieving facets. A result must match every filter. Within one filter, a result matches if it has any of the values.
         filters: {SearchFilter}
-        -- The facet types to retrieve. If you omit this field or leave it empty, the service returns all available facets.
+        -- The facet types to retrieve. If you omit this field or leave it empty, the service returns all available facets. The values for each facet type are as follows: AVERAGE_CUSTOMER_RATING Average customer ratings. To filter by rating, use MIN_AVERAGE_CUSTOMER_RATING and MAX_AVERAGE_CUSTOMER_RATING. CATEGORY Category identifiers. CERTIFICATES Certification identifiers, such as ISO_27001 or SOC2_TYPE_2. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS, for listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE Fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. NUMBER_OF_PRODUCTS SINGLE_PRODUCT for single-product listings and MULTI_PRODUCT for multi-product solutions. PRICING_MODEL Pricing models, such as BYOL or USAGE. PRICING_UNIT Pricing units, such as USERS, HOSTS, or REQUESTS. PUBLISHER Publisher identifiers. SELLER_ENGAGEMENT SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. SPECIALIZATION Specialization identifiers. SPECIALIZATION_CATEGORY Specialization category identifiers. TRUST_CENTER The single value HAS_TRUST_CENTER, for listings that have a trust center.
         facetTypes: {string}
         -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string

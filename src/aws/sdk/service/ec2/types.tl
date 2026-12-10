@@ -4643,6 +4643,14 @@ local record M
         "disabled"
     end
 
+    -- Reserved for future use.
+    record VolumePlacementResponse
+        -- Reserved for future use.
+        GroupId: string
+        -- Reserved for future use.
+        PartitionNumber: number
+    end
+
     -- Describes a volume.
     record Volume
         -- The ID of the Availability Zone for the volume.
@@ -4675,6 +4683,8 @@ local record M
         -- The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation,
         -- in MiB/s. If no volume initialization rate was specified, the value is null.
         VolumeInitializationRate: number
+        -- Reserved for future use.
+        VolumePlacement: VolumePlacementResponse
         -- The Amazon Resource Name (ARN) of the volume.
         VolumeArn: string
         -- The ID of the Amazon Web Services account that owns the volume.
@@ -10035,6 +10045,14 @@ local record M
         FpgaImageGlobalId: string
     end
 
+    -- Reserved for future use.
+    record VolumePlacement
+        -- Reserved for future use.
+        GroupId: string
+        -- Reserved for future use.
+        PartitionNumber: number
+    end
+
     -- Describes a block device for an EBS volume.
     record EbsBlockDevice
         -- Indicates whether the EBS volume is deleted on instance termination. For more
@@ -10165,6 +10183,8 @@ local record M
         AvailabilityZoneId: string
         -- The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         EbsCardIndex: number
+        -- Reserved for future use.
+        VolumePlacement: VolumePlacement
     end
 
     -- Describes a block device mapping, which defines the EBS volumes and instance store
@@ -18481,6 +18501,8 @@ local record M
         -- of the request. For more information, see Ensure
         -- Idempotency.
         ClientToken: string
+        -- Reserved for future use.
+        VolumePlacement: VolumePlacement
         -- Specifies the Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate), in MiB/s, at which to download
         -- the snapshot blocks from Amazon S3 to the volume. This is also known as volume
         -- initialization. Specifying a volume initialization rate ensures that the volume is
@@ -18546,6 +18568,8 @@ local record M
         -- The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation,
         -- in MiB/s. If no volume initialization rate was specified, the value is null.
         VolumeInitializationRate: number
+        -- Reserved for future use.
+        VolumePlacement: VolumePlacementResponse
         -- The Amazon Resource Name (ARN) of the volume.
         VolumeArn: string
         -- The ID of the Amazon Web Services account that owns the volume.

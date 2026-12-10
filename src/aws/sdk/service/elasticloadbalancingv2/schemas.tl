@@ -2701,6 +2701,37 @@ M.CreateTargetGroupInput = schema.new({
             name = "TargetControlPort",
             target_id = prelude.Integer.id,
         }),
+        QuicCidEncryptionEnabled = schema.new({
+            id = id.from(_N, "CreateTargetGroupInput", "QuicCidEncryptionEnabled"),
+            type = "boolean",
+            name = "QuicCidEncryptionEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.QuicCidEncryption = schema.new({
+    id = id.from(_N, "QuicCidEncryption"),
+    type = "structure",
+    members = {
+        SecretArn = schema.new({
+            id = id.from(_N, "QuicCidEncryption", "SecretArn"),
+            type = "string",
+            name = "SecretArn",
+            target_id = prelude.String.id,
+        }),
+        SecretStatus = schema.new({
+            id = id.from(_N, "QuicCidEncryption", "SecretStatus"),
+            type = "string",
+            name = "SecretStatus",
+            target_id = prelude.String.id,
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "QuicCidEncryption", "Reason"),
+            type = "string",
+            name = "Reason",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -2823,6 +2854,13 @@ M.TargetGroup = schema.new({
             type = "integer",
             name = "TargetControlPort",
             target_id = prelude.Integer.id,
+        }),
+        QuicCidEncryption = schema.new({
+            id = id.from(_N, "TargetGroup", "QuicCidEncryption"),
+            type = "structure",
+            name = "QuicCidEncryption",
+            target_id = id.from(_N, "QuicCidEncryption"),
+            target = M.QuicCidEncryption,
         }),
     },
 })

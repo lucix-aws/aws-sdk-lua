@@ -618,6 +618,7 @@ local record M
     enum PaymentRequestApprovalStrategy
         "AUTO_APPROVE_ON_EXPIRATION"
         "WAIT_FOR_APPROVAL"
+        "AUTO_APPROVE_ON_CREATION"
     end
 
     -- Additional parameters specified by the acceptor while accepting the variable payment term.
@@ -638,6 +639,8 @@ local record M
         maxTotalChargeAmount: string
         -- Additional parameters specified by the acceptor while accepting the term.
         configuration: VariablePaymentTermConfiguration
+        -- The payment request approval strategies that the proposer allows acceptors to select when accepting the term. Supported values are AUTO_APPROVE_ON_EXPIRATION, WAIT_FOR_APPROVAL, and AUTO_APPROVE_ON_CREATION.
+        paymentRequestApprovalStrategies: {string}
     end
 
     -- A subset of terms proposed by the proposer, which have been accepted by the acceptor as part of agreement creation.
@@ -747,6 +750,22 @@ local record M
         groups: {BuyerAgreementApprovalPlanGroup}
     end
 
+    -- An approval rule in an approval policy.
+    record BuyerAgreementApprovalPolicyRule
+        -- The name of the approval rule, as defined in the approval policy.
+        name: string
+    end
+
+    -- The approval policy, and the approval rules in it that matched the agreement request, that require an approval plan. One approval plan can come from several matched rules. Rules that use the same approval chain share one approval plan.
+    record BuyerAgreementApprovalPolicySource
+        -- The identifier of the approval policy, a ProcurementPolicy entity in the AWS Marketplace Catalog API.
+        approvalPolicyId: string
+        -- The revision of the approval policy that was evaluated for the agreement request.
+        approvalPolicyRevision: number
+        -- The approval rules in the approval policy that matched the agreement request and require this approval plan.
+        matchedRules: {BuyerAgreementApprovalPolicyRule}
+    end
+
     -- An approval plan that the buyer's organization requires, with its approval levels and the approvers at each level.
     record BuyerAgreementApprovalPlan
         -- The identifier of the approval plan. Pass it in StartAgreementApprovals to start an agreement approval for this plan.
@@ -755,6 +774,8 @@ local record M
         name: string
         -- The approval levels of the plan, in the order they are evaluated. Approvers at a level can act only after the previous level is approved.
         levels: {BuyerAgreementApprovalPlanLevel}
+        -- The approval policy that requires this approval plan, and the approval rules in it that matched the agreement request.
+        policySource: BuyerAgreementApprovalPolicySource
     end
 
     -- An approval plan that applies to an agreement request.
@@ -1653,12 +1674,16 @@ local record M
         name: string
         -- The detailed description of the payment request, if provided.
         description: string
+        -- The description included on the invoice for the payment request.
+        invoiceDescription: string
         -- The unique identifier of the charge created after the payment request is approved. This field is only present for approved payment requests and follows the pattern ch-[a-zA-Z0-9]+.
         chargeId: string
         -- The amount charged or to be charged to the buyer.
         chargeAmount: string
         -- The currency code for the charge amount.
         currencyCode: string
+        -- The unique identifier of the invoice generated for the payment request.
+        invoiceId: string
         -- The date and time when the payment request was created.
         createdAt: number
         -- The date and time when the payment request was last updated.
@@ -1932,6 +1957,8 @@ local record M
         chargeAmount: string
         -- The currency code for the charge amount.
         currencyCode: string
+        -- The unique identifier of the invoice generated for the payment request.
+        invoiceId: string
         -- The date and time when the payment request was created.
         createdAt: number
         -- The date and time when the payment request was last updated.
@@ -2175,6 +2202,8 @@ local record M
         chargeAmount: string
         -- An optional detailed description of the payment request (1-2000 characters).
         description: string
+        -- An optional description to include on the invoice generated for the payment request.
+        invoiceDescription: string
     end
 
     record SendAgreementPaymentRequestOutput
@@ -2188,6 +2217,8 @@ local record M
         name: string
         -- The detailed description of the payment request, if provided.
         description: string
+        -- The description included on the invoice for the payment request.
+        invoiceDescription: string
         -- The amount being charged to the buyer.
         chargeAmount: string
         -- The currency code for the charge amount (e.g., USD).

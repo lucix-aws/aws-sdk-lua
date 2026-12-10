@@ -4,6 +4,42 @@ local paginator = require("smithy.paginator")
 
 local M = {}
 
+--- Returns a page iterator for listAgreementAcceptances.
+function M.pages_list_agreement_acceptances(client, input)
+    return paginator.pages(client, "listAgreementAcceptances", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "agreementAcceptances",
+    })
+end
+
+--- Returns an item iterator for listAgreementAcceptances.
+function M.items_list_agreement_acceptances(client, input)
+    return paginator.items(client, "listAgreementAcceptances", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "agreementAcceptances",
+    })
+end
+
+--- Returns a page iterator for listAgreements.
+function M.pages_list_agreements(client, input)
+    return paginator.pages(client, "listAgreements", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "agreements",
+    })
+end
+
+--- Returns an item iterator for listAgreements.
+function M.items_list_agreements(client, input)
+    return paginator.items(client, "listAgreements", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "agreements",
+    })
+end
+
 --- Returns a page iterator for listBrandProfileAttributes.
 function M.pages_list_brand_profile_attributes(client, input)
     return paginator.pages(client, "listBrandProfileAttributes", input, {

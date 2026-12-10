@@ -6851,6 +6851,12 @@ M.RunLogLocation = schema.new({
             name = "runLogStream",
             target_id = prelude.String.id,
         }),
+        manifestLogStream = schema.new({
+            id = id.from(_N, "RunLogLocation", "manifestLogStream"),
+            type = "string",
+            name = "manifestLogStream",
+            target_id = prelude.String.id,
+        }),
     },
 })
 

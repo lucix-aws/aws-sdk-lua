@@ -58,4 +58,22 @@ function M.items_list_environments(client, input)
     })
 end
 
+--- Returns a page iterator for listPartnerAvailabilitySearches.
+function M.pages_list_partner_availability_searches(client, input)
+    return paginator.pages(client, "listPartnerAvailabilitySearches", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
+--- Returns an item iterator for listPartnerAvailabilitySearches.
+function M.items_list_partner_availability_searches(client, input)
+    return paginator.items(client, "listPartnerAvailabilitySearches", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "items",
+    })
+end
+
 return M

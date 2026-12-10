@@ -2289,12 +2289,14 @@ local record M
         export: {string}
     end
 
-    -- The URI for the run log.
+    -- The log stream Amazon Resource Names (ARNs) for the run.
     record RunLogLocation
         -- The log stream ARN for the engine log.
         engineLogStream: string
         -- The log stream ARN for the run log.
         runLogStream: string
+        -- The log stream ARN for the run manifest. This value is usually available within seconds after GetRun returns COMPLETED, FAILED, or CANCELLED, and almost always within 2 minutes. If you need the value, call GetRun again with backoff and a time limit, such as 5 minutes. A run might end without a value, for example, when its log level is OFF. Runs that ended before this field was available have no value.
+        manifestLogStream: string
     end
 
     enum RunOutputUriPrefixMode

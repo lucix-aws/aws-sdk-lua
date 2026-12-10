@@ -851,6 +851,41 @@ local record M
         DryRun: boolean
     end
 
+    record CancelIngestionJobInput
+        -- The name of the domain that the ingestion job belongs to.
+        DomainName: string
+        -- The unique identifier of the ingestion job to cancel.
+        IngestionJobId: string
+    end
+
+    enum IngestionJobStatus
+        "CREATING"
+        "ACTIVE"
+        "COMPLETED"
+        "CANCELLING"
+        "CANCELLED"
+        "FAILED"
+        "CREATE_FAILED"
+        "CANCEL_FAILED"
+    end
+
+    record CancelIngestionJobOutput
+        -- The unique identifier of the cancelled ingestion job.
+        IngestionJobId: string
+        -- The name of the domain that the ingestion job belongs to.
+        DomainName: string
+        -- The name of the cancelled ingestion job.
+        IngestionJobName: string
+        -- The current status of the ingestion job.
+        Status: string
+    end
+
+    -- The request was denied due to request throttling. Reduce the frequency of your requests and try again.
+    record ThrottlingException
+        -- A description of the error.
+        message: string
+    end
+
     -- Container for the request parameters to cancel a service software update.
     record CancelServiceSoftwareUpdateInput
         -- Name of the OpenSearch Service domain that you want to cancel the service software
@@ -2008,10 +2043,285 @@ local record M
         Status: string
     end
 
-    -- The request was denied due to request throttling. Reduce the frequency of your requests and try again.
-    record ThrottlingException
+    -- The Amazon S3 source configuration for an ingestion job.
+    record IngestionJobS3Source
+        -- The name or Amazon Resource Name (ARN) of the Amazon S3 bucket to ingest data
+        -- from.
+        Bucket: string
+        -- The Amazon Web Services account ID that owns the Amazon S3 bucket.
+        BucketOwnerAccountId: string
+        -- A key prefix that limits ingestion to objects in the Amazon S3 bucket whose keys
+        -- begin with the prefix.
+        KeyPrefix: string
+    end
+
+    -- The source that an ingestion job ingests data from.
+    record IngestionJobSource
+        -- The Amazon S3 source configuration for the ingestion job.
+        S3: IngestionJobS3Source
+    end
+
+    record CreateIngestionJobInput
+        -- The name of the domain to ingest data into.
+        DomainName: string
+        -- The name of the ingestion job. The name must be unique within the domain.
+        IngestionJobName: string
+        -- The name of the index to ingest documents into.
+        IndexName: string
+        -- The name of the index where documents that fail to be ingested are recorded.
+        FailureIndexName: string
+        -- The Amazon S3 source to ingest data from.
+        Source: IngestionJobSource
+        -- A list of tags to add to the ingestion job upon creation. You can specify up to 50
+        -- tags.
+        TagList: {Tag}
+    end
+
+    enum IngestionIssueCode
+        "SOURCE_ACCESS_DENIED"
+        "SOURCE_RESOURCE_NOT_FOUND"
+        "DESTINATION_ACCESS_DENIED"
+        "DESTINATION_RESOURCE_NOT_FOUND"
+        "INTERNAL_SERVER_ERROR"
+    end
+
+    -- An issue that affects an ingestion job or ingestion stream. An issue is either a
+    -- reason that the ingestion reached a terminal failure state or an active alert about an
+    -- operational problem.
+    record IngestionIssue
+        -- The code that identifies the issue.
+        Code: string
+        -- A description of the issue.
+        Message: string
+    end
+
+    enum IngestionState
+        "STARTING"
+        "SCANNING"
+        "INGESTION_IN_PROGRESS"
+        "INGESTION_COMPLETE"
+        "STOPPED"
+        "FAILED"
+    end
+
+    -- Processing statistics for the Amazon S3 objects in an ingestion source.
+    record IngestionS3Statistics
+        -- The number of Amazon S3 objects discovered for ingestion.
+        ObjectsDiscovered: number
+        -- The number of Amazon S3 objects successfully ingested.
+        ObjectsIngested: number
+        -- The number of Amazon S3 objects that failed to be ingested.
+        ObjectsFailed: number
+    end
+
+    -- Processing statistics for an ingestion job or ingestion stream.
+    record IngestionStatistics
+        -- Processing statistics for the Amazon S3 source.
+        S3: IngestionS3Statistics
+    end
+
+    -- Details about an ingestion job.
+    record IngestionJobDetail
+        -- The unique identifier of the ingestion job.
+        IngestionJobId: string
+        -- The Amazon Resource Name (ARN) of the ingestion job.
+        Arn: string
+        -- The Amazon Resource Name (ARN) of the domain that the ingestion job belongs
+        -- to.
+        DomainArn: string
+        -- The name of the domain that the ingestion job belongs to.
+        DomainName: string
+        -- The name of the ingestion job.
+        IngestionJobName: string
+        -- The name of the index that documents are ingested into.
+        IndexName: string
+        -- The name of the index where documents that fail to be ingested are recorded.
+        FailureIndexName: string
+        -- The Amazon S3 source that the ingestion job ingests data from.
+        Source: IngestionJobSource
+        -- The current lifecycle status of the ingestion job can be one of the following values:
+        -- CREATING - The ingestion job is being created.
+        -- ACTIVE - The ingestion job is running.
+        -- COMPLETED - The ingestion job finished processing the
+        -- source.
+        -- CANCELLING - The ingestion job is being cancelled.
+        -- CANCELLED - The ingestion job was cancelled.
+        -- FAILED - The ingestion job stopped because of an error. For
+        -- details, see FailureReasons.
+        -- CREATE_FAILED - The ingestion job could not be created.
+        -- CANCEL_FAILED - The ingestion job could not be
+        -- cancelled.
+        Status: string
+        -- The date and time when the ingestion job was created.
+        CreatedAt: number
+        -- The date and time when the ingestion job was last updated.
+        UpdatedAt: number
+        -- The current processing state of the ingestion job can be one of the following values:
+        -- STARTING - The ingestion job is preparing to process the
+        -- source.
+        -- SCANNING - The ingestion job is listing objects in the Amazon S3
+        -- source.
+        -- INGESTION_IN_PROGRESS - The ingestion job is indexing
+        -- documents.
+        -- INGESTION_COMPLETE - The ingestion job finished indexing all
+        -- discovered objects.
+        -- STOPPED - Processing stopped, for example because the job was
+        -- cancelled.
+        -- FAILED - Processing stopped because of an error.
+        State: string
+        -- Processing statistics for the ingestion job, such as the number of Amazon S3
+        -- objects discovered, ingested, and failed.
+        Statistics: IngestionStatistics
+        -- The reasons that the ingestion job reached a terminal failure state, if
+        -- applicable.
+        FailureReasons: {IngestionIssue}
+        -- Active alerts about operational issues that currently affect the ingestion job.
+        -- Alerts are cleared when the issue is resolved.
+        ActiveAlerts: {IngestionIssue}
+    end
+
+    record CreateIngestionJobOutput
+        -- Details about the created ingestion job.
+        IngestionJobDetail: IngestionJobDetail
+    end
+
+    -- An exception for when a request would cause a service quota to be exceeded.
+    record ServiceQuotaExceededException
         -- A description of the error.
         message: string
+    end
+
+    enum IngestionInitialScan
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- The configuration for an Amazon S3 bucket that an ingestion stream ingests data
+    -- from.
+    record IngestionStreamBucketConfig
+        -- The name or Amazon Resource Name (ARN) of the Amazon S3 bucket to ingest data
+        -- from.
+        Bucket: string
+        -- The Amazon Web Services account ID that owns the Amazon S3 bucket. If omitted, the
+        -- bucket is assumed to be owned by the same account as the one in
+        -- SqsArn. For cross-account buckets, you must set this value to the
+        -- account ID of the bucket owner.
+        BucketOwnerAccountId: string
+        -- Specifies whether to perform a one-time scan of the objects that already exist in the
+        -- bucket before the stream begins processing Amazon S3 event notifications. If
+        -- DISABLED, only new objects are ingested.
+        InitialScan: string
+    end
+
+    -- The Amazon S3 source configuration for an ingestion stream.
+    record IngestionStreamS3Source
+        -- The Amazon Resource Name (ARN) of the Amazon SQS queue that receives Amazon S3 event
+        -- notifications for the source buckets.
+        SqsArn: string
+        -- The configuration for each Amazon S3 bucket that the ingestion stream ingests data
+        -- from. You can specify up to 5 buckets.
+        Buckets: {IngestionStreamBucketConfig}
+    end
+
+    -- The source that an ingestion stream ingests data from.
+    record IngestionStreamSource
+        -- The Amazon S3 source configuration for the ingestion stream.
+        S3: IngestionStreamS3Source
+    end
+
+    record CreateIngestionStreamInput
+        -- The name of the domain to ingest data into.
+        DomainName: string
+        -- The name of the ingestion stream. The name must be unique within the domain.
+        IngestionStreamName: string
+        -- The name of the index to ingest documents into.
+        IndexName: string
+        -- The name of the index where documents that fail to be ingested are recorded.
+        FailureIndexName: string
+        -- The Amazon S3 source to ingest data from, including the Amazon SQS queue that
+        -- receives Amazon S3 event notifications.
+        Source: IngestionStreamSource
+        -- The Amazon Resource Name (ARN) of the IAM role that OpenSearch Service assumes to
+        -- read data from the source. You must use a role that is in the same account as the
+        -- domain.
+        RoleArn: string
+        -- A list of tags to add to the ingestion stream upon creation. You can specify up to 50
+        -- tags.
+        TagList: {Tag}
+    end
+
+    enum IngestionStreamStatus
+        "CREATING"
+        "ACTIVE"
+        "DELETING"
+        "DELETED"
+        "CREATE_FAILED"
+        "DELETE_FAILED"
+    end
+
+    -- Details about an ingestion stream.
+    record IngestionStreamDetail
+        -- The unique identifier of the ingestion stream.
+        IngestionStreamId: string
+        -- The Amazon Resource Name (ARN) of the ingestion stream.
+        Arn: string
+        -- The Amazon Resource Name (ARN) of the domain that the ingestion stream belongs
+        -- to.
+        DomainArn: string
+        -- The name of the domain that the ingestion stream belongs to.
+        DomainName: string
+        -- The name of the ingestion stream.
+        IngestionStreamName: string
+        -- The name of the index that documents are ingested into.
+        IndexName: string
+        -- The name of the index where documents that fail to be ingested are recorded.
+        FailureIndexName: string
+        -- The Amazon S3 source that the ingestion stream ingests data from.
+        Source: IngestionStreamSource
+        -- The Amazon Resource Name (ARN) of the IAM role that OpenSearch Service assumes to
+        -- read data from the source.
+        RoleArn: string
+        -- The current lifecycle status of the ingestion stream can be one of the following values:
+        -- CREATING - The ingestion stream is being created.
+        -- ACTIVE - The ingestion stream is running.
+        -- DELETING - The ingestion stream is being deleted.
+        -- DELETED - The ingestion stream was deleted.
+        -- CREATE_FAILED - The ingestion stream could not be
+        -- created.
+        -- DELETE_FAILED - The ingestion stream could not be
+        -- deleted.
+        Status: string
+        -- The date and time when the ingestion stream was created.
+        CreatedAt: number
+        -- The date and time when the ingestion stream was last updated.
+        UpdatedAt: number
+        -- The current processing state of the ingestion stream can be one of the following values:
+        -- STARTING - The ingestion stream is preparing to process the
+        -- source.
+        -- SCANNING - The ingestion stream is scanning existing objects in
+        -- a bucket that has InitialScan enabled.
+        -- INGESTION_IN_PROGRESS - The ingestion stream is indexing
+        -- documents.
+        -- INGESTION_COMPLETE - The ingestion stream finished indexing all
+        -- objects received so far.
+        -- STOPPED - Processing stopped, for example because the stream was
+        -- deleted.
+        -- FAILED - Processing stopped because of an error.
+        State: string
+        -- Processing statistics for the ingestion stream, such as the number of Amazon S3
+        -- objects discovered, ingested, and failed.
+        Statistics: IngestionStatistics
+        -- The reasons that the ingestion stream reached a terminal failure state, if
+        -- applicable.
+        FailureReasons: {IngestionIssue}
+        -- Active alerts about operational issues that currently affect the ingestion stream.
+        -- Alerts are cleared when the issue is resolved.
+        ActiveAlerts: {IngestionIssue}
+    end
+
+    record CreateIngestionStreamOutput
+        -- Details about the created ingestion stream.
+        IngestionStreamDetail: IngestionStreamDetail
     end
 
     enum SkipUnavailableStatus
@@ -2361,6 +2671,24 @@ local record M
 
     record DeleteIndexOutput
         -- The status of the index deletion operation.
+        Status: string
+    end
+
+    record DeleteIngestionStreamInput
+        -- The name of the domain that the ingestion stream belongs to.
+        DomainName: string
+        -- The unique identifier of the ingestion stream to delete.
+        IngestionStreamId: string
+    end
+
+    record DeleteIngestionStreamOutput
+        -- The unique identifier of the deleted ingestion stream.
+        IngestionStreamId: string
+        -- The name of the domain that the ingestion stream belonged to.
+        DomainName: string
+        -- The name of the deleted ingestion stream.
+        IngestionStreamName: string
+        -- The current status of the ingestion stream.
         Status: string
     end
 
@@ -3899,6 +4227,30 @@ local record M
         IndexSchema: any
     end
 
+    record GetIngestionJobInput
+        -- The name of the domain that the ingestion job belongs to.
+        DomainName: string
+        -- The unique identifier of the ingestion job to retrieve.
+        IngestionJobId: string
+    end
+
+    record GetIngestionJobOutput
+        -- Details about the requested ingestion job.
+        IngestionJobDetail: IngestionJobDetail
+    end
+
+    record GetIngestionStreamInput
+        -- The name of the domain that the ingestion stream belongs to.
+        DomainName: string
+        -- The unique identifier of the ingestion stream to retrieve.
+        IngestionStreamId: string
+    end
+
+    record GetIngestionStreamOutput
+        -- Details about the requested ingestion stream.
+        IngestionStreamDetail: IngestionStreamDetail
+    end
+
     record GetMigrationInput
         -- The unique identifier of the migration job to retrieve.
         migrationId: string
@@ -4339,6 +4691,88 @@ local record M
         NextToken: string
     end
 
+    record ListIngestionJobsInput
+        -- The name of the domain to list ingestion jobs for.
+        DomainName: string
+        -- The maximum number of results to return. Valid values are 1 to 100. If you don't
+        -- specify a value, the default is 100. You can use nextToken to get the next
+        -- page of results.
+        MaxResults: number
+        -- If your initial ListIngestionJobs operation returns a
+        -- nextToken, you can include the returned nextToken in
+        -- subsequent ListIngestionJobs operations, which returns results in the next
+        -- page.
+        NextToken: string
+    end
+
+    -- Summary information about an ingestion job.
+    record IngestionJobSummary
+        -- The unique identifier of the ingestion job.
+        IngestionJobId: string
+        -- The Amazon Resource Name (ARN) of the ingestion job.
+        Arn: string
+        -- The name of the ingestion job.
+        IngestionJobName: string
+        -- The name of the index that documents are ingested into.
+        IndexName: string
+        -- The current lifecycle status of the ingestion job.
+        Status: string
+        -- The date and time when the ingestion job was created.
+        CreatedAt: number
+        -- The date and time when the ingestion job was last updated.
+        UpdatedAt: number
+    end
+
+    record ListIngestionJobsOutput
+        -- Summary information about each ingestion job.
+        IngestionJobSummaries: {IngestionJobSummary}
+        -- When nextToken is returned, there are more results available. The value
+        -- of nextToken is a unique pagination token for each page. Make the call
+        -- again using the returned token to retrieve the next page.
+        NextToken: string
+    end
+
+    record ListIngestionStreamsInput
+        -- The name of the domain to list ingestion streams for.
+        DomainName: string
+        -- The maximum number of results to return. Valid values are 1 to 100. If you don't
+        -- specify a value, the default is 100. You can use nextToken to get the next
+        -- page of results.
+        MaxResults: number
+        -- If your initial ListIngestionStreams operation returns a
+        -- nextToken, you can include the returned nextToken in
+        -- subsequent ListIngestionStreams operations, which returns results in the
+        -- next page.
+        NextToken: string
+    end
+
+    -- Summary information about an ingestion stream.
+    record IngestionStreamSummary
+        -- The unique identifier of the ingestion stream.
+        IngestionStreamId: string
+        -- The Amazon Resource Name (ARN) of the ingestion stream.
+        Arn: string
+        -- The name of the ingestion stream.
+        IngestionStreamName: string
+        -- The name of the index that documents are ingested into.
+        IndexName: string
+        -- The current lifecycle status of the ingestion stream.
+        Status: string
+        -- The date and time when the ingestion stream was created.
+        CreatedAt: number
+        -- The date and time when the ingestion stream was last updated.
+        UpdatedAt: number
+    end
+
+    record ListIngestionStreamsOutput
+        -- Summary information about each ingestion stream.
+        IngestionStreamSummaries: {IngestionStreamSummary}
+        -- When nextToken is returned, there are more results available. The value
+        -- of nextToken is a unique pagination token for each page. Make the call
+        -- again using the returned token to retrieve the next page.
+        NextToken: string
+    end
+
     enum InsightSortOrder
         "ASC"
         "DESC"
@@ -4754,12 +5188,6 @@ local record M
         status: string
         -- The configuration settings for the registered capability.
         capabilityConfig: CapabilityBaseResponseConfig
-    end
-
-    -- An exception for when a request would cause a service quota to be exceeded.
-    record ServiceQuotaExceededException
-        -- A description of the error.
-        message: string
     end
 
     -- Container for the request parameters to the RejectInboundConnection

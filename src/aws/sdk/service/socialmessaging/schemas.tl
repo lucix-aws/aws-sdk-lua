@@ -34,6 +34,8 @@ M.WhatsAppBusinessAccountEventDestinations = schema.new({ type = "list", list_me
 
 M.WhatsAppCallPermissionActionList = schema.new({ type = "list", list_member = M.WhatsAppCallPermissionAction })
 
+M.MetaWhatsAppUsernameSuggestionList = schema.new({ type = "list", list_member = prelude.String })
+
 M.WabaPhoneNumberSetupFinalizationList = schema.new({ type = "list", list_member = M.WabaPhoneNumberSetupFinalization })
 
 M.LinkedAccountWithIncompleteSetup = schema.new({ type = "map", map_key = prelude.String, map_value = M.LinkedWhatsAppBusinessAccountIdMetaData })
@@ -360,6 +362,18 @@ M.WhatsAppPhoneNumberDetail = schema.new({
             id = id.from(_N, "WhatsAppPhoneNumberDetail", "dataLocalizationRegion"),
             type = "string",
             name = "dataLocalizationRegion",
+            target_id = prelude.String.id,
+        }),
+        username = schema.new({
+            id = id.from(_N, "WhatsAppPhoneNumberDetail", "username"),
+            type = "string",
+            name = "username",
+            target_id = prelude.String.id,
+        }),
+        usernameStatus = schema.new({
+            id = id.from(_N, "WhatsAppPhoneNumberDetail", "usernameStatus"),
+            type = "string",
+            name = "usernameStatus",
             target_id = prelude.String.id,
         }),
     },
@@ -1104,6 +1118,28 @@ M.DeleteWhatsAppMessageTemplateInput = schema.new({
 
 M.DeleteWhatsAppMessageTemplateOutput = schema.new({
     id = id.from(_N, "DeleteWhatsAppMessageTemplateOutput"),
+    type = "structure",
+})
+
+M.DeleteWhatsAppUsernameInput = schema.new({
+    id = id.from(_N, "DeleteWhatsAppUsernameInput"),
+    type = "structure",
+    members = {
+        originationPhoneNumberId = schema.new({
+            id = id.from(_N, "DeleteWhatsAppUsernameInput", "originationPhoneNumberId"),
+            type = "string",
+            name = "originationPhoneNumberId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "originationPhoneNumberId" },
+            },
+        }),
+    },
+})
+
+M.DeleteWhatsAppUsernameOutput = schema.new({
+    id = id.from(_N, "DeleteWhatsAppUsernameOutput"),
     type = "structure",
 })
 
@@ -3188,6 +3224,40 @@ M.UpdateWhatsAppMessageTemplateOutput = schema.new({
     type = "structure",
 })
 
+M.ListWhatsAppUsernameSuggestionsInput = schema.new({
+    id = id.from(_N, "ListWhatsAppUsernameSuggestionsInput"),
+    type = "structure",
+    members = {
+        originationPhoneNumberId = schema.new({
+            id = id.from(_N, "ListWhatsAppUsernameSuggestionsInput", "originationPhoneNumberId"),
+            type = "string",
+            name = "originationPhoneNumberId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "originationPhoneNumberId" },
+            },
+        }),
+    },
+})
+
+M.ListWhatsAppUsernameSuggestionsOutput = schema.new({
+    id = id.from(_N, "ListWhatsAppUsernameSuggestionsOutput"),
+    type = "structure",
+    members = {
+        metaUsernameSuggestions = schema.new({
+            id = id.from(_N, "ListWhatsAppUsernameSuggestionsOutput", "metaUsernameSuggestions"),
+            type = "list",
+            name = "metaUsernameSuggestions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.PostWhatsAppMessageMediaInput = schema.new({
     id = id.from(_N, "PostWhatsAppMessageMediaInput"),
     type = "structure",
@@ -3400,6 +3470,50 @@ M.UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.UpdateWhatsAppUsernameInput = schema.new({
+    id = id.from(_N, "UpdateWhatsAppUsernameInput"),
+    type = "structure",
+    members = {
+        originationPhoneNumberId = schema.new({
+            id = id.from(_N, "UpdateWhatsAppUsernameInput", "originationPhoneNumberId"),
+            type = "string",
+            name = "originationPhoneNumberId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        username = schema.new({
+            id = id.from(_N, "UpdateWhatsAppUsernameInput", "username"),
+            type = "string",
+            name = "username",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        transferAction = schema.new({
+            id = id.from(_N, "UpdateWhatsAppUsernameInput", "transferAction"),
+            type = "string",
+            name = "transferAction",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateWhatsAppUsernameOutput = schema.new({
+    id = id.from(_N, "UpdateWhatsAppUsernameOutput"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "UpdateWhatsAppUsernameOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3652,6 +3766,18 @@ M.DeleteWhatsAppMessageTemplate = schema.operation({
     },
 })
 
+M.DeleteWhatsAppUsername = schema.operation({
+    id = id.from("com.amazonaws.socialmessaging", "DeleteWhatsAppUsername"),
+    input = M.DeleteWhatsAppUsernameInput,
+    output = M.DeleteWhatsAppUsernameOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/v1/whatsapp/username" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeprecateWhatsAppFlow = schema.operation({
     id = id.from("com.amazonaws.socialmessaging", "DeprecateWhatsAppFlow"),
     input = M.DeprecateWhatsAppFlowInput,
@@ -3844,6 +3970,18 @@ M.ListWhatsAppTemplateLibrary = schema.operation({
     },
 })
 
+M.ListWhatsAppUsernameSuggestions = schema.operation({
+    id = id.from("com.amazonaws.socialmessaging", "ListWhatsAppUsernameSuggestions"),
+    input = M.ListWhatsAppUsernameSuggestionsInput,
+    output = M.ListWhatsAppUsernameSuggestionsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/whatsapp/username/suggestions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.PostWhatsAppMessageMedia = schema.operation({
     id = id.from("com.amazonaws.socialmessaging", "PostWhatsAppMessageMedia"),
     input = M.PostWhatsAppMessageMediaInput,
@@ -3994,6 +4132,18 @@ M.UpdateWhatsAppMessageTemplate = schema.operation({
     output = M.UpdateWhatsAppMessageTemplateOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/v1/whatsapp/template" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateWhatsAppUsername = schema.operation({
+    id = id.from("com.amazonaws.socialmessaging", "UpdateWhatsAppUsername"),
+    input = M.UpdateWhatsAppUsernameInput,
+    output = M.UpdateWhatsAppUsernameOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v1/whatsapp/username" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

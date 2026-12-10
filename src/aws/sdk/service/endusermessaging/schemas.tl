@@ -10,35 +10,43 @@ local _N = "com.amazonaws.endusermessaging"
 
 local M: {string:any} = {}
 
-M.TagList = schema.new({ type = "list", list_member = M.Tag })
-
 M.ValidationExceptionFieldList = schema.new({ type = "list", list_member = M.ValidationExceptionField })
-
-M.BrandProfileAttributeInputList = schema.new({ type = "list", list_member = M.BrandProfileAttributeInput })
-
-M.BrandProfileAttributeOutputList = schema.new({ type = "list", list_member = M.BrandProfileAttributeOutput })
-
-M.JobResults = schema.new({ type = "list", list_member = M.JobResult })
-
-M.RegistrationTypeList = schema.new({ type = "list", list_member = prelude.String })
 
 M.JobResourceList = schema.new({ type = "list", list_member = M.JobResource })
 
-M.BrandProfileAttributeSummaryList = schema.new({ type = "list", list_member = M.BrandProfileAttributeSummary })
+M.FilterList = schema.new({ type = "list", list_member = M.Filter })
 
-M.BrandProfileInfoList = schema.new({ type = "list", list_member = M.BrandProfileInfo })
+M.AgreementList = schema.new({ type = "list", list_member = M.Agreement })
 
 M.JobSummaryList = schema.new({ type = "list", list_member = M.JobSummary })
 
-M.NotifyCodeConfigurationList = schema.new({ type = "list", list_member = M.NotifyCodeConfiguration })
-
-M.RegistrationAssociationSummaryList = schema.new({ type = "list", list_member = M.RegistrationAssociationSummary })
+M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
 M.ContextMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.AgreementAcceptanceList = schema.new({ type = "list", list_member = M.AgreementAcceptance })
+
+M.BrandProfileInfoList = schema.new({ type = "list", list_member = M.BrandProfileInfo })
+
+M.BrandProfileAttributeInputList = schema.new({ type = "list", list_member = M.BrandProfileAttributeInput })
+
+M.BrandProfileAttributeOutputList = schema.new({ type = "list", list_member = M.BrandProfileAttributeOutput })
+
+M.RegistrationTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.JobResults = schema.new({ type = "list", list_member = M.JobResult })
+
+M.BrandProfileAttributeSummaryList = schema.new({ type = "list", list_member = M.BrandProfileAttributeSummary })
+
+M.RegistrationAssociationSummaryList = schema.new({ type = "list", list_member = M.RegistrationAssociationSummary })
+
 M.RegistrationIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.NotifyCodeConfigurationList = schema.new({ type = "list", list_member = M.NotifyCodeConfiguration })
+
+M.FilterValueList = schema.new({ type = "list", list_member = prelude.String })
 
 M.DestinationCountryParameters = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
@@ -56,6 +64,581 @@ M.AccessDeniedException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Agreement = schema.new({
+    id = id.from(_N, "Agreement"),
+    type = "structure",
+    members = {
+        agreementName = schema.new({
+            id = id.from(_N, "Agreement", "agreementName"),
+            type = "string",
+            name = "agreementName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementVersion = schema.new({
+            id = id.from(_N, "Agreement", "agreementVersion"),
+            type = "string",
+            name = "agreementVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementUrl = schema.new({
+            id = id.from(_N, "Agreement", "agreementUrl"),
+            type = "string",
+            name = "agreementUrl",
+            target_id = prelude.String.id,
+        }),
+        agreementStatus = schema.new({
+            id = id.from(_N, "Agreement", "agreementStatus"),
+            type = "string",
+            name = "agreementStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        archivedAt = schema.new({
+            id = id.from(_N, "Agreement", "archivedAt"),
+            type = "timestamp",
+            name = "archivedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        effectiveAt = schema.new({
+            id = id.from(_N, "Agreement", "effectiveAt"),
+            type = "timestamp",
+            name = "effectiveAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        expiresAt = schema.new({
+            id = id.from(_N, "Agreement", "expiresAt"),
+            type = "timestamp",
+            name = "expiresAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.Tag = schema.new({
+    id = id.from(_N, "Tag"),
+    type = "structure",
+    members = {
+        key = schema.new({
+            id = id.from(_N, "Tag", "key"),
+            type = "string",
+            name = "key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "Tag", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AgreementAcceptance = schema.new({
+    id = id.from(_N, "AgreementAcceptance"),
+    type = "structure",
+    members = {
+        acceptanceId = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "acceptanceId"),
+            type = "string",
+            name = "acceptanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        acceptanceArn = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "acceptanceArn"),
+            type = "string",
+            name = "acceptanceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        accountId = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "accountId"),
+            type = "string",
+            name = "accountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        homeRegion = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "homeRegion"),
+            type = "string",
+            name = "homeRegion",
+            target_id = prelude.String.id,
+        }),
+        acceptanceStatus = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "acceptanceStatus"),
+            type = "string",
+            name = "acceptanceStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementName = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "agreementName"),
+            type = "string",
+            name = "agreementName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        acceptedAgreementVersion = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "acceptedAgreementVersion"),
+            type = "string",
+            name = "acceptedAgreementVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreement = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "agreement"),
+            type = "structure",
+            name = "agreement",
+            target_id = id.from(_N, "Agreement"),
+            target = M.Agreement,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "AgreementAcceptance", "tags"),
+            type = "list",
+            name = "tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.ConflictException = schema.new({
+    id = id.from(_N, "ConflictException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConflictException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ConflictException", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "ConflictException", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateAgreementAcceptanceInput = schema.new({
+    id = id.from(_N, "CreateAgreementAcceptanceInput"),
+    type = "structure",
+    members = {
+        agreementName = schema.new({
+            id = id.from(_N, "CreateAgreementAcceptanceInput", "agreementName"),
+            type = "string",
+            name = "agreementName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateAgreementAcceptanceInput", "tags"),
+            type = "list",
+            name = "tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.CreateAgreementAcceptanceOutput = schema.new({
+    id = id.from(_N, "CreateAgreementAcceptanceOutput"),
+    type = "structure",
+    members = {
+        agreementAcceptance = schema.new({
+            id = id.from(_N, "CreateAgreementAcceptanceOutput", "agreementAcceptance"),
+            type = "structure",
+            name = "agreementAcceptance",
+            target_id = id.from(_N, "AgreementAcceptance"),
+            target = M.AgreementAcceptance,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InternalServerException = schema.new({
+    id = id.from(_N, "InternalServerException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "server" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InternalServerException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ServiceQuotaExceededException = schema.new({
+    id = id.from(_N, "ServiceQuotaExceededException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ThrottlingException = schema.new({
+    id = id.from(_N, "ThrottlingException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ThrottlingException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ValidationExceptionField = schema.new({
+    id = id.from(_N, "ValidationExceptionField"),
+    type = "structure",
+    members = {
+        path = schema.new({
+            id = id.from(_N, "ValidationExceptionField", "path"),
+            type = "string",
+            name = "path",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "ValidationExceptionField", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ValidationException = schema.new({
+    id = id.from(_N, "ValidationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ValidationException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fieldList = schema.new({
+            id = id.from(_N, "ValidationException", "fieldList"),
+            type = "list",
+            name = "fieldList",
+            target_id = prelude.Document.id,
+            list_member = M.ValidationExceptionField,
+        }),
+    },
+})
+
+M.DeleteAgreementAcceptanceInput = schema.new({
+    id = id.from(_N, "DeleteAgreementAcceptanceInput"),
+    type = "structure",
+    members = {
+        acceptanceId = schema.new({
+            id = id.from(_N, "DeleteAgreementAcceptanceInput", "acceptanceId"),
+            type = "string",
+            name = "acceptanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteAgreementAcceptanceOutput = schema.new({
+    id = id.from(_N, "DeleteAgreementAcceptanceOutput"),
+    type = "structure",
+})
+
+M.ResourceNotFoundException = schema.new({
+    id = id.from(_N, "ResourceNotFoundException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "ResourceNotFoundException", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetAgreementAcceptanceInput = schema.new({
+    id = id.from(_N, "GetAgreementAcceptanceInput"),
+    type = "structure",
+    members = {
+        acceptanceId = schema.new({
+            id = id.from(_N, "GetAgreementAcceptanceInput", "acceptanceId"),
+            type = "string",
+            name = "acceptanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        includeAgreement = schema.new({
+            id = id.from(_N, "GetAgreementAcceptanceInput", "includeAgreement"),
+            type = "boolean",
+            name = "includeAgreement",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "includeAgreement" },
+            },
+        }),
+    },
+})
+
+M.GetAgreementAcceptanceOutput = schema.new({
+    id = id.from(_N, "GetAgreementAcceptanceOutput"),
+    type = "structure",
+    members = {
+        agreementAcceptance = schema.new({
+            id = id.from(_N, "GetAgreementAcceptanceOutput", "agreementAcceptance"),
+            type = "structure",
+            name = "agreementAcceptance",
+            target_id = id.from(_N, "AgreementAcceptance"),
+            target = M.AgreementAcceptance,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.Filter = schema.new({
+    id = id.from(_N, "Filter"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "Filter", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        values = schema.new({
+            id = id.from(_N, "Filter", "values"),
+            type = "list",
+            name = "values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListAgreementAcceptancesInput = schema.new({
+    id = id.from(_N, "ListAgreementAcceptancesInput"),
+    type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListAgreementAcceptancesInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgreementAcceptancesInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        filters = schema.new({
+            id = id.from(_N, "ListAgreementAcceptancesInput", "filters"),
+            type = "list",
+            name = "filters",
+            target_id = prelude.Document.id,
+            list_member = M.Filter,
+        }),
+    },
+})
+
+M.ListAgreementAcceptancesOutput = schema.new({
+    id = id.from(_N, "ListAgreementAcceptancesOutput"),
+    type = "structure",
+    members = {
+        agreementAcceptances = schema.new({
+            id = id.from(_N, "ListAgreementAcceptancesOutput", "agreementAcceptances"),
+            type = "list",
+            name = "agreementAcceptances",
+            target_id = prelude.Document.id,
+            list_member = M.AgreementAcceptance,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgreementAcceptancesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateAgreementAcceptanceInput = schema.new({
+    id = id.from(_N, "UpdateAgreementAcceptanceInput"),
+    type = "structure",
+    members = {
+        acceptanceId = schema.new({
+            id = id.from(_N, "UpdateAgreementAcceptanceInput", "acceptanceId"),
+            type = "string",
+            name = "acceptanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        acceptanceStatus = schema.new({
+            id = id.from(_N, "UpdateAgreementAcceptanceInput", "acceptanceStatus"),
+            type = "string",
+            name = "acceptanceStatus",
+            target_id = prelude.String.id,
+        }),
+        acceptedAgreementVersion = schema.new({
+            id = id.from(_N, "UpdateAgreementAcceptanceInput", "acceptedAgreementVersion"),
+            type = "string",
+            name = "acceptedAgreementVersion",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateAgreementAcceptanceOutput = schema.new({
+    id = id.from(_N, "UpdateAgreementAcceptanceOutput"),
+    type = "structure",
+    members = {
+        agreementAcceptance = schema.new({
+            id = id.from(_N, "UpdateAgreementAcceptanceOutput", "agreementAcceptance"),
+            type = "structure",
+            name = "agreementAcceptance",
+            target_id = id.from(_N, "AgreementAcceptance"),
+            target = M.AgreementAcceptance,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -268,218 +851,6 @@ M.BrandProfileInfo = schema.new({
     },
 })
 
-M.NotifyParameters = schema.new({
-    id = id.from(_N, "NotifyParameters"),
-    type = "structure",
-    members = {
-        notifyTemplateId = schema.new({
-            id = id.from(_N, "NotifyParameters", "notifyTemplateId"),
-            type = "string",
-            name = "notifyTemplateId",
-            target_id = prelude.String.id,
-        }),
-        voiceId = schema.new({
-            id = id.from(_N, "NotifyParameters", "voiceId"),
-            type = "string",
-            name = "voiceId",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.TextParameters = schema.new({
-    id = id.from(_N, "TextParameters"),
-    type = "structure",
-    members = {
-        inlineTemplateBody = schema.new({
-            id = id.from(_N, "TextParameters", "inlineTemplateBody"),
-            type = "string",
-            name = "inlineTemplateBody",
-            target_id = prelude.String.id,
-        }),
-        destinationCountryParameters = schema.new({
-            id = id.from(_N, "TextParameters", "destinationCountryParameters"),
-            type = "map",
-            name = "destinationCountryParameters",
-            target_id = prelude.Document.id,
-            map_key = prelude.String,
-            map_value = prelude.String,
-        }),
-    },
-})
-
-M.VoiceParameters = schema.new({
-    id = id.from(_N, "VoiceParameters"),
-    type = "structure",
-    members = {
-        inlineTemplateBody = schema.new({
-            id = id.from(_N, "VoiceParameters", "inlineTemplateBody"),
-            type = "string",
-            name = "inlineTemplateBody",
-            target_id = prelude.String.id,
-        }),
-        languageCode = schema.new({
-            id = id.from(_N, "VoiceParameters", "languageCode"),
-            type = "string",
-            name = "languageCode",
-            target_id = prelude.String.id,
-        }),
-        voiceId = schema.new({
-            id = id.from(_N, "VoiceParameters", "voiceId"),
-            type = "string",
-            name = "voiceId",
-            target_id = prelude.String.id,
-        }),
-        voiceMessageBodyTextType = schema.new({
-            id = id.from(_N, "VoiceParameters", "voiceMessageBodyTextType"),
-            type = "string",
-            name = "voiceMessageBodyTextType",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.WhatsAppParameters = schema.new({
-    id = id.from(_N, "WhatsAppParameters"),
-    type = "structure",
-    members = {
-        whatsAppTemplateName = schema.new({
-            id = id.from(_N, "WhatsAppParameters", "whatsAppTemplateName"),
-            type = "string",
-            name = "whatsAppTemplateName",
-            target_id = prelude.String.id,
-        }),
-        languageCode = schema.new({
-            id = id.from(_N, "WhatsAppParameters", "languageCode"),
-            type = "string",
-            name = "languageCode",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.ChannelParameters = schema.new({
-    id = id.from(_N, "ChannelParameters"),
-    type = "structure",
-    members = {
-        text = schema.new({
-            id = id.from(_N, "ChannelParameters", "text"),
-            type = "structure",
-            name = "text",
-            target_id = id.from(_N, "TextParameters"),
-            target = M.TextParameters,
-        }),
-        voice = schema.new({
-            id = id.from(_N, "ChannelParameters", "voice"),
-            type = "structure",
-            name = "voice",
-            target_id = id.from(_N, "VoiceParameters"),
-            target = M.VoiceParameters,
-        }),
-        notify = schema.new({
-            id = id.from(_N, "ChannelParameters", "notify"),
-            type = "structure",
-            name = "notify",
-            target_id = id.from(_N, "NotifyParameters"),
-            target = M.NotifyParameters,
-        }),
-        whatsApp = schema.new({
-            id = id.from(_N, "ChannelParameters", "whatsApp"),
-            type = "structure",
-            name = "whatsApp",
-            target_id = id.from(_N, "WhatsAppParameters"),
-            target = M.WhatsAppParameters,
-        }),
-    },
-})
-
-M.CodeConfigurationParameters = schema.new({
-    id = id.from(_N, "CodeConfigurationParameters"),
-    type = "structure",
-    members = {
-        codeType = schema.new({
-            id = id.from(_N, "CodeConfigurationParameters", "codeType"),
-            type = "string",
-            name = "codeType",
-            target_id = prelude.String.id,
-        }),
-        codeLength = schema.new({
-            id = id.from(_N, "CodeConfigurationParameters", "codeLength"),
-            type = "integer",
-            name = "codeLength",
-            target_id = prelude.Integer.id,
-        }),
-        validityPeriodMinutes = schema.new({
-            id = id.from(_N, "CodeConfigurationParameters", "validityPeriodMinutes"),
-            type = "integer",
-            name = "validityPeriodMinutes",
-            target_id = prelude.Integer.id,
-        }),
-        maxAttempts = schema.new({
-            id = id.from(_N, "CodeConfigurationParameters", "maxAttempts"),
-            type = "integer",
-            name = "maxAttempts",
-            target_id = prelude.Integer.id,
-        }),
-    },
-})
-
-M.ConflictException = schema.new({
-    id = id.from(_N, "ConflictException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ConflictException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceId = schema.new({
-            id = id.from(_N, "ConflictException", "resourceId"),
-            type = "string",
-            name = "resourceId",
-            target_id = prelude.String.id,
-        }),
-        resourceType = schema.new({
-            id = id.from(_N, "ConflictException", "resourceType"),
-            type = "string",
-            name = "resourceType",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.Tag = schema.new({
-    id = id.from(_N, "Tag"),
-    type = "structure",
-    members = {
-        key = schema.new({
-            id = id.from(_N, "Tag", "key"),
-            type = "string",
-            name = "key",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        value = schema.new({
-            id = id.from(_N, "Tag", "value"),
-            type = "string",
-            name = "value",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
 M.CreateBrandProfileInput = schema.new({
     id = id.from(_N, "CreateBrandProfileInput"),
     type = "structure",
@@ -597,114 +968,6 @@ M.CreateBrandProfileOutput = schema.new({
     },
 })
 
-M.InternalServerException = schema.new({
-    id = id.from(_N, "InternalServerException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "server" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InternalServerException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.ServiceQuotaExceededException = schema.new({
-    id = id.from(_N, "ServiceQuotaExceededException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.ThrottlingException = schema.new({
-    id = id.from(_N, "ThrottlingException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ThrottlingException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.ValidationExceptionField = schema.new({
-    id = id.from(_N, "ValidationExceptionField"),
-    type = "structure",
-    members = {
-        path = schema.new({
-            id = id.from(_N, "ValidationExceptionField", "path"),
-            type = "string",
-            name = "path",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        message = schema.new({
-            id = id.from(_N, "ValidationExceptionField", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.ValidationException = schema.new({
-    id = id.from(_N, "ValidationException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ValidationException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        fieldList = schema.new({
-            id = id.from(_N, "ValidationException", "fieldList"),
-            type = "list",
-            name = "fieldList",
-            target_id = prelude.Document.id,
-            list_member = M.ValidationExceptionField,
-        }),
-    },
-})
-
 M.CreateBrandProfileAttributesInput = schema.new({
     id = id.from(_N, "CreateBrandProfileAttributesInput"),
     type = "structure",
@@ -754,37 +1017,6 @@ M.CreateBrandProfileAttributesOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
-        }),
-    },
-})
-
-M.ResourceNotFoundException = schema.new({
-    id = id.from(_N, "ResourceNotFoundException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceId = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "resourceId"),
-            type = "string",
-            name = "resourceId",
-            target_id = prelude.String.id,
-        }),
-        resourceType = schema.new({
-            id = id.from(_N, "ResourceNotFoundException", "resourceType"),
-            type = "string",
-            name = "resourceType",
-            target_id = prelude.String.id,
         }),
     },
 })
@@ -871,150 +1103,6 @@ M.CreateBrandProfileFromRegistrationOutput = schema.new({
             name = "results",
             target_id = prelude.Document.id,
             list_member = M.JobResult,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.CreateNotifyCodeConfigurationInput = schema.new({
-    id = id.from(_N, "CreateNotifyCodeConfigurationInput"),
-    type = "structure",
-    members = {
-        notifyCodeConfigurationName = schema.new({
-            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "notifyCodeConfigurationName"),
-            type = "string",
-            name = "notifyCodeConfigurationName",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        codeConfigurationParameters = schema.new({
-            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "codeConfigurationParameters"),
-            type = "structure",
-            name = "codeConfigurationParameters",
-            target_id = id.from(_N, "CodeConfigurationParameters"),
-            target = M.CodeConfigurationParameters,
-        }),
-        channelParameters = schema.new({
-            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "channelParameters"),
-            type = "structure",
-            name = "channelParameters",
-            target_id = id.from(_N, "ChannelParameters"),
-            target = M.ChannelParameters,
-        }),
-        deletionProtectionEnabled = schema.new({
-            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "deletionProtectionEnabled"),
-            type = "boolean",
-            name = "deletionProtectionEnabled",
-            target_id = prelude.Boolean.id,
-        }),
-        clientToken = schema.new({
-            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "clientToken"),
-            type = "string",
-            name = "clientToken",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.IDEMPOTENCY_TOKEN] = {},
-            },
-        }),
-        tags = schema.new({
-            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "tags"),
-            type = "list",
-            name = "tags",
-            target_id = prelude.Document.id,
-            list_member = M.Tag,
-        }),
-    },
-})
-
-M.NotifyCodeConfiguration = schema.new({
-    id = id.from(_N, "NotifyCodeConfiguration"),
-    type = "structure",
-    members = {
-        notifyCodeConfigurationId = schema.new({
-            id = id.from(_N, "NotifyCodeConfiguration", "notifyCodeConfigurationId"),
-            type = "string",
-            name = "notifyCodeConfigurationId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        notifyCodeConfigurationArn = schema.new({
-            id = id.from(_N, "NotifyCodeConfiguration", "notifyCodeConfigurationArn"),
-            type = "string",
-            name = "notifyCodeConfigurationArn",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        notifyCodeConfigurationName = schema.new({
-            id = id.from(_N, "NotifyCodeConfiguration", "notifyCodeConfigurationName"),
-            type = "string",
-            name = "notifyCodeConfigurationName",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        codeConfigurationParameters = schema.new({
-            id = id.from(_N, "NotifyCodeConfiguration", "codeConfigurationParameters"),
-            type = "structure",
-            name = "codeConfigurationParameters",
-            target_id = id.from(_N, "CodeConfigurationParameters"),
-            target = M.CodeConfigurationParameters,
-        }),
-        channelParameters = schema.new({
-            id = id.from(_N, "NotifyCodeConfiguration", "channelParameters"),
-            type = "structure",
-            name = "channelParameters",
-            target_id = id.from(_N, "ChannelParameters"),
-            target = M.ChannelParameters,
-        }),
-        deletionProtectionEnabled = schema.new({
-            id = id.from(_N, "NotifyCodeConfiguration", "deletionProtectionEnabled"),
-            type = "boolean",
-            name = "deletionProtectionEnabled",
-            target_id = prelude.Boolean.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        createdAt = schema.new({
-            id = id.from(_N, "NotifyCodeConfiguration", "createdAt"),
-            type = "timestamp",
-            name = "createdAt",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        updatedAt = schema.new({
-            id = id.from(_N, "NotifyCodeConfiguration", "updatedAt"),
-            type = "timestamp",
-            name = "updatedAt",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.CreateNotifyCodeConfigurationOutput = schema.new({
-    id = id.from(_N, "CreateNotifyCodeConfigurationOutput"),
-    type = "structure",
-    members = {
-        notifyCodeConfiguration = schema.new({
-            id = id.from(_N, "CreateNotifyCodeConfigurationOutput", "notifyCodeConfiguration"),
-            type = "structure",
-            name = "notifyCodeConfiguration",
-            target_id = id.from(_N, "NotifyCodeConfiguration"),
-            target = M.NotifyCodeConfiguration,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -1173,28 +1261,6 @@ M.DeleteBrandProfileAttributeOutput = schema.new({
             },
         }),
     },
-})
-
-M.DeleteNotifyCodeConfigurationInput = schema.new({
-    id = id.from(_N, "DeleteNotifyCodeConfigurationInput"),
-    type = "structure",
-    members = {
-        notifyCodeConfigurationId = schema.new({
-            id = id.from(_N, "DeleteNotifyCodeConfigurationInput", "notifyCodeConfigurationId"),
-            type = "string",
-            name = "notifyCodeConfigurationId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-    },
-})
-
-M.DeleteNotifyCodeConfigurationOutput = schema.new({
-    id = id.from(_N, "DeleteNotifyCodeConfigurationOutput"),
-    type = "structure",
 })
 
 M.GetBrandProfileInput = schema.new({
@@ -1390,168 +1456,6 @@ M.GetBrandProfileAttributeOutput = schema.new({
     },
 })
 
-M.GetJobInput = schema.new({
-    id = id.from(_N, "GetJobInput"),
-    type = "structure",
-    members = {
-        jobId = schema.new({
-            id = id.from(_N, "GetJobInput", "jobId"),
-            type = "string",
-            name = "jobId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-    },
-})
-
-M.JobResource = schema.new({
-    id = id.from(_N, "JobResource"),
-    type = "structure",
-    members = {
-        resourceType = schema.new({
-            id = id.from(_N, "JobResource", "resourceType"),
-            type = "string",
-            name = "resourceType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceId = schema.new({
-            id = id.from(_N, "JobResource", "resourceId"),
-            type = "string",
-            name = "resourceId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        resourceArn = schema.new({
-            id = id.from(_N, "JobResource", "resourceArn"),
-            type = "string",
-            name = "resourceArn",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.GetJobOutput = schema.new({
-    id = id.from(_N, "Job"),
-    type = "structure",
-    members = {
-        jobId = schema.new({
-            id = id.from(_N, "GetJobOutput", "jobId"),
-            type = "string",
-            name = "jobId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        status = schema.new({
-            id = id.from(_N, "GetJobOutput", "status"),
-            type = "string",
-            name = "status",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        operationType = schema.new({
-            id = id.from(_N, "GetJobOutput", "operationType"),
-            type = "string",
-            name = "operationType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        createdAt = schema.new({
-            id = id.from(_N, "GetJobOutput", "createdAt"),
-            type = "timestamp",
-            name = "createdAt",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        updatedAt = schema.new({
-            id = id.from(_N, "GetJobOutput", "updatedAt"),
-            type = "timestamp",
-            name = "updatedAt",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        brandProfileId = schema.new({
-            id = id.from(_N, "GetJobOutput", "brandProfileId"),
-            type = "string",
-            name = "brandProfileId",
-            target_id = prelude.String.id,
-        }),
-        errorCode = schema.new({
-            id = id.from(_N, "GetJobOutput", "errorCode"),
-            type = "string",
-            name = "errorCode",
-            target_id = prelude.String.id,
-        }),
-        errorMessage = schema.new({
-            id = id.from(_N, "GetJobOutput", "errorMessage"),
-            type = "string",
-            name = "errorMessage",
-            target_id = prelude.String.id,
-        }),
-        resources = schema.new({
-            id = id.from(_N, "GetJobOutput", "resources"),
-            type = "list",
-            name = "resources",
-            target_id = prelude.Document.id,
-            list_member = M.JobResource,
-        }),
-    },
-})
-
-M.GetNotifyCodeConfigurationInput = schema.new({
-    id = id.from(_N, "GetNotifyCodeConfigurationInput"),
-    type = "structure",
-    members = {
-        notifyCodeConfigurationId = schema.new({
-            id = id.from(_N, "GetNotifyCodeConfigurationInput", "notifyCodeConfigurationId"),
-            type = "string",
-            name = "notifyCodeConfigurationId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-    },
-})
-
-M.GetNotifyCodeConfigurationOutput = schema.new({
-    id = id.from(_N, "GetNotifyCodeConfigurationOutput"),
-    type = "structure",
-    members = {
-        notifyCodeConfiguration = schema.new({
-            id = id.from(_N, "GetNotifyCodeConfigurationOutput", "notifyCodeConfiguration"),
-            type = "structure",
-            name = "notifyCodeConfiguration",
-            target_id = id.from(_N, "NotifyCodeConfiguration"),
-            target = M.NotifyCodeConfiguration,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
 M.ListBrandProfileAttributesInput = schema.new({
     id = id.from(_N, "ListBrandProfileAttributesInput"),
     type = "structure",
@@ -1658,206 +1562,6 @@ M.ListBrandProfilesOutput = schema.new({
     },
 })
 
-M.ListJobsInput = schema.new({
-    id = id.from(_N, "ListJobsInput"),
-    type = "structure",
-    members = {
-        maxResults = schema.new({
-            id = id.from(_N, "ListJobsInput", "maxResults"),
-            type = "integer",
-            name = "maxResults",
-            target_id = prelude.Integer.id,
-            traits = {
-                [traits.HTTP_QUERY] = { name = "maxResults" },
-            },
-        }),
-        nextToken = schema.new({
-            id = id.from(_N, "ListJobsInput", "nextToken"),
-            type = "string",
-            name = "nextToken",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.HTTP_QUERY] = { name = "nextToken" },
-            },
-        }),
-        status = schema.new({
-            id = id.from(_N, "ListJobsInput", "status"),
-            type = "string",
-            name = "status",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.HTTP_QUERY] = { name = "status" },
-            },
-        }),
-        brandProfileId = schema.new({
-            id = id.from(_N, "ListJobsInput", "brandProfileId"),
-            type = "string",
-            name = "brandProfileId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.HTTP_QUERY] = { name = "brandProfileId" },
-            },
-        }),
-        operationType = schema.new({
-            id = id.from(_N, "ListJobsInput", "operationType"),
-            type = "string",
-            name = "operationType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.HTTP_QUERY] = { name = "operationType" },
-            },
-        }),
-    },
-})
-
-M.JobSummary = schema.new({
-    id = id.from(_N, "JobSummary"),
-    type = "structure",
-    members = {
-        jobId = schema.new({
-            id = id.from(_N, "JobSummary", "jobId"),
-            type = "string",
-            name = "jobId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        status = schema.new({
-            id = id.from(_N, "JobSummary", "status"),
-            type = "string",
-            name = "status",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        operationType = schema.new({
-            id = id.from(_N, "JobSummary", "operationType"),
-            type = "string",
-            name = "operationType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        createdAt = schema.new({
-            id = id.from(_N, "JobSummary", "createdAt"),
-            type = "timestamp",
-            name = "createdAt",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        updatedAt = schema.new({
-            id = id.from(_N, "JobSummary", "updatedAt"),
-            type = "timestamp",
-            name = "updatedAt",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        brandProfileId = schema.new({
-            id = id.from(_N, "JobSummary", "brandProfileId"),
-            type = "string",
-            name = "brandProfileId",
-            target_id = prelude.String.id,
-        }),
-        errorCode = schema.new({
-            id = id.from(_N, "JobSummary", "errorCode"),
-            type = "string",
-            name = "errorCode",
-            target_id = prelude.String.id,
-        }),
-        errorMessage = schema.new({
-            id = id.from(_N, "JobSummary", "errorMessage"),
-            type = "string",
-            name = "errorMessage",
-            target_id = prelude.String.id,
-        }),
-        resources = schema.new({
-            id = id.from(_N, "JobSummary", "resources"),
-            type = "list",
-            name = "resources",
-            target_id = prelude.Document.id,
-            list_member = M.JobResource,
-        }),
-    },
-})
-
-M.ListJobsOutput = schema.new({
-    id = id.from(_N, "ListJobsOutput"),
-    type = "structure",
-    members = {
-        jobs = schema.new({
-            id = id.from(_N, "ListJobsOutput", "jobs"),
-            type = "list",
-            name = "jobs",
-            target_id = prelude.Document.id,
-            list_member = M.JobSummary,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        nextToken = schema.new({
-            id = id.from(_N, "ListJobsOutput", "nextToken"),
-            type = "string",
-            name = "nextToken",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.ListNotifyCodeConfigurationsInput = schema.new({
-    id = id.from(_N, "ListNotifyCodeConfigurationsInput"),
-    type = "structure",
-    members = {
-        maxResults = schema.new({
-            id = id.from(_N, "ListNotifyCodeConfigurationsInput", "maxResults"),
-            type = "integer",
-            name = "maxResults",
-            target_id = prelude.Integer.id,
-            traits = {
-                [traits.HTTP_QUERY] = { name = "maxResults" },
-            },
-        }),
-        nextToken = schema.new({
-            id = id.from(_N, "ListNotifyCodeConfigurationsInput", "nextToken"),
-            type = "string",
-            name = "nextToken",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.HTTP_QUERY] = { name = "nextToken" },
-            },
-        }),
-    },
-})
-
-M.ListNotifyCodeConfigurationsOutput = schema.new({
-    id = id.from(_N, "ListNotifyCodeConfigurationsOutput"),
-    type = "structure",
-    members = {
-        notifyCodeConfigurations = schema.new({
-            id = id.from(_N, "ListNotifyCodeConfigurationsOutput", "notifyCodeConfigurations"),
-            type = "list",
-            name = "notifyCodeConfigurations",
-            target_id = prelude.Document.id,
-            list_member = M.NotifyCodeConfiguration,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        nextToken = schema.new({
-            id = id.from(_N, "ListNotifyCodeConfigurationsOutput", "nextToken"),
-            type = "string",
-            name = "nextToken",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.ListRegistrationsFromBrandProfileInput = schema.new({
     id = id.from(_N, "ListRegistrationsFromBrandProfileInput"),
     type = "structure",
@@ -1957,201 +1661,6 @@ M.ListRegistrationsFromBrandProfileOutput = schema.new({
             target_id = prelude.String.id,
         }),
     },
-})
-
-M.ListTagsForResourceInput = schema.new({
-    id = id.from(_N, "ListTagsForResourceInput"),
-    type = "structure",
-    members = {
-        resourceArn = schema.new({
-            id = id.from(_N, "ListTagsForResourceInput", "resourceArn"),
-            type = "string",
-            name = "resourceArn",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-    },
-})
-
-M.ListTagsForResourceOutput = schema.new({
-    id = id.from(_N, "ListTagsForResourceOutput"),
-    type = "structure",
-    members = {
-        tags = schema.new({
-            id = id.from(_N, "ListTagsForResourceOutput", "tags"),
-            type = "list",
-            name = "tags",
-            target_id = prelude.Document.id,
-            list_member = M.Tag,
-        }),
-    },
-})
-
-M.SendNotifyCodeVerificationInput = schema.new({
-    id = id.from(_N, "SendNotifyCodeVerificationInput"),
-    type = "structure",
-    members = {
-        channel = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationInput", "channel"),
-            type = "string",
-            name = "channel",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        destinationIdentity = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationInput", "destinationIdentity"),
-            type = "string",
-            name = "destinationIdentity",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        originationIdentity = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationInput", "originationIdentity"),
-            type = "string",
-            name = "originationIdentity",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        notifyCodeConfiguration = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationInput", "notifyCodeConfiguration"),
-            type = "string",
-            name = "notifyCodeConfiguration",
-            target_id = prelude.String.id,
-        }),
-        overrideChannelParameters = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationInput", "overrideChannelParameters"),
-            type = "structure",
-            name = "overrideChannelParameters",
-            target_id = id.from(_N, "ChannelParameters"),
-            target = M.ChannelParameters,
-        }),
-        overrideCodeConfigurationParameters = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationInput", "overrideCodeConfigurationParameters"),
-            type = "structure",
-            name = "overrideCodeConfigurationParameters",
-            target_id = id.from(_N, "CodeConfigurationParameters"),
-            target = M.CodeConfigurationParameters,
-        }),
-        configurationSetName = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationInput", "configurationSetName"),
-            type = "string",
-            name = "configurationSetName",
-            target_id = prelude.String.id,
-        }),
-        context = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationInput", "context"),
-            type = "map",
-            name = "context",
-            target_id = prelude.Document.id,
-            map_key = prelude.String,
-            map_value = prelude.String,
-        }),
-        referenceId = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationInput", "referenceId"),
-            type = "string",
-            name = "referenceId",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.SendNotifyCodeVerificationOutput = schema.new({
-    id = id.from(_N, "SendNotifyCodeVerificationOutput"),
-    type = "structure",
-    members = {
-        verificationId = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationOutput", "verificationId"),
-            type = "string",
-            name = "verificationId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        messageId = schema.new({
-            id = id.from(_N, "SendNotifyCodeVerificationOutput", "messageId"),
-            type = "string",
-            name = "messageId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.TagResourceInput = schema.new({
-    id = id.from(_N, "TagResourceInput"),
-    type = "structure",
-    members = {
-        resourceArn = schema.new({
-            id = id.from(_N, "TagResourceInput", "resourceArn"),
-            type = "string",
-            name = "resourceArn",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-        tags = schema.new({
-            id = id.from(_N, "TagResourceInput", "tags"),
-            type = "list",
-            name = "tags",
-            target_id = prelude.Document.id,
-            list_member = M.Tag,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.TagResourceOutput = schema.new({
-    id = id.from(_N, "TagResourceOutput"),
-    type = "structure",
-})
-
-M.UntagResourceInput = schema.new({
-    id = id.from(_N, "UntagResourceInput"),
-    type = "structure",
-    members = {
-        resourceArn = schema.new({
-            id = id.from(_N, "UntagResourceInput", "resourceArn"),
-            type = "string",
-            name = "resourceArn",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-        tagKeys = schema.new({
-            id = id.from(_N, "UntagResourceInput", "tagKeys"),
-            type = "list",
-            name = "tagKeys",
-            target_id = prelude.Document.id,
-            list_member = prelude.String,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_QUERY] = { name = "tagKeys" },
-            },
-        }),
-    },
-})
-
-M.UntagResourceOutput = schema.new({
-    id = id.from(_N, "UntagResourceOutput"),
-    type = "structure",
 })
 
 M.UpdateBrandProfileInput = schema.new({
@@ -2441,6 +1950,878 @@ M.UpdateBrandProfileFromRegistrationOutput = schema.new({
     },
 })
 
+M.UpdateRegistrationsFromBrandProfileInput = schema.new({
+    id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput"),
+    type = "structure",
+    members = {
+        brandProfileId = schema.new({
+            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "brandProfileId"),
+            type = "string",
+            name = "brandProfileId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        registrationIds = schema.new({
+            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "registrationIds"),
+            type = "list",
+            name = "registrationIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        smartMatch = schema.new({
+            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "smartMatch"),
+            type = "boolean",
+            name = "smartMatch",
+            target_id = prelude.Boolean.id,
+        }),
+        onAttributeConflict = schema.new({
+            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "onAttributeConflict"),
+            type = "string",
+            name = "onAttributeConflict",
+            target_id = prelude.String.id,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateRegistrationsFromBrandProfileOutput = schema.new({
+    id = id.from(_N, "UpdateRegistrationsFromBrandProfileOutput"),
+    type = "structure",
+    members = {
+        results = schema.new({
+            id = id.from(_N, "UpdateRegistrationsFromBrandProfileOutput", "results"),
+            type = "list",
+            name = "results",
+            target_id = prelude.Document.id,
+            list_member = M.JobResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.NotifyParameters = schema.new({
+    id = id.from(_N, "NotifyParameters"),
+    type = "structure",
+    members = {
+        notifyTemplateId = schema.new({
+            id = id.from(_N, "NotifyParameters", "notifyTemplateId"),
+            type = "string",
+            name = "notifyTemplateId",
+            target_id = prelude.String.id,
+        }),
+        voiceId = schema.new({
+            id = id.from(_N, "NotifyParameters", "voiceId"),
+            type = "string",
+            name = "voiceId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.TextParameters = schema.new({
+    id = id.from(_N, "TextParameters"),
+    type = "structure",
+    members = {
+        inlineTemplateBody = schema.new({
+            id = id.from(_N, "TextParameters", "inlineTemplateBody"),
+            type = "string",
+            name = "inlineTemplateBody",
+            target_id = prelude.String.id,
+        }),
+        destinationCountryParameters = schema.new({
+            id = id.from(_N, "TextParameters", "destinationCountryParameters"),
+            type = "map",
+            name = "destinationCountryParameters",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.VoiceParameters = schema.new({
+    id = id.from(_N, "VoiceParameters"),
+    type = "structure",
+    members = {
+        inlineTemplateBody = schema.new({
+            id = id.from(_N, "VoiceParameters", "inlineTemplateBody"),
+            type = "string",
+            name = "inlineTemplateBody",
+            target_id = prelude.String.id,
+        }),
+        languageCode = schema.new({
+            id = id.from(_N, "VoiceParameters", "languageCode"),
+            type = "string",
+            name = "languageCode",
+            target_id = prelude.String.id,
+        }),
+        voiceId = schema.new({
+            id = id.from(_N, "VoiceParameters", "voiceId"),
+            type = "string",
+            name = "voiceId",
+            target_id = prelude.String.id,
+        }),
+        voiceMessageBodyTextType = schema.new({
+            id = id.from(_N, "VoiceParameters", "voiceMessageBodyTextType"),
+            type = "string",
+            name = "voiceMessageBodyTextType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.WhatsAppParameters = schema.new({
+    id = id.from(_N, "WhatsAppParameters"),
+    type = "structure",
+    members = {
+        whatsAppTemplateName = schema.new({
+            id = id.from(_N, "WhatsAppParameters", "whatsAppTemplateName"),
+            type = "string",
+            name = "whatsAppTemplateName",
+            target_id = prelude.String.id,
+        }),
+        languageCode = schema.new({
+            id = id.from(_N, "WhatsAppParameters", "languageCode"),
+            type = "string",
+            name = "languageCode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ChannelParameters = schema.new({
+    id = id.from(_N, "ChannelParameters"),
+    type = "structure",
+    members = {
+        text = schema.new({
+            id = id.from(_N, "ChannelParameters", "text"),
+            type = "structure",
+            name = "text",
+            target_id = id.from(_N, "TextParameters"),
+            target = M.TextParameters,
+        }),
+        voice = schema.new({
+            id = id.from(_N, "ChannelParameters", "voice"),
+            type = "structure",
+            name = "voice",
+            target_id = id.from(_N, "VoiceParameters"),
+            target = M.VoiceParameters,
+        }),
+        notify = schema.new({
+            id = id.from(_N, "ChannelParameters", "notify"),
+            type = "structure",
+            name = "notify",
+            target_id = id.from(_N, "NotifyParameters"),
+            target = M.NotifyParameters,
+        }),
+        whatsApp = schema.new({
+            id = id.from(_N, "ChannelParameters", "whatsApp"),
+            type = "structure",
+            name = "whatsApp",
+            target_id = id.from(_N, "WhatsAppParameters"),
+            target = M.WhatsAppParameters,
+        }),
+    },
+})
+
+M.CodeConfigurationParameters = schema.new({
+    id = id.from(_N, "CodeConfigurationParameters"),
+    type = "structure",
+    members = {
+        codeType = schema.new({
+            id = id.from(_N, "CodeConfigurationParameters", "codeType"),
+            type = "string",
+            name = "codeType",
+            target_id = prelude.String.id,
+        }),
+        codeLength = schema.new({
+            id = id.from(_N, "CodeConfigurationParameters", "codeLength"),
+            type = "integer",
+            name = "codeLength",
+            target_id = prelude.Integer.id,
+        }),
+        validityPeriodMinutes = schema.new({
+            id = id.from(_N, "CodeConfigurationParameters", "validityPeriodMinutes"),
+            type = "integer",
+            name = "validityPeriodMinutes",
+            target_id = prelude.Integer.id,
+        }),
+        maxAttempts = schema.new({
+            id = id.from(_N, "CodeConfigurationParameters", "maxAttempts"),
+            type = "integer",
+            name = "maxAttempts",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.CreateNotifyCodeConfigurationInput = schema.new({
+    id = id.from(_N, "CreateNotifyCodeConfigurationInput"),
+    type = "structure",
+    members = {
+        notifyCodeConfigurationName = schema.new({
+            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "notifyCodeConfigurationName"),
+            type = "string",
+            name = "notifyCodeConfigurationName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        codeConfigurationParameters = schema.new({
+            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "codeConfigurationParameters"),
+            type = "structure",
+            name = "codeConfigurationParameters",
+            target_id = id.from(_N, "CodeConfigurationParameters"),
+            target = M.CodeConfigurationParameters,
+        }),
+        channelParameters = schema.new({
+            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "channelParameters"),
+            type = "structure",
+            name = "channelParameters",
+            target_id = id.from(_N, "ChannelParameters"),
+            target = M.ChannelParameters,
+        }),
+        deletionProtectionEnabled = schema.new({
+            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "deletionProtectionEnabled"),
+            type = "boolean",
+            name = "deletionProtectionEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateNotifyCodeConfigurationInput", "tags"),
+            type = "list",
+            name = "tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.NotifyCodeConfiguration = schema.new({
+    id = id.from(_N, "NotifyCodeConfiguration"),
+    type = "structure",
+    members = {
+        notifyCodeConfigurationId = schema.new({
+            id = id.from(_N, "NotifyCodeConfiguration", "notifyCodeConfigurationId"),
+            type = "string",
+            name = "notifyCodeConfigurationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        notifyCodeConfigurationArn = schema.new({
+            id = id.from(_N, "NotifyCodeConfiguration", "notifyCodeConfigurationArn"),
+            type = "string",
+            name = "notifyCodeConfigurationArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        notifyCodeConfigurationName = schema.new({
+            id = id.from(_N, "NotifyCodeConfiguration", "notifyCodeConfigurationName"),
+            type = "string",
+            name = "notifyCodeConfigurationName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        codeConfigurationParameters = schema.new({
+            id = id.from(_N, "NotifyCodeConfiguration", "codeConfigurationParameters"),
+            type = "structure",
+            name = "codeConfigurationParameters",
+            target_id = id.from(_N, "CodeConfigurationParameters"),
+            target = M.CodeConfigurationParameters,
+        }),
+        channelParameters = schema.new({
+            id = id.from(_N, "NotifyCodeConfiguration", "channelParameters"),
+            type = "structure",
+            name = "channelParameters",
+            target_id = id.from(_N, "ChannelParameters"),
+            target = M.ChannelParameters,
+        }),
+        deletionProtectionEnabled = schema.new({
+            id = id.from(_N, "NotifyCodeConfiguration", "deletionProtectionEnabled"),
+            type = "boolean",
+            name = "deletionProtectionEnabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "NotifyCodeConfiguration", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "NotifyCodeConfiguration", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateNotifyCodeConfigurationOutput = schema.new({
+    id = id.from(_N, "CreateNotifyCodeConfigurationOutput"),
+    type = "structure",
+    members = {
+        notifyCodeConfiguration = schema.new({
+            id = id.from(_N, "CreateNotifyCodeConfigurationOutput", "notifyCodeConfiguration"),
+            type = "structure",
+            name = "notifyCodeConfiguration",
+            target_id = id.from(_N, "NotifyCodeConfiguration"),
+            target = M.NotifyCodeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteNotifyCodeConfigurationInput = schema.new({
+    id = id.from(_N, "DeleteNotifyCodeConfigurationInput"),
+    type = "structure",
+    members = {
+        notifyCodeConfigurationId = schema.new({
+            id = id.from(_N, "DeleteNotifyCodeConfigurationInput", "notifyCodeConfigurationId"),
+            type = "string",
+            name = "notifyCodeConfigurationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteNotifyCodeConfigurationOutput = schema.new({
+    id = id.from(_N, "DeleteNotifyCodeConfigurationOutput"),
+    type = "structure",
+})
+
+M.GetAgreementInput = schema.new({
+    id = id.from(_N, "GetAgreementInput"),
+    type = "structure",
+    members = {
+        agreementName = schema.new({
+            id = id.from(_N, "GetAgreementInput", "agreementName"),
+            type = "string",
+            name = "agreementName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        agreementVersion = schema.new({
+            id = id.from(_N, "GetAgreementInput", "agreementVersion"),
+            type = "string",
+            name = "agreementVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "agreementVersion" },
+            },
+        }),
+    },
+})
+
+M.GetAgreementOutput = schema.new({
+    id = id.from(_N, "GetAgreementOutput"),
+    type = "structure",
+    members = {
+        agreement = schema.new({
+            id = id.from(_N, "GetAgreementOutput", "agreement"),
+            type = "structure",
+            name = "agreement",
+            target_id = id.from(_N, "Agreement"),
+            target = M.Agreement,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetJobInput = schema.new({
+    id = id.from(_N, "GetJobInput"),
+    type = "structure",
+    members = {
+        jobId = schema.new({
+            id = id.from(_N, "GetJobInput", "jobId"),
+            type = "string",
+            name = "jobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.JobResource = schema.new({
+    id = id.from(_N, "JobResource"),
+    type = "structure",
+    members = {
+        resourceType = schema.new({
+            id = id.from(_N, "JobResource", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceId = schema.new({
+            id = id.from(_N, "JobResource", "resourceId"),
+            type = "string",
+            name = "resourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceArn = schema.new({
+            id = id.from(_N, "JobResource", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetJobOutput = schema.new({
+    id = id.from(_N, "Job"),
+    type = "structure",
+    members = {
+        jobId = schema.new({
+            id = id.from(_N, "GetJobOutput", "jobId"),
+            type = "string",
+            name = "jobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "GetJobOutput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        operationType = schema.new({
+            id = id.from(_N, "GetJobOutput", "operationType"),
+            type = "string",
+            name = "operationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "GetJobOutput", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "GetJobOutput", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        brandProfileId = schema.new({
+            id = id.from(_N, "GetJobOutput", "brandProfileId"),
+            type = "string",
+            name = "brandProfileId",
+            target_id = prelude.String.id,
+        }),
+        errorCode = schema.new({
+            id = id.from(_N, "GetJobOutput", "errorCode"),
+            type = "string",
+            name = "errorCode",
+            target_id = prelude.String.id,
+        }),
+        errorMessage = schema.new({
+            id = id.from(_N, "GetJobOutput", "errorMessage"),
+            type = "string",
+            name = "errorMessage",
+            target_id = prelude.String.id,
+        }),
+        resources = schema.new({
+            id = id.from(_N, "GetJobOutput", "resources"),
+            type = "list",
+            name = "resources",
+            target_id = prelude.Document.id,
+            list_member = M.JobResource,
+        }),
+    },
+})
+
+M.ListAgreementsInput = schema.new({
+    id = id.from(_N, "ListAgreementsInput"),
+    type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListAgreementsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgreementsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+        filters = schema.new({
+            id = id.from(_N, "ListAgreementsInput", "filters"),
+            type = "list",
+            name = "filters",
+            target_id = prelude.Document.id,
+            list_member = M.Filter,
+        }),
+    },
+})
+
+M.ListAgreementsOutput = schema.new({
+    id = id.from(_N, "ListAgreementsOutput"),
+    type = "structure",
+    members = {
+        agreements = schema.new({
+            id = id.from(_N, "ListAgreementsOutput", "agreements"),
+            type = "list",
+            name = "agreements",
+            target_id = prelude.Document.id,
+            list_member = M.Agreement,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListAgreementsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListJobsInput = schema.new({
+    id = id.from(_N, "ListJobsInput"),
+    type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListJobsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListJobsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "ListJobsInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "status" },
+            },
+        }),
+        brandProfileId = schema.new({
+            id = id.from(_N, "ListJobsInput", "brandProfileId"),
+            type = "string",
+            name = "brandProfileId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "brandProfileId" },
+            },
+        }),
+        operationType = schema.new({
+            id = id.from(_N, "ListJobsInput", "operationType"),
+            type = "string",
+            name = "operationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "operationType" },
+            },
+        }),
+    },
+})
+
+M.JobSummary = schema.new({
+    id = id.from(_N, "JobSummary"),
+    type = "structure",
+    members = {
+        jobId = schema.new({
+            id = id.from(_N, "JobSummary", "jobId"),
+            type = "string",
+            name = "jobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "JobSummary", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        operationType = schema.new({
+            id = id.from(_N, "JobSummary", "operationType"),
+            type = "string",
+            name = "operationType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "JobSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "JobSummary", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        brandProfileId = schema.new({
+            id = id.from(_N, "JobSummary", "brandProfileId"),
+            type = "string",
+            name = "brandProfileId",
+            target_id = prelude.String.id,
+        }),
+        errorCode = schema.new({
+            id = id.from(_N, "JobSummary", "errorCode"),
+            type = "string",
+            name = "errorCode",
+            target_id = prelude.String.id,
+        }),
+        errorMessage = schema.new({
+            id = id.from(_N, "JobSummary", "errorMessage"),
+            type = "string",
+            name = "errorMessage",
+            target_id = prelude.String.id,
+        }),
+        resources = schema.new({
+            id = id.from(_N, "JobSummary", "resources"),
+            type = "list",
+            name = "resources",
+            target_id = prelude.Document.id,
+            list_member = M.JobResource,
+        }),
+    },
+})
+
+M.ListJobsOutput = schema.new({
+    id = id.from(_N, "ListJobsOutput"),
+    type = "structure",
+    members = {
+        jobs = schema.new({
+            id = id.from(_N, "ListJobsOutput", "jobs"),
+            type = "list",
+            name = "jobs",
+            target_id = prelude.Document.id,
+            list_member = M.JobSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListJobsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListTagsForResourceInput = schema.new({
+    id = id.from(_N, "ListTagsForResourceInput"),
+    type = "structure",
+    members = {
+        resourceArn = schema.new({
+            id = id.from(_N, "ListTagsForResourceInput", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.ListTagsForResourceOutput = schema.new({
+    id = id.from(_N, "ListTagsForResourceOutput"),
+    type = "structure",
+    members = {
+        tags = schema.new({
+            id = id.from(_N, "ListTagsForResourceOutput", "tags"),
+            type = "list",
+            name = "tags",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.GetNotifyCodeConfigurationInput = schema.new({
+    id = id.from(_N, "GetNotifyCodeConfigurationInput"),
+    type = "structure",
+    members = {
+        notifyCodeConfigurationId = schema.new({
+            id = id.from(_N, "GetNotifyCodeConfigurationInput", "notifyCodeConfigurationId"),
+            type = "string",
+            name = "notifyCodeConfigurationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetNotifyCodeConfigurationOutput = schema.new({
+    id = id.from(_N, "GetNotifyCodeConfigurationOutput"),
+    type = "structure",
+    members = {
+        notifyCodeConfiguration = schema.new({
+            id = id.from(_N, "GetNotifyCodeConfigurationOutput", "notifyCodeConfiguration"),
+            type = "structure",
+            name = "notifyCodeConfiguration",
+            target_id = id.from(_N, "NotifyCodeConfiguration"),
+            target = M.NotifyCodeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListNotifyCodeConfigurationsInput = schema.new({
+    id = id.from(_N, "ListNotifyCodeConfigurationsInput"),
+    type = "structure",
+    members = {
+        maxResults = schema.new({
+            id = id.from(_N, "ListNotifyCodeConfigurationsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListNotifyCodeConfigurationsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.ListNotifyCodeConfigurationsOutput = schema.new({
+    id = id.from(_N, "ListNotifyCodeConfigurationsOutput"),
+    type = "structure",
+    members = {
+        notifyCodeConfigurations = schema.new({
+            id = id.from(_N, "ListNotifyCodeConfigurationsOutput", "notifyCodeConfigurations"),
+            type = "list",
+            name = "notifyCodeConfigurations",
+            target_id = prelude.Document.id,
+            list_member = M.NotifyCodeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListNotifyCodeConfigurationsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.UpdateNotifyParameters = schema.new({
     id = id.from(_N, "UpdateNotifyParameters"),
     type = "structure",
@@ -2657,69 +3038,168 @@ M.UpdateNotifyCodeConfigurationOutput = schema.new({
     },
 })
 
-M.UpdateRegistrationsFromBrandProfileInput = schema.new({
-    id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput"),
+M.SendNotifyCodeVerificationInput = schema.new({
+    id = id.from(_N, "SendNotifyCodeVerificationInput"),
     type = "structure",
     members = {
-        brandProfileId = schema.new({
-            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "brandProfileId"),
+        channel = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationInput", "channel"),
             type = "string",
-            name = "brandProfileId",
+            name = "channel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        destinationIdentity = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationInput", "destinationIdentity"),
+            type = "string",
+            name = "destinationIdentity",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        originationIdentity = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationInput", "originationIdentity"),
+            type = "string",
+            name = "originationIdentity",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        notifyCodeConfiguration = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationInput", "notifyCodeConfiguration"),
+            type = "string",
+            name = "notifyCodeConfiguration",
+            target_id = prelude.String.id,
+        }),
+        overrideChannelParameters = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationInput", "overrideChannelParameters"),
+            type = "structure",
+            name = "overrideChannelParameters",
+            target_id = id.from(_N, "ChannelParameters"),
+            target = M.ChannelParameters,
+        }),
+        overrideCodeConfigurationParameters = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationInput", "overrideCodeConfigurationParameters"),
+            type = "structure",
+            name = "overrideCodeConfigurationParameters",
+            target_id = id.from(_N, "CodeConfigurationParameters"),
+            target = M.CodeConfigurationParameters,
+        }),
+        configurationSetName = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationInput", "configurationSetName"),
+            type = "string",
+            name = "configurationSetName",
+            target_id = prelude.String.id,
+        }),
+        context = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationInput", "context"),
+            type = "map",
+            name = "context",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        referenceId = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationInput", "referenceId"),
+            type = "string",
+            name = "referenceId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.SendNotifyCodeVerificationOutput = schema.new({
+    id = id.from(_N, "SendNotifyCodeVerificationOutput"),
+    type = "structure",
+    members = {
+        verificationId = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationOutput", "verificationId"),
+            type = "string",
+            name = "verificationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        messageId = schema.new({
+            id = id.from(_N, "SendNotifyCodeVerificationOutput", "messageId"),
+            type = "string",
+            name = "messageId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TagResourceInput = schema.new({
+    id = id.from(_N, "TagResourceInput"),
+    type = "structure",
+    members = {
+        resourceArn = schema.new({
+            id = id.from(_N, "TagResourceInput", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.HTTP_LABEL] = {},
             },
         }),
-        registrationIds = schema.new({
-            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "registrationIds"),
+        tags = schema.new({
+            id = id.from(_N, "TagResourceInput", "tags"),
             type = "list",
-            name = "registrationIds",
+            name = "tags",
             target_id = prelude.Document.id,
-            list_member = prelude.String,
+            list_member = M.Tag,
             traits = {
                 [traits.REQUIRED] = {},
-            },
-        }),
-        smartMatch = schema.new({
-            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "smartMatch"),
-            type = "boolean",
-            name = "smartMatch",
-            target_id = prelude.Boolean.id,
-        }),
-        onAttributeConflict = schema.new({
-            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "onAttributeConflict"),
-            type = "string",
-            name = "onAttributeConflict",
-            target_id = prelude.String.id,
-        }),
-        clientToken = schema.new({
-            id = id.from(_N, "UpdateRegistrationsFromBrandProfileInput", "clientToken"),
-            type = "string",
-            name = "clientToken",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.IDEMPOTENCY_TOKEN] = {},
             },
         }),
     },
 })
 
-M.UpdateRegistrationsFromBrandProfileOutput = schema.new({
-    id = id.from(_N, "UpdateRegistrationsFromBrandProfileOutput"),
+M.TagResourceOutput = schema.new({
+    id = id.from(_N, "TagResourceOutput"),
+    type = "structure",
+})
+
+M.UntagResourceInput = schema.new({
+    id = id.from(_N, "UntagResourceInput"),
     type = "structure",
     members = {
-        results = schema.new({
-            id = id.from(_N, "UpdateRegistrationsFromBrandProfileOutput", "results"),
-            type = "list",
-            name = "results",
-            target_id = prelude.Document.id,
-            list_member = M.JobResult,
+        resourceArn = schema.new({
+            id = id.from(_N, "UntagResourceInput", "resourceArn"),
+            type = "string",
+            name = "resourceArn",
+            target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        tagKeys = schema.new({
+            id = id.from(_N, "UntagResourceInput", "tagKeys"),
+            type = "list",
+            name = "tagKeys",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "tagKeys" },
             },
         }),
     },
+})
+
+M.UntagResourceOutput = schema.new({
+    id = id.from(_N, "UntagResourceOutput"),
+    type = "structure",
 })
 
 M.ValidateNotifyCodeVerificationInput = schema.new({
@@ -2794,6 +3274,18 @@ M.Service = schema.service({
     },
 })
 
+M.CreateAgreementAcceptance = schema.operation({
+    id = id.from("com.amazonaws.endusermessaging", "CreateAgreementAcceptance"),
+    input = M.CreateAgreementAcceptanceInput,
+    output = M.CreateAgreementAcceptanceOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v1/agreement-acceptances" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateBrandProfile = schema.operation({
     id = id.from("com.amazonaws.endusermessaging", "CreateBrandProfile"),
     input = M.CreateBrandProfileInput,
@@ -2854,6 +3346,18 @@ M.CreateRegistrationsFromBrandProfile = schema.operation({
     },
 })
 
+M.DeleteAgreementAcceptance = schema.operation({
+    id = id.from("com.amazonaws.endusermessaging", "DeleteAgreementAcceptance"),
+    input = M.DeleteAgreementAcceptanceInput,
+    output = M.DeleteAgreementAcceptanceOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/v1/agreement-acceptances/{acceptanceId+}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteBrandProfile = schema.operation({
     id = id.from("com.amazonaws.endusermessaging", "DeleteBrandProfile"),
     input = M.DeleteBrandProfileInput,
@@ -2884,6 +3388,30 @@ M.DeleteNotifyCodeConfiguration = schema.operation({
     output = M.DeleteNotifyCodeConfigurationOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/v1/notify-code-configurations/{notifyCodeConfigurationId+}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAgreement = schema.operation({
+    id = id.from("com.amazonaws.endusermessaging", "GetAgreement"),
+    input = M.GetAgreementInput,
+    output = M.GetAgreementOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/agreements/{agreementName}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetAgreementAcceptance = schema.operation({
+    id = id.from("com.amazonaws.endusermessaging", "GetAgreementAcceptance"),
+    input = M.GetAgreementAcceptanceInput,
+    output = M.GetAgreementAcceptanceOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v1/agreement-acceptances/{acceptanceId+}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -2932,6 +3460,30 @@ M.GetNotifyCodeConfiguration = schema.operation({
     output = M.GetNotifyCodeConfigurationOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/v1/notify-code-configurations/{notifyCodeConfigurationId+}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAgreementAcceptances = schema.operation({
+    id = id.from("com.amazonaws.endusermessaging", "ListAgreementAcceptances"),
+    input = M.ListAgreementAcceptancesInput,
+    output = M.ListAgreementAcceptancesOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v1/agreement-acceptances/list" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAgreements = schema.operation({
+    id = id.from("com.amazonaws.endusermessaging", "ListAgreements"),
+    input = M.ListAgreementsInput,
+    output = M.ListAgreementsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v1/agreements/list" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -3040,6 +3592,18 @@ M.UntagResource = schema.operation({
     output = M.UntagResourceOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/v1/tags/{resourceArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAgreementAcceptance = schema.operation({
+    id = id.from("com.amazonaws.endusermessaging", "UpdateAgreementAcceptance"),
+    input = M.UpdateAgreementAcceptanceInput,
+    output = M.UpdateAgreementAcceptanceOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/v1/agreement-acceptances/{acceptanceId+}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

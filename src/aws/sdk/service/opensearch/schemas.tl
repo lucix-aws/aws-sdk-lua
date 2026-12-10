@@ -94,6 +94,10 @@ M.DomainMaintenanceList = schema.new({ type = "list", list_member = M.DomainMain
 
 M.DomainInfoList = schema.new({ type = "list", list_member = M.DomainInfo })
 
+M.IngestionJobSummaries = schema.new({ type = "list", list_member = M.IngestionJobSummary })
+
+M.IngestionStreamSummaries = schema.new({ type = "list", list_member = M.IngestionStreamSummary })
+
 M.InsightList = schema.new({ type = "list", list_member = M.Insight })
 
 M.InstanceTypeDetailsList = schema.new({ type = "list", list_member = M.InstanceTypeDetails })
@@ -126,9 +130,13 @@ M.EndpointsMap = schema.new({ type = "map", map_key = prelude.String, map_value 
 
 M.ModifyingPropertiesList = schema.new({ type = "list", list_member = M.ModifyingProperties })
 
+M.IngestionIssues = schema.new({ type = "list", list_member = M.IngestionIssue })
+
 M.ChangeProgressStageList = schema.new({ type = "list", list_member = M.ChangeProgressStage })
 
 M.ValidationFailures = schema.new({ type = "list", list_member = M.ValidationFailure })
+
+M.IngestionStreamBucketConfigs = schema.new({ type = "list", list_member = M.IngestionStreamBucketConfig })
 
 M.AvailabilityZoneInfoList = schema.new({ type = "list", list_member = M.AvailabilityZoneInfo })
 
@@ -1974,6 +1982,80 @@ M.CancelDomainConfigChangeOutput = schema.new({
             type = "boolean",
             name = "DryRun",
             target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.CancelIngestionJobInput = schema.new({
+    id = id.from(_N, "CancelIngestionJobRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "CancelIngestionJobInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IngestionJobId = schema.new({
+            id = id.from(_N, "CancelIngestionJobInput", "IngestionJobId"),
+            type = "string",
+            name = "IngestionJobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.CancelIngestionJobOutput = schema.new({
+    id = id.from(_N, "CancelIngestionJobResponse"),
+    type = "structure",
+    members = {
+        IngestionJobId = schema.new({
+            id = id.from(_N, "CancelIngestionJobOutput", "IngestionJobId"),
+            type = "string",
+            name = "IngestionJobId",
+            target_id = prelude.String.id,
+        }),
+        DomainName = schema.new({
+            id = id.from(_N, "CancelIngestionJobOutput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+        }),
+        IngestionJobName = schema.new({
+            id = id.from(_N, "CancelIngestionJobOutput", "IngestionJobName"),
+            type = "string",
+            name = "IngestionJobName",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CancelIngestionJobOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ThrottlingException = schema.new({
+    id = id.from(_N, "ThrottlingException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ThrottlingException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3926,18 +4008,550 @@ M.CreateIndexOutput = schema.new({
     },
 })
 
-M.ThrottlingException = schema.new({
-    id = id.from(_N, "ThrottlingException"),
+M.IngestionJobS3Source = schema.new({
+    id = id.from(_N, "IngestionJobS3Source"),
+    type = "structure",
+    members = {
+        Bucket = schema.new({
+            id = id.from(_N, "IngestionJobS3Source", "Bucket"),
+            type = "string",
+            name = "Bucket",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BucketOwnerAccountId = schema.new({
+            id = id.from(_N, "IngestionJobS3Source", "BucketOwnerAccountId"),
+            type = "string",
+            name = "BucketOwnerAccountId",
+            target_id = prelude.String.id,
+        }),
+        KeyPrefix = schema.new({
+            id = id.from(_N, "IngestionJobS3Source", "KeyPrefix"),
+            type = "string",
+            name = "KeyPrefix",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.IngestionJobSource = schema.new({
+    id = id.from(_N, "IngestionJobSource"),
+    type = "structure",
+    members = {
+        S3 = schema.new({
+            id = id.from(_N, "IngestionJobSource", "S3"),
+            type = "structure",
+            name = "S3",
+            target_id = id.from(_N, "IngestionJobS3Source"),
+            target = M.IngestionJobS3Source,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateIngestionJobInput = schema.new({
+    id = id.from(_N, "CreateIngestionJobRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "CreateIngestionJobInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IngestionJobName = schema.new({
+            id = id.from(_N, "CreateIngestionJobInput", "IngestionJobName"),
+            type = "string",
+            name = "IngestionJobName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IndexName = schema.new({
+            id = id.from(_N, "CreateIngestionJobInput", "IndexName"),
+            type = "string",
+            name = "IndexName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FailureIndexName = schema.new({
+            id = id.from(_N, "CreateIngestionJobInput", "FailureIndexName"),
+            type = "string",
+            name = "FailureIndexName",
+            target_id = prelude.String.id,
+        }),
+        Source = schema.new({
+            id = id.from(_N, "CreateIngestionJobInput", "Source"),
+            type = "structure",
+            name = "Source",
+            target_id = id.from(_N, "IngestionJobSource"),
+            target = M.IngestionJobSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagList = schema.new({
+            id = id.from(_N, "CreateIngestionJobInput", "TagList"),
+            type = "list",
+            name = "TagList",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.IngestionIssue = schema.new({
+    id = id.from(_N, "IngestionIssue"),
+    type = "structure",
+    members = {
+        Code = schema.new({
+            id = id.from(_N, "IngestionIssue", "Code"),
+            type = "string",
+            name = "Code",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "IngestionIssue", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.IngestionS3Statistics = schema.new({
+    id = id.from(_N, "IngestionS3Statistics"),
+    type = "structure",
+    members = {
+        ObjectsDiscovered = schema.new({
+            id = id.from(_N, "IngestionS3Statistics", "ObjectsDiscovered"),
+            type = "long",
+            name = "ObjectsDiscovered",
+            target_id = prelude.Long.id,
+        }),
+        ObjectsIngested = schema.new({
+            id = id.from(_N, "IngestionS3Statistics", "ObjectsIngested"),
+            type = "long",
+            name = "ObjectsIngested",
+            target_id = prelude.Long.id,
+        }),
+        ObjectsFailed = schema.new({
+            id = id.from(_N, "IngestionS3Statistics", "ObjectsFailed"),
+            type = "long",
+            name = "ObjectsFailed",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
+M.IngestionStatistics = schema.new({
+    id = id.from(_N, "IngestionStatistics"),
+    type = "structure",
+    members = {
+        S3 = schema.new({
+            id = id.from(_N, "IngestionStatistics", "S3"),
+            type = "structure",
+            name = "S3",
+            target_id = id.from(_N, "IngestionS3Statistics"),
+            target = M.IngestionS3Statistics,
+        }),
+    },
+})
+
+M.IngestionJobDetail = schema.new({
+    id = id.from(_N, "IngestionJobDetail"),
+    type = "structure",
+    members = {
+        IngestionJobId = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "IngestionJobId"),
+            type = "string",
+            name = "IngestionJobId",
+            target_id = prelude.String.id,
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        DomainArn = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "DomainArn"),
+            type = "string",
+            name = "DomainArn",
+            target_id = prelude.String.id,
+        }),
+        DomainName = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+        }),
+        IngestionJobName = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "IngestionJobName"),
+            type = "string",
+            name = "IngestionJobName",
+            target_id = prelude.String.id,
+        }),
+        IndexName = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "IndexName"),
+            type = "string",
+            name = "IndexName",
+            target_id = prelude.String.id,
+        }),
+        FailureIndexName = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "FailureIndexName"),
+            type = "string",
+            name = "FailureIndexName",
+            target_id = prelude.String.id,
+        }),
+        Source = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "Source"),
+            type = "structure",
+            name = "Source",
+            target_id = id.from(_N, "IngestionJobSource"),
+            target = M.IngestionJobSource,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        Statistics = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "Statistics"),
+            type = "structure",
+            name = "Statistics",
+            target_id = id.from(_N, "IngestionStatistics"),
+            target = M.IngestionStatistics,
+        }),
+        FailureReasons = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "FailureReasons"),
+            type = "list",
+            name = "FailureReasons",
+            target_id = prelude.Document.id,
+            list_member = M.IngestionIssue,
+        }),
+        ActiveAlerts = schema.new({
+            id = id.from(_N, "IngestionJobDetail", "ActiveAlerts"),
+            type = "list",
+            name = "ActiveAlerts",
+            target_id = prelude.Document.id,
+            list_member = M.IngestionIssue,
+        }),
+    },
+})
+
+M.CreateIngestionJobOutput = schema.new({
+    id = id.from(_N, "CreateIngestionJobResponse"),
+    type = "structure",
+    members = {
+        IngestionJobDetail = schema.new({
+            id = id.from(_N, "CreateIngestionJobOutput", "IngestionJobDetail"),
+            type = "structure",
+            name = "IngestionJobDetail",
+            target_id = id.from(_N, "IngestionJobDetail"),
+            target = M.IngestionJobDetail,
+        }),
+    },
+})
+
+M.ServiceQuotaExceededException = schema.new({
+    id = id.from(_N, "ServiceQuotaExceededException"),
     type = "structure",
     traits = {
         [traits.ERROR] = { value = "client" },
     },
     members = {
         message = schema.new({
-            id = id.from(_N, "ThrottlingException", "message"),
+            id = id.from(_N, "ServiceQuotaExceededException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.IngestionStreamBucketConfig = schema.new({
+    id = id.from(_N, "IngestionStreamBucketConfig"),
+    type = "structure",
+    members = {
+        Bucket = schema.new({
+            id = id.from(_N, "IngestionStreamBucketConfig", "Bucket"),
+            type = "string",
+            name = "Bucket",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        BucketOwnerAccountId = schema.new({
+            id = id.from(_N, "IngestionStreamBucketConfig", "BucketOwnerAccountId"),
+            type = "string",
+            name = "BucketOwnerAccountId",
+            target_id = prelude.String.id,
+        }),
+        InitialScan = schema.new({
+            id = id.from(_N, "IngestionStreamBucketConfig", "InitialScan"),
+            type = "string",
+            name = "InitialScan",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.IngestionStreamS3Source = schema.new({
+    id = id.from(_N, "IngestionStreamS3Source"),
+    type = "structure",
+    members = {
+        SqsArn = schema.new({
+            id = id.from(_N, "IngestionStreamS3Source", "SqsArn"),
+            type = "string",
+            name = "SqsArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Buckets = schema.new({
+            id = id.from(_N, "IngestionStreamS3Source", "Buckets"),
+            type = "list",
+            name = "Buckets",
+            target_id = prelude.Document.id,
+            list_member = M.IngestionStreamBucketConfig,
+        }),
+    },
+})
+
+M.IngestionStreamSource = schema.new({
+    id = id.from(_N, "IngestionStreamSource"),
+    type = "structure",
+    members = {
+        S3 = schema.new({
+            id = id.from(_N, "IngestionStreamSource", "S3"),
+            type = "structure",
+            name = "S3",
+            target_id = id.from(_N, "IngestionStreamS3Source"),
+            target = M.IngestionStreamS3Source,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateIngestionStreamInput = schema.new({
+    id = id.from(_N, "CreateIngestionStreamRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "CreateIngestionStreamInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IngestionStreamName = schema.new({
+            id = id.from(_N, "CreateIngestionStreamInput", "IngestionStreamName"),
+            type = "string",
+            name = "IngestionStreamName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        IndexName = schema.new({
+            id = id.from(_N, "CreateIngestionStreamInput", "IndexName"),
+            type = "string",
+            name = "IndexName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FailureIndexName = schema.new({
+            id = id.from(_N, "CreateIngestionStreamInput", "FailureIndexName"),
+            type = "string",
+            name = "FailureIndexName",
+            target_id = prelude.String.id,
+        }),
+        Source = schema.new({
+            id = id.from(_N, "CreateIngestionStreamInput", "Source"),
+            type = "structure",
+            name = "Source",
+            target_id = id.from(_N, "IngestionStreamSource"),
+            target = M.IngestionStreamSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RoleArn = schema.new({
+            id = id.from(_N, "CreateIngestionStreamInput", "RoleArn"),
+            type = "string",
+            name = "RoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagList = schema.new({
+            id = id.from(_N, "CreateIngestionStreamInput", "TagList"),
+            type = "list",
+            name = "TagList",
+            target_id = prelude.Document.id,
+            list_member = M.Tag,
+        }),
+    },
+})
+
+M.IngestionStreamDetail = schema.new({
+    id = id.from(_N, "IngestionStreamDetail"),
+    type = "structure",
+    members = {
+        IngestionStreamId = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "IngestionStreamId"),
+            type = "string",
+            name = "IngestionStreamId",
+            target_id = prelude.String.id,
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        DomainArn = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "DomainArn"),
+            type = "string",
+            name = "DomainArn",
+            target_id = prelude.String.id,
+        }),
+        DomainName = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+        }),
+        IngestionStreamName = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "IngestionStreamName"),
+            type = "string",
+            name = "IngestionStreamName",
+            target_id = prelude.String.id,
+        }),
+        IndexName = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "IndexName"),
+            type = "string",
+            name = "IndexName",
+            target_id = prelude.String.id,
+        }),
+        FailureIndexName = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "FailureIndexName"),
+            type = "string",
+            name = "FailureIndexName",
+            target_id = prelude.String.id,
+        }),
+        Source = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "Source"),
+            type = "structure",
+            name = "Source",
+            target_id = id.from(_N, "IngestionStreamSource"),
+            target = M.IngestionStreamSource,
+        }),
+        RoleArn = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "RoleArn"),
+            type = "string",
+            name = "RoleArn",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        State = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        Statistics = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "Statistics"),
+            type = "structure",
+            name = "Statistics",
+            target_id = id.from(_N, "IngestionStatistics"),
+            target = M.IngestionStatistics,
+        }),
+        FailureReasons = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "FailureReasons"),
+            type = "list",
+            name = "FailureReasons",
+            target_id = prelude.Document.id,
+            list_member = M.IngestionIssue,
+        }),
+        ActiveAlerts = schema.new({
+            id = id.from(_N, "IngestionStreamDetail", "ActiveAlerts"),
+            type = "list",
+            name = "ActiveAlerts",
+            target_id = prelude.Document.id,
+            list_member = M.IngestionIssue,
+        }),
+    },
+})
+
+M.CreateIngestionStreamOutput = schema.new({
+    id = id.from(_N, "CreateIngestionStreamResponse"),
+    type = "structure",
+    members = {
+        IngestionStreamDetail = schema.new({
+            id = id.from(_N, "CreateIngestionStreamOutput", "IngestionStreamDetail"),
+            type = "structure",
+            name = "IngestionStreamDetail",
+            target_id = id.from(_N, "IngestionStreamDetail"),
+            target = M.IngestionStreamDetail,
         }),
     },
 })
@@ -4693,6 +5307,64 @@ M.DeleteIndexOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.DeleteIngestionStreamInput = schema.new({
+    id = id.from(_N, "DeleteIngestionStreamRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "DeleteIngestionStreamInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IngestionStreamId = schema.new({
+            id = id.from(_N, "DeleteIngestionStreamInput", "IngestionStreamId"),
+            type = "string",
+            name = "IngestionStreamId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteIngestionStreamOutput = schema.new({
+    id = id.from(_N, "DeleteIngestionStreamResponse"),
+    type = "structure",
+    members = {
+        IngestionStreamId = schema.new({
+            id = id.from(_N, "DeleteIngestionStreamOutput", "IngestionStreamId"),
+            type = "string",
+            name = "IngestionStreamId",
+            target_id = prelude.String.id,
+        }),
+        DomainName = schema.new({
+            id = id.from(_N, "DeleteIngestionStreamOutput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+        }),
+        IngestionStreamName = schema.new({
+            id = id.from(_N, "DeleteIngestionStreamOutput", "IngestionStreamName"),
+            type = "string",
+            name = "IngestionStreamName",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "DeleteIngestionStreamOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -8215,6 +8887,88 @@ M.GetIndexOutput = schema.new({
     },
 })
 
+M.GetIngestionJobInput = schema.new({
+    id = id.from(_N, "GetIngestionJobRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "GetIngestionJobInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IngestionJobId = schema.new({
+            id = id.from(_N, "GetIngestionJobInput", "IngestionJobId"),
+            type = "string",
+            name = "IngestionJobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetIngestionJobOutput = schema.new({
+    id = id.from(_N, "GetIngestionJobResponse"),
+    type = "structure",
+    members = {
+        IngestionJobDetail = schema.new({
+            id = id.from(_N, "GetIngestionJobOutput", "IngestionJobDetail"),
+            type = "structure",
+            name = "IngestionJobDetail",
+            target_id = id.from(_N, "IngestionJobDetail"),
+            target = M.IngestionJobDetail,
+        }),
+    },
+})
+
+M.GetIngestionStreamInput = schema.new({
+    id = id.from(_N, "GetIngestionStreamRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "GetIngestionStreamInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        IngestionStreamId = schema.new({
+            id = id.from(_N, "GetIngestionStreamInput", "IngestionStreamId"),
+            type = "string",
+            name = "IngestionStreamId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetIngestionStreamOutput = schema.new({
+    id = id.from(_N, "GetIngestionStreamResponse"),
+    type = "structure",
+    members = {
+        IngestionStreamDetail = schema.new({
+            id = id.from(_N, "GetIngestionStreamOutput", "IngestionStreamDetail"),
+            type = "structure",
+            name = "IngestionStreamDetail",
+            target_id = id.from(_N, "IngestionStreamDetail"),
+            target = M.IngestionStreamDetail,
+        }),
+    },
+})
+
 M.GetMigrationInput = schema.new({
     id = id.from(_N, "GetMigrationRequest"),
     type = "structure",
@@ -9239,6 +9993,214 @@ M.ListDomainsForPackageOutput = schema.new({
     },
 })
 
+M.ListIngestionJobsInput = schema.new({
+    id = id.from(_N, "ListIngestionJobsRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "ListIngestionJobsInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListIngestionJobsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListIngestionJobsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.IngestionJobSummary = schema.new({
+    id = id.from(_N, "IngestionJobSummary"),
+    type = "structure",
+    members = {
+        IngestionJobId = schema.new({
+            id = id.from(_N, "IngestionJobSummary", "IngestionJobId"),
+            type = "string",
+            name = "IngestionJobId",
+            target_id = prelude.String.id,
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "IngestionJobSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        IngestionJobName = schema.new({
+            id = id.from(_N, "IngestionJobSummary", "IngestionJobName"),
+            type = "string",
+            name = "IngestionJobName",
+            target_id = prelude.String.id,
+        }),
+        IndexName = schema.new({
+            id = id.from(_N, "IngestionJobSummary", "IndexName"),
+            type = "string",
+            name = "IndexName",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "IngestionJobSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "IngestionJobSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "IngestionJobSummary", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListIngestionJobsOutput = schema.new({
+    id = id.from(_N, "ListIngestionJobsResponse"),
+    type = "structure",
+    members = {
+        IngestionJobSummaries = schema.new({
+            id = id.from(_N, "ListIngestionJobsOutput", "IngestionJobSummaries"),
+            type = "list",
+            name = "IngestionJobSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.IngestionJobSummary,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListIngestionJobsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListIngestionStreamsInput = schema.new({
+    id = id.from(_N, "ListIngestionStreamsRequest"),
+    type = "structure",
+    members = {
+        DomainName = schema.new({
+            id = id.from(_N, "ListIngestionStreamsInput", "DomainName"),
+            type = "string",
+            name = "DomainName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListIngestionStreamsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListIngestionStreamsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.IngestionStreamSummary = schema.new({
+    id = id.from(_N, "IngestionStreamSummary"),
+    type = "structure",
+    members = {
+        IngestionStreamId = schema.new({
+            id = id.from(_N, "IngestionStreamSummary", "IngestionStreamId"),
+            type = "string",
+            name = "IngestionStreamId",
+            target_id = prelude.String.id,
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "IngestionStreamSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+        }),
+        IngestionStreamName = schema.new({
+            id = id.from(_N, "IngestionStreamSummary", "IngestionStreamName"),
+            type = "string",
+            name = "IngestionStreamName",
+            target_id = prelude.String.id,
+        }),
+        IndexName = schema.new({
+            id = id.from(_N, "IngestionStreamSummary", "IndexName"),
+            type = "string",
+            name = "IndexName",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "IngestionStreamSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "IngestionStreamSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "IngestionStreamSummary", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListIngestionStreamsOutput = schema.new({
+    id = id.from(_N, "ListIngestionStreamsResponse"),
+    type = "structure",
+    members = {
+        IngestionStreamSummaries = schema.new({
+            id = id.from(_N, "ListIngestionStreamsOutput", "IngestionStreamSummaries"),
+            type = "list",
+            name = "IngestionStreamSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.IngestionStreamSummary,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListIngestionStreamsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.InsightTimeRange = schema.new({
     id = id.from(_N, "InsightTimeRange"),
     type = "structure",
@@ -10243,22 +11205,6 @@ M.RegisterCapabilityOutput = schema.new({
             name = "capabilityConfig",
             target_id = id.from(_N, "CapabilityBaseResponseConfig"),
             target = M.CapabilityBaseResponseConfig,
-        }),
-    },
-})
-
-M.ServiceQuotaExceededException = schema.new({
-    id = id.from(_N, "ServiceQuotaExceededException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
         }),
     },
 })
@@ -12014,6 +12960,18 @@ M.CancelDomainConfigChange = schema.operation({
     },
 })
 
+M.CancelIngestionJob = schema.operation({
+    id = id.from("com.amazonaws.opensearch", "CancelIngestionJob"),
+    input = M.CancelIngestionJobInput,
+    output = M.CancelIngestionJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2021-01-01/opensearch/domain/{DomainName}/ingestionJob/{IngestionJobId}/cancel" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CancelServiceSoftwareUpdate = schema.operation({
     id = id.from("com.amazonaws.opensearch", "CancelServiceSoftwareUpdate"),
     input = M.CancelServiceSoftwareUpdateInput,
@@ -12068,6 +13026,30 @@ M.CreateIndex = schema.operation({
     output = M.CreateIndexOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/2021-01-01/opensearch/domain/{DomainName}/index" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateIngestionJob = schema.operation({
+    id = id.from("com.amazonaws.opensearch", "CreateIngestionJob"),
+    input = M.CreateIngestionJobInput,
+    output = M.CreateIngestionJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2021-01-01/opensearch/domain/{DomainName}/ingestionJob" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateIngestionStream = schema.operation({
+    id = id.from("com.amazonaws.opensearch", "CreateIngestionStream"),
+    input = M.CreateIngestionStreamInput,
+    output = M.CreateIngestionStreamOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2021-01-01/opensearch/domain/{DomainName}/ingestionStream" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -12176,6 +13158,18 @@ M.DeleteIndex = schema.operation({
     output = M.DeleteIndexOutput,
     traits = {
         [traits.HTTP] = { method = "DELETE", path = "/2021-01-01/opensearch/domain/{DomainName}/index/{IndexName}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteIngestionStream = schema.operation({
+    id = id.from("com.amazonaws.opensearch", "DeleteIngestionStream"),
+    input = M.DeleteIngestionStreamInput,
+    output = M.DeleteIngestionStreamOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/2021-01-01/opensearch/domain/{DomainName}/ingestionStream/{IngestionStreamId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -12590,6 +13584,30 @@ M.GetIndex = schema.operation({
     },
 })
 
+M.GetIngestionJob = schema.operation({
+    id = id.from("com.amazonaws.opensearch", "GetIngestionJob"),
+    input = M.GetIngestionJobInput,
+    output = M.GetIngestionJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2021-01-01/opensearch/domain/{DomainName}/ingestionJob/{IngestionJobId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetIngestionStream = schema.operation({
+    id = id.from("com.amazonaws.opensearch", "GetIngestionStream"),
+    input = M.GetIngestionStreamInput,
+    output = M.GetIngestionStreamOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2021-01-01/opensearch/domain/{DomainName}/ingestionStream/{IngestionStreamId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetMigration = schema.operation({
     id = id.from("com.amazonaws.opensearch", "GetMigration"),
     input = M.GetMigrationInput,
@@ -12728,6 +13746,30 @@ M.ListDomainsForPackage = schema.operation({
     output = M.ListDomainsForPackageOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/2021-01-01/packages/{PackageID}/domains" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListIngestionJobs = schema.operation({
+    id = id.from("com.amazonaws.opensearch", "ListIngestionJobs"),
+    input = M.ListIngestionJobsInput,
+    output = M.ListIngestionJobsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2021-01-01/opensearch/domain/{DomainName}/ingestionJobs" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListIngestionStreams = schema.operation({
+    id = id.from("com.amazonaws.opensearch", "ListIngestionStreams"),
+    input = M.ListIngestionStreamsInput,
+    output = M.ListIngestionStreamsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2021-01-01/opensearch/domain/{DomainName}/ingestionStreams" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

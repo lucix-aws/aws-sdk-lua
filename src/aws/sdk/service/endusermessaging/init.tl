@@ -18,18 +18,24 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    createAgreementAcceptance: function(Client, types.CreateAgreementAcceptanceInput, ? base_client.InvokeOptions): async.Operation<types.CreateAgreementAcceptanceOutput>
     createBrandProfile: function(Client, types.CreateBrandProfileInput, ? base_client.InvokeOptions): async.Operation<types.CreateBrandProfileOutput>
     createBrandProfileAttributes: function(Client, types.CreateBrandProfileAttributesInput, ? base_client.InvokeOptions): async.Operation<types.CreateBrandProfileAttributesOutput>
     createBrandProfileFromRegistration: function(Client, types.CreateBrandProfileFromRegistrationInput, ? base_client.InvokeOptions): async.Operation<types.CreateBrandProfileFromRegistrationOutput>
     createNotifyCodeConfiguration: function(Client, types.CreateNotifyCodeConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.CreateNotifyCodeConfigurationOutput>
     createRegistrationsFromBrandProfile: function(Client, types.CreateRegistrationsFromBrandProfileInput, ? base_client.InvokeOptions): async.Operation<types.CreateRegistrationsFromBrandProfileOutput>
+    deleteAgreementAcceptance: function(Client, types.DeleteAgreementAcceptanceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAgreementAcceptanceOutput>
     deleteBrandProfile: function(Client, types.DeleteBrandProfileInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBrandProfileOutput>
     deleteBrandProfileAttribute: function(Client, types.DeleteBrandProfileAttributeInput, ? base_client.InvokeOptions): async.Operation<types.DeleteBrandProfileAttributeOutput>
     deleteNotifyCodeConfiguration: function(Client, types.DeleteNotifyCodeConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteNotifyCodeConfigurationOutput>
+    getAgreement: function(Client, types.GetAgreementInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementOutput>
+    getAgreementAcceptance: function(Client, types.GetAgreementAcceptanceInput, ? base_client.InvokeOptions): async.Operation<types.GetAgreementAcceptanceOutput>
     getBrandProfile: function(Client, types.GetBrandProfileInput, ? base_client.InvokeOptions): async.Operation<types.GetBrandProfileOutput>
     getBrandProfileAttribute: function(Client, types.GetBrandProfileAttributeInput, ? base_client.InvokeOptions): async.Operation<types.GetBrandProfileAttributeOutput>
     getJob: function(Client, types.GetJobInput, ? base_client.InvokeOptions): async.Operation<types.GetJobOutput>
     getNotifyCodeConfiguration: function(Client, types.GetNotifyCodeConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetNotifyCodeConfigurationOutput>
+    listAgreementAcceptances: function(Client, types.ListAgreementAcceptancesInput, ? base_client.InvokeOptions): async.Operation<types.ListAgreementAcceptancesOutput>
+    listAgreements: function(Client, types.ListAgreementsInput, ? base_client.InvokeOptions): async.Operation<types.ListAgreementsOutput>
     listBrandProfileAttributes: function(Client, types.ListBrandProfileAttributesInput, ? base_client.InvokeOptions): async.Operation<types.ListBrandProfileAttributesOutput>
     listBrandProfiles: function(Client, types.ListBrandProfilesInput, ? base_client.InvokeOptions): async.Operation<types.ListBrandProfilesOutput>
     listJobs: function(Client, types.ListJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListJobsOutput>
@@ -39,6 +45,7 @@ local record Client
     sendNotifyCodeVerification: function(Client, types.SendNotifyCodeVerificationInput, ? base_client.InvokeOptions): async.Operation<types.SendNotifyCodeVerificationOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
+    updateAgreementAcceptance: function(Client, types.UpdateAgreementAcceptanceInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAgreementAcceptanceOutput>
     updateBrandProfile: function(Client, types.UpdateBrandProfileInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBrandProfileOutput>
     updateBrandProfileAttribute: function(Client, types.UpdateBrandProfileAttributeInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBrandProfileAttributeOutput>
     updateBrandProfileFromRegistration: function(Client, types.UpdateBrandProfileFromRegistrationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateBrandProfileFromRegistrationOutput>
@@ -89,6 +96,10 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:createAgreementAcceptance(input: types.CreateAgreementAcceptanceInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAgreementAcceptanceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAgreementAcceptance as schema.OperationSchema, input, options) as async.Operation<types.CreateAgreementAcceptanceOutput>
+end
+
 function C:createBrandProfile(input: types.CreateBrandProfileInput, options?: base_client.InvokeOptions): async.Operation<types.CreateBrandProfileOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateBrandProfile as schema.OperationSchema, input, options) as async.Operation<types.CreateBrandProfileOutput>
 end
@@ -109,6 +120,10 @@ function C:createRegistrationsFromBrandProfile(input: types.CreateRegistrationsF
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateRegistrationsFromBrandProfile as schema.OperationSchema, input, options) as async.Operation<types.CreateRegistrationsFromBrandProfileOutput>
 end
 
+function C:deleteAgreementAcceptance(input: types.DeleteAgreementAcceptanceInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAgreementAcceptanceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAgreementAcceptance as schema.OperationSchema, input, options) as async.Operation<types.DeleteAgreementAcceptanceOutput>
+end
+
 function C:deleteBrandProfile(input: types.DeleteBrandProfileInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteBrandProfileOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteBrandProfile as schema.OperationSchema, input, options) as async.Operation<types.DeleteBrandProfileOutput>
 end
@@ -119,6 +134,14 @@ end
 
 function C:deleteNotifyCodeConfiguration(input: types.DeleteNotifyCodeConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteNotifyCodeConfigurationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteNotifyCodeConfiguration as schema.OperationSchema, input, options) as async.Operation<types.DeleteNotifyCodeConfigurationOutput>
+end
+
+function C:getAgreement(input: types.GetAgreementInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreement as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementOutput>
+end
+
+function C:getAgreementAcceptance(input: types.GetAgreementAcceptanceInput, options?: base_client.InvokeOptions): async.Operation<types.GetAgreementAcceptanceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetAgreementAcceptance as schema.OperationSchema, input, options) as async.Operation<types.GetAgreementAcceptanceOutput>
 end
 
 function C:getBrandProfile(input: types.GetBrandProfileInput, options?: base_client.InvokeOptions): async.Operation<types.GetBrandProfileOutput>
@@ -135,6 +158,14 @@ end
 
 function C:getNotifyCodeConfiguration(input: types.GetNotifyCodeConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetNotifyCodeConfigurationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetNotifyCodeConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetNotifyCodeConfigurationOutput>
+end
+
+function C:listAgreementAcceptances(input: types.ListAgreementAcceptancesInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgreementAcceptancesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgreementAcceptances as schema.OperationSchema, input, options) as async.Operation<types.ListAgreementAcceptancesOutput>
+end
+
+function C:listAgreements(input: types.ListAgreementsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAgreementsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgreements as schema.OperationSchema, input, options) as async.Operation<types.ListAgreementsOutput>
 end
 
 function C:listBrandProfileAttributes(input: types.ListBrandProfileAttributesInput, options?: base_client.InvokeOptions): async.Operation<types.ListBrandProfileAttributesOutput>
@@ -171,6 +202,10 @@ end
 
 function C:untagResource(input: types.UntagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UntagResource as schema.OperationSchema, input, options) as async.Operation<types.UntagResourceOutput>
+end
+
+function C:updateAgreementAcceptance(input: types.UpdateAgreementAcceptanceInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAgreementAcceptanceOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAgreementAcceptance as schema.OperationSchema, input, options) as async.Operation<types.UpdateAgreementAcceptanceOutput>
 end
 
 function C:updateBrandProfile(input: types.UpdateBrandProfileInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateBrandProfileOutput>
