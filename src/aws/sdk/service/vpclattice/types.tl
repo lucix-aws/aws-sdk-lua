@@ -632,6 +632,8 @@ local record M
         authType: string
         -- The amount of time, in seconds, that a connection can remain idle (no data sent) before VPC Lattice closes it. The valid range is 60 to 600 seconds. If you don't specify a value, the default is 60 seconds. This setting does not change the maximum connection duration of 10 minutes; connections are still closed when they reach that limit.
         idleTimeoutSeconds: number
+        -- The maximum amount of time, in seconds, that a request to the service can take, including a streamed response, before VPC Lattice ends it. The valid range is 60 to 1800 seconds (1 to 30 minutes). If you don't specify a value, the default is 900 seconds (15 minutes). This setting applies to HTTP and HTTPS listeners and has no effect on TLS passthrough listeners.
+        maxRequestDurationSeconds: number
     end
 
     -- Describes the DNS information of a service.
@@ -667,6 +669,8 @@ local record M
         authType: string
         -- The amount of time, in seconds, that a connection can remain idle before VPC Lattice closes it.
         idleTimeoutSeconds: number
+        -- The maximum amount of time, in seconds, that a request to the service can take before VPC Lattice ends it.
+        maxRequestDurationSeconds: number
         -- The public DNS name of the service.
         dnsEntry: DnsEntry
     end
@@ -1436,6 +1440,8 @@ local record M
         authType: string
         -- The amount of time, in seconds, that a connection can remain idle before VPC Lattice closes it.
         idleTimeoutSeconds: number
+        -- The maximum amount of time, in seconds, that a request to the service can take before VPC Lattice ends it.
+        maxRequestDurationSeconds: number
         -- The failure code.
         failureCode: string
         -- The failure message.
@@ -2345,6 +2351,8 @@ local record M
         authType: string
         -- The amount of time, in seconds, that a connection can remain idle (no data sent) before VPC Lattice closes it. The valid range is 60 to 600 seconds. If you don't specify a value, the default is 60 seconds. This setting does not change the maximum connection duration of 10 minutes; connections are still closed when they reach that limit.
         idleTimeoutSeconds: number
+        -- The maximum amount of time, in seconds, that a request to the service can take, including a streamed response, before VPC Lattice ends it. The valid range is 60 to 1800 seconds (1 to 30 minutes). If you don't specify a value, the default is 900 seconds (15 minutes). This setting applies to HTTP and HTTPS listeners and has no effect on TLS passthrough listeners.
+        maxRequestDurationSeconds: number
     end
 
     record UpdateServiceOutput
@@ -2362,6 +2370,8 @@ local record M
         authType: string
         -- The amount of time, in seconds, that a connection can remain idle before VPC Lattice closes it.
         idleTimeoutSeconds: number
+        -- The maximum amount of time, in seconds, that a request to the service can take before VPC Lattice ends it.
+        maxRequestDurationSeconds: number
     end
 
     record UpdateServiceNetworkInput

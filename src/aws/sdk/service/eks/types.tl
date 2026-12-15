@@ -293,6 +293,7 @@ local record M
         "TrustedCertificateAuthorities"
         "CertificateAuthorityId"
         "SigningStatus"
+        "PreviousPlatformVersion"
     end
 
     -- An object representing the details of an update request.
@@ -331,6 +332,7 @@ local record M
         "VersionRollback"
         "ControlPlaneComponentConfigUpdate"
         "CertificateAuthorityUpdate"
+        "PlatformVersionUpdate"
     end
 
     -- An object representing an asynchronous update.

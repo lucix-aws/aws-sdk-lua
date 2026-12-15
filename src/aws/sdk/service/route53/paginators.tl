@@ -148,6 +148,24 @@ function M.items_list_hosted_zones(client, input)
     })
 end
 
+--- Returns a page iterator for listHostedZonesByVPC.
+function M.pages_list_hosted_zones_by_v_p_c(client, input)
+    return paginator.pages(client, "listHostedZonesByVPC", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "HostedZoneSummaries",
+    })
+end
+
+--- Returns an item iterator for listHostedZonesByVPC.
+function M.items_list_hosted_zones_by_v_p_c(client, input)
+    return paginator.items(client, "listHostedZonesByVPC", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "HostedZoneSummaries",
+    })
+end
+
 --- Returns a page iterator for listQueryLoggingConfigs.
 function M.pages_list_query_logging_configs(client, input)
     return paginator.pages(client, "listQueryLoggingConfigs", input, {

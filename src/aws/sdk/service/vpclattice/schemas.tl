@@ -1933,6 +1933,12 @@ M.CreateServiceInput = schema.new({
             name = "idleTimeoutSeconds",
             target_id = prelude.Integer.id,
         }),
+        maxRequestDurationSeconds = schema.new({
+            id = id.from(_N, "CreateServiceInput", "maxRequestDurationSeconds"),
+            type = "integer",
+            name = "maxRequestDurationSeconds",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 
@@ -2005,6 +2011,12 @@ M.CreateServiceOutput = schema.new({
             id = id.from(_N, "CreateServiceOutput", "idleTimeoutSeconds"),
             type = "integer",
             name = "idleTimeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        maxRequestDurationSeconds = schema.new({
+            id = id.from(_N, "CreateServiceOutput", "maxRequestDurationSeconds"),
+            type = "integer",
+            name = "maxRequestDurationSeconds",
             target_id = prelude.Integer.id,
         }),
         dnsEntry = schema.new({
@@ -4229,6 +4241,12 @@ M.GetServiceOutput = schema.new({
             id = id.from(_N, "GetServiceOutput", "idleTimeoutSeconds"),
             type = "integer",
             name = "idleTimeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        maxRequestDurationSeconds = schema.new({
+            id = id.from(_N, "GetServiceOutput", "maxRequestDurationSeconds"),
+            type = "integer",
+            name = "maxRequestDurationSeconds",
             target_id = prelude.Integer.id,
         }),
         failureCode = schema.new({
@@ -7134,6 +7152,12 @@ M.UpdateServiceInput = schema.new({
             name = "idleTimeoutSeconds",
             target_id = prelude.Integer.id,
         }),
+        maxRequestDurationSeconds = schema.new({
+            id = id.from(_N, "UpdateServiceInput", "maxRequestDurationSeconds"),
+            type = "integer",
+            name = "maxRequestDurationSeconds",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 
@@ -7181,6 +7205,12 @@ M.UpdateServiceOutput = schema.new({
             id = id.from(_N, "UpdateServiceOutput", "idleTimeoutSeconds"),
             type = "integer",
             name = "idleTimeoutSeconds",
+            target_id = prelude.Integer.id,
+        }),
+        maxRequestDurationSeconds = schema.new({
+            id = id.from(_N, "UpdateServiceOutput", "maxRequestDurationSeconds"),
+            type = "integer",
+            name = "maxRequestDurationSeconds",
             target_id = prelude.Integer.id,
         }),
     },

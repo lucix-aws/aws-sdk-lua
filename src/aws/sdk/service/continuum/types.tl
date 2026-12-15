@@ -16,7 +16,7 @@ local record M
         version: string
         -- The earliest version that resolves the issue, when one is known.
         fixedInVersion: string
-        -- The ecosystem supplying the package.
+        -- The package Manager.
         packageManager: string
     end
 
@@ -32,43 +32,31 @@ local record M
 
     -- Specifies the Collector ARN and data-access role to associate with this Environment.
     record AssociateCollectorInput
-        -- The unique identifier of the Environment making the association.
+        -- The identifier of the environment.
         environmentId: string
-        -- Caller-provided token that makes retried association requests idempotent.
-        -- The first successful request binds the token to the complete Collector
-        -- ARN, supplied role, and result for at least 24 hours. During that retry window,
-        -- reusing it with a different request fails with ConflictException. A matching
-        -- replay still requires the supplied role to have current Collector access.
-        -- Once authorized, a matching replay returns the stored result without
-        -- changing association state. Revocation can deny a replay; it does not
-        -- remove the stored association or its original result.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
-        -- The ARN of the Collector to associate with this Environment.
+        -- The Amazon Resource Name (ARN) of the collector.
         collectorArn: string
-        -- IAM role in the Environment account that Continuum assumes before
-        -- authorizing access to associated Collector inventory. Every association,
-        -- including a same-account association, requires this role. The supplied ARN
-        -- replaces the Environment's previously stored role. The customer is responsible
-        -- for granting the role access to every Collector that should contribute data.
+        -- The Amazon Resource Name (ARN) of the collector Data Access Role.
         collectorDataAccessRoleArn: string
     end
 
-    -- One Collector associated with an Environment.
+    -- The associated Collector.
     record AssociatedCollector
-        -- The unique identifier of the associated Collector.
+        -- The identifier of the collector.
         collectorId: string
-        -- The ARN of the associated Collector. The account and Region encoded in
-        -- this ARN identify cross-account and cross-Region associations.
+        -- The Amazon Resource Name (ARN) of the collector.
         collectorArn: string
     end
 
     -- Contains the Environment and the Collector associated by this request.
     record AssociateCollectorOutput
-        -- The unique identifier of the Environment making the association.
+        -- The identifier of the environment.
         environmentId: string
-        -- The ARN of the Environment making the association.
+        -- The Amazon Resource Name (ARN) of the environment.
         environmentArn: string
-        -- The Collector identifier and ARN validated by this operation.
+        -- The associated Collector.
         associatedCollector: AssociatedCollector
     end
 
@@ -116,30 +104,924 @@ local record M
         "ACTIVE"
     end
 
-    -- A summary of one Environment associated with a Collector. This shape
-    -- intentionally remains distinct from EnvironmentSummary so the two list
-    -- operations can evolve independently.
+    -- The associated Environment.
     record AssociatedEnvironment
-        -- The unique identifier of the associated Environment.
+        -- The identifier of the environment.
         environmentId: string
-        -- The ARN of the associated Environment. The account encoded in this ARN
-        -- identifies cross-account associations; association mutations require its
-        -- Region to match the Collector's Region.
+        -- The Amazon Resource Name (ARN) of the environment.
         environmentArn: string
-        -- The customer-visible name of the associated Environment.
+        -- The name of the resource.
         name: string
-        -- The current operational status of the associated Environment.
+        -- The current status of the resource.
         status: string
-        -- The timestamp when the associated Environment was created.
+        -- The timestamp when the resource was created.
         createdAt: number
+    end
+
+    -- Input for deleting multiple pentests.
+    record BatchDeletePentestsInput
+        -- List of pentest IDs to delete.
+        pentestIds: {string}
+        -- ID of the Continuum Environment.
+        environmentId: string
+    end
+
+    enum PentestAuthenticationProviderType
+        "SECRETS_MANAGER"
+        "AWS_LAMBDA"
+        "AWS_IAM_ROLE"
+    end
+
+    -- Authentication information used to access protected resources.
+    record PentestAuthentication
+        -- Provider type for the authentication credentials.
+        providerType: string
+        -- Authentication credential value or reference.
+        value: string
+    end
+
+    -- Represents an entity that interacts with the system during security testing.
+    record PentestActor
+        -- Unique identifier for the actor (case-insensitive).
+        identifier: string
+        -- List of URIs accessible with the actor's credentials.
+        uris: {string}
+        -- Authentication information used by the actor to access resources.
+        authentication: PentestAuthentication
+        -- Additional description or details about the actor.
+        description: string
+        -- Whether email-based MFA is enabled for this actor.
+        enableEmailMfa: boolean
+        -- Server-generated email address that receives this actor's MFA codes, by forwarding or by direct sign-up on the target application.
+        mfaForwardingAddress: string
+    end
+
+    -- Client certificate for mTLS authentication to target hosts.
+    record PentestClientCertificate
+        -- Customer-chosen name for this client certificate, used in error messages.
+        name: string
+        -- Secrets Manager ARN containing the certificate and private key.
+        secretArn: string
+        -- Origins (scheme + host + optional port) this certificate applies to. Paths are rejected. Matched to assets.endpoints by hostname. One cert per hostname.
+        origins: {string}
+    end
+
+    -- Information about a document relevant to security testing.
+    record PentestDocumentInfo
+        -- S3 storage location of the document.
+        s3Location: string
+    end
+
+    -- Represents a web application endpoint to be tested.
+    record PentestEndpoint
+        -- URI of the endpoint to test.
+        uri: string
+    end
+
+    -- Information about an integrated repository.
+    record PentestIntegratedRepository
+        -- Integration identifier.
+        integrationId: string
+        -- External provider resource identifier, e.g., Github repository identifier.
+        providerResourceId: string
+        -- An optional override for the repository branch.
+        branch: string
+    end
+
+    -- Information about a source code repository for static analysis.
+    record PentestSourceCodeRepository
+        -- S3 storage location of the repository.
+        s3Location: string
+    end
+
+    -- Source of a trusted CA certificate. Exactly one member must be set.
+    record PentestCaCertificateSource
+        -- PEM-encoded X.509 certificate supplied inline.
+        inlinePem: string
+        -- S3 location URI string of a customer-staged certificate.
+        s3Location: string
+    end
+
+    -- Trust anchor used when validating a target endpoint's TLS certificate.
+    record PentestTrustedCaCertificate
+        -- Where to read the certificate from.
+        source: PentestCaCertificateSource
+    end
+
+    -- Collection of assets to be tested or used during a penetration test.
+    record PentestAssets
+        -- List of web application endpoints to test.
+        endpoints: {PentestEndpoint}
+        -- List of actors that interact with the system.
+        actors: {PentestActor}
+        -- List of documents providing context for testing.
+        documents: {PentestDocumentInfo}
+        -- List of source code repositories for static analysis.
+        sourceCode: {PentestSourceCodeRepository}
+        -- List of integrated code repositories.
+        integratedRepositories: {PentestIntegratedRepository}
+        -- Trust anchors for validating target endpoint TLS certificates, for endpoints served by a private/internal CA, an intermediate CA, or a self-signed certificate.
+        trustedCaCertificates: {PentestTrustedCaCertificate}
+        -- Client certificates for mTLS authentication to target hosts.
+        clientCertificates: {PentestClientCertificate}
+    end
+
+    enum PentestCleanUpStrategy
+        "BEST_EFFORT_DELETE"
+        "RETAIN_ALL"
+    end
+
+    enum PentestCodeRemediationStrategy
+        "AUTOMATIC"
+        "DISABLED"
+    end
+
+    enum PentestSkillType
+        "FINDING_PERSONALIZATION"
+        "LOGIN_OPTIMIZATION"
+    end
+
+    enum PentestRiskType
+        "CROSS_SITE_SCRIPTING"
+        "DEFAULT_CREDENTIALS"
+        "INSECURE_DIRECT_OBJECT_REFERENCE"
+        "PRIVILEGE_ESCALATION"
+        "SERVER_SIDE_TEMPLATE_INJECTION"
+        "COMMAND_INJECTION"
+        "CODE_INJECTION"
+        "SQL_INJECTION"
+        "ARBITRARY_FILE_UPLOAD"
+        "INSECURE_DESERIALIZATION"
+        "LOCAL_FILE_INCLUSION"
+        "INFORMATION_DISCLOSURE"
+        "PATH_TRAVERSAL"
+        "SERVER_SIDE_REQUEST_FORGERY"
+        "JSON_WEB_TOKEN_VULNERABILITIES"
+        "XML_EXTERNAL_ENTITY"
+        "FILE_DELETION"
+        "OTHER"
+        "GRAPHQL_VULNERABILITIES"
+        "BUSINESS_LOGIC_VULNERABILITIES"
+        "CRYPTOGRAPHIC_VULNERABILITIES"
+        "DENIAL_OF_SERVICE"
+        "FILE_ACCESS"
+        "FILE_CREATION"
+        "DATABASE_MODIFICATION"
+        "DATABASE_ACCESS"
+        "OUTBOUND_SERVICE_REQUEST"
+        "UNKNOWN"
+    end
+
+    -- Reference to logs stored in CloudWatch.
+    record PentestCloudWatchLog
+        -- Name of the CloudWatch log group.
+        logGroup: string
+        -- Name of the CloudWatch log stream.
+        logStream: string
+    end
+
+    -- Custom headers to be set for network requests.
+    record PentestCustomHeader
+        -- Name of header to set value for.
+        name: string
+        -- Value to set for header.
+        value: string
+    end
+
+    enum PentestNetworkTrafficRuleEffect
+        "ALLOW"
+        "DENY"
+    end
+
+    enum PentestNetworkTrafficRuleType
+        "URL"
+    end
+
+    -- Network traffic filtering rules.
+    record PentestNetworkTrafficRule
+        -- Action to take when the rule matches.
+        effect: string
+        -- Pattern to match against.
+        pattern: string
+        -- Type of network traffic rule.
+        networkTrafficRuleType: string
+    end
+
+    -- Configuration for network traffic filtering.
+    record PentestNetworkTrafficConfig
+        -- The list of network traffic rules that control which URLs are allowed or denied during testing.
+        rules: {PentestNetworkTrafficRule}
+        -- The list of custom HTTP headers to include in network traffic during testing.
+        customHeaders: {PentestCustomHeader}
+    end
+
+    enum PentestThreatModelingStrategy
+        "DISABLED"
+        "ONCE"
+        "EVERY_RUN"
+    end
+
+    -- Customer VPC configuration that the security testing environment accesses.
+    record PentestVpcConfig
+        -- ARN of the customer VPC.
+        vpcArn: string
+        -- List of security group ARNs in the customer VPC.
+        securityGroupArns: {string}
+        -- List of subnet ARNs in the customer VPC.
+        subnetArns: {string}
+    end
+
+    -- Represents a penetration test configuration and execution details.
+    record Pentest
+        -- Unique identifier for the pentest.
+        pentestId: string
+        -- Title or name of the penetration test.
+        title: string
+        -- Timestamp when the pentest was created.
+        createdAt: number
+        -- Timestamp when the pentest was last updated.
+        updatedAt: number
+        -- Collection of assets to be tested or used during the penetration test.
+        assets: PentestAssets
+        -- A list of risk types excluded from the pentest execution.
+        excludeRiskTypes: {string}
+        -- Service role ARN for accessing customer resources.
+        serviceRole: string
+        -- CloudWatch log group and stream prefix where pentest execution logs are stored.
+        logConfig: PentestCloudWatchLog
+        -- VPC configuration that the security testing environment accesses.
+        vpcConfig: PentestVpcConfig
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Configuration for network traffic filtering.
+        networkTrafficConfig: PentestNetworkTrafficConfig
+        -- Strategy for code remediation on findings.
+        codeRemediationStrategy: string
+        -- Strategy for threat modeling when the pentest runs.
+        threatModelingStrategy: string
+        -- Strategy for cleaning up resources after pentest job completion.
+        cleanUpStrategy: string
+        -- List of managed skills to disable for this pentest.
+        disableManagedSkills: {string}
+        -- Max billable hours for jobs created from this pentest.
+        maxTaskHours: number
+    end
+
+    -- Information about a failed pentest deletion attempt.
+    record DeletePentestFailure
+        -- Identifier of the pentest that failed to delete.
+        pentestId: string
+        -- Reason for the deletion failure.
+        reason: string
+    end
+
+    -- Output for the BatchDeletePentests operation.
+    record BatchDeletePentestsOutput
+        -- List of successfully deleted pentests.
+        deleted: {Pentest}
+        -- List of pentests that could not be deleted and the reasons for failure.
+        failed: {DeletePentestFailure}
+    end
+
+    -- The request would exceed a service quota. Request a quota increase or reduce your usage, then try again.
+    record ServiceQuotaExceededException
+        -- Error description.
+        message: string
+        -- Code identifying the quota that would be exceeded.
+        quotaCode: string
+        -- Code identifying the service that owns the quota.
+        serviceCode: string
+    end
+
+    -- Input for BatchGetPentestFindings operation.
+    record BatchGetPentestFindingsInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- List of finding IDs to retrieve.
+        findingIds: {string}
+    end
+
+    enum PentestCodeRemediationTaskStatus
+        "IN_PROGRESS"
+        "COMPLETED"
+        "FAILED"
+    end
+
+    enum PentestCodeRemediationJobStatus
+        "IN_PROGRESS"
+        "COMPLETED"
+        "FAILED"
+        "NO_CHANGE_REQUIRED"
+        "UNKNOWN"
+    end
+
+    -- Code remediation details for a single repository.
+    record PentestCodeRemediationTaskDetails
+        -- The name of an associated repository where the remediation was applied.
+        repoName: string
+        -- The link to the code diff for the remediation.
+        codeDiffLink: string
+        -- The link to the pull request created for the remediation.
+        pullRequestLink: string
+        -- Status of the code remediation job for this repository.
+        status: string
+        -- Code that classifies the code remediation job status.
+        statusCode: string
+        -- Reason for the code remediation job status.
+        statusReason: string
+    end
+
+    -- Code remediation task for a finding.
+    record PentestCodeRemediationTask
+        -- Code remediation task status.
+        status: string
+        -- Reason of the code remediation task status.
+        statusReason: string
+        -- Code remediation task details.
+        taskDetails: {PentestCodeRemediationTaskDetails}
+    end
+
+    enum PentestConfidenceLevel
+        "LOW"
+        "MEDIUM"
+        "HIGH"
+        "UNCONFIRMED"
+        "FALSE_POSITIVE"
+    end
+
+    enum PentestRiskLevel
+        "LOW"
+        "MEDIUM"
+        "HIGH"
+        "CRITICAL"
+        "INFORMATIONAL"
+        "UNKNOWN"
+    end
+
+    enum PentestFindingStatus
+        "ACTIVE"
+        "RESOLVED"
+        "ACCEPTED"
+        "FALSE_POSITIVE"
+    end
+
+    enum PentestFindingValidationStatus
+        "CONFIRMED"
+        "NOT_REPRODUCED"
+        "VALIDATION_FAILED"
+        "VALIDATING"
+        "NOT_VALIDATED"
+    end
+
+    -- Environment variable for a verification script.
+    record PentestVerificationScriptEnvVar
+        -- Environment variable name.
+        name: string
+        -- Environment variable value.
+        value: string
+    end
+
+    -- Verification script metadata for reproducing a finding.
+    record PentestVerificationScript
+        -- Type of script: python or bash.
+        scriptType: string
+        -- Script URL.
+        scriptUrl: string
+        -- Instructions for running the script.
+        instructions: string
+        -- Environment variables required to run the script (redacted values).
+        envVars: {PentestVerificationScriptEnvVar}
+    end
+
+    -- Represents a security vulnerability or issue discovered during testing.
+    record PentestFinding
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Unique identifier for the finding.
+        findingId: string
+        -- Identifier of the parent penetration test.
+        pentestId: string
+        -- Identifier of the pentest job ID.
+        pentestJobId: string
+        -- Identifier of the associated task.
+        taskId: string
+        -- Name or title of the finding.
+        name: string
+        -- Detailed description of the security vulnerability.
+        description: string
+        -- Current status of the finding.
+        status: string
+        -- Type of security risk identified.
+        riskType: string
+        -- Severity level of the identified risk.
+        riskLevel: string
+        -- Risk score associated with the finding.
+        riskScore: string
+        -- Justification for the assigned risk score.
+        reasoning: string
+        -- Confidence level of the finding.
+        confidence: string
+        -- Proof-of-concept code demonstrating the vulnerability.
+        attackScript: string
+        -- Code Remediation Task.
+        codeRemediationTask: PentestCodeRemediationTask
+        -- Identifier of the task or agent that last updated this finding.
+        lastUpdatedBy: string
+        -- Timestamp when the finding was created.
+        createdAt: number
+        -- Timestamp when the finding was last updated.
+        updatedAt: number
+        -- Suggested code changes to fix the vulnerability.
+        remediationCode: string
+        -- Optional customer note for the finding.
+        customerNote: string
+        -- Verification script metadata for reproducing the finding.
+        verificationScript: PentestVerificationScript
+        -- Sandbox validation status of the finding.
+        validationStatus: string
+        -- Summary of automatic adjustments applied to this finding based on learned preferences. Not yet set for pentest findings: the pentest runtime does not send it when it stores the finding.
+        alignmentRationale: string
+        -- Identifier of the original finding that this revalidation finding is linked to.
+        originalFindingId: string
+        -- Identifier of the revalidation jobs that retested this finding.
+        revalidationJobIds: {string}
+    end
+
+    -- Output for the BatchGetPentestFindings operation.
+    record BatchGetPentestFindingsOutput
+        -- List of successfully retrieved findings.
+        findings: {PentestFinding}
+        -- List of finding IDs that could not be found.
+        notFound: {string}
+    end
+
+    -- Input for BatchGetPentestJobs operation.
+    record BatchGetPentestJobsInput
+        -- List of pentest job IDs to retrieve.
+        pentestJobIds: {string}
+        -- ID of the Continuum Environment.
+        environmentId: string
+    end
+
+    enum PentestErrorCode
+        "CLIENT_ERROR"
+        "INTERNAL_ERROR"
+        "STOPPED_BY_USER"
+    end
+
+    -- Error information regarding the pentest job.
+    record PentestErrorInformation
+        -- Pentest job failure error code.
+        code: string
+        -- Pentest job failure error message.
+        message: string
+    end
+
+    enum PentestContextType
+        "ERROR"
+        "CLIENT_ERROR"
+        "WARNING"
+        "INFO"
+    end
+
+    -- Additional context about a pentest or task execution.
+    record PentestExecutionContext
+        -- The category of context.
+        contextType: string
+        -- Context associated with a pentest or task execution.
+        context: string
+        -- Timestamp associated with a pentest or task execution.
+        timestamp: number
+    end
+
+    enum PentestJobType
+        "FULL"
+        "REVALIDATION"
+    end
+
+    enum PentestJobStatus
+        "IN_PROGRESS"
+        "STOPPING"
+        "STOPPED"
+        "FAILED"
+        "COMPLETED"
+    end
+
+    enum PentestStepName
+        "PREFLIGHT"
+        "STATIC_ANALYSIS"
+        "PENTEST"
+        "FINALIZING"
+    end
+
+    enum PentestStepStatus
+        "NOT_STARTED"
+        "IN_PROGRESS"
+        "COMPLETED"
+        "FAILED"
+        "STOPPED"
+    end
+
+    -- Represents a single step in pentest job execution.
+    record PentestStep
+        -- Name of the execution step.
+        name: string
+        -- Current status of the step.
+        status: string
+        -- Timestamp when the step was created.
+        createdAt: number
+        -- Timestamp when the step was last updated.
+        updatedAt: number
+    end
+
+    -- Represents a pentest job.
+    record PentestJob
+        -- List of web application endpoints to test.
+        endpoints: {PentestEndpoint}
+        -- List of actors that interact with the system.
+        actors: {PentestActor}
+        -- List of documents providing context for testing.
+        documents: {PentestDocumentInfo}
+        -- List of source code repositories for static analysis.
+        sourceCode: {PentestSourceCodeRepository}
+        -- A list of execution context messages associated with the pentest job.
+        executionContext: {PentestExecutionContext}
+        -- Trust anchors for validating target endpoint TLS certificates, for endpoints served by a private/internal CA, an intermediate CA, or a self-signed certificate.
+        trustedCaCertificates: {PentestTrustedCaCertificate}
+        -- Client certificates for mTLS authentication to target hosts.
+        clientCertificates: {PentestClientCertificate}
+        -- List of execution steps for the pentest job.
+        steps: {PentestStep}
+        -- Unique identifier of the pentest job.
+        pentestJobId: string
+        -- Identifier of the parent penetration test.
+        pentestId: string
+        -- Current status of the pentest job.
+        status: string
+        -- Timestamp when the pentest job was created.
+        createdAt: number
+        -- Timestamp when the pentest job was last updated.
+        updatedAt: number
+        -- Title or name of the penetration test.
+        title: string
+        -- A list of risk types excluded from the pentest job.
+        excludeRiskTypes: {string}
+        -- Service role ARN for accessing customer resources.
+        serviceRole: string
+        -- CloudWatch log group and stream prefix where pentest job logs are stored.
+        logConfig: PentestCloudWatchLog
+        -- VPC configuration that the security testing environment accesses.
+        vpcConfig: PentestVpcConfig
+        -- Configuration for network traffic filtering.
+        networkTrafficConfig: PentestNetworkTrafficConfig
+        -- Overview or description of the pentest job.
+        overview: string
+        -- Error information regarding the pentest job.
+        errorInformation: PentestErrorInformation
+        -- List of integrated code repositories.
+        integratedRepositories: {PentestIntegratedRepository}
+        -- Strategy for code remediation on findings.
+        codeRemediationStrategy: string
+        -- Strategy for cleaning up resources after pentest job completion.
+        cleanUpStrategy: string
+        -- Max billable hours for the pentest job.
+        maxTaskHours: number
+        -- List of managed skills to disable for this pentest job.
+        disableManagedSkills: {string}
+        -- Type of pentest job execution (FULL or REVALIDATION). Defaults to FULL.
+        jobType: string
+        -- List of finding IDs to revalidate. Required when jobType is REVALIDATION.
+        selectedFindingIds: {string}
+        -- Identifier of the threat model run this pentest job triggered.
+        pentestThreatModelRunId: string
+    end
+
+    -- Output for the BatchGetPentestJobs operation.
+    record BatchGetPentestJobsOutput
+        -- List of successfully retrieved pentests jobs.
+        pentestJobs: {PentestJob}
+        -- List of pentest job IDs that could not be found.
+        notFound: {string}
+    end
+
+    -- Input for retrieving multiple tasks by their IDs for a pentest job.
+    record BatchGetPentestJobTasksInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- List of task IDs to retrieve.
+        taskIds: {string}
+    end
+
+    -- Represents a category classification for tasks.
+    record PentestCategory
+        -- Name of the category.
+        name: string
+        -- Whether this is the primary category for the task.
+        isPrimary: boolean
+    end
+
+    enum PentestTaskExecutionStatus
+        "IN_PROGRESS"
+        "ABORTED"
+        "COMPLETED"
+        "INTERNAL_ERROR"
+        "FAILED"
+    end
+
+    enum PentestLogType
+        "CLOUDWATCH"
+    end
+
+    -- Location information for execution logs.
+    record PentestLogLocation
+        -- Type of log storage.
+        logType: string
+        -- CloudWatch log information if logs are stored in CloudWatch.
+        cloudWatchLog: PentestCloudWatchLog
+    end
+
+    -- Represents a specific security testing task within a penetration test.
+    record PentestTask
+        -- List of categories associated with this task.
+        categories: {PentestCategory}
+        -- Unique identifier for the task.
+        taskId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Identifier of the parent penetration test.
+        pentestId: string
+        -- Identifier of the pentest job that ran this task.
+        pentestJobId: string
+        -- Title or name of the task.
+        title: string
+        -- Detailed description of the task's purpose and scope.
+        description: string
+        -- Type of security risk this task is designed to test.
+        riskType: string
+        -- Timestamp when the task was created.
+        createdAt: number
+        -- Timestamp when the task was last updated.
+        updatedAt: number
+        -- Current status of the task execution.
+        executionStatus: string
+        -- Location of execution logs for auditing and review.
+        logsLocation: PentestLogLocation
+        -- Active work hours for the task.
+        taskHours: number
+    end
+
+    -- Output for the BatchGetPentestJobTasks operation.
+    record BatchGetPentestJobTasksOutput
+        -- List of successfully retrieved tasks.
+        tasks: {PentestTask}
+        -- List of task IDs that could not be found.
+        notFound: {string}
+    end
+
+    -- Input for retrieving multiple pentests by their IDs.
+    record BatchGetPentestsInput
+        -- List of pentest IDs to retrieve.
+        pentestIds: {string}
+        -- ID of the Continuum Environment.
+        environmentId: string
+    end
+
+    -- Output for the BatchGetPentests operation.
+    record BatchGetPentestsOutput
+        -- List of successfully retrieved pentests.
+        pentests: {Pentest}
+        -- List of pentest IDs that could not be found.
+        notFound: {string}
+    end
+
+    -- Input for batch getting pentest threat model runs.
+    record BatchGetPentestThreatModelRunsInput
+        -- The list of pentest threat model run identifiers to retrieve.
+        pentestThreatModelRunIds: {string}
+        -- ID of the Continuum Environment.
+        environmentId: string
+    end
+
+    -- A pentest threat model run, which identifies the threats to the application under test.
+    record PentestThreatModelRun
+        -- The unique identifier of the pentest threat model run.
+        pentestThreatModelRunId: string
+        -- The unique identifier of the pentest that the threat model run belongs to.
+        pentestId: string
+        -- ID of the Continuum Environment the threat model run is in.
+        environmentId: string
+        -- The title of the pentest threat model run.
+        title: string
+        -- The status of the pentest threat model run.
+        status: string
+        -- The date and time the pentest threat model run was created, in UTC format.
+        createdAt: number
+        -- The date and time the pentest threat model run was last updated, in UTC format.
+        updatedAt: number
+        -- The date and time the pentest threat model run execution started, in UTC format.
+        executionStartTime: number
+        -- The date and time the pentest threat model run execution ended, in UTC format.
+        executionEndTime: number
+        -- List of source code repositories for threat modeling.
+        sourceCode: {PentestSourceCodeRepository}
+        -- List of integrated code repositories for threat modeling.
+        integratedRepositories: {PentestIntegratedRepository}
+        -- List of documents used for threat modeling.
+        documents: {PentestDocumentInfo}
+        -- Details of why the pentest threat model run ended without completing.
+        errorInformation: PentestErrorInformation
+        -- System overview generated during threat modeling.
+        systemOverview: string
+    end
+
+    -- Output for batch getting pentest threat model runs.
+    record BatchGetPentestThreatModelRunsOutput
+        -- The list of pentest threat model runs that were found.
+        pentestThreatModelRuns: {PentestThreatModelRun}
+        -- The list of pentest threat model run identifiers that were not found.
+        notFound: {string}
+    end
+
+    -- Input for batch getting threats.
+    record BatchGetPentestThreatsInput
+        -- List of threat IDs to retrieve.
+        threatIds: {string}
+        -- ID of the Continuum Environment.
+        environmentId: string
+    end
+
+    -- The data flow diagram element that a threat is anchored to.
+    record PentestThreatAnchorShape
+        -- The kind of data flow diagram element.
+        kind: string
+        -- The identifier of the data flow diagram element.
+        id: string
+    end
+
+    enum PentestThreatActor
+        "CUSTOMER"
+        "AGENT"
+    end
+
+    -- A source code file that supports a threat.
+    record PentestThreatEvidenceShape
+        -- The package identifier containing the evidence file.
+        packageId: string
+        -- A short statement citing the files that support the threat.
+        path: string
+    end
+
+    enum PentestThreatSeverity
+        "CRITICAL"
+        "HIGH"
+        "MEDIUM"
+        "LOW"
+        "INFO"
+    end
+
+    enum PentestThreatStatus
+        "OPEN"
+        "RESOLVED"
+        "DISMISSED"
+    end
+
+    enum StrideCategory
+        "SPOOFING"
+        "TAMPERING"
+        "REPUDIATION"
+        "INFORMATION_DISCLOSURE"
+        "DENIAL_OF_SERVICE"
+        "ELEVATION_OF_PRIVILEGE"
+    end
+
+    -- A threat identified by a pentest threat model run.
+    record PentestThreat
+        -- The unique identifier of the threat.
+        threatId: string
+        -- The unique identifier of the pentest threat model run that produced the threat.
+        pentestThreatModelRunId: string
+        -- A short title summarizing the threat.
+        title: string
+        -- The natural-language threat statement.
+        statement: string
+        -- The severity of the threat.
+        severity: string
+        -- The status of the threat.
+        status: string
+        -- The actor or origin of the threat.
+        threatSource: string
+        -- The conditions required for the threat to be exploitable.
+        prerequisites: string
+        -- What the threat source can do.
+        threatAction: string
+        -- The direct consequence of the threat action.
+        threatImpact: string
+        -- The specific assets affected by the threat.
+        impactedAssets: {string}
+        -- The data flow diagram element this threat is anchored to.
+        anchor: PentestThreatAnchorShape
+        -- The source code files supporting the threat.
+        evidence: {PentestThreatEvidenceShape}
+        -- The STRIDE categories applicable to this threat.
+        stride: {string}
+        -- The recommended mitigation guidance for this threat.
+        recommendation: string
+        -- Whether a customer or the service created the threat.
+        createdBy: string
+        -- The date and time the threat was created, in UTC format.
+        createdAt: number
+        -- The date and time the threat was last updated, in UTC format.
+        updatedAt: number
+    end
+
+    -- Output for batch getting threats.
+    record BatchGetPentestThreatsOutput
+        -- The list of threats that were found.
+        threats: {PentestThreat}
+        -- The list of threat identifiers that were not found.
+        notFound: {string}
+    end
+
+    -- Input for batch retrieving target domains.
+    record BatchGetTargetDomainsInput
+        -- List of target domain IDs to retrieve.
+        targetDomainIds: {string}
+    end
+
+    enum TargetDomainDnsRecordType
+        "TXT"
+    end
+
+    -- Represents dns txt verification details.
+    record TargetDomainDnsVerification
+        -- Token used to verify domain ownership.
+        token: string
+        -- Record name to be added in DNS for target domain.
+        dnsRecordName: string
+        -- Type of record to be added in DNS for target domain.
+        dnsRecordType: string
+    end
+
+    -- Represents http route verification details.
+    record TargetDomainHttpVerification
+        -- Token used to verify domain ownership.
+        token: string
+        -- Route path where verification token should be placed.
+        routePath: string
+    end
+
+    enum DomainVerificationMethod
+        "DNS_TXT"
+        "HTTP_ROUTE"
+        "PRIVATE_VPC"
+    end
+
+    -- Verification details to verify registered target domain.
+    record TargetDomainVerificationDetails
+        -- Type of domain ownership verification method.
+        method: string
+        -- Represents dns txt verification details.
+        dnsTxt: TargetDomainDnsVerification
+        -- Represents http route verification details.
+        httpRoute: TargetDomainHttpVerification
+    end
+
+    enum TargetDomainStatus
+        "PENDING"
+        "VERIFIED"
+        "FAILED"
+        "UNREACHABLE"
+    end
+
+    -- Represents an target domain.
+    record TargetDomain
+        -- Unique identifier of the target domain.
+        targetDomainId: string
+        -- Name of the registered target domain.
+        domainName: string
+        -- Timestamp when the target domain was registered.
+        createdAt: number
+        -- Timestamp when the target domain was last successfully verified.
+        verifiedAt: number
+        -- Current verification status of the registered target domain.
+        verificationStatus: string
+        -- Reason for the current target domain verification status.
+        verificationStatusReason: string
+        -- Verification details to verify registered target domain.
+        verificationDetails: TargetDomainVerificationDetails
+    end
+
+    -- Output for the BatchGetTargetDomains operation.
+    record BatchGetTargetDomainsOutput
+        -- List of retrieved target domains.
+        targetDomains: {TargetDomain}
+        -- List of target domain IDs that could not be found.
+        notFound: {string}
     end
 
     -- Collector data access configuration returned for an environment.
     record CollectorDetails
-        -- IAM role that Continuum assumes to authorize its access to associated
-        -- Collector inventory.
-        -- Required for nonempty Collector inventory resolution, in the same account or
-        -- across accounts. This is independent from any S3 source role.
+        -- The Amazon Resource Name (ARN) of the collector Data Access Role.
         collectorDataAccessRoleArn: string
     end
 
@@ -148,15 +1030,7 @@ local record M
         "FOCUSED"
     end
 
-    -- Per-scan cap on new issues. When a scan produces more pursued findings than
-    -- the cap, Continuum starts issues for the highest-ranked findings (severity,
-    -- then CVSS base score) after the scan completes, and records the rest as
-    -- NOT_PURSUED with notPursuedReason ISSUE_BUDGET. Like scan-produced findings
-    -- not pursued because of the focus mode, those findings are retained by the
-    -- service but are not returned by GetCodeFinding or ListCodeFindings. The cap
-    -- applies only to findings a scan produces, never to findings submitted with
-    -- CreateCodeFinding. 0 removes the cap. The cap in force when a scan starts
-    -- applies to that scan; a change takes effect at the next scan.
+    -- Per-scan cap on new issues. When a scan produces more pursued findings than the cap, Continuum starts issues for the highest-ranked findings (severity, then CVSS base score) after the scan completes, and records the rest as NOT_PURSUED with notPursuedReason ISSUE_BUDGET. Like scan-produced findings not pursued because of the focus mode, those findings are retained by the service but are not returned by GetCodeFinding or ListCodeFindings. The cap applies only to findings a scan produces, never to findings submitted with CreateCodeFinding. 0 removes the cap. The cap in force when a scan starts applies to that scan; a change takes effect at the next scan.
     record IssueBudget
         -- Maximum new issues per scan, 1 to 1000. 0 removes the cap.
         maxIssuesPerScan: number
@@ -164,7 +1038,7 @@ local record M
 
     -- Network policy for agent execution.
     record EnvironmentNetworkConfiguration
-        -- Domains that an environment's agent execution may contact.
+        -- The allowed Domains.
         allowedDomains: {string}
     end
 
@@ -177,16 +1051,13 @@ local record M
     record EnvironmentConfiguration
         -- Network policy for agent execution.
         network: EnvironmentNetworkConfiguration
-        -- Recurring scan interval: P1D (1 day), P2D (2 days), or P7D (7 days).
-        -- PT0H disables recurring scans. Defaults to P1D when creating an environment.
+        -- The scan Frequency.
         scanFrequency: string
-        -- Whether Continuum creates a patch for a proposed remediation. Defaults to DISABLED.
+        -- The patch Creation Policy.
         patchCreationPolicy: string
-        -- Which findings Continuum pursues, by the severity reported when the finding
-        -- is created. Defaults to COMPREHENSIVE.
+        -- Which findings Continuum pursues, by the severity reported when the finding is created. Defaults to COMPREHENSIVE.
         focusMode: string
-        -- Caps the new issues each scan may start. Absent, or maxIssuesPerScan 0,
-        -- means no cap. A change takes effect at the next scan.
+        -- Caps the new issues each scan may start. Absent, or maxIssuesPerScan 0, means no cap. A change takes effect at the next scan.
         issueBudget: IssueBudget
     end
 
@@ -213,22 +1084,21 @@ local record M
         "FAILED"
     end
 
-    -- Customer-visible summary of one environment scan.
+    -- The code Scan Summary.
     record CodeScanSummary
-        -- The unique scan identifier.
+        -- The identifier of the scan Run.
         scanRunId: string
-        -- Current customer-visible status.
+        -- The current status of the resource.
         status: string
-        -- Why the scan was created. Always present.
+        -- The origin.
         origin: string
-        -- Time at which Continuum accepted the scan request.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- Time at which a terminal result was recorded.
+        -- The completed At.
         completedAt: number
-        -- Failure detail present for unsuccessful scans.
+        -- The failure Message.
         failureMessage: string
-        -- Phase this scan failed in. Present only when `status` is FAILED, and
-        -- absent for a scan that failed before this field existed.
+        -- The failure Stage.
         failureStage: string
     end
 
@@ -236,10 +1106,9 @@ local record M
     record EnvironmentRepositorySource
         -- Integration that provides the selected repository.
         integrationId: string
-        -- Repository selected from that integration: owner/repository for GitHub, or the
-        -- project's full (possibly nested) path for GitLab.
+        -- The repository.
         repository: string
-        -- Branch used when a scan does not choose a more specific revision.
+        -- The default Branch.
         defaultBranch: string
     end
 
@@ -248,53 +1117,39 @@ local record M
         -- Identifier of an S3 integration in the caller's account. The integration supplies
         -- the bucket, the read role, and the external ID Continuum uses to read the prefixes.
         integrationId: string
-        -- Prefix containing source code. Defaults to code/ when omitted.
+        -- The code Prefix.
         codePrefix: string
-        -- Prefix containing customer-authored context. Defaults to context/ when omitted.
+        -- The context Prefix.
         contextPrefix: string
     end
 
     -- GA source configuration for code and customer-authored context.
     record EnvironmentSourceConfiguration
-        -- S3 sources backed by previously-created S3 integrations.
+        -- The s3 Sources.
         s3Sources: {EnvironmentS3IntegrationSource}
-        -- Explicit repository selections from previously-created integrations.
+        -- The repository Sources.
         repositorySources: {EnvironmentRepositorySource}
     end
 
-    -- Code-specific environment properties. GetEnvironment returns the source and
-    -- operating policy; UpdateEnvironment returns Collector details and the latest
-    -- scan.
+    -- The code Configuration Details.
     record CodeConfigurationDetails
-        -- Collector data access configuration. Omitted when no Collector data access
-        -- role is configured.
+        -- Collector data access configuration returned for an environment.
         collectorDetails: CollectorDetails
-        -- Sources in the shape accepted by CreateEnvironment and UpdateEnvironment.
+        -- GA source configuration for code and customer-authored context.
         sourceConfiguration: EnvironmentSourceConfiguration
-        -- Operating policy in the shape accepted by CreateEnvironment and UpdateEnvironment.
+        -- Environment-level operating policy.
         environmentConfiguration: EnvironmentConfiguration
-        -- The newest scan requested for this environment, if one exists.
+        -- The latest Scan.
         latestScan: CodeScanSummary
     end
 
     -- Specifies the environment and the finding document to ingest.
     record CreateCodeFindingInput
-        -- The environment to ingest the finding into.
+        -- The identifier of the environment.
         environmentId: string
-        -- The OCSF finding document to ingest, verbatim. Must declare a
-        -- class_uid Continuum supports (2002 Vulnerability Finding, or 2007
-        -- Application Security Posture Finding) and validate against the vendored
-        -- OCSF JSON Schema for that class, including the Continuum overlay
-        -- requirements that finding_info.uid be present and that
-        -- vulnerabilities[0].affected_code[0].file identify the code location.
-        -- With several repositories in the environment, the file path must begin
-        -- with the repository name. Maximum size 256 KB.
-        -- Stored verbatim and normalized into the typed Finding members returned
-        -- by GetCodeFinding. GetCodeFinding does not return the document itself.
+        -- The ocsf Document.
         ocsfDocument: any
-        -- Caller-provided idempotency token. A retry with the same token and an identical
-        -- finding document replays the original result; the same token with different content
-        -- is rejected.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
     end
 
@@ -308,25 +1163,23 @@ local record M
 
     -- Contains the identifier, ARN, title, and initial status of the newly ingested finding.
     record CreateCodeFindingOutput
-        -- The unique identifier assigned to the finding.
+        -- The identifier of the finding.
         findingId: string
-        -- The ARN of the ingested finding.
+        -- The Amazon Resource Name (ARN) of the finding.
         findingArn: string
-        -- The title extracted from the submitted document. Always populated at
-        -- ingestion.
+        -- The title.
         title: string
-        -- The finding's current lifecycle status -- SUBMITTED for a newly ingested finding, or the
-        -- finding's present status when an idempotent retry replays an already-processed finding.
+        -- The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states — a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
         status: string
-        -- The timestamp when the finding was ingested.
+        -- The timestamp when the resource was created.
         createdAt: number
     end
 
     -- Specifies the finding to retrieve.
     record GetCodeFindingInput
-        -- The environment that owns the finding.
+        -- The identifier of the environment.
         environmentId: string
-        -- The unique identifier of the finding to retrieve.
+        -- The identifier of the finding.
         findingId: string
     end
 
@@ -355,37 +1208,49 @@ local record M
 
     -- One compliance check behind a posture finding.
     record FindingComplianceCheck
+        -- The identifier of the uid.
         uid: string
+        -- The name of the resource.
         name: string
+        -- The description.
         description: string
     end
 
     -- The compliance posture a finding reports, for the Application Security Posture Finding class. Absent for a vulnerability finding.
     record FindingPosture
-        -- The application the posture was assessed against.
+        -- The application.
         application: string
+        -- The identifier of the application Uid.
         applicationUid: string
+        -- The application Version.
         applicationVersion: string
-        -- The control assessed, and the producer's description of it.
+        -- The control.
         control: string
+        -- The description.
         description: string
-        -- Standards and requirements the control maps to.
+        -- The standards.
         standards: {string}
+        -- The requirements.
         requirements: {string}
-        -- The individual checks performed.
+        -- The checks.
         checks: {FindingComplianceCheck}
-        -- The producer's compliance status, and the enum value behind it.
+        -- The current status of the resource.
         status: string
-        -- The producer's numeric enum value for `status`.
+        -- The identifier of the status.
         statusId: number
+        -- The remediation.
         remediation: string
+        -- The remediation References.
         remediationReferences: {string}
     end
 
     -- A cloud or application resource a finding concerns.
     record FindingResource
+        -- The identifier of the uid.
         uid: string
+        -- The name of the resource.
         name: string
+        -- The region.
         region: string
     end
 
@@ -417,11 +1282,11 @@ local record M
 
     -- A code citation supporting a validation verdict.
     record FindingEvidence
-        -- The file the evidence was found in.
+        -- The file.
         file: string
-        -- The 1-indexed line, when known.
+        -- The line.
         line: number
-        -- The cited excerpt.
+        -- The snippet.
         snippet: string
     end
 
@@ -441,214 +1306,178 @@ local record M
         "NEEDS_REVIEW"
     end
 
-    -- A validator's assessment of a finding. Present only when validation actually ran -- absent for finding types that are ingested untested, rather than reporting a verdict Continuum did not reach.
+    -- A validator's assessment of a finding. Present only when validation actually ran — absent for finding types that are ingested untested, rather than reporting a verdict Continuum did not reach.
     record FindingValidation
-        -- The validator's conclusion.
+        -- A validator's conclusion about whether a finding is real.
         verdict: string
-        -- Why the validator reached that verdict.
+        -- Why a validator rejected a finding. NONE accompanies a true positive.
         blockingReason: string
-        -- The validator's confidence, from 0.0 to 1.0 inclusive. Advisory: it
-        -- does not drive Continuum's own routing decisions. The range is enforced
-        -- server-side, not by a @range trait -- the smithy-rs server SDK does not
-        -- support range constraints on double shapes (smithy-rs#2007).
+        -- The confidence.
         confidence: number
-        -- The validator's reasoning.
+        -- The rationale.
         rationale: string
-        -- The validator's severity conclusion.
+        -- A validator's severity conclusion. UNCHANGED means the producer's reported severity stands.
         severityAdjustment: string
-        -- Controls the validator found that reduce exploitability.
+        -- The mitigating Controls.
         mitigatingControls: {string}
-        -- Conditions exploitation depends on, which bound the severity.
+        -- The preconditions.
         preconditions: {string}
-        -- Code citations supporting the verdict.
+        -- The evidence.
         evidence: {FindingEvidence}
     end
 
     -- A code location a finding points at.
     record FindingLocation
-        -- Repository-relative path.
+        -- The file Path.
         filePath: string
-        -- 1-indexed first line of the affected range.
+        -- The start Line.
         startLine: number
-        -- 1-indexed last line, when the producer reported a range.
+        -- The end Line.
         endLine: number
     end
 
     -- One vulnerability reported by a finding. A customer document may report several; each carries its own identity, locations and remediation.
     record FindingVulnerability
+        -- The title.
         title: string
+        -- The description.
         description: string
-        -- Primary CWE for this vulnerability, e.g. "CWE-89".
+        -- The identifier of the cwe.
         cweId: string
-        -- The producer's human-readable caption for `cweId`.
+        -- The cwe Caption.
         cweCaption: string
-        -- Further CWEs the producer attributed to this same vulnerability.
+        -- The additional Cwe Ids.
         additionalCweIds: {string}
+        -- The identifier of the cve.
         cveId: string
-        -- The CVSS base score for `cveId`, when the producer supplies one, from 0.0
-        -- to 10.0.
+        -- The cvss Base Score.
         cvssBaseScore: number
-        -- The producer's description of how completely a fix is available.
+        -- The fix Coverage.
         fixCoverage: string
-        -- The producer's enum value behind `fixCoverage`.
+        -- The identifier of the fix Coverage.
         fixCoverageId: number
-        -- Every location this vulnerability was reported at.
+        -- The locations.
         locations: {FindingLocation}
+        -- The remediation.
         remediation: string
+        -- The remediation References.
         remediationReferences: {string}
-        -- The vulnerable fragment, when the producer supplied one.
+        -- The code.
         code: string
-        -- The producer's extended analysis for this vulnerability.
+        -- The details.
         details: string
+        -- The affected Packages.
         affectedPackages: {AffectedPackage}
     end
 
     -- Contains the current state and details of the requested finding. Which type-specific members are populated depends on `type`.
     record GetCodeFindingOutput
-        -- The producer's title for the finding.
+        -- The title.
         title: string
-        -- The finding's severity.
+        -- The severity.
         severity: string
-        -- A one-paragraph description.
+        -- The summary.
         summary: string
-        -- The full analysis.
+        -- The detailed Description.
         detailedDescription: string
-        -- The producer's vulnerability category. Not a stable filter key across
-        -- finding types -- see FindingCategory.
+        -- The category.
         category: string
-        -- A more specific classification within `category`.
+        -- The sub Category.
         subCategory: string
-        -- CWE identifiers classifying the finding.
+        -- The cwe Ids.
         cweIds: {string}
-        -- The OWASP Top 10 category, when the producer supplies one.
+        -- The owasp Category.
         owaspCategory: string
-        -- How to fix the finding.
+        -- The mitigation.
         mitigation: string
-        -- The file the finding is about.
+        -- The file Path.
         filePath: string
-        -- The 1-indexed line the finding is about. Bounds are enforced
-        -- server-side rather than by a constraint trait: a numeric constraint
-        -- generates a distinct newtype per enclosing structure, so the same
-        -- concept would not share a type across the create input and the read
-        -- output.
+        -- The line Number.
         lineNumber: number
-        -- The CVE this finding reports, for software-composition findings. Both
-        -- code types can carry one: a customer document supplies it under
-        -- vulnerabilities[].cve, and Continuum's scanner reports CVEs for
-        -- dependency-manifest findings.
+        -- The identifier of the cve.
         cveId: string
-        -- The CVSS base score accompanying `cveId`, when the producer supplies
-        -- one, from 0.0 to 10.0. Not computed by Continuum. The range is enforced
-        -- server-side, not by a @range trait -- the smithy-rs server SDK does not
-        -- support range constraints on double shapes (smithy-rs#2007).
+        -- The cvss Base Score.
         cvssBaseScore: number
-        -- Packages implicated by the finding.
+        -- The affected Packages.
         affectedPackages: {AffectedPackage}
-        -- The vulnerable code fragment.
+        -- The vulnerable Code.
         vulnerableCode: string
-        -- User-controlled inputs that reach the vulnerability.
+        -- The relevant Inputs.
         relevantInputs: {string}
-        -- Steps to reproduce or exploit the finding.
+        -- The steps To Reproduce.
         stepsToReproduce: {string}
         -- The validator's assessment. Absent when no validation ran.
         validation: FindingValidation
-        -- The last line of the affected range, from the document's
-        -- affected_code[].end_line.
+        -- The end Line.
         endLine: number
-        -- MITRE ATT&CK technique identifiers, from the document's
-        -- finding_info.attacks[].technique.uid.
+        -- The mitre Techniques.
         mitreTechniques: {string}
-        -- Remediation references, from the document's
-        -- vulnerabilities[].remediation.references.
+        -- The remediation References.
         remediationReferences: {string}
-        -- The OCSF class the document declared. Determines whether `posture` is
-        -- populated.
+        -- The ocsf Class.
         ocsfClass: string
-        -- The OCSF schema version the producer wrote against
-        -- (metadata.version).
+        -- The ocsf Schema Version.
         ocsfSchemaVersion: string
-        -- The producing product and vendor (metadata.product).
+        -- The product Name.
         productName: string
+        -- The product Vendor Name.
         productVendorName: string
+        -- The product Version.
         productVersion: string
-        -- The producer's own status for the finding, and the enum value behind it.
-        -- Distinct from `status`, which is Continuum's lifecycle state -- a
-        -- producer may call a finding "New" while Continuum has it SUBMITTED.
+        -- The source Status.
         sourceStatus: string
-        -- The producer's numeric enum value for `sourceStatus`.
+        -- The identifier of the source Status.
         sourceStatusId: number
-        -- When the producer first observed the finding
-        -- (finding_info.first_seen_time). The producer's own clock, not Continuum's.
+        -- The first Seen At.
         firstSeenAt: number
-        -- The producer's own classification of the finding
-        -- (finding_info.types).
+        -- The finding Types.
         findingTypes: {string}
-        -- Every vulnerability the document reported. A document may report
-        -- several; the flat `cveId`/`cvssBaseScore`/`filePath`/`lineNumber`
-        -- members above carry the first one's identity so a caller that only
-        -- needs "what and where" does not have to walk this list.
+        -- The vulnerabilities.
         vulnerabilities: {FindingVulnerability}
-        -- Resources the document named (resources[]).
+        -- The resources.
         resources: {FindingResource}
         -- The compliance posture, for an Application Security Posture Finding.
         -- Absent for a vulnerability finding.
         posture: FindingPosture
-        -- The unique identifier of the finding.
+        -- The identifier of the finding.
         findingId: string
-        -- The ARN of the finding.
+        -- The Amazon Resource Name (ARN) of the finding.
         findingArn: string
-        -- The environment that owns the finding.
+        -- The identifier of the environment.
         environmentId: string
-        -- The system that produced the finding.
+        -- The source.
         source: string
-        -- The producer's own identifier for the finding.
+        -- The identifier of the source Finding.
         sourceFindingId: string
-        -- When the producer reported the finding -- its own clock, which is not
-        -- Continuum's ingestion time. `createdAt` is when Continuum accepted it;
-        -- these are genuinely different instants and a reader usually wants this one.
-        -- For CreateCodeFinding, this is the submitted OCSF document's own top-level
-        -- `time`. For findings Continuum's scanner produces, it is the finding's own
-        -- creation time.
-        -- Continuum does not validate it for plausibility: a producer's value is
-        -- echoed as given, so a `timestamp` here asserts the unit and format, not
-        -- that the instant is genuine.
+        -- The reported At.
         reportedAt: number
-        -- The current lifecycle status of the finding.
+        -- The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states — a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
         status: string
-        -- The timestamp when the status last transitioned.
+        -- The status Updated At.
         statusUpdatedAt: number
-        -- The timestamp when the finding was ingested.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- The scan that produced the finding, when it came from one. For a
-        -- finding Continuum's scanner produced, this is the Continuum scan run
-        -- (see GetCodeScan). For a finding submitted with CreateCodeFinding, it is the
-        -- OCSF document's `metadata.correlation_uid`, when that value is a valid
-        -- ScanRunId. Absent when the finding did not come from a scan.
+        -- The identifier of the scan Run.
         scanRunId: string
-        -- Human-readable context about the current status.
+        -- The status Message.
         statusMessage: string
-        -- Why the finding was not escalated. Present only when status is
-        -- DISCARDED.
+        -- Why a finding was not escalated into an issue. Present only when status is DISCARDED.
         discardReason: string
-        -- Customer-facing explanation accompanying `discardReason`.
+        -- The discard Reasoning.
         discardReasoning: string
-        -- The existing issue this finding duplicates. Present only for the
-        -- DUPLICATE_OF_* discard reasons.
+        -- The identifier of the duplicate Of Issue.
         duplicateOfIssueId: string
-        -- The issue Continuum created from this finding.
+        -- The identifier of the created Issue.
         createdIssueId: string
-        -- When processing finished, whether by creating an issue or discarding.
-        -- Absent while the finding is still in flight.
+        -- The completed At.
         completedAt: number
-        -- May be present when status is NOT_PURSUED: why Continuum did not pursue
-        -- it. Only findings submitted with CreateCodeFinding are returned when not
-        -- pursued, so in practice FOCUS_MODE.
+        -- May be present when status is NOT_PURSUED: why Continuum did not pursue it. Only findings submitted with CreateCodeFinding are returned when not pursued, so in practice FOCUS_MODE.
         notPursuedReason: string
     end
 
     -- Specifies the environment and pagination parameters for listing findings.
     record ListCodeFindingsInput
-        -- The environment whose findings to list.
+        -- The identifier of the environment.
         environmentId: string
         -- The maximum number of results to return in a single call.
         maxResults: number
@@ -657,72 +1486,55 @@ local record M
         nextToken: string
     end
 
-    -- A summary of a finding returned in list responses. Shares FindingLifecycleFields with the read operations so the list and get projections cannot drift. Carries a lean content subset -- fetch the finding for its full contents.
+    -- A summary of a finding returned in list responses. Shares FindingLifecycleFields with the read operations so the list and get projections cannot drift. Carries a lean content subset — fetch the finding for its full contents.
     record FindingSummary
-        -- The unique identifier of the finding.
+        -- The identifier of the finding.
         findingId: string
-        -- The ARN of the finding.
+        -- The Amazon Resource Name (ARN) of the finding.
         findingArn: string
-        -- The environment that owns the finding.
+        -- The identifier of the environment.
         environmentId: string
-        -- The system that produced the finding.
+        -- The source.
         source: string
-        -- The producer's own identifier for the finding.
+        -- The identifier of the source Finding.
         sourceFindingId: string
-        -- When the producer reported the finding -- its own clock, which is not
-        -- Continuum's ingestion time. `createdAt` is when Continuum accepted it;
-        -- these are genuinely different instants and a reader usually wants this one.
-        -- For CreateCodeFinding, this is the submitted OCSF document's own top-level
-        -- `time`. For findings Continuum's scanner produces, it is the finding's own
-        -- creation time.
-        -- Continuum does not validate it for plausibility: a producer's value is
-        -- echoed as given, so a `timestamp` here asserts the unit and format, not
-        -- that the instant is genuine.
+        -- The reported At.
         reportedAt: number
-        -- The current lifecycle status of the finding.
+        -- The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states — a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
         status: string
-        -- The timestamp when the status last transitioned.
+        -- The status Updated At.
         statusUpdatedAt: number
-        -- The timestamp when the finding was ingested.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- The scan that produced the finding, when it came from one. For a
-        -- finding Continuum's scanner produced, this is the Continuum scan run
-        -- (see GetCodeScan). For a finding submitted with CreateCodeFinding, it is the
-        -- OCSF document's `metadata.correlation_uid`, when that value is a valid
-        -- ScanRunId. Absent when the finding did not come from a scan.
+        -- The identifier of the scan Run.
         scanRunId: string
-        -- Human-readable context about the current status.
+        -- The status Message.
         statusMessage: string
-        -- Why the finding was not escalated. Present only when status is
-        -- DISCARDED.
+        -- Why a finding was not escalated into an issue. Present only when status is DISCARDED.
         discardReason: string
-        -- Customer-facing explanation accompanying `discardReason`.
+        -- The discard Reasoning.
         discardReasoning: string
-        -- The existing issue this finding duplicates. Present only for the
-        -- DUPLICATE_OF_* discard reasons.
+        -- The identifier of the duplicate Of Issue.
         duplicateOfIssueId: string
-        -- The issue Continuum created from this finding.
+        -- The identifier of the created Issue.
         createdIssueId: string
-        -- When processing finished, whether by creating an issue or discarding.
-        -- Absent while the finding is still in flight.
+        -- The completed At.
         completedAt: number
-        -- The producer's title for the finding.
+        -- The title.
         title: string
-        -- The finding's severity.
+        -- The severity.
         severity: string
-        -- The producer's vulnerability category.
+        -- The category.
         category: string
-        -- The file the finding is about, when it has a code location.
+        -- The file Path.
         filePath: string
-        -- May be present when status is NOT_PURSUED: why Continuum did not pursue
-        -- it. Only findings submitted with CreateCodeFinding are listed when not
-        -- pursued, so in practice FOCUS_MODE.
+        -- May be present when status is NOT_PURSUED: why Continuum did not pursue it. Only findings submitted with CreateCodeFinding are listed when not pursued, so in practice FOCUS_MODE.
         notPursuedReason: string
     end
 
     -- Contains the list of finding summaries and an optional pagination token.
     record ListCodeFindingsOutput
-        -- The findings in the environment, ordered by findingId descending.
+        -- The items.
         items: {FindingSummary}
         -- A pagination token to retrieve the next page of results.
         -- Absent when there are no more results.
@@ -731,9 +1543,9 @@ local record M
 
     -- Specifies the issue to retrieve.
     record GetCodeIssueInput
-        -- The environment that owns the issue.
+        -- The identifier of the environment.
         environmentId: string
-        -- The unique identifier of the issue to retrieve.
+        -- The identifier of the issue.
         issueId: string
     end
 
@@ -849,27 +1661,19 @@ local record M
         "SKIPPED"
     end
 
-    -- Customer delivery of the patches Continuum produced for an issue, summarized
-    -- across the issue's PATCH artifacts when the issue is read. Each artifact keeps
-    -- its own `delivery.destination` with the full detail; this summary lets a caller
-    -- see a failed delivery without listing artifacts.
+    -- The issue Patch Delivery.
     record IssuePatchDelivery
-        -- The overall result, in priority order: FAILED when any patch's destination
-        -- delivery failed or exhausted its retries; otherwise PENDING while any is
-        -- still in progress; otherwise SUCCEEDED when at least one was delivered;
-        -- otherwise SKIPPED.
+        -- The current status of the resource.
         status: string
-        -- Number of the issue's patches that have a destination delivery.
+        -- The patch Count.
         patchCount: number
-        -- Number of those patches delivered to their destination.
+        -- The succeeded Count.
         succeededCount: number
-        -- Number of those patches whose delivery failed or exhausted its retries.
+        -- The failed Count.
         failedCount: number
-        -- Distinct reasons of the failed deliveries, in ascending order. Present only
-        -- when failedCount is greater than zero.
+        -- The failure Reasons.
         failureReasons: {string}
-        -- Distinct modeled reasons of the skipped deliveries, in ascending order.
-        -- Absent when no skipped delivery has a reason.
+        -- Distinct modeled reasons of the skipped deliveries, in ascending order. Absent when no skipped delivery has a reason.
         skippedReasons: {string}
     end
 
@@ -900,67 +1704,51 @@ local record M
 
     -- Contains the current state and details of the requested issue.
     record GetCodeIssueOutput
-        -- The unique identifier of the issue.
+        -- The identifier of the issue.
         issueId: string
-        -- The ARN of the issue.
+        -- The Amazon Resource Name (ARN) of the issue.
         issueArn: string
-        -- The name of the issue.
+        -- The name of the resource.
         name: string
-        -- A free-form synopsis of the issue.
+        -- The synopsis.
         synopsis: string
-        -- Current severity: the FindingSeverity seed at create, overwritten by the
-        -- authoritative severity that prioritization assigns after validation.
+        -- The severity.
         severity: string
-        -- The likelihood that this issue is a true positive, expressed as a percentage (0-100).
+        -- The confidence.
         confidence: number
-        -- The justification for the current severity. Always leads with a
-        -- customer-facing basis clause synthesized from how the severity was
-        -- determined (e.g. "Severity from finding.", "Severity from Continuum
-        -- system."); when prioritization has run, its own reasoning follows.
-        -- Issues created before the basis clause was introduced return their
-        -- original reasoning without it.
+        -- The severity Reasoning.
         severityReasoning: string
-        -- The remediation completion summary, when the green stage has run.
+        -- The summary.
         summary: string
-        -- The findings that motivated this issue. Bare identifiers only -- a caller
-        -- authorized for GetCodeIssue is not necessarily authorized to read finding detail;
-        -- call GetCodeFinding for that. Every referenced finding is included regardless of
-        -- origin (both CustomerUploaded and ContinuumScanner).
+        -- The finding Ids.
         findingIds: {string}
-        -- The current lifecycle status of the issue.
+        -- The current status of the resource.
         status: string
-        -- The part of the workflow the issue is in. Present when status is
-        -- IN_PROGRESS, and when status is FAILED and the failing phase is known.
+        -- The phase.
         phase: string
-        -- Why the issue failed. Present only when status is FAILED.
+        -- The status Reason.
         statusReason: string
-        -- Customer-facing explanation of statusReason. Present only when status is
-        -- FAILED.
+        -- The status Message.
         statusMessage: string
-        -- The timestamp when the status or phase last changed.
+        -- The status Updated At.
         statusUpdatedAt: number
-        -- The timestamp when the issue was created.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- The timestamp when any field of the issue last changed. Advances on every
-        -- mutation (including score-only updates that do not transition status), so
-        -- it is greater than or equal to statusUpdatedAt.
+        -- The timestamp when the resource was last updated.
         updatedAt: number
-        -- Whether the issue has any attached evidence (formerly 'artifacts':
-        -- tool output, remediation proposals, patches). NONE = no evidence;
-        -- AVAILABLE = at least one evidence item exists. Computed at read time.
+        -- The evidence Availability.
         evidenceAvailability: string
-        -- Customer delivery of the issue's patches, summarized from its PATCH
-        -- artifacts at read time. Absent when no patch has a destination delivery.
+        -- The patch Delivery.
         patchDelivery: IssuePatchDelivery
     end
 
     -- Specifies the artifact to retrieve.
     record GetCodeIssueArtifactInput
-        -- The environment that owns the issue.
+        -- The identifier of the environment.
         environmentId: string
-        -- The issue the artifact is attached to.
+        -- The identifier of the issue.
         issueId: string
-        -- The unique identifier of the artifact to retrieve.
+        -- The identifier of the artifact.
         artifactId: string
     end
 
@@ -979,15 +1767,11 @@ local record M
         "CLOSED"
     end
 
-    -- The state of a delivered pull or merge request, as Continuum last read it
-    -- from GitHub or GitLab. Continuum reads it again each time a scan of the
-    -- environment is queued.
+    -- The state of a delivered pull or merge request, as Continuum last read it from GitHub or GitLab. Continuum reads it again each time a scan of the environment is queued.
     record DeliveredChangeRequest
-        -- Whether the pull or merge request is still open, was merged, or was
-        -- closed without being merged.
+        -- Whether the pull or merge request is still open, was merged, or was closed without being merged.
         state: string
-        -- When it was merged. Present only when `state` is MERGED and the provider
-        -- reported the time.
+        -- When it was merged. Present only when state is MERGED and the provider reported the time.
         mergedAt: number
         -- When it was closed, merged or not. Absent while it is open.
         closedAt: number
@@ -1003,72 +1787,59 @@ local record M
         "ABANDONED"
     end
 
-    -- The GitHub repository a patch is delivered to, and the pull request that
-    -- carries it once opened.
+    -- The git Hub Target.
     record GitHubTarget
-        -- The GitHub user or organization that owns the repository.
+        -- The owner.
         owner: string
-        -- The repository name.
+        -- The repository.
         repository: string
-        -- Repository-scoped pull request number assigned by GitHub.
+        -- The pull Request Number.
         pullRequestNumber: number
-        -- The head commit SHA of the pull request. Absent until the pull request
-        -- is opened.
+        -- The head Sha.
         headSha: string
     end
 
-    -- The GitLab project a patch is delivered to, and the merge request that
-    -- carries it once opened.
+    -- The GitLab project a patch is delivered to, and the merge request that carries it once opened.
     record GitLabTarget
-        -- The project's full path (for example `group/subgroup/project`) as the
-        -- Build recorded it.
+        -- The project's full path (for example group/subgroup/project) as the Build recorded it.
         projectPath: string
-        -- Project-scoped merge request number assigned by GitLab (the `!N` it
-        -- shows; its API calls it the IID).
+        -- Project-scoped merge request number assigned by GitLab (the !N it shows; its API calls it the IID).
         mergeRequestNumber: number
-        -- Canonical HTTPS URL returned by GitLab for the opened merge request.
-        -- Absent until publication has returned a merge request.
+        -- Canonical HTTPS URL returned by GitLab for the opened merge request. Absent until publication has returned a merge request.
         mergeRequestUri: string
-        -- The head commit SHA of the merge request. Absent until the merge request
-        -- is opened.
+        -- The head commit SHA of the merge request. Absent until the merge request is opened.
         headSha: string
     end
 
-    -- The S3 object a patch is delivered to.
+    -- The s3 Target.
     record S3Target
+        -- The bucket.
         bucket: string
-        -- The object key of the delivered patch.
+        -- The key.
         key: string
-        -- The S3 version ID of the delivered object, when the bucket is versioned.
+        -- The version.
         version: string
     end
 
-    -- Identity only. Future providers may add union members without duplicating state.
+    -- The destination Target.
     record DestinationTarget
-        -- The S3 object the patch is delivered to.
+        -- The s3.
         s3: S3Target
-        -- The GitHub repository the patch is delivered to, including the pull
-        -- request once it is opened.
+        -- The github.
         github: GitHubTarget
-        -- The GitLab project the patch is delivered to, including the merge
-        -- request once it is opened.
+        -- The GitLab project the patch is delivered to, including the merge request once it is opened.
         gitlab: GitLabTarget
     end
 
     -- Delivery of a patch to a destination the customer owns: an object in the environment's source bucket or a pull request in the source repository.
     record PatchDelivery
-        -- How far delivery to the destination has progressed.
+        -- The current status of the resource.
         status: string
-        -- Where the patch was or will be delivered. Absent while the destination
-        -- is still being resolved, or when delivery was skipped before a
-        -- destination was known.
+        -- The target.
         target: DestinationTarget
-        -- When the delivery status last changed.
+        -- The timestamp when the resource was last updated.
         updatedAt: number
-        -- The pull request (GitHub) or merge request (GitLab) this patch was
-        -- delivered as, as Continuum last read it from the provider. Absent until
-        -- Continuum first reads it, and for deliveries that are not a pull or
-        -- merge request.
+        -- The pull request (GitHub) or merge request (GitLab) this patch was delivered as, as Continuum last read it from the provider. Absent until Continuum first reads it, and for deliveries that are not a pull or merge request.
         changeRequest: DeliveredChangeRequest
     end
 
@@ -1080,26 +1851,17 @@ local record M
 
     -- Projected content for a PATCH artifact: the remediation patch for one repository, with the descriptors needed to verify and apply it and the state of its delivery to the customer's own bucket or repository.
     record PatchBody
-        -- The patch exactly as stored, unmodified. Control Plane accepted it only
-        -- as a text unified diff, so `git apply` applies it.
+        -- The patch.
         patch: string
-        -- The patch's wire format, read from the patch itself, which determines how
-        -- to apply it. Absent when the patch starts with neither a git mailbox
-        -- header nor a `diff --git` header.
+        -- The format.
         format: string
-        -- The repository the patch applies to, as named in the source snapshot it
-        -- was generated against.
+        -- The repository Name.
         repositoryName: string
-        -- SHA-256 of the patch's UTF-8 bytes in lowercase hex, computed by Control
-        -- Plane when it stored the patch.
-        -- Lets a caller confirm the patch it applies is byte-for-byte the one that
-        -- was reviewed. Computed over the patch bytes, so it is verifiable against
-        -- `patch` without trusting this value.
+        -- The patch Sha256.
         patchSha256: string
-        -- Size of the patch in UTF-8 bytes, the unit the digest is computed over.
+        -- The size Bytes.
         sizeBytes: number
-        -- Delivery of the patch to the customer's bucket or repository. Absent when
-        -- the artifact has no delivery destination.
+        -- Delivery of a patch to a destination the customer owns: an object in the environment's source bucket or a pull request in the source repository.
         delivery: PatchDelivery
     end
 
@@ -1112,19 +1874,19 @@ local record M
 
     -- Deterministic values the producer computed from its assessment, as distinct from the assessment itself.
     record SignalComputation
-        -- Computed likelihood band, on a likelihood signal.
+        -- The likelihood Band.
         likelihoodBand: string
-        -- Computed impact band, on an impact signal.
+        -- The impact Band.
         impactBand: string
-        -- How many of the four exploit preconditions act as barriers (0-4).
+        -- The barriers.
         barriers: number
     end
 
     -- A producer's structured rationale for a signal's confidence.
     record SignalConfidenceReasoning
-        -- One-line rationale.
+        -- The summary.
         summary: string
-        -- The individual factors behind it.
+        -- The factors.
         factors: {string}
     end
 
@@ -1153,27 +1915,17 @@ local record M
 
     -- What validation established about exploitability, as summarized onto the scoring signal derived from it.
     record SignalExploitability
-        -- Validation's verdict. `UNCERTAIN` covers a run that was inconclusive —
-        -- out of budget, an ambiguous failure, or no decisive layer reached — and is
-        -- never a refutation.
+        -- The verdict.
         verdict: string
-        -- Whether validation reached the high-value sink the attack path posited.
-        -- A Boolean rather than an enum: the sink was either reached or it was not,
-        -- and how far the walk got when it was not is already carried, with more
-        -- precision, by `highestLayerReached`. An unknown is the absent member.
+        -- The reached Crown Jewels.
         reachedCrownJewels: boolean
-        -- The highest impact layer validation reached, 1-5, as a measure of how far
-        -- the attack path was walked.
+        -- The highest Layer Reached.
         highestLayerReached: number
-        -- How strong the evidence behind the verdict is.
+        -- The confidence Tier.
         confidenceTier: string
-        -- Whether the proven exploit is automatable rather than one-off.
-        -- A Boolean for the same reason as `SignalPrecondition.value`: validation
-        -- records a bool, and an unknown is the absent member.
+        -- The scriptable.
         scriptable: boolean
-        -- The VALIDATION_EVIDENCE artifact on this same issue holding the proof this
-        -- verdict summarizes. Fetch it with GetCodeIssueArtifact for the full reasoning
-        -- chain and exploit artifact.
+        -- The identifier of the source Validation Artifact.
         sourceValidationArtifactId: string
     end
 
@@ -1196,14 +1948,13 @@ local record M
 
     -- The assessed attacker-gains dimension with the basis behind it.
     record SignalAttackerGainsDimension
-        -- The capability exploitation grants. Absent when the producer reported a
-        -- value with no mapping yet.
+        -- The value.
         value: string
-        -- Where the producer's determination came from.
+        -- The basis.
         basis: string
-        -- The producer's explanation.
+        -- The reason.
         reason: string
-        -- What the producer could not determine, when anything was missing.
+        -- The missing Info.
         missingInfo: string
     end
 
@@ -1215,14 +1966,13 @@ local record M
 
     -- The assessed blast-radius dimension with the basis behind it.
     record SignalBlastRadiusDimension
-        -- How far the consequences reach. Absent when the producer reported a value
-        -- with no mapping yet.
+        -- The value.
         value: string
-        -- Where the producer's determination came from.
+        -- The basis.
         basis: string
-        -- The producer's explanation.
+        -- The reason.
         reason: string
-        -- What the producer could not determine, when anything was missing.
+        -- The missing Info.
         missingInfo: string
     end
 
@@ -1234,24 +1984,23 @@ local record M
 
     -- The assessed target-value dimension with the basis behind it.
     record SignalTargetValueDimension
-        -- How valuable the target is. Absent when the producer reported a value
-        -- with no mapping yet.
+        -- The value.
         value: string
-        -- Where the producer's determination came from.
+        -- The basis.
         basis: string
-        -- The producer's explanation.
+        -- The reason.
         reason: string
-        -- What the producer could not determine, when anything was missing.
+        -- The missing Info.
         missingInfo: string
     end
 
     -- The three impact dimensions an impact signal assessed. The computed impact band is derived from attackerGains and blastRadius, then shifted by targetValue.
     record SignalImpactDimensions
-        -- What the attacker gains from exploitation.
+        -- The assessed attacker-gains dimension with the basis behind it.
         attackerGains: SignalAttackerGainsDimension
-        -- How far the consequences reach.
+        -- The assessed blast-radius dimension with the basis behind it.
         blastRadius: SignalBlastRadiusDimension
-        -- How valuable the target is, which can shift the band off its base value.
+        -- The assessed target-value dimension with the basis behind it.
         targetValue: SignalTargetValueDimension
     end
 
@@ -1263,47 +2012,37 @@ local record M
 
     -- The assessed access-level precondition with the basis behind it.
     record SignalAccessPrecondition
-        -- The level of access exploitation requires. Absent when the producer
-        -- reported a level with no mapping yet.
+        -- The value.
         value: string
-        -- Where the producer's determination came from.
+        -- The basis.
         basis: string
-        -- The producer's explanation.
+        -- The reason.
         reason: string
-        -- What the producer could not determine, when anything was missing.
+        -- The missing Info.
         missingInfo: string
     end
 
     -- One assessed precondition with the basis behind it.
     record SignalPrecondition
-        -- The producer's determination.
-        -- A Boolean rather than an enum, against the Common Terms preference for
-        -- enums on extensibility grounds. The question each precondition answers is
-        -- closed — is the code reachable, is configuration required, must a user
-        -- other than the attacker interact — and the only third state, "not
-        -- determined", is already expressed by omitting this member, which the
-        -- projection does whenever the stored value is not a bool. An enum would
-        -- give two ways to say the same thing, while `basis` and `missingInfo`
-        -- already qualify how firm the answer is.
+        -- The value.
         value: boolean
-        -- Where the producer's determination came from.
+        -- The basis.
         basis: string
-        -- The producer's explanation.
+        -- The reason.
         reason: string
-        -- What the producer could not determine, when anything was missing.
+        -- The missing Info.
         missingInfo: string
     end
 
     -- The four preconditions a likelihood signal assessed.
     record SignalPreconditions
-        -- Whether the vulnerable code path is reachable by an attacker.
+        -- One assessed precondition with the basis behind it.
         reachableFromAttacker: SignalPrecondition
-        -- Whether exploitation depends on a non-default configuration.
+        -- One assessed precondition with the basis behind it.
         configurationNeeded: SignalPrecondition
-        -- What level of access exploitation requires.
+        -- The assessed access-level precondition with the basis behind it.
         accessLevel: SignalAccessPrecondition
-        -- Whether exploitation requires a user other than the attacker to take
-        -- part, for example by opening a link or a file (CVSS User Interaction).
+        -- One assessed precondition with the basis behind it.
         userInteractionRequired: SignalPrecondition
     end
 
@@ -1316,80 +2055,63 @@ local record M
 
     -- One producer's conclusion about one subject on one scoring dimension.
     record PrevalidationSignal
-        -- What this signal is about, such as a finding or issue reference.
+        -- The subject Ref.
         subjectRef: string
-        -- The axis this signal speaks to. Absent when the producer reported a
-        -- dimension with no mapping yet.
+        -- The dimension.
         dimension: string
-        -- The signal's own rating. This is an input to scoring and is NOT the
-        -- finding's severity.
+        -- The signal Strength.
         signalStrength: string
-        -- The producer's conclusion.
+        -- The conclusion.
         conclusion: string
-        -- Stable name of the producer that emitted this signal.
+        -- The identifier of the producer.
         producerId: string
-        -- Version of that producer.
+        -- The producer Version.
         producerVersion: string
-        -- The producer's confidence in this conclusion, on its native 0-1 scale.
-        -- Absent when the stored value falls outside 0-1.
+        -- The confidence.
         confidence: number
-        -- Why the producer is or is not sure, kept structured rather than prose.
+        -- A producer's structured rationale for a signal's confidence.
         confidenceReasoning: SignalConfidenceReasoning
-        -- The deterministic values the producer computed from its assessment.
+        -- Deterministic values the producer computed from its assessment, as distinct from the assessment itself.
         computed: SignalComputation
-        -- The four exploit preconditions a likelihood signal assessed, each with
-        -- the basis the producer had for it.
+        -- The four preconditions a likelihood signal assessed.
         preconditions: SignalPreconditions
-        -- The three impact dimensions an impact signal assessed, each with the
-        -- basis the producer had for it. These are what the computed impact band
-        -- is derived from.
+        -- The three impact dimensions an impact signal assessed. The computed impact band is derived from attackerGains and blastRadius, then shifted by targetValue.
         impactDimensions: SignalImpactDimensions
-        -- What validation established about exploitability, on an exploitability
-        -- signal. This summarizes the verdict the signal was derived from; the
-        -- proof itself is the VALIDATION_EVIDENCE artifact it cites.
+        -- What validation established about exploitability, as summarized onto the scoring signal derived from it.
         exploitability: SignalExploitability
     end
 
     -- Projected content for an EVIDENCE artifact carrying prioritization's prevalidation signals.
     record PrevalidationSignalsBody
-        -- The agent that produced this signal set.
+        -- The produced By.
         producedBy: string
-        -- The signals backing the Issue's proposed severity.
+        -- The signals.
         signals: {PrevalidationSignal}
     end
 
     -- Projected content for a REMEDIATION_PROPOSAL artifact: the patch the remediation agent produced, with the descriptors needed to apply and verify it.
     record RemediationProposalBody
-        -- The patch exactly as the remediation agent produced it, unmodified.
+        -- The patch.
         patch: string
-        -- The patch's wire format, which determines how to apply it. Absent when the
-        -- producer recorded a format with no mapping yet.
+        -- The format.
         format: string
-        -- Filename the producer suggests for the patch, when it named one.
+        -- The filename.
         filename: string
-        -- SHA-256 of the patch bytes in lowercase hex, as recorded by the producer.
-        -- Lets a caller confirm the patch it applies is byte-for-byte the one that
-        -- was reviewed. Computed over the patch bytes, so it is verifiable against
-        -- `patch` without trusting this value.
+        -- The patch Sha256.
         patchSha256: string
     end
 
-    -- One proof program file. Further members, such as path and purpose, can be
-    -- added later as optional details.
+    -- The validation Proof Material.
     record ValidationProofMaterial
-        -- Pre-gate file text, including whitespace-only files, or the actual command for command-only.
+        -- The content.
         content: string
-        -- Where the file lived, relative to the validation workspace root,
-        -- e.g. ".scanner/harness/ctxmod.py". Absent on command-only entries or when not recorded.
+        -- Where the file lived, relative to the validation workspace root, e.g. ".scanner/harness/ctxmod.py". Absent on command-only entries or when not recorded.
         path: string
     end
 
-    -- The whole declared harness and its invocation. Declaration completeness is not guaranteed.
+    -- The validation Proof Code.
     record ValidationProofCode
-        -- Runtime pre-gate text of declared program files, helpers, payloads, fixtures and configuration,
-        -- in declaration order with the main file first when retained. Zero-byte helpers are skipped;
-        -- whitespace-only nonempty files are retained. Legacy content has one unnamed payload entry.
-        -- Command present and no entry having a path means command-only: one actual command entry.
+        -- The proof Code.
         proofCode: {ValidationProofMaterial}
         -- Exact command the existing gate ran. Absent: invocation was not recorded.
         command: string
@@ -1404,11 +2126,9 @@ local record M
         "NO_EFFECT"
     end
 
-    -- Retained run output. Further members, such as completion and
-    -- outputCompleteness, can be added later as optional details.
+    -- The validation Proof Output.
     record ValidationProofOutput
-        -- What the run printed: standard output and standard error merged, as
-        -- retained. The text may be empty.
+        -- The console Output.
         consoleOutput: string
     end
 
@@ -1425,11 +2145,9 @@ local record M
         path: string
         -- Computed by comparing runtime reads, never selected by the agent.
         change: string
-        -- Present iff the result existed before the gate. Empty text is a real zero-byte file.
-        -- MODIFIED and DELETED require it. UNCHANGED has both contents present and equal, or both absent.
+        -- Present iff the result existed before the gate. Empty text is a real zero-byte file. MODIFIED and DELETED require it. UNCHANGED has both contents present and equal, or both absent.
         before: string
-        -- Present iff the result existed after the gate. Empty text is a real zero-byte file.
-        -- CREATED and MODIFIED require it. UNCHANGED has both contents present and equal, or both absent.
+        -- Present iff the result existed after the gate. Empty text is a real zero-byte file. CREATED and MODIFIED require it. UNCHANGED has both contents present and equal, or both absent.
         after: string
     end
 
@@ -1445,39 +2163,33 @@ local record M
 
     -- Proof of exploitability the validation agent produced by executing code against the repository under test, with the output that execution produced.
     record ValidationExecutedProof
-        -- The code that was run. Not a request payload: it imports the
-        -- repository's own modules and drives the vulnerable code path directly.
+        -- The code.
         code: ValidationProofCode
-        -- What the execution printed, including the agent's own PASS/FAIL
-        -- assertions. Absent when the run printed nothing retained.
+        -- The output.
         output: ValidationProofOutput
-        -- Effect the execution actually produced. `observedEffect` rather than
-        -- `effect`: this one was witnessed, and the name has to stay distinguishable
-        -- from `ValidationSourceAnalysis.inferredEffect`, which was not.
+        -- The observed Effect.
         observedEffect: string
-        -- Agent-declared real boundary, conditions and substitutions.
-        -- Absent: not recorded.
+        -- Agent-declared real boundary, conditions and substitutions. Absent: not recorded.
         setting: ValidationProofSetting
-        -- Runtime before/after states of paths declared before the gate. Empty means none declared.
-        -- Absent: result materials were not recorded.
+        -- Runtime before/after states of paths declared before the gate. Empty means none declared. Absent: result materials were not recorded.
         resultMaterials: {ValidationProofResultMaterial}
     end
 
     -- A concrete exploit payload and the effect validation observed from it.
     record ValidationExploitArtifact
-        -- The exact payload sent.
+        -- The payload.
         payload: string
-        -- Target the payload was sent to.
+        -- The target Url.
         targetUrl: string
-        -- HTTP method the payload was sent with.
+        -- The http Method.
         httpMethod: string
-        -- Headers sent with the payload.
+        -- The headers.
         headers: {string : string}
-        -- HTTP status observed in the response.
+        -- The response Status.
         responseStatus: number
-        -- Leading portion of the response body, bounded by the producer.
+        -- The response Snippet.
         responseSnippet: string
-        -- Effect observed from sending the payload.
+        -- The effect.
         effect: string
     end
 
@@ -1489,41 +2201,41 @@ local record M
 
     -- Validation's verdict for one attack flow.
     record FlowVerdict
-        -- Identifier of the attack flow assessed.
+        -- The identifier of the flow.
         flowId: string
-        -- Outcome for this flow.
+        -- The verdict.
         verdict: string
-        -- Confidence in this flow's verdict. Absent when out of range.
+        -- The confidence.
         confidence: number
-        -- Citations supporting the verdict.
+        -- The evidence.
         evidence: {string}
     end
 
     -- One step in the validation agent's reasoning chain.
     record ReasoningStep
-        -- Position of this step in the chain.
+        -- The step.
         step: number
-        -- The claim or conclusion reached at this step.
+        -- The claim.
         claim: string
-        -- Citation supporting the claim.
+        -- The source.
         source: string
-        -- Confidence in this individual claim, on the producer's native 0-1 scale.
+        -- The confidence.
         confidence: number
     end
 
     -- Validation's result for one finding within a multi-finding bundle.
     record PerFindingResult
-        -- The finding assessed.
+        -- The identifier of the finding.
         findingId: string
-        -- Exploitability verdict for this finding.
+        -- The exploitable.
         exploitable: string
-        -- Confidence in this finding's verdict. Absent when out of range.
+        -- The confidence.
         confidence: number
-        -- Per-flow verdicts recorded for this finding.
+        -- The flow Verdicts.
         flowVerdicts: {FlowVerdict}
-        -- Reasoning chain recorded for this finding.
+        -- The reasoning Chain.
         reasoningChain: {ReasoningStep}
-        -- Exploit artifact produced for this finding, when there was one.
+        -- A concrete exploit payload and the effect validation observed from it.
         exploitArtifact: ValidationExploitArtifact
     end
 
@@ -1543,12 +2255,9 @@ local record M
 
     -- Proof of exploitability the validation agent produced by reading the repository's source, with nothing built or run. Further members, such as diagram and references, can be added later as optional details.
     record ValidationSourceAnalysis
-        -- The non-blank analysis as Markdown: the annotated entry-to-sink walk,
-        -- its citations, and why the checked guards are absent or bypassed.
+        -- The summary.
         summary: string
-        -- Effect the agent concluded WOULD occur. Deliberately not `effect`:
-        -- nothing was executed, so this is reasoned from the source and must not be
-        -- read as an observation. See `ValidationExecutedProof.observedEffect`.
+        -- The inferred Effect.
         inferredEffect: string
         -- Mermaid flowchart of the entry-to-sink path. Absent: none produced.
         diagram: string
@@ -1565,103 +2274,69 @@ local record M
 
     -- Projected content for a VALIDATION_EVIDENCE artifact: the validation agent's durable proof of exploitability.
     record ValidationEvidenceBody
-        -- Exploitability verdict. Explicit UNCERTAIN replaces the producer's
-        -- tri-state `exploitable: true | false | null`, so an absent verdict is
-        -- never confused with a negative one.
+        -- The exploitable.
         exploitable: string
-        -- How the validation run ended. Absent when the producer reported a status
-        -- with no mapping yet: the rest of the body still projects, so one
-        -- unmapped enum never costs a customer the whole artifact.
+        -- The terminal Status.
         terminalStatus: string
-        -- One verdict per attack flow assessed in the bundle.
+        -- The flow Verdicts.
         flowVerdicts: {FlowVerdict}
-        -- Identifiers of attack flows upgraded to Confirmed provenance.
+        -- The attack Flows Confirmed.
         attackFlowsConfirmed: {string}
-        -- Concrete payload and its observed effect, when validation produced one by
-        -- sending an HTTP request.
-        -- Only an HTTP proof projects here. A validation agent that proves
-        -- exploitability by RUNNING code against the repository projects
-        -- `executedProof`, and one that proves it by reading the source projects
-        -- `sourceAnalysis`. All three are mutually exclusive: at most one is present.
+        -- A concrete exploit payload and the effect validation observed from it.
         exploitArtifact: ValidationExploitArtifact
-        -- Proof the agent produced by executing code against the repository under
-        -- test, with the output that execution produced.
+        -- Proof of exploitability the validation agent produced by executing code against the repository under test, with the output that execution produced.
         executedProof: ValidationExecutedProof
-        -- Proof the agent produced by reading the repository's source, with nothing
-        -- built or run.
+        -- Proof of exploitability the validation agent produced by reading the repository's source, with nothing built or run. Further members, such as diagram and references, can be added later as optional details.
         sourceAnalysis: ValidationSourceAnalysis
-        -- Per-finding breakdown for a multi-finding bundle. Absent for a
-        -- single-finding bundle.
+        -- The per Finding Results.
         perFindingResults: {PerFindingResult}
     end
 
-    -- The projected body of an artifact. The active member is selected by the artifact's artifactType, and for a type that carries more than one payload kind by the stored content's own discriminator; `raw` carries content for types with no defined shape yet and for content that did not match its shape.
+    -- The projected body of an artifact. The active member is selected by the artifact's artifactType, and for a type that carries more than one payload kind by the stored content's own discriminator; raw carries content for types with no defined shape yet and for content that did not match its shape.
     record IssueArtifactBody
-        -- Projected VALIDATION_EVIDENCE content.
+        -- Projected content for a VALIDATION_EVIDENCE artifact: the validation agent's durable proof of exploitability.
         validationEvidence: ValidationEvidenceBody
-        -- Projected EVIDENCE content whose stored envelope declares
-        -- `artifact_kind: prevalidation_signals` — the severity signals prioritization uses.
-        -- One artifactType can select different members here: EVIDENCE also carries
-        -- the prioritization markdown narrative, which is not JSON and so returns
-        -- through `raw`. The member is therefore chosen by artifactType AND, for a
-        -- type that carries more than one payload kind, the content's own
-        -- discriminator.
+        -- Projected content for an EVIDENCE artifact carrying prioritization's prevalidation signals.
         prevalidationSignals: PrevalidationSignalsBody
-        -- Projected REMEDIATION_PROPOSAL content: a patch the remediation agent
-        -- produced, with the descriptors needed to apply and verify it.
-        -- REMEDIATION_PROPOSAL content that does not match this shape is returned
-        -- through `raw`.
+        -- Projected content for a REMEDIATION_PROPOSAL artifact: the patch the remediation agent produced, with the descriptors needed to apply and verify it.
         remediationProposal: RemediationProposalBody
-        -- Projected PATCH content: the remediation patch for one repository, with
-        -- the descriptors needed to verify and apply it and the state of its
-        -- delivery to the customer's own bucket or repository.
-        -- Every PATCH projects here. The descriptors come from members Control
-        -- Plane computes or owns when it stores the patch, not from producer
-        -- metadata, so this member is the whole PATCH contract and `metadata` is
-        -- omitted for it.
+        -- Projected content for a PATCH artifact: the remediation patch for one repository, with the descriptors needed to verify and apply it and the state of its delivery to the customer's own bucket or repository.
         patch: PatchBody
-        -- The producer's content verbatim, for an artifactType with no defined
-        -- shape or content that failed to parse against its shape.
+        -- The raw.
         raw: string
     end
 
-    -- The agent that produced an artifact.
+    -- The issue Artifact Producer Summary.
     record IssueArtifactProducerSummary
-        -- Stable producer name, such as ContinuumValidation.
+        -- The agent.
         agent: string
     end
 
     -- Contains the requested artifact and its content.
     record GetCodeIssueArtifactOutput
-        -- The unique identifier of the artifact.
+        -- The identifier of the artifact.
         artifactId: string
-        -- Semantic category of the artifact.
+        -- The artifact Type.
         artifactType: string
-        -- MIME type the producer declared for its content.
+        -- The media Type.
         mediaType: string
-        -- The artifact body, projected against the shape defined for its
-        -- artifactType. A type with a defined shape is returned as that structure,
-        -- and anything else through `IssueArtifactBody.raw`.
+        -- The projected body of an artifact. The active member is selected by the artifact's artifactType, and for a type that carries more than one payload kind by the stored content's own discriminator; raw carries content for types with no defined shape yet and for content that did not match its shape.
         body: IssueArtifactBody
-        -- Producer-defined structured metadata, when the producer supplied any.
-        -- Returned only for an artifactType whose content has no defined shape, so
-        -- that the artifact stays inspectable. For an artifactType with a defined
-        -- shape, `body` carries the content and this member is omitted.
+        -- The metadata.
         metadata: any
-        -- The agent that produced the artifact.
+        -- The producer.
         producer: IssueArtifactProducerSummary
-        -- The timestamp when the artifact was created.
+        -- The timestamp when the resource was created.
         createdAt: number
     end
 
     -- Specifies the issue, optional filter, and pagination parameters for listing artifacts.
     record ListCodeIssueArtifactsInput
-        -- The environment that owns the issue.
+        -- The identifier of the environment.
         environmentId: string
-        -- The issue whose artifacts to list.
+        -- The identifier of the issue.
         issueId: string
-        -- Optional filter for a semantic artifact category. Omit to list all
-        -- artifacts attached to the issue.
+        -- The artifact Type.
         artifactType: string
         -- The maximum number of results to return in a single call.
         maxResults: number
@@ -1672,24 +2347,23 @@ local record M
 
     -- A summary of an artifact returned in list responses.
     record IssueArtifactItem
-        -- The unique identifier of the artifact.
+        -- The identifier of the artifact.
         artifactId: string
-        -- Semantic category of the artifact.
+        -- The artifact Type.
         artifactType: string
-        -- MIME type of the artifact content.
+        -- The media Type.
         mediaType: string
-        -- The agent that produced the artifact.
+        -- The producer.
         producer: IssueArtifactProducerSummary
-        -- Size of the artifact content in bytes. The content itself is returned by
-        -- GetCodeIssueArtifact.
+        -- The content Size Bytes.
         contentSizeBytes: number
-        -- The timestamp when the artifact was created.
+        -- The timestamp when the resource was created.
         createdAt: number
     end
 
     -- Contains the list of artifact summaries and an optional pagination token.
     record ListCodeIssueArtifactsOutput
-        -- The artifacts attached to the issue, ordered by artifactId descending.
+        -- The items.
         items: {IssueArtifactItem}
         -- A pagination token to retrieve the next page of results.
         -- Absent when there are no more results.
@@ -1698,7 +2372,7 @@ local record M
 
     -- Specifies the environment and pagination parameters for listing issues.
     record ListCodeIssuesInput
-        -- The environment whose issues to list.
+        -- The identifier of the environment.
         environmentId: string
         -- The maximum number of results to return in a single call.
         maxResults: number
@@ -1709,39 +2383,35 @@ local record M
 
     -- A summary of an issue returned in list responses.
     record IssueSummary
-        -- The unique identifier of the issue.
+        -- The identifier of the issue.
         issueId: string
-        -- The ARN of the issue.
+        -- The Amazon Resource Name (ARN) of the issue.
         issueArn: string
-        -- The name of the issue.
+        -- The name of the resource.
         name: string
-        -- Scanner-derived severity assigned to the issue.
+        -- The severity.
         severity: string
-        -- The likelihood that this issue is a true positive, expressed as a percentage (0-100).
+        -- The confidence.
         confidence: number
-        -- The current lifecycle status of the issue.
+        -- The current status of the resource.
         status: string
-        -- The part of the workflow the issue is in. Present when status is
-        -- IN_PROGRESS, and when status is FAILED and the failing phase is known.
+        -- The phase.
         phase: string
-        -- Why the issue failed. Present only when status is FAILED.
+        -- The status Reason.
         statusReason: string
-        -- Customer-facing explanation of statusReason. Present only when status is
-        -- FAILED.
+        -- The status Message.
         statusMessage: string
-        -- The timestamp when the status or phase last changed.
+        -- The status Updated At.
         statusUpdatedAt: number
-        -- The timestamp when the issue was created.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- The timestamp when any field of the issue last changed. Advances on every
-        -- mutation (including score-only updates that do not transition status), so
-        -- it is greater than or equal to statusUpdatedAt.
+        -- The timestamp when the resource was last updated.
         updatedAt: number
     end
 
     -- Contains the list of issue summaries and an optional pagination token.
     record ListCodeIssuesOutput
-        -- The issues in the environment, ordered by issueId descending.
+        -- The items.
         items: {IssueSummary}
         -- A pagination token to retrieve the next page of results.
         -- Absent when there are no more results.
@@ -1749,74 +2419,49 @@ local record M
     end
 
     record CreateCodeScanInput
-        -- Environment to scan.
+        -- The identifier of the environment.
         environmentId: string
-        -- An optional token identifying one scan request for this environment. SDKs
-        -- generate a token when omitted. If a request reaches the service without a
-        -- token, the service generates one for that request, so each request without
-        -- a token starts a new scan. To retry a request after a lost response, supply
-        -- the same token on the same environment; once a request with that token has
-        -- succeeded, a retry returns the original scan. Concurrent requests with the
-        -- same token, or a retry after a request that failed partway through, can
-        -- leave an additional scan, which may end FAILED as superseded. A token is
-        -- bound to its scan for as long as the service retains the scan's build
-        -- record, with no shorter expiry. Deleting the environment makes the binding
-        -- inaccessible: a later request with the token returns
-        -- ResourceNotFoundException.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
     end
 
     record CreateCodeScanOutput
-        -- The scan run this request created, or the scan run a previous request with
-        -- the same clientToken already accepted.
+        -- The scan.
         scan: CodeScanSummary
     end
 
-    -- The request would exceed a service quota. Request a quota increase or reduce your usage, then try again.
-    record ServiceQuotaExceededException
-        -- Error description.
-        message: string
-        -- Code identifying the quota that would be exceeded.
-        quotaCode: string
-        -- Code identifying the service that owns the quota.
-        serviceCode: string
-    end
-
     record GetCodeScanInput
-        -- Environment that owns the scan.
+        -- The identifier of the environment.
         environmentId: string
-        -- Scan to retrieve.
+        -- The identifier of the scan Run.
         scanRunId: string
     end
 
-    -- Complete customer-visible data for one environment scan.
-    -- Kept distinct from CodeScanSummary so GetCodeScan can grow independently of
-    -- ListCodeScans without changing its response contract.
+    -- The code Scan Data.
     record CodeScanData
-        -- The unique scan identifier.
+        -- The identifier of the scan Run.
         scanRunId: string
-        -- Current customer-visible status.
+        -- The current status of the resource.
         status: string
-        -- Why the scan was created. Always present.
+        -- The origin.
         origin: string
-        -- Time at which Continuum accepted the scan request.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- Time at which a terminal result was recorded.
+        -- The completed At.
         completedAt: number
-        -- Failure detail present for unsuccessful scans.
+        -- The failure Message.
         failureMessage: string
-        -- Phase this scan failed in. Present only when `status` is FAILED, and
-        -- absent for a scan that failed before this field existed.
+        -- The failure Stage.
         failureStage: string
     end
 
     record GetCodeScanOutput
-        -- Complete customer-visible scan data.
+        -- The scan.
         scan: CodeScanData
     end
 
     record ListCodeScansInput
-        -- Environment whose scans to list.
+        -- The identifier of the environment.
         environmentId: string
         -- Maximum number of scans to return.
         maxResults: number
@@ -1825,20 +2470,17 @@ local record M
     end
 
     record ListCodeScansOutput
-        -- Customer-visible scans ordered by scanRunId descending.
+        -- The scans.
         scans: {CodeScanSummary}
         -- Pagination token for the next page, if present.
         nextToken: string
     end
 
-    -- Complete configuration for the IAM role Continuum assumes to collect
-    -- Kubernetes cluster metadata.
+    -- The kubernetes Cluster Role Configuration.
     record KubernetesClusterRoleConfiguration
-        -- IAM role the authenticated caller passes to Continuum.
+        -- The Amazon Resource Name (ARN) of the role.
         roleArn: string
-        -- Optional external ID Continuum supplies when assuming roleArn. This
-        -- must match the role trust policy when configured and does not replace
-        -- the caller's iam:PassRole permission.
+        -- The identifier of the external.
         externalId: string
     end
 
@@ -1848,13 +2490,12 @@ local record M
 
     -- Creates a Collector for the authenticated caller.
     record CreateCollectorInput
-        -- IAM role configuration used to collect Kubernetes cluster metadata.
-        -- The authenticated caller must be allowed to pass its exact roleArn to
-        -- Continuum.
+        -- The kubernetes Cluster Role.
         kubernetesClusterRole: KubernetesClusterRoleConfiguration
-        -- Caller-provided token that makes retried create requests return the
-        -- original Collector rather than creating a duplicate.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
+        -- Tags to add to the Collector when it is created.
+        tags: {string : string}
     end
 
     enum CollectorStatus
@@ -1864,19 +2505,21 @@ local record M
 
     -- Contains the identifier and ARN of the newly created Collector.
     record CreateCollectorOutput
-        -- The unique identifier assigned to the Collector.
+        -- The identifier of the collector.
         collectorId: string
-        -- The ARN of the created Collector.
+        -- The Amazon Resource Name (ARN) of the collector.
         collectorArn: string
-        -- The current lifecycle status.
+        -- The current status of the resource.
         status: string
-        -- The timestamp when the Collector was created.
+        -- The timestamp when the resource was created.
         createdAt: number
+        -- The tags on the Collector.
+        tags: {string : string}
     end
 
     -- Specifies the Collector to delete.
     record DeleteCollectorInput
-        -- The unique identifier of the Collector to delete.
+        -- The identifier of the collector.
         collectorId: string
     end
 
@@ -1885,38 +2528,37 @@ local record M
 
     -- Specifies the Collector to retrieve.
     record GetCollectorInput
-        -- The unique identifier of the Collector to retrieve.
+        -- The identifier of the collector.
         collectorId: string
     end
 
     -- Contains the current state of the Collector.
     record GetCollectorOutput
-        -- The unique identifier of the Collector.
+        -- The identifier of the collector.
         collectorId: string
-        -- The ARN of the Collector.
+        -- The Amazon Resource Name (ARN) of the collector.
         collectorArn: string
-        -- The current lifecycle status.
+        -- The current status of the resource.
         status: string
-        -- The ARN of the provisioned AWS Config Recorder.
+        -- The Amazon Resource Name (ARN) of the config Recorder.
         configRecorderArn: string
-        -- IAM role used to collect Kubernetes cluster metadata.
+        -- The Amazon Resource Name (ARN) of the kubernetes Cluster Role.
         kubernetesClusterRoleArn: string
-        -- The timestamp when the Collector was created.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- The time of the last successful UpdateCollector call, returned at
-        -- whole-second precision in the same date-time format as createdAt.
+        -- The timestamp when the resource was last updated.
         updatedAt: number
+        -- The tags on the Collector.
+        tags: {string : string}
     end
 
     -- Identifies the Collector whose inventory is requested.
     record GetCollectorDataAccessAuthorizationInput
-        -- The AWS account that owns the Collector.
+        -- The identifier of the account.
         accountId: string
-        -- The unique identifier of the Collector.
+        -- The identifier of the collector.
         collectorId: string
-        -- The full ARN of the Environment requesting the Collector's data. The
-        -- Environment must be in the caller's account. Continuum supplies this value
-        -- as the continuum:EnvironmentArn condition key.
+        -- The Amazon Resource Name (ARN) of the environment.
         environmentArn: string
     end
 
@@ -1926,7 +2568,7 @@ local record M
 
     -- Specifies the Collector whose Environment associations to list.
     record ListAssociatedEnvironmentsInput
-        -- The unique identifier of the Collector whose associations to list.
+        -- The identifier of the collector.
         collectorId: string
         -- Maximum number of Environment associations to return.
         maxResults: number
@@ -1936,10 +2578,7 @@ local record M
 
     -- Contains one page of Environment summaries associated with the requested Collector.
     record ListAssociatedEnvironmentsOutput
-        -- Summaries of the Environments associated with this Collector, ordered by
-        -- environmentArn lexicographically ascending. Each summary has the same
-        -- fields as a ListEnvironments item but uses an independent model shape.
-        -- Empty when the Collector has no associations.
+        -- The associated Environments.
         associatedEnvironments: {AssociatedEnvironment}
         -- Pagination token for the next page, if present.
         nextToken: string
@@ -1949,67 +2588,61 @@ local record M
     record ListCollectorsInput
     end
 
-    -- A summary of a Collector returned in list responses.
+    -- The collector Summary.
     record CollectorSummary
-        -- The unique identifier of the Collector.
+        -- The identifier of the collector.
         collectorId: string
-        -- The ARN of the Collector.
+        -- The Amazon Resource Name (ARN) of the collector.
         collectorArn: string
-        -- The current lifecycle status.
+        -- The current status of the resource.
         status: string
-        -- The timestamp when the Collector was created.
+        -- The timestamp when the resource was created.
         createdAt: number
     end
 
     -- Contains summaries of the caller account's Collectors.
     record ListCollectorsOutput
-        -- The Collectors owned by the authenticated caller's account. At most one
-        -- result is currently returned, so no result ordering applies.
+        -- The items.
         items: {CollectorSummary}
     end
 
-    -- Empty marker selecting removal in KubernetesClusterRoleUpdate.
+    -- The remove Kubernetes Cluster Role.
     record RemoveKubernetesClusterRole
     end
 
-    -- One complete mutation of the Collector's Kubernetes IAM role
-    -- configuration.
+    -- The kubernetes Cluster Role Update.
     record KubernetesClusterRoleUpdate
-        -- Replace the complete role configuration.
+        -- The set.
         set: KubernetesClusterRoleConfiguration
-        -- Remove the configured role and external ID.
+        -- The remove.
         remove: RemoveKubernetesClusterRole
     end
 
     -- Specifies the mutable Collector properties. At least one property must be supplied. k8ClusterRole models an atomic set-or-remove mutation, so roleArn and externalId are replaced or removed together.
     record UpdateCollectorInput
-        -- The unique identifier of the Collector to update.
+        -- The identifier of the collector.
         collectorId: string
-        -- The new customer-visible name.
+        -- The name of the resource.
         name: string
-        -- Atomic update to the IAM role configuration used to collect Kubernetes
-        -- cluster metadata. The set variant requires a complete configuration;
-        -- the authenticated caller must be allowed to pass its exact roleArn to
-        -- Continuum. The remove variant clears both the role and external ID.
+        -- The kubernetes Cluster Role.
         kubernetesClusterRole: KubernetesClusterRoleUpdate
     end
 
     -- Contains the current state of the updated Collector.
     record UpdateCollectorOutput
-        -- The unique identifier of the updated Collector.
+        -- The identifier of the collector.
         collectorId: string
-        -- The ARN of the updated Collector.
+        -- The Amazon Resource Name (ARN) of the collector.
         collectorArn: string
-        -- The current lifecycle status.
+        -- The current status of the resource.
         status: string
-        -- The ARN of the provisioned AWS Config Recorder.
+        -- The Amazon Resource Name (ARN) of the config Recorder.
         configRecorderArn: string
-        -- IAM role used to collect Kubernetes cluster metadata.
+        -- The Amazon Resource Name (ARN) of the kubernetes Cluster Role.
         kubernetesClusterRoleArn: string
-        -- The timestamp when the Collector was created.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- The time of the last successful UpdateCollector call, returned at
-        -- whole-second precision in the same date-time format as createdAt.
+        -- The timestamp when the resource was last updated.
         updatedAt: number
     end
 
@@ -2110,6 +2743,62 @@ local record M
         enforcementMode: string
         -- Why the decision was made.
         reason: string
+    end
+
+    -- Input for creating a new penetration test.
+    record CreatePentestInput
+        -- Title of the penetration test.
+        title: string
+        -- Assets to be tested during the penetration test.
+        assets: PentestAssets
+        -- A list of risk types excluded from the pentest execution.
+        excludeRiskTypes: {string}
+        -- Service role ARN for accessing customer resources.
+        serviceRole: string
+        -- CloudWatch log group and stream prefix where pentest execution logs are stored.
+        logConfig: PentestCloudWatchLog
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Configuration for network traffic filtering.
+        networkTrafficConfig: PentestNetworkTrafficConfig
+        -- Strategy for code remediation on findings.
+        codeRemediationStrategy: string
+        -- Strategy for threat modeling when the pentest runs.
+        threatModelingStrategy: string
+        -- Strategy for cleaning up resources after pentest job completion.
+        cleanUpStrategy: string
+        -- List of managed skills to disable for this pentest.
+        disableManagedSkills: {string}
+        -- VPC configuration that the security testing environment accesses.
+        vpcConfig: PentestVpcConfig
+        -- Max billable agent-hours for jobs created from this pentest.
+        maxTaskHours: number
+    end
+
+    -- Output for the CreatePentest operation.
+    record CreatePentestOutput
+        -- Identifier of the created pentest.
+        pentestId: string
+        -- Title of the created pentest.
+        title: string
+        -- Timestamp when the pentest was created.
+        createdAt: number
+        -- Timestamp when the pentest was last updated.
+        updatedAt: number
+        -- Assets to be tested in the created pentest.
+        assets: PentestAssets
+        -- A list of risk types excluded from the pentest execution.
+        excludeRiskTypes: {string}
+        -- CloudWatch log group and stream prefix where pentest execution logs are stored.
+        logConfig: PentestCloudWatchLog
+        -- Service role ARN for accessing customer resources.
+        serviceRole: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Strategy for cleaning up resources after pentest job completion.
+        cleanUpStrategy: string
+        -- Max billable agent-hours for jobs created from this pentest.
+        maxTaskHours: number
     end
 
     -- The conditions of a rule. All of them must be true for the rule to match.
@@ -2218,6 +2907,34 @@ local record M
         tags: {string : string}
     end
 
+    -- Input for creating a new target domain.
+    record CreateTargetDomainInput
+        -- Domain name of the target domain.
+        targetDomainName: string
+        -- Verification method for the target domain.
+        verificationMethod: string
+        -- Tags to add to the target domain when it's created.
+        tags: {string : string}
+    end
+
+    -- Output for the CreateTargetDomain operation.
+    record CreateTargetDomainOutput
+        -- Unique identifier of the created target domain.
+        targetDomainId: string
+        -- Name of the created target domain.
+        domainName: string
+        -- Current verification status of the registered target domain.
+        verificationStatus: string
+        -- Reason for the current target domain verification status.
+        verificationStatusReason: string
+        -- Verification details to verify registered target domain.
+        verificationDetails: TargetDomainVerificationDetails
+        -- Timestamp when the target domain was registered.
+        createdAt: number
+        -- Timestamp when the target domain was last successfully verified.
+        verifiedAt: number
+    end
+
     -- Input for DeleteSupplyChainPolicy.
     record DeleteSupplyChainPolicyInput
         -- The ID of the policy to delete.
@@ -2236,45 +2953,95 @@ local record M
     record DeleteSupplyChainPolicyExceptionOutput
     end
 
-    -- Source and operating-policy settings for a new code environment.
+    -- Input for deleting a target domain.
+    record DeleteTargetDomainInput
+        -- Unique identifier of the target domain to delete.
+        targetDomainId: string
+    end
+
+    -- Output for the DeleteTargetDomain operation.
+    record DeleteTargetDomainOutput
+        -- Unique identifier of the deleted target domain.
+        targetDomainId: string
+    end
+
+    -- The create Code Configuration.
     record CreateCodeConfiguration
-        -- Source configuration for the environment.
+        -- GA source configuration for code and customer-authored context.
         sourceConfiguration: EnvironmentSourceConfiguration
         -- Environment-level operating policy.
         environmentConfiguration: EnvironmentConfiguration
     end
 
-    -- Type-specific configuration for a new environment. Omission creates a code
-    -- environment with the default operating policy and no sources.
+    -- Customer VPC configuration that the security testing environment accesses.
+    record PentestVpc
+        -- ARN of the customer VPC.
+        vpcArn: string
+        -- List of security group ARNs in the customer VPC.
+        securityGroupArns: {string}
+        -- List of subnet ARNs in the customer VPC.
+        subnetArns: {string}
+    end
+
+    -- AWS resource configuration.
+    record PentestAwsResources
+        -- VPC configurations.
+        vpcs: {PentestVpc}
+        -- CloudWatch log group ARNs.
+        logGroups: {string}
+        -- S3 bucket ARNs.
+        s3Buckets: {string}
+        -- SecretsManager secret ARNs used to store tester credentials for pentests.
+        secretArns: {string}
+        -- Lambda function ARNs used to retrieve tester credentials for pentests.
+        lambdaFunctionArns: {string}
+        -- IAM role ARNs. The caller must have iam:PassRole permission for every role supplied.
+        iamRoles: {string}
+    end
+
+    -- Pentest settings for an environment. Every member is optional. On UpdateEnvironment, an empty object removes the environment's pentest configuration, and each member that is set replaces the stored member while unset members keep their stored values. On CreateEnvironment, an empty object is rejected.
+    record PentestConfigurationInput
+        -- AWS resource configurations.
+        awsResources: PentestAwsResources
+        -- List of target domain IDs that can be used in pentests. Each ID names a target domain in the caller's account, with the ARN arn:{partition}:continuum:{region}:{account}:pentest-target-domain/{targetDomainId}.
+        targetDomainIds: {string}
+    end
+
+    -- The create Environment Configuration.
     record CreateEnvironmentConfiguration
-        -- Configuration for a code-scanning environment.
+        -- The code Configuration.
         codeConfiguration: CreateCodeConfiguration
+        -- Configuration for pentesting. An empty object is rejected.
+        pentestConfiguration: PentestConfigurationInput
     end
 
     -- Specifies the name and type-specific configuration of the new environment. Source and operating-policy settings belong to configuration.codeConfiguration. Pentest settings belong to configuration.pentestConfiguration.
     record CreateEnvironmentInput
-        -- The customer-visible name of the environment.
+        -- The name of the resource.
         name: string
-        -- Type-specific configuration. Omission creates a code environment with the
-        -- default operating policy and no sources.
+        -- The configuration.
         configuration: CreateEnvironmentConfiguration
+        -- Tags to add to the environment when it is created.
+        tags: {string : string}
     end
 
     -- Contains the identifier and ARN of the newly created environment.
     record CreateEnvironmentOutput
-        -- The unique identifier assigned to the environment.
+        -- The identifier of the environment.
         environmentId: string
-        -- The ARN of the created environment.
+        -- The Amazon Resource Name (ARN) of the environment.
         environmentArn: string
-        -- The initial status of the environment. Always ACTIVE on successful creation.
+        -- The current status of the resource.
         status: string
-        -- The timestamp when the environment was created.
+        -- The timestamp when the resource was created.
         createdAt: number
+        -- The tags on the environment.
+        tags: {string : string}
     end
 
     -- Specifies the environment to delete.
     record DeleteEnvironmentInput
-        -- The unique identifier of the environment to delete.
+        -- The identifier of the environment.
         environmentId: string
     end
 
@@ -2283,9 +3050,9 @@ local record M
 
     -- Specifies the Collector to disassociate from this Environment.
     record DisassociateCollectorInput
-        -- The unique identifier of the Environment whose associations are updated.
+        -- The identifier of the environment.
         environmentId: string
-        -- The ARN of the Collector to disassociate from this Environment.
+        -- The Amazon Resource Name (ARN) of the collector.
         collectorArn: string
     end
 
@@ -2294,43 +3061,55 @@ local record M
 
     -- Specifies the environment to retrieve.
     record GetEnvironmentInput
-        -- The unique identifier of the environment to retrieve.
+        -- The identifier of the environment.
         environmentId: string
     end
 
-    -- Type-specific configuration and state returned by GetEnvironment and UpdateEnvironment.
+    -- Pentest settings stored for an environment. Returned only when the environment has a pentest configuration.
+    record PentestConfigurationDetails
+        -- AWS resource configurations.
+        awsResources: PentestAwsResources
+        -- List of target domain IDs that can be used in pentests.
+        targetDomainIds: {string}
+        -- The timestamp when the pentest configuration was last updated.
+        updatedAt: number
+    end
+
+    -- The environment Configuration Details.
     record EnvironmentConfigurationDetails
-        -- Configuration and scan state for a code-scanning environment.
+        -- The code Configuration.
         codeConfiguration: CodeConfigurationDetails
+        -- The environment's pentest configuration. Omitted when the environment has no pentest configuration.
+        pentestConfiguration: PentestConfigurationDetails
     end
 
     -- Contains the current state and configuration of the requested environment.
     record GetEnvironmentOutput
-        -- The unique identifier of the environment.
+        -- The identifier of the environment.
         environmentId: string
-        -- The ARN of the environment.
+        -- The Amazon Resource Name (ARN) of the environment.
         environmentArn: string
-        -- The customer-visible name of the environment.
+        -- The name of the resource.
         name: string
-        -- The current operational status of the environment.
+        -- The current status of the resource.
         status: string
-        -- Human-readable details about the current status.
-        -- Present when the status requires additional context (e.g., failure reason).
+        -- The status Message.
         statusMessage: string
-        -- The timestamp when the status last transitioned.
+        -- The status Updated At.
         statusUpdatedAt: number
-        -- The timestamp when the environment was created.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- The timestamp when the environment's properties were last updated.
+        -- The timestamp when the resource was last updated.
         updatedAt: number
-        -- Type-specific configuration and state, including code sources, operating
-        -- policy, Collector details, and the latest scan.
+        -- The configuration.
         configuration: EnvironmentConfigurationDetails
+        -- The tags on the environment.
+        tags: {string : string}
     end
 
     -- Specifies the Environment whose Collector associations to list.
     record ListAssociatedCollectorsInput
-        -- The unique identifier of the Environment whose associations to list.
+        -- The identifier of the environment.
         environmentId: string
         -- Maximum number of associated Collectors to return.
         maxResults: number
@@ -2340,10 +3119,7 @@ local record M
 
     -- Contains one page of the Collectors associated with the requested Environment.
     record ListAssociatedCollectorsOutput
-        -- The Collectors associated with this Environment, ordered by collectorId
-        -- ascending. Empty when the Environment has no associations, and also when
-        -- every association on the page predates Continuum persisting the ARN — the
-        -- page is still advanced by `nextToken` in that case.
+        -- The associated Collectors.
         associatedCollectors: {AssociatedCollector}
         -- Pagination token for the next page, if present.
         nextToken: string
@@ -2368,82 +3144,72 @@ local record M
         nextToken: string
     end
 
-    -- Summary of an environment returned in list responses.
+    -- The environment List Entry.
     record EnvironmentListEntry
-        -- The unique identifier of the environment.
+        -- The identifier of the environment.
         environmentId: string
-        -- The ARN of the environment.
+        -- The Amazon Resource Name (ARN) of the environment.
         environmentArn: string
-        -- The customer-visible name of the environment.
+        -- The name of the resource.
         name: string
-        -- The current operational status of the environment.
+        -- The current status of the resource.
         status: string
-        -- The timestamp when the environment was created. Preserve the existing
-        -- EnvironmentSummary.createdAt date-time wire format.
+        -- The timestamp when the resource was created.
         createdAt: number
     end
 
     -- Contains environment metadata and an optional pagination token.
     record ListEnvironmentsOutput
-        -- Common metadata for the environments in the account, ordered by environmentId descending.
+        -- The items.
         items: {EnvironmentListEntry}
         -- A pagination token to retrieve the next page of results.
         -- Absent when there are no more results.
         nextToken: string
     end
 
-    -- Mutable source and operating-policy settings for a code environment.
+    -- The update Code Configuration.
     record UpdateCodeConfiguration
-        -- Source changes. s3Sources replaces the environment's S3 source, and
-        -- repositorySources replaces its repository selections.
+        -- GA source configuration for code and customer-authored context.
         sourceConfiguration: EnvironmentSourceConfiguration
-        -- Operating-policy changes. network replaces the environment's network policy;
-        -- a network without allowedDomains allows no domains. Builds accepted before
-        -- the change keep the domains they were accepted with. patchCreationPolicy
-        -- replaces the patch creation policy. scanFrequency updates scan cadence.
-        -- focusMode replaces the focus mode and applies only to findings created
-        -- after the change; findings created before it are unaffected.
-        -- Omitted members preserve their stored values.
+        -- Environment-level operating policy.
         environmentConfiguration: EnvironmentConfiguration
     end
 
-    -- Type-specific changes to an environment. Omitted members preserve stored values.
+    -- The update Environment Configuration.
     record UpdateEnvironmentConfiguration
-        -- Changes to a code-scanning environment.
+        -- The code Configuration.
         codeConfiguration: UpdateCodeConfiguration
+        -- Changes to the pentest configuration. Omission or null preserves it. An empty object, or an object whose members are all null, removes it. Each member that is set replaces the stored member; unset members keep their stored values.
+        pentestConfiguration: PentestConfigurationInput
     end
 
     -- Specifies the mutable environment properties. Supply a name, a change under configuration.codeConfiguration, or configuration.pentestConfiguration. Its sourceConfiguration.s3Sources and sourceConfiguration.repositorySources replace the S3 source and repository selections. Its environmentConfiguration has patch semantics: omitted members preserve stored values, scanFrequency updates scan cadence, and network, patchCreationPolicy and focusMode replace the corresponding policies. A focusMode change applies only to findings created after it; findings created before it are unaffected.
     record UpdateEnvironmentInput
-        -- The unique identifier of the environment to update.
+        -- The identifier of the environment.
         environmentId: string
-        -- The new customer-visible name.
+        -- The name of the resource.
         name: string
-        -- Type-specific configuration changes. Omission preserves the configuration.
+        -- The configuration.
         configuration: UpdateEnvironmentConfiguration
     end
 
     -- Contains the current state of the updated environment. Use GetEnvironment to read its source and environment configuration.
     record UpdateEnvironmentOutput
-        -- The unique identifier of the updated environment.
+        -- The identifier of the environment.
         environmentId: string
-        -- The ARN of the updated environment.
+        -- The Amazon Resource Name (ARN) of the environment.
         environmentArn: string
-        -- The current customer-visible name of the environment.
+        -- The name of the resource.
         name: string
-        -- The current operational status of the environment.
+        -- The current status of the resource.
         status: string
-        -- Human-readable details about the current status.
+        -- The status Message.
         statusMessage: string
-        -- The timestamp when the status last transitioned. Uses the existing
-        -- GetEnvironment/ListEnvironments ISO-8601 wire format for this field.
+        -- The status Updated At.
         statusUpdatedAt: number
-        -- The timestamp when the environment was created. Uses the existing
-        -- GetEnvironment/ListEnvironments ISO-8601 wire format for this field.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- Type-specific state, including Collector details, the latest scan, and the
-        -- pentest configuration. Read source and operating-policy settings through
-        -- GetEnvironment.
+        -- The configuration.
         configuration: EnvironmentConfigurationDetails
     end
 
@@ -2475,14 +3241,17 @@ local record M
 
     -- Specifies the resource.
     record GetResourcePolicyInput
-        -- The ARN of a resource in the caller's account.
+        -- The Amazon Resource Name (ARN) of the resource.
         arn: string
     end
 
     -- Contains the resource policy.
     record GetResourcePolicyOutput
+        -- The Amazon Resource Name (ARN) of the resource.
         arn: string
+        -- The policy.
         policy: string
+        -- The identifier of the revision.
         revisionId: string
     end
 
@@ -2597,23 +3366,17 @@ local record M
     record GitHubAuthorizationConfiguration
         -- OAuth authorization code returned by GitHub after the user authorizes the application.
         authorizationCode: string
-        -- Opaque `state` echoed back by GitHub in its OAuth callback. Must match the state that
-        -- StartIntegrationAuthorization returned to the same AWS account; the authorization request
-        -- must have sent that call's codeChallenge. The state can be redeemed once.
+        -- Opaque state echoed back by GitHub in its OAuth callback. Must match the state that StartIntegrationAuthorization returned to the same AWS account; the authorization request must have sent that call's codeChallenge. The state can be redeemed once.
         state: string
-        -- Optional redirect URL used to obtain the authorization code. Must match one of the
-        -- redirect URLs registered on the GitHub App. If omitted, the App's default redirect URL
-        -- is used. Not stored or returned.
+        -- Optional redirect URL used to obtain the authorization code. Must match one of the redirect URLs registered on the GitHub App. If omitted, the App's default redirect URL is used. Not stored or returned.
         redirectUrl: string
     end
 
     -- Configuration for a GitHub.com integration using the OAuth authorization code flow.
     record GitHubConfiguration
-        -- OAuth authorization used to establish the integration.
-        -- Required on create; not returned on read operations.
+        -- OAuth authorization used to establish the integration. Required on create; not returned on read operations.
         authorization: GitHubAuthorizationConfiguration
-        -- Optional name of the GitHub organization to associate with the integration. If omitted,
-        -- the integration is associated with the authenticated user's personal account.
+        -- Optional name of the GitHub organization to associate with the integration. If omitted, the integration is associated with the authenticated user's personal account.
         organizationName: string
     end
 
@@ -2636,20 +3399,19 @@ local record M
 
     -- Configuration for a customer-managed S3 integration.
     record S3Configuration
-        -- Customer-managed source bucket name.
+        -- The bucket.
         bucket: string
-        -- IAM role Continuum assumes to read from the source bucket.
+        -- The Amazon Resource Name (ARN) of the role.
         roleArn: string
-        -- Caller-provided external ID required by the role's trust policy. Sensitive; never
-        -- returned on read operations.
+        -- The identifier of the external.
         externalId: string
     end
 
     -- Provider-specific configuration for a Continuum integration. Exactly one member is set.
     record ProviderConfiguration
-        -- Configuration for a GitHub.com integration.
+        -- Configuration for a GitHub.com integration using the OAuth authorization code flow.
         github: GitHubConfiguration
-        -- Configuration for a GitLab integration.
+        -- Configuration for a GitLab integration using a pasted access token.
         gitlab: GitLabConfiguration
         -- Configuration for a customer-managed S3 integration.
         s3: S3Configuration
@@ -2657,40 +3419,35 @@ local record M
 
     -- Specifies the provider configuration and name for the new integration.
     record CreateIntegrationInput
-        -- Optional idempotency token identifying one create attempt within the caller's account,
-        -- Region, and operation. The service treats requests with the same token and identical
-        -- input as replays of the first attempt.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
-        -- Caller-provided name for the new integration. Unique per account.
+        -- The name of the resource.
         name: string
         -- Provider-specific configuration. Exactly one union member is set.
         providerConfiguration: ProviderConfiguration
-        -- Optional customer managed KMS key ID. If present, Continuum provisions a Miyu CMK
-        -- domain on this key and binds the integration's secrets to it.
+        -- Identifies a customer managed KMS key. On create, accepts a key ID, key ARN, alias name, or alias ARN. On read, the service returns the resolved key ARN.
         kmsKeyId: string
-        -- Tags to add to the integration when it's created.
+        -- The tags on a resource, as a map of tag keys to tag values. A resource carries at most 50 tags of your own, plus up to 3 aws:cloudformation: tags when a CloudFormation stack creates it.
         tags: {string : string}
     end
 
     -- Contains the original identifier, ARN, and creation time of the new or replayed integration. A replay can refer to an integration that has since been deleted.
     record CreateIntegrationOutput
-        -- Unique identifier of the created integration.
+        -- Unique identifier of a Continuum integration.
         integrationId: string
-        -- ARN of the created integration.
+        -- ARN of a Continuum integration, of the form arn:{partition}:continuum:{region}:{account}:integrations/{integrationId}.
         integrationArn: string
-        -- Time at which the integration was created.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- Identifier of the customer managed KMS key, in key ARN form, resolved from the
-        -- request's kmsKeyId. As in KMS responses, the key ID is returned as the key ARN.
-        -- Present only when the request supplied kmsKeyId.
+        -- Identifies a customer managed KMS key. On create, accepts a key ID, key ARN, alias name, or alias ARN. On read, the service returns the resolved key ARN.
         kmsKeyId: string
-        -- The tags on the integration.
+        -- The tags on a resource, as a map of tag keys to tag values. A resource carries at most 50 tags of your own, plus up to 3 aws:cloudformation: tags when a CloudFormation stack creates it.
         tags: {string : string}
     end
 
     -- Specifies the integration to delete.
     record DeleteIntegrationInput
-        -- The unique identifier of the integration to delete.
+        -- The identifier of the integration.
         integrationId: string
     end
 
@@ -2699,7 +3456,7 @@ local record M
 
     -- Specifies the integration to retrieve.
     record GetIntegrationInput
-        -- The unique identifier of the integration to retrieve.
+        -- The identifier of the integration.
         integrationId: string
     end
 
@@ -2734,67 +3491,69 @@ local record M
         expiresAt: number
     end
 
-    -- Public details for a customer-managed S3 integration. The sensitive external ID is omitted.
+    -- Public details for a customer-managed S3 integration. The sensitive external ID is intentionally omitted.
     record S3Details
+        -- The bucket.
         bucket: string
+        -- The Amazon Resource Name (ARN) of the role.
         roleArn: string
     end
 
-    -- Provider-specific details for an integration. Exactly one member is present.
+    -- Provider-specific details for an integration. Only one member will be present.
     record ProviderDetails
         -- Details for a GitHub.com integration.
         github: GitHubDetails
         -- Details for a GitLab integration.
         gitlab: GitLabDetails
-        -- Public details for a customer-managed S3 integration.
+        -- Public details for a customer-managed S3 integration. The sensitive external ID is intentionally omitted.
         s3: S3Details
     end
 
     -- Contains metadata for the requested integration.
     record GetIntegrationOutput
-        -- The unique identifier of the integration.
+        -- The identifier of the integration.
         integrationId: string
-        -- The ARN of the integration.
+        -- The Amazon Resource Name (ARN) of the integration.
         integrationArn: string
-        -- The name of the integration.
+        -- The name of the resource.
         name: string
         -- The immutable provider type for the integration.
         integrationType: string
-        -- Provider-specific details for the integration.
+        -- Provider-specific details for an integration. Only one member will be present.
         providerDetails: ProviderDetails
-        -- The timestamp when the integration was created.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- The timestamp when the integration was last updated.
+        -- The timestamp when the resource was last updated.
         updatedAt: number
-        -- Customer managed KMS key ID, if the integration was created with one.
+        -- Identifies a customer managed KMS key. On create, accepts a key ID, key ARN, alias name, or alias ARN. On read, the service returns the resolved key ARN.
         kmsKeyId: string
-        -- The tags on the integration.
+        -- The tags on a resource, as a map of tag keys to tag values. A resource carries at most 50 tags of your own, plus up to 3 aws:cloudformation: tags when a CloudFormation stack creates it.
         tags: {string : string}
     end
 
     -- Specifies pagination parameters for listing integrations.
     record ListIntegrationsInput
-        -- Maximum number of integrations to return per page.
+        -- The maximum number of results to return in a single call. Must be between 1 and 100.
         maxResults: number
-        -- Pagination token returned by a previous call. Omit for the first request.
+        -- A pagination token returned by a previous call, used to retrieve the next page of results.
         nextToken: string
     end
 
-    -- Summary of a Continuum integration returned in list responses.
+    -- A summary of an integration returned in list responses.
     record IntegrationSummary
-        -- The unique identifier of the integration.
+        -- The identifier of the integration.
         integrationId: string
-        -- The ARN of the integration.
+        -- The Amazon Resource Name (ARN) of the integration.
         integrationArn: string
-        -- The name of the integration.
+        -- The name of the resource.
         name: string
         -- The immutable provider type for the integration.
         integrationType: string
-        -- Provider-specific details for the integration.
+        -- Provider-specific details for an integration. Only one member will be present.
         providerDetails: ProviderDetails
-        -- The timestamp when the integration was created.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- The timestamp when the integration was last updated.
+        -- The timestamp when the resource was last updated.
         updatedAt: number
         -- ARN of the customer managed KMS key, if the integration was created with one.
         kmsKeyId: string
@@ -2802,45 +3561,49 @@ local record M
 
     -- Contains the list of integration summaries and an optional pagination token.
     record ListIntegrationsOutput
-        -- The integrations in the account, ordered by integrationId descending.
+        -- The items.
         items: {IntegrationSummary}
-        -- Pagination token for the next page. Absent when there are no more results.
+        -- A pagination token returned by a previous call, used to retrieve the next page of results.
         nextToken: string
     end
 
     -- Replacement credentials for a customer-managed S3 integration. The bucket cannot be changed.
     record UpdateS3Configuration
-        -- Role to use. Supply the current role when rotating only the external ID.
+        -- The Amazon Resource Name (ARN) of the role.
         roleArn: string
-        -- If omitted, the existing external ID is preserved. Sensitive; never included on read.
+        -- The identifier of the external.
         externalId: string
     end
 
-    -- Provider-specific changes for updating a Continuum integration. Only S3 is supported.
+    -- The update Provider Configuration.
     record UpdateProviderConfiguration
-        -- Replacement credentials for a customer-managed S3 integration.
+        -- Replacement credentials for a customer-managed S3 integration. The bucket cannot be changed.
         s3: UpdateS3Configuration
     end
 
     -- Specifies the S3 integration and the credentials to validate and save.
     record UpdateIntegrationInput
-        -- The unique identifier of the S3 integration to update.
+        -- The identifier of the integration.
         integrationId: string
-        -- Provider-specific changes to apply. The union member must match the integration's
-        -- provider type, and only S3 integrations can be updated.
+        -- Provider-specific changes to apply. The union member must match the integration's provider type, and only S3 integrations can be updated.
         providerConfiguration: UpdateProviderConfiguration
     end
 
     -- Contains the current state of the updated S3 integration. The sensitive external ID is omitted.
     record UpdateIntegrationOutput
+        -- Unique identifier of a Continuum integration.
         integrationId: string
+        -- ARN of a Continuum integration, of the form arn:{partition}:continuum:{region}:{account}:integrations/{integrationId}.
         integrationArn: string
+        -- The name of the resource.
         name: string
+        -- The immutable provider type for the integration.
         integrationType: string
+        -- Provider-specific details for an integration. Only one member will be present.
         providerDetails: ProviderDetails
-        -- When the integration was created.
+        -- The timestamp when the resource was created.
         createdAt: number
-        -- When the integration was last updated.
+        -- The timestamp when the resource was last updated.
         updatedAt: number
     end
 
@@ -2937,6 +3700,441 @@ local record M
         -- The decisions, newest first.
         decisions: {PackageDecisionSummary}
         -- The token to pass in the next call to get the next page of decisions. Absent when there are no more decisions.
+        nextToken: string
+    end
+
+    -- Input for the ListPentestActorMessages operation.
+    record ListPentestActorMessagesInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- ID of the pentest the actor belongs to.
+        pentestId: string
+        -- Identifier of the actor whose messages to list (case-insensitive).
+        actorIdentifier: string
+        -- Maximum number of messages to return in a single request.
+        maxResults: number
+        -- Token for pagination.
+        nextToken: string
+    end
+
+    -- An MFA message received for an actor on a delivery channel.
+    record PentestActorMessage
+        -- Address the message was sent from: an email address, or an E.164 phone number for SMS.
+        sender: string
+        -- Subject line of the message; present for email, absent for channels without a subject.
+        subject: string
+        -- Plain-text body of the message, containing the MFA code or verification link.
+        body: string
+        -- Time the message was received.
+        receivedAt: number
+    end
+
+    -- Output for the ListPentestActorMessages operation.
+    record ListPentestActorMessagesOutput
+        -- Messages received for the actor, most recent first.
+        messages: {PentestActorMessage}
+        -- Token for pagination to retrieve the next set of results.
+        nextToken: string
+    end
+
+    -- Input for ListPentestDiscoveredEndpoints operation.
+    record ListPentestDiscoveredEndpointsInput
+        -- Maximum number of discovered endpoints to return in a single request (default: 50).
+        maxResults: number
+        -- Identifier of the pentest job ID for which to retrieve discovered endpoints.
+        pentestJobId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Optional URI prefix filter to narrow down results.
+        prefix: string
+        -- Token for pagination.
+        nextToken: string
+    end
+
+    -- Represents a discovered endpoint during pentest execution.
+    record PentestDiscoveredEndpoint
+        -- The URI of the discovered endpoint.
+        uri: string
+        -- Identifier of the pentest job that discovered this endpoint.
+        pentestJobId: string
+        -- Identifier of the task that discovered this endpoint.
+        taskId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Optional evidence or additional information about the endpoint.
+        evidence: string
+        -- Operation or action associated with the endpoint.
+        operation: string
+        -- Additional description of the endpoint.
+        description: string
+    end
+
+    -- Output for the ListPentestDiscoveredEndpoints operation.
+    record ListPentestDiscoveredEndpointsOutput
+        -- List of discovered endpoints for the pentest job.
+        discoveredEndpoints: {PentestDiscoveredEndpoint}
+        -- Token for pagination to retrieve the next set of results.
+        nextToken: string
+    end
+
+    -- Input for ListPentestFindings operation with filtering support.
+    record ListPentestFindingsInput
+        -- Maximum number of findings to return in a single request (default: 50).
+        maxResults: number
+        -- Identifier of the pentest job to list findings for.
+        pentestJobId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Token for pagination.
+        nextToken: string
+        -- Filter findings by risk level.
+        riskLevel: string
+        -- Filter findings by status.
+        status: string
+        -- Filter findings by confidence level.
+        confidence: string
+        -- Filter findings by name (case-insensitive substring search).
+        name: string
+        -- Filter findings by risk type.
+        riskType: string
+    end
+
+    -- Summary information for a security finding.
+    record PentestFindingSummary
+        -- Unique identifier for the finding.
+        findingId: string
+        -- ID of the Continuum Environment the finding is in.
+        environmentId: string
+        -- Identifier of the parent penetration test.
+        pentestId: string
+        -- Identifier of the pentest job ID.
+        pentestJobId: string
+        -- Name or title of the finding.
+        name: string
+        -- Current status of the finding.
+        status: string
+        -- Type of security risk identified.
+        riskType: string
+        -- Severity level of the identified risk.
+        riskLevel: string
+        -- Confidence level of the finding.
+        confidence: string
+        -- Timestamp when the finding was created.
+        createdAt: number
+        -- Timestamp when the finding was last updated.
+        updatedAt: number
+        -- Sandbox validation status of the finding.
+        validationStatus: string
+    end
+
+    -- Output for the ListPentestFindings operation.
+    record ListPentestFindingsOutput
+        -- List of finding summaries matching the filter criteria.
+        findingsSummaries: {PentestFindingSummary}
+        -- Token for pagination to retrieve the next set of results.
+        nextToken: string
+    end
+
+    enum PentestResourceType
+        "CODE_REPOSITORY"
+    end
+
+    -- Specifies the Environment whose integrated resources to list, and optional filters by integration and resource type.
+    record ListPentestIntegratedResourcesInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Filter integrated resources by a specific integration.
+        integrationId: string
+        -- Filter integrated resources by resource type.
+        resourceType: string
+        -- A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request. For subsequent calls, use the nextToken value returned from the previous request.
+        nextToken: string
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+    end
+
+    -- Capabilities for GitHub repositories.
+    record PentestGitHubResourceCapabilities
+        -- Create pull requests with automated fixes.
+        remediateCode: boolean
+    end
+
+    -- Capabilities for GitLab repositories.
+    record PentestGitLabResourceCapabilities
+        -- Create merge requests with automated fixes.
+        remediateCode: boolean
+    end
+
+    -- Provider-specific capabilities for integrated resources.
+    record PentestProviderResourceCapabilities
+        -- The capabilities of a GitHub repository.
+        github: PentestGitHubResourceCapabilities
+        -- The capabilities of a GitLab project.
+        gitlab: PentestGitLabResourceCapabilities
+    end
+
+    enum PentestRepositoryAccessType
+        "PRIVATE"
+        "PUBLIC"
+    end
+
+    -- Metadata about an integrated GitHub repository.
+    record PentestGitHubRepositoryMetadata
+        -- Name of the resource, such as the repository name.
+        name: string
+        -- Unique resource identifier from the vendor
+        providerResourceId: string
+        -- Owner of the repository.
+        owner: string
+        -- Reference branch e.g. main.
+        reference: string
+        -- Base URL of the self-hosted GitHub Enterprise Server instance hosting this repository. Absent for GitHub.com.
+        instanceUrl: string
+        -- Access / Visibility Type of the integrated resource.
+        accessType: string
+    end
+
+    -- Metadata about an integrated GitLab project.
+    record PentestGitLabRepositoryMetadata
+        -- Name of the resource, such as the project name.
+        name: string
+        -- Unique resource identifier from the vendor
+        providerResourceId: string
+        -- Namespace (group or user path) that owns the project.
+        namespace: string
+        -- Reference branch e.g. main.
+        reference: string
+        -- Base URL of the self-managed GitLab instance hosting this project. Absent for GitLab.com.
+        instanceUrl: string
+        -- Access / Visibility Type of the integrated resource.
+        accessType: string
+    end
+
+    -- Provider-specific metadata about an integrated resource. Exactly one member is set.
+    record PentestIntegratedResourceMetadata
+        -- The GitHub repository metadata.
+        githubRepository: PentestGitHubRepositoryMetadata
+        -- The GitLab repository metadata.
+        gitlabRepository: PentestGitLabRepositoryMetadata
+    end
+
+    -- Summary information about an integrated resource.
+    record PentestIntegratedResourceSummary
+        -- The unique identifier of the integration that provides access to the resource.
+        integrationId: string
+        -- The metadata for the integrated resource.
+        resource: PentestIntegratedResourceMetadata
+        -- The capabilities enabled for the integrated resource.
+        capabilities: PentestProviderResourceCapabilities
+    end
+
+    -- Contains a page of integrated resource summaries.
+    record ListPentestIntegratedResourcesOutput
+        -- The list of integrated resource summaries.
+        integratedResourceSummaries: {PentestIntegratedResourceSummary}
+        -- A token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        nextToken: string
+    end
+
+    -- Input for ListPentestJobs operation.
+    record ListPentestJobsInput
+        -- Maximum number of pentest jobs to return in a single request.
+        maxResults: number
+        -- Identifier of the pentest for which to retrieve associated jobs.
+        pentestId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Token for pagination.
+        nextToken: string
+        -- Optional filter that returns only pentest jobs of the given type.
+        jobType: string
+    end
+
+    -- Summary information for a pentest job.
+    record PentestJobSummary
+        -- Unique identifier of the pentest job.
+        pentestJobId: string
+        -- Identifier of the parent penetration test.
+        pentestId: string
+        -- Title or name of the penetration test.
+        title: string
+        -- Current status of the pentest job.
+        status: string
+        -- Timestamp when the pentest job was created.
+        createdAt: number
+        -- Timestamp when the pentest job was last updated.
+        updatedAt: number
+        -- Type of pentest job execution.
+        jobType: string
+    end
+
+    -- Output for the ListPentestJobs operation.
+    record ListPentestJobsOutput
+        -- List of pentest job summaries associated with the pentest.
+        pentestJobSummaries: {PentestJobSummary}
+        -- Token for pagination to retrieve the next set of results.
+        nextToken: string
+    end
+
+    -- Input for listing tasks associated with a specific pentest job.
+    record ListPentestJobTasksInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Maximum number of tasks to return in a single request.
+        maxResults: number
+        -- Identifier of the pentest job whose tasks to list.
+        pentestJobId: string
+        -- Filter tasks by step name.
+        stepName: string
+        -- Filter tasks by category name.
+        categoryName: string
+        -- Token for pagination to retrieve the next set of results.
+        nextToken: string
+    end
+
+    -- Summary information for a security testing task.
+    record PentestTaskSummary
+        -- Unique identifier for the task.
+        taskId: string
+        -- Identifier of the parent penetration test.
+        pentestId: string
+        -- Identifier of the pentest job that ran this task.
+        pentestJobId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Title or name of the task.
+        title: string
+        -- Type of security risk this task is designed to test.
+        riskType: string
+        -- Current status of the task execution.
+        executionStatus: string
+        -- Timestamp when the task was created.
+        createdAt: number
+        -- Timestamp when the task was last updated.
+        updatedAt: number
+        -- Active work hours for the task.
+        taskHours: number
+    end
+
+    -- Output for the ListPentestJobTasks operation.
+    record ListPentestJobTasksOutput
+        -- List of task summaries associated with the specified pentest job.
+        taskSummaries: {PentestTaskSummary}
+        -- Token for pagination to retrieve the next set of results.
+        nextToken: string
+    end
+
+    -- Input for listing pentests with optional filtering.
+    record ListPentestsInput
+        -- Maximum number of pentests to return in a single request.
+        maxResults: number
+        -- Token for pagination.
+        nextToken: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+    end
+
+    -- Summary information for a penetration test.
+    record PentestSummary
+        -- Unique identifier for the pentest.
+        pentestId: string
+        -- ID of the Continuum Environment the pentest is in.
+        environmentId: string
+        -- Title or name of the penetration test.
+        title: string
+        -- Timestamp when the pentest was created.
+        createdAt: number
+        -- Timestamp when the pentest was last updated.
+        updatedAt: number
+    end
+
+    -- Output for the ListPentests operation.
+    record ListPentestsOutput
+        -- The list of pentest summaries.
+        pentestSummaries: {PentestSummary}
+        -- Token for pagination to retrieve the next set of results.
+        nextToken: string
+    end
+
+    -- Input for listing pentest threat model runs.
+    record ListPentestThreatModelRunsInput
+        -- Identifier of the parent pentest whose threat model runs to list.
+        pentestId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- The maximum number of results to return in a single call.
+        maxResults: number
+        -- A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request. For subsequent calls, use the nextToken value returned from the previous request.
+        nextToken: string
+    end
+
+    -- Summary information about a pentest threat model run.
+    record PentestThreatModelRunSummary
+        -- The unique identifier of the pentest threat model run.
+        pentestThreatModelRunId: string
+        -- The unique identifier of the pentest that the threat model run belongs to.
+        pentestId: string
+        -- ID of the Continuum Environment the threat model run is in.
+        environmentId: string
+        -- The title of the pentest threat model run.
+        title: string
+        -- The status of the pentest threat model run.
+        status: string
+        -- The date and time the pentest threat model run was created, in UTC format.
+        createdAt: number
+        -- The date and time the pentest threat model run was last updated, in UTC format.
+        updatedAt: number
+    end
+
+    -- Output for listing pentest threat model runs.
+    record ListPentestThreatModelRunsOutput
+        -- The list of pentest threat model run summaries.
+        pentestThreatModelRunSummaries: {PentestThreatModelRunSummary}
+        -- A token to use to retrieve the next page of results. This value is null when there are no more results to return.
+        nextToken: string
+    end
+
+    -- Input for listing threats.
+    record ListPentestThreatsInput
+        -- Identifier of the pentest threat model run.
+        pentestThreatModelRunId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Pagination token.
+        nextToken: string
+        -- Maximum number of threats to return.
+        maxResults: number
+    end
+
+    -- Summary information about a threat.
+    record PentestThreatSummary
+        -- The unique identifier of the threat.
+        threatId: string
+        -- The unique identifier of the pentest threat model run that produced the threat.
+        pentestThreatModelRunId: string
+        -- A short title summarizing the threat.
+        title: string
+        -- The natural-language threat statement.
+        statement: string
+        -- The severity of the threat.
+        severity: string
+        -- The status of the threat.
+        status: string
+        -- The STRIDE categories applicable to this threat.
+        stride: {string}
+        -- Whether a customer or the service created the threat.
+        createdBy: string
+        -- The date and time the threat was created, in UTC format.
+        createdAt: number
+        -- The date and time the threat was last updated, in UTC format.
+        updatedAt: number
+    end
+
+    -- Output for listing threats.
+    record ListPentestThreatsOutput
+        -- The list of threat summaries.
+        threats: {PentestThreatSummary}
+        -- A token to use to retrieve the next page of results. This value is null when there are no more results to return.
         nextToken: string
     end
 
@@ -3049,23 +4247,49 @@ local record M
         tags: {string : string}
     end
 
+    -- Input for listing target domains.
+    record ListTargetDomainsInput
+        -- Token for pagination.
+        nextToken: string
+        -- Maximum number of target domains to return.
+        maxResults: number
+    end
+
+    -- Summary information for a target domain.
+    record TargetDomainSummary
+        -- Unique identifier of the target domain.
+        targetDomainId: string
+        -- Name of the registered target domain.
+        domainName: string
+        -- Current verification status of the registered target domain.
+        verificationStatus: string
+    end
+
+    -- Output for the ListTargetDomains operation.
+    record ListTargetDomainsOutput
+        -- List of target domain summaries.
+        targetDomainSummaries: {TargetDomainSummary}
+        -- Token for next page of results.
+        nextToken: string
+    end
+
     -- Specifies the resource and its new policy.
     record PutResourcePolicyInput
-        -- The ARN of a resource in the caller's account.
+        -- The Amazon Resource Name (ARN) of the resource.
         arn: string
-        -- Omit or supply an empty Statement array to clear resource-policy grants and
-        -- store the canonical empty-statement policy. Cross-account access is denied;
-        -- same-account access remains subject to identity policies. Use an explicit
-        -- Deny statement to deny same-account principals too.
+        -- The resource policy document to attach. The following example policy allows the specified AWS account (the environment account) to call continuum:GetCollectorDataAccessAuthorization on the collector identified by the resource ARN. This authorizes cross-account collector data access.
         policy: string
-        -- Optional optimistic-concurrency token for the currently observed policy.
+        -- The identifier of the expected Revision.
         expectedRevisionId: string
     end
 
     -- Contains the stored resource policy.
     record PutResourcePolicyOutput
+        -- The Amazon Resource Name (ARN) of the resource.
         arn: string
+        -- The policy.
         policy: string
+        -- The identifier of the revision.
         revisionId: string
     end
 
@@ -3077,8 +4301,7 @@ local record M
     record StartIntegrationAuthorizationInput
         -- Provider to authorize.
         providerType: string
-        -- Optional name the resulting integration will be created with. When set, the service
-        -- pre-reserves the name against the forwarded customer account.
+        -- The name of the resource.
         name: string
     end
 
@@ -3088,16 +4311,108 @@ local record M
 
     -- Contains the values to send to the provider's authorization endpoint.
     record StartIntegrationAuthorizationOutput
-        -- Opaque value to send as the OAuth `state` parameter. Pass the value the provider returns
-        -- in its callback to CreateIntegration as `providerConfiguration.github.authorization.state`.
+        -- An opaque OAuth state value that binds the authorization callback to the request that started it.
         state: string
-        -- PKCE code challenge to send as the OAuth `code_challenge` parameter.
+        -- PKCE code challenge to send as the OAuth code_challenge parameter.
         codeChallenge: string
-        -- PKCE challenge method to send as the OAuth `code_challenge_method` parameter.
+        -- The code Challenge Method.
         codeChallengeMethod: string
-        -- Time after which CreateIntegration no longer accepts this authorization. Uses the same
-        -- date-time wire format as every other Continuum integration timestamp.
+        -- Time after which CreateIntegration no longer accepts this authorization. Uses the same date-time wire format as every other Continuum integration timestamp.
         expiresAt: number
+    end
+
+    -- Input for the StartPentestCodeRemediation operation.
+    record StartPentestCodeRemediationInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Identifier of the pentest job to start code remediation for.
+        pentestJobId: string
+        -- Identifiers of the findings to start code remediation for.
+        findingIds: {string}
+    end
+
+    -- Output for the StartPentestCodeRemediation operation.
+    record StartPentestCodeRemediationOutput
+    end
+
+    -- Input for starting the execution of a pentest.
+    record StartPentestJobInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Identifier of the pentest to execute.
+        pentestId: string
+        -- Type of job execution. Defaults to FULL if not specified.
+        jobType: string
+        -- List of finding IDs to revalidate. Required when jobType is REVALIDATION.
+        selectedFindingIds: {string}
+    end
+
+    -- Output for the StartPentestJob operation.
+    record StartPentestJobOutput
+        -- Title of the pentest job.
+        title: string
+        -- Current status of the pentest job.
+        status: string
+        -- Timestamp when the pentest job was created.
+        createdAt: number
+        -- Timestamp when the pentest job was last updated.
+        updatedAt: number
+        -- Unique identifier of the pentest.
+        pentestId: string
+        -- Unique identifier of the pentest job.
+        pentestJobId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+    end
+
+    -- Input for starting a pentest threat model run.
+    record StartPentestThreatModelRunInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Identifier of the pentest to generate a threat model run for.
+        pentestId: string
+    end
+
+    -- Output for the StartPentestThreatModelRun operation.
+    record StartPentestThreatModelRunOutput
+        -- Unique identifier of the pentest threat model run.
+        pentestThreatModelRunId: string
+        -- Identifier of the pentest.
+        pentestId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Title of the pentest threat model run.
+        title: string
+        -- Current status of the pentest threat model run.
+        status: string
+        -- Timestamp when the pentest threat model run was created.
+        createdAt: number
+        -- Timestamp when the pentest threat model run was last updated.
+        updatedAt: number
+    end
+
+    -- Input for stopping the execution of a pentest.
+    record StopPentestJobInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Identifier of the pentest job to stop.
+        pentestJobId: string
+    end
+
+    -- Output for the StopPentestJob operation.
+    record StopPentestJobOutput
+    end
+
+    -- Input for stopping a pentest threat model run.
+    record StopPentestThreatModelRunInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Unique identifier of the pentest threat model run to stop.
+        pentestThreatModelRunId: string
+    end
+
+    -- Output for the StopPentestThreatModelRun operation.
+    record StopPentestThreatModelRunOutput
     end
 
     record TagResourceInput
@@ -3118,6 +4433,144 @@ local record M
     end
 
     record UntagResourceOutput
+    end
+
+    -- Input for updating an existing penetration test.
+    record UpdatePentestInput
+        -- Identifier of the pentest to update.
+        pentestId: string
+        -- New title for the pentest.
+        title: string
+        -- Updated assets to be tested.
+        assets: PentestAssets
+        -- A list of risk types excluded from the pentest execution.
+        excludeRiskTypes: {string}
+        -- Updated service role ARN for accessing customer resources.
+        serviceRole: string
+        -- CloudWatch log group and stream prefix where pentest execution logs are stored.
+        logConfig: PentestCloudWatchLog
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Configuration for network traffic filtering.
+        networkTrafficConfig: PentestNetworkTrafficConfig
+        -- Strategy for code remediation on findings.
+        codeRemediationStrategy: string
+        -- Strategy for threat modeling when the pentest runs.
+        threatModelingStrategy: string
+        -- Strategy for cleaning up resources after pentest job completion.
+        cleanUpStrategy: string
+        -- List of managed skills to disable for this pentest.
+        disableManagedSkills: {string}
+        -- VPC configuration that the security testing environment accesses.
+        vpcConfig: PentestVpcConfig
+        -- Max billable agent-hours for jobs created from this pentest.
+        maxTaskHours: number
+    end
+
+    -- Output for the UpdatePentest operation.
+    record UpdatePentestOutput
+        -- Identifier of the updated pentest.
+        pentestId: string
+        -- Title of the updated pentest.
+        title: string
+        -- Timestamp when the pentest was created.
+        createdAt: number
+        -- Timestamp when the pentest was last updated.
+        updatedAt: number
+        -- Assets to be tested in the updated pentest.
+        assets: PentestAssets
+        -- A list of risk types excluded from the pentest execution.
+        excludeRiskTypes: {string}
+        -- CloudWatch log group and stream prefix where pentest execution logs are stored.
+        logConfig: PentestCloudWatchLog
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Service role ARN for accessing customer resources.
+        serviceRole: string
+        -- Strategy for cleaning up resources after pentest job completion.
+        cleanUpStrategy: string
+        -- Max billable agent-hours for jobs created from this pentest.
+        maxTaskHours: number
+    end
+
+    -- Input for updating an existing security finding.
+    record UpdatePentestFindingInput
+        -- Identifier of the finding to update.
+        findingId: string
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- Updated severity level of the identified risk.
+        riskLevel: string
+        -- Updated status of the finding.
+        status: string
+        -- Optional customer note for the finding.
+        customerNote: string
+        -- Updated name or title of the finding.
+        name: string
+        -- Updated description of the security vulnerability.
+        description: string
+        -- Updated type of security risk identified.
+        riskType: string
+        -- Updated risk score associated with the finding.
+        riskScore: string
+        -- Updated proof-of-concept code demonstrating the vulnerability.
+        attackScript: string
+        -- Updated justification or evidence for the assigned risk score.
+        reasoning: string
+    end
+
+    -- Output for the UpdatePentestFinding operation.
+    record UpdatePentestFindingOutput
+    end
+
+    -- A GitHub repository to integrate as a resource.
+    record PentestGitHubRepositoryResource
+        -- Name of the resource, such as the repository name.
+        name: string
+        -- Unique resource identifier from the vendor
+        providerResourceId: string
+        -- Owner of the repository.
+        owner: string
+    end
+
+    -- A GitLab project to integrate as a resource.
+    record PentestGitLabRepositoryResource
+        -- Name of the resource, such as the project name.
+        name: string
+        -- Unique resource identifier from the vendor
+        providerResourceId: string
+        -- Namespace (group or user path) that owns the project.
+        namespace: string
+    end
+
+    -- A resource from a third-party provider. Set exactly one member, for the provider of the resource.
+    record PentestIntegratedResource
+        -- The GitHub repository resource information.
+        githubRepository: PentestGitHubRepositoryResource
+        -- The GitLab repository resource information.
+        gitlabRepository: PentestGitLabRepositoryResource
+    end
+
+    -- A resource to integrate, with the capabilities to enable for it.
+    record PentestIntegratedResourceInputItem
+        -- Configuration of the resource.
+        resource: PentestIntegratedResource
+        -- Provider-specific capabilities for the resource.
+        capabilities: PentestProviderResourceCapabilities
+    end
+
+    -- Specifies the Environment, the integration, and the resources to integrate.
+    record UpdatePentestIntegratedResourcesInput
+        -- ID of the Continuum Environment.
+        environmentId: string
+        -- ID of the integration.
+        integrationId: string
+        -- List of integrated resources.
+        items: {PentestIntegratedResourceInputItem}
+    end
+
+    -- Contains no data. A successful response means that the integrated resources were updated.
+    record UpdatePentestIntegratedResourcesOutput
     end
 
     -- Input for UpdateSupplyChainPolicy.
@@ -3164,6 +4617,56 @@ local record M
         createdAt: number
         -- The time of this update.
         updatedAt: number
+    end
+
+    -- Input for updating a target domain.
+    record UpdateTargetDomainInput
+        -- Unique identifier of the created target domain.
+        targetDomainId: string
+        -- Verification method for the target domain.
+        verificationMethod: string
+    end
+
+    -- Output for the UpdateTargetDomain operation.
+    record UpdateTargetDomainOutput
+        -- Unique identifier of the target domain.
+        targetDomainId: string
+        -- Name of the target domain.
+        domainName: string
+        -- Current verification status of the registered target domain.
+        verificationStatus: string
+        -- Reason for the current target domain verification status.
+        verificationStatusReason: string
+        -- Verification details to verify registered target domain.
+        verificationDetails: TargetDomainVerificationDetails
+        -- Timestamp when the target domain was registered.
+        createdAt: number
+        -- Timestamp when the target domain was last successfully verified.
+        verifiedAt: number
+    end
+
+    -- Input for verifying ownership for a registered target domain.
+    record VerifyTargetDomainInput
+        -- Unique identifier of the target domain.
+        targetDomainId: string
+    end
+
+    -- Output for verifying ownership for a registered target domain.
+    record VerifyTargetDomainOutput
+        -- Unique identifier of the target domain.
+        targetDomainId: string
+        -- Name of the registered target domain.
+        domainName: string
+        -- Timestamp when the target domain was registered.
+        createdAt: number
+        -- Timestamp when the target domain was last updated.
+        updatedAt: number
+        -- Timestamp when the target domain was last successfully verified.
+        verifiedAt: number
+        -- Current verification status of the registered target domain.
+        status: string
+        -- Reason for the current target domain verification status.
+        verificationStatusReason: string
     end
 
 end

@@ -307,6 +307,30 @@ local record M
         PaddingType: string
     end
 
+    enum ZkaEncryptionMode
+        "CBC"
+    end
+
+    -- Parameters that are required to decrypt ciphertext using a DK (ZKA) key.
+    record ZkaDecryptAttributes
+        -- The block cipher method to use for decryption.
+        Mode: string
+        -- The random value that you receive from the encrypting party to derive the data session key.
+        RandomValue: string
+        -- An input used to provide the initial state. This value must be 16 hexadecimal characters. If no value is provided, Amazon Web Services Payment Cryptography defaults it to zero.
+        InitializationVector: string
+    end
+
+    -- Parameters that are required to encrypt plaintext data using a DK (ZKA) key.
+    record ZkaEncryptAttributes
+        -- The block cipher method to use for encryption.
+        Mode: string
+        -- The random value to derive the data session key. If no value is provided, Amazon Web Services Payment Cryptography generates one and returns it in the response.
+        RandomValue: string
+        -- An input used to provide the initial state. This value must be 16 hexadecimal characters. If no value is provided, Amazon Web Services Payment Cryptography defaults it to zero.
+        InitializationVector: string
+    end
+
     -- Parameters that are required to perform encryption and decryption operations.
     record EncryptionDecryptionAttributes
         -- Parameters that are required to perform encryption and decryption using symmetric keys.
@@ -315,6 +339,10 @@ local record M
         Dukpt: DukptEncryptionAttributes
         -- Parameters for plaintext encryption using EMV keys.
         Emv: EmvEncryptionAttributes
+        -- Parameters for plaintext encryption using DK (ZKA) keys. You can use these parameters only with EncryptData.
+        ZkaEncrypt: ZkaEncryptAttributes
+        -- Parameters for ciphertext decryption using DK (ZKA) keys. You can use these parameters only with DecryptData.
+        ZkaDecrypt: ZkaDecryptAttributes
     end
 
     enum KeyCheckValueAlgorithm
@@ -542,6 +570,8 @@ local record M
         KeyCheckValue: string
         -- The encrypted ciphertext.
         CipherText: string
+        -- This is the random value used to derive the data session key. Amazon Web Services Payment Cryptography returns it only when EncryptionAttributes is ZkaEncrypt. If you provided a RandomValue in the request, this is the same value.
+        RandomValue: string
     end
 
     enum RandomKeySendVariantMask
@@ -736,9 +766,29 @@ local record M
         SessionKeyDerivationValue: SessionKeyDerivationValue
     end
 
+    enum ZkaMacAlgorithm
+        "ISO9797_ALGORITHM3"
+    end
+
+    -- Parameters required for DK (ZKA) MAC generation.
+    record MacAlgorithmZkaGenerate
+        -- The encryption algorithm for MAC generation.
+        Algorithm: string
+        -- The random value to derive the MAC session key. If no value is provided, Amazon Web Services Payment Cryptography generates one and returns it in the response.
+        RandomValue: string
+    end
+
+    -- Parameters required for DK (ZKA) MAC verification.
+    record MacAlgorithmZkaVerify
+        -- The encryption algorithm for MAC verification.
+        Algorithm: string
+        -- The random value that you receive from the generating party to derive the MAC session key.
+        RandomValue: string
+    end
+
     -- Parameters that are required for DUKPT, HMAC, or EMV MAC generation or verification.
     record MacAttributes
-        -- The encryption algorithm for MAC generation or verification.
+        -- The encryption algorithm for MAC generation or verification. For HMAC, the algorithm you choose depends on the key algorithm of the TR31_M7_HMAC_KEY key: HMAC: the key algorithm must be HMAC_SHA224, HMAC_SHA256, HMAC_SHA384, or HMAC_SHA512. The hash algorithm is the one set by the key. HMAC_SHA224, HMAC_SHA256, HMAC_SHA384, and HMAC_SHA512: the key algorithm must be TDES_2KEY, TDES_3KEY, AES_128, AES_192, or AES_256. You cannot use these values with an HMAC_SHA* key; use HMAC instead.
         Algorithm: string
         -- Parameters that are required for MAC generation or verification using EMV MAC algorithm.
         EmvMac: MacAlgorithmEmv
@@ -748,6 +798,10 @@ local record M
         DukptIso9797Algorithm3: MacAlgorithmDukpt
         -- Parameters that are required for MAC generation or verification using DUKPT CMAC algorithm.
         DukptCmac: MacAlgorithmDukpt
+        -- Parameters that are required for MAC generation using a DK (ZKA) key. You can use these parameters only with GenerateMac.
+        ZkaGenerate: MacAlgorithmZkaGenerate
+        -- Parameters that are required for MAC verification using a DK (ZKA) key. You can use these parameters only with VerifyMac.
+        ZkaVerify: MacAlgorithmZkaVerify
     end
 
     record GenerateMacInput
@@ -757,7 +811,7 @@ local record M
         MessageData: string
         -- The attributes and data values to use for MAC generation within Amazon Web Services Payment Cryptography.
         GenerationAttributes: MacAttributes
-        -- The length of a MAC under generation.
+        -- The length of a MAC under generation. The unit and valid values depend on the MAC algorithm: ISO9797_ALGORITHM1, ISO9797_ALGORITHM3, and CMAC with a TDES key: 8 or 16 hexadecimal characters. CMAC with an AES key: 8, 16, or 32 hexadecimal characters. AS2805_4_1: 8 hexadecimal characters. DukptCmac, DukptIso9797Algorithm1, and DukptIso9797Algorithm3: TDES working key: 8 or 16 hexadecimal characters. AES working key: 8, 16, or 32 hexadecimal characters. EmvMac: 4 or 8 bytes. ZkaGenerate: 8 or 16 hexadecimal characters. HMAC: this value is currently ignored. The MAC is always the full output of the hash algorithm: 56, 64, 96, or 128 hexadecimal characters for SHA-224, SHA-256, SHA-384, or SHA-512.
         MacLength: number
     end
 
@@ -768,6 +822,8 @@ local record M
         KeyCheckValue: string
         -- The MAC cryptogram generated within Amazon Web Services Payment Cryptography.
         Mac: string
+        -- This is the random value used to derive the MAC session key. Amazon Web Services Payment Cryptography returns it only when GenerationAttributes is ZkaGenerate. If you provided a RandomValue in the request, this is the same value.
+        RandomValue: string
     end
 
     enum PinBlockFormatForEmvPinChange
@@ -983,6 +1039,12 @@ local record M
         DiffieHellmanTr31KeyBlock: IncomingDiffieHellmanTr31KeyBlock
     end
 
+    -- Parameter information to use an incoming PEK derived from a DK (ZKA) key.
+    record IncomingZkaPekDerivationAttributes
+        -- The random value that you receive from the sending party to derive the incoming PIN block session key.
+        RandomValue: string
+    end
+
     -- Parameter information of the TR31WrappedKeyBlock containing the transaction key wrapped using a KEK.
     record OutgoingTr31KeyBlock
         -- The keyARN of the KEK used to wrap the transaction key.
@@ -993,6 +1055,12 @@ local record M
     record OutgoingKeyMaterial
         -- Parameter information of the TR31WrappedKeyBlock containing the transaction key wrapped using a KEK.
         Tr31KeyBlock: OutgoingTr31KeyBlock
+    end
+
+    -- Parameter information to use an outgoing PEK derived from a DK (ZKA) key. Amazon Web Services Payment Cryptography generates the random value for the derivation and returns it in the response.
+    record OutgoingZkaPekDerivationAttributes
+        -- Amazon Web Services Payment Cryptography generates this value. You can't specify it.
+        RandomValue: string
     end
 
     -- Parameters that are required to perform reencryption operation.
@@ -1092,9 +1160,9 @@ local record M
     end
 
     record TranslatePinDataInput
-        -- The keyARN of the encryption key under which incoming PIN block data is encrypted. This key type can be PEK or BDK. For dynamic keys, it is the keyARN of KEK of the TR-31 wrapped PEK. For ECDH, it is the keyARN of the asymmetric ECC key.
+        -- The keyARN of the encryption key under which incoming PIN block data is encrypted. This key type can be PEK, BDK, or DK (ZKA) key. For dynamic keys, it is the keyARN of KEK of the TR-31 wrapped PEK. For ECDH, it is the keyARN of the asymmetric ECC key.
         IncomingKeyIdentifier: string
-        -- The keyARN of the encryption key for encrypting outgoing PIN block data. This key type can be PEK or BDK. For ECDH, it is the keyARN of the asymmetric ECC key.
+        -- The keyARN of the encryption key for encrypting outgoing PIN block data. This key type can be PEK, BDK, or DK (ZKA) key. For ECDH, it is the keyARN of the asymmetric ECC key.
         OutgoingKeyIdentifier: string
         -- The format of the incoming PIN block data for translation within Amazon Web Services Payment Cryptography.
         IncomingTranslationAttributes: TranslationIsoFormats
@@ -1112,6 +1180,10 @@ local record M
         OutgoingWrappedKey: WrappedKey
         -- The attributes and values to use for incoming AS2805 encryption key for PIN block translation.
         IncomingAs2805Attributes: As2805PekDerivationAttributes
+        -- The attributes and values to use for incoming DK (ZKA) key for PIN block translation. These attributes are required when the incoming key is a DK (ZKA) key, and you can't use them with any other incoming key.
+        IncomingZkaAttributes: IncomingZkaPekDerivationAttributes
+        -- The attributes and values to use for outgoing DK (ZKA) key after PIN block translation. These attributes are optional, and you can use them only when the outgoing key is a DK (ZKA) key.
+        OutgoingZkaAttributes: OutgoingZkaPekDerivationAttributes
     end
 
     record TranslatePinDataOutput
@@ -1121,6 +1193,8 @@ local record M
         KeyArn: string
         -- The key check value (KCV) of the encryption key. The KCV is used to check if all parties holding a given key have the same key or to detect that a key has changed. Amazon Web Services Payment Cryptography computes the KCV according to the CMAC specification.
         KeyCheckValue: string
+        -- This is the random value used to derive the outgoing PIN block session key. Amazon Web Services Payment Cryptography returns it only when the outgoing key is a DK (ZKA) key.
+        RandomValue: string
     end
 
     enum VerificationFailedReason
@@ -1188,7 +1262,7 @@ local record M
         Mac: string
         -- The attributes and data values to use for MAC verification within Amazon Web Services Payment Cryptography.
         VerificationAttributes: MacAttributes
-        -- The length of the MAC.
+        -- The length of the MAC. The unit and valid values depend on the MAC algorithm: ISO9797_ALGORITHM1, ISO9797_ALGORITHM3, and CMAC with a TDES key: 8 or 16 hexadecimal characters. CMAC with an AES key: 8, 16, or 32 hexadecimal characters. AS2805_4_1: 8 hexadecimal characters. DukptCmac, DukptIso9797Algorithm1, and DukptIso9797Algorithm3: TDES working key: 8 or 16 hexadecimal characters. AES working key: 8, 16, or 32 hexadecimal characters. EmvMac: 4 or 8 bytes. ZkaVerify: 8 or 16 hexadecimal characters. HMAC: this value is currently ignored. Mac must be the full output of the hash algorithm: 56, 64, 96, or 128 hexadecimal characters for SHA-224, SHA-256, SHA-384, or SHA-512. For ISO9797_ALGORITHM1, ISO9797_ALGORITHM3, CMAC, and ZkaVerify, the number of hexadecimal characters in Mac must equal this value.
         MacLength: number
     end
 
@@ -1228,7 +1302,7 @@ local record M
         PrimaryAccountNumber: string
         -- The PIN encoding format for pin data generation as specified in ISO 9564. Amazon Web Services Payment Cryptography supports ISO_Format_0 and ISO_Format_3. The ISO_Format_0 PIN block format is equivalent to the ANSI X9.8, VISA-1, and ECI-1 PIN block formats. It is similar to a VISA-4 PIN block format. It supports a PIN from 4 to 12 digits in length. The ISO_Format_3 PIN block format is the same as ISO_Format_0 except that the fill digits are random values from 10 to 15.
         PinBlockFormat: string
-        -- The length of PIN being verified.
+        -- The length of PIN being verified. This value can be from 4 to 12 digits. If you do not specify this parameter, the entire PIN length that is protected by the offset value is validated. If you want to validate only a part of the PIN, use the PinDataLength parameter. For example, if PinDataLength is set to 4 but the actual PIN is 6 digits, only the rightmost 4 digits are validated and 2 digits are not checked. You might do this intentionally if the cardholder PIN is 6 digits but the incoming PIN is only 4 digits, such as when the incoming network or merchant only supports a 4-digit PIN.
         PinDataLength: number
         -- The attributes and values for the DUKPT encrypted PIN block data.
         DukptAttributes: DukptAttributes

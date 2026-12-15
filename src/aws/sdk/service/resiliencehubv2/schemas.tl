@@ -24,6 +24,8 @@ M.StopConditionList = schema.new({ type = "list", list_member = M.StopCondition 
 
 M.TestParameters = schema.new({ type = "map", map_key = prelude.String, map_value = M.StringList })
 
+M.TestTemplateActionInputsList = schema.new({ type = "list", list_member = M.TestTemplateActionInput })
+
 M.TestSourceInputList = schema.new({ type = "list", list_member = M.TestSourceInput })
 
 M.DependencyInsightsList = schema.new({ type = "list", list_member = M.DependencyInsight })
@@ -88,6 +90,8 @@ M.TestSourceSummaryList = schema.new({ type = "list", list_member = M.TestSource
 
 M.TestTemplateSummaryList = schema.new({ type = "list", list_member = M.TestTemplateSummary })
 
+M.TestTemplateVersionSummaryList = schema.new({ type = "list", list_member = M.TestTemplateVersionSummary })
+
 M.UserJourneySummaryList = schema.new({ type = "list", list_member = M.UserJourneySummary })
 
 M.ExperimentArnList = schema.new({ type = "list", list_member = prelude.String })
@@ -104,6 +108,8 @@ M.StringList = schema.new({ type = "list", list_member = prelude.String })
 
 M.TestActionList = schema.new({ type = "list", list_member = M.TestAction })
 
+M.TestTemplateParameterList = schema.new({ type = "list", list_member = M.TestTemplateParameter })
+
 M.FunctionsList = schema.new({ type = "list", list_member = prelude.String })
 
 M.InfrastructureAndCodeRecommendationsList = schema.new({ type = "list", list_member = M.InfrastructureAndCodeRecommendation })
@@ -116,11 +122,13 @@ M.ScoreSignalList = schema.new({ type = "list", list_member = M.ScoreSignal })
 
 M.ExperimentDetailsList = schema.new({ type = "list", list_member = M.ExperimentDetails })
 
-M.TestTemplateParameterList = schema.new({ type = "list", list_member = M.TestTemplateParameter })
-
 M.EksNamespaceList = schema.new({ type = "list", list_member = prelude.String })
 
 M.UserJourneyIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.TestTemplateActionParameters = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.TestTemplateActionStartAfterList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ResolvedTargetInformation = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
@@ -1177,6 +1185,12 @@ M.CreateReportInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        testRunId = schema.new({
+            id = id.from(_N, "CreateReportInput", "testRunId"),
+            type = "string",
+            name = "testRunId",
+            target_id = prelude.String.id,
         }),
         clientToken = schema.new({
             id = id.from(_N, "CreateReportInput", "clientToken"),
@@ -2644,6 +2658,12 @@ M.CreateTestInput = schema.new({
             map_key = prelude.String,
             map_value = schema.new({ type = "list", list_member = prelude.String }),
         }),
+        testTemplateVersion = schema.new({
+            id = id.from(_N, "CreateTestInput", "testTemplateVersion"),
+            type = "string",
+            name = "testTemplateVersion",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -2675,6 +2695,27 @@ M.TestAction = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        actionName = schema.new({
+            id = id.from(_N, "TestAction", "actionName"),
+            type = "string",
+            name = "actionName",
+            target_id = prelude.String.id,
+        }),
+        parameters = schema.new({
+            id = id.from(_N, "TestAction", "parameters"),
+            type = "map",
+            name = "parameters",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        startAfter = schema.new({
+            id = id.from(_N, "TestAction", "startAfter"),
+            type = "list",
+            name = "startAfter",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
     },
 })
 
@@ -2699,6 +2740,12 @@ M.Test = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        testTemplateVersion = schema.new({
+            id = id.from(_N, "Test", "testTemplateVersion"),
+            type = "string",
+            name = "testTemplateVersion",
+            target_id = prelude.String.id,
         }),
         serviceArn = schema.new({
             id = id.from(_N, "Test", "serviceArn"),
@@ -2753,6 +2800,24 @@ M.Test = schema.new({
             map_key = prelude.String,
             map_value = schema.new({ type = "list", list_member = prelude.String }),
         }),
+        evaluationCriteria = schema.new({
+            id = id.from(_N, "Test", "evaluationCriteria"),
+            type = "string",
+            name = "evaluationCriteria",
+            target_id = prelude.String.id,
+        }),
+        testBoundary = schema.new({
+            id = id.from(_N, "Test", "testBoundary"),
+            type = "string",
+            name = "testBoundary",
+            target_id = prelude.String.id,
+        }),
+        maxDurationInMinutes = schema.new({
+            id = id.from(_N, "Test", "maxDurationInMinutes"),
+            type = "integer",
+            name = "maxDurationInMinutes",
+            target_id = prelude.Integer.id,
+        }),
         totalTestRuns = schema.new({
             id = id.from(_N, "Test", "totalTestRuns"),
             type = "integer",
@@ -2793,6 +2858,365 @@ M.CreateTestOutput = schema.new({
             name = "test",
             target_id = id.from(_N, "Test"),
             target = M.Test,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TestTemplateActionInput = schema.new({
+    id = id.from(_N, "TestTemplateActionInput"),
+    type = "structure",
+    members = {
+        actionName = schema.new({
+            id = id.from(_N, "TestTemplateActionInput", "actionName"),
+            type = "string",
+            name = "actionName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        actionId = schema.new({
+            id = id.from(_N, "TestTemplateActionInput", "actionId"),
+            type = "string",
+            name = "actionId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        parameters = schema.new({
+            id = id.from(_N, "TestTemplateActionInput", "parameters"),
+            type = "map",
+            name = "parameters",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        startAfter = schema.new({
+            id = id.from(_N, "TestTemplateActionInput", "startAfter"),
+            type = "list",
+            name = "startAfter",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.CreateTestTemplateInput = schema.new({
+    id = id.from(_N, "CreateTestTemplateRequest"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "CreateTestTemplateInput", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "CreateTestTemplateInput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        testBoundary = schema.new({
+            id = id.from(_N, "CreateTestTemplateInput", "testBoundary"),
+            type = "string",
+            name = "testBoundary",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        evaluationCriteria = schema.new({
+            id = id.from(_N, "CreateTestTemplateInput", "evaluationCriteria"),
+            type = "string",
+            name = "evaluationCriteria",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        actions = schema.new({
+            id = id.from(_N, "CreateTestTemplateInput", "actions"),
+            type = "list",
+            name = "actions",
+            target_id = prelude.Document.id,
+            list_member = M.TestTemplateActionInput,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        tags = schema.new({
+            id = id.from(_N, "CreateTestTemplateInput", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        sharingEnabled = schema.new({
+            id = id.from(_N, "CreateTestTemplateInput", "sharingEnabled"),
+            type = "boolean",
+            name = "sharingEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CreateTestTemplateInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.TestTemplateParameter = schema.new({
+    id = id.from(_N, "TestTemplateParameter"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "TestTemplateParameter", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "TestTemplateParameter", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        type = schema.new({
+            id = id.from(_N, "TestTemplateParameter", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        required = schema.new({
+            id = id.from(_N, "TestTemplateParameter", "required"),
+            type = "boolean",
+            name = "required",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        defaultValue = schema.new({
+            id = id.from(_N, "TestTemplateParameter", "defaultValue"),
+            type = "string",
+            name = "defaultValue",
+            target_id = prelude.String.id,
+        }),
+        maxValues = schema.new({
+            id = id.from(_N, "TestTemplateParameter", "maxValues"),
+            type = "integer",
+            name = "maxValues",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.TestTemplate = schema.new({
+    id = id.from(_N, "TestTemplate"),
+    type = "structure",
+    members = {
+        testTemplateArn = schema.new({
+            id = id.from(_N, "TestTemplate", "testTemplateArn"),
+            type = "string",
+            name = "testTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "TestTemplate", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        testBoundary = schema.new({
+            id = id.from(_N, "TestTemplate", "testBoundary"),
+            type = "string",
+            name = "testBoundary",
+            target_id = prelude.String.id,
+        }),
+        evaluationCriteria = schema.new({
+            id = id.from(_N, "TestTemplate", "evaluationCriteria"),
+            type = "string",
+            name = "evaluationCriteria",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "TestTemplate", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        versionDescription = schema.new({
+            id = id.from(_N, "TestTemplate", "versionDescription"),
+            type = "string",
+            name = "versionDescription",
+            target_id = prelude.String.id,
+        }),
+        parameters = schema.new({
+            id = id.from(_N, "TestTemplate", "parameters"),
+            type = "list",
+            name = "parameters",
+            target_id = prelude.Document.id,
+            list_member = M.TestTemplateParameter,
+        }),
+        actions = schema.new({
+            id = id.from(_N, "TestTemplate", "actions"),
+            type = "list",
+            name = "actions",
+            target_id = prelude.Document.id,
+            list_member = M.TestAction,
+        }),
+        maxDurationInMinutes = schema.new({
+            id = id.from(_N, "TestTemplate", "maxDurationInMinutes"),
+            type = "integer",
+            name = "maxDurationInMinutes",
+            target_id = prelude.Integer.id,
+        }),
+        version = schema.new({
+            id = id.from(_N, "TestTemplate", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "TestTemplate", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        updatedAt = schema.new({
+            id = id.from(_N, "TestTemplate", "updatedAt"),
+            type = "timestamp",
+            name = "updatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        versionCreatedAt = schema.new({
+            id = id.from(_N, "TestTemplate", "versionCreatedAt"),
+            type = "timestamp",
+            name = "versionCreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        tags = schema.new({
+            id = id.from(_N, "TestTemplate", "tags"),
+            type = "map",
+            name = "tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        sharingEnabled = schema.new({
+            id = id.from(_N, "TestTemplate", "sharingEnabled"),
+            type = "boolean",
+            name = "sharingEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        organizationId = schema.new({
+            id = id.from(_N, "TestTemplate", "organizationId"),
+            type = "string",
+            name = "organizationId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateTestTemplateOutput = schema.new({
+    id = id.from(_N, "CreateTestTemplateResponse"),
+    type = "structure",
+    members = {
+        testTemplate = schema.new({
+            id = id.from(_N, "CreateTestTemplateOutput", "testTemplate"),
+            type = "structure",
+            name = "testTemplate",
+            target_id = id.from(_N, "TestTemplate"),
+            target = M.TestTemplate,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateTestTemplateVersionInput = schema.new({
+    id = id.from(_N, "CreateTestTemplateVersionRequest"),
+    type = "structure",
+    members = {
+        testTemplateArn = schema.new({
+            id = id.from(_N, "CreateTestTemplateVersionInput", "testTemplateArn"),
+            type = "string",
+            name = "testTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        evaluationCriteria = schema.new({
+            id = id.from(_N, "CreateTestTemplateVersionInput", "evaluationCriteria"),
+            type = "string",
+            name = "evaluationCriteria",
+            target_id = prelude.String.id,
+        }),
+        actions = schema.new({
+            id = id.from(_N, "CreateTestTemplateVersionInput", "actions"),
+            type = "list",
+            name = "actions",
+            target_id = prelude.Document.id,
+            list_member = M.TestTemplateActionInput,
+        }),
+        versionDescription = schema.new({
+            id = id.from(_N, "CreateTestTemplateVersionInput", "versionDescription"),
+            type = "string",
+            name = "versionDescription",
+            target_id = prelude.String.id,
+        }),
+        clientToken = schema.new({
+            id = id.from(_N, "CreateTestTemplateVersionInput", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.CreateTestTemplateVersionOutput = schema.new({
+    id = id.from(_N, "CreateTestTemplateVersionResponse"),
+    type = "structure",
+    members = {
+        testTemplate = schema.new({
+            id = id.from(_N, "CreateTestTemplateVersionOutput", "testTemplate"),
+            type = "structure",
+            name = "testTemplate",
+            target_id = id.from(_N, "TestTemplate"),
+            target = M.TestTemplate,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -3327,6 +3751,38 @@ M.DeleteTestSourcesInput = schema.new({
 M.DeleteTestSourcesOutput = schema.new({
     id = id.from(_N, "DeleteTestSourcesResponse"),
     type = "structure",
+})
+
+M.DeleteTestTemplateInput = schema.new({
+    id = id.from(_N, "DeleteTestTemplateRequest"),
+    type = "structure",
+    members = {
+        testTemplateArn = schema.new({
+            id = id.from(_N, "DeleteTestTemplateInput", "testTemplateArn"),
+            type = "string",
+            name = "testTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteTestTemplateOutput = schema.new({
+    id = id.from(_N, "DeleteTestTemplateResponse"),
+    type = "structure",
+    members = {
+        testTemplateArn = schema.new({
+            id = id.from(_N, "DeleteTestTemplateOutput", "testTemplateArn"),
+            type = "string",
+            name = "testTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
 })
 
 M.DeleteUserJourneyInput = schema.new({
@@ -4688,6 +5144,12 @@ M.TestRun = schema.new({
             map_key = prelude.String,
             map_value = schema.new({ type = "list", list_member = prelude.String }),
         }),
+        maxDurationInMinutes = schema.new({
+            id = id.from(_N, "TestRun", "maxDurationInMinutes"),
+            type = "integer",
+            name = "maxDurationInMinutes",
+            target_id = prelude.Integer.id,
+        }),
         errorMessage = schema.new({
             id = id.from(_N, "TestRun", "errorMessage"),
             type = "string",
@@ -4728,6 +5190,12 @@ M.TestRun = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        testTemplateVersion = schema.new({
+            id = id.from(_N, "TestRun", "testTemplateVersion"),
+            type = "string",
+            name = "testTemplateVersion",
+            target_id = prelude.String.id,
         }),
         reportConfiguration = schema.new({
             id = id.from(_N, "TestRun", "reportConfiguration"),
@@ -4830,102 +5298,14 @@ M.GetTestTemplateInput = schema.new({
                 [traits.HTTP_QUERY] = { name = "testTemplateArn" },
             },
         }),
-    },
-})
-
-M.TestTemplateParameter = schema.new({
-    id = id.from(_N, "TestTemplateParameter"),
-    type = "structure",
-    members = {
-        name = schema.new({
-            id = id.from(_N, "TestTemplateParameter", "name"),
+        testTemplateVersion = schema.new({
+            id = id.from(_N, "GetTestTemplateInput", "testTemplateVersion"),
             type = "string",
-            name = "name",
+            name = "testTemplateVersion",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "testTemplateVersion" },
             },
-        }),
-        description = schema.new({
-            id = id.from(_N, "TestTemplateParameter", "description"),
-            type = "string",
-            name = "description",
-            target_id = prelude.String.id,
-        }),
-        type = schema.new({
-            id = id.from(_N, "TestTemplateParameter", "type"),
-            type = "string",
-            name = "type",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        required = schema.new({
-            id = id.from(_N, "TestTemplateParameter", "required"),
-            type = "boolean",
-            name = "required",
-            target_id = prelude.Boolean.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        defaultValue = schema.new({
-            id = id.from(_N, "TestTemplateParameter", "defaultValue"),
-            type = "string",
-            name = "defaultValue",
-            target_id = prelude.String.id,
-        }),
-        maxValues = schema.new({
-            id = id.from(_N, "TestTemplateParameter", "maxValues"),
-            type = "integer",
-            name = "maxValues",
-            target_id = prelude.Integer.id,
-        }),
-    },
-})
-
-M.TestTemplate = schema.new({
-    id = id.from(_N, "TestTemplate"),
-    type = "structure",
-    members = {
-        testTemplateArn = schema.new({
-            id = id.from(_N, "TestTemplate", "testTemplateArn"),
-            type = "string",
-            name = "testTemplateArn",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        name = schema.new({
-            id = id.from(_N, "TestTemplate", "name"),
-            type = "string",
-            name = "name",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        description = schema.new({
-            id = id.from(_N, "TestTemplate", "description"),
-            type = "string",
-            name = "description",
-            target_id = prelude.String.id,
-        }),
-        parameters = schema.new({
-            id = id.from(_N, "TestTemplate", "parameters"),
-            type = "list",
-            name = "parameters",
-            target_id = prelude.Document.id,
-            list_member = M.TestTemplateParameter,
-        }),
-        actions = schema.new({
-            id = id.from(_N, "TestTemplate", "actions"),
-            type = "list",
-            name = "actions",
-            target_id = prelude.Document.id,
-            list_member = M.TestAction,
         }),
     },
 })
@@ -8707,6 +9087,12 @@ M.TestRunSummary = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        testTemplateVersion = schema.new({
+            id = id.from(_N, "TestRunSummary", "testTemplateVersion"),
+            type = "string",
+            name = "testTemplateVersion",
+            target_id = prelude.String.id,
+        }),
         serviceArn = schema.new({
             id = id.from(_N, "TestRunSummary", "serviceArn"),
             type = "string",
@@ -9181,6 +9567,12 @@ M.TestSummary = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        testTemplateVersion = schema.new({
+            id = id.from(_N, "TestSummary", "testTemplateVersion"),
+            type = "string",
+            name = "testTemplateVersion",
+            target_id = prelude.String.id,
+        }),
         serviceArn = schema.new({
             id = id.from(_N, "TestSummary", "serviceArn"),
             type = "string",
@@ -9444,6 +9836,15 @@ M.ListTestTemplatesInput = schema.new({
     id = id.from(_N, "ListTestTemplatesRequest"),
     type = "structure",
     members = {
+        source = schema.new({
+            id = id.from(_N, "ListTestTemplatesInput", "source"),
+            type = "string",
+            name = "source",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "source" },
+            },
+        }),
         maxResults = schema.new({
             id = id.from(_N, "ListTestTemplatesInput", "maxResults"),
             type = "integer",
@@ -9497,6 +9898,42 @@ M.TestTemplateSummary = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        testBoundary = schema.new({
+            id = id.from(_N, "TestTemplateSummary", "testBoundary"),
+            type = "string",
+            name = "testBoundary",
+            target_id = prelude.String.id,
+        }),
+        latestVersion = schema.new({
+            id = id.from(_N, "TestTemplateSummary", "latestVersion"),
+            type = "string",
+            name = "latestVersion",
+            target_id = prelude.String.id,
+        }),
+        source = schema.new({
+            id = id.from(_N, "TestTemplateSummary", "source"),
+            type = "string",
+            name = "source",
+            target_id = prelude.String.id,
+        }),
+        createdAt = schema.new({
+            id = id.from(_N, "TestTemplateSummary", "createdAt"),
+            type = "timestamp",
+            name = "createdAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        sharingEnabled = schema.new({
+            id = id.from(_N, "TestTemplateSummary", "sharingEnabled"),
+            type = "boolean",
+            name = "sharingEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+        organizationId = schema.new({
+            id = id.from(_N, "TestTemplateSummary", "organizationId"),
+            type = "string",
+            name = "organizationId",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -9516,6 +9953,114 @@ M.ListTestTemplatesOutput = schema.new({
         }),
         nextToken = schema.new({
             id = id.from(_N, "ListTestTemplatesOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListTestTemplateVersionsInput = schema.new({
+    id = id.from(_N, "ListTestTemplateVersionsRequest"),
+    type = "structure",
+    members = {
+        testTemplateArn = schema.new({
+            id = id.from(_N, "ListTestTemplateVersionsInput", "testTemplateArn"),
+            type = "string",
+            name = "testTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "testTemplateArn" },
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "ListTestTemplateVersionsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 100 },
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListTestTemplateVersionsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.TestTemplateVersionSummary = schema.new({
+    id = id.from(_N, "TestTemplateVersionSummary"),
+    type = "structure",
+    members = {
+        testTemplateArn = schema.new({
+            id = id.from(_N, "TestTemplateVersionSummary", "testTemplateArn"),
+            type = "string",
+            name = "testTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "TestTemplateVersionSummary", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "TestTemplateVersionSummary", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        versionDescription = schema.new({
+            id = id.from(_N, "TestTemplateVersionSummary", "versionDescription"),
+            type = "string",
+            name = "versionDescription",
+            target_id = prelude.String.id,
+        }),
+        versionCreatedAt = schema.new({
+            id = id.from(_N, "TestTemplateVersionSummary", "versionCreatedAt"),
+            type = "timestamp",
+            name = "versionCreatedAt",
+            target_id = prelude.Timestamp.id,
+        }),
+        version = schema.new({
+            id = id.from(_N, "TestTemplateVersionSummary", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListTestTemplateVersionsOutput = schema.new({
+    id = id.from(_N, "ListTestTemplateVersionsResponse"),
+    type = "structure",
+    members = {
+        testTemplateVersions = schema.new({
+            id = id.from(_N, "ListTestTemplateVersionsOutput", "testTemplateVersions"),
+            type = "list",
+            name = "testTemplateVersions",
+            target_id = prelude.Document.id,
+            list_member = M.TestTemplateVersionSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "ListTestTemplateVersionsOutput", "nextToken"),
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
@@ -10505,6 +11050,12 @@ M.UpdateTestInput = schema.new({
             map_key = prelude.String,
             map_value = schema.new({ type = "list", list_member = prelude.String }),
         }),
+        testTemplateVersion = schema.new({
+            id = id.from(_N, "UpdateTestInput", "testTemplateVersion"),
+            type = "string",
+            name = "testTemplateVersion",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -10518,6 +11069,51 @@ M.UpdateTestOutput = schema.new({
             name = "test",
             target_id = id.from(_N, "Test"),
             target = M.Test,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateTestTemplateInput = schema.new({
+    id = id.from(_N, "UpdateTestTemplateRequest"),
+    type = "structure",
+    members = {
+        testTemplateArn = schema.new({
+            id = id.from(_N, "UpdateTestTemplateInput", "testTemplateArn"),
+            type = "string",
+            name = "testTemplateArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "UpdateTestTemplateInput", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        sharingEnabled = schema.new({
+            id = id.from(_N, "UpdateTestTemplateInput", "sharingEnabled"),
+            type = "boolean",
+            name = "sharingEnabled",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.UpdateTestTemplateOutput = schema.new({
+    id = id.from(_N, "UpdateTestTemplateResponse"),
+    type = "structure",
+    members = {
+        testTemplate = schema.new({
+            id = id.from(_N, "UpdateTestTemplateOutput", "testTemplate"),
+            type = "structure",
+            name = "testTemplate",
+            target_id = id.from(_N, "TestTemplate"),
+            target = M.TestTemplate,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -10718,6 +11314,30 @@ M.CreateTest = schema.operation({
     },
 })
 
+M.CreateTestTemplate = schema.operation({
+    id = id.from("com.amazonaws.resiliencehubv2", "CreateTestTemplate"),
+    input = M.CreateTestTemplateInput,
+    output = M.CreateTestTemplateOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v2/create-test-template" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateTestTemplateVersion = schema.operation({
+    id = id.from("com.amazonaws.resiliencehubv2", "CreateTestTemplateVersion"),
+    input = M.CreateTestTemplateVersionInput,
+    output = M.CreateTestTemplateVersionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v2/create-test-template-version" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateUserJourney = schema.operation({
     id = id.from("com.amazonaws.resiliencehubv2", "CreateUserJourney"),
     input = M.CreateUserJourneyInput,
@@ -10832,6 +11452,18 @@ M.DeleteTestSources = schema.operation({
     output = M.DeleteTestSourcesOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/v2/delete-test-sources" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteTestTemplate = schema.operation({
+    id = id.from("com.amazonaws.resiliencehubv2", "DeleteTestTemplate"),
+    input = M.DeleteTestTemplateInput,
+    output = M.DeleteTestTemplateOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v2/delete-test-template" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -11318,6 +11950,18 @@ M.ListTestTemplates = schema.operation({
     },
 })
 
+M.ListTestTemplateVersions = schema.operation({
+    id = id.from("com.amazonaws.resiliencehubv2", "ListTestTemplateVersions"),
+    input = M.ListTestTemplateVersionsInput,
+    output = M.ListTestTemplateVersionsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v2/list-test-template-versions" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListUserJourneys = schema.operation({
     id = id.from("com.amazonaws.resiliencehubv2", "ListUserJourneys"),
     input = M.ListUserJourneysInput,
@@ -11516,6 +12160,18 @@ M.UpdateTest = schema.operation({
     output = M.UpdateTestOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/v2/update-test" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateTestTemplate = schema.operation({
+    id = id.from("com.amazonaws.resiliencehubv2", "UpdateTestTemplate"),
+    input = M.UpdateTestTemplateInput,
+    output = M.UpdateTestTemplateOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v2/update-test-template" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

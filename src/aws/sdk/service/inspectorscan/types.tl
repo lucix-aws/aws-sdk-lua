@@ -28,10 +28,16 @@ local record M
     end
 
     record ScanSbomInput
-        -- The JSON file for the SBOM you want to scan. The SBOM must be in CycloneDX 1.5 format. This format limits you to passing 2000 components before throwing a ValidException error.
+        -- The JSON file for the SBOM you want to scan. The SBOM must be in CycloneDX 1.5 format. This format limits you to passing 5000 components before throwing a ValidException error.
         sbom: any
         -- The output format for the vulnerability report.
         outputFormat: string
+        -- Specifies whether to return only the ID and affected components for each vulnerability. The default is false.
+        truncated: boolean
+        -- Specifies whether to scan components that the SBOM identifies as duplicates. If true, the scan includes them. If false or not set, the scan skips them.
+        scanDuplicates: boolean
+        -- Specifies whether to return vendor advisory IDs as vulnerabilities when available. Currently supported for Amazon Linux 2023 only. The default is false.
+        useVendorAdvisories: boolean
     end
 
     record ScanSbomOutput

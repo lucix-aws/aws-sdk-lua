@@ -109,6 +109,7 @@ local record M
         "TR31_V1_IBM3624_PIN_VERIFICATION_KEY"
         "TR31_V2_VISA_PIN_VERIFICATION_KEY"
         "TR31_K2_TR34_ASYMMETRIC_KEY"
+        "TR31_11_ZKA_MASTER_KEY"
     end
 
     -- The role of the key, the algorithm it supports, and the cryptographic operations allowed with the key. This data is immutable after the key is created.

@@ -7499,6 +7499,19 @@ M.GetRunTaskOutput = schema.new({
             name = "uuid",
             target_id = prelude.String.id,
         }),
+        networkingMode = schema.new({
+            id = id.from(_N, "GetRunTaskOutput", "networkingMode"),
+            type = "string",
+            name = "networkingMode",
+            target_id = prelude.String.id,
+        }),
+        configuration = schema.new({
+            id = id.from(_N, "GetRunTaskOutput", "configuration"),
+            type = "structure",
+            name = "configuration",
+            target_id = id.from(_N, "ConfigurationDetails"),
+            target = M.ConfigurationDetails,
+        }),
     },
 })
 

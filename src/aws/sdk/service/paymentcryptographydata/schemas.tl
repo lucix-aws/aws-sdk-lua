@@ -746,6 +746,65 @@ M.SymmetricEncryptionAttributes = schema.new({
     },
 })
 
+M.ZkaDecryptAttributes = schema.new({
+    id = id.from(_N, "ZkaDecryptAttributes"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "ZkaDecryptAttributes", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RandomValue = schema.new({
+            id = id.from(_N, "ZkaDecryptAttributes", "RandomValue"),
+            type = "string",
+            name = "RandomValue",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InitializationVector = schema.new({
+            id = id.from(_N, "ZkaDecryptAttributes", "InitializationVector"),
+            type = "string",
+            name = "InitializationVector",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ZkaEncryptAttributes = schema.new({
+    id = id.from(_N, "ZkaEncryptAttributes"),
+    type = "structure",
+    members = {
+        Mode = schema.new({
+            id = id.from(_N, "ZkaEncryptAttributes", "Mode"),
+            type = "string",
+            name = "Mode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RandomValue = schema.new({
+            id = id.from(_N, "ZkaEncryptAttributes", "RandomValue"),
+            type = "string",
+            name = "RandomValue",
+            target_id = prelude.String.id,
+        }),
+        InitializationVector = schema.new({
+            id = id.from(_N, "ZkaEncryptAttributes", "InitializationVector"),
+            type = "string",
+            name = "InitializationVector",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.EncryptionDecryptionAttributes = schema.new({
     id = id.from(_N, "EncryptionDecryptionAttributes"),
     type = "union",
@@ -777,6 +836,20 @@ M.EncryptionDecryptionAttributes = schema.new({
             name = "Emv",
             target_id = id.from(_N, "EmvEncryptionAttributes"),
             target = M.EmvEncryptionAttributes,
+        }),
+        ZkaEncrypt = schema.new({
+            id = id.from(_N, "EncryptionDecryptionAttributes", "ZkaEncrypt"),
+            type = "structure",
+            name = "ZkaEncrypt",
+            target_id = id.from(_N, "ZkaEncryptAttributes"),
+            target = M.ZkaEncryptAttributes,
+        }),
+        ZkaDecrypt = schema.new({
+            id = id.from(_N, "EncryptionDecryptionAttributes", "ZkaDecrypt"),
+            type = "structure",
+            name = "ZkaDecrypt",
+            target_id = id.from(_N, "ZkaDecryptAttributes"),
+            target = M.ZkaDecryptAttributes,
         }),
     },
 })
@@ -1455,6 +1528,12 @@ M.EncryptDataOutput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        RandomValue = schema.new({
+            id = id.from(_N, "EncryptDataOutput", "RandomValue"),
+            type = "string",
+            name = "RandomValue",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -2036,6 +2115,53 @@ M.MacAlgorithmEmv = schema.new({
     },
 })
 
+M.MacAlgorithmZkaGenerate = schema.new({
+    id = id.from(_N, "MacAlgorithmZkaGenerate"),
+    type = "structure",
+    members = {
+        Algorithm = schema.new({
+            id = id.from(_N, "MacAlgorithmZkaGenerate", "Algorithm"),
+            type = "string",
+            name = "Algorithm",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RandomValue = schema.new({
+            id = id.from(_N, "MacAlgorithmZkaGenerate", "RandomValue"),
+            type = "string",
+            name = "RandomValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.MacAlgorithmZkaVerify = schema.new({
+    id = id.from(_N, "MacAlgorithmZkaVerify"),
+    type = "structure",
+    members = {
+        Algorithm = schema.new({
+            id = id.from(_N, "MacAlgorithmZkaVerify", "Algorithm"),
+            type = "string",
+            name = "Algorithm",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RandomValue = schema.new({
+            id = id.from(_N, "MacAlgorithmZkaVerify", "RandomValue"),
+            type = "string",
+            name = "RandomValue",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.MacAttributes = schema.new({
     id = id.from(_N, "MacAttributes"),
     type = "union",
@@ -2073,6 +2199,20 @@ M.MacAttributes = schema.new({
             name = "DukptCmac",
             target_id = id.from(_N, "MacAlgorithmDukpt"),
             target = M.MacAlgorithmDukpt,
+        }),
+        ZkaGenerate = schema.new({
+            id = id.from(_N, "MacAttributes", "ZkaGenerate"),
+            type = "structure",
+            name = "ZkaGenerate",
+            target_id = id.from(_N, "MacAlgorithmZkaGenerate"),
+            target = M.MacAlgorithmZkaGenerate,
+        }),
+        ZkaVerify = schema.new({
+            id = id.from(_N, "MacAttributes", "ZkaVerify"),
+            type = "structure",
+            name = "ZkaVerify",
+            target_id = id.from(_N, "MacAlgorithmZkaVerify"),
+            target = M.MacAlgorithmZkaVerify,
         }),
     },
 })
@@ -2148,6 +2288,12 @@ M.GenerateMacOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        RandomValue = schema.new({
+            id = id.from(_N, "GenerateMacOutput", "RandomValue"),
+            type = "string",
+            name = "RandomValue",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -2871,6 +3017,22 @@ M.IncomingKeyMaterial = schema.new({
     },
 })
 
+M.IncomingZkaPekDerivationAttributes = schema.new({
+    id = id.from(_N, "IncomingZkaPekDerivationAttributes"),
+    type = "structure",
+    members = {
+        RandomValue = schema.new({
+            id = id.from(_N, "IncomingZkaPekDerivationAttributes", "RandomValue"),
+            type = "string",
+            name = "RandomValue",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.OutgoingTr31KeyBlock = schema.new({
     id = id.from(_N, "OutgoingTr31KeyBlock"),
     type = "structure",
@@ -2897,6 +3059,19 @@ M.OutgoingKeyMaterial = schema.new({
             name = "Tr31KeyBlock",
             target_id = id.from(_N, "OutgoingTr31KeyBlock"),
             target = M.OutgoingTr31KeyBlock,
+        }),
+    },
+})
+
+M.OutgoingZkaPekDerivationAttributes = schema.new({
+    id = id.from(_N, "OutgoingZkaPekDerivationAttributes"),
+    type = "structure",
+    members = {
+        RandomValue = schema.new({
+            id = id.from(_N, "OutgoingZkaPekDerivationAttributes", "RandomValue"),
+            type = "string",
+            name = "RandomValue",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -3281,6 +3456,20 @@ M.TranslatePinDataInput = schema.new({
             target_id = id.from(_N, "As2805PekDerivationAttributes"),
             target = M.As2805PekDerivationAttributes,
         }),
+        IncomingZkaAttributes = schema.new({
+            id = id.from(_N, "TranslatePinDataInput", "IncomingZkaAttributes"),
+            type = "structure",
+            name = "IncomingZkaAttributes",
+            target_id = id.from(_N, "IncomingZkaPekDerivationAttributes"),
+            target = M.IncomingZkaPekDerivationAttributes,
+        }),
+        OutgoingZkaAttributes = schema.new({
+            id = id.from(_N, "TranslatePinDataInput", "OutgoingZkaAttributes"),
+            type = "structure",
+            name = "OutgoingZkaAttributes",
+            target_id = id.from(_N, "OutgoingZkaPekDerivationAttributes"),
+            target = M.OutgoingZkaPekDerivationAttributes,
+        }),
     },
 })
 
@@ -3314,6 +3503,12 @@ M.TranslatePinDataOutput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        RandomValue = schema.new({
+            id = id.from(_N, "TranslatePinDataOutput", "RandomValue"),
+            type = "string",
+            name = "RandomValue",
+            target_id = prelude.String.id,
         }),
     },
 })

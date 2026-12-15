@@ -2009,8 +2009,8 @@ local record M
         -- The identifier for the snapshot delete.
         SnapshotName: string
         -- The creation timestamp of the application snapshot to delete. You can retrieve this value
-        -- using
-        -- or .
+        -- using DescribeApplicationSnapshot
+        -- or ListApplicationSnapshots.
         SnapshotCreationTimestamp: number
     end
 
@@ -2090,7 +2090,7 @@ local record M
         -- The name of an existing application.
         ApplicationName: string
         -- The identifier of an application snapshot. You can retrieve this value using
-        -- .
+        -- ListApplicationSnapshots.
         SnapshotName: string
     end
 

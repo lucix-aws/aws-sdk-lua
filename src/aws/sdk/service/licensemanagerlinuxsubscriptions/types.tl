@@ -140,10 +140,12 @@ local record M
         Region: string
         -- The usage operation of the instance. For more information, see For more information, see
         -- Usage
-        -- operation values in the License Manager User Guide.
+        -- operation values in the
+        -- License Manager User Guide.
         UsageOperation: string
         -- The product code for the instance. For more information, see Usage
-        -- operation values in the License Manager User Guide .
+        -- operation values in the
+        -- License Manager User Guide .
         ProductCode: {string}
         -- The time in which the last discovery updated the instance details.
         LastUpdatedTime: string

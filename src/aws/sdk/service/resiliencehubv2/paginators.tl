@@ -418,6 +418,24 @@ function M.items_list_test_sources(client, input)
     })
 end
 
+--- Returns a page iterator for listTestTemplateVersions.
+function M.pages_list_test_template_versions(client, input)
+    return paginator.pages(client, "listTestTemplateVersions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "testTemplateVersions",
+    })
+end
+
+--- Returns an item iterator for listTestTemplateVersions.
+function M.items_list_test_template_versions(client, input)
+    return paginator.items(client, "listTestTemplateVersions", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "testTemplateVersions",
+    })
+end
+
 --- Returns a page iterator for listTestTemplates.
 function M.pages_list_test_templates(client, input)
     return paginator.pages(client, "listTestTemplates", input, {

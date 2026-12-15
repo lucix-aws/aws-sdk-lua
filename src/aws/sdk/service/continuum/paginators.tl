@@ -184,6 +184,168 @@ function M.items_list_package_decisions(client, input)
     })
 end
 
+--- Returns a page iterator for listPentestActorMessages.
+function M.pages_list_pentest_actor_messages(client, input)
+    return paginator.pages(client, "listPentestActorMessages", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "messages",
+    })
+end
+
+--- Returns an item iterator for listPentestActorMessages.
+function M.items_list_pentest_actor_messages(client, input)
+    return paginator.items(client, "listPentestActorMessages", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "messages",
+    })
+end
+
+--- Returns a page iterator for listPentestDiscoveredEndpoints.
+function M.pages_list_pentest_discovered_endpoints(client, input)
+    return paginator.pages(client, "listPentestDiscoveredEndpoints", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "discoveredEndpoints",
+    })
+end
+
+--- Returns an item iterator for listPentestDiscoveredEndpoints.
+function M.items_list_pentest_discovered_endpoints(client, input)
+    return paginator.items(client, "listPentestDiscoveredEndpoints", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "discoveredEndpoints",
+    })
+end
+
+--- Returns a page iterator for listPentestFindings.
+function M.pages_list_pentest_findings(client, input)
+    return paginator.pages(client, "listPentestFindings", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "findingsSummaries",
+    })
+end
+
+--- Returns an item iterator for listPentestFindings.
+function M.items_list_pentest_findings(client, input)
+    return paginator.items(client, "listPentestFindings", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "findingsSummaries",
+    })
+end
+
+--- Returns a page iterator for listPentestIntegratedResources.
+function M.pages_list_pentest_integrated_resources(client, input)
+    return paginator.pages(client, "listPentestIntegratedResources", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "integratedResourceSummaries",
+    })
+end
+
+--- Returns an item iterator for listPentestIntegratedResources.
+function M.items_list_pentest_integrated_resources(client, input)
+    return paginator.items(client, "listPentestIntegratedResources", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "integratedResourceSummaries",
+    })
+end
+
+--- Returns a page iterator for listPentestJobTasks.
+function M.pages_list_pentest_job_tasks(client, input)
+    return paginator.pages(client, "listPentestJobTasks", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "taskSummaries",
+    })
+end
+
+--- Returns an item iterator for listPentestJobTasks.
+function M.items_list_pentest_job_tasks(client, input)
+    return paginator.items(client, "listPentestJobTasks", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "taskSummaries",
+    })
+end
+
+--- Returns a page iterator for listPentestJobs.
+function M.pages_list_pentest_jobs(client, input)
+    return paginator.pages(client, "listPentestJobs", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "pentestJobSummaries",
+    })
+end
+
+--- Returns an item iterator for listPentestJobs.
+function M.items_list_pentest_jobs(client, input)
+    return paginator.items(client, "listPentestJobs", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "pentestJobSummaries",
+    })
+end
+
+--- Returns a page iterator for listPentestThreatModelRuns.
+function M.pages_list_pentest_threat_model_runs(client, input)
+    return paginator.pages(client, "listPentestThreatModelRuns", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "pentestThreatModelRunSummaries",
+    })
+end
+
+--- Returns an item iterator for listPentestThreatModelRuns.
+function M.items_list_pentest_threat_model_runs(client, input)
+    return paginator.items(client, "listPentestThreatModelRuns", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "pentestThreatModelRunSummaries",
+    })
+end
+
+--- Returns a page iterator for listPentestThreats.
+function M.pages_list_pentest_threats(client, input)
+    return paginator.pages(client, "listPentestThreats", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "threats",
+    })
+end
+
+--- Returns an item iterator for listPentestThreats.
+function M.items_list_pentest_threats(client, input)
+    return paginator.items(client, "listPentestThreats", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "threats",
+    })
+end
+
+--- Returns a page iterator for listPentests.
+function M.pages_list_pentests(client, input)
+    return paginator.pages(client, "listPentests", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "pentestSummaries",
+    })
+end
+
+--- Returns an item iterator for listPentests.
+function M.items_list_pentests(client, input)
+    return paginator.items(client, "listPentests", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "pentestSummaries",
+    })
+end
+
 --- Returns a page iterator for listSupplyChainPolicies.
 function M.pages_list_supply_chain_policies(client, input)
     return paginator.pages(client, "listSupplyChainPolicies", input, {
@@ -217,6 +379,24 @@ function M.items_list_supply_chain_policy_exceptions(client, input)
         input_token = "nextToken",
         output_token = "nextToken",
         items = "exceptions",
+    })
+end
+
+--- Returns a page iterator for listTargetDomains.
+function M.pages_list_target_domains(client, input)
+    return paginator.pages(client, "listTargetDomains", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "targetDomainSummaries",
+    })
+end
+
+--- Returns an item iterator for listTargetDomains.
+function M.items_list_target_domains(client, input)
+    return paginator.items(client, "listTargetDomains", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "targetDomainSummaries",
     })
 end
 

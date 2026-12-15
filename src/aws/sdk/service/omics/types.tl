@@ -2526,6 +2526,10 @@ local record M
         imageDetails: ImageDetails
         -- The universally unique identifier (UUID) for the workflow task.
         uuid: string
+        -- Configuration for task networking behavior.
+        networkingMode: string
+        -- Configuration details for the task. Present only for tasks of runs that use VPC networking.
+        configuration: ConfigurationDetails
     end
 
     record GetS3AccessPolicyInput

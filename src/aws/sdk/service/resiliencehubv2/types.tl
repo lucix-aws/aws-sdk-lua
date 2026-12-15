@@ -404,6 +404,8 @@ local record M
         serviceArn: string
         -- The type of report to generate.
         reportType: string
+        -- The identifier of the test run to generate the report for. Required when reportType is TESTING, and not supported for other report types.
+        testRunId: string
         clientToken: string
     end
 
@@ -926,6 +928,8 @@ local record M
         roleName: string
         -- The parameter values for the test.
         parameters: {string : {string}}
+        -- The version of a custom test template to create the test from. If you don't specify a version, the test uses the latest version. Member accounts can use only the latest version of a shared test template, and recommended test templates have only version 1.
+        testTemplateVersion: string
     end
 
     -- Represents a fault action that a test runs, along with the resource type it targets.
@@ -936,6 +940,23 @@ local record M
         description: string
         -- The resource type that the action targets.
         resourceType: string
+        -- The name of the action within the test template. Present for custom test templates only.
+        actionName: string
+        -- The parameters of the FIS action. Present for custom test templates only.
+        parameters: {string : string}
+        -- The names of the actions in the same test template that must finish before this action starts.
+        startAfter: {string}
+    end
+
+    enum TestEvaluationCriteria
+        "RTO"
+        "SUSTAINED_HEALTH"
+    end
+
+    enum TestBoundary
+        "MULTI_REGION"
+        "AVAILABILITY_ZONE"
+        "REGION"
     end
 
     -- Represents a test created for a service by configuring a test template.
@@ -944,6 +965,8 @@ local record M
         testId: string
         -- The ARN of the test template the test was created from.
         testTemplateArn: string
+        -- The version of the test template that the test is pinned to. This value is 1 for recommended test templates.
+        testTemplateVersion: string
         -- The ARN of the service the test belongs to.
         serviceArn: string
         -- The name of the test.
@@ -958,6 +981,12 @@ local record M
         roleName: string
         -- The parameter values configured for the test.
         parameters: {string : {string}}
+        -- How AWS Resilience Hub evaluates the runs of the test, from the template version that the test is pinned to. Present for tests created from custom test templates only.
+        evaluationCriteria: string
+        -- The test boundary of the test template that the test was created from. Present for tests created from custom test templates only.
+        testBoundary: string
+        -- The maximum duration of a test run, in minutes, from the template version that the test is pinned to. Present for tests created from custom test templates only.
+        maxDurationInMinutes: number
         -- The total number of runs of the test.
         totalTestRuns: number
         -- The number of successful runs of the test.
@@ -969,6 +998,127 @@ local record M
     record CreateTestOutput
         -- The created test.
         test: Test
+    end
+
+    -- Defines a fault action in a custom test template.
+    record TestTemplateActionInput
+        -- A name for the action that is unique within the test template. The name can have up to 64 characters and can't contain whitespace. Other actions use this name in startAfter.
+        actionName: string
+        -- The identifier of the AWS Fault Injection Service (FIS) action to run, for example aws:ec2:stop-instances.
+        actionId: string
+        -- The parameters of the FIS action, as key-value pairs.
+        parameters: {string : string}
+        -- The names of the actions in the same test template that must finish before this action starts. You can specify up to 9 unique action names, and the actions can't form a loop. If you don't specify any, the action starts when the test run starts.
+        startAfter: {string}
+    end
+
+    enum TestTemplateEvaluationCriteria
+        "RTO"
+        "SUSTAINED_HEALTH"
+    end
+
+    enum TestTemplateTestBoundary
+        "MULTI_REGION"
+        "AVAILABILITY_ZONE"
+        "REGION"
+    end
+
+    record CreateTestTemplateInput
+        -- The name of the test template. The name must meet the following requirements: Contains 2-60 letters, numbers, hyphens, or underscores, and starts with a letter or number. Doesn't start with aws, in any combination of uppercase and lowercase letters. Is unique among the test templates in your account and Region. You can't change the name after you create the template.
+        name: string
+        -- A description of the test template. You must provide a description, and it can't be blank.
+        description: string
+        -- The scope of the disruption that the test template simulates. You can't change the test boundary after you create the template.
+        testBoundary: string
+        -- How AWS Resilience Hub evaluates the runs of tests that you create from this template.
+        evaluationCriteria: string
+        -- The fault actions that the test template runs. A template can have up to 10 actions, including wait actions.
+        actions: {TestTemplateActionInput}
+        -- The tags to add to the test template.
+        tags: {string : string}
+        -- Specifies whether you share the test template with your organization. To enable sharing, you must be the delegated administrator or the management account of your organization. The default is false.
+        sharingEnabled: boolean
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request, AWS Resilience Hub ignores the request, but doesn't return an error, and returns the test template that the first request created.
+        clientToken: string
+    end
+
+    enum ParameterType
+        "STRING"
+        "STRING_LIST"
+        "INTEGER"
+    end
+
+    -- Describes a parameter accepted by a test template.
+    record TestTemplateParameter
+        -- The name of the parameter.
+        name: string
+        -- A description of the parameter.
+        description: string
+        -- Indicates whether the parameter is required.
+        required: boolean
+        -- The default value of the parameter.
+        defaultValue: string
+        -- The maximum number of values the parameter accepts.
+        maxValues: number
+    end
+
+    -- A pre-configured, AWS recommended test that defines which resilience capability to validate, the fault actions it runs, and the parameters it accepts.
+    record TestTemplate
+        -- The ARN of the test template.
+        testTemplateArn: string
+        -- The name of the test template.
+        name: string
+        -- The scope of the disruption that the test template simulates.
+        testBoundary: string
+        -- How AWS Resilience Hub evaluates the runs of tests that you create from this test template.
+        evaluationCriteria: string
+        -- A description of the test template.
+        description: string
+        -- The description of the changes in this version. Absent when the version has no description.
+        versionDescription: string
+        -- The parameters the test template accepts.
+        parameters: {TestTemplateParameter}
+        -- The fault actions the test template runs.
+        actions: {TestAction}
+        -- The maximum duration of a test run, in minutes, calculated from the longest chain of actions in the test template. Present for custom test templates only.
+        maxDurationInMinutes: number
+        -- The version of the test template. Recommended test templates have a single version, 1.
+        version: string
+        -- The date and time that the test template was created.
+        createdAt: number
+        -- The date and time that the description or organization sharing of the test template was last updated.
+        updatedAt: number
+        -- The date and time that this version was created. Absent for version 1. For version 1, see createdAt.
+        versionCreatedAt: number
+        -- The tags on the test template. Recommended test templates don't have tags.
+        tags: {string : string}
+        -- Specifies whether the owner shares the test template with their organization. Returned only to the account that owns the template.
+        sharingEnabled: boolean
+        -- The identifier of the organization that the test template is shared with. Present only while sharing is enabled.
+        organizationId: string
+    end
+
+    record CreateTestTemplateOutput
+        -- The test template that was created.
+        testTemplate: TestTemplate
+    end
+
+    record CreateTestTemplateVersionInput
+        -- The ARN of the test template to create a version of.
+        testTemplateArn: string
+        -- How AWS Resilience Hub evaluates the runs of tests that use this version.
+        evaluationCriteria: string
+        -- The fault actions for the new version. When specified, this list replaces all of the actions of the previous version.
+        actions: {TestTemplateActionInput}
+        -- A description of the changes in this version.
+        versionDescription: string
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request, AWS Resilience Hub ignores the request, but doesn't return an error.
+        clientToken: string
+    end
+
+    record CreateTestTemplateVersionOutput
+        -- The test template at the new version.
+        testTemplate: TestTemplate
     end
 
     record CreateUserJourneyInput
@@ -1113,6 +1263,16 @@ local record M
     end
 
     record DeleteTestSourcesOutput
+    end
+
+    record DeleteTestTemplateInput
+        -- The ARN of the test template to delete.
+        testTemplateArn: string
+    end
+
+    record DeleteTestTemplateOutput
+        -- The ARN of the deleted test template.
+        testTemplateArn: string
     end
 
     record DeleteUserJourneyInput
@@ -1672,6 +1832,8 @@ local record M
         eventCount: number
         -- The parameter values used for the test run.
         parameters: {string : {string}}
+        -- The maximum duration of the test run, in minutes, when the run started. Present for test runs of tests created from custom test templates only.
+        maxDurationInMinutes: number
         -- A human-readable reason for test run failure. Only present when the status is FAILED or ERROR.
         errorMessage: string
         -- Reason code for a FAILED, FAILED_TO_COMPLETE, or ERROR run.
@@ -1684,6 +1846,8 @@ local record M
         roleName: string
         -- The ARN of the test template snapshotted from the test when the run was started.
         testTemplateArn: string
+        -- The version of the test template that the test run used. This value is 1 for recommended test templates.
+        testTemplateVersion: string
         -- The report configuration snapshotted from the service when the run was started.
         reportConfiguration: TestRunReportConfiguration
         -- The resilience policy snapshotted from the service when the run was started.
@@ -1714,40 +1878,8 @@ local record M
     record GetTestTemplateInput
         -- The ARN of the test template to retrieve.
         testTemplateArn: string
-    end
-
-    enum ParameterType
-        "STRING"
-        "STRING_LIST"
-        "INTEGER"
-    end
-
-    -- Describes a parameter accepted by a test template.
-    record TestTemplateParameter
-        -- The name of the parameter.
-        name: string
-        -- A description of the parameter.
-        description: string
-        -- Indicates whether the parameter is required.
-        required: boolean
-        -- The default value of the parameter.
-        defaultValue: string
-        -- The maximum number of values the parameter accepts.
-        maxValues: number
-    end
-
-    -- A pre-configured, AWS recommended test that defines which resilience capability to validate, the fault actions it runs, and the parameters it accepts.
-    record TestTemplate
-        -- The ARN of the test template.
-        testTemplateArn: string
-        -- The name of the test template.
-        name: string
-        -- A description of the test template.
-        description: string
-        -- The parameters the test template accepts.
-        parameters: {TestTemplateParameter}
-        -- The fault actions the test template runs.
-        actions: {TestAction}
+        -- The version of the test template to retrieve. If you don't specify a version, the operation returns the latest version.
+        testTemplateVersion: string
     end
 
     record GetTestTemplateOutput
@@ -2859,6 +2991,8 @@ local record M
         endedAt: number
         -- The ARN of the test template the test run was based on.
         testTemplateArn: string
+        -- The version of the test template that the test run used. This value is 1 for recommended test templates.
+        testTemplateVersion: string
         -- The ARN of the service the test run belongs to.
         serviceArn: string
         -- A human-readable reason for test run failure. Only present when the status is FAILED or ERROR.
@@ -3004,6 +3138,8 @@ local record M
         testId: string
         -- The ARN of the test template the test was created from.
         testTemplateArn: string
+        -- The version of the test template that the test is pinned to. This value is 1 for recommended test templates.
+        testTemplateVersion: string
         -- The ARN of the service the test belongs to.
         serviceArn: string
         -- The total number of runs of the test.
@@ -3076,7 +3212,15 @@ local record M
         nextToken: string
     end
 
+    enum TestTemplateSource
+        "AWS"
+        "SELF"
+        "CROSS_ACCOUNT"
+    end
+
     record ListTestTemplatesInput
+        -- Filters the test templates by where they come from. If you don't specify a source, the operation returns test templates from all sources.
+        source: string
         maxResults: number
         nextToken: string
     end
@@ -3089,11 +3233,55 @@ local record M
         name: string
         -- A description of the test template.
         description: string
+        -- The scope of the disruption that the test template simulates.
+        testBoundary: string
+        -- The latest version of the test template.
+        latestVersion: string
+        -- Where the test template comes from, relative to you.
+        source: string
+        -- The date and time that the test template was created.
+        createdAt: number
+        -- Specifies whether the owner shares the test template with their organization. Returned only to the account that owns the template.
+        sharingEnabled: boolean
+        -- The identifier of the organization that the test template is shared with. Present only while sharing is enabled.
+        organizationId: string
     end
 
     record ListTestTemplatesOutput
         -- The list of test template summaries.
         testTemplates: {TestTemplateSummary}
+        nextToken: string
+    end
+
+    record ListTestTemplateVersionsInput
+        -- The ARN of the test template to list versions for.
+        testTemplateArn: string
+        -- The maximum number of results to return in a single call. The default is 100.
+        maxResults: number
+        -- The token for the next page of results.
+        nextToken: string
+    end
+
+    -- Contains summary information about a version of a test template.
+    record TestTemplateVersionSummary
+        -- The ARN of the test template.
+        testTemplateArn: string
+        -- The name of the test template.
+        name: string
+        -- The description of the test template.
+        description: string
+        -- The description of the changes in this version. Absent when the version has no description.
+        versionDescription: string
+        -- The date and time that this version was created. Absent for version 1. For version 1, see the createdAt of the test template.
+        versionCreatedAt: number
+        -- The version number.
+        version: string
+    end
+
+    record ListTestTemplateVersionsOutput
+        -- The versions of the test template.
+        testTemplateVersions: {TestTemplateVersionSummary}
+        -- The token to use to retrieve the next page of results. This value is null when there are no more results to return.
         nextToken: string
     end
 
@@ -3356,11 +3544,27 @@ local record M
         roleName: string
         -- The updated parameter values for the test.
         parameters: {string : {string}}
+        -- The version of the custom test template to pin the test to. The test takes the actions, evaluation criteria, and duration of that version. Member accounts can use only the latest version of a shared test template. You can't change the version of a test that you created from a recommended test template. AWS Resilience Hub checks the test boundary and RTO again for the new version. If the version can't be used, the operation fails with the message Version N can't be used for this test, followed by the reason.
+        testTemplateVersion: string
     end
 
     record UpdateTestOutput
         -- The updated test.
         test: Test
+    end
+
+    record UpdateTestTemplateInput
+        -- The Amazon Resource Name (ARN) of the test template to update.
+        testTemplateArn: string
+        -- The new description of the test template.
+        description: string
+        -- Specifies whether you share the test template with your organization. To enable sharing, you must be the delegated administrator or the management account of your organization.
+        sharingEnabled: boolean
+    end
+
+    record UpdateTestTemplateOutput
+        -- The updated test template.
+        testTemplate: TestTemplate
     end
 
     record UpdateUserJourneyInput

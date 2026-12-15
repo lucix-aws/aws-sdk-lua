@@ -65,7 +65,7 @@ local record M
 
     -- Specifies the source cluster and the point in its history to create a new cluster from. The point in time must be within the source cluster's recovery window. Creating a cluster from a source doesn't change the source cluster.
     record PointInTimeSource
-        -- The source cluster's ID or ARN. You can specify the source cluster as either of the following: The source cluster ID. The source cluster ARN. The source cluster must be in the same partition, Amazon Web Services Region, and account as the new cluster. You can specify a deleted cluster whose recovery window hasn't closed.
+        -- The source cluster's ID or ARN. You can specify the source cluster as either of the following: The source cluster ID. The source cluster ARN. The source cluster must be in the same partition, Amazon Web Services Region, and account as the new cluster. You can specify a deleted cluster until its recoverableUntil time.
         sourceClusterIdentifier: string
         -- The point in the source cluster's history to create the cluster from.
         target: PointInTimeTarget
@@ -128,13 +128,13 @@ local record M
         metricGroup: string
     end
 
-    -- Contains a cluster's point-in-time recovery settings and recovery window. You can recover a cluster to any point from earliestRecoverableTime to the current time. After you delete a cluster, you can recover it until recoverableUntil.
+    -- Contains a cluster's point-in-time recovery settings and recovery window. You can recover a cluster to any point from earliestRecoverableTime to the current time. For a DELETING or DELETED cluster, that range ends at deletionTime. After you delete a cluster, you can recover it until recoverableUntil.
     record RecoveryDetails
-        -- The earliest point in time that you can recover the cluster to. Absent when recoveryPeriodInDays is 0.
+        -- The earliest point in time that you can recover the cluster to. Absent when recoveryPeriodInDays is 0, and absent until the cluster first becomes ACTIVE.
         earliestRecoverableTime: number
         -- The number of days that you can recover the cluster to an earlier point in time. A value of 0 means that the cluster is opted out of point-in-time recovery.
         recoveryPeriodInDays: number
-        -- The time when the recovery window of a deleted cluster closes: its deletion time plus its recovery period. After this time, you can no longer recover the cluster. Present only when the status is DELETED.
+        -- The time until which you can restore a deleted cluster: its deletion time plus its recovery period. After this time, Aurora DSQL permanently deletes the cluster. Present only when the status is DELETING or DELETED and the cluster can still be recovered.
         recoverableUntil: number
     end
 
@@ -277,7 +277,7 @@ local record M
     record GetClusterInput
         -- The ID of the cluster to retrieve.
         identifier: string
-        -- Specifies whether to return a deleted cluster that you can still recover. If true, a deleted cluster is returned with the status DELETED until its recovery window closes. If you omit this parameter or specify false, a deleted cluster isn't found.
+        -- Specifies whether to return a deleted cluster that you can still recover. If true, a deleted cluster is returned with the status DELETED until its recoverableUntil time. If you omit this parameter or specify false, a deleted cluster isn't found.
         includeDeleted: boolean
     end
 
@@ -296,7 +296,7 @@ local record M
 
     -- Contains the reason that a cluster is in its current status. GetCluster returns it when the status is FAILED, for example when a cluster that you create from a source can't be restored.
     record ClusterStatusReason
-        -- The reason code.
+        -- The reason code. For what each code means, see Troubleshooting point-in-time restore failures in the Aurora DSQL User Guide.
         error: string
     end
 
@@ -312,7 +312,7 @@ local record M
         creationTime: number
         -- Whether deletion protection is enabled in this cluster.
         deletionProtectionEnabled: boolean
-        -- The time when you deleted the cluster. Present only when the status is DELETED.
+        -- The last point in time that Aurora DSQL keeps data for the cluster. It's close to the time when you deleted the cluster. Present only when the status is DELETING or DELETED.
         deletionTime: number
         -- Returns the current multi-Region cluster configuration, including witness region and linked cluster information.
         multiRegionProperties: MultiRegionProperties
@@ -362,7 +362,7 @@ local record M
         maxResults: number
         -- If your initial ListClusters operation returns a nextToken, you can include the returned nextToken in following ListClusters operations, which returns results in the next page.
         nextToken: string
-        -- Specifies whether to include deleted clusters that you can still recover. If true, the list includes deleted clusters whose recovery window hasn't closed. If you omit this parameter or specify false, deleted clusters aren't listed.
+        -- Specifies whether to include deleted clusters that you can still recover. If true, the list includes deleted clusters whose recoverableUntil time hasn't passed. If you omit this parameter or specify false, deleted clusters aren't listed.
         includeDeleted: boolean
     end
 

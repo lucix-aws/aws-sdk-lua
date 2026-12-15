@@ -23,7 +23,7 @@ local record M
     record AcceleratorSelection
         -- The name of the chip used by the GPU accelerator. The available GPU accelerators are: t4 - NVIDIA T4 Tensor Core GPU (16 GiB memory) a10g - NVIDIA A10G Tensor Core GPU (24 GiB memory) l4 - NVIDIA L4 Tensor Core GPU (24 GiB memory) l40s - NVIDIA L40S Tensor Core GPU (48 GiB memory) rtx-pro-server-6000 - NVIDIA RTX PRO Server 6000 GPU (96 GiB memory) rtx-pro-4500 - NVIDIA RTX PRO 4500 GPU (32 GiB memory)
         name: string
-        -- Specifies the runtime driver to use for the GPU accelerator. You must use the same runtime for all GPUs in a fleet. You can choose from the following runtimes: latest - Use the latest runtime available for the chip. If you specify latest and a new version of the runtime is released, the new version of the runtime is used. grid:r595 - NVIDIA vGPU software 20 grid:r580 - NVIDIA vGPU software 19 If you don't specify a runtime, Amazon Web Services Deadline Cloud uses latest as the default. However, if you have multiple accelerators and specify latest for some and leave others blank, Amazon Web Services Deadline Cloud raises an exception. All accelerator types support grid:r595 and grid:r580. All accelerators in a fleet must use the same runtime version. You cannot mix different runtime versions within a single fleet. When you specify latest, it resolves to grid:r595 for all currently supported accelerators.
+        -- Specifies the runtime driver to use for the GPU accelerator. You must use the same runtime for all GPUs in a fleet. You can choose from the following runtimes: latest - Use the latest runtime available for the chip. If you specify latest and a new version of the runtime is released, the new version of the runtime is used. grid:r595 - NVIDIA vGPU software 20 grid:r580 - NVIDIA vGPU software 19 If you don't specify a runtime, Amazon Web Services Deadline Cloud uses latest as the default. However, if you have multiple accelerators and specify latest for some and leave others blank, Amazon Web Services Deadline Cloud raises an exception. Most accelerator types support grid:r595 and grid:r580. The rtx-pro-4500 accelerator requires the latest runtime and does not support setting grid:r595 or grid:r580 directly. All accelerators in a fleet must use the same runtime version. You cannot mix different runtime versions within a single fleet. When you specify latest, it resolves to grid:r595 for all currently supported accelerators.
         runtime: string
     end
 
@@ -60,6 +60,12 @@ local record M
         limitId: string
         -- The number of limit resources used.
         count: number
+    end
+
+    -- Identifies an Amazon Web Services Region in which a multi-Region fleet can launch workers.
+    record RegionConfiguration
+        -- The Amazon Web Services Region (for example, us-west-2) in which the fleet can launch workers.
+        region: string
     end
 
     -- The assigned starting environment for a worker during session.
@@ -933,6 +939,8 @@ local record M
         ec2InstanceArn: string
         -- The instance type of the host EC2 instance.
         ec2InstanceType: string
+        -- The Amazon Web Services Region (for example, us-west-2) in which the host is running. For a worker in a multi-Region fleet, this can differ from the Region of the fleet's farm.
+        region: string
     end
 
     enum SessionLifecycleStatus
@@ -2052,6 +2060,18 @@ local record M
     record ServiceManagedEc2InstanceMarketOptions
     end
 
+    -- Configures multi-Region selection using an explicit list of additional Amazon Web Services Regions, beyond the Region of the fleet's farm.
+    record RegionSelectionConfiguration
+        -- The list of additional Amazon Web Services Regions in which the fleet can launch workers. Each entry identifies one Region. To make the fleet single-Region, omit multiRegionConfiguration.
+        regions: {RegionConfiguration}
+    end
+
+    -- Defines how a multi-Region service managed Amazon EC2 fleet selects the Amazon Web Services Regions in which it launches workers.
+    record MultiRegionConfiguration
+        -- Specifies the Amazon Web Services Regions in which the fleet can launch workers in addition to the Region of the fleet's farm.
+        regionSelection: RegionSelectionConfiguration
+    end
+
     -- Specifies the persistent EBS volume configuration for workers in a service managed fleet.
     record PersistentVolumeConfiguration
         -- The persistent volume size in GiB. The default is 250.
@@ -2086,6 +2106,8 @@ local record M
         persistentVolumeConfiguration: PersistentVolumeConfiguration
         -- The auto scaling configuration settings for the service managed EC2 fleet.
         autoScalingConfiguration: ServiceManagedEc2AutoScalingConfiguration
+        -- The multi-Region configuration for the service managed Amazon EC2 fleet, which controls the Amazon Web Services Regions in which the fleet can launch workers.
+        multiRegionConfiguration: MultiRegionConfiguration
     end
 
     -- Fleet configuration details.
@@ -2250,12 +2272,30 @@ local record M
         "STOP_SCHEDULING_AND_CANCEL_TASKS"
     end
 
+    -- The job attachments storage settings for a single additional Amazon Web Services Region, including the Amazon S3 bucket name and an optional Amazon S3 prefix.
+    record RegionalJobAttachmentSetting
+        -- The Amazon Web Services Region (for example, us-west-2) that these job attachments storage settings apply to.
+        region: string
+        -- The Amazon S3 bucket name for job attachments storage in this Region.
+        s3BucketName: string
+        -- The root prefix for job attachments storage in this Region.
+        rootPrefix: string
+    end
+
+    -- Describes where a queue's job attachments data is stored across additional Amazon Web Services Regions for use with a multi-Region fleet.
+    record MultiRegionJobAttachmentSettings
+        -- The per-Region job attachment storage settings. When the queue is associated with a multi-Region fleet, every additional Region of the fleet must have an entry.
+        regions: {RegionalJobAttachmentSetting}
+    end
+
     -- The job attachment settings. These are the Amazon S3 bucket name and the Amazon S3 prefix.
     record JobAttachmentSettings
         -- The Amazon S3 bucket name.
         s3BucketName: string
         -- The root prefix.
         rootPrefix: string
+        -- The job attachment storage for additional Amazon Web Services Regions when the queue is associated with a multi-Region fleet. Workers in each additional Region read job attachments data from the bucket configured for that Region instead of accessing the home Region's bucket. If not provided, the queue has no additional-Region job attachment storage and can't be associated with a multi-Region fleet.
+        multiRegionSettings: MultiRegionJobAttachmentSettings
     end
 
     -- Configuration for priority balanced scheduling. Workers are distributed evenly across all jobs at the highest priority level.
@@ -4524,6 +4564,8 @@ local record M
         aggregationStartTime: number
         -- The end time for the aggregation.
         aggregationEndTime: number
+        -- The Amazon Web Services Region (for example, us-west-2) in which the usage occurred.
+        region: string
     end
 
     enum SessionsStatisticsAggregationStatus
@@ -5178,6 +5220,7 @@ local record M
         "USAGE_TYPE"
         "INSTANCE_TYPE"
         "LICENSE_PRODUCT"
+        "REGION"
     end
 
     enum Period

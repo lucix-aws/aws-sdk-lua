@@ -373,8 +373,7 @@ local record M
         Message: string
     end
 
-    -- A key-value pair that, together with the other fields of the customer model configuration,
-    -- defines a leaderboard candidate.
+    -- A key-value pair that, together with the other fields of the customer model configuration, defines a leaderboard candidate.
     record LeaderboardCandidateDimension
         -- The dimension key.
         Key: string
@@ -386,17 +385,13 @@ local record M
     record LeaderboardCustomerModelConfig
         -- A reference to the model that was evaluated, such as the ARN of a SageMaker model package or a model identifier.
         ModelRef: string
-        -- The dataset the candidate was evaluated on: the ARN of a SageMaker hub content DataSet, or the S3 URI of the
-        -- dataset. Optional.
+        -- The dataset that the candidate was evaluated on. Optional. Specify the ARN of a SageMaker hub content DataSet, or the Amazon S3 URI of the dataset.
         DatasetArn: string
         -- The ARN of the evaluation criteria that the candidate was evaluated with. Specify the ARN of a SageMaker hub content document of type JsonDoc, optionally with its version, for example arn:aws:sagemaker:aa-example-3:111122223333:hub-content/my-hub/JsonDoc/my-criteria/1.0.0. For content in a public hub, the account is aws.
         EvalCriteriaArn: string
         -- The Amazon Resource Name (ARN) of the prompt template that you use with the model. Optional. Specify the ARN of a SageMaker hub content document or of an Amazon Bedrock prompt, such as a prompt version ARN.
         PromptTemplateArn: string
-        -- Additional key-value pairs that define the candidate, such as the retrieval-augmented generation
-        -- (RAG) Knowledge Base, RAG prompt template, and RAG number of results. Dimensions are part of the
-        -- candidate's identity: two candidates that differ only in their dimensions are distinct candidates.
-        -- Each key can appear at most once.
+        -- Additional key-value pairs that define the candidate, such as the retrieval-augmented generation (RAG) knowledge base, RAG prompt template, and RAG number of results. Dimensions are part of the candidate's identity: two candidates that differ only in their dimensions are distinct candidates. Each key can appear at most once.
         Dimensions: {LeaderboardCandidateDimension}
     end
 
@@ -10943,6 +10938,64 @@ local record M
         RuleParameters: {string : string}
     end
 
+    enum DcgmMetricLevel
+        "DISABLED"
+        "BASIC"
+        "ADVANCED"
+    end
+
+    -- The configuration for NVIDIA GPU metrics, which SageMaker collects with NVIDIA Data Center GPU Manager (DCGM).
+    record DcgmMetrics
+        -- The level of NVIDIA GPU metrics to collect. Valid values: DISABLED: Don't collect NVIDIA GPU metrics. BASIC: Collect the basic set of NVIDIA GPU metrics. ADVANCED: Collect the basic set and additional NVIDIA GPU metrics.
+        MetricLevel: string
+    end
+
+    enum HostMetricLevel
+        "DISABLED"
+        "BASIC"
+        "ADVANCED"
+    end
+
+    -- The configuration for host metrics, such as CPU, memory, and disk I/O.
+    record HostMetrics
+        -- The level of host metrics to collect. Valid values: DISABLED: Don't collect host metrics. BASIC: Collect CPU, memory, and disk I/O metrics. ADVANCED: Collect the basic set and additional host metrics.
+        MetricLevel: string
+    end
+
+    enum NcclMetricLevel
+        "DISABLED"
+        "ENABLED"
+    end
+
+    -- The configuration for NVIDIA Collective Communications Library (NCCL) metrics, such as the duration and bus bandwidth of NCCL operations. For NCCL metrics, the training container must have NCCL 2.28 or later and glibc 2.34 or later. The training code must not set NCCL_PROFILER_PLUGIN. SageMaker can't check these requirements before the training job starts. If the container doesn't meet them, the training job runs without NCCL metrics. SageMaker rejects the configuration if the job's Environment sets any of the following variables, because only one NCCL profiler plugin can be active per process: NCCL_PROFILER_PLUGIN NCCL_INSPECTOR_ENABLE NCCL_INSPECTOR_PROM_DUMP NCCL_INSPECTOR_DUMP_THREAD_INTERVAL_MICROSECONDS NCCL_INSPECTOR_DUMP_DIR
+    record NcclMetrics
+        -- Whether to collect NCCL metrics. Valid values: DISABLED: Don't collect NCCL metrics. ENABLED: Collect NCCL metrics.
+        MetricLevel: string
+    end
+
+    enum NetworkMetricLevel
+        "DISABLED"
+        "ENABLED"
+    end
+
+    -- The configuration for Elastic Fabric Adapter (EFA) network metrics.
+    record NetworkMetrics
+        -- Whether to collect EFA network metrics. Valid values: DISABLED: Don't collect EFA network metrics. ENABLED: Collect EFA network metrics.
+        MetricLevel: string
+    end
+
+    -- The configuration for detailed metrics that SageMaker collects from the instances of a training job and publishes to Amazon CloudWatch in your account. Use these metrics to find slow or failing GPUs, communication bottlenecks, and network problems in distributed training. Each metric group is optional, and SageMaker collects only the metric groups that you specify. Higher metric levels publish more metrics. These are OpenTelemetry metrics, not classic CloudWatch metrics. They have no namespace or dimensions, and you query them with PromQL. To publish the metrics, the training job's execution role must have the cloudwatch:PutMetricData permission, the same permission that the training job's standard metrics use. If CloudWatch rejects the metrics, for example because the role lacks this permission, SageMaker drops the metrics, and the training job continues. For the Regions where detailed metrics are available, see Supported AWS Regions. Detailed metrics aren't supported for serverless training jobs, Amazon Nova training jobs, or training jobs that use a built-in algorithm or an AWS Marketplace algorithm. They also aren't supported for training jobs that another job or platform creates, such as hyperparameter tuning jobs. If a training job uses more than one instance type, at least one of them must meet a metric group's instance type requirement. Only the instances that meet it collect that metric group. For more information, see Amazon SageMaker AI detailed observability for training jobs.
+    record DetailedObservabilityConfig
+        -- The configuration for NVIDIA GPU metrics, which SageMaker collects with NVIDIA Data Center GPU Manager (DCGM). The training job must use an instance type with NVIDIA GPUs.
+        DcgmMetrics: DcgmMetrics
+        -- The configuration for host metrics, such as CPU, memory, and disk I/O. Available on any instance type.
+        HostMetrics: HostMetrics
+        -- The configuration for NVIDIA Collective Communications Library (NCCL) metrics. The training job must use an instance type with NVIDIA GPUs.
+        NcclMetrics: NcclMetrics
+        -- The configuration for Elastic Fabric Adapter (EFA) network metrics. The training job must use an instance type that supports EFA.
+        NetworkMetrics: NetworkMetrics
+    end
+
     -- Configuration information for the infrastructure health check of a training job. A SageMaker-provided health check tests the health of instance hardware and cluster network connectivity.
     record InfraCheckConfig
         -- Enables an infrastructure health check.
@@ -11112,6 +11165,8 @@ local record M
         MlflowConfig: MlflowConfig
         -- The configuration for the model package.
         ModelPackageConfig: ModelPackageConfig
+        -- The configuration for detailed metrics that SageMaker collects from the instances of the training job and publishes to Amazon CloudWatch as OpenTelemetry metrics. SageMaker collects only the metric groups that you specify.
+        DetailedObservabilityConfig: DetailedObservabilityConfig
     end
 
     record CreateTrainingJobOutput
@@ -15642,7 +15697,7 @@ local record M
         RepositoryUrl: string
         -- The Amazon Resource Name (ARN) of the project's leaderboard.
         LeaderboardArn: string
-        -- Why creating the project failed. Set only when creation fails.
+        -- The reason that the project failed to be created. SageMaker returns this only when project creation fails.
         StatusMessage: string
     end
 
@@ -16093,6 +16148,8 @@ local record M
         ProgressInfo: TrainingProgressInfo
         -- The Amazon Resource Name (ARN) of the output model package containing model weights or checkpoints.
         OutputModelPackageArn: string
+        -- The detailed metrics configuration of the training job.
+        DetailedObservabilityConfig: DetailedObservabilityConfig
     end
 
     record DescribeTrainingPlanInput
@@ -18335,13 +18392,13 @@ local record M
 
     -- A leaderboard in a ListLeaderboards response.
     record LeaderboardSummary
-        -- The ARN of the leaderboard.
+        -- The Amazon Resource Name (ARN) of the leaderboard.
         Arn: string
         -- The name of the leaderboard.
         Name: string
-        -- When the leaderboard was created.
+        -- The time when the leaderboard was created.
         CreationTime: number
-        -- When the leaderboard was last modified.
+        -- The time when the leaderboard was last modified.
         LastModifiedTime: number
     end
 

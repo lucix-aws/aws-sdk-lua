@@ -98,6 +98,8 @@ M.NatGatewayPrivateIpList = schema.new({ type = "list", list_member = prelude.St
 
 M.ContainerAttributes = schema.new({ type = "list", list_member = M.ContainerAttribute })
 
+M.ContainerAttributeFilterGroups = schema.new({ type = "list", list_member = M.ContainerAttributeFilterGroup })
+
 M.IPSets = schema.new({ type = "map", map_key = prelude.String, map_value = M.IPSet })
 
 M.Route53ResolvedIPValidationAddresses = schema.new({ type = "list", list_member = M.Address })
@@ -133,6 +135,8 @@ M.ServerCertificates = schema.new({ type = "list", list_member = M.ServerCertifi
 M.ServerCertificateScopes = schema.new({ type = "list", list_member = M.ServerCertificateScope })
 
 M.LogDestinationMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.ContainerAttributePredicates = schema.new({ type = "list", list_member = M.ContainerAttributePredicate })
 
 M.PublicIPv6Addresses = schema.new({ type = "list", list_member = prelude.String })
 
@@ -1029,6 +1033,51 @@ M.ContainerAttribute = schema.new({
     },
 })
 
+M.ContainerAttributePredicate = schema.new({
+    id = id.from(_N, "ContainerAttributePredicate"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "ContainerAttributePredicate", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "ContainerAttributePredicate", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Negated = schema.new({
+            id = id.from(_N, "ContainerAttributePredicate", "Negated"),
+            type = "boolean",
+            name = "Negated",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ContainerAttributeFilterGroup = schema.new({
+    id = id.from(_N, "ContainerAttributeFilterGroup"),
+    type = "structure",
+    members = {
+        AttributeFilters = schema.new({
+            id = id.from(_N, "ContainerAttributeFilterGroup", "AttributeFilters"),
+            type = "list",
+            name = "AttributeFilters",
+            target_id = prelude.Document.id,
+            list_member = M.ContainerAttributePredicate,
+        }),
+    },
+})
+
 M.ContainerMonitoringConfiguration = schema.new({
     id = id.from(_N, "ContainerMonitoringConfiguration"),
     type = "structure",
@@ -1048,6 +1097,13 @@ M.ContainerMonitoringConfiguration = schema.new({
             name = "AttributeFilters",
             target_id = prelude.Document.id,
             list_member = M.ContainerAttribute,
+        }),
+        AttributeFilterGroups = schema.new({
+            id = id.from(_N, "ContainerMonitoringConfiguration", "AttributeFilterGroups"),
+            type = "list",
+            name = "AttributeFilterGroups",
+            target_id = prelude.Document.id,
+            list_member = M.ContainerAttributeFilterGroup,
         }),
     },
 })

@@ -80,6 +80,8 @@ M.Processors = schema.new({ type = "list", list_member = prelude.String })
 
 M.Sinks = schema.new({ type = "list", list_member = prelude.String })
 
+M.VPCFlowLogTagFieldSpecifications = schema.new({ type = "list", list_member = M.VPCFlowLogTagFieldSpecification })
+
 M.AdvancedEventSelectors = schema.new({ type = "list", list_member = M.AdvancedEventSelector })
 
 M.RedactedFields = schema.new({ type = "list", list_member = M.FieldToMatch })
@@ -97,6 +99,8 @@ M.AzureTelemetryTypeList = schema.new({ type = "list", list_member = prelude.Str
 M.AzureSubscriptionIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AzureResourceTags = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.VPCFlowLogTagKeys = schema.new({ type = "list", list_member = prelude.String })
 
 M.FieldSelectors = schema.new({ type = "list", list_member = M.AdvancedFieldSelector })
 
@@ -2225,6 +2229,32 @@ M.MskMonitoringParameters = schema.new({
     },
 })
 
+M.VPCFlowLogTagFieldSpecification = schema.new({
+    id = id.from(_N, "VPCFlowLogTagFieldSpecification"),
+    type = "structure",
+    members = {
+        ResourceType = schema.new({
+            id = id.from(_N, "VPCFlowLogTagFieldSpecification", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TagKeys = schema.new({
+            id = id.from(_N, "VPCFlowLogTagFieldSpecification", "TagKeys"),
+            type = "list",
+            name = "TagKeys",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.VPCFlowLogParameters = schema.new({
     id = id.from(_N, "VPCFlowLogParameters"),
     type = "structure",
@@ -2246,6 +2276,13 @@ M.VPCFlowLogParameters = schema.new({
             type = "integer",
             name = "MaxAggregationInterval",
             target_id = prelude.Integer.id,
+        }),
+        TagFieldSpecifications = schema.new({
+            id = id.from(_N, "VPCFlowLogParameters", "TagFieldSpecifications"),
+            type = "list",
+            name = "TagFieldSpecifications",
+            target_id = prelude.Document.id,
+            list_member = M.VPCFlowLogTagFieldSpecification,
         }),
     },
 })

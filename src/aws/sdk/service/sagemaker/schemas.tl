@@ -25168,6 +25168,105 @@ M.DebugRuleConfiguration = schema.new({
     },
 })
 
+M.DcgmMetrics = schema.new({
+    id = id.from(_N, "DcgmMetrics"),
+    type = "structure",
+    members = {
+        MetricLevel = schema.new({
+            id = id.from(_N, "DcgmMetrics", "MetricLevel"),
+            type = "string",
+            name = "MetricLevel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.HostMetrics = schema.new({
+    id = id.from(_N, "HostMetrics"),
+    type = "structure",
+    members = {
+        MetricLevel = schema.new({
+            id = id.from(_N, "HostMetrics", "MetricLevel"),
+            type = "string",
+            name = "MetricLevel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.NcclMetrics = schema.new({
+    id = id.from(_N, "NcclMetrics"),
+    type = "structure",
+    members = {
+        MetricLevel = schema.new({
+            id = id.from(_N, "NcclMetrics", "MetricLevel"),
+            type = "string",
+            name = "MetricLevel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.NetworkMetrics = schema.new({
+    id = id.from(_N, "NetworkMetrics"),
+    type = "structure",
+    members = {
+        MetricLevel = schema.new({
+            id = id.from(_N, "NetworkMetrics", "MetricLevel"),
+            type = "string",
+            name = "MetricLevel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DetailedObservabilityConfig = schema.new({
+    id = id.from(_N, "DetailedObservabilityConfig"),
+    type = "structure",
+    members = {
+        DcgmMetrics = schema.new({
+            id = id.from(_N, "DetailedObservabilityConfig", "DcgmMetrics"),
+            type = "structure",
+            name = "DcgmMetrics",
+            target_id = id.from(_N, "DcgmMetrics"),
+            target = M.DcgmMetrics,
+        }),
+        HostMetrics = schema.new({
+            id = id.from(_N, "DetailedObservabilityConfig", "HostMetrics"),
+            type = "structure",
+            name = "HostMetrics",
+            target_id = id.from(_N, "HostMetrics"),
+            target = M.HostMetrics,
+        }),
+        NcclMetrics = schema.new({
+            id = id.from(_N, "DetailedObservabilityConfig", "NcclMetrics"),
+            type = "structure",
+            name = "NcclMetrics",
+            target_id = id.from(_N, "NcclMetrics"),
+            target = M.NcclMetrics,
+        }),
+        NetworkMetrics = schema.new({
+            id = id.from(_N, "DetailedObservabilityConfig", "NetworkMetrics"),
+            type = "structure",
+            name = "NetworkMetrics",
+            target_id = id.from(_N, "NetworkMetrics"),
+            target = M.NetworkMetrics,
+        }),
+    },
+})
+
 M.InfraCheckConfig = schema.new({
     id = id.from(_N, "InfraCheckConfig"),
     type = "structure",
@@ -25635,6 +25734,13 @@ M.CreateTrainingJobInput = schema.new({
             name = "ModelPackageConfig",
             target_id = id.from(_N, "ModelPackageConfig"),
             target = M.ModelPackageConfig,
+        }),
+        DetailedObservabilityConfig = schema.new({
+            id = id.from(_N, "CreateTrainingJobInput", "DetailedObservabilityConfig"),
+            type = "structure",
+            name = "DetailedObservabilityConfig",
+            target_id = id.from(_N, "DetailedObservabilityConfig"),
+            target = M.DetailedObservabilityConfig,
         }),
     },
 })
@@ -39990,6 +40096,13 @@ M.DescribeTrainingJobOutput = schema.new({
             type = "string",
             name = "OutputModelPackageArn",
             target_id = prelude.String.id,
+        }),
+        DetailedObservabilityConfig = schema.new({
+            id = id.from(_N, "DescribeTrainingJobOutput", "DetailedObservabilityConfig"),
+            type = "structure",
+            name = "DetailedObservabilityConfig",
+            target_id = id.from(_N, "DetailedObservabilityConfig"),
+            target = M.DetailedObservabilityConfig,
         }),
     },
 })

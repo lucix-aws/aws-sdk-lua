@@ -204,6 +204,8 @@ M.StepAmountCapabilities = schema.new({ type = "list", list_member = M.StepAmoun
 
 M.StepParameterList = schema.new({ type = "list", list_member = M.StepParameter })
 
+M.RegionalJobAttachmentSettings = schema.new({ type = "list", list_member = M.RegionalJobAttachmentSetting })
+
 M.IpV4Addresses = schema.new({ type = "list", list_member = prelude.String })
 
 M.IpV6Addresses = schema.new({ type = "list", list_member = prelude.String })
@@ -255,6 +257,8 @@ M.OutputRelativeDirectoriesList = schema.new({ type = "list", list_member = prel
 M.ListAttributeCapabilityValue = schema.new({ type = "list", list_member = prelude.String })
 
 M.AcceleratorSelections = schema.new({ type = "list", list_member = M.AcceleratorSelection })
+
+M.AdditionalFleetRegions = schema.new({ type = "list", list_member = M.RegionConfiguration })
 
 M.AcceleratorCountRange = schema.new({
     id = id.from(_N, "AcceleratorCountRange"),
@@ -394,6 +398,22 @@ M.AcquiredLimit = schema.new({
             type = "integer",
             name = "count",
             target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.RegionConfiguration = schema.new({
+    id = id.from(_N, "RegionConfiguration"),
+    type = "structure",
+    members = {
+        region = schema.new({
+            id = id.from(_N, "RegionConfiguration", "region"),
+            type = "string",
+            name = "region",
+            target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -3011,6 +3031,12 @@ M.HostPropertiesResponse = schema.new({
             id = id.from(_N, "HostPropertiesResponse", "ec2InstanceType"),
             type = "string",
             name = "ec2InstanceType",
+            target_id = prelude.String.id,
+        }),
+        region = schema.new({
+            id = id.from(_N, "HostPropertiesResponse", "region"),
+            type = "string",
+            name = "region",
             target_id = prelude.String.id,
         }),
     },
@@ -6354,6 +6380,37 @@ M.ServiceManagedEc2InstanceMarketOptions = schema.new({
     },
 })
 
+M.RegionSelectionConfiguration = schema.new({
+    id = id.from(_N, "RegionSelectionConfiguration"),
+    type = "structure",
+    members = {
+        regions = schema.new({
+            id = id.from(_N, "RegionSelectionConfiguration", "regions"),
+            type = "list",
+            name = "regions",
+            target_id = prelude.Document.id,
+            list_member = M.RegionConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.MultiRegionConfiguration = schema.new({
+    id = id.from(_N, "MultiRegionConfiguration"),
+    type = "union",
+    members = {
+        regionSelection = schema.new({
+            id = id.from(_N, "MultiRegionConfiguration", "regionSelection"),
+            type = "structure",
+            name = "regionSelection",
+            target_id = id.from(_N, "RegionSelectionConfiguration"),
+            target = M.RegionSelectionConfiguration,
+        }),
+    },
+})
+
 M.PersistentVolumeConfiguration = schema.new({
     id = id.from(_N, "PersistentVolumeConfiguration"),
     type = "structure",
@@ -6470,6 +6527,13 @@ M.ServiceManagedEc2FleetConfiguration = schema.new({
             name = "autoScalingConfiguration",
             target_id = id.from(_N, "ServiceManagedEc2AutoScalingConfiguration"),
             target = M.ServiceManagedEc2AutoScalingConfiguration,
+        }),
+        multiRegionConfiguration = schema.new({
+            id = id.from(_N, "ServiceManagedEc2FleetConfiguration", "multiRegionConfiguration"),
+            type = "union",
+            name = "multiRegionConfiguration",
+            target_id = id.from(_N, "MultiRegionConfiguration"),
+            target = M.MultiRegionConfiguration,
         }),
     },
 })
@@ -7028,6 +7092,57 @@ M.CreateMonitorOutput = schema.new({
     },
 })
 
+M.RegionalJobAttachmentSetting = schema.new({
+    id = id.from(_N, "RegionalJobAttachmentSetting"),
+    type = "structure",
+    members = {
+        region = schema.new({
+            id = id.from(_N, "RegionalJobAttachmentSetting", "region"),
+            type = "string",
+            name = "region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        s3BucketName = schema.new({
+            id = id.from(_N, "RegionalJobAttachmentSetting", "s3BucketName"),
+            type = "string",
+            name = "s3BucketName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        rootPrefix = schema.new({
+            id = id.from(_N, "RegionalJobAttachmentSetting", "rootPrefix"),
+            type = "string",
+            name = "rootPrefix",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.MultiRegionJobAttachmentSettings = schema.new({
+    id = id.from(_N, "MultiRegionJobAttachmentSettings"),
+    type = "structure",
+    members = {
+        regions = schema.new({
+            id = id.from(_N, "MultiRegionJobAttachmentSettings", "regions"),
+            type = "list",
+            name = "regions",
+            target_id = prelude.Document.id,
+            list_member = M.RegionalJobAttachmentSetting,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.JobAttachmentSettings = schema.new({
     id = id.from(_N, "JobAttachmentSettings"),
     type = "structure",
@@ -7049,6 +7164,13 @@ M.JobAttachmentSettings = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        multiRegionSettings = schema.new({
+            id = id.from(_N, "JobAttachmentSettings", "multiRegionSettings"),
+            type = "structure",
+            name = "multiRegionSettings",
+            target_id = id.from(_N, "MultiRegionJobAttachmentSettings"),
+            target = M.MultiRegionJobAttachmentSettings,
         }),
     },
 })
@@ -15137,6 +15259,12 @@ M.Statistics = schema.new({
             traits = {
                 [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
             },
+        }),
+        region = schema.new({
+            id = id.from(_N, "Statistics", "region"),
+            type = "string",
+            name = "region",
+            target_id = prelude.String.id,
         }),
     },
 })

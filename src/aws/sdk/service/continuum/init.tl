@@ -19,19 +19,30 @@ local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     associateCollector: function(Client, types.AssociateCollectorInput, ? base_client.InvokeOptions): async.Operation<types.AssociateCollectorOutput>
+    batchDeletePentests: function(Client, types.BatchDeletePentestsInput, ? base_client.InvokeOptions): async.Operation<types.BatchDeletePentestsOutput>
+    batchGetPentestFindings: function(Client, types.BatchGetPentestFindingsInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetPentestFindingsOutput>
+    batchGetPentestJobs: function(Client, types.BatchGetPentestJobsInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetPentestJobsOutput>
+    batchGetPentestJobTasks: function(Client, types.BatchGetPentestJobTasksInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetPentestJobTasksOutput>
+    batchGetPentests: function(Client, types.BatchGetPentestsInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetPentestsOutput>
+    batchGetPentestThreatModelRuns: function(Client, types.BatchGetPentestThreatModelRunsInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetPentestThreatModelRunsOutput>
+    batchGetPentestThreats: function(Client, types.BatchGetPentestThreatsInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetPentestThreatsOutput>
+    batchGetTargetDomains: function(Client, types.BatchGetTargetDomainsInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetTargetDomainsOutput>
     createCodeFinding: function(Client, types.CreateCodeFindingInput, ? base_client.InvokeOptions): async.Operation<types.CreateCodeFindingOutput>
     createCodeScan: function(Client, types.CreateCodeScanInput, ? base_client.InvokeOptions): async.Operation<types.CreateCodeScanOutput>
     createCollector: function(Client, types.CreateCollectorInput, ? base_client.InvokeOptions): async.Operation<types.CreateCollectorOutput>
     createEnvironment: function(Client, types.CreateEnvironmentInput, ? base_client.InvokeOptions): async.Operation<types.CreateEnvironmentOutput>
     createIntegration: function(Client, types.CreateIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.CreateIntegrationOutput>
     createPackageDecision: function(Client, types.CreatePackageDecisionInput, ? base_client.InvokeOptions): async.Operation<types.CreatePackageDecisionOutput>
+    createPentest: function(Client, types.CreatePentestInput, ? base_client.InvokeOptions): async.Operation<types.CreatePentestOutput>
     createSupplyChainPolicy: function(Client, types.CreateSupplyChainPolicyInput, ? base_client.InvokeOptions): async.Operation<types.CreateSupplyChainPolicyOutput>
     createSupplyChainPolicyException: function(Client, types.CreateSupplyChainPolicyExceptionInput, ? base_client.InvokeOptions): async.Operation<types.CreateSupplyChainPolicyExceptionOutput>
+    createTargetDomain: function(Client, types.CreateTargetDomainInput, ? base_client.InvokeOptions): async.Operation<types.CreateTargetDomainOutput>
     deleteCollector: function(Client, types.DeleteCollectorInput, ? base_client.InvokeOptions): async.Operation<types.DeleteCollectorOutput>
     deleteEnvironment: function(Client, types.DeleteEnvironmentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteEnvironmentOutput>
     deleteIntegration: function(Client, types.DeleteIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteIntegrationOutput>
     deleteSupplyChainPolicy: function(Client, types.DeleteSupplyChainPolicyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSupplyChainPolicyOutput>
     deleteSupplyChainPolicyException: function(Client, types.DeleteSupplyChainPolicyExceptionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSupplyChainPolicyExceptionOutput>
+    deleteTargetDomain: function(Client, types.DeleteTargetDomainInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTargetDomainOutput>
     disassociateCollector: function(Client, types.DisassociateCollectorInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateCollectorOutput>
     getCodeFinding: function(Client, types.GetCodeFindingInput, ? base_client.InvokeOptions): async.Operation<types.GetCodeFindingOutput>
     getCodeIssue: function(Client, types.GetCodeIssueInput, ? base_client.InvokeOptions): async.Operation<types.GetCodeIssueOutput>
@@ -58,18 +69,38 @@ local record Client
     listEnvironments: function(Client, types.ListEnvironmentsInput, ? base_client.InvokeOptions): async.Operation<types.ListEnvironmentsOutput>
     listIntegrations: function(Client, types.ListIntegrationsInput, ? base_client.InvokeOptions): async.Operation<types.ListIntegrationsOutput>
     listPackageDecisions: function(Client, types.ListPackageDecisionsInput, ? base_client.InvokeOptions): async.Operation<types.ListPackageDecisionsOutput>
+    listPentestActorMessages: function(Client, types.ListPentestActorMessagesInput, ? base_client.InvokeOptions): async.Operation<types.ListPentestActorMessagesOutput>
+    listPentestDiscoveredEndpoints: function(Client, types.ListPentestDiscoveredEndpointsInput, ? base_client.InvokeOptions): async.Operation<types.ListPentestDiscoveredEndpointsOutput>
+    listPentestFindings: function(Client, types.ListPentestFindingsInput, ? base_client.InvokeOptions): async.Operation<types.ListPentestFindingsOutput>
+    listPentestIntegratedResources: function(Client, types.ListPentestIntegratedResourcesInput, ? base_client.InvokeOptions): async.Operation<types.ListPentestIntegratedResourcesOutput>
+    listPentestJobs: function(Client, types.ListPentestJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListPentestJobsOutput>
+    listPentestJobTasks: function(Client, types.ListPentestJobTasksInput, ? base_client.InvokeOptions): async.Operation<types.ListPentestJobTasksOutput>
+    listPentests: function(Client, types.ListPentestsInput, ? base_client.InvokeOptions): async.Operation<types.ListPentestsOutput>
+    listPentestThreatModelRuns: function(Client, types.ListPentestThreatModelRunsInput, ? base_client.InvokeOptions): async.Operation<types.ListPentestThreatModelRunsOutput>
+    listPentestThreats: function(Client, types.ListPentestThreatsInput, ? base_client.InvokeOptions): async.Operation<types.ListPentestThreatsOutput>
     listSupplyChainPolicies: function(Client, types.ListSupplyChainPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.ListSupplyChainPoliciesOutput>
     listSupplyChainPolicyExceptions: function(Client, types.ListSupplyChainPolicyExceptionsInput, ? base_client.InvokeOptions): async.Operation<types.ListSupplyChainPolicyExceptionsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    listTargetDomains: function(Client, types.ListTargetDomainsInput, ? base_client.InvokeOptions): async.Operation<types.ListTargetDomainsOutput>
     putResourcePolicy: function(Client, types.PutResourcePolicyInput, ? base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
     startIntegrationAuthorization: function(Client, types.StartIntegrationAuthorizationInput, ? base_client.InvokeOptions): async.Operation<types.StartIntegrationAuthorizationOutput>
+    startPentestCodeRemediation: function(Client, types.StartPentestCodeRemediationInput, ? base_client.InvokeOptions): async.Operation<types.StartPentestCodeRemediationOutput>
+    startPentestJob: function(Client, types.StartPentestJobInput, ? base_client.InvokeOptions): async.Operation<types.StartPentestJobOutput>
+    startPentestThreatModelRun: function(Client, types.StartPentestThreatModelRunInput, ? base_client.InvokeOptions): async.Operation<types.StartPentestThreatModelRunOutput>
+    stopPentestJob: function(Client, types.StopPentestJobInput, ? base_client.InvokeOptions): async.Operation<types.StopPentestJobOutput>
+    stopPentestThreatModelRun: function(Client, types.StopPentestThreatModelRunInput, ? base_client.InvokeOptions): async.Operation<types.StopPentestThreatModelRunOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateCollector: function(Client, types.UpdateCollectorInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCollectorOutput>
     updateEnvironment: function(Client, types.UpdateEnvironmentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateEnvironmentOutput>
     updateIntegration: function(Client, types.UpdateIntegrationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateIntegrationOutput>
+    updatePentest: function(Client, types.UpdatePentestInput, ? base_client.InvokeOptions): async.Operation<types.UpdatePentestOutput>
+    updatePentestFinding: function(Client, types.UpdatePentestFindingInput, ? base_client.InvokeOptions): async.Operation<types.UpdatePentestFindingOutput>
+    updatePentestIntegratedResources: function(Client, types.UpdatePentestIntegratedResourcesInput, ? base_client.InvokeOptions): async.Operation<types.UpdatePentestIntegratedResourcesOutput>
     updateSupplyChainPolicy: function(Client, types.UpdateSupplyChainPolicyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSupplyChainPolicyOutput>
     updateSupplyChainPolicyException: function(Client, types.UpdateSupplyChainPolicyExceptionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSupplyChainPolicyExceptionOutput>
+    updateTargetDomain: function(Client, types.UpdateTargetDomainInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTargetDomainOutput>
+    verifyTargetDomain: function(Client, types.VerifyTargetDomainInput, ? base_client.InvokeOptions): async.Operation<types.VerifyTargetDomainOutput>
 end
 
 local record M
@@ -118,6 +149,38 @@ function C:associateCollector(input: types.AssociateCollectorInput, options?: ba
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateCollector as schema.OperationSchema, input, options) as async.Operation<types.AssociateCollectorOutput>
 end
 
+function C:batchDeletePentests(input: types.BatchDeletePentestsInput, options?: base_client.InvokeOptions): async.Operation<types.BatchDeletePentestsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchDeletePentests as schema.OperationSchema, input, options) as async.Operation<types.BatchDeletePentestsOutput>
+end
+
+function C:batchGetPentestFindings(input: types.BatchGetPentestFindingsInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetPentestFindingsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetPentestFindings as schema.OperationSchema, input, options) as async.Operation<types.BatchGetPentestFindingsOutput>
+end
+
+function C:batchGetPentestJobs(input: types.BatchGetPentestJobsInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetPentestJobsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetPentestJobs as schema.OperationSchema, input, options) as async.Operation<types.BatchGetPentestJobsOutput>
+end
+
+function C:batchGetPentestJobTasks(input: types.BatchGetPentestJobTasksInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetPentestJobTasksOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetPentestJobTasks as schema.OperationSchema, input, options) as async.Operation<types.BatchGetPentestJobTasksOutput>
+end
+
+function C:batchGetPentests(input: types.BatchGetPentestsInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetPentestsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetPentests as schema.OperationSchema, input, options) as async.Operation<types.BatchGetPentestsOutput>
+end
+
+function C:batchGetPentestThreatModelRuns(input: types.BatchGetPentestThreatModelRunsInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetPentestThreatModelRunsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetPentestThreatModelRuns as schema.OperationSchema, input, options) as async.Operation<types.BatchGetPentestThreatModelRunsOutput>
+end
+
+function C:batchGetPentestThreats(input: types.BatchGetPentestThreatsInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetPentestThreatsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetPentestThreats as schema.OperationSchema, input, options) as async.Operation<types.BatchGetPentestThreatsOutput>
+end
+
+function C:batchGetTargetDomains(input: types.BatchGetTargetDomainsInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetTargetDomainsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetTargetDomains as schema.OperationSchema, input, options) as async.Operation<types.BatchGetTargetDomainsOutput>
+end
+
 function C:createCodeFinding(input: types.CreateCodeFindingInput, options?: base_client.InvokeOptions): async.Operation<types.CreateCodeFindingOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateCodeFinding as schema.OperationSchema, input, options) as async.Operation<types.CreateCodeFindingOutput>
 end
@@ -142,12 +205,20 @@ function C:createPackageDecision(input: types.CreatePackageDecisionInput, option
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreatePackageDecision as schema.OperationSchema, input, options) as async.Operation<types.CreatePackageDecisionOutput>
 end
 
+function C:createPentest(input: types.CreatePentestInput, options?: base_client.InvokeOptions): async.Operation<types.CreatePentestOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreatePentest as schema.OperationSchema, input, options) as async.Operation<types.CreatePentestOutput>
+end
+
 function C:createSupplyChainPolicy(input: types.CreateSupplyChainPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSupplyChainPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSupplyChainPolicy as schema.OperationSchema, input, options) as async.Operation<types.CreateSupplyChainPolicyOutput>
 end
 
 function C:createSupplyChainPolicyException(input: types.CreateSupplyChainPolicyExceptionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateSupplyChainPolicyExceptionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateSupplyChainPolicyException as schema.OperationSchema, input, options) as async.Operation<types.CreateSupplyChainPolicyExceptionOutput>
+end
+
+function C:createTargetDomain(input: types.CreateTargetDomainInput, options?: base_client.InvokeOptions): async.Operation<types.CreateTargetDomainOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateTargetDomain as schema.OperationSchema, input, options) as async.Operation<types.CreateTargetDomainOutput>
 end
 
 function C:deleteCollector(input: types.DeleteCollectorInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteCollectorOutput>
@@ -168,6 +239,10 @@ end
 
 function C:deleteSupplyChainPolicyException(input: types.DeleteSupplyChainPolicyExceptionInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteSupplyChainPolicyExceptionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteSupplyChainPolicyException as schema.OperationSchema, input, options) as async.Operation<types.DeleteSupplyChainPolicyExceptionOutput>
+end
+
+function C:deleteTargetDomain(input: types.DeleteTargetDomainInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteTargetDomainOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteTargetDomain as schema.OperationSchema, input, options) as async.Operation<types.DeleteTargetDomainOutput>
 end
 
 function C:disassociateCollector(input: types.DisassociateCollectorInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateCollectorOutput>
@@ -274,6 +349,42 @@ function C:listPackageDecisions(input: types.ListPackageDecisionsInput, options?
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPackageDecisions as schema.OperationSchema, input, options) as async.Operation<types.ListPackageDecisionsOutput>
 end
 
+function C:listPentestActorMessages(input: types.ListPentestActorMessagesInput, options?: base_client.InvokeOptions): async.Operation<types.ListPentestActorMessagesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPentestActorMessages as schema.OperationSchema, input, options) as async.Operation<types.ListPentestActorMessagesOutput>
+end
+
+function C:listPentestDiscoveredEndpoints(input: types.ListPentestDiscoveredEndpointsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPentestDiscoveredEndpointsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPentestDiscoveredEndpoints as schema.OperationSchema, input, options) as async.Operation<types.ListPentestDiscoveredEndpointsOutput>
+end
+
+function C:listPentestFindings(input: types.ListPentestFindingsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPentestFindingsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPentestFindings as schema.OperationSchema, input, options) as async.Operation<types.ListPentestFindingsOutput>
+end
+
+function C:listPentestIntegratedResources(input: types.ListPentestIntegratedResourcesInput, options?: base_client.InvokeOptions): async.Operation<types.ListPentestIntegratedResourcesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPentestIntegratedResources as schema.OperationSchema, input, options) as async.Operation<types.ListPentestIntegratedResourcesOutput>
+end
+
+function C:listPentestJobs(input: types.ListPentestJobsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPentestJobsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPentestJobs as schema.OperationSchema, input, options) as async.Operation<types.ListPentestJobsOutput>
+end
+
+function C:listPentestJobTasks(input: types.ListPentestJobTasksInput, options?: base_client.InvokeOptions): async.Operation<types.ListPentestJobTasksOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPentestJobTasks as schema.OperationSchema, input, options) as async.Operation<types.ListPentestJobTasksOutput>
+end
+
+function C:listPentests(input: types.ListPentestsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPentestsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPentests as schema.OperationSchema, input, options) as async.Operation<types.ListPentestsOutput>
+end
+
+function C:listPentestThreatModelRuns(input: types.ListPentestThreatModelRunsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPentestThreatModelRunsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPentestThreatModelRuns as schema.OperationSchema, input, options) as async.Operation<types.ListPentestThreatModelRunsOutput>
+end
+
+function C:listPentestThreats(input: types.ListPentestThreatsInput, options?: base_client.InvokeOptions): async.Operation<types.ListPentestThreatsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPentestThreats as schema.OperationSchema, input, options) as async.Operation<types.ListPentestThreatsOutput>
+end
+
 function C:listSupplyChainPolicies(input: types.ListSupplyChainPoliciesInput, options?: base_client.InvokeOptions): async.Operation<types.ListSupplyChainPoliciesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSupplyChainPolicies as schema.OperationSchema, input, options) as async.Operation<types.ListSupplyChainPoliciesOutput>
 end
@@ -286,12 +397,36 @@ function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
 end
 
+function C:listTargetDomains(input: types.ListTargetDomainsInput, options?: base_client.InvokeOptions): async.Operation<types.ListTargetDomainsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTargetDomains as schema.OperationSchema, input, options) as async.Operation<types.ListTargetDomainsOutput>
+end
+
 function C:putResourcePolicy(input: types.PutResourcePolicyInput, options?: base_client.InvokeOptions): async.Operation<types.PutResourcePolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutResourcePolicy as schema.OperationSchema, input, options) as async.Operation<types.PutResourcePolicyOutput>
 end
 
 function C:startIntegrationAuthorization(input: types.StartIntegrationAuthorizationInput, options?: base_client.InvokeOptions): async.Operation<types.StartIntegrationAuthorizationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartIntegrationAuthorization as schema.OperationSchema, input, options) as async.Operation<types.StartIntegrationAuthorizationOutput>
+end
+
+function C:startPentestCodeRemediation(input: types.StartPentestCodeRemediationInput, options?: base_client.InvokeOptions): async.Operation<types.StartPentestCodeRemediationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartPentestCodeRemediation as schema.OperationSchema, input, options) as async.Operation<types.StartPentestCodeRemediationOutput>
+end
+
+function C:startPentestJob(input: types.StartPentestJobInput, options?: base_client.InvokeOptions): async.Operation<types.StartPentestJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartPentestJob as schema.OperationSchema, input, options) as async.Operation<types.StartPentestJobOutput>
+end
+
+function C:startPentestThreatModelRun(input: types.StartPentestThreatModelRunInput, options?: base_client.InvokeOptions): async.Operation<types.StartPentestThreatModelRunOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartPentestThreatModelRun as schema.OperationSchema, input, options) as async.Operation<types.StartPentestThreatModelRunOutput>
+end
+
+function C:stopPentestJob(input: types.StopPentestJobInput, options?: base_client.InvokeOptions): async.Operation<types.StopPentestJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopPentestJob as schema.OperationSchema, input, options) as async.Operation<types.StopPentestJobOutput>
+end
+
+function C:stopPentestThreatModelRun(input: types.StopPentestThreatModelRunInput, options?: base_client.InvokeOptions): async.Operation<types.StopPentestThreatModelRunOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopPentestThreatModelRun as schema.OperationSchema, input, options) as async.Operation<types.StopPentestThreatModelRunOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
@@ -314,12 +449,32 @@ function C:updateIntegration(input: types.UpdateIntegrationInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateIntegration as schema.OperationSchema, input, options) as async.Operation<types.UpdateIntegrationOutput>
 end
 
+function C:updatePentest(input: types.UpdatePentestInput, options?: base_client.InvokeOptions): async.Operation<types.UpdatePentestOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdatePentest as schema.OperationSchema, input, options) as async.Operation<types.UpdatePentestOutput>
+end
+
+function C:updatePentestFinding(input: types.UpdatePentestFindingInput, options?: base_client.InvokeOptions): async.Operation<types.UpdatePentestFindingOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdatePentestFinding as schema.OperationSchema, input, options) as async.Operation<types.UpdatePentestFindingOutput>
+end
+
+function C:updatePentestIntegratedResources(input: types.UpdatePentestIntegratedResourcesInput, options?: base_client.InvokeOptions): async.Operation<types.UpdatePentestIntegratedResourcesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdatePentestIntegratedResources as schema.OperationSchema, input, options) as async.Operation<types.UpdatePentestIntegratedResourcesOutput>
+end
+
 function C:updateSupplyChainPolicy(input: types.UpdateSupplyChainPolicyInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSupplyChainPolicyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSupplyChainPolicy as schema.OperationSchema, input, options) as async.Operation<types.UpdateSupplyChainPolicyOutput>
 end
 
 function C:updateSupplyChainPolicyException(input: types.UpdateSupplyChainPolicyExceptionInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSupplyChainPolicyExceptionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSupplyChainPolicyException as schema.OperationSchema, input, options) as async.Operation<types.UpdateSupplyChainPolicyExceptionOutput>
+end
+
+function C:updateTargetDomain(input: types.UpdateTargetDomainInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateTargetDomainOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateTargetDomain as schema.OperationSchema, input, options) as async.Operation<types.UpdateTargetDomainOutput>
+end
+
+function C:verifyTargetDomain(input: types.VerifyTargetDomainInput, options?: base_client.InvokeOptions): async.Operation<types.VerifyTargetDomainOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.VerifyTargetDomain as schema.OperationSchema, input, options) as async.Operation<types.VerifyTargetDomainOutput>
 end
 
 return M

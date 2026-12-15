@@ -87,6 +87,24 @@ M.ScanSbomInput = schema.new({
             name = "outputFormat",
             target_id = prelude.String.id,
         }),
+        truncated = schema.new({
+            id = id.from(_N, "ScanSbomInput", "truncated"),
+            type = "boolean",
+            name = "truncated",
+            target_id = prelude.Boolean.id,
+        }),
+        scanDuplicates = schema.new({
+            id = id.from(_N, "ScanSbomInput", "scanDuplicates"),
+            type = "boolean",
+            name = "scanDuplicates",
+            target_id = prelude.Boolean.id,
+        }),
+        useVendorAdvisories = schema.new({
+            id = id.from(_N, "ScanSbomInput", "useVendorAdvisories"),
+            type = "boolean",
+            name = "useVendorAdvisories",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 

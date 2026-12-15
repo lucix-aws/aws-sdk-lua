@@ -342,7 +342,9 @@ local record M
     end
 
     -- The options you can specify when you create a grant or a new version of a grant, such as
-    -- activation override behavior. For more information, see Granted licenses in License Manager in the License Manager User Guide.
+    -- activation override behavior. For more information, see Granted licenses in License Manager
+    -- in the
+    -- License Manager User Guide.
     record Options
         -- An activation option for your grant that determines the behavior of activating a grant.
         -- Activation options can only be used with granted licenses sourced from the Amazon Web Services Marketplace. Additionally, the operation must activate the grant. For the
@@ -837,9 +839,13 @@ local record M
         -- Amazon Resource Name (ARN) of the resource you are converting the license type for.
         ResourceArn: string
         -- Information that identifies the license type you are converting from.
-        -- For the structure of the source license, see Convert a license type using the CLI in the License Manager User Guide.
+        -- For the structure of the source license, see Convert a license type using the CLI
+        -- in the
+        -- License Manager User Guide.
         SourceLicenseContext: LicenseConversionContext
-        -- Information that identifies the license type you are converting to. For the structure of the destination license, see Convert a license type using the CLI in the License Manager User Guide.
+        -- Information that identifies the license type you are converting to. For the structure of the destination license, see Convert a license type using the CLI
+        -- in the
+        -- License Manager User Guide.
         DestinationLicenseContext: LicenseConversionContext
     end
 
@@ -2020,7 +2026,7 @@ local record M
         -- Logical operators are EQUALS | BEGINS_WITH.
         -- resource_id - The ID of the resource.
         -- Logical operators are EQUALS | NOT_EQUALS.
-        -- tag: - The key/value combination of a tag assigned
+        -- tag:<key> - The key/value combination of a tag assigned
         -- to the resource. Logical operators are EQUALS (single account) or
         -- EQUALS | NOT_EQUALS (cross account).
         Filters: {InventoryFilter}

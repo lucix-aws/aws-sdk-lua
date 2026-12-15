@@ -439,7 +439,8 @@ local record M
     -- The following operations support product attributes: GetCostAndUsage,
     -- GetCostAndUsageWithResources, GetDimensionValues (in the
     -- COST_AND_USAGE context), GetTags, and
-    -- GetCostCategories.
+    -- GetCostCategories. Cost category rules also support product attributes.
+    -- For more information, see CostCategoryRule.
     -- Product attribute data is available for time periods that start on or after September 1,
     -- 2026. Requests for earlier time periods that use product attributes fail with a
     -- DataUnavailableException.
@@ -618,7 +619,10 @@ local record M
         -- account name. If you specify TAG, the cost category value is based on the
         -- value of the specified tag key.
         DimensionName: string
-        -- The key to extract cost category values.
+        -- The key to extract cost category values. When DimensionName is
+        -- TAG, you must specify DimensionKey as the tag key. The tag
+        -- key can be up to 128 characters. Don't specify DimensionKey when DimensionName
+        -- is LINKED_ACCOUNT_NAME.
         DimensionKey: string
     end
 
@@ -645,7 +649,9 @@ local record M
     record CostCategorySplitChargeRuleParameter
         -- The parameter type.
         Type: string
-        -- The parameter values.
+        -- The parameter values. For ALLOCATION_PERCENTAGES, specify one percentage
+        -- for each target, in the same order as Targets. The percentages must add up
+        -- to 100.
         Values: {string}
     end
 
@@ -660,14 +666,18 @@ local record M
         -- used as a source in other split charge rules.
         Targets: {string}
         -- The method that's used to define how to split your source costs across your targets.
-        -- Proportional - Allocates charges across your targets based on the
+        -- Proportional – Allocates charges across your targets based on the
         -- proportional weighted cost of each target.
-        -- Fixed - Allocates charges across your targets based on your defined
+        -- Fixed – Allocates charges across your targets based on your defined
         -- allocation percentage.
-        -- >Even - Allocates costs evenly across all targets.
+        -- Even – Allocates costs evenly across all targets.
         Method: string
         -- The parameters for a split charge method. This is only required for the
         -- FIXED method.
+        -- For the FIXED method, specify one ALLOCATION_PERCENTAGES
+        -- parameter with one value for each target, in the same order as Targets.
+        -- Each value must be a positive number, and the values must add up to 100. Use
+        -- ALLOCATION_PERCENTAGES only with the FIXED method.
         Parameters: {CostCategorySplitChargeRuleParameter}
     end
 
@@ -713,8 +723,8 @@ local record M
     record DeleteCostCategoryDefinitionOutput
         -- The unique identifier for your cost category.
         CostCategoryArn: string
-        -- The effective end date of the cost category as a result of deleting it. No costs after
-        -- this date is categorized by the deleted cost category.
+        -- The effective end date of the cost category after you delete it. The deleted cost
+        -- category doesn't categorize costs after this date.
         EffectiveEnd: string
     end
 
@@ -2406,12 +2416,17 @@ local record M
     record ListCostAllocationTagsInput
         -- The status of cost allocation tag keys that are returned for this request.
         Status: string
-        -- The list of cost allocation tag keys that are returned for this request.
+        -- The request returns only the cost allocation tag keys in this list. Each key must match
+        -- exactly, including case and any prefix. List each key only once. Otherwise, the request
+        -- fails with a ValidationException.
         TagKeys: {string}
-        -- The type of CostAllocationTag object that are returned for this request. The
-        -- AWSGenerated type tags are tags that Amazon Web Services defines and applies to
-        -- support Amazon Web Services resources for cost allocation purposes. The
-        -- UserDefined type tags are tags that you define, create, and apply to resources.
+        -- The request returns only CostAllocationTag objects of this type. The tag type
+        -- depends on the key:
+        -- AWSGenerated
+        -- The key starts with aws:. Amazon Web Services defines and applies these
+        -- tags to supported Amazon Web Services resources for cost allocation purposes.
+        -- UserDefined
+        -- The key doesn't start with aws:.
         Type: string
         -- The token to retrieve the next set of results. Amazon Web Services provides the token when
         -- the response from a previous call has more results than the maximum page size.
@@ -2426,15 +2441,18 @@ local record M
     record CostAllocationTag
         -- The key for the cost allocation tag.
         TagKey: string
-        -- The type of cost allocation tag. You can use AWSGenerated or
-        -- UserDefined type tags. AWSGenerated type tags are tags
-        -- that Amazon Web Services defines and applies to support Amazon Web Services resources for
-        -- cost allocation purposes. UserDefined type tags are tags that you define,
-        -- create, and apply to resources.
+        -- The tag type depends on the key:
+        -- AWSGenerated
+        -- The key starts with aws:. Amazon Web Services defines and
+        -- applies these tags to supported Amazon Web Services resources for cost
+        -- allocation purposes.
+        -- UserDefined
+        -- The key doesn't start with aws:.
         Type: string
         -- The status of a cost allocation tag.
         Status: string
-        -- The last date that the tag was either activated or deactivated.
+        -- The tag status last changed on this date. This field is empty if the tag status has
+        -- never changed.
         LastUpdatedDate: string
         -- The last month that the tag was used on an Amazon Web Services resource.
         LastUsedDate: string
@@ -2454,7 +2472,8 @@ local record M
         -- The token to retrieve the next set of results. Amazon Web Services provides the token
         -- when the response from a previous call has more results than the maximum page size.
         NextToken: string
-        -- The number of entries a paginated response contains.
+        -- The number of entries a paginated response contains. The default is 100. To get the
+        -- next page of results, use NextToken.
         MaxResults: number
         -- Filter cost category definitions that are supported by given resource types based on the latest version. If the filter is present, the result only includes Cost Categories that supports input resource type. If the filter isn't provided, no filtering is applied. The valid values are billing:rispgroupsharing, billing:billingview, billing:creditsharing, billing:benefitlevelsharing, and billing:benefitgroupsharing.
         SupportedResourceTypes: {string}
@@ -2463,7 +2482,7 @@ local record M
     -- A reference to a cost category containing only enough information to identify the Cost
     -- Category.
     -- You can use this information to retrieve the full cost category information using
-    -- DescribeCostCategory.
+    -- DescribeCostCategoryDefinition.
     record CostCategoryReference
         -- The unique identifier for your cost category.
         CostCategoryArn: string
@@ -2498,7 +2517,8 @@ local record M
         CostCategoryArn: string
         -- The token to retrieve the next set of results. Amazon Web Services provides the token when the response from a previous call has more results than the maximum page size.
         NextToken: string
-        -- The number of entries a paginated response contains.
+        -- The number of entries a paginated response contains. The default is 100. To get the next
+        -- page of results, use NextToken.
         MaxResults: number
     end
 
@@ -2600,13 +2620,13 @@ local record M
         EstimatedCompletionTime: string
     end
 
-    -- A request to backfill is already in progress. Once the previous request is complete, you can create another request.
+    -- The error that's returned when a backfill request is already in progress or was made less than 24 hours ago. Wait until the current request finishes and 24 hours have passed since your last request, then try again.
     record BackfillLimitExceededException
         Message: string
     end
 
     record StartCostAllocationTagBackfillInput
-        -- The date you want the backfill to start from. The date can only be a first day of the month (a billing start date). Dates can't precede the previous twelve months, or in the future.
+        -- The date you want the backfill to start from. The date must be the first day of a month at 00:00:00 UTC, for example 2024-02-01T00:00:00Z. You can choose the current month or any of the previous 12 months. You can't choose a future month.
         BackfillFrom: string
     end
 
@@ -2689,7 +2709,9 @@ local record M
 
     -- The cost allocation tag status. The status of a key can either be active or inactive.
     record CostAllocationTagStatusEntry
-        -- The key for the cost allocation tag.
+        -- The key identifies the cost allocation tag. Use the key exactly as
+        -- ListCostAllocationTags returns it. Tag keys are case sensitive, and
+        -- some tag types have a prefix in the key.
         TagKey: string
         -- The status of a cost allocation tag.
         Status: string
@@ -2750,8 +2772,8 @@ local record M
     -- GetCostAndUsageWithResources,
     -- GetDimensionValues (in the
     -- COST_AND_USAGE context),
-    -- GetTags, and GetCostCategories
-    -- support ProductAttributes. For the supported
+    -- GetTags, GetCostCategories, and
+    -- CostCategoryRule support ProductAttributes. For the supported
     -- services, keys and SERVICE filter rules, see
     -- ProductAttributeValues
     -- .
@@ -2825,7 +2847,8 @@ local record M
         -- operations support this filter: GetCostAndUsage,
         -- GetCostAndUsageWithResources, GetDimensionValues (in the
         -- COST_AND_USAGE context), GetTags, and
-        -- GetCostCategories. For the supported services and keys, see
+        -- GetCostCategories. Cost category rules also support product attributes.
+        -- For more information, see CostCategoryRule. For the supported services and keys, see
         -- ProductAttributeValues
         -- .
         ProductAttributes: ProductAttributeValues
@@ -2965,11 +2988,32 @@ local record M
     -- Rules are processed in order. If there are multiple rules that match the line item,
     -- then the first rule to match is used to determine that cost category value.
     record CostCategoryRule
+        -- The cost category value that Amazon Web Services assigns to a cost when the cost matches the
+        -- Rule expression. You must specify Value for
+        -- REGULAR rules. Don't specify it for INHERITED_VALUE rules.
+        -- These rules take their value from InheritedValue.
         Value: string
         -- An Expression
-        -- object used to categorize costs. This supports dimensions, tags, and nested expressions.
-        -- Currently the only dimensions supported are LINKED_ACCOUNT,
-        -- SERVICE_CODE, RECORD_TYPE, LINKED_ACCOUNT_NAME, REGION, and USAGE_TYPE.
+        -- object used to categorize costs. This supports dimensions, tags, cost categories,
+        -- product attributes, and nested expressions. You must specify Rule for REGULAR rules.
+        -- Don't specify it for INHERITED_VALUE rules.
+        -- The supported dimensions are LINKED_ACCOUNT,
+        -- LINKED_ACCOUNT_NAME, SERVICE, SERVICE_CODE,
+        -- RECORD_TYPE, REGION, USAGE_TYPE, and
+        -- BILLING_ENTITY.
+        -- SERVICE is the service name that Amazon Web Services Cost Explorer shows,
+        -- such as EC2 - Other. SERVICE_CODE is the product code as
+        -- shown in the Amazon Web Services Cost and Usage Report, such as
+        -- AmazonEC2. They are separate dimensions.
+        -- Tags, cost categories, product attributes, and the LINKED_ACCOUNT_NAME,
+        -- SERVICE, and USAGE_TYPE dimensions support the
+        -- CONTAINS,
+        -- STARTS_WITH, and ENDS_WITH match options. Only tags
+        -- support the ABSENT match option.
+        -- For the product attribute keys and how product attribute conditions match, see Product attributes in the Billing and Cost Management User
+        -- Guide.
+        -- For more information about supported dimensions and operations, see Supported dimensions and Supported operations in the Billing and Cost Management User
+        -- Guide.
         -- RECORD_TYPE is a dimension used for Cost Explorer APIs, and is also
         -- supported for cost category expressions. This dimension uses different terms, depending
         -- on whether you're using the console or API/JSON editor. For a detailed comparison, see

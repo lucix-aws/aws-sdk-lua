@@ -5417,7 +5417,7 @@ local record M
         -- For in-progress multipart uploads, this header can return any of the valid values listed for
         -- this header.
         -- For completed multipart uploads, GetPart doesn't support the
-        -- GLACIER, DEEP_ARCHIVE, or INTELLIGENT_TIERING storage
+        -- GLACIER, DEEP_ARCHIVE, or objects in the Archive Access tier or Deep Archive Access tier of the INTELLIGENT_TIERING storage
         -- classes.
         StorageClass: string
         RequestCharged: string

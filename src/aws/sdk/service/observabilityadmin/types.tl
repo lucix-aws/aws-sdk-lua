@@ -849,6 +849,20 @@ local record M
         EnhancedMonitoring: string
     end
 
+    enum VPCFlowLogTagFieldResourceType
+        "network-interface"
+        "instance"
+        "auto-scaling-group"
+    end
+
+    -- Specifies the tag keys to include in the flow log records for one resource type. The ResourceType field identifies the resource type, and the TagKeys field lists the tag keys whose values are included.
+    record VPCFlowLogTagFieldSpecification
+        -- Specify the resource type whose tags are included in the flow log records. Each resource type can appear only once. Valid values are the following: network-interface - Used for ${interface-tag} and ${interface-tag-2}. instance - Used for ${instance-tag} and ${instance-tag-2}. auto-scaling-group - Used for ${asg-tag} and ${asg-tag-2}.
+        ResourceType: string
+        -- Specify one or two tag keys whose values are included in the flow log records. The first key populates the first tag field of the resource type, for example ${instance-tag}. The second key populates the second tag field, for example ${instance-tag-2}. The number of keys must equal the number of tag fields for the resource type in LogFormat. You can use the second tag field only together with the first. Each key must be unique within the entry.
+        TagKeys: {string}
+    end
+
     -- Configuration parameters specific to VPC Flow Logs.
     record VPCFlowLogParameters
         -- The format in which VPC Flow Log entries should be logged.
@@ -857,6 +871,8 @@ local record M
         TrafficType: string
         -- The maximum interval in seconds between the capture of flow log records.
         MaxAggregationInterval: number
+        -- The tag keys whose values are used to populate the Amazon EC2 tag fields in the flow log records. This parameter is required when LogFormat includes any of the following fields: ${interface-tag}, ${interface-tag-2}, ${instance-tag}, ${instance-tag-2}, ${asg-tag}, or ${asg-tag-2}. Specify one entry for each resource type whose tag fields are used in LogFormat. Don't specify entries for resource types whose tag fields aren't used.
+        TagFieldSpecifications: {VPCFlowLogTagFieldSpecification}
     end
 
     enum FilterBehavior

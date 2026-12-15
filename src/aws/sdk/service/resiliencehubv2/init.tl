@@ -27,6 +27,8 @@ local record Client
     createServiceFunctionResources: function(Client, types.CreateServiceFunctionResourcesInput, ? base_client.InvokeOptions): async.Operation<types.CreateServiceFunctionResourcesOutput>
     createSystem: function(Client, types.CreateSystemInput, ? base_client.InvokeOptions): async.Operation<types.CreateSystemOutput>
     createTest: function(Client, types.CreateTestInput, ? base_client.InvokeOptions): async.Operation<types.CreateTestOutput>
+    createTestTemplate: function(Client, types.CreateTestTemplateInput, ? base_client.InvokeOptions): async.Operation<types.CreateTestTemplateOutput>
+    createTestTemplateVersion: function(Client, types.CreateTestTemplateVersionInput, ? base_client.InvokeOptions): async.Operation<types.CreateTestTemplateVersionOutput>
     createUserJourney: function(Client, types.CreateUserJourneyInput, ? base_client.InvokeOptions): async.Operation<types.CreateUserJourneyOutput>
     deleteAssertion: function(Client, types.DeleteAssertionInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAssertionOutput>
     deleteInputSource: function(Client, types.DeleteInputSourceInput, ? base_client.InvokeOptions): async.Operation<types.DeleteInputSourceOutput>
@@ -37,6 +39,7 @@ local record Client
     deleteSystem: function(Client, types.DeleteSystemInput, ? base_client.InvokeOptions): async.Operation<types.DeleteSystemOutput>
     deleteTest: function(Client, types.DeleteTestInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTestOutput>
     deleteTestSources: function(Client, types.DeleteTestSourcesInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTestSourcesOutput>
+    deleteTestTemplate: function(Client, types.DeleteTestTemplateInput, ? base_client.InvokeOptions): async.Operation<types.DeleteTestTemplateOutput>
     deleteUserJourney: function(Client, types.DeleteUserJourneyInput, ? base_client.InvokeOptions): async.Operation<types.DeleteUserJourneyOutput>
     getDependencyInsights: function(Client, types.GetDependencyInsightsInput, ? base_client.InvokeOptions): async.Operation<types.GetDependencyInsightsOutput>
     getFailureModeFinding: function(Client, types.GetFailureModeFindingInput, ? base_client.InvokeOptions): async.Operation<types.GetFailureModeFindingOutput>
@@ -77,6 +80,7 @@ local record Client
     listTests: function(Client, types.ListTestsInput, ? base_client.InvokeOptions): async.Operation<types.ListTestsOutput>
     listTestSources: function(Client, types.ListTestSourcesInput, ? base_client.InvokeOptions): async.Operation<types.ListTestSourcesOutput>
     listTestTemplates: function(Client, types.ListTestTemplatesInput, ? base_client.InvokeOptions): async.Operation<types.ListTestTemplatesOutput>
+    listTestTemplateVersions: function(Client, types.ListTestTemplateVersionsInput, ? base_client.InvokeOptions): async.Operation<types.ListTestTemplateVersionsOutput>
     listUserJourneys: function(Client, types.ListUserJourneysInput, ? base_client.InvokeOptions): async.Operation<types.ListUserJourneysOutput>
     putScoringConfiguration: function(Client, types.PutScoringConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutScoringConfigurationOutput>
     putTestSources: function(Client, types.PutTestSourcesInput, ? base_client.InvokeOptions): async.Operation<types.PutTestSourcesOutput>
@@ -94,6 +98,7 @@ local record Client
     updateServiceFunction: function(Client, types.UpdateServiceFunctionInput, ? base_client.InvokeOptions): async.Operation<types.UpdateServiceFunctionOutput>
     updateSystem: function(Client, types.UpdateSystemInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSystemOutput>
     updateTest: function(Client, types.UpdateTestInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTestOutput>
+    updateTestTemplate: function(Client, types.UpdateTestTemplateInput, ? base_client.InvokeOptions): async.Operation<types.UpdateTestTemplateOutput>
     updateUserJourney: function(Client, types.UpdateUserJourneyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateUserJourneyOutput>
 end
 
@@ -175,6 +180,14 @@ function C:createTest(input: types.CreateTestInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateTest as schema.OperationSchema, input, options) as async.Operation<types.CreateTestOutput>
 end
 
+function C:createTestTemplate(input: types.CreateTestTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.CreateTestTemplateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateTestTemplate as schema.OperationSchema, input, options) as async.Operation<types.CreateTestTemplateOutput>
+end
+
+function C:createTestTemplateVersion(input: types.CreateTestTemplateVersionInput, options?: base_client.InvokeOptions): async.Operation<types.CreateTestTemplateVersionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateTestTemplateVersion as schema.OperationSchema, input, options) as async.Operation<types.CreateTestTemplateVersionOutput>
+end
+
 function C:createUserJourney(input: types.CreateUserJourneyInput, options?: base_client.InvokeOptions): async.Operation<types.CreateUserJourneyOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateUserJourney as schema.OperationSchema, input, options) as async.Operation<types.CreateUserJourneyOutput>
 end
@@ -213,6 +226,10 @@ end
 
 function C:deleteTestSources(input: types.DeleteTestSourcesInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteTestSourcesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteTestSources as schema.OperationSchema, input, options) as async.Operation<types.DeleteTestSourcesOutput>
+end
+
+function C:deleteTestTemplate(input: types.DeleteTestTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteTestTemplateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteTestTemplate as schema.OperationSchema, input, options) as async.Operation<types.DeleteTestTemplateOutput>
 end
 
 function C:deleteUserJourney(input: types.DeleteUserJourneyInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteUserJourneyOutput>
@@ -375,6 +392,10 @@ function C:listTestTemplates(input: types.ListTestTemplatesInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTestTemplates as schema.OperationSchema, input, options) as async.Operation<types.ListTestTemplatesOutput>
 end
 
+function C:listTestTemplateVersions(input: types.ListTestTemplateVersionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListTestTemplateVersionsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTestTemplateVersions as schema.OperationSchema, input, options) as async.Operation<types.ListTestTemplateVersionsOutput>
+end
+
 function C:listUserJourneys(input: types.ListUserJourneysInput, options?: base_client.InvokeOptions): async.Operation<types.ListUserJourneysOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListUserJourneys as schema.OperationSchema, input, options) as async.Operation<types.ListUserJourneysOutput>
 end
@@ -441,6 +462,10 @@ end
 
 function C:updateTest(input: types.UpdateTestInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateTestOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateTest as schema.OperationSchema, input, options) as async.Operation<types.UpdateTestOutput>
+end
+
+function C:updateTestTemplate(input: types.UpdateTestTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateTestTemplateOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateTestTemplate as schema.OperationSchema, input, options) as async.Operation<types.UpdateTestTemplateOutput>
 end
 
 function C:updateUserJourney(input: types.UpdateUserJourneyInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateUserJourneyOutput>
