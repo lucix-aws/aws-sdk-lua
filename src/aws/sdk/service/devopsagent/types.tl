@@ -692,6 +692,42 @@ local record M
         releaseManagement: ReleaseManagementConfiguration
     end
 
+    enum NotificationDeliveryStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    enum NotificationFilterTriageOutcome
+        "LINKED"
+        "SKIPPED"
+    end
+
+    enum NotificationFilterPriority
+        "CRITICAL"
+        "HIGH"
+        "MEDIUM"
+        "LOW"
+        "MINIMAL"
+    end
+
+    -- Criteria that choose which investigations post to an integration, by priority, source integration and triage outcome. A field that you omit doesn't filter.
+    record NotificationFilter
+        -- The investigation priorities that post to the integration. AWS DevOps Agent doesn't post updates about an investigation whose priority isn't in this list.
+        priorities: {string}
+        -- The IDs of the associations, in the same agent space, whose investigations post to the integration. An investigation's source is the integration that started it. An investigation without a source always matches. Valid only on Slack and Microsoft Teams associations.
+        sourceAssociationIds: {string}
+        -- The triage outcomes whose notices AWS DevOps Agent leaves out. LINKED leaves out notices that triage linked an incident to another investigation, and SKIPPED leaves out notices that triage skipped one. A left-out outcome also leaves out the later notice when the incident is unlinked, unskipped or canceled.
+        excludedTriageOutcomes: {string}
+    end
+
+    -- Controls the notifications that AWS DevOps Agent posts to an integration: whether it posts, and which investigations it posts. An association without a notification policy receives every notification.
+    record NotificationPolicy
+        -- Whether AWS DevOps Agent posts notifications to the integration. DISABLED stops investigation updates, mitigation updates, custom agent notifications and triage notices. If you omit this field, notifications are on.
+        delivery: string
+        -- Chooses which investigations post to the integration. A post goes to the integration only when it matches every field that you set. If you omit this field, every investigation posts. The filter doesn't apply to custom agent notifications.
+        filter: NotificationFilter
+    end
+
     -- Input for creating a new service association within an AgentSpace.
     record AssociateServiceInput
         -- The unique identifier of the AgentSpace
@@ -702,6 +738,8 @@ local record M
         configuration: ServiceConfiguration
         -- Enabled capabilities for this association.
         capabilities: {string : CapabilityConfiguration}
+        -- The notification policy to set on the new association. If you omit it, the association receives every notification.
+        notificationPolicy: NotificationPolicy
     end
 
     -- Represents a service association within an AgentSpace, defining how the agent interacts with external services.
@@ -722,6 +760,8 @@ local record M
         configuration: ServiceConfiguration
         -- Enabled capabilities for this association.
         capabilities: {string : CapabilityConfiguration}
+        -- The notification policy stored on the association, if it has one.
+        notificationPolicy: NotificationPolicy
     end
 
     enum WebhookType
@@ -893,6 +933,8 @@ local record M
         configuration: ServiceConfiguration
         -- Enabled capabilities for this association.
         capabilities: {string : CapabilityConfiguration}
+        -- The notification policy to set on the association. It replaces the stored policy: a policy without delivery turns notifications on, and one without filter removes the filter. If you omit this field, the stored policy doesn't change.
+        notificationPolicy: NotificationPolicy
     end
 
     -- Output containing the updated association and optional webhook configuration.

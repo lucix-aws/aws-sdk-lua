@@ -4,6 +4,92 @@ local waiter = require("smithy.waiter")
 
 local M = {}
 
+--- Wait until BranchAvailable.
+function M.wait_until_branch_available(client, input, options)
+    return waiter.wait(client, "describeBranches", input, {
+        min_delay = 1,
+        max_delay = 60,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "Branches[].Status",
+                        expected = "available",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "Branches[].Status",
+                        expected = "deleting",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "Branches[].Status",
+                        expected = "failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "Branches[].Status",
+                        expected = "insufficient-capacity",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "Branches[].Status",
+                        expected = "incompatible-network",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until BranchDeleted.
+function M.wait_until_branch_deleted(client, input, options)
+    return waiter.wait(client, "describeBranches", input, {
+        min_delay = 1,
+        max_delay = 60,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "length(Branches) == `0`",
+                        expected = "true",
+                        comparator = "booleanEquals",
+                    },
+                },
+            },
+            {
+                state = "success",
+                matcher = {
+                    errorType = "BranchNotFoundFault",
+                },
+            },
+        },
+    }, options)
+end
+
 --- Wait until DBClusterAvailable.
 function M.wait_until_d_b_cluster_available(client, input, options)
     return waiter.wait(client, "describeDBClusters", input, {
@@ -542,6 +628,82 @@ function M.wait_until_d_b_snapshot_deleted(client, input, options)
                         expected = "resetting-master-credentials",
                         comparator = "anyStringEquals",
                     },
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until DataGroupActive.
+function M.wait_until_data_group_active(client, input, options)
+    return waiter.wait(client, "describeDataGroups", input, {
+        min_delay = 15,
+        max_delay = 1800,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "DataGroups[].Status",
+                        expected = "active",
+                        comparator = "allStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "DataGroups[].Status",
+                        expected = "create-failed",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "DataGroups[].Status",
+                        expected = "inaccessible-encryption-credentials",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+            {
+                state = "failure",
+                matcher = {
+                    output = {
+                        path = "DataGroups[].Status",
+                        expected = "deleting",
+                        comparator = "anyStringEquals",
+                    },
+                },
+            },
+        },
+    }, options)
+end
+
+--- Wait until DataGroupDeleted.
+function M.wait_until_data_group_deleted(client, input, options)
+    return waiter.wait(client, "describeDataGroups", input, {
+        min_delay = 15,
+        max_delay = 1800,
+        acceptors = {
+            {
+                state = "success",
+                matcher = {
+                    output = {
+                        path = "length(DataGroups) == `0`",
+                        expected = "true",
+                        comparator = "booleanEquals",
+                    },
+                },
+            },
+            {
+                state = "success",
+                matcher = {
+                    errorType = "DataGroupNotFoundFault",
                 },
             },
         },

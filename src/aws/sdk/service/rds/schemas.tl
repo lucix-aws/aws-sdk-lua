@@ -25380,6 +25380,12 @@ M.RestoreDBInstanceFromDBSnapshotInput = schema.new({
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
         }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "RestoreDBInstanceFromDBSnapshotInput", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
         ManageMasterUserPassword = schema.new({
             id = id.from(_N, "RestoreDBInstanceFromDBSnapshotInput", "ManageMasterUserPassword"),
             type = "boolean",
@@ -26124,6 +26130,12 @@ M.RestoreDBInstanceToPointInTimeInput = schema.new({
             name = "TagSpecifications",
             target_id = prelude.Document.id,
             list_member = schema.new({ type = "structure", target = M.TagSpecification, traits = { [traits.XML_NAME] = { name = "item" } } }),
+        }),
+        KmsKeyId = schema.new({
+            id = id.from(_N, "RestoreDBInstanceToPointInTimeInput", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
         }),
         ManageMasterUserPassword = schema.new({
             id = id.from(_N, "RestoreDBInstanceToPointInTimeInput", "ManageMasterUserPassword"),

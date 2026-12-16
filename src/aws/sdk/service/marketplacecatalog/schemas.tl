@@ -90,6 +90,18 @@ M.OfferTargetAgreementIntentFilterValueList = schema.new({ type = "list", list_m
 
 M.OfferCreatedBySourceFilterValueList = schema.new({ type = "list", list_member = prelude.String })
 
+M.PrincipalOfferEntityIdFilterValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.PrincipalOfferNameFilterValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.PrincipalOfferStateFilterValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.PrincipalOfferTargetAgreementIdFilterValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.PrincipalOfferTargetAgreementIntentFilterValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.PrincipalOfferAcceptanceStrategyFilterValueList = schema.new({ type = "list", list_member = prelude.String })
+
 M.ContainerProductEntityIdFilterValueList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ContainerProductTitleFilterValueList = schema.new({ type = "list", list_member = prelude.String })
@@ -163,6 +175,8 @@ M.SubsidiaryAuthorizationSubsidiaryAccountIdFilterValueList = schema.new({ type 
 M.OfferBuyerAccountsList = schema.new({ type = "list", list_member = prelude.String })
 
 M.OfferTargetingList = schema.new({ type = "list", list_member = prelude.String })
+
+M.PrincipalOfferBuyerAccountsList = schema.new({ type = "list", list_member = prelude.String })
 
 M.OfferSetAssociatedOfferIdsList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -3336,6 +3350,285 @@ M.OfferSetFilters = schema.new({
     },
 })
 
+M.PrincipalOfferAcceptanceStrategyFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferAcceptanceStrategyFilter"),
+    type = "structure",
+    members = {
+        ValueList = schema.new({
+            id = id.from(_N, "PrincipalOfferAcceptanceStrategyFilter", "ValueList"),
+            type = "list",
+            name = "ValueList",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.PrincipalOfferAvailabilityEndDateFilterDateRange = schema.new({
+    id = id.from(_N, "PrincipalOfferAvailabilityEndDateFilterDateRange"),
+    type = "structure",
+    members = {
+        AfterValue = schema.new({
+            id = id.from(_N, "PrincipalOfferAvailabilityEndDateFilterDateRange", "AfterValue"),
+            type = "string",
+            name = "AfterValue",
+            target_id = prelude.String.id,
+        }),
+        BeforeValue = schema.new({
+            id = id.from(_N, "PrincipalOfferAvailabilityEndDateFilterDateRange", "BeforeValue"),
+            type = "string",
+            name = "BeforeValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PrincipalOfferAvailabilityEndDateFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferAvailabilityEndDateFilter"),
+    type = "structure",
+    members = {
+        DateRange = schema.new({
+            id = id.from(_N, "PrincipalOfferAvailabilityEndDateFilter", "DateRange"),
+            type = "structure",
+            name = "DateRange",
+            target_id = id.from(_N, "PrincipalOfferAvailabilityEndDateFilterDateRange"),
+            target = M.PrincipalOfferAvailabilityEndDateFilterDateRange,
+        }),
+    },
+})
+
+M.PrincipalOfferBuyerAccountsFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferBuyerAccountsFilter"),
+    type = "structure",
+    members = {
+        WildCardValue = schema.new({
+            id = id.from(_N, "PrincipalOfferBuyerAccountsFilter", "WildCardValue"),
+            type = "string",
+            name = "WildCardValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PrincipalOfferEntityIdFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferEntityIdFilter"),
+    type = "structure",
+    members = {
+        ValueList = schema.new({
+            id = id.from(_N, "PrincipalOfferEntityIdFilter", "ValueList"),
+            type = "list",
+            name = "ValueList",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.PrincipalOfferLastModifiedDateFilterDateRange = schema.new({
+    id = id.from(_N, "PrincipalOfferLastModifiedDateFilterDateRange"),
+    type = "structure",
+    members = {
+        AfterValue = schema.new({
+            id = id.from(_N, "PrincipalOfferLastModifiedDateFilterDateRange", "AfterValue"),
+            type = "string",
+            name = "AfterValue",
+            target_id = prelude.String.id,
+        }),
+        BeforeValue = schema.new({
+            id = id.from(_N, "PrincipalOfferLastModifiedDateFilterDateRange", "BeforeValue"),
+            type = "string",
+            name = "BeforeValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PrincipalOfferLastModifiedDateFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferLastModifiedDateFilter"),
+    type = "structure",
+    members = {
+        DateRange = schema.new({
+            id = id.from(_N, "PrincipalOfferLastModifiedDateFilter", "DateRange"),
+            type = "structure",
+            name = "DateRange",
+            target_id = id.from(_N, "PrincipalOfferLastModifiedDateFilterDateRange"),
+            target = M.PrincipalOfferLastModifiedDateFilterDateRange,
+        }),
+    },
+})
+
+M.PrincipalOfferNameFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferNameFilter"),
+    type = "structure",
+    members = {
+        ValueList = schema.new({
+            id = id.from(_N, "PrincipalOfferNameFilter", "ValueList"),
+            type = "list",
+            name = "ValueList",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        WildCardValue = schema.new({
+            id = id.from(_N, "PrincipalOfferNameFilter", "WildCardValue"),
+            type = "string",
+            name = "WildCardValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PrincipalOfferReleaseDateFilterDateRange = schema.new({
+    id = id.from(_N, "PrincipalOfferReleaseDateFilterDateRange"),
+    type = "structure",
+    members = {
+        AfterValue = schema.new({
+            id = id.from(_N, "PrincipalOfferReleaseDateFilterDateRange", "AfterValue"),
+            type = "string",
+            name = "AfterValue",
+            target_id = prelude.String.id,
+        }),
+        BeforeValue = schema.new({
+            id = id.from(_N, "PrincipalOfferReleaseDateFilterDateRange", "BeforeValue"),
+            type = "string",
+            name = "BeforeValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PrincipalOfferReleaseDateFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferReleaseDateFilter"),
+    type = "structure",
+    members = {
+        DateRange = schema.new({
+            id = id.from(_N, "PrincipalOfferReleaseDateFilter", "DateRange"),
+            type = "structure",
+            name = "DateRange",
+            target_id = id.from(_N, "PrincipalOfferReleaseDateFilterDateRange"),
+            target = M.PrincipalOfferReleaseDateFilterDateRange,
+        }),
+    },
+})
+
+M.PrincipalOfferStateFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferStateFilter"),
+    type = "structure",
+    members = {
+        ValueList = schema.new({
+            id = id.from(_N, "PrincipalOfferStateFilter", "ValueList"),
+            type = "list",
+            name = "ValueList",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.PrincipalOfferTargetAgreementIdFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferTargetAgreementIdFilter"),
+    type = "structure",
+    members = {
+        ValueList = schema.new({
+            id = id.from(_N, "PrincipalOfferTargetAgreementIdFilter", "ValueList"),
+            type = "list",
+            name = "ValueList",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.PrincipalOfferTargetAgreementIntentFilter = schema.new({
+    id = id.from(_N, "PrincipalOfferTargetAgreementIntentFilter"),
+    type = "structure",
+    members = {
+        ValueList = schema.new({
+            id = id.from(_N, "PrincipalOfferTargetAgreementIntentFilter", "ValueList"),
+            type = "list",
+            name = "ValueList",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.PrincipalOfferFilters = schema.new({
+    id = id.from(_N, "PrincipalOfferFilters"),
+    type = "structure",
+    members = {
+        EntityId = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "EntityId"),
+            type = "structure",
+            name = "EntityId",
+            target_id = id.from(_N, "PrincipalOfferEntityIdFilter"),
+            target = M.PrincipalOfferEntityIdFilter,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "Name"),
+            type = "structure",
+            name = "Name",
+            target_id = id.from(_N, "PrincipalOfferNameFilter"),
+            target = M.PrincipalOfferNameFilter,
+        }),
+        ReleaseDate = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "ReleaseDate"),
+            type = "structure",
+            name = "ReleaseDate",
+            target_id = id.from(_N, "PrincipalOfferReleaseDateFilter"),
+            target = M.PrincipalOfferReleaseDateFilter,
+        }),
+        AvailabilityEndDate = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "AvailabilityEndDate"),
+            type = "structure",
+            name = "AvailabilityEndDate",
+            target_id = id.from(_N, "PrincipalOfferAvailabilityEndDateFilter"),
+            target = M.PrincipalOfferAvailabilityEndDateFilter,
+        }),
+        BuyerAccounts = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "BuyerAccounts"),
+            type = "structure",
+            name = "BuyerAccounts",
+            target_id = id.from(_N, "PrincipalOfferBuyerAccountsFilter"),
+            target = M.PrincipalOfferBuyerAccountsFilter,
+        }),
+        State = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "State"),
+            type = "structure",
+            name = "State",
+            target_id = id.from(_N, "PrincipalOfferStateFilter"),
+            target = M.PrincipalOfferStateFilter,
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "LastModifiedDate"),
+            type = "structure",
+            name = "LastModifiedDate",
+            target_id = id.from(_N, "PrincipalOfferLastModifiedDateFilter"),
+            target = M.PrincipalOfferLastModifiedDateFilter,
+        }),
+        TargetAgreementId = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "TargetAgreementId"),
+            type = "structure",
+            name = "TargetAgreementId",
+            target_id = id.from(_N, "PrincipalOfferTargetAgreementIdFilter"),
+            target = M.PrincipalOfferTargetAgreementIdFilter,
+        }),
+        TargetAgreementIntent = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "TargetAgreementIntent"),
+            type = "structure",
+            name = "TargetAgreementIntent",
+            target_id = id.from(_N, "PrincipalOfferTargetAgreementIntentFilter"),
+            target = M.PrincipalOfferTargetAgreementIntentFilter,
+        }),
+        AcceptanceStrategy = schema.new({
+            id = id.from(_N, "PrincipalOfferFilters", "AcceptanceStrategy"),
+            type = "structure",
+            name = "AcceptanceStrategy",
+            target_id = id.from(_N, "PrincipalOfferAcceptanceStrategyFilter"),
+            target = M.PrincipalOfferAcceptanceStrategyFilter,
+        }),
+    },
+})
+
 M.ResaleAuthorizationAvailabilityEndDateFilterDateRange = schema.new({
     id = id.from(_N, "ResaleAuthorizationAvailabilityEndDateFilterDateRange"),
     type = "structure",
@@ -4165,6 +4458,13 @@ M.EntityTypeFilters = schema.new({
             target_id = id.from(_N, "OfferFilters"),
             target = M.OfferFilters,
         }),
+        PrincipalOfferFilters = schema.new({
+            id = id.from(_N, "EntityTypeFilters", "PrincipalOfferFilters"),
+            type = "structure",
+            name = "PrincipalOfferFilters",
+            target_id = id.from(_N, "PrincipalOfferFilters"),
+            target = M.PrincipalOfferFilters,
+        }),
         ContainerProductFilters = schema.new({
             id = id.from(_N, "EntityTypeFilters", "ContainerProductFilters"),
             type = "structure",
@@ -4324,6 +4624,25 @@ M.OfferSort = schema.new({
     },
 })
 
+M.PrincipalOfferSort = schema.new({
+    id = id.from(_N, "PrincipalOfferSort"),
+    type = "structure",
+    members = {
+        SortBy = schema.new({
+            id = id.from(_N, "PrincipalOfferSort", "SortBy"),
+            type = "string",
+            name = "SortBy",
+            target_id = prelude.String.id,
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "PrincipalOfferSort", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ResaleAuthorizationSort = schema.new({
     id = id.from(_N, "ResaleAuthorizationSort"),
     type = "structure",
@@ -4412,6 +4731,13 @@ M.EntityTypeSort = schema.new({
             name = "OfferSort",
             target_id = id.from(_N, "OfferSort"),
             target = M.OfferSort,
+        }),
+        PrincipalOfferSort = schema.new({
+            id = id.from(_N, "EntityTypeSort", "PrincipalOfferSort"),
+            type = "structure",
+            name = "PrincipalOfferSort",
+            target_id = id.from(_N, "PrincipalOfferSort"),
+            target = M.PrincipalOfferSort,
         }),
         ContainerProductSort = schema.new({
             id = id.from(_N, "EntityTypeSort", "ContainerProductSort"),
@@ -4730,6 +5056,62 @@ M.OfferSummary = schema.new({
     },
 })
 
+M.PrincipalOfferSummary = schema.new({
+    id = id.from(_N, "PrincipalOfferSummary"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "PrincipalOfferSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        ReleaseDate = schema.new({
+            id = id.from(_N, "PrincipalOfferSummary", "ReleaseDate"),
+            type = "string",
+            name = "ReleaseDate",
+            target_id = prelude.String.id,
+        }),
+        AvailabilityEndDate = schema.new({
+            id = id.from(_N, "PrincipalOfferSummary", "AvailabilityEndDate"),
+            type = "string",
+            name = "AvailabilityEndDate",
+            target_id = prelude.String.id,
+        }),
+        BuyerAccounts = schema.new({
+            id = id.from(_N, "PrincipalOfferSummary", "BuyerAccounts"),
+            type = "list",
+            name = "BuyerAccounts",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        State = schema.new({
+            id = id.from(_N, "PrincipalOfferSummary", "State"),
+            type = "string",
+            name = "State",
+            target_id = prelude.String.id,
+        }),
+        TargetAgreementId = schema.new({
+            id = id.from(_N, "PrincipalOfferSummary", "TargetAgreementId"),
+            type = "string",
+            name = "TargetAgreementId",
+            target_id = prelude.String.id,
+        }),
+        TargetAgreementIntent = schema.new({
+            id = id.from(_N, "PrincipalOfferSummary", "TargetAgreementIntent"),
+            type = "string",
+            name = "TargetAgreementIntent",
+            target_id = prelude.String.id,
+        }),
+        AcceptanceStrategy = schema.new({
+            id = id.from(_N, "PrincipalOfferSummary", "AcceptanceStrategy"),
+            type = "string",
+            name = "AcceptanceStrategy",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ResaleAuthorizationSummary = schema.new({
     id = id.from(_N, "ResaleAuthorizationSummary"),
     type = "structure",
@@ -4957,6 +5339,13 @@ M.EntitySummary = schema.new({
             name = "OfferSummary",
             target_id = id.from(_N, "OfferSummary"),
             target = M.OfferSummary,
+        }),
+        PrincipalOfferSummary = schema.new({
+            id = id.from(_N, "EntitySummary", "PrincipalOfferSummary"),
+            type = "structure",
+            name = "PrincipalOfferSummary",
+            target_id = id.from(_N, "PrincipalOfferSummary"),
+            target = M.PrincipalOfferSummary,
         }),
         ResaleAuthorizationSummary = schema.new({
             id = id.from(_N, "EntitySummary", "ResaleAuthorizationSummary"),

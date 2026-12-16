@@ -494,6 +494,8 @@ M.DistributionList = schema.new({ type = "list", list_member = M.Distribution })
 
 M.SignInDistributionList = schema.new({ type = "list", list_member = M.SignInDistribution })
 
+M.ChannelsDistributionList = schema.new({ type = "list", list_member = M.ChannelsDistribution })
+
 M.AgentStatusSearchConditionList = schema.new({ type = "list", list_member = M.AgentStatusSearchCriteria })
 
 M.EvaluationSearchConditionList = schema.new({ type = "list", list_member = M.EvaluationSearchCriteria })
@@ -14103,6 +14105,12 @@ M.CaseEntry = schema.new({
             name = "CaseReferenceNumber",
             target_id = prelude.String.id,
         }),
+        CaseReferenceId = schema.new({
+            id = id.from(_N, "CaseEntry", "CaseReferenceId"),
+            type = "string",
+            name = "CaseReferenceId",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -22927,6 +22935,49 @@ M.GetTrafficDistributionInput = schema.new({
     },
 })
 
+M.ChannelsDistribution = schema.new({
+    id = id.from(_N, "ChannelsDistribution"),
+    type = "structure",
+    members = {
+        Region = schema.new({
+            id = id.from(_N, "ChannelsDistribution", "Region"),
+            type = "string",
+            name = "Region",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Enabled = schema.new({
+            id = id.from(_N, "ChannelsDistribution", "Enabled"),
+            type = "boolean",
+            name = "Enabled",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+    },
+})
+
+M.ChannelsConfig = schema.new({
+    id = id.from(_N, "ChannelsConfig"),
+    type = "structure",
+    members = {
+        Distributions = schema.new({
+            id = id.from(_N, "ChannelsConfig", "Distributions"),
+            type = "list",
+            name = "Distributions",
+            target_id = prelude.Document.id,
+            list_member = M.ChannelsDistribution,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.SignInDistribution = schema.new({
     id = id.from(_N, "SignInDistribution"),
     type = "structure",
@@ -23023,6 +23074,13 @@ M.GetTrafficDistributionOutput = schema.new({
             name = "AgentConfig",
             target_id = id.from(_N, "AgentConfig"),
             target = M.AgentConfig,
+        }),
+        ChannelsConfig = schema.new({
+            id = id.from(_N, "GetTrafficDistributionOutput", "ChannelsConfig"),
+            type = "structure",
+            name = "ChannelsConfig",
+            target_id = id.from(_N, "ChannelsConfig"),
+            target = M.ChannelsConfig,
         }),
         LastFailoverTime = schema.new({
             id = id.from(_N, "GetTrafficDistributionOutput", "LastFailoverTime"),
@@ -41311,6 +41369,13 @@ M.UpdateTrafficDistributionInput = schema.new({
             name = "AgentConfig",
             target_id = id.from(_N, "AgentConfig"),
             target = M.AgentConfig,
+        }),
+        ChannelsConfig = schema.new({
+            id = id.from(_N, "UpdateTrafficDistributionInput", "ChannelsConfig"),
+            type = "structure",
+            name = "ChannelsConfig",
+            target_id = id.from(_N, "ChannelsConfig"),
+            target = M.ChannelsConfig,
         }),
     },
 })

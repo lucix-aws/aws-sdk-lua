@@ -828,9 +828,10 @@ local record M
         "FLOW_LOGS"
         "ALERT_LOGS"
         "TLS_LOGS"
+        "AWS_CONFIG_CONFIGURATION_ITEM_LOGS"
     end
 
-    -- The configuration parameters for log delivery, including logType settings. Applies to resource types that support configurable log delivery, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, and Elastic Load Balancing Application Load Balancers.
+    -- The configuration parameters for log delivery, including logType settings. Applies to resource types that support configurable log delivery, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, Amazon Web Services Config configuration recorders, and Elastic Load Balancing Application Load Balancers.
     record LogDeliveryParameters
         -- The types of logs to collect from the resource.
         LogTypes: {string}
@@ -951,7 +952,7 @@ local record M
         ELBLoadBalancerLoggingParameters: ELBLoadBalancerLoggingParameters
         -- Configuration parameters specific to WAF logging when WAF is the resource type.
         WAFLoggingParameters: WAFLoggingParameters
-        -- The configuration parameters for log delivery when the resource type supports configurable log types, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, or Elastic Load Balancing Application Load Balancers.
+        -- The configuration parameters for log delivery when the resource type supports configurable log types, such as Amazon Bedrock Knowledge Bases, Amazon Bedrock AgentCore payment managers, Amazon Web Services Network Firewall firewalls, Amazon Web Services Config configuration recorders, or Elastic Load Balancing Application Load Balancers.
         LogDeliveryParameters: LogDeliveryParameters
         -- Configuration parameters specific to MSK monitoring when MSK is the resource type.
         MskMonitoringParameters: MskMonitoringParameters
@@ -985,6 +986,7 @@ local record M
         "AWS::XRay::TransactionSearchConfig"
         "AWS::CloudWatchOmni"
         "AWS::NetworkFirewall::Firewall"
+        "AWS::Config::ConfigurationRecorder"
     end
 
     enum TelemetrySourceType
@@ -1006,7 +1008,7 @@ local record M
 
     -- Defines how telemetry should be configured for specific Amazon Web Services resources.
     record TelemetryRule
-        -- The type of Amazon Web Services resource to configure telemetry for (for example, AWS::EC2::VPC, AWS::EKS::Cluster, AWS::ElasticLoadBalancingV2::LoadBalancer, AWS::Bedrock::KnowledgeBase, AWS::BedrockAgentCore::PaymentManager, AWS::XRay::TransactionSearchConfig, AWS::CloudWatchOmni, or AWS::NetworkFirewall::Firewall).
+        -- The type of Amazon Web Services resource to configure telemetry for (for example, AWS::EC2::VPC, AWS::EKS::Cluster, AWS::ElasticLoadBalancingV2::LoadBalancer, AWS::Bedrock::KnowledgeBase, AWS::BedrockAgentCore::PaymentManager, AWS::XRay::TransactionSearchConfig, AWS::CloudWatchOmni, AWS::NetworkFirewall::Firewall, or AWS::Config::ConfigurationRecorder).
         ResourceType: string
         -- The type of telemetry to collect (Logs, Metrics, Traces, or Insights).
         TelemetryType: string

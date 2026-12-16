@@ -1610,6 +1610,22 @@ M.CopyImageOutput = schema.new({
     },
 })
 
+M.RequestLimitExceededException = schema.new({
+    id = id.from(_N, "RequestLimitExceededException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Message = schema.new({
+            id = id.from(_N, "RequestLimitExceededException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ResourceAlreadyExistsException = schema.new({
     id = id.from(_N, "ResourceAlreadyExistsException"),
     type = "structure",
@@ -1834,22 +1850,6 @@ M.InvalidRoleException = schema.new({
     members = {
         Message = schema.new({
             id = id.from(_N, "InvalidRoleException", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.RequestLimitExceededException = schema.new({
-    id = id.from(_N, "RequestLimitExceededException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        Message = schema.new({
-            id = id.from(_N, "RequestLimitExceededException", "Message"),
             type = "string",
             name = "Message",
             target_id = prelude.String.id,
@@ -2616,18 +2616,18 @@ M.CreateFleetInput = schema.new({
             name = "MaxSessionsPerInstance",
             target_id = prelude.Integer.id,
         }),
+        DisableIMDSV1 = schema.new({
+            id = id.from(_N, "CreateFleetInput", "DisableIMDSV1"),
+            type = "boolean",
+            name = "DisableIMDSV1",
+            target_id = prelude.Boolean.id,
+        }),
         RootVolumeConfig = schema.new({
             id = id.from(_N, "CreateFleetInput", "RootVolumeConfig"),
             type = "structure",
             name = "RootVolumeConfig",
             target_id = id.from(_N, "VolumeConfig"),
             target = M.VolumeConfig,
-        }),
-        DisableIMDSV1 = schema.new({
-            id = id.from(_N, "CreateFleetInput", "DisableIMDSV1"),
-            type = "boolean",
-            name = "DisableIMDSV1",
-            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -2826,18 +2826,18 @@ M.Fleet = schema.new({
             name = "MaxSessionsPerInstance",
             target_id = prelude.Integer.id,
         }),
+        DisableIMDSV1 = schema.new({
+            id = id.from(_N, "Fleet", "DisableIMDSV1"),
+            type = "boolean",
+            name = "DisableIMDSV1",
+            target_id = prelude.Boolean.id,
+        }),
         RootVolumeConfig = schema.new({
             id = id.from(_N, "Fleet", "RootVolumeConfig"),
             type = "structure",
             name = "RootVolumeConfig",
             target_id = id.from(_N, "VolumeConfig"),
             target = M.VolumeConfig,
-        }),
-        DisableIMDSV1 = schema.new({
-            id = id.from(_N, "Fleet", "DisableIMDSV1"),
-            type = "boolean",
-            name = "DisableIMDSV1",
-            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -3009,6 +3009,12 @@ M.CreateImageBuilderInput = schema.new({
             target_id = id.from(_N, "VolumeConfig"),
             target = M.VolumeConfig,
         }),
+        DisableIMDSV1 = schema.new({
+            id = id.from(_N, "CreateImageBuilderInput", "DisableIMDSV1"),
+            type = "boolean",
+            name = "DisableIMDSV1",
+            target_id = prelude.Boolean.id,
+        }),
         SoftwaresToInstall = schema.new({
             id = id.from(_N, "CreateImageBuilderInput", "SoftwaresToInstall"),
             type = "list",
@@ -3022,12 +3028,6 @@ M.CreateImageBuilderInput = schema.new({
             name = "SoftwaresToUninstall",
             target_id = prelude.Document.id,
             list_member = prelude.String,
-        }),
-        DisableIMDSV1 = schema.new({
-            id = id.from(_N, "CreateImageBuilderInput", "DisableIMDSV1"),
-            type = "boolean",
-            name = "DisableIMDSV1",
-            target_id = prelude.Boolean.id,
         }),
         AgentAccessConfig = schema.new({
             id = id.from(_N, "CreateImageBuilderInput", "AgentAccessConfig"),
@@ -3212,17 +3212,17 @@ M.ImageBuilder = schema.new({
             target_id = id.from(_N, "VolumeConfig"),
             target = M.VolumeConfig,
         }),
-        LatestAppstreamAgentVersion = schema.new({
-            id = id.from(_N, "ImageBuilder", "LatestAppstreamAgentVersion"),
-            type = "string",
-            name = "LatestAppstreamAgentVersion",
-            target_id = prelude.String.id,
-        }),
         DisableIMDSV1 = schema.new({
             id = id.from(_N, "ImageBuilder", "DisableIMDSV1"),
             type = "boolean",
             name = "DisableIMDSV1",
             target_id = prelude.Boolean.id,
+        }),
+        LatestAppstreamAgentVersion = schema.new({
+            id = id.from(_N, "ImageBuilder", "LatestAppstreamAgentVersion"),
+            type = "string",
+            name = "LatestAppstreamAgentVersion",
+            target_id = prelude.String.id,
         }),
         AgentAccessConfig = schema.new({
             id = id.from(_N, "ImageBuilder", "AgentAccessConfig"),
@@ -3539,6 +3539,13 @@ M.Image = schema.new({
             target_id = id.from(_N, "ImagePermissions"),
             target = M.ImagePermissions,
         }),
+        RootVolumeConfig = schema.new({
+            id = id.from(_N, "Image", "RootVolumeConfig"),
+            type = "structure",
+            name = "RootVolumeConfig",
+            target_id = id.from(_N, "VolumeConfig"),
+            target = M.VolumeConfig,
+        }),
         ImageErrors = schema.new({
             id = id.from(_N, "Image", "ImageErrors"),
             type = "list",
@@ -3571,12 +3578,6 @@ M.Image = schema.new({
             name = "ImageSharedWithOthers",
             target_id = prelude.String.id,
         }),
-        ManagedSoftwareIncluded = schema.new({
-            id = id.from(_N, "Image", "ManagedSoftwareIncluded"),
-            type = "boolean",
-            name = "ManagedSoftwareIncluded",
-            target_id = prelude.Boolean.id,
-        }),
         ImageType = schema.new({
             id = id.from(_N, "Image", "ImageType"),
             type = "string",
@@ -3589,6 +3590,12 @@ M.Image = schema.new({
             name = "ImageSoftwareMetadata",
             target_id = id.from(_N, "ImageSoftwareMetadata"),
             target = M.ImageSoftwareMetadata,
+        }),
+        ManagedSoftwareIncluded = schema.new({
+            id = id.from(_N, "Image", "ManagedSoftwareIncluded"),
+            type = "boolean",
+            name = "ManagedSoftwareIncluded",
+            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -3619,6 +3626,22 @@ M.DryRunOperationException = schema.new({
             type = "string",
             name = "Message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.NetworkOptimizerConfiguration = schema.new({
+    id = id.from(_N, "NetworkOptimizerConfiguration"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "NetworkOptimizerConfiguration", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -3840,6 +3863,13 @@ M.CreateStackInput = schema.new({
             name = "StorageConnectorAuthentication",
             target_id = prelude.String.id,
         }),
+        NetworkOptimizerConfiguration = schema.new({
+            id = id.from(_N, "CreateStackInput", "NetworkOptimizerConfiguration"),
+            type = "structure",
+            name = "NetworkOptimizerConfiguration",
+            target_id = id.from(_N, "NetworkOptimizerConfiguration"),
+            target = M.NetworkOptimizerConfiguration,
+        }),
     },
 })
 
@@ -3986,6 +4016,13 @@ M.Stack = schema.new({
             type = "string",
             name = "StorageConnectorAuthentication",
             target_id = prelude.String.id,
+        }),
+        NetworkOptimizerConfiguration = schema.new({
+            id = id.from(_N, "Stack", "NetworkOptimizerConfiguration"),
+            type = "structure",
+            name = "NetworkOptimizerConfiguration",
+            target_id = id.from(_N, "NetworkOptimizerConfiguration"),
+            target = M.NetworkOptimizerConfiguration,
         }),
     },
 })
@@ -7159,18 +7196,18 @@ M.UpdateFleetInput = schema.new({
             name = "MaxSessionsPerInstance",
             target_id = prelude.Integer.id,
         }),
+        DisableIMDSV1 = schema.new({
+            id = id.from(_N, "UpdateFleetInput", "DisableIMDSV1"),
+            type = "boolean",
+            name = "DisableIMDSV1",
+            target_id = prelude.Boolean.id,
+        }),
         RootVolumeConfig = schema.new({
             id = id.from(_N, "UpdateFleetInput", "RootVolumeConfig"),
             type = "structure",
             name = "RootVolumeConfig",
             target_id = id.from(_N, "VolumeConfig"),
             target = M.VolumeConfig,
-        }),
-        DisableIMDSV1 = schema.new({
-            id = id.from(_N, "UpdateFleetInput", "DisableIMDSV1"),
-            type = "boolean",
-            name = "DisableIMDSV1",
-            target_id = prelude.Boolean.id,
         }),
     },
 })
@@ -7403,6 +7440,13 @@ M.UpdateStackInput = schema.new({
             type = "string",
             name = "StorageConnectorAuthentication",
             target_id = prelude.String.id,
+        }),
+        NetworkOptimizerConfiguration = schema.new({
+            id = id.from(_N, "UpdateStackInput", "NetworkOptimizerConfiguration"),
+            type = "structure",
+            name = "NetworkOptimizerConfiguration",
+            target_id = id.from(_N, "NetworkOptimizerConfiguration"),
+            target = M.NetworkOptimizerConfiguration,
         }),
     },
 })

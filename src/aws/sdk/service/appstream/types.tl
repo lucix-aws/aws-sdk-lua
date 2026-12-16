@@ -227,6 +227,8 @@ local record M
         "SECURITY_GROUPS_NOT_FOUND"
         "IGW_NOT_ATTACHED"
         "IAM_SERVICE_ROLE_MISSING_DESCRIBE_SECURITY_GROUPS_ACTION"
+        "INSUFFICIENT_CAPACITY_ERROR_FLEET_AZ"
+        "ON_DEMAND_FLEET_SESSION_RESERVATION_ERROR"
         "FLEET_STOPPED"
         "FLEET_INSTANCE_PROVISIONING_FAILURE"
         "DOMAIN_JOIN_ERROR_FILE_NOT_FOUND"
@@ -709,6 +711,11 @@ local record M
         DestinationImageName: string
     end
 
+    -- WorkSpaces Applications can't process the request right now because this operation is being throttled. Try again later.
+    record RequestLimitExceededException
+        Message: string
+    end
+
     -- The specified resource already exists.
     record ResourceAlreadyExistsException
         Message: string
@@ -787,20 +794,17 @@ local record M
         -- The list of interface VPC endpoint (interface endpoint) objects. Administrators can connect to the app block builder only through the specified endpoints.
         AccessEndpoints: {AccessEndpoint}
         -- Set to true to disable Instance Metadata Service Version 1 (IMDSv1) and enforce IMDSv2. Set to false to enable both IMDSv1 and IMDSv2.
+        -- Starting July 8, 2026, app block builders default to IMDSv2 only when this parameter is not explicitly set. To retain IMDSv1 access, explicitly set this parameter to false.
         DisableIMDSV1: boolean
     end
 
     record CreateAppBlockBuilderOutput
+        -- The app block builder.
         AppBlockBuilder: AppBlockBuilder
     end
 
     -- The specified role is invalid.
     record InvalidRoleException
-        Message: string
-    end
-
-    -- WorkSpaces Applications can’t process the request right now because the Describe calls from your AWS account are being throttled by Amazon EC2. Try again later.
-    record RequestLimitExceededException
         Message: string
     end
 
@@ -845,6 +849,7 @@ local record M
     end
 
     record CreateApplicationOutput
+        -- The application.
         Application: Application
     end
 
@@ -1124,7 +1129,7 @@ local record M
         -- Specify a value between 600 and 432000.
         MaxUserDurationInSeconds: number
         -- The amount of time that a streaming session remains active after users disconnect. If users try to reconnect to the streaming session after a disconnection or network interruption within this time interval, they are connected to their previous session. Otherwise, they are connected to a new session with a new streaming instance.
-        -- Specify a value between 60 and 36000.
+        -- Specify a value between 60 and 432000.
         DisconnectTimeoutInSeconds: number
         -- The description to display.
         Description: string
@@ -1171,11 +1176,11 @@ local record M
         SessionScriptS3Location: S3Location
         -- The maximum number of user sessions on an instance. This only applies to multi-session fleets.
         MaxSessionsPerInstance: number
+        -- Set to true to disable Instance Metadata Service Version 1 (IMDSv1) and enforce IMDSv2. Set to false to enable both IMDSv1 and IMDSv2.
+        -- Starting July 8, 2026, resources default to IMDSv2 only when this parameter is not explicitly set, if the fleet uses a compatible image or is an elastic fleet. A compatible image uses a base image or managed image update released on or after January 16, 2024. Elastic fleets always use compatible base images. To retain IMDSv1 access, explicitly set this parameter to false.
+        DisableIMDSV1: boolean
         -- The configuration for the root volume of fleet instances. Use this to customize storage capacity from 200 GB up to 500 GB based on your application requirements.
         RootVolumeConfig: VolumeConfig
-        -- Set to true to disable Instance Metadata Service Version 1 (IMDSv1) and enforce IMDSv2. Set to false to enable both IMDSv1 and IMDSv2.
-        -- Before disabling IMDSv1, ensure your WorkSpaces Applications images are running the agent version or managed image update released on or after January 16, 2024 to support IMDSv2 enforcement.
-        DisableIMDSV1: boolean
     end
 
     -- Describes a fleet error.
@@ -1273,10 +1278,10 @@ local record M
         -- The capacity status for the fleet.
         ComputeCapacityStatus: ComputeCapacityStatus
         -- The maximum amount of time that a streaming session can remain active, in seconds. If users are still connected to a streaming instance five minutes before this limit is reached, they are prompted to save any open documents before being disconnected. After this time elapses, the instance is terminated and replaced by a new instance.
-        -- Specify a value between 600 and 360000.
+        -- Specify a value between 600 and 432000.
         MaxUserDurationInSeconds: number
         -- The amount of time that a streaming session remains active after users disconnect. If they try to reconnect to the streaming session after a disconnection or network interruption within this time interval, they are connected to their previous session. Otherwise, they are connected to a new session with a new streaming instance.
-        -- Specify a value between 60 and 36000.
+        -- Specify a value between 60 and 432000.
         DisconnectTimeoutInSeconds: number
         -- The current state for the fleet.
         State: string
@@ -1319,10 +1324,10 @@ local record M
         SessionScriptS3Location: S3Location
         -- The maximum number of user sessions on an instance. This only applies to multi-session fleets.
         MaxSessionsPerInstance: number
-        -- The current configuration of the root volume for fleet instances, including the storage size in GB.
-        RootVolumeConfig: VolumeConfig
         -- Indicates whether Instance Metadata Service Version 1 (IMDSv1) is disabled for the fleet.
         DisableIMDSV1: boolean
+        -- The current configuration of the root volume for fleet instances, including the storage size in GB.
+        RootVolumeConfig: VolumeConfig
     end
 
     record CreateFleetOutput
@@ -1438,6 +1443,9 @@ local record M
         AccessEndpoints: {AccessEndpoint}
         -- The configuration for the root volume of the image builder. Use this to customize storage capacity from 200 GB up to 500 GB based on your application installation requirements.
         RootVolumeConfig: VolumeConfig
+        -- Set to true to disable Instance Metadata Service Version 1 (IMDSv1) and enforce IMDSv2. Set to false to enable both IMDSv1 and IMDSv2.
+        -- Starting July 8, 2026, resources created with compatible images default to IMDSv2 only when this parameter is not explicitly set. A compatible image uses a base image or managed image update released on or after January 16, 2024. To retain IMDSv1 access, explicitly set this parameter to false.
+        DisableIMDSV1: boolean
         -- The list of license included applications to install on the image builder during creation.
         -- Possible values include the following:
         -- Microsoft_Office_2021_LTSC_Professional_Plus_32Bit
@@ -1492,9 +1500,6 @@ local record M
         -- Microsoft_Project_2024_Standard_32Bit
         -- Microsoft_Project_2024_Standard_64Bit
         SoftwaresToUninstall: {string}
-        -- Set to true to disable Instance Metadata Service Version 1 (IMDSv1) and enforce IMDSv2. Set to false to enable both IMDSv1 and IMDSv2.
-        -- Before disabling IMDSv1, ensure your WorkSpaces Applications images are running the agent version or managed image update released on or after January 16, 2024 to support IMDSv2 enforcement.
-        DisableIMDSV1: boolean
         -- The configuration for agent access on the image builder. If specified, agent access is enabled for the image builder.
         AgentAccessConfig: ImageBuilderAgentAccessConfig
     end
@@ -1627,6 +1632,7 @@ local record M
         EnableDefaultInternetAccess: boolean
         -- The name of the directory and organizational unit (OU) to use to join the image builder to a Microsoft Active Directory domain.
         DomainJoinInfo: DomainJoinInfo
+        -- The network details for the image builder.
         NetworkAccessConfiguration: NetworkAccessConfiguration
         -- The image builder errors.
         ImageBuilderErrors: {ResourceError}
@@ -1636,10 +1642,10 @@ local record M
         AccessEndpoints: {AccessEndpoint}
         -- The current configuration of the root volume for the image builder, including the storage size in GB.
         RootVolumeConfig: VolumeConfig
-        -- Indicates whether the image builder is using the latest WorkSpaces Applications agent version or not.
-        LatestAppstreamAgentVersion: string
         -- Indicates whether Instance Metadata Service Version 1 (IMDSv1) is disabled for the image builder.
         DisableIMDSV1: boolean
+        -- Indicates whether the image builder is using the latest WorkSpaces Applications agent version or not.
+        LatestAppstreamAgentVersion: string
         -- The agent access configuration of the image builder, if agent access is enabled.
         AgentAccessConfig: ImageBuilderAgentAccessConfig
     end
@@ -1794,6 +1800,8 @@ local record M
         AppstreamAgentVersion: string
         -- The permissions to provide to the destination AWS account for the specified image.
         ImagePermissions: ImagePermissions
+        -- The configuration of the root volume for the image, including the storage size in GB.
+        RootVolumeConfig: VolumeConfig
         -- Describes the errors that are returned when a new image can't be created.
         ImageErrors: {ResourceError}
         -- Indicates whether the image is using the latest WorkSpaces Applications agent version or not.
@@ -1810,21 +1818,34 @@ local record M
         DynamicAppProvidersEnabled: string
         -- Indicates whether the image is shared with another account ID.
         ImageSharedWithOthers: string
-        -- Indicates whether the image includes license-included applications.
-        ManagedSoftwareIncluded: boolean
         -- The type of the image. Images created through AMI import have type "custom", while WorkSpaces Applications provided images have type "native". Custom images support additional instance types including GeneralPurpose, MemoryOptimized, ComputeOptimized, and Accelerated instance families.
         ImageType: string
         -- The software metadata associated with the image.
         ImageSoftwareMetadata: ImageSoftwareMetadata
+        -- Indicates whether the image includes license-included applications.
+        ManagedSoftwareIncluded: boolean
     end
 
     record CreateImportedImageOutput
+        -- Information about the image.
         Image: Image
     end
 
     -- The exception that is thrown when a dry run operation is requested. This indicates that the validation checks have been performed successfully, but no actual resources were created or modified.
     record DryRunOperationException
         Message: string
+    end
+
+    enum NetworkOptimizerStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- Describes the network optimization configuration for a stack. When network optimization is enabled, WorkSpaces Applications automatically routes streaming traffic over the AWS global network if the connection can benefit. Traffic may be routed through other AWS Regions, including commercial and opt-in Regions.
+    -- If you don't specify a network optimization configuration for a stack, the AWS default applies. The AWS default is currently disabled.
+    record NetworkOptimizerConfiguration
+        -- Specifies whether network optimization is enabled for the stack. ENABLED corresponds to Always on in the console, and DISABLED corresponds to Always off.
+        Status: string
     end
 
     enum StorageConnectorAuthentication
@@ -1930,6 +1951,7 @@ local record M
         EmbedHostDomains: {string}
         -- The streaming protocol you want your stack to prefer. This can be UDP or TCP. Currently, UDP is only supported in the Windows native client.
         StreamingExperienceSettings: StreamingExperienceSettings
+        -- Configuration for bidirectional URL redirection between the streaming session and the local client. Use HostToClient to redirect URLs from the remote desktop to the local browser.
         ContentRedirection: ContentRedirection
         -- Configuration for WebAuthn redirection between the streaming session and the user's local device. Use ProcessCompatibilityList to specify which processes can use WebAuthn redirection on Windows fleets.
         WebAuthnRedirection: WebAuthnRedirection
@@ -1937,6 +1959,8 @@ local record M
         AgentAccessConfig: AgentAccessConfig
         -- Specifies whether users' cloud storage authentication persists across streaming sessions. When you specify FORCE_REAUTHENTICATION, WorkSpaces Applications removes the stored authentication for the stack's OneDrive and Google Drive connectors when a user's session ends. The user links their cloud storage again on their next session. The default is REUSE_CREDENTIALS.
         StorageConnectorAuthentication: string
+        -- The network optimization configuration for the stack. If you omit this parameter, the AWS default applies. The AWS default is currently disabled.
+        NetworkOptimizerConfiguration: NetworkOptimizerConfiguration
     end
 
     enum StackErrorCode
@@ -1990,6 +2014,8 @@ local record M
         AgentAccessConfig: AgentAccessConfig
         -- Indicates whether users' cloud storage authentication persists across streaming sessions. When this attribute is FORCE_REAUTHENTICATION, WorkSpaces Applications removes the stored authentication for the stack's OneDrive and Google Drive connectors when a user's session ends. The user links their cloud storage again on their next session. The default is REUSE_CREDENTIALS.
         StorageConnectorAuthentication: string
+        -- The network optimization configuration of the stack. This value is returned only if network optimization is configured for the stack. If it isn't returned, the AWS default applies.
+        NetworkOptimizerConfiguration: NetworkOptimizerConfiguration
     end
 
     record CreateStackOutput
@@ -2101,6 +2127,7 @@ local record M
     end
 
     record CreateUpdatedImageOutput
+        -- Information about the image.
         image: Image
         -- Indicates whether a new image can be created.
         canUpdateImage: boolean
@@ -3016,6 +3043,7 @@ local record M
     end
 
     record StartAppBlockBuilderOutput
+        -- The app block builder.
         AppBlockBuilder: AppBlockBuilder
     end
 
@@ -3055,6 +3083,7 @@ local record M
     end
 
     record StopAppBlockBuilderOutput
+        -- The app block builder.
         AppBlockBuilder: AppBlockBuilder
     end
 
@@ -3139,6 +3168,7 @@ local record M
     end
 
     record UpdateAppBlockBuilderOutput
+        -- The app block builder.
         AppBlockBuilder: AppBlockBuilder
     end
 
@@ -3164,6 +3194,7 @@ local record M
     end
 
     record UpdateApplicationOutput
+        -- The application.
         Application: Application
     end
 
@@ -3284,7 +3315,7 @@ local record M
         -- Specify a value between 600 and 432000.
         MaxUserDurationInSeconds: number
         -- The amount of time that a streaming session remains active after users disconnect. If users try to reconnect to the streaming session after a disconnection or network interruption within this time interval, they are connected to their previous session. Otherwise, they are connected to a new session with a new streaming instance.
-        -- Specify a value between 60 and 36000.
+        -- Specify a value between 60 and 432000.
         DisconnectTimeoutInSeconds: number
         -- Deletes the VPC association for the specified fleet.
         DeleteVpcConfig: boolean
@@ -3327,11 +3358,11 @@ local record M
         SessionScriptS3Location: S3Location
         -- The maximum number of user sessions on an instance. This only applies to multi-session fleets.
         MaxSessionsPerInstance: number
-        -- The updated configuration for the root volume of fleet instances. Note that volume size cannot be decreased below the image volume size.
-        RootVolumeConfig: VolumeConfig
         -- Set to true to disable Instance Metadata Service Version 1 (IMDSv1) and enforce IMDSv2. Set to false to enable both IMDSv1 and IMDSv2.
         -- Before disabling IMDSv1, ensure your WorkSpaces Applications images are running the agent version or managed image update released on or after January 16, 2024 to support IMDSv2 enforcement.
         DisableIMDSV1: boolean
+        -- The updated configuration for the root volume of fleet instances. Note that volume size cannot be decreased below the image volume size.
+        RootVolumeConfig: VolumeConfig
     end
 
     record UpdateFleetOutput
@@ -3385,8 +3416,9 @@ local record M
         "CONTENT_REDIRECTION"
         "WEB_AUTHN_REDIRECTION"
         "AGENT_ACCESS_CONFIG"
-        "STORAGE_CONNECTOR_AUTHENTICATION"
         "AGENT_ACCESS_CONFIG_KMS_KEY_ARN"
+        "STORAGE_CONNECTOR_AUTHENTICATION"
+        "NETWORK_OPTIMIZER_CONFIGURATION"
     end
 
     record UpdateStackInput
@@ -3416,6 +3448,7 @@ local record M
         EmbedHostDomains: {string}
         -- The streaming protocol you want your stack to prefer. This can be UDP or TCP. Currently, UDP is only supported in the Windows native client.
         StreamingExperienceSettings: StreamingExperienceSettings
+        -- Configuration for bidirectional URL redirection between the streaming session and the local client. Use HostToClient to redirect URLs from the remote desktop to the local browser.
         ContentRedirection: ContentRedirection
         -- Configuration for WebAuthn redirection between the streaming session and the user's local device. Use ProcessCompatibilityList to specify which processes can use WebAuthn redirection on Windows fleets. To remove WebAuthn redirection, use AttributesToDelete with the WEB_AUTHN_REDIRECTION value.
         WebAuthnRedirection: WebAuthnRedirection
@@ -3423,6 +3456,8 @@ local record M
         AgentAccessConfig: AgentAccessConfigForUpdate
         -- Specifies whether users' cloud storage authentication persists across streaming sessions. When you specify FORCE_REAUTHENTICATION, WorkSpaces Applications removes the stored authentication for the stack's OneDrive and Google Drive connectors when a user's session ends. The user links their cloud storage again on their next session. To clear this attribute, add STORAGE_CONNECTOR_AUTHENTICATION to AttributesToDelete.
         StorageConnectorAuthentication: string
+        -- The network optimization configuration for the stack. If you omit this parameter, the current configuration is unchanged. To return the stack to the AWS default, use AttributesToDelete with the NETWORK_OPTIMIZER_CONFIGURATION value.
+        NetworkOptimizerConfiguration: NetworkOptimizerConfiguration
     end
 
     record UpdateStackOutput

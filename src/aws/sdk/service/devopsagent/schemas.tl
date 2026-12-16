@@ -92,6 +92,12 @@ M.PagerDutyServicesList = schema.new({ type = "list", list_member = prelude.Stri
 
 M.TriggerFilterGroups = schema.new({ type = "list", list_member = M.TriggerFilterGroup })
 
+M.NotificationFilterPriorityList = schema.new({ type = "list", list_member = prelude.String })
+
+M.NotificationFilterAssociationIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.NotificationFilterTriageOutcomeList = schema.new({ type = "list", list_member = prelude.String })
+
 M.CustomHeaders = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.CustomHeaderNames = schema.new({ type = "list", list_member = prelude.String })
@@ -2003,6 +2009,54 @@ M.ServiceConfiguration = schema.new({
     },
 })
 
+M.NotificationFilter = schema.new({
+    id = id.from(_N, "NotificationFilter"),
+    type = "structure",
+    members = {
+        priorities = schema.new({
+            id = id.from(_N, "NotificationFilter", "priorities"),
+            type = "list",
+            name = "priorities",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        sourceAssociationIds = schema.new({
+            id = id.from(_N, "NotificationFilter", "sourceAssociationIds"),
+            type = "list",
+            name = "sourceAssociationIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        excludedTriageOutcomes = schema.new({
+            id = id.from(_N, "NotificationFilter", "excludedTriageOutcomes"),
+            type = "list",
+            name = "excludedTriageOutcomes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.NotificationPolicy = schema.new({
+    id = id.from(_N, "NotificationPolicy"),
+    type = "structure",
+    members = {
+        delivery = schema.new({
+            id = id.from(_N, "NotificationPolicy", "delivery"),
+            type = "string",
+            name = "delivery",
+            target_id = prelude.String.id,
+        }),
+        filter = schema.new({
+            id = id.from(_N, "NotificationPolicy", "filter"),
+            type = "structure",
+            name = "filter",
+            target_id = id.from(_N, "NotificationFilter"),
+            target = M.NotificationFilter,
+        }),
+    },
+})
+
 M.AssociateServiceInput = schema.new({
     id = id.from(_N, "AssociateServiceInput"),
     type = "structure",
@@ -2043,6 +2097,13 @@ M.AssociateServiceInput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = M.CapabilityConfiguration,
+        }),
+        notificationPolicy = schema.new({
+            id = id.from(_N, "AssociateServiceInput", "notificationPolicy"),
+            type = "structure",
+            name = "notificationPolicy",
+            target_id = id.from(_N, "NotificationPolicy"),
+            target = M.NotificationPolicy,
         }),
     },
 })
@@ -2121,6 +2182,13 @@ M.Association = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = M.CapabilityConfiguration,
+        }),
+        notificationPolicy = schema.new({
+            id = id.from(_N, "Association", "notificationPolicy"),
+            type = "structure",
+            name = "notificationPolicy",
+            target_id = id.from(_N, "NotificationPolicy"),
+            target = M.NotificationPolicy,
         }),
     },
 })
@@ -2636,6 +2704,13 @@ M.UpdateAssociationInput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = M.CapabilityConfiguration,
+        }),
+        notificationPolicy = schema.new({
+            id = id.from(_N, "UpdateAssociationInput", "notificationPolicy"),
+            type = "structure",
+            name = "notificationPolicy",
+            target_id = id.from(_N, "NotificationPolicy"),
+            target = M.NotificationPolicy,
         }),
     },
 })

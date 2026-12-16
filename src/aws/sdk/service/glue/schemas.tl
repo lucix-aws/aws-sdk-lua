@@ -3802,6 +3802,18 @@ M.DistributionData = schema.new({
             name = "DataType",
             target_id = prelude.String.id,
         }),
+        NullCount = schema.new({
+            id = id.from(_N, "DistributionData", "NullCount"),
+            type = "integer",
+            name = "NullCount",
+            target_id = prelude.Integer.id,
+        }),
+        TailCount = schema.new({
+            id = id.from(_N, "DistributionData", "TailCount"),
+            type = "integer",
+            name = "TailCount",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 

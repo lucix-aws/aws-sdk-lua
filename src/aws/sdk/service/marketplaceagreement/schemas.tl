@@ -88,6 +88,8 @@ M.GrantList = schema.new({ type = "list", list_member = M.GrantItem })
 
 M.PaymentRequestApprovalStrategyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.DiscountRuleList = schema.new({ type = "list", list_member = M.DiscountRule })
+
 M.DimensionList = schema.new({ type = "list", list_member = M.Dimension })
 
 M.BuyerAgreementApprovalPolicyRules = schema.new({ type = "list", list_member = M.BuyerAgreementApprovalPolicyRule })
@@ -98,7 +100,11 @@ M.BuyerAgreementApprovalPlanGroups = schema.new({ type = "list", list_member = M
 
 M.RateCardList = schema.new({ type = "list", list_member = M.RateCardItem })
 
+M.DimensionDiscountList = schema.new({ type = "list", list_member = M.DimensionDiscount })
+
 M.PaymentScheduleEntryList = schema.new({ type = "list", list_member = M.PaymentScheduleEntry })
+
+M.ProductList = schema.new({ type = "list", list_member = M.DiscountProduct })
 
 M.BuyerApprovers = schema.new({ type = "list", list_member = M.Approver })
 
@@ -681,6 +687,40 @@ M.ByolPricingTerm = schema.new({
     },
 })
 
+M.CommitmentTerm = schema.new({
+    id = id.from(_N, "CommitmentTerm"),
+    type = "structure",
+    members = {
+        type = schema.new({
+            id = id.from(_N, "CommitmentTerm", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        id = schema.new({
+            id = id.from(_N, "CommitmentTerm", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+        }),
+        totalAmount = schema.new({
+            id = id.from(_N, "CommitmentTerm", "totalAmount"),
+            type = "string",
+            name = "totalAmount",
+            target_id = prelude.String.id,
+        }),
+        currencyCode = schema.new({
+            id = id.from(_N, "CommitmentTerm", "currencyCode"),
+            type = "string",
+            name = "currencyCode",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.Dimension = schema.new({
     id = id.from(_N, "Dimension"),
     type = "structure",
@@ -885,6 +925,117 @@ M.ConfigurableUpfrontPricingTerm = schema.new({
             name = "configuration",
             target_id = id.from(_N, "ConfigurableUpfrontPricingTermConfiguration"),
             target = M.ConfigurableUpfrontPricingTermConfiguration,
+        }),
+    },
+})
+
+M.DiscountProduct = schema.new({
+    id = id.from(_N, "DiscountProduct"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "DiscountProduct", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DiscountAppliesTo = schema.new({
+    id = id.from(_N, "DiscountAppliesTo"),
+    type = "structure",
+    members = {
+        products = schema.new({
+            id = id.from(_N, "DiscountAppliesTo", "products"),
+            type = "list",
+            name = "products",
+            target_id = prelude.Document.id,
+            list_member = M.DiscountProduct,
+        }),
+    },
+})
+
+M.DimensionDiscount = schema.new({
+    id = id.from(_N, "DimensionDiscount"),
+    type = "structure",
+    members = {
+        dimensionKey = schema.new({
+            id = id.from(_N, "DimensionDiscount", "dimensionKey"),
+            type = "string",
+            name = "dimensionKey",
+            target_id = prelude.String.id,
+        }),
+        discountPercentage = schema.new({
+            id = id.from(_N, "DimensionDiscount", "discountPercentage"),
+            type = "string",
+            name = "discountPercentage",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DiscountRule = schema.new({
+    id = id.from(_N, "DiscountRule"),
+    type = "structure",
+    members = {
+        appliesTo = schema.new({
+            id = id.from(_N, "DiscountRule", "appliesTo"),
+            type = "structure",
+            name = "appliesTo",
+            target_id = id.from(_N, "DiscountAppliesTo"),
+            target = M.DiscountAppliesTo,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        dimensionDiscounts = schema.new({
+            id = id.from(_N, "DiscountRule", "dimensionDiscounts"),
+            type = "list",
+            name = "dimensionDiscounts",
+            target_id = prelude.Document.id,
+            list_member = M.DimensionDiscount,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        priceProtection = schema.new({
+            id = id.from(_N, "DiscountRule", "priceProtection"),
+            type = "string",
+            name = "priceProtection",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DiscountPricingTerm = schema.new({
+    id = id.from(_N, "DiscountPricingTerm"),
+    type = "structure",
+    members = {
+        type = schema.new({
+            id = id.from(_N, "DiscountPricingTerm", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        id = schema.new({
+            id = id.from(_N, "DiscountPricingTerm", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+        }),
+        discounts = schema.new({
+            id = id.from(_N, "DiscountPricingTerm", "discounts"),
+            type = "list",
+            name = "discounts",
+            target_id = prelude.Document.id,
+            list_member = M.DiscountRule,
         }),
     },
 })
@@ -1606,6 +1757,20 @@ M.AcceptedTerm = schema.new({
             name = "netPaymentTerm",
             target_id = id.from(_N, "NetPaymentTerm"),
             target = M.NetPaymentTerm,
+        }),
+        discountPricingTerm = schema.new({
+            id = id.from(_N, "AcceptedTerm", "discountPricingTerm"),
+            type = "structure",
+            name = "discountPricingTerm",
+            target_id = id.from(_N, "DiscountPricingTerm"),
+            target = M.DiscountPricingTerm,
+        }),
+        commitmentTerm = schema.new({
+            id = id.from(_N, "AcceptedTerm", "commitmentTerm"),
+            type = "structure",
+            name = "commitmentTerm",
+            target_id = id.from(_N, "CommitmentTerm"),
+            target = M.CommitmentTerm,
         }),
     },
 })
@@ -2432,6 +2597,12 @@ M.ProposalSummary = schema.new({
             name = "offerSetId",
             target_id = prelude.String.id,
         }),
+        principalOfferId = schema.new({
+            id = id.from(_N, "ProposalSummary", "principalOfferId"),
+            type = "string",
+            name = "principalOfferId",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -2567,6 +2738,20 @@ M.AgreementRequestTerm = schema.new({
             name = "netPaymentTerm",
             target_id = id.from(_N, "NetPaymentTerm"),
             target = M.NetPaymentTerm,
+        }),
+        discountPricingTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "discountPricingTerm"),
+            type = "structure",
+            name = "discountPricingTerm",
+            target_id = id.from(_N, "DiscountPricingTerm"),
+            target = M.DiscountPricingTerm,
+        }),
+        commitmentTerm = schema.new({
+            id = id.from(_N, "AgreementRequestTerm", "commitmentTerm"),
+            type = "structure",
+            name = "commitmentTerm",
+            target_id = id.from(_N, "CommitmentTerm"),
+            target = M.CommitmentTerm,
         }),
     },
 })

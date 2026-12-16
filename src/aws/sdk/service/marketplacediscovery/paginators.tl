@@ -22,6 +22,24 @@ function M.items_get_offer_terms(client, input)
     })
 end
 
+--- Returns a page iterator for getPrincipalOfferTerms.
+function M.pages_get_principal_offer_terms(client, input)
+    return paginator.pages(client, "getPrincipalOfferTerms", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "terms",
+    })
+end
+
+--- Returns an item iterator for getPrincipalOfferTerms.
+function M.items_get_principal_offer_terms(client, input)
+    return paginator.items(client, "getPrincipalOfferTerms", input, {
+        input_token = "nextToken",
+        output_token = "nextToken",
+        items = "terms",
+    })
+end
+
 --- Returns a page iterator for listFulfillmentOptions.
 function M.pages_list_fulfillment_options(client, input)
     return paginator.pages(client, "listFulfillmentOptions", input, {

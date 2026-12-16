@@ -13048,6 +13048,11 @@ local record M
         UpdatedAt: number
     end
 
+    enum SecurityHubPlan
+        "SECURITYHUB"
+        "SECURITYHUB_ESSENTIALS"
+    end
+
     record DescribeSecurityHubV2Output
         -- The ARN of the service resource.
         HubV2Arn: string
@@ -13055,6 +13060,11 @@ local record M
         SubscribedAt: string
         -- A map of opt-in features and their current status and metadata for the account in the current Region.
         Features: {string : FeatureDetail}
+        -- The Security Hub plan for the account in the current Amazon Web Services Region. Valid values are the following:
+        -- SECURITYHUB - The standard Security Hub plan.
+        -- SECURITYHUB_ESSENTIALS - The Security Hub Essentials plan, which includes opt-in capabilities you can use, such as network scanning (NETWORK_SCANNING), that aren't available with the SECURITYHUB plan.
+        -- After a call to UpdateSecurityHubV2, this value can take a short time to show the new plan.
+        SecurityHubPlan: string
     end
 
     record DescribeStandardsInput
@@ -13295,6 +13305,12 @@ local record M
     record EnableSecurityHubV2Input
         -- The tags to add to the hub V2 resource when you enable Security Hub.
         Tags: {string : string}
+        -- The Security Hub plan to enable for the account in the current Amazon Web Services Region. Valid values are the following:
+        -- SECURITYHUB - The standard Security Hub plan.
+        -- SECURITYHUB_ESSENTIALS - The Security Hub Essentials plan, which includes opt-in capabilities you can use, such as network scanning (NETWORK_SCANNING), that aren't available with the SECURITYHUB plan.
+        -- If you omit this parameter, the default is SECURITYHUB_ESSENTIALS.
+        -- If Security Hub is already enabled with a different plan, the request fails with a ConflictException. To change the plan of an enabled account, use UpdateSecurityHubV2. If an organization policy sets a plan for the account in the current Amazon Web Services Region, the plan that you specify must match it.
+        SecurityHubPlan: string
     end
 
     record EnableSecurityHubV2Output
@@ -15695,6 +15711,18 @@ local record M
     end
 
     record UpdateSecurityHubConfigurationOutput
+    end
+
+    record UpdateSecurityHubV2Input
+        -- The Security Hub plan to use for the account in the current Amazon Web Services Region. Valid values are the following:
+        -- SECURITYHUB - The standard Security Hub plan.
+        -- SECURITYHUB_ESSENTIALS - The Security Hub Essentials plan, which includes opt-in capabilities you can use, such as network scanning (NETWORK_SCANNING), that aren't available with the SECURITYHUB plan.
+        SecurityHubPlan: string
+    end
+
+    record UpdateSecurityHubV2Output
+        -- The ARN of the service resource.
+        HubV2Arn: string
     end
 
     record UpdateStandardsControlInput

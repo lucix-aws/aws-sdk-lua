@@ -3146,8 +3146,7 @@ local record M
         requestBody: string
     end
 
-    -- PayPal token request. Takes no parameters. The service mints a short-lived OAuth2 bearer from
-    -- the credential provider's PayPal client ID and client secret.
+    -- PayPal token request parameters. This structure has no members. Set it to request a short-lived PayPal OAuth 2.0 access token, which the service creates from the client ID and client secret that the payment credential provider stores.
     record PayPalTokenRequestInput
     end
 
@@ -3163,15 +3162,7 @@ local record M
         includeAuthorizationSignature: boolean
     end
 
-    -- Stripe token request. Intentionally empty: the vend takes no parameters.
-    -- The member exists because paymentTokenRequest is @required and a union needs exactly one member
-    -- set, so a Stripe caller has to select this one. Nothing about the request varies the result.
-    -- No requestPath: unlike Coinbase and Privy, Stripe is a bearer partner, so the declared path
-    -- cannot constrain anything. A signature is valid only over the call it was computed for; a
-    -- restricted key is not, and the caller can send it to any path Stripe accepts. What limits a
-    -- restricted key is the scope the merchant set on it in the Stripe Dashboard.
-    -- No requestHost: there is a single Stripe host, api.stripe.com, in live and test mode alike, and
-    -- the mode comes from the key rather than from the caller.
+    -- Stripe token request parameters. This structure has no members. Set it to request the Stripe restricted key that the payment credential provider stores. A Stripe restricted key can access only the resources that the merchant granted it in the Stripe Dashboard.
     record StripeTokenRequestInput
     end
 
@@ -3181,9 +3172,9 @@ local record M
         coinbaseCdpTokenRequest: CoinbaseCdpTokenRequestInput
         -- The Stripe Privy token request.
         stripePrivyTokenRequest: StripePrivyTokenRequestInput
-        -- Request for the Stripe restricted key that the credential provider stores.
+        -- The Stripe token request. Returns the Stripe restricted key that the payment credential provider stores.
         stripeTokenRequest: StripeTokenRequestInput
-        -- Request for a short-lived PayPal OAuth2 access token.
+        -- The PayPal token request. Returns a short-lived PayPal OAuth 2.0 access token.
         payPalTokenRequest: PayPalTokenRequestInput
     end
 
@@ -3209,18 +3200,15 @@ local record M
         "SANDBOX"
     end
 
-    -- PayPal token response carrying the short-lived OAuth2 bearer and the environment it is valid in.
+    -- PayPal token response, containing a short-lived OAuth 2.0 access token and the PayPal environment that the token is valid in.
     record PayPalTokenResponseOutput
-        -- Bearer credential for the Authorization header. A short-lived OAuth2 access token minted
-        -- from the merchant's clientId/clientSecret. The caller applies it as
-        -- `Authorization: Bearer `.
+        -- A short-lived PayPal OAuth 2.0 access token, created from the client ID and client secret that the payment credential provider stores. Send it in the Authorization header of PayPal API requests as a bearer token.
         bearerToken: string
-        -- Unix timestamp (seconds) when the bearer token expires.
+        -- The time when the access token expires, as a Unix timestamp in seconds.
         tokenExpiry: number
-        -- Space-delimited OAuth2 scopes granted to the token, when PayPal returns them.
+        -- The OAuth 2.0 scopes granted to the access token, separated by spaces. Returned when PayPal provides them.
         scope: string
-        -- The provider's PayPal environment. The bearer is valid only against this environment's API:
-        -- https://api-m.paypal.com for LIVE, https://api-m.sandbox.paypal.com for SANDBOX.
+        -- The PayPal environment that the access token is valid in. Use the token only with that environment's API. Valid values: LIVE - The PayPal live environment (https://api-m.paypal.com). SANDBOX - The PayPal sandbox environment (https://api-m.sandbox.paypal.com).
         environment: string
     end
 
@@ -3236,17 +3224,11 @@ local record M
         basicAuthToken: string
     end
 
-    -- Stripe token response carrying the bearer credential for the Authorization header.
-    -- One member, because that is all a bearer partner needs. A MANUAL restricted key does not expire
-    -- and only the merchant can revoke it, so there is no expiry to report. Task 06's QUICK_CREATE
-    -- tokens do expire; adding an optional expiry member then is additive and breaks no client.
+    -- Stripe token response, containing the restricted key and, when the payment credential provider stores one, the publishable key.
     record StripeTokenResponseOutput
-        -- Bearer credential for the Authorization header. A merchant-created restricted key
-        -- (rk_live_* or rk_test_*) for a MANUAL connector. The caller applies it as
-        -- `Authorization: Bearer `.
+        -- The Stripe restricted key that the payment credential provider stores, with the rk_live_ or rk_test_ prefix. Send it in the Authorization header of Stripe API requests as a bearer token.
         bearerToken: string
-        -- Stripe publishable key (pk_live_* or pk_test_*). Present only when one is stored on the
-        -- provider. Public by design, so the caller returns it to the browser for the Payment Element.
+        -- The Stripe publishable key, with the pk_live_ or pk_test_ prefix. Returned only when the payment credential provider stores one. A publishable key is meant for browser code, such as the Stripe Payment Element.
         publishableKey: string
     end
 
@@ -3256,9 +3238,9 @@ local record M
         coinbaseCdpTokenResponse: CoinbaseCdpTokenResponseOutput
         -- The Stripe Privy token response.
         stripePrivyTokenResponse: StripePrivyTokenResponseOutput
-        -- The Stripe restricted key that the credential provider stores.
+        -- The Stripe token response, containing the Stripe restricted key.
         stripeTokenResponse: StripeTokenResponseOutput
-        -- The short-lived PayPal OAuth2 access token and the environment it is valid in.
+        -- The PayPal token response, containing a short-lived OAuth 2.0 access token and its PayPal environment.
         payPalTokenResponse: PayPalTokenResponseOutput
     end
 
@@ -3729,6 +3711,8 @@ local record M
         grantType: string
         -- The default return URL for the OAuth 2.0 authorization flow.
         defaultReturnUrl: string
+        -- Scope discovery is not supported for outbound authentication from a harness to an AgentCore Gateway.
+        enableScopeDiscovery: boolean
     end
 
     -- Authentication method for calling a Gateway.
@@ -3737,7 +3721,7 @@ local record M
         awsIam: Unit
         -- No authentication.
         none: Unit
-        -- OAuth 2.0 authentication via AgentCore Identity. The AUTHORIZATION_CODE grant type is not supported for outbound authentication from a harness to an AgentCore Gateway, even when defaultReturnUrl is specified.
+        -- OAuth 2.0 authentication via AgentCore Identity. The AUTHORIZATION_CODE grant type is not supported for outbound authentication from a harness to an AgentCore Gateway, even when defaultReturnUrl is specified. Scope discovery (enableScopeDiscovery) is not supported for outbound authentication from a harness to an AgentCore Gateway.
         oauth: OAuthCredentialProvider
     end
 
@@ -5115,7 +5099,7 @@ local record M
         nextToken: string
     end
 
-    -- Request structure for authorizing a payment intent
+    -- Request structure for authorizing a payment intent.
     record AuthorizePaymentIntentInput
         -- The user ID associated with this payment intent.
         userId: string
@@ -5123,12 +5107,11 @@ local record M
         agentName: string
         -- The ARN of the payment manager that owns this payment intent.
         paymentManagerArn: string
-        -- The ID of the payment intent to authorize (must be in INITIATED status).
+        -- The ID of the payment intent to authorize. The payment intent must be in the INITIATED status.
         paymentIntentId: string
-        -- Optional callback result returned by the payment partner after browser interaction.
-        -- Stripe and PayPal do not require it in the current flow; Amazon Pay uses it.
+        -- The result that the payment provider returns after the buyer completes the provider's checkout. The content depends on the payment provider: Amazon Pay - Required. The Amazon Pay checkout session ID. PayPal - Not required. Stripe - Not required. The buyer confirms the payment in the browser.
         partnerCallbackResult: string
-        -- Idempotency token to ensure request uniqueness.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
     end
 
@@ -5137,13 +5120,11 @@ local record M
         "EUR"
     end
 
-    -- Money amount with currency for payment intents, captures, and the mandates and buyer
-    -- approvals that bind to them. Separate from `Amount`, which payment sessions use, so the
-    -- currencies supported for traditional commerce can grow without widening session budgets.
+    -- A monetary amount and its currency, for a payment intent or a capture.
     record PaymentIntentAmount
         -- The numeric value of the amount.
         value: string
-        -- The currency code for this amount.
+        -- The currency of the amount. Valid values: USD - US dollar. EUR - Euro.
         currency: string
     end
 
@@ -5153,20 +5134,19 @@ local record M
         "FAILED"
     end
 
-    -- A capture of previously-authorized funds against a payment intent.
-    -- Created by CapturePaymentIntent (FUTURE) or at Authorize (INSTANT).
+    -- A capture of funds for a payment intent. CapturePaymentIntent creates a capture, and so does AuthorizePaymentIntent for the INSTANT capture strategy.
     record Capture
-        -- The AgentCore identifier for this capture.
+        -- The ID of the capture.
         captureId: string
         -- The amount captured.
         captureAmount: PaymentIntentAmount
-        -- The status of this capture.
+        -- The status of the capture. Valid values: CAPTURE_PENDING - The payment provider accepted the capture but hasn't confirmed it yet, for example a PayPal capture with the status PENDING or an Amazon Pay capture with the status Pending. A pending capture isn't counted in the payment intent's capturedAmount until it settles. CAPTURED - The funds were captured. FAILED - The capture failed.
         status: string
-        -- The provider capture reference (Stripe the pi/charge, PayPal/Amazon Pay capture id).
+        -- The payment provider's reference for the capture, such as the Stripe PaymentIntent or charge ID, or the PayPal or Amazon Pay capture ID.
         partnerCaptureReference: string
-        -- The timestamp when this capture was created.
+        -- The time when the capture was created.
         createdAt: number
-        -- The timestamp when this capture was last updated.
+        -- The time when the capture was last updated.
         updatedAt: number
     end
 
@@ -5184,8 +5164,7 @@ local record M
         "SETUP"
     end
 
-    -- The non-item parts of a payment intent's total. Each amount is optional, must be zero or
-    -- more, and must be in the same currency as `totalAmount`.
+    -- The parts of a payment intent's total that aren't line items. Each amount is optional, must be zero or more, and must be in the same currency as totalAmount.
     record PaymentIntentAmountBreakdown
         -- The shipping charge for the order.
         shipping: PaymentIntentAmount
@@ -5200,50 +5179,39 @@ local record M
         "UPTO"
     end
 
-    -- A line item in a payment intent
+    -- A line item in a payment intent.
     record PaymentLineItem
-        -- The SKU identifier for this line item.
+        -- The SKU of this line item.
         sku: string
-        -- The quantity of this line item. Defaults to 1 if not specified.
+        -- The quantity of this line item. Must be at least 1.
         quantity: number
-        -- The unit price of one item. The line total is `amount` × `quantity`.
+        -- The unit price of one item. The line total is amount × quantity.
         amount: PaymentIntentAmount
     end
 
-    -- A merchant (payee) that receives the payment. Copied into the Payment Mandate `payee`
-    -- from trusted server state when the buyer confirms; the agent does not supply it at
-    -- authorization.
+    -- The merchant (payee) that receives a payment.
     record Merchant
-        -- The merchant name. The widget shows it to the buyer on the Trusted Surface.
+        -- The name of the merchant. The buyer approval widget shows it to the buyer.
         name: string
-        -- The optional website URL. The widget shows it so the buyer can confirm the payee.
+        -- The website URL of the merchant. The buyer approval widget shows it so that the buyer can confirm who they are paying.
         website: string
     end
 
-    -- Checkout details for a payment intent
+    -- The checkout details for a payment intent.
     record PaymentIntentCheckoutDetails
-        -- The line items included in this payment intent. When present, the service requires
-        -- the sum of `amount` × `quantity` across them, plus `amountBreakdown.shipping` and
-        -- `amountBreakdown.tax`, minus `amountBreakdown.discount`, to equal `totalAmount`, or,
-        -- for a SETUP intent whose `totalAmount` is an UPTO ceiling, not to exceed it.
+        -- The line items in this payment intent. When you provide line items, the sum of amount × quantity across them, plus amountBreakdown.shipping and amountBreakdown.tax, minus amountBreakdown.discount, must equal totalAmount. For a payment intent that uses the UPTO amount mode, where totalAmount is a maximum, the sum must not exceed it.
         lineItems: {PaymentLineItem}
-        -- The total amount for this payment intent.
+        -- The total amount of this payment intent.
         totalAmount: PaymentIntentAmount
-        -- The shipping, tax and discount that make up `totalAmount` alongside the line items.
-        -- Optional; absent means none of them apply.
+        -- The shipping, tax, and discount that make up totalAmount together with the line items. If you omit it, none of them apply.
         amountBreakdown: PaymentIntentAmountBreakdown
-        -- How to interpret totalAmount. EXACT (default) charges totalAmount exactly. UPTO treats
-        -- totalAmount as a ceiling for the save-and-reuse flow: off-session charges accumulate up to it,
-        -- and the service rejects any charge that would take the total above it. Optional; absent means
-        -- EXACT, so existing callers are unaffected.
+        -- How the service interprets totalAmount. If you omit it, the default is EXACT. Valid values: EXACT - Charges exactly the total amount. This is the default, for a purchase that the buyer completes now. UPTO - Treats the total amount as a maximum. Off-session charges can add up to this amount, and the service rejects any charge that would take the total above it. Use it with the SETUP capture strategy.
         amountMode: string
-        -- The URL to redirect to after payment selection.
+        -- The URL to redirect the buyer to after they select a payment method.
         returnUrl: string
-        -- The merchant's reference identifier. The service sends it to the payment provider. Optional.
+        -- Your reference for this payment intent, such as an order number. The service sends it to the payment provider.
         referenceId: string
-        -- The merchant (payee) that receives this payment. The service copies it into the
-        -- Payment Mandate `payee` when the buyer confirms, so the payee is trusted server
-        -- state — the agent does not supply it at authorization.
+        -- The merchant (payee) that receives this payment. The service records the merchant when the buyer approves the payment intent, so the agent doesn't provide it at authorization.
         merchant: Merchant
     end
 
@@ -5262,53 +5230,49 @@ local record M
         "PAYMENT_DECLINED"
     end
 
-    -- Represents a payment intent
+    -- A payment intent, which represents a buyer's intention to pay a merchant.
     record PaymentIntent
-        -- The unique identifier for this payment intent.
+        -- The ID of the payment intent.
         paymentIntentId: string
         -- The ARN of the payment manager that owns this payment intent.
         paymentManagerArn: string
-        -- The immutable version represented by this response.
+        -- The version of the payment intent that this response represents. Buyer approval applies to a specific version.
         version: number
-        -- Buyer Approval state for the current PaymentIntent version.
+        -- The buyer approval status of the current version of the payment intent. Valid values: BUYER_APPROVAL_REQUIRED - The buyer hasn't started approving the current version of the payment intent. BUYER_APPROVAL_IN_PROGRESS - The buyer opened the buyer approval URL and hasn't decided yet. BUYER_APPROVAL_CONFIRMED - The buyer approved the current version of the payment intent. BUYER_APPROVAL_REJECTED - The buyer declined the current version of the payment intent. BUYER_APPROVAL_EXPIRED - The buyer approval expired before the buyer decided.
         buyerApprovalStatus: string
-        -- The single connector selected when this payment intent was created.
+        -- The ID of the payment connector that you specified when you created the payment intent.
         paymentConnectorId: string
         -- The checkout details for this payment intent.
         checkoutDetails: PaymentIntentCheckoutDetails
-        -- The current status of this payment intent.
+        -- The status of the payment intent. Valid values: CREATED - The payment intent was created. INITIATED - The payment intent was initiated with the payment provider. AUTHORIZED - The funds are authorized (held) but not yet captured. Applies to the FUTURE capture strategy. PARTIALLY_CAPTURED - Part of the authorized funds was captured, and more captures can follow. For the SETUP capture strategy, part of the total amount was charged off-session, and more charges can follow until the total amount is reached. CAPTURED - The funds were captured. FAILED - The payment failed, for example because it was declined, the authorization expired, or a terminal error occurred. CANCELLED - The payment intent was cancelled before authorization, or its authorization was voided. SAVE_PENDING - For the SETUP capture strategy, the Stripe-hosted setup Checkout Session was created and is waiting for the buyer to save a payment method. SAVED - For the SETUP capture strategy, a payment method was saved and can be charged off-session. SAVE_FAILED - For the SETUP capture strategy, the buyer abandoned or failed to save a payment method. This status is terminal. REAUTH_REQUIRED - For the SETUP capture strategy, the first off-session charge requires the buyer to authenticate again. This status is terminal. A later charge that requires authentication fails without changing a PARTIALLY_CAPTURED payment intent. PAYMENT_DECLINED - For the SETUP capture strategy, the first off-session charge against the saved payment method was declined. This status is terminal. A later declined charge fails without changing a PARTIALLY_CAPTURED payment intent.
         status: string
-        -- The capture timing strategy for this intent (INSTANT | FUTURE). Set at CreatePaymentIntent.
+        -- When the funds are captured. You set it when you create the payment intent. Valid values: INSTANT - Captures the funds when the payment intent is authorized. FUTURE - Holds the funds when the payment intent is authorized, so that you can capture them later with CapturePaymentIntent. SETUP - Saves a payment method without charging it. The service starts a Stripe-hosted Checkout Session in setup mode. Later CapturePaymentIntent calls charge the saved payment method off-session, one or more times, until the charges reach the total amount. Use it with the UPTO amount mode. Supported for Stripe payment connectors only.
         captureStrategy: string
-        -- The amount held at Authorize (for FUTURE); normally equal to checkoutDetails.totalAmount.
+        -- The amount held at authorization, for the FUTURE capture strategy. It is normally equal to checkoutDetails.totalAmount.
         authorizedAmount: PaymentIntentAmount
-        -- The cumulative amount captured across all captures (aggregate roll-up).
+        -- The total amount captured across all captures.
         capturedAmount: PaymentIntentAmount
-        -- The PSP session reference created by InitiatePaymentIntent.
+        -- The payment provider's reference for the payment session that InitiatePaymentIntent created.
         partnerIntentReference: string
-        -- The provider authorization reference produced at Authorize (Stripe pi_, PayPal authorization_id,
-        -- Amazon Pay chargeId). Consumed by CapturePaymentIntent and CancelPaymentIntent.
+        -- The payment provider's authorization reference, such as the Stripe PaymentIntent ID, the PayPal authorization ID, or the Amazon Pay charge ID. It is used to capture or cancel the payment intent.
         partnerAuthorizationReference: string
-        -- The captures created against this intent (populated on Get). Empty until first capture.
+        -- The captures of this payment intent, returned by GetPaymentIntent. The list is empty until the first capture.
         captures: {Capture}
-        -- The timestamp when this payment intent was created.
+        -- The time when the payment intent was created.
         createdAt: number
-        -- The timestamp when this payment intent was last updated.
+        -- The time when the payment intent was last updated.
         updatedAt: number
     end
 
-    -- Response structure for authorizing a payment intent
+    -- Response structure for authorizing a payment intent.
     record AuthorizePaymentIntentOutput
-        -- The updated payment intent (status AUTHORIZED for FUTURE, CAPTURED for INSTANT). For INSTANT,
-        -- if the provider accepted the capture but has not settled it (capture status CAPTURE_PENDING),
-        -- the intent stays INITIATED; call AuthorizePaymentIntent again to refresh it.
-        -- Its partnerAuthorizationReference carries the provider authorization reference.
+        -- The updated payment intent. Its status is AUTHORIZED for the FUTURE capture strategy and CAPTURED for the INSTANT capture strategy. Its partnerAuthorizationReference contains the payment provider's authorization reference. For the INSTANT capture strategy, if the payment provider accepted the capture but hasn't settled it (capture status CAPTURE_PENDING), the payment intent stays INITIATED. Call AuthorizePaymentIntent again to refresh it.
         paymentIntent: PaymentIntent
-        -- The capture created when captureStrategy=INSTANT (funds captured at authorization).
+        -- The capture created at authorization, for the INSTANT capture strategy.
         capture: Capture
     end
 
-    -- Request structure for cancelling a payment intent
+    -- Request structure for cancelling a payment intent.
     record CancelPaymentIntentInput
         -- The user ID associated with this payment intent.
         userId: string
@@ -5318,17 +5282,17 @@ local record M
         paymentManagerArn: string
         -- The ID of the payment intent to cancel.
         paymentIntentId: string
-        -- Idempotency token to ensure request uniqueness.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
     end
 
-    -- Response structure for cancelling a payment intent
+    -- Response structure for cancelling a payment intent.
     record CancelPaymentIntentOutput
-        -- The updated payment intent (status CANCELLED).
+        -- The updated payment intent, with the status CANCELLED.
         paymentIntent: PaymentIntent
     end
 
-    -- Request structure for capturing a payment intent
+    -- Request structure for capturing a payment intent.
     record CapturePaymentIntentInput
         -- The user ID associated with this payment intent.
         userId: string
@@ -5336,27 +5300,23 @@ local record M
         agentName: string
         -- The ARN of the payment manager that owns this payment intent.
         paymentManagerArn: string
-        -- The ID of the payment intent to capture (must be in AUTHORIZED or PARTIALLY_CAPTURED status).
+        -- The ID of the payment intent to capture. The payment intent must be in the AUTHORIZED or PARTIALLY_CAPTURED status, or, for the SETUP capture strategy, in the SAVED status.
         paymentIntentId: string
-        -- The amount to capture. Omit to capture the remaining authorized amount.
+        -- The amount to capture. If you omit it, the service captures the remaining authorized amount, or, for the SETUP capture strategy, charges the rest of the total amount.
         captureAmount: PaymentIntentAmount
-        -- Idempotency token identifying this capture. AWS SDKs and the CLI generate one automatically.
-        -- An intent can be captured more than once (partial captures), so the service cannot tell a
-        -- retry from a new capture on its own: the token is what makes them distinguishable. Reuse the
-        -- same clientToken when retrying the same capture (the original result is returned and the
-        -- provider is not charged again); a new clientToken always requests a new capture.
+        -- A unique, case-sensitive identifier for this capture. The Amazon Web Services SDKs and the Amazon Web Services CLI generate one automatically. Because you can capture a payment intent more than once, the token is what distinguishes a retry from a new capture. To retry a capture, use the same clientToken: the original result is returned, and the payment provider doesn't charge the buyer again. A new clientToken always requests a new capture.
         clientToken: string
     end
 
-    -- Response structure for capturing a payment intent
+    -- Response structure for capturing a payment intent.
     record CapturePaymentIntentOutput
-        -- The updated payment intent (status CAPTURED or PARTIALLY_CAPTURED; capturedAmount rolled up).
+        -- The updated payment intent, with the status CAPTURED or PARTIALLY_CAPTURED and the updated capturedAmount.
         paymentIntent: PaymentIntent
         -- The capture that was created.
         capture: Capture
     end
 
-    -- Request structure for creating a Buyer Approval URL.
+    -- Request structure for creating a buyer approval URL.
     record CreateBuyerApprovalUrlInput
         -- The user ID associated with this payment intent.
         userId: string
@@ -5364,27 +5324,27 @@ local record M
         agentName: string
         -- The ARN of the payment manager that owns this payment intent.
         paymentManagerArn: string
-        -- The ID of the payment intent whose current version requires approval.
+        -- The ID of the payment intent whose current version the buyer approves.
         paymentIntentId: string
-        -- The exact origin that is permitted to embed the Buyer Approval widget.
+        -- The exact origin of the web page that is permitted to embed the buyer approval widget.
         parentOrigin: string
-        -- Idempotency token used to replay the original created URL response.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. A retry with the same token returns the original URL.
         clientToken: string
     end
 
-    -- Response structure containing the opaque Buyer Approval URL.
+    -- Response structure for creating a buyer approval URL.
     record CreateBuyerApprovalUrlOutput
-        -- The ID of the payment intent the buyer approval URL is for.
+        -- The ID of the payment intent that the buyer approval URL is for.
         paymentIntentId: string
         -- The version of the payment intent that the buyer approves through this URL.
         paymentIntentVersion: number
         -- The URL that opens buyer approval for the payment intent.
         buyerApprovalUrl: string
-        -- Deadline for the first redemption of this URL.
+        -- The time by which the URL must first be opened.
         expiresAt: number
     end
 
-    -- Request structure for creating a payment intent
+    -- Request structure for creating a payment intent.
     record CreatePaymentIntentInput
         -- The user ID associated with this payment intent.
         userId: string
@@ -5392,23 +5352,23 @@ local record M
         agentName: string
         -- The ARN of the payment manager that owns this payment intent.
         paymentManagerArn: string
-        -- The connector used for this payment intent.
+        -- The ID of the payment connector that processes this payment intent.
         paymentConnectorId: string
-        -- The checkout details for this payment intent including line items and total amount.
+        -- The checkout details for this payment intent, including the line items and the total amount.
         checkoutDetails: PaymentIntentCheckoutDetails
-        -- The capture timing strategy (INSTANT | FUTURE).
+        -- When the funds are captured. Valid values: INSTANT - Captures the funds when the payment intent is authorized. FUTURE - Holds the funds when the payment intent is authorized, so that you can capture them later with CapturePaymentIntent. SETUP - Saves a payment method without charging it. The service starts a Stripe-hosted Checkout Session in setup mode. Later CapturePaymentIntent calls charge the saved payment method off-session, one or more times, until the charges reach the total amount. Use it with the UPTO amount mode. Supported for Stripe payment connectors only.
         captureStrategy: string
-        -- Idempotency token to ensure request uniqueness.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
     end
 
-    -- Response structure for creating a payment intent
+    -- Response structure for creating a payment intent.
     record CreatePaymentIntentOutput
         -- The payment intent that you created.
         paymentIntent: PaymentIntent
     end
 
-    -- Request structure for getting a payment intent
+    -- Request structure for getting a payment intent.
     record GetPaymentIntentInput
         -- The user ID associated with this payment intent.
         userId: string
@@ -5416,17 +5376,17 @@ local record M
         agentName: string
         -- The ARN of the payment manager that owns this payment intent.
         paymentManagerArn: string
-        -- The ID of the payment intent to retrieve.
+        -- The ID of the payment intent to get.
         paymentIntentId: string
     end
 
-    -- Response structure for getting a payment intent
+    -- Response structure for getting a payment intent.
     record GetPaymentIntentOutput
         -- The requested payment intent.
         paymentIntent: PaymentIntent
     end
 
-    -- Request structure for initiating a payment intent with a connector
+    -- Request structure for initiating a payment intent.
     record InitiatePaymentIntentInput
         -- The user ID associated with this payment intent.
         userId: string
@@ -5436,24 +5396,21 @@ local record M
         paymentManagerArn: string
         -- The ID of the payment intent to initiate.
         paymentIntentId: string
-        -- Idempotency token to ensure request uniqueness.
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         clientToken: string
     end
 
-    -- Response structure for initiating a payment intent
+    -- Response structure for initiating a payment intent.
     record InitiatePaymentIntentOutput
         -- The ARN of the payment manager.
         paymentManagerArn: string
-        -- The ID of the payment connector that was initiated.
+        -- The ID of the payment connector that the payment intent was initiated with.
         paymentConnectorId: string
         -- The ID of the payment intent that was initiated.
         paymentIntentId: string
-        -- The partner reference identifier needed for frontend rendering.
+        -- The payment provider's reference for the payment session, which your checkout page uses to show the provider's payment experience.
         partnerIntentReference: string
-        -- Partner intent data needed for frontend rendering (stringified JSON or encrypted string).
-        -- For the SETUP capture strategy (save-and-reuse), this carries the Stripe-hosted Checkout
-        -- Session URL the buyer opens to save a payment method with no charge — the setup Checkout
-        -- Session is created here, during InitiatePaymentIntent, not at CreatePaymentIntent.
+        -- The data that your checkout page needs to show the payment provider's payment experience. For the SETUP capture strategy, this contains the URL of the Stripe-hosted Checkout Session where the buyer saves a payment method without being charged. InitiatePaymentIntent creates this Checkout Session; CreatePaymentIntent doesn't.
         partnerIntentData: any
     end
 

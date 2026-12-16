@@ -1454,6 +1454,129 @@ local record M
         LastModifiedDate: OfferSetLastModifiedDateFilter
     end
 
+    enum PrincipalOfferAcceptanceStrategyString
+        "AutoAcceptance"
+    end
+
+    -- Allows filtering on the AcceptanceStrategy of a principal offer.
+    record PrincipalOfferAcceptanceStrategyFilter
+        -- Allows filtering on the AcceptanceStrategy of a principal offer with list input.
+        ValueList: {string}
+    end
+
+    -- Allows filtering on the AvailabilityEndDate of a principal offer with date range as input.
+    record PrincipalOfferAvailabilityEndDateFilterDateRange
+        -- Allows filtering on the AvailabilityEndDate of a principal offer after a date.
+        AfterValue: string
+        -- Allows filtering on the AvailabilityEndDate of a principal offer before a date.
+        BeforeValue: string
+    end
+
+    -- Allows filtering on the AvailabilityEndDate of a principal offer.
+    record PrincipalOfferAvailabilityEndDateFilter
+        -- Allows filtering on the AvailabilityEndDate of a principal offer with date range as input.
+        DateRange: PrincipalOfferAvailabilityEndDateFilterDateRange
+    end
+
+    -- Allows filtering on the BuyerAccounts of a principal offer.
+    record PrincipalOfferBuyerAccountsFilter
+        -- Allows filtering on the BuyerAccounts of a principal offer with wild card input.
+        WildCardValue: string
+    end
+
+    -- Allows filtering on the entity id of a principal offer.
+    record PrincipalOfferEntityIdFilter
+        -- Allows filtering on entity id of a principal offer with list input.
+        ValueList: {string}
+    end
+
+    -- Allows filtering on the LastModifiedDate of a principal offer with date range as input.
+    record PrincipalOfferLastModifiedDateFilterDateRange
+        -- Allows filtering on the LastModifiedDate of a principal offer after a date.
+        AfterValue: string
+        -- Allows filtering on the LastModifiedDate of a principal offer before a date.
+        BeforeValue: string
+    end
+
+    -- Allows filtering on the LastModifiedDate of a principal offer.
+    record PrincipalOfferLastModifiedDateFilter
+        -- Allows filtering on the LastModifiedDate of a principal offer with date range as input.
+        DateRange: PrincipalOfferLastModifiedDateFilterDateRange
+    end
+
+    -- Allows filtering on the Name of a principal offer.
+    record PrincipalOfferNameFilter
+        -- Allows filtering on the Name of a principal offer with list input.
+        ValueList: {string}
+        -- Allows filtering on the Name of a principal offer with wild card input.
+        WildCardValue: string
+    end
+
+    -- Allows filtering on the ReleaseDate of a principal offer with date range as input.
+    record PrincipalOfferReleaseDateFilterDateRange
+        -- Allows filtering on the ReleaseDate of principal offers after a date.
+        AfterValue: string
+        -- Allows filtering on the ReleaseDate of principal offers before a date.
+        BeforeValue: string
+    end
+
+    -- Allows filtering on the ReleaseDate of a principal offer.
+    record PrincipalOfferReleaseDateFilter
+        -- Allows filtering on the ReleaseDate of a principal offer with date range as input.
+        DateRange: PrincipalOfferReleaseDateFilterDateRange
+    end
+
+    enum PrincipalOfferStateString
+        "Draft"
+        "Released"
+    end
+
+    -- Allows filtering on the State of a principal offer.
+    record PrincipalOfferStateFilter
+        -- Allows filtering on the State of a principal offer with list input.
+        ValueList: {string}
+    end
+
+    -- Allows filtering on the TargetAgreementId of a principal offer.
+    record PrincipalOfferTargetAgreementIdFilter
+        -- Allows filtering on the TargetAgreementId of a principal offer with list input.
+        ValueList: {string}
+    end
+
+    enum PrincipalOfferTargetAgreementIntentString
+        "Amend"
+    end
+
+    -- Allows filtering on the TargetAgreementIntent of a principal offer.
+    record PrincipalOfferTargetAgreementIntentFilter
+        -- Allows filtering on the TargetAgreementIntent of a principal offer with list input.
+        ValueList: {string}
+    end
+
+    -- Object containing all the filter fields for principal offers entity. Client can add only one wildcard filter and a maximum of 8 filters in a single ListEntities request.
+    record PrincipalOfferFilters
+        -- Allows filtering on EntityId of a principal offer.
+        EntityId: PrincipalOfferEntityIdFilter
+        -- Allows filtering on the Name of a principal offer.
+        Name: PrincipalOfferNameFilter
+        -- Allows filtering on the ReleaseDate of a principal offer.
+        ReleaseDate: PrincipalOfferReleaseDateFilter
+        -- Allows filtering on the AvailabilityEndDate of a principal offer.
+        AvailabilityEndDate: PrincipalOfferAvailabilityEndDateFilter
+        -- Allows filtering on the BuyerAccounts of a principal offer.
+        BuyerAccounts: PrincipalOfferBuyerAccountsFilter
+        -- Allows filtering on the State of a principal offer.
+        State: PrincipalOfferStateFilter
+        -- Allows filtering on the LastModifiedDate of a principal offer.
+        LastModifiedDate: PrincipalOfferLastModifiedDateFilter
+        -- Allows filtering on the TargetAgreementId of a principal offer.
+        TargetAgreementId: PrincipalOfferTargetAgreementIdFilter
+        -- Allows filtering on the TargetAgreementIntent of a principal offer.
+        TargetAgreementIntent: PrincipalOfferTargetAgreementIntentFilter
+        -- Allows filtering on the AcceptanceStrategy of a principal offer.
+        AcceptanceStrategy: PrincipalOfferAcceptanceStrategyFilter
+    end
+
     -- Allows filtering on AvailabilityEndDate of a ResaleAuthorization with date range as input.
     record ResaleAuthorizationAvailabilityEndDateFilterDateRange
         -- Allows filtering on AvailabilityEndDate of a ResaleAuthorization after a date.
@@ -1829,6 +1952,8 @@ local record M
         AmiProductFilters: AmiProductFilters
         -- A filter for offers.
         OfferFilters: OfferFilters
+        -- A filter for principal offers.
+        PrincipalOfferFilters: PrincipalOfferFilters
         -- A filter for container products.
         ContainerProductFilters: ContainerProductFilters
         -- A filter for Resale Authorizations.
@@ -1946,6 +2071,27 @@ local record M
         SortOrder: string
     end
 
+    enum PrincipalOfferSortBy
+        "EntityId"
+        "Name"
+        "ReleaseDate"
+        "AvailabilityEndDate"
+        "BuyerAccounts"
+        "State"
+        "LastModifiedDate"
+        "TargetAgreementId"
+        "TargetAgreementIntent"
+        "AcceptanceStrategy"
+    end
+
+    -- Allows to sort principal offers.
+    record PrincipalOfferSort
+        -- Allows to sort principal offers.
+        SortBy: string
+        -- Allows to sort principal offers.
+        SortOrder: string
+    end
+
     enum ResaleAuthorizationSortBy
         "EntityId"
         "Name"
@@ -2020,6 +2166,8 @@ local record M
         AmiProductSort: AmiProductSort
         -- A sort for offers.
         OfferSort: OfferSort
+        -- A sort for principal offers.
+        PrincipalOfferSort: PrincipalOfferSort
         -- A sort for container products.
         ContainerProductSort: ContainerProductSort
         -- A sort for Resale Authorizations.
@@ -2157,6 +2305,26 @@ local record M
         CreatedBySource: string
     end
 
+    -- Summarized information about a principal offer.
+    record PrincipalOfferSummary
+        -- The name of the principal offer.
+        Name: string
+        -- The release date of the principal offer.
+        ReleaseDate: string
+        -- The availability end date of the principal offer.
+        AvailabilityEndDate: string
+        -- The buyer accounts in the principal offer.
+        BuyerAccounts: {string}
+        -- The status of the principal offer.
+        State: string
+        -- The target agreement ID of the principal offer.
+        TargetAgreementId: string
+        -- The target agreement intent of the principal offer.
+        TargetAgreementIntent: string
+        -- The acceptance strategy of the principal offer.
+        AcceptanceStrategy: string
+    end
+
     -- Summarized information about a Resale Authorization.
     record ResaleAuthorizationSummary
         -- The name of the ResaleAuthorization.
@@ -2255,6 +2423,8 @@ local record M
         SaaSProductSummary: SaaSProductSummary
         -- An object that contains summary information about the offer.
         OfferSummary: OfferSummary
+        -- An object that contains summary information about the principal offer.
+        PrincipalOfferSummary: PrincipalOfferSummary
         -- An object that contains summary information about the Resale Authorization.
         ResaleAuthorizationSummary: ResaleAuthorizationSummary
         MachineLearningProductSummary: MachineLearningProductSummary

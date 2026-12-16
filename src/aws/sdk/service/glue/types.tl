@@ -1342,6 +1342,12 @@ local record M
         Count: {number}
         -- The data type of the column for the distribution.
         DataType: string
+        -- The number of rows with a null value in the column. Null values are not included in
+        -- any bin.
+        NullCount: number
+        -- The number of rows in values that are not included in the bins because they are
+        -- less frequent than the values returned. Applies only to value distributions.
+        TailCount: number
     end
 
     -- Describes the result of the evaluation of a data quality analyzer.

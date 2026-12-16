@@ -98,6 +98,131 @@ local record M
         shortDescription: string
     end
 
+    enum ApiPaymentProtocol
+        "X402"
+    end
+
+    -- Describes a JSON Web Key Set (JWKS) that the seller hosts to publish the public key for its signed payment quotes.
+    record ApiJwksKeySource
+        -- The HTTPS URL of the seller's JSON Web Key Set.
+        jwksUri: string
+    end
+
+    -- Describes an AWS KMS key in the seller's AWS account that signs the seller's payment quotes.
+    record ApiKmsKeySource
+        -- The ARN of the AWS KMS alias that identifies the seller's signing key.
+        aliasArn: string
+        -- The ARN of the IAM role in the seller's AWS account.
+        roleArn: string
+    end
+
+    -- Identifies the seller's public key that verifies the seller's signed payment quotes.
+    record ApiPublicKeySource
+        -- The public key is published in a JSON Web Key Set (JWKS) that the seller hosts.
+        jwksKeySource: ApiJwksKeySource
+        -- The key pair is held in AWS Key Management Service (AWS KMS) in the seller's AWS account.
+        kmsKeySource: ApiKmsKeySource
+    end
+
+    -- Describes how your agent interacts with the endpoints of this fulfillment option.
+    record ApiAgenticCommerceConfiguration
+        -- The payment protocols that the endpoints of this fulfillment option accept.
+        paymentProtocols: {string}
+        -- The public key that verifies the seller's signed payment quotes.
+        publicKeySource: ApiPublicKeySource
+    end
+
+    -- Describes how you register with the seller to access the endpoints of an API fulfillment option.
+    record ApiRegistrationWithSellerConfiguration
+        -- The URL of the seller's software registration landing page.
+        fulfillmentUrl: string
+    end
+
+    -- Describes one way that you can access the endpoints of an API fulfillment option: by registering with the seller, or by paying per request.
+    record ApiAccessConfiguration
+        -- You register with the seller and call the endpoints with credentials that the seller issues.
+        registrationWithSeller: ApiRegistrationWithSellerConfiguration
+        -- Your agent pays for each request through a supported payment protocol. You don't register with the seller or use credentials that the seller issues.
+        agenticCommerce: ApiAgenticCommerceConfiguration
+    end
+
+    enum ApiAuthorizationType
+        "API_KEY"
+        "OAUTH2"
+        "PAYMENT_TOKEN"
+    end
+
+    enum ApiEndpointType
+        "STATIC"
+        "DYNAMIC"
+    end
+
+    -- A parameter that defines a placeholder variable in a dynamic endpoint URL.
+    record ApiEndpointUrlParameter
+        -- The name of the parameter. Must match a placeholder in the endpoint URL.
+        name: string
+        -- A human-readable description of the parameter.
+        description: string
+        -- The default value for the parameter if you do not provide one.
+        defaultValue: string
+    end
+
+    enum ApiIntegrationProtocolType
+        "A2A"
+        "MCP"
+    end
+
+    -- An integration protocol supported by an endpoint.
+    record ApiIntegrationProtocol
+        -- The protocol type.
+        integrationProtocolType: string
+        -- The instructions for using this protocol with the endpoint.
+        usageInstructions: string
+    end
+
+    enum ApiEndpointSchemaType
+        "OPEN_API"
+        "SMITHY_AST"
+    end
+
+    -- Contains information about a schema, such as its type and URL, that describes the shape of data exchanged with an endpoint.
+    record ApiEndpointSchema
+        -- The schema type.
+        endpointSchemaType: string
+        -- The URL of the schema.
+        schemaUrl: string
+    end
+
+    -- Contains information about an endpoint through which you access an API fulfillment option, including its URL, authorization types, integration protocols, and schemas.
+    record ApiEndpoint
+        -- The name of this endpoint.
+        name: string
+        -- The behavior of this endpoint, which determines whether the URL is static or contains placeholder variables.
+        endpointType: string
+        -- The URL of this endpoint. It can include Request for Comments (RFC) 6570 Level 1 placeholders when endpointType is DYNAMIC.
+        endpointUrl: string
+        -- A description of this endpoint.
+        description: string
+        -- The authorization types supported by this endpoint.
+        authorizationTypes: {string}
+        -- The integration protocols supported by this endpoint.
+        integrationProtocols: {ApiIntegrationProtocol}
+        -- The schemas describing this endpoint.
+        schemas: {ApiEndpointSchema}
+        -- The parameters that define placeholder variables in a dynamic endpoint URL. Required when endpointType is DYNAMIC.
+        endpointUrlParameters: {ApiEndpointUrlParameter}
+        -- A seller-provided, free-form description of the estimated cost of a request to this endpoint.
+        estimatedCostDescription: string
+    end
+
+    enum ApiType
+        "AGENT"
+        "GUARDRAIL"
+        "KNOWLEDGE_BASE"
+        "MCP_SERVER"
+        "OTHER"
+    end
+
     -- Describes an AWS service supported by a fulfillment option.
     record AwsSupportedService
         -- The machine-readable identifier of the supported service.
@@ -106,6 +231,11 @@ local record M
         displayName: string
         -- A description of the supported service.
         description: string
+    end
+
+    enum ApiQuickLaunchStatus
+        "ENABLED"
+        "DISABLED"
     end
 
     -- Describes an API-based fulfillment option, where you access the product through an API integration.
@@ -120,13 +250,44 @@ local record M
         usageInstructions: string
         -- The AWS services supported by this API integration.
         awsSupportedServices: {AwsSupportedService}
+        -- The date and time when the fulfillment option became available.
+        availableFromTime: number
+        -- The type of API, such as an agent, an MCP server, or a knowledge base.
+        apiType: string
+        -- Specifies whether the fulfillment option supports Quick Launch.
+        quickLaunch: string
+        -- The endpoints for this API fulfillment option.
+        endpoints: {ApiEndpoint}
+        -- The ways that you can access this fulfillment option.
+        accessModels: {ApiAccessConfiguration}
     end
 
-    record GetListingInput
+    -- A request to retrieve one offer. It takes the same fields as the GetOffer input.
+    record BatchGetOfferRequestEntry
         -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
-        -- The unique identifier of the listing to retrieve.
-        listingId: string
+        -- The unique identifier of the offer to retrieve.
+        offerId: string
+    end
+
+    record BatchGetOfferInput
+        -- The offers to retrieve. Each entry contains an offer ID and its own locale. Offer IDs must be unique within a request.
+        requests: {BatchGetOfferRequestEntry}
+    end
+
+    enum BatchGetErrorCode
+        "RESOURCE_NOT_FOUND"
+        "INTERNAL_SERVICE_ERROR"
+    end
+
+    -- A failure for one ID requested in a batch operation. Match each error to its request entry by identifier, not by position in the list.
+    record BatchGetError
+        -- The ID from the request entry that failed.
+        identifier: string
+        -- The category of the failure.
+        code: string
+        -- A human-readable description of the failure.
+        message: string
     end
 
     -- Information about a seller, including the profile identifier and display name.
@@ -137,13 +298,11 @@ local record M
         displayName: string
     end
 
-    -- Summary information about an offer, including the offer identifier, name, and seller of record.
-    record OfferInformation
-        -- The unique identifier of the offer.
-        offerId: string
-        -- The display name of the offer.
-        offerName: string
-        -- The entity responsible for selling the product under this offer.
+    -- Summary information about an offer set, including the identifier and seller of record.
+    record OfferSetInformation
+        -- The unique identifier of the offer set.
+        offerSetId: string
+        -- The entity responsible for selling the products under this offer set.
         sellerOfRecord: SellerInformation
     end
 
@@ -157,44 +316,28 @@ local record M
         manufacturer: SellerInformation
     end
 
-    -- A product and offer associated with a listing.
-    record ListingAssociatedEntity
-        -- Information about the product associated with the listing.
+    -- A product and optional offer set associated with an offer.
+    record OfferAssociatedEntity
+        -- Information about the product associated with the offer.
         product: ProductInformation
-        -- Information about the default offer associated with the listing.
-        offer: OfferInformation
+        -- Information about the offer set, if the offer is part of a bundled offer set.
+        offerSet: OfferSetInformation
     end
 
-    enum ListingBadgeType
-        "AWS_FREE_TIER"
-        "FREE_TRIAL"
-        "DEPLOYED_ON_AWS"
-        "QUICK_LAUNCH"
-        "MULTI_PRODUCT"
+    enum PurchaseOptionBadgeType
+        "PRIVATE_PRICING"
+        "FUTURE_DATED"
+        "REPLACEMENT_OFFER"
+        "AUTO_RENEW"
+        "AMENDMENT"
     end
 
-    -- A badge indicating a special attribute of a listing, such as free tier eligibility or Quick Launch support.
-    record ListingBadge
+    -- A badge indicating a special attribute of a purchase option, such as private pricing or future-dated.
+    record PurchaseOptionBadge
         -- The human-readable name of the badge.
         displayName: string
-        -- The machine-readable type of the badge. See ListingBadgeType for the values.
+        -- The machine-readable type of the badge. See PurchaseOptionBadgeType for the values.
         badgeType: string
-    end
-
-    -- A category that classifies a listing or product into a logical group.
-    record Category
-        -- The machine-readable identifier of the category.
-        categoryId: string
-        -- The human-readable name of the category.
-        displayName: string
-    end
-
-    -- A summary of a fulfillment option available for deploying or accessing a listing or product.
-    record FulfillmentOptionSummary
-        -- The machine-readable type of the fulfillment option, such as SAAS or AMAZON_MACHINE_IMAGE.
-        fulfillmentOptionType: string
-        -- The human-readable name of the fulfillment option type.
-        displayName: string
     end
 
     enum PricingModelType
@@ -212,21 +355,125 @@ local record M
         displayName: string
     end
 
-    enum PricingUnitType
-        "USERS"
-        "HOSTS"
-        "BANDWIDTH"
-        "DATA"
-        "TIERS"
-        "REQUESTS"
-        "UNITS"
+    enum ResourceContentType
+        "EMAIL"
+        "PHONE_NUMBER"
+        "LINK"
+        "OTHER"
     end
 
-    -- A pricing unit that defines the billing dimension for a listing, such as users, hosts, bandwidth, or data.
-    record PricingUnit
-        -- The machine-readable type of the pricing unit.
-        pricingUnitType: string
-        -- The human-readable name of the pricing unit.
+    enum SellerComplianceDocumentType
+        "IN_NO_PERMANENT_ESTABLISHMENT_DECLARATION"
+        "IN_TAX_RESIDENCY_CERTIFICATE"
+        "IN_FORM_41"
+    end
+
+    -- A tax or regulatory compliance document that the seller provides.
+    record SellerComplianceDocument
+        -- The format of the document value.
+        contentType: string
+        -- The document value.
+        value: string
+        -- The document name.
+        displayName: string
+        -- The type of compliance document.
+        documentType: string
+    end
+
+    -- Information about an offer. It has the same fields as the GetOffer output.
+    record GetOfferResult
+        -- The locale of the returned content. This value indicates whether the response contains content in the requested locale or fell back to the default locale. See Locale for details.
+        locale: string
+        -- The unique identifier of the offer.
+        offerId: string
+        -- The name of the catalog that the offer belongs to.
+        catalog: string
+        -- The display name of the offer. The seller provides this free-form text.
+        offerName: string
+        -- The date and time until which you can procure the offer. This value is null for offers that never expire.
+        expirationTime: number
+        -- The date and time when the offer became available to you.
+        availableFromTime: number
+        -- The entity responsible for selling the product under this offer.
+        sellerOfRecord: SellerInformation
+        -- The products and offer sets associated with this offer.
+        associatedEntities: {OfferAssociatedEntity}
+        -- An encoded string that you pass when you accept the terms and create an agreement.
+        agreementProposalId: string
+        -- The identifier of the existing agreement that this offer would replace.
+        replacementAgreementId: string
+        -- The identifier of the existing agreement that this offer would amend.
+        amendmentAgreementId: string
+        -- The pricing model that determines how you are charged, such as usage-based, contract, Bring Your Own License (BYOL), or free.
+        pricingModel: PricingModel
+        -- Badges indicating special attributes of the offer, such as private pricing, future-dated, or replacement offer.
+        badges: {PurchaseOptionBadge}
+        -- Compliance documents provided by the seller.
+        sellerComplianceDocuments: {string : {SellerComplianceDocument}}
+    end
+
+    record BatchGetOfferOutput
+        -- The offers that were found. Each item matches the GetOffer output for that offer and includes its own locale.
+        offers: {GetOfferResult}
+        -- Failures for individual offer IDs. The list is empty when every requested offer was returned. Each requested offer ID appears either in offers or in errors, never both.
+        errors: {BatchGetError}
+    end
+
+    -- Unexpected error during processing of the request.
+    record InternalServerException
+        message: string
+    end
+
+    -- The request was denied due to request throttling. Reduce the frequency of your requests and retry.
+    record ThrottlingException
+        message: string
+    end
+
+    enum ValidationExceptionReason
+        "INVALID_PAGINATION_TOKEN"
+        "MALFORMED_REQUEST_PARAMETERS"
+        "PAGINATION_LIMIT_EXCEEDED"
+    end
+
+    -- The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
+    record ValidationException
+        message: string
+        -- The reason that the input fails to satisfy the constraints that the Discovery API specifies. This field has one of the following values: INVALID_PAGINATION_TOKEN The nextToken value is malformed, expired, or belongs to a different request. Start the pagination again from the first page. MALFORMED_REQUEST_PARAMETERS One or more request parameters have an invalid value. Correct the parameters that you specified, and then resubmit your request. PAGINATION_LIMIT_EXCEEDED The request asks for results beyond the deepest page that the operation returns. Narrow your request with filters or a more specific search.
+        reason: string
+    end
+
+    -- A request to retrieve one product. It takes the same fields as the GetProduct input.
+    record BatchGetProductRequestEntry
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
+        locale: string
+        -- The unique identifier of the product to retrieve.
+        productId: string
+    end
+
+    record BatchGetProductInput
+        -- The products to retrieve. Each entry contains a product ID and its own locale. Product IDs must be unique within a request.
+        requests: {BatchGetProductRequestEntry}
+    end
+
+    -- A category that classifies a listing or product into a logical group.
+    record Category
+        -- The machine-readable identifier of the category.
+        categoryId: string
+        -- The human-readable name of the category.
+        displayName: string
+    end
+
+    enum DeployedOnAwsStatus
+        "DEPLOYED"
+        "NOT_DEPLOYED"
+        "NOT_APPLICABLE"
+    end
+
+    -- A summary of a fulfillment option available for deploying or accessing a listing or product.
+    record FulfillmentOptionSummary
+        -- The machine-readable type of the fulfillment option, such as SAAS or AMAZON_MACHINE_IMAGE.
+        fulfillmentOptionType: string
+        -- The human-readable name of the fulfillment option type.
         displayName: string
     end
 
@@ -271,13 +518,6 @@ local record M
         indicatorType: string
     end
 
-    enum ResourceContentType
-        "EMAIL"
-        "PHONE_NUMBER"
-        "LINK"
-        "OTHER"
-    end
-
     enum ResourceType
         "MANUFACTURER_SUPPORT"
         "MANUFACTURER_INSTRUCTIONS"
@@ -292,6 +532,132 @@ local record M
         -- The resource content. Interpretation depends on the content type.
         value: string
         -- An optional human-readable label for the resource.
+        displayName: string
+    end
+
+    enum SellerEngagementContentType
+        "LINK"
+    end
+
+    enum SellerEngagementType
+        "REQUEST_FOR_PRIVATE_OFFER"
+        "REQUEST_FOR_DEMO"
+        "EXPRESS_PRIVATE_OFFER"
+        "BUY_NOW"
+        "TRY_FOR_FREE"
+    end
+
+    -- A way you can engage with the seller of a product, such as requesting a private offer or a demo.
+    record SellerEngagement
+        -- The type of engagement. This field has one of the following values: BUY_NOW The product is available for immediate purchase. EXPRESS_PRIVATE_OFFER You can request an express private offer and accept it immediately. REQUEST_FOR_DEMO You can request a demo from the seller. REQUEST_FOR_PRIVATE_OFFER You can request a private offer from the seller. TRY_FOR_FREE The product offers a free trial.
+        engagementType: string
+        -- The format of the engagement value, such as a URL.
+        contentType: string
+        -- The engagement value, such as a URL to the engagement form.
+        value: string
+    end
+
+    -- Information about a product. It has the same fields as the GetProduct output.
+    record GetProductResult
+        -- The locale of the returned content. This value indicates whether the response contains content in the requested locale or fell back to the default locale. See Locale for details.
+        locale: string
+        -- The unique identifier of the product.
+        productId: string
+        -- The name of the catalog that the product belongs to.
+        catalog: string
+        -- The human-readable display name of the product.
+        productName: string
+        -- The entity who manufactured the product.
+        manufacturer: SellerInformation
+        -- Specifies whether the product is deployed on AWS infrastructure.
+        deployedOnAws: string
+        -- A 1–3 sentence summary describing the key aspects of the product.
+        shortDescription: string
+        -- A detailed description of what the product does, in paragraph format.
+        longDescription: string
+        -- The URL of the logo thumbnail image for the product.
+        logoThumbnailUrl: string
+        -- A summary of fulfillment options available for deploying or accessing the product, such as Amazon Machine Image (AMI), Software as a Service (SaaS), or Container.
+        fulfillmentOptionSummaries: {FulfillmentOptionSummary}
+        -- The categories that classify this product into logical groups.
+        categories: {Category}
+        -- A list of key features that the product offers to customers.
+        highlights: {string}
+        -- Embedded promotional media provided by the creator of the product, such as images and videos.
+        promotionalMedia: {PromotionalMedia}
+        -- Resources that provide further information about using the product or requesting support, such as documentation links, support contacts, and usage instructions.
+        resources: {Resource}
+        -- The engagement options available to you, such as buying now, requesting a private offer, or requesting a demo.
+        sellerEngagements: {SellerEngagement}
+        -- The default listing identifier associated with the product.
+        listingId: string
+        -- Indicators describing purchase characteristics of this product, such as whether you can subscribe to it or use it without a subscription. The list is empty when no special purchase conditions apply.
+        purchaseIndicators: {PurchaseIndicator}
+    end
+
+    record BatchGetProductOutput
+        -- The products that were found. Each item matches the GetProduct output for that product and includes its own locale.
+        products: {GetProductResult}
+        -- Failures for individual product IDs. The list is empty when every requested product was returned. Each requested product ID appears either in products or in errors, never both.
+        errors: {BatchGetError}
+    end
+
+    record GetListingInput
+        -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
+        locale: string
+        -- The unique identifier of the listing to retrieve.
+        listingId: string
+    end
+
+    -- Summary information about an offer, including the offer identifier, name, and seller of record.
+    record OfferInformation
+        -- The unique identifier of the offer.
+        offerId: string
+        -- The display name of the offer.
+        offerName: string
+        -- The entity responsible for selling the product under this offer.
+        sellerOfRecord: SellerInformation
+    end
+
+    -- A product and offer associated with a listing.
+    record ListingAssociatedEntity
+        -- Information about the product associated with the listing.
+        product: ProductInformation
+        -- Information about the default offer associated with the listing.
+        offer: OfferInformation
+    end
+
+    enum ListingBadgeType
+        "AWS_FREE_TIER"
+        "FREE_TRIAL"
+        "DEPLOYED_ON_AWS"
+        "QUICK_LAUNCH"
+        "MULTI_PRODUCT"
+    end
+
+    -- A badge indicating a special attribute of a listing, such as free tier eligibility or Quick Launch support.
+    record ListingBadge
+        -- The human-readable name of the badge.
+        displayName: string
+        -- The machine-readable type of the badge. See ListingBadgeType for the values.
+        badgeType: string
+    end
+
+    enum PricingUnitType
+        "USERS"
+        "HOSTS"
+        "BANDWIDTH"
+        "DATA"
+        "TIERS"
+        "REQUESTS"
+        "UNITS"
+    end
+
+    -- A pricing unit that defines the billing dimension for a listing, such as users, hosts, bandwidth, or data.
+    record PricingUnit
+        -- The machine-readable type of the pricing unit.
+        pricingUnitType: string
+        -- The human-readable name of the pricing unit.
         displayName: string
     end
 
@@ -319,28 +685,6 @@ local record M
     record ReviewSummary
         -- Review summaries from different sources, such as AWS Marketplace, G2, and PeerSpot.
         reviewSourceSummaries: {ReviewSourceSummary}
-    end
-
-    enum SellerEngagementContentType
-        "LINK"
-    end
-
-    enum SellerEngagementType
-        "REQUEST_FOR_PRIVATE_OFFER"
-        "REQUEST_FOR_DEMO"
-        "EXPRESS_PRIVATE_OFFER"
-        "BUY_NOW"
-        "TRY_FOR_FREE"
-    end
-
-    -- A way you can engage with the seller of a product, such as requesting a private offer or a demo.
-    record SellerEngagement
-        -- The type of engagement. This field has one of the following values: BUY_NOW The product is available for immediate purchase. EXPRESS_PRIVATE_OFFER You can request an express private offer and accept it immediately. REQUEST_FOR_DEMO You can request a demo from the seller. REQUEST_FOR_PRIVATE_OFFER You can request a private offer from the seller. TRY_FOR_FREE The product offers a free trial.
-        engagementType: string
-        -- The format of the engagement value, such as a URL.
-        contentType: string
-        -- The engagement value, such as a URL to the engagement form.
-        value: string
     end
 
     -- A use case describing a scenario where the product can be applied.
@@ -406,32 +750,9 @@ local record M
         purchaseIndicators: {PurchaseIndicator}
     end
 
-    -- Unexpected error during processing of the request.
-    record InternalServerException
-        message: string
-    end
-
     -- The specified resource doesn't exist. Verify that the identifier is correct.
     record ResourceNotFoundException
         message: string
-    end
-
-    -- The request was denied due to request throttling. Reduce the frequency of your requests and retry.
-    record ThrottlingException
-        message: string
-    end
-
-    enum ValidationExceptionReason
-        "INVALID_PAGINATION_TOKEN"
-        "MALFORMED_REQUEST_PARAMETERS"
-        "PAGINATION_LIMIT_EXCEEDED"
-    end
-
-    -- The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
-    record ValidationException
-        message: string
-        -- The reason that the input fails to satisfy the constraints that the Discovery API specifies. This field has one of the following values: INVALID_PAGINATION_TOKEN The nextToken value is malformed, expired, or belongs to a different request. Start the pagination again from the first page. MALFORMED_REQUEST_PARAMETERS One or more request parameters have an invalid value. Correct the parameters that you specified, and then resubmit your request. PAGINATION_LIMIT_EXCEEDED The request asks for results beyond the deepest page that the operation returns. Narrow your request with filters or a more specific search.
-        reason: string
     end
 
     record GetOfferInput
@@ -439,56 +760,6 @@ local record M
         locale: string
         -- The unique identifier of the offer to retrieve.
         offerId: string
-    end
-
-    -- Summary information about an offer set, including the identifier and seller of record.
-    record OfferSetInformation
-        -- The unique identifier of the offer set.
-        offerSetId: string
-        -- The entity responsible for selling the products under this offer set.
-        sellerOfRecord: SellerInformation
-    end
-
-    -- A product and optional offer set associated with an offer.
-    record OfferAssociatedEntity
-        -- Information about the product associated with the offer.
-        product: ProductInformation
-        -- Information about the offer set, if the offer is part of a bundled offer set.
-        offerSet: OfferSetInformation
-    end
-
-    enum PurchaseOptionBadgeType
-        "PRIVATE_PRICING"
-        "FUTURE_DATED"
-        "REPLACEMENT_OFFER"
-        "AUTO_RENEW"
-        "AMENDMENT"
-    end
-
-    -- A badge indicating a special attribute of a purchase option, such as private pricing or future-dated.
-    record PurchaseOptionBadge
-        -- The human-readable name of the badge.
-        displayName: string
-        -- The machine-readable type of the badge. See PurchaseOptionBadgeType for the values.
-        badgeType: string
-    end
-
-    enum SellerComplianceDocumentType
-        "IN_NO_PERMANENT_ESTABLISHMENT_DECLARATION"
-        "IN_TAX_RESIDENCY_CERTIFICATE"
-        "IN_FORM_41"
-    end
-
-    -- A tax or regulatory compliance document that the seller provides.
-    record SellerComplianceDocument
-        -- The format of the document value.
-        contentType: string
-        -- The document value.
-        value: string
-        -- The document name.
-        displayName: string
-        -- The type of compliance document.
-        documentType: string
     end
 
     record GetOfferOutput
@@ -585,12 +856,24 @@ local record M
         "ValidityTerm"
         "VariablePaymentTerm"
         "NetPaymentTerm"
+        "DiscountPricingTerm"
+        "CommitmentTerm"
     end
 
     -- Describes a Bring Your Own License (BYOL) pricing term. With this term, you use your existing license for the product.
     record ByolPricingTerm
         -- The unique identifier of the term.
         id: string
+    end
+
+    -- Describes a commitment term that provides the total pre-tax amount that the buyer commits to spend over the duration of the agreement.
+    record CommitmentTerm
+        -- The unique identifier of the term.
+        id: string
+        -- Defines the currency for the prices in this term.
+        currencyCode: string
+        -- The total amount committed for the duration of the agreement, before tax, in the currency given by currencyCode.
+        totalAmount: string
     end
 
     enum RateCardConstraintType
@@ -917,6 +1200,7 @@ local record M
         variablePaymentTerm: VariablePaymentTerm
         -- A net payment term.
         netPaymentTerm: NetPaymentTerm
+        commitmentTerm: CommitmentTerm
     end
 
     record GetOfferTermsOutput
@@ -928,17 +1212,112 @@ local record M
         nextToken: string
     end
 
+    record GetPrincipalOfferInput
+        locale: string
+        -- The unique identifier of the principal offer to retrieve.
+        principalOfferId: string
+    end
+
+    record GetPrincipalOfferOutput
+        locale: string
+        -- The unique identifier of the principal offer.
+        principalOfferId: string
+        -- The name of the catalog that the principal offer belongs to.
+        catalog: string
+        -- The display name of the principal offer. The seller provides this free-form text.
+        principalOfferName: string
+        -- The date and time when the principal offer became available to you.
+        availableFromTime: number
+        -- The date and time until which you can accept the principal offer. This value is null for principal offers that never expire.
+        expirationTime: number
+        -- The entity responsible for selling this principal offer.
+        sellerOfRecord: SellerInformation
+        -- An encoded string that you pass when you accept the terms and create an agreement.
+        agreementProposalId: string
+        -- Badges indicating special attributes of the principal offer, such as private pricing.
+        badges: {PurchaseOptionBadge}
+    end
+
+    record GetPrincipalOfferTermsInput
+        locale: string
+        -- The unique identifier of the principal offer whose terms to retrieve.
+        principalOfferId: string
+        -- The maximum number of terms to return in each call. If you omit this field, the default is 10. Use nextToken to retrieve the next page.
+        maxResults: number
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
+        nextToken: string
+    end
+
+    -- A product that a discount rule applies to.
+    record DiscountProduct
+        -- The unique identifier of the product.
+        id: string
+        -- The display name of the product.
+        productName: string
+    end
+
+    -- The scope of a discount rule.
+    record DiscountAppliesTo
+        -- The products that the discount rule applies to.
+        products: {DiscountProduct}
+    end
+
+    -- The discount for one dimension.
+    record DimensionDiscount
+        -- The key of the dimension that the discount applies to.
+        dimensionKey: string
+        -- The human-readable name of the dimension.
+        displayName: string
+        -- The discount percentage, from 0.00 to 100.00, with up to two decimal places.
+        discountPercentage: string
+    end
+
+    enum PriceProtection
+        "Enabled"
+        "Disabled"
+    end
+
+    -- A discount rule that applies per-dimension discounts to a set of products.
+    record DiscountRule
+        -- The products that the discount rule applies to.
+        appliesTo: DiscountAppliesTo
+        -- The discount percentage for each dimension that the rule covers.
+        dimensionDiscounts: {DimensionDiscount}
+        -- Indicates whether price protection is enabled for this discount rule.
+        priceProtection: string
+    end
+
+    -- Defines a discount pricing term.
+    record DiscountPricingTerm
+        -- The unique identifier of the term.
+        id: string
+        -- The discount rules for this term.
+        discounts: {DiscountRule}
+    end
+
+    -- A term attached to a principal offer. Each element contains exactly one term type, such as a discount pricing term, validity term, or legal term.
+    record PrincipalOfferTerm
+        -- A discount pricing term defining per-product, per-dimension discount percentages.
+        discountPricingTerm: DiscountPricingTerm
+        -- A validity term specifying the duration or date range of the agreement.
+        validityTerm: ValidityTerm
+        -- A legal term containing documents proposed to you.
+        legalTerm: LegalTerm
+    end
+
+    record GetPrincipalOfferTermsOutput
+        locale: string
+        -- The terms attached to the principal offer. Each element contains exactly one term type.
+        terms: {PrincipalOfferTerm}
+        -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
+        nextToken: string
+    end
+
     record GetProductInput
         -- The preferred locale for response content, as a Best Current Practice 47 (BCP 47) language tag or a comma-separated priority list of language tags. See Locale for supported values, constraints, fallback behavior, and the default locale. If you omit this field, the service returns content in the default locale.
         locale: string
         -- The unique identifier of the product to retrieve.
         productId: string
-    end
-
-    enum DeployedOnAwsStatus
-        "DEPLOYED"
-        "NOT_DEPLOYED"
-        "NOT_APPLICABLE"
     end
 
     record GetProductOutput
@@ -1609,9 +1988,9 @@ local record M
 
     -- A filter used to narrow purchase option results by product, seller, type, visibility, or availability.
     record PurchaseOptionFilter
-        -- The type of filter to apply. This field has one of the following values: AVAILABILITY_STATUS Filters by whether the purchase option is available or expired. PRODUCT_ID Filters by product. PURCHASE_OPTION_TYPE Filters by offer or offer set. SELLER_OF_RECORD_PROFILE_ID Filters by seller. VISIBILITY_SCOPE Filters by visibility. See filterValues for the values that each type accepts.
+        -- The type of filter to apply. This field has one of the following values: AVAILABILITY_STATUS Filters by whether the purchase option is available or expired. PRODUCT_ID Filters by product. PURCHASE_OPTION_TYPE Filters by offer, offer set, or principal offer. SELLER_OF_RECORD_PROFILE_ID Filters by seller. VISIBILITY_SCOPE Filters by visibility. See filterValues for the values that each type accepts.
         filterType: string
-        -- The values to filter by. Supported values depend on filterType: AVAILABILITY_STATUS One or more availability statuses to filter by: AVAILABLE or EXPIRED. PRODUCT_ID One or more product identifiers to filter by. PURCHASE_OPTION_TYPE One or more purchase option types to filter by: OFFER or OFFERSET. SELLER_OF_RECORD_PROFILE_ID One or more seller profile identifiers to filter by. VISIBILITY_SCOPE The visibility scope to filter by: PRIVATE. To retrieve private offers and offer sets visible to you, use VISIBILITY_SCOPE with PRIVATE. Within one filter, a result matches if it has any of the values.
+        -- The values to filter by. Supported values depend on filterType: AVAILABILITY_STATUS One or more availability statuses to filter by: AVAILABLE or EXPIRED. PRODUCT_ID One or more product identifiers to filter by. PURCHASE_OPTION_TYPE One or more purchase option types to filter by: OFFER, OFFERSET, or PRINCIPAL_OFFER. SELLER_OF_RECORD_PROFILE_ID One or more seller profile identifiers to filter by. VISIBILITY_SCOPE The visibility scope to filter by: PRIVATE. To retrieve private offers and offer sets visible to you, use VISIBILITY_SCOPE with PRIVATE. Within one filter, a result matches if it has any of the values.
         filterValues: {string}
     end
 
@@ -1639,15 +2018,16 @@ local record M
     enum PurchaseOptionType
         "OFFER"
         "OFFERSET"
+        "PRINCIPAL_OFFER"
     end
 
-    -- Summary information about a purchase option (offer or offer set) available to you, including the seller, badges, and associated products.
+    -- Summary information about a purchase option (offer, offer set, or principal offer) available to you, including the seller and badges.
     record PurchaseOptionSummary
         -- The unique identifier of the purchase option.
         purchaseOptionId: string
         -- The name of the catalog that the purchase option belongs to.
         catalog: string
-        -- The type of purchase option. This field has one of the following values: OFFER An offer for a single product. OFFERSET An offer set that bundles offers for several products.
+        -- The type of purchase option. This field has one of the following values: OFFER An offer for a single product. OFFERSET An offer set that bundles offers for several products. PRINCIPAL_OFFER An offer whose terms apply across multiple products.
         purchaseOptionType: string
         -- The display name of the purchase option.
         purchaseOptionName: string
@@ -1659,12 +2039,12 @@ local record M
         sellerOfRecord: SellerInformation
         -- Badges indicating special attributes of the purchase option, such as private pricing or future-dated.
         badges: {PurchaseOptionBadge}
-        -- The products, offers, and offer sets associated with this purchase option.
+        -- The products, offers, and offer sets associated with this purchase option. For PRINCIPAL_OFFER purchase options, this list is empty.
         associatedEntities: {PurchaseOptionAssociatedEntity}
     end
 
     record ListPurchaseOptionsOutput
-        -- The purchase options available to you. Each option is either an offer for a single product or an offer set spanning multiple products.
+        -- The purchase options available to you. Each option is an offer for a single product, an offer set spanning multiple products, or a principal offer whose terms apply across multiple products.
         purchaseOptions: {PurchaseOptionSummary}
         -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
@@ -1683,6 +2063,7 @@ local record M
         "SPECIALIZATION"
         "SPECIALIZATION_CATEGORY"
         "SELLER_ENGAGEMENT"
+        "PAYMENT_PROTOCOL"
         "TRUST_CENTER"
     end
 
@@ -1701,6 +2082,7 @@ local record M
         "SPECIALIZATION"
         "SPECIALIZATION_CATEGORY"
         "SELLER_ENGAGEMENT"
+        "PAYMENT_PROTOCOL"
         "TRUST_CENTER"
     end
 
@@ -1708,7 +2090,7 @@ local record M
     record SearchFilter
         -- The type of filter to apply. See filterValues for the supported types and their values.
         filterType: string
-        -- The values to filter by. Term filters accept multiple values, and a result matches if it has any of them. Range filters accept a single value. For filter types that have a facet type of the same name, use SearchFacets to retrieve the available values. The supported values for each filterType are as follows: CATEGORY One or more category identifiers. Matches listings in those categories. CERTIFICATES One or more certification identifiers, such as ISO_27001 or SOC2_TYPE_2. Matches listings that hold those certifications. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS. Matches listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE One or more fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. Matches listings that you can deploy or access in those ways. MAX_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or below that value. MIN_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or above that value. NUMBER_OF_PRODUCTS SINGLE_PRODUCT or MULTI_PRODUCT. Matches single-product listings or multi-product solutions. PRICING_MODEL One or more of BYOL, CONTRACT, FREE, and USAGE. Matches listings with offers that use those pricing models. PRICING_UNIT One or more pricing units, such as USERS, HOSTS, or REQUESTS. Matches listings that bill by those units. PRODUCT_ID One or more product identifiers. Matches listings that contain those products. PUBLISHER One or more publisher identifiers. Matches listings from those sellers. SELLER_ENGAGEMENT One or more SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. Matches listings that offer those ways to engage with the seller. SPECIALIZATION One or more specialization identifiers. Matches listings that earned those specializations. SPECIALIZATION_CATEGORY One or more specialization category identifiers. Matches listings that earned a category under a specialization. TRUST_CENTER The single value HAS_TRUST_CENTER. Matches listings that have a trust center.
+        -- The values to filter by. Term filters accept multiple values, and a result matches if it has any of them. Range filters accept a single value. For filter types that have a facet type of the same name, use SearchFacets to retrieve the available values. The supported values for each filterType are as follows: CATEGORY One or more category identifiers. Matches listings in those categories. CERTIFICATES One or more certification identifiers, such as ISO_27001 or SOC2_TYPE_2. Matches listings that hold those certifications. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS. Matches listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE One or more fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. Matches listings that you can deploy or access in those ways. MAX_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or below that value. MIN_AVERAGE_CUSTOMER_RATING A single rating between 0.0 and 5.0. Matches listings whose average customer rating is at or above that value. NUMBER_OF_PRODUCTS SINGLE_PRODUCT or MULTI_PRODUCT. Matches single-product listings or multi-product solutions. PAYMENT_PROTOCOL One or more PaymentProtocolType values, such as X402. Matches listings that support those payment protocols. PRICING_MODEL One or more of BYOL, CONTRACT, FREE, and USAGE. Matches listings with offers that use those pricing models. PRICING_UNIT One or more pricing units, such as USERS, HOSTS, or REQUESTS. Matches listings that bill by those units. PRODUCT_ID One or more product identifiers. Matches listings that contain those products. PUBLISHER One or more publisher identifiers. Matches listings from those sellers. SELLER_ENGAGEMENT One or more SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. Matches listings that offer those ways to engage with the seller. SPECIALIZATION One or more specialization identifiers. Matches listings that earned those specializations. SPECIALIZATION_CATEGORY One or more specialization category identifiers. Matches listings that earned a category under a specialization. TRUST_CENTER The single value HAS_TRUST_CENTER. Matches listings that have a trust center.
         filterValues: {string}
     end
 
@@ -1719,7 +2101,7 @@ local record M
         searchText: string
         -- Filters to apply before retrieving facets. A result must match every filter. Within one filter, a result matches if it has any of the values.
         filters: {SearchFilter}
-        -- The facet types to retrieve. If you omit this field or leave it empty, the service returns all available facets. The values for each facet type are as follows: AVERAGE_CUSTOMER_RATING Average customer ratings. To filter by rating, use MIN_AVERAGE_CUSTOMER_RATING and MAX_AVERAGE_CUSTOMER_RATING. CATEGORY Category identifiers. CERTIFICATES Certification identifiers, such as ISO_27001 or SOC2_TYPE_2. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS, for listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE Fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. NUMBER_OF_PRODUCTS SINGLE_PRODUCT for single-product listings and MULTI_PRODUCT for multi-product solutions. PRICING_MODEL Pricing models, such as BYOL or USAGE. PRICING_UNIT Pricing units, such as USERS, HOSTS, or REQUESTS. PUBLISHER Publisher identifiers. SELLER_ENGAGEMENT SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. SPECIALIZATION Specialization identifiers. SPECIALIZATION_CATEGORY Specialization category identifiers. TRUST_CENTER The single value HAS_TRUST_CENTER, for listings that have a trust center.
+        -- The facet types to retrieve. If you omit this field or leave it empty, the service returns all available facets. The values for each facet type are as follows: AVERAGE_CUSTOMER_RATING Average customer ratings. To filter by rating, use MIN_AVERAGE_CUSTOMER_RATING and MAX_AVERAGE_CUSTOMER_RATING. CATEGORY Category identifiers. CERTIFICATES Certification identifiers, such as ISO_27001 or SOC2_TYPE_2. DEPLOYED_ON_AWS The single value DEPLOYED_ON_AWS, for listings whose products are deployed on AWS infrastructure. FULFILLMENT_OPTION_TYPE Fulfillment option types, such as SAAS, AMAZON_MACHINE_IMAGE, or CONTAINER. NUMBER_OF_PRODUCTS SINGLE_PRODUCT for single-product listings and MULTI_PRODUCT for multi-product solutions. PAYMENT_PROTOCOL PaymentProtocolType values, such as X402. PRICING_MODEL Pricing models, such as BYOL or USAGE. PRICING_UNIT Pricing units, such as USERS, HOSTS, or REQUESTS. PUBLISHER Publisher identifiers. SELLER_ENGAGEMENT SellerEngagementType values, such as BUY_NOW or REQUEST_FOR_DEMO. SPECIALIZATION Specialization identifiers. SPECIALIZATION_CATEGORY Specialization category identifiers. TRUST_CENTER The single value HAS_TRUST_CENTER, for listings that have a trust center.
         facetTypes: {string}
         -- If the service returns nextToken, more results are available. The value of nextToken is a unique pagination token for each page. Make the call again with the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours. An expired pagination token returns a ValidationException.
         nextToken: string
@@ -1783,6 +2165,18 @@ local record M
     record CaseStudiesSummary
         -- The total number of case studies associated with the listing.
         caseStudyCount: number
+    end
+
+    enum PaymentProtocolType
+        "X402"
+    end
+
+    -- A payment protocol that a listing supports.
+    record PaymentProtocol
+        -- The machine-readable value of the payment protocol.
+        paymentProtocolType: string
+        -- The human-readable name of the payment protocol.
+        displayName: string
     end
 
     -- Summary information for a certification associated with a listing.
@@ -1873,6 +2267,8 @@ local record M
         useCaseSummary: UseCaseSummary
         -- The seller engagement options available for this listing, such as buying now, requesting a private offer, or requesting a demo.
         sellerEngagements: {SellerEngagement}
+        -- The payment protocols that the listing supports.
+        paymentProtocols: {PaymentProtocol}
     end
 
     record SearchListingsOutput

@@ -41,7 +41,7 @@ local record M
         Type: string
         -- The Amazon Resource Name (ARN) of the application.
         Arn: string
-        -- The Amazon Resource Name (ARN) of the Application Registry.
+        -- The Amazon Resource Name (ARN) of the AWS Service Catalog AppRegistry application. This member is deprecated. Use Id or Arn instead.
         AppRegistryArn: string
         -- The status of the application.
         Status: string
@@ -485,7 +485,7 @@ local record M
         ApplicationId: string
         -- The Amazon Resource Name (ARN) of the application.
         ApplicationArn: string
-        -- The Amazon Resource Name (ARN) of the application registry.
+        -- The Amazon Resource Name (ARN) of the AWS Service Catalog AppRegistry application. This member is deprecated. Use ApplicationId or ApplicationArn instead.
         AppRegistryArn: string
     end
 

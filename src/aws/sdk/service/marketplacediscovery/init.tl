@@ -18,10 +18,14 @@ local sdk_defaults = require("aws.sdk.runtime.sdk_defaults")
 local record Client
     config: base_client.ClientConfig
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
+    batchGetOffer: function(Client, types.BatchGetOfferInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetOfferOutput>
+    batchGetProduct: function(Client, types.BatchGetProductInput, ? base_client.InvokeOptions): async.Operation<types.BatchGetProductOutput>
     getListing: function(Client, types.GetListingInput, ? base_client.InvokeOptions): async.Operation<types.GetListingOutput>
     getOffer: function(Client, types.GetOfferInput, ? base_client.InvokeOptions): async.Operation<types.GetOfferOutput>
     getOfferSet: function(Client, types.GetOfferSetInput, ? base_client.InvokeOptions): async.Operation<types.GetOfferSetOutput>
     getOfferTerms: function(Client, types.GetOfferTermsInput, ? base_client.InvokeOptions): async.Operation<types.GetOfferTermsOutput>
+    getPrincipalOffer: function(Client, types.GetPrincipalOfferInput, ? base_client.InvokeOptions): async.Operation<types.GetPrincipalOfferOutput>
+    getPrincipalOfferTerms: function(Client, types.GetPrincipalOfferTermsInput, ? base_client.InvokeOptions): async.Operation<types.GetPrincipalOfferTermsOutput>
     getProduct: function(Client, types.GetProductInput, ? base_client.InvokeOptions): async.Operation<types.GetProductOutput>
     listFulfillmentOptions: function(Client, types.ListFulfillmentOptionsInput, ? base_client.InvokeOptions): async.Operation<types.ListFulfillmentOptionsOutput>
     listListingAttributes: function(Client, types.ListListingAttributesInput, ? base_client.InvokeOptions): async.Operation<types.ListListingAttributesOutput>
@@ -72,6 +76,14 @@ function M.new(cfg?: base_client.ClientConfig): Client
     return self
 end
 
+function C:batchGetOffer(input: types.BatchGetOfferInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetOfferOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetOffer as schema.OperationSchema, input, options) as async.Operation<types.BatchGetOfferOutput>
+end
+
+function C:batchGetProduct(input: types.BatchGetProductInput, options?: base_client.InvokeOptions): async.Operation<types.BatchGetProductOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.BatchGetProduct as schema.OperationSchema, input, options) as async.Operation<types.BatchGetProductOutput>
+end
+
 function C:getListing(input: types.GetListingInput, options?: base_client.InvokeOptions): async.Operation<types.GetListingOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetListing as schema.OperationSchema, input, options) as async.Operation<types.GetListingOutput>
 end
@@ -86,6 +98,14 @@ end
 
 function C:getOfferTerms(input: types.GetOfferTermsInput, options?: base_client.InvokeOptions): async.Operation<types.GetOfferTermsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetOfferTerms as schema.OperationSchema, input, options) as async.Operation<types.GetOfferTermsOutput>
+end
+
+function C:getPrincipalOffer(input: types.GetPrincipalOfferInput, options?: base_client.InvokeOptions): async.Operation<types.GetPrincipalOfferOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPrincipalOffer as schema.OperationSchema, input, options) as async.Operation<types.GetPrincipalOfferOutput>
+end
+
+function C:getPrincipalOfferTerms(input: types.GetPrincipalOfferTermsInput, options?: base_client.InvokeOptions): async.Operation<types.GetPrincipalOfferTermsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetPrincipalOfferTerms as schema.OperationSchema, input, options) as async.Operation<types.GetPrincipalOfferTermsOutput>
 end
 
 function C:getProduct(input: types.GetProductInput, options?: base_client.InvokeOptions): async.Operation<types.GetProductOutput>

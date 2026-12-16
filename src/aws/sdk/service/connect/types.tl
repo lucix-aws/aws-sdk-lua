@@ -5781,6 +5781,8 @@ local record M
         CaseId: string
         -- A friendly number for the case. Reference numbers are not guaranteed to be unique.
         CaseReferenceNumber: string
+        -- The unique identifier of the case. Use this field to reference the case; it is stable and unique.
+        CaseReferenceId: string
     end
 
     enum ParticipantType
@@ -11063,6 +11065,31 @@ local record M
         Id: string
     end
 
+    -- Specifies whether an Amazon Web Services Region receives traffic for all channels, including queued
+    -- callbacks.
+    record ChannelsDistribution
+        -- The Amazon Web Services Region that this channels distribution applies to.
+        Region: string
+        -- Specifies whether the Region is enabled. At least one Region must be enabled. The result depends on how many
+        -- Regions you enable:
+        -- If you enable only one Region, that Region receives all telephony and agent traffic, and agent sign-in uses
+        -- only that Region. That Region also handles customer first callbacks that haven't been dialed yet, and new
+        -- ones.
+        -- If you enable both Regions, telephony and agent traffic are split evenly, and agent sign-in uses both
+        -- Regions. Queued callbacks don't shift. Each one stays in the Region that's handling it.
+        Enabled: boolean
+    end
+
+    -- The distribution of all channels, including queued callbacks, across the Amazon Web Services Regions of the
+    -- default traffic distribution group. Each Region is marked enabled or disabled.
+    -- The ChannelsConfig distribution is available only on a default
+    -- TrafficDistributionGroup.
+    record ChannelsConfig
+        -- The two Amazon Web Services Regions of the traffic distribution group and whether each one is enabled. The list must include each
+        -- Region exactly once, and at least one Region must be enabled.
+        Distributions: {ChannelsDistribution}
+    end
+
     -- The distribution of sign in traffic between the instance and its replica(s).
     record SignInDistribution
         -- The Amazon Web Services Region of the sign in distribution.
@@ -11098,6 +11125,8 @@ local record M
         SignInConfig: SignInConfig
         -- The distribution of agents between the instance and its replica(s).
         AgentConfig: AgentConfig
+        -- The Amazon Web Services Regions that are enabled for all channels, including queued callbacks.
+        ChannelsConfig: ChannelsConfig
         -- The timestamp of the most recent failover for the traffic distribution group. This value is
         -- updated each time UpdateTrafficDistribution is called to change the traffic
         -- distribution.
@@ -17773,6 +17802,14 @@ local record M
         SignInConfig: SignInConfig
         -- The distribution of agents between the instance and its replica(s).
         AgentConfig: AgentConfig
+        -- Specifies the distribution of every channel, including queued callbacks, in one request. If you also include
+        -- TelephonyConfig, AgentConfig, or SignInConfig, Amazon Connect uses that
+        -- distribution for its channel and applies ChannelsConfig to the remaining channels.
+        -- Use ChannelsConfig to shift customer first callbacks between Regions. It doesn't affect agent
+        -- first callbacks. You can use it only on a default TrafficDistributionGroup. If you call
+        -- UpdateTrafficDistribution with ChannelsConfig on a non-default
+        -- TrafficDistributionGroup, you get an InvalidRequestException.
+        ChannelsConfig: ChannelsConfig
     end
 
     record UpdateTrafficDistributionOutput

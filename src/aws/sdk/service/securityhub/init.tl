@@ -143,6 +143,7 @@ local record Client
     updateOrganizationConfiguration: function(Client, types.UpdateOrganizationConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateOrganizationConfigurationOutput>
     updateSecurityControl: function(Client, types.UpdateSecurityControlInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSecurityControlOutput>
     updateSecurityHubConfiguration: function(Client, types.UpdateSecurityHubConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSecurityHubConfigurationOutput>
+    updateSecurityHubV2: function(Client, types.UpdateSecurityHubV2Input, ? base_client.InvokeOptions): async.Operation<types.UpdateSecurityHubV2Output>
     updateStandardsControl: function(Client, types.UpdateStandardsControlInput, ? base_client.InvokeOptions): async.Operation<types.UpdateStandardsControlOutput>
 end
 
@@ -686,6 +687,10 @@ end
 
 function C:updateSecurityHubConfiguration(input: types.UpdateSecurityHubConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSecurityHubConfigurationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSecurityHubConfiguration as schema.OperationSchema, input, options) as async.Operation<types.UpdateSecurityHubConfigurationOutput>
+end
+
+function C:updateSecurityHubV2(input: types.UpdateSecurityHubV2Input, options?: base_client.InvokeOptions): async.Operation<types.UpdateSecurityHubV2Output>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateSecurityHubV2 as schema.OperationSchema, input, options) as async.Operation<types.UpdateSecurityHubV2Output>
 end
 
 function C:updateStandardsControl(input: types.UpdateStandardsControlInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateStandardsControlOutput>

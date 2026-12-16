@@ -11880,6 +11880,12 @@ M.MCPGatewayConfiguration = schema.new({
             name = "disableMcpListToolsPagination",
             target_id = prelude.Boolean.id,
         }),
+        listingFailureMode = schema.new({
+            id = id.from(_N, "MCPGatewayConfiguration", "listingFailureMode"),
+            type = "string",
+            name = "listingFailureMode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -13838,6 +13844,12 @@ M.OAuthCredentialProvider = schema.new({
             type = "string",
             name = "defaultReturnUrl",
             target_id = prelude.String.id,
+        }),
+        enableScopeDiscovery = schema.new({
+            id = id.from(_N, "OAuthCredentialProvider", "enableScopeDiscovery"),
+            type = "boolean",
+            name = "enableScopeDiscovery",
+            target_id = prelude.Boolean.id,
         }),
     },
 })

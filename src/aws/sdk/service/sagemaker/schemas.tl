@@ -23356,6 +23356,22 @@ M.CreateOptimizationJobOutput = schema.new({
     },
 })
 
+M.PartnerAppEventBridgeConfiguration = schema.new({
+    id = id.from(_N, "PartnerAppEventBridgeConfiguration"),
+    type = "structure",
+    members = {
+        EventBusName = schema.new({
+            id = id.from(_N, "PartnerAppEventBridgeConfiguration", "EventBusName"),
+            type = "string",
+            name = "EventBusName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.RoleGroupAssignment = schema.new({
     id = id.from(_N, "RoleGroupAssignment"),
     type = "structure",
@@ -23414,6 +23430,13 @@ M.PartnerAppConfig = schema.new({
             name = "RoleGroupAssignments",
             target_id = prelude.Document.id,
             list_member = M.RoleGroupAssignment,
+        }),
+        EventBridgeConfiguration = schema.new({
+            id = id.from(_N, "PartnerAppConfig", "EventBridgeConfiguration"),
+            type = "structure",
+            name = "EventBridgeConfiguration",
+            target_id = id.from(_N, "PartnerAppEventBridgeConfiguration"),
+            target = M.PartnerAppEventBridgeConfiguration,
         }),
     },
 })

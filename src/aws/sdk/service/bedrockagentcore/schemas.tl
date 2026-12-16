@@ -11228,6 +11228,12 @@ M.OAuthCredentialProvider = schema.new({
             name = "defaultReturnUrl",
             target_id = prelude.String.id,
         }),
+        enableScopeDiscovery = schema.new({
+            id = id.from(_N, "OAuthCredentialProvider", "enableScopeDiscovery"),
+            type = "boolean",
+            name = "enableScopeDiscovery",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 

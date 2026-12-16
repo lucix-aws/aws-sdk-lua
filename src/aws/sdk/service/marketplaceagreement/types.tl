@@ -353,6 +353,16 @@ local record M
         id: string
     end
 
+    -- Defines the total pre-tax amount that the acceptor commits to spend over the duration of the agreement. Charges under the other accepted terms count toward the commitment. If those charges' total is less than the commitment by the end of the agreement, the acceptor is billed for the difference.
+    record CommitmentTerm
+        -- The unique identifier for the term.
+        id: string
+        -- The total amount committed for the duration of the agreement, before tax, in the currency given by currencyCode.
+        totalAmount: string
+        -- The currency of the committed pre-tax amount.
+        currencyCode: string
+    end
+
     -- Defines the dimensions that the acceptor has purchased from the overall set of dimensions presented in the rate card.
     record Dimension
         -- The name of key value of the dimension.
@@ -421,6 +431,49 @@ local record M
         rateCards: {ConfigurableUpfrontRateCardItem}
         -- Additional parameters specified by the acceptor while accepting the term.
         configuration: ConfigurableUpfrontPricingTermConfiguration
+    end
+
+    -- A product that a discount rule applies to.
+    record DiscountProduct
+        -- The unique identifier of the product.
+        id: string
+    end
+
+    -- The scope of a discount rule.
+    record DiscountAppliesTo
+        -- The products that the discount rule applies to.
+        products: {DiscountProduct}
+    end
+
+    -- The discount for one dimension.
+    record DimensionDiscount
+        -- The key of the dimension that the discount applies to.
+        dimensionKey: string
+        -- The discount percentage, from 0 to 100 with up to two decimal places (for example, 30.00).
+        discountPercentage: string
+    end
+
+    enum PriceProtection
+        "Enabled"
+        "Disabled"
+    end
+
+    -- A discount rule that applies per-dimension discounts to a set of products.
+    record DiscountRule
+        -- The products that the discount rule applies to.
+        appliesTo: DiscountAppliesTo
+        -- The discount percentage for each dimension that the rule covers.
+        dimensionDiscounts: {DimensionDiscount}
+        -- Whether price protection applies to the rule. Price protection covers whole products rather than only the discounted dimensions. When Enabled, the base-offer price at acceptance becomes the maximum price for every dimension that the base offer prices at acceptance, including dimensions that no rule discounts. A later price increase doesn't apply to those dimensions, and a later price decrease does.
+        priceProtection: string
+    end
+
+    -- The discounts of a PrincipalPurchaseAgreement. Each discount rule applies percentage discounts to dimensions of one or more products. The discount applies to the price of the offer that the buyer buys each product through (the base offer). If no rule covers a dimension, its price isn't discounted.
+    record DiscountPricingTerm
+        -- The unique identifier for the term.
+        id: string
+        -- The discount rules of the term. If more than one rule covers the same product and dimension pair, the largest discount percentage among them applies.
+        discounts: {DiscountRule}
     end
 
     -- Entitlements granted to the acceptor of fixed upfront as part of agreement execution.
@@ -671,6 +724,10 @@ local record M
         variablePaymentTerm: VariablePaymentTerm
         -- Defines the net payment due period for the agreement, specifying when payment is due after an invoice is issued.
         netPaymentTerm: NetPaymentTerm
+        -- The percentage discounts that a PrincipalPurchaseAgreement applies to the buyer's base-offer prices for the covered products and dimensions.
+        discountPricingTerm: DiscountPricingTerm
+        -- Defines the total pre-tax amount that the acceptor commits to spend over the duration of the agreement. Charges under the other accepted terms count toward the commitment. If those charges' total is less than the commitment by the end of the agreement, the acceptor is billed for the difference.
+        commitmentTerm: CommitmentTerm
     end
 
     -- The details of the party accepting the agreement terms. This is commonly the buyer for PurchaseAgreement.
@@ -919,6 +976,7 @@ local record M
         "AGREEMENT_INACTIVE"
         "AGREEMENT_ACTIVE"
         "PRODUCT_RESTRICTED"
+        "DEPROVISIONING_IN_PROGRESS"
     end
 
     -- Represents an entitlement associated with an agreement, including the provisioning status, resource, and type.
@@ -995,12 +1053,14 @@ local record M
 
     -- A summary of the proposal received from the proposer.
     record ProposalSummary
-        -- The list of resources involved in the agreement.
+        -- The list of resources involved in the agreement. The list is empty for a PrincipalPurchaseAgreement, which covers no resources.
         resources: {Resource}
-        -- The unique identifier of the offer in AWS Marketplace.
+        -- The unique identifier of the offer in AWS Marketplace. This field is present only for a PurchaseAgreement.
         offerId: string
-        -- A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context.
+        -- A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context. This field is present only for a PurchaseAgreement.
         offerSetId: string
+        -- The unique identifier of the principal offer that the agreement comes from. This field is present only for a PrincipalPurchaseAgreement.
+        principalOfferId: string
     end
 
     -- Summary view of an agreement request.
@@ -1045,6 +1105,10 @@ local record M
         variablePaymentTerm: VariablePaymentTerm
         -- Defines the net payment due period for the agreement, specifying when payment is due after an invoice is issued.
         netPaymentTerm: NetPaymentTerm
+        -- The percentage discounts that a PrincipalPurchaseAgreement applies to the buyer's base-offer prices for the covered products and dimensions.
+        discountPricingTerm: DiscountPricingTerm
+        -- Defines the total pre-tax amount that the acceptor commits to spend over the duration of the agreement. Charges under the other accepted terms count toward the commitment. If those charges' total is less than the commitment by the end of the agreement, the acceptor is billed for the difference.
+        commitmentTerm: CommitmentTerm
     end
 
     enum AgreementStatus
@@ -1503,7 +1567,7 @@ local record M
     record EstimatedCharges
         -- Defines the currency code for the charge.
         currencyCode: string
-        -- The total known amount customer has to pay across the lifecycle of the agreement. This is the total contract value if accepted terms contain ConfigurableUpfrontPricingTerm or FixedUpfrontPricingTerm. In the case of pure contract pricing, this will be the total value of the contract. In the case of contracts with consumption pricing, this will only include the committed value and not include any overages that occur. If the accepted terms contain PaymentScheduleTerm, it will be the total payment schedule amount. This occurs when flexible payment schedule is used, and is the sum of all invoice charges in the payment schedule. In case a customer has amended an agreement, by purchasing more units of any dimension, this will include both the original cost as well as the added cost incurred due to addition of new units. This is 0 if the accepted terms contain UsageBasedPricingTerm without ConfigurableUpfrontPricingTerm or RecurringPaymentTerm. This occurs for usage-based pricing (such as SaaS metered or AMI/container hourly or monthly), because the exact usage is not known upfront.
+        -- The total known pre-tax amount the customer has to pay across the lifecycle of the agreement. This is the sum of the upfront and scheduled charges across the agreement's revisions, such as those under ConfigurableUpfrontPricingTerm, FixedUpfrontPricingTerm, and PaymentScheduleTerm. If the accepted terms contain VariablePaymentTerm, this sum also includes that term's maxTotalChargeAmount, which is the maximum possible charge via payment requests, not an actual scheduled or upfront charge. If the accepted terms contain CommitmentTerm, the agreement value is the greater of that sum and the commitment's totalAmount. The agreement value doesn't include charges under UsageBasedPricingTerm or RecurringPaymentTerm, because their value isn't specified upfront.
         agreementValue: string
     end
 
@@ -1526,7 +1590,7 @@ local record M
         endTime: number
         -- The date and time the offer was accepted or the agreement was created. AcceptanceTime and StartTime can differ for future dated agreements (FDAs).
         acceptanceTime: number
-        -- The type of agreement. Values are PurchaseAgreement or VendorInsightsAgreement.
+        -- The type of agreement. Values are PurchaseAgreement or PrincipalPurchaseAgreement.
         agreementType: string
         -- The estimated cost of the agreement.
         estimatedCharges: EstimatedCharges
@@ -2144,7 +2208,7 @@ local record M
     record SearchAgreementsInput
         -- The catalog in which the agreement was created.
         catalog: string
-        -- The filter name and value pair used to return a specific list of results. The following filters are supported: ResourceIdentifier – The unique identifier of the resource. ResourceType – Type of the resource, which is the product (AmiProduct, ContainerProduct, SaaSProduct, ProfessionalServicesProduct, or MachineLearningProduct). PartyType – The party type of the caller. Use Proposer or Acceptor. AcceptorAccountId – The AWS account ID of the party accepting the agreement terms. OfferId – The unique identifier of the offer in which the terms are registered in the agreement token. Status – The current status of the agreement. Values include ACTIVE, CANCELLED, EXPIRED, RENEWED, REPLACED, and TERMINATED. BeforeEndTime – A date used to filter agreements with a date before the endTime of an agreement. AfterEndTime – A date used to filter agreements with a date after the endTime of an agreement. BeforeStartTime – A date used to filter agreements with a date before the startTime of an agreement. AfterStartTime – A date used to filter agreements with a date after the startTime of an agreement. BeforeLastUpdateTime – A date used to filter agreements with a date before the lastUpdateTime of an agreement. AfterLastUpdateTime – A date used to filter agreements with a date after the lastUpdateTime of an agreement. AgreementType – The type of agreement. Supported value includes PurchaseAgreement. OfferSetId – A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context. EndTimeBehaviorType – What happens to the agreement when it reaches its end date. Values include RENEW, REPLACE, and EXPIRE. EndTimeBehaviorReasonCode – The reason why the agreement doesn't renew at its end date. Values include PROPOSER_RENEW_OPTED_OUT, ACCEPTOR_RENEW_OPTED_OUT, NO_RENEWAL_TERM, and RENEWAL_LIMIT_EXHAUSTED. InitialAgreementId – The unique identifier of the very first agreement in a chain of related agreements. Use this filter to return every agreement in the same chain. LicenseArn – The Amazon Resource Name (ARN) of the AWS License Manager license associated with an entitlement granted by the agreement. IncludesContactOfType – The type of contact information on file for the agreement. Supported value includes ACCEPTOR. A proposer can use any combination of the preceding filters along with AgreementType, which is required. The following filter combinations are supported when the PartyType is Acceptor: AgreementType AgreementType + Status AgreementType + EndTime AgreementType + Status + EndTime AgreementType + ResourceIdentifier AgreementType + ResourceIdentifier + EndTime AgreementType + ResourceIdentifier + Status AgreementType + ResourceIdentifier + Status + EndTime AgreementType + ResourceType AgreementType + ResourceType + EndTime AgreementType + OfferId AgreementType + OfferId + EndTime AgreementType + OfferId + Status AgreementType + OfferId + Status + EndTime AgreementType + OfferSetId AgreementType + OfferSetId + EndTime AgreementType + OfferSetId + Status AgreementType + OfferSetId + Status + EndTime To filter by EndTime, you can use BeforeEndTime, AfterEndTime, or both.
+        -- The filter name and value pair used to return a specific list of results. The following filters are supported: ResourceIdentifier – The unique identifier of the resource. This filter is supported for a PurchaseAgreement, not for a PrincipalPurchaseAgreement. ResourceType – Type of the resource, which is the product (AmiProduct, ContainerProduct, SaaSProduct, ProfessionalServicesProduct, or MachineLearningProduct). This filter is supported for a PurchaseAgreement, not for a PrincipalPurchaseAgreement. PartyType – The party type of the caller. Use Proposer or Acceptor. AcceptorAccountId – The AWS account ID of the party accepting the agreement terms. OfferId – The unique identifier of the offer in which the terms are registered in the agreement token. Status – The current status of the agreement. Values include ACTIVE, CANCELLED, EXPIRED, RENEWED, REPLACED, and TERMINATED. BeforeEndTime – A date used to filter agreements with a date before the endTime of an agreement. AfterEndTime – A date used to filter agreements with a date after the endTime of an agreement. BeforeStartTime – A date used to filter agreements with a date before the startTime of an agreement. AfterStartTime – A date used to filter agreements with a date after the startTime of an agreement. BeforeLastUpdateTime – A date used to filter agreements with a date before the lastUpdateTime of an agreement. AfterLastUpdateTime – A date used to filter agreements with a date after the lastUpdateTime of an agreement. AgreementType – The type of agreement. Supported values include PurchaseAgreement and PrincipalPurchaseAgreement. OfferSetId – A unique identifier for the offer set containing this offer. All agreements created from offers in this set include this identifier as context. EndTimeBehaviorType – What happens to the agreement when it reaches its end date. Values include RENEW, REPLACE, and EXPIRE. EndTimeBehaviorReasonCode – The reason why the agreement doesn't renew at its end date. Values include PROPOSER_RENEW_OPTED_OUT, ACCEPTOR_RENEW_OPTED_OUT, NO_RENEWAL_TERM, and RENEWAL_LIMIT_EXHAUSTED. InitialAgreementId – The unique identifier of the very first agreement in a chain of related agreements. Use this filter to return every agreement in the same chain. LicenseArn – The Amazon Resource Name (ARN) of the AWS License Manager license associated with an entitlement granted by the agreement. IncludesContactOfType – The type of contact information on file for the agreement. Supported value includes ACCEPTOR. The PartyType filter is required. If you omit AgreementType, the search returns PurchaseAgreement agreements. When the PartyType is Proposer, you can use any combination of the preceding filters that the requested agreement type supports. The following filter combinations are supported when the PartyType is Acceptor and the AgreementType is PurchaseAgreement: AgreementType AgreementType + Status AgreementType + EndTime AgreementType + Status + EndTime AgreementType + ResourceIdentifier AgreementType + ResourceIdentifier + EndTime AgreementType + ResourceIdentifier + Status AgreementType + ResourceIdentifier + Status + EndTime AgreementType + ResourceType AgreementType + ResourceType + EndTime AgreementType + OfferId AgreementType + OfferId + EndTime AgreementType + OfferId + Status AgreementType + OfferId + Status + EndTime AgreementType + OfferSetId AgreementType + OfferSetId + EndTime AgreementType + OfferSetId + Status AgreementType + OfferSetId + Status + EndTime The following filter combinations are supported when the PartyType is Acceptor and the AgreementType is PrincipalPurchaseAgreement: AgreementType AgreementType + Status AgreementType + EndTime AgreementType + Status + EndTime To filter by EndTime, you can use BeforeEndTime, AfterEndTime, or both.
         filters: {Filter}
         -- An object that contains the SortBy and SortOrder attributes. For SearchAgreements, SortBy supports EndTime for both party types, and StartTime and LastUpdateTime only when PartyType is Proposer. The default SortBy value is EndTime.
         sort: Sort

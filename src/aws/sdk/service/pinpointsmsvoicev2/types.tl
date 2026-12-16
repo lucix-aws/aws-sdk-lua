@@ -51,7 +51,7 @@ local record M
     record AssociateOriginationIdentityInput
         -- The pool to update with the new Identity. This value can be either the PoolId or PoolArn, and you can find these values using DescribePools. If you are using a shared End User Messaging SMS; resource then you must use the full Amazon Resource Name(ARN).
         PoolId: string
-        -- The origination identity to use, such as PhoneNumberId, PhoneNumberArn, SenderId, or SenderIdArn. You can use DescribePhoneNumbers to find the values for PhoneNumberId and PhoneNumberArn, while DescribeSenderIds can be used to get the values for SenderId and SenderIdArn. If you are using a shared End User Messaging SMS resource then you must use the full Amazon Resource Name(ARN).
+        -- The origination identity to use, such as PhoneNumberId, PhoneNumberArn, SenderId, SenderIdArn, or an Amazon Web Services RCS Agent ARN. You can use DescribePhoneNumbers to find the values for PhoneNumberId and PhoneNumberArn, DescribeSenderIds to get the values for SenderId and SenderIdArn, and DescribeRcsAgents to get the Amazon Web Services RCS Agent ARN. If you are using a shared End User Messaging SMS resource then you must use the full Amazon Resource Name(ARN).
         OriginationIdentity: string
         -- The new two-character code, in ISO 3166-1 alpha-2 format, for the country or region of the origination identity. This field is optional and is not required for origination identity types that are not country-specific, such as RCS agents.
         IsoCountryCode: string
@@ -863,6 +863,7 @@ local record M
         "PROVISIONING"
         "COMPLETE"
         "REQUIRES_UPDATES"
+        "ARCHIVED"
         "CLOSED"
         "DELETED"
     end
@@ -953,6 +954,7 @@ local record M
         "REVOKED"
         "ARCHIVED"
         "REQUIRES_OFFLINE_REVIEW"
+        "PARTIALLY_APPROVED"
     end
 
     -- The RegistrationVersionStatusHistory object contains the time stamps for when the reservations status changes.

@@ -10,6 +10,16 @@ local _N = "com.amazonaws.marketplacediscovery"
 
 local M: {string:any} = {}
 
+M.BatchGetOfferRequestEntryList = schema.new({ type = "list", list_member = M.BatchGetOfferRequestEntry })
+
+M.BatchGetOfferResultList = schema.new({ type = "list", list_member = M.GetOfferResult })
+
+M.BatchGetErrorList = schema.new({ type = "list", list_member = M.BatchGetError })
+
+M.BatchGetProductRequestEntryList = schema.new({ type = "list", list_member = M.BatchGetProductRequestEntry })
+
+M.BatchGetProductResultList = schema.new({ type = "list", list_member = M.GetProductResult })
+
 M.ListingAssociatedEntityList = schema.new({ type = "list", list_member = M.ListingAssociatedEntity })
 
 M.ListingBadgeList = schema.new({ type = "list", list_member = M.ListingBadge })
@@ -44,6 +54,8 @@ M.OfferSetAssociatedEntityList = schema.new({ type = "list", list_member = M.Off
 
 M.OfferTermsList = schema.new({ type = "list", list_member = M.OfferTerm })
 
+M.PrincipalOfferTermsList = schema.new({ type = "list", list_member = M.PrincipalOfferTerm })
+
 M.FulfillmentOptionsList = schema.new({ type = "list", list_member = M.FulfillmentOption })
 
 M.ListingAttributeTypeList = schema.new({ type = "list", list_member = prelude.String })
@@ -76,6 +88,8 @@ M.SearchFilterValueList = schema.new({ type = "list", list_member = prelude.Stri
 
 M.ListingSummaryAssociatedEntityList = schema.new({ type = "list", list_member = M.ListingSummaryAssociatedEntity })
 
+M.PaymentProtocolList = schema.new({ type = "list", list_member = M.PaymentProtocol })
+
 M.ConfigurableUpfrontRateCardList = schema.new({ type = "list", list_member = M.ConfigurableUpfrontRateCardItem })
 
 M.GrantList = schema.new({ type = "list", list_member = M.GrantItem })
@@ -90,9 +104,15 @@ M.UsageBasedRateCardList = schema.new({ type = "list", list_member = M.UsageBase
 
 M.VariablePaymentRequestApprovalStrategyList = schema.new({ type = "list", list_member = prelude.String })
 
+M.DiscountRuleList = schema.new({ type = "list", list_member = M.DiscountRule })
+
 M.AmazonMachineImageOperatingSystemList = schema.new({ type = "list", list_member = M.AmazonMachineImageOperatingSystem })
 
 M.AwsSupportedServiceList = schema.new({ type = "list", list_member = M.AwsSupportedService })
+
+M.ApiEndpointList = schema.new({ type = "list", list_member = M.ApiEndpoint })
+
+M.ApiAccessConfigurationList = schema.new({ type = "list", list_member = M.ApiAccessConfiguration })
 
 M.ContainerOperatingSystemList = schema.new({ type = "list", list_member = M.ContainerOperatingSystem })
 
@@ -130,9 +150,23 @@ M.RateCardList = schema.new({ type = "list", list_member = M.RateCardItem })
 
 M.DimensionLabelList = schema.new({ type = "list", list_member = M.DimensionLabel })
 
+M.DimensionDiscountList = schema.new({ type = "list", list_member = M.DimensionDiscount })
+
+M.ApiAuthorizationTypeList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ApiIntegrationProtocolList = schema.new({ type = "list", list_member = M.ApiIntegrationProtocol })
+
+M.ApiEndpointSchemaList = schema.new({ type = "list", list_member = M.ApiEndpointSchema })
+
+M.ApiEndpointUrlParameterList = schema.new({ type = "list", list_member = M.ApiEndpointUrlParameter })
+
 M.PaymentScheduleEntryList = schema.new({ type = "list", list_member = M.PaymentScheduleEntry })
 
+M.ProductList = schema.new({ type = "list", list_member = M.DiscountProduct })
+
 M.AmazonMachineImageCidrIpAddressList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ApiPaymentProtocolList = schema.new({ type = "list", list_member = prelude.String })
 
 M.RegionalPriceList = schema.new({ type = "list", list_member = M.RegionalPrice })
 
@@ -391,6 +425,275 @@ M.AmazonMachineImageFulfillmentOption = schema.new({
     },
 })
 
+M.ApiJwksKeySource = schema.new({
+    id = id.from(_N, "ApiJwksKeySource"),
+    type = "structure",
+    members = {
+        jwksUri = schema.new({
+            id = id.from(_N, "ApiJwksKeySource", "jwksUri"),
+            type = "string",
+            name = "jwksUri",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ApiKmsKeySource = schema.new({
+    id = id.from(_N, "ApiKmsKeySource"),
+    type = "structure",
+    members = {
+        aliasArn = schema.new({
+            id = id.from(_N, "ApiKmsKeySource", "aliasArn"),
+            type = "string",
+            name = "aliasArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        roleArn = schema.new({
+            id = id.from(_N, "ApiKmsKeySource", "roleArn"),
+            type = "string",
+            name = "roleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ApiPublicKeySource = schema.new({
+    id = id.from(_N, "ApiPublicKeySource"),
+    type = "union",
+    members = {
+        jwksKeySource = schema.new({
+            id = id.from(_N, "ApiPublicKeySource", "jwksKeySource"),
+            type = "structure",
+            name = "jwksKeySource",
+            target_id = id.from(_N, "ApiJwksKeySource"),
+            target = M.ApiJwksKeySource,
+        }),
+        kmsKeySource = schema.new({
+            id = id.from(_N, "ApiPublicKeySource", "kmsKeySource"),
+            type = "structure",
+            name = "kmsKeySource",
+            target_id = id.from(_N, "ApiKmsKeySource"),
+            target = M.ApiKmsKeySource,
+        }),
+    },
+})
+
+M.ApiAgenticCommerceConfiguration = schema.new({
+    id = id.from(_N, "ApiAgenticCommerceConfiguration"),
+    type = "structure",
+    members = {
+        paymentProtocols = schema.new({
+            id = id.from(_N, "ApiAgenticCommerceConfiguration", "paymentProtocols"),
+            type = "list",
+            name = "paymentProtocols",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        publicKeySource = schema.new({
+            id = id.from(_N, "ApiAgenticCommerceConfiguration", "publicKeySource"),
+            type = "union",
+            name = "publicKeySource",
+            target_id = id.from(_N, "ApiPublicKeySource"),
+            target = M.ApiPublicKeySource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ApiRegistrationWithSellerConfiguration = schema.new({
+    id = id.from(_N, "ApiRegistrationWithSellerConfiguration"),
+    type = "structure",
+    members = {
+        fulfillmentUrl = schema.new({
+            id = id.from(_N, "ApiRegistrationWithSellerConfiguration", "fulfillmentUrl"),
+            type = "string",
+            name = "fulfillmentUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ApiAccessConfiguration = schema.new({
+    id = id.from(_N, "ApiAccessConfiguration"),
+    type = "union",
+    members = {
+        registrationWithSeller = schema.new({
+            id = id.from(_N, "ApiAccessConfiguration", "registrationWithSeller"),
+            type = "structure",
+            name = "registrationWithSeller",
+            target_id = id.from(_N, "ApiRegistrationWithSellerConfiguration"),
+            target = M.ApiRegistrationWithSellerConfiguration,
+        }),
+        agenticCommerce = schema.new({
+            id = id.from(_N, "ApiAccessConfiguration", "agenticCommerce"),
+            type = "structure",
+            name = "agenticCommerce",
+            target_id = id.from(_N, "ApiAgenticCommerceConfiguration"),
+            target = M.ApiAgenticCommerceConfiguration,
+        }),
+    },
+})
+
+M.ApiEndpointUrlParameter = schema.new({
+    id = id.from(_N, "ApiEndpointUrlParameter"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "ApiEndpointUrlParameter", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        description = schema.new({
+            id = id.from(_N, "ApiEndpointUrlParameter", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        defaultValue = schema.new({
+            id = id.from(_N, "ApiEndpointUrlParameter", "defaultValue"),
+            type = "string",
+            name = "defaultValue",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ApiIntegrationProtocol = schema.new({
+    id = id.from(_N, "ApiIntegrationProtocol"),
+    type = "structure",
+    members = {
+        integrationProtocolType = schema.new({
+            id = id.from(_N, "ApiIntegrationProtocol", "integrationProtocolType"),
+            type = "string",
+            name = "integrationProtocolType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        usageInstructions = schema.new({
+            id = id.from(_N, "ApiIntegrationProtocol", "usageInstructions"),
+            type = "string",
+            name = "usageInstructions",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ApiEndpointSchema = schema.new({
+    id = id.from(_N, "ApiEndpointSchema"),
+    type = "structure",
+    members = {
+        endpointSchemaType = schema.new({
+            id = id.from(_N, "ApiEndpointSchema", "endpointSchemaType"),
+            type = "string",
+            name = "endpointSchemaType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        schemaUrl = schema.new({
+            id = id.from(_N, "ApiEndpointSchema", "schemaUrl"),
+            type = "string",
+            name = "schemaUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ApiEndpoint = schema.new({
+    id = id.from(_N, "ApiEndpoint"),
+    type = "structure",
+    members = {
+        name = schema.new({
+            id = id.from(_N, "ApiEndpoint", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        endpointType = schema.new({
+            id = id.from(_N, "ApiEndpoint", "endpointType"),
+            type = "string",
+            name = "endpointType",
+            target_id = prelude.String.id,
+        }),
+        endpointUrl = schema.new({
+            id = id.from(_N, "ApiEndpoint", "endpointUrl"),
+            type = "string",
+            name = "endpointUrl",
+            target_id = prelude.String.id,
+        }),
+        description = schema.new({
+            id = id.from(_N, "ApiEndpoint", "description"),
+            type = "string",
+            name = "description",
+            target_id = prelude.String.id,
+        }),
+        authorizationTypes = schema.new({
+            id = id.from(_N, "ApiEndpoint", "authorizationTypes"),
+            type = "list",
+            name = "authorizationTypes",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        integrationProtocols = schema.new({
+            id = id.from(_N, "ApiEndpoint", "integrationProtocols"),
+            type = "list",
+            name = "integrationProtocols",
+            target_id = prelude.Document.id,
+            list_member = M.ApiIntegrationProtocol,
+        }),
+        schemas = schema.new({
+            id = id.from(_N, "ApiEndpoint", "schemas"),
+            type = "list",
+            name = "schemas",
+            target_id = prelude.Document.id,
+            list_member = M.ApiEndpointSchema,
+        }),
+        endpointUrlParameters = schema.new({
+            id = id.from(_N, "ApiEndpoint", "endpointUrlParameters"),
+            type = "list",
+            name = "endpointUrlParameters",
+            target_id = prelude.Document.id,
+            list_member = M.ApiEndpointUrlParameter,
+        }),
+        estimatedCostDescription = schema.new({
+            id = id.from(_N, "ApiEndpoint", "estimatedCostDescription"),
+            type = "string",
+            name = "estimatedCostDescription",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.AwsSupportedService = schema.new({
     id = id.from(_N, "AwsSupportedService"),
     type = "structure",
@@ -472,23 +775,114 @@ M.ApiFulfillmentOption = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        availableFromTime = schema.new({
+            id = id.from(_N, "ApiFulfillmentOption", "availableFromTime"),
+            type = "timestamp",
+            name = "availableFromTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        apiType = schema.new({
+            id = id.from(_N, "ApiFulfillmentOption", "apiType"),
+            type = "string",
+            name = "apiType",
+            target_id = prelude.String.id,
+        }),
+        quickLaunch = schema.new({
+            id = id.from(_N, "ApiFulfillmentOption", "quickLaunch"),
+            type = "string",
+            name = "quickLaunch",
+            target_id = prelude.String.id,
+        }),
+        endpoints = schema.new({
+            id = id.from(_N, "ApiFulfillmentOption", "endpoints"),
+            type = "list",
+            name = "endpoints",
+            target_id = prelude.Document.id,
+            list_member = M.ApiEndpoint,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
+            },
+        }),
+        accessModels = schema.new({
+            id = id.from(_N, "ApiFulfillmentOption", "accessModels"),
+            type = "list",
+            name = "accessModels",
+            target_id = prelude.Document.id,
+            list_member = M.ApiAccessConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
+            },
+        }),
     },
 })
 
-M.GetListingInput = schema.new({
-    id = id.from(_N, "GetListingInput"),
+M.BatchGetOfferRequestEntry = schema.new({
+    id = id.from(_N, "BatchGetOfferRequestEntry"),
     type = "structure",
     members = {
         locale = schema.new({
-            id = id.from(_N, "GetListingInput", "locale"),
+            id = id.from(_N, "BatchGetOfferRequestEntry", "locale"),
             type = "string",
             name = "locale",
             target_id = prelude.String.id,
         }),
-        listingId = schema.new({
-            id = id.from(_N, "GetListingInput", "listingId"),
+        offerId = schema.new({
+            id = id.from(_N, "BatchGetOfferRequestEntry", "offerId"),
             type = "string",
-            name = "listingId",
+            name = "offerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetOfferInput = schema.new({
+    id = id.from(_N, "BatchGetOfferInput"),
+    type = "structure",
+    members = {
+        requests = schema.new({
+            id = id.from(_N, "BatchGetOfferInput", "requests"),
+            type = "list",
+            name = "requests",
+            target_id = prelude.Document.id,
+            list_member = M.BatchGetOfferRequestEntry,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetError = schema.new({
+    id = id.from(_N, "BatchGetError"),
+    type = "structure",
+    members = {
+        identifier = schema.new({
+            id = id.from(_N, "BatchGetError", "identifier"),
+            type = "string",
+            name = "identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        code = schema.new({
+            id = id.from(_N, "BatchGetError", "code"),
+            type = "string",
+            name = "code",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        message = schema.new({
+            id = id.from(_N, "BatchGetError", "message"),
+            type = "string",
+            name = "message",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -522,27 +916,21 @@ M.SellerInformation = schema.new({
     },
 })
 
-M.OfferInformation = schema.new({
-    id = id.from(_N, "OfferInformation"),
+M.OfferSetInformation = schema.new({
+    id = id.from(_N, "OfferSetInformation"),
     type = "structure",
     members = {
-        offerId = schema.new({
-            id = id.from(_N, "OfferInformation", "offerId"),
+        offerSetId = schema.new({
+            id = id.from(_N, "OfferSetInformation", "offerSetId"),
             type = "string",
-            name = "offerId",
+            name = "offerSetId",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
         }),
-        offerName = schema.new({
-            id = id.from(_N, "OfferInformation", "offerName"),
-            type = "string",
-            name = "offerName",
-            target_id = prelude.String.id,
-        }),
         sellerOfRecord = schema.new({
-            id = id.from(_N, "OfferInformation", "sellerOfRecord"),
+            id = id.from(_N, "OfferSetInformation", "sellerOfRecord"),
             type = "structure",
             name = "sellerOfRecord",
             target_id = id.from(_N, "SellerInformation"),
@@ -589,33 +977,36 @@ M.ProductInformation = schema.new({
     },
 })
 
-M.ListingAssociatedEntity = schema.new({
-    id = id.from(_N, "ListingAssociatedEntity"),
+M.OfferAssociatedEntity = schema.new({
+    id = id.from(_N, "OfferAssociatedEntity"),
     type = "structure",
     members = {
         product = schema.new({
-            id = id.from(_N, "ListingAssociatedEntity", "product"),
+            id = id.from(_N, "OfferAssociatedEntity", "product"),
             type = "structure",
             name = "product",
             target_id = id.from(_N, "ProductInformation"),
             target = M.ProductInformation,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
-        offer = schema.new({
-            id = id.from(_N, "ListingAssociatedEntity", "offer"),
+        offerSet = schema.new({
+            id = id.from(_N, "OfferAssociatedEntity", "offerSet"),
             type = "structure",
-            name = "offer",
-            target_id = id.from(_N, "OfferInformation"),
-            target = M.OfferInformation,
+            name = "offerSet",
+            target_id = id.from(_N, "OfferSetInformation"),
+            target = M.OfferSetInformation,
         }),
     },
 })
 
-M.ListingBadge = schema.new({
-    id = id.from(_N, "ListingBadge"),
+M.PurchaseOptionBadge = schema.new({
+    id = id.from(_N, "PurchaseOptionBadge"),
     type = "structure",
     members = {
         displayName = schema.new({
-            id = id.from(_N, "ListingBadge", "displayName"),
+            id = id.from(_N, "PurchaseOptionBadge", "displayName"),
             type = "string",
             name = "displayName",
             target_id = prelude.String.id,
@@ -624,10 +1015,313 @@ M.ListingBadge = schema.new({
             },
         }),
         badgeType = schema.new({
-            id = id.from(_N, "ListingBadge", "badgeType"),
+            id = id.from(_N, "PurchaseOptionBadge", "badgeType"),
             type = "string",
             name = "badgeType",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PricingModel = schema.new({
+    id = id.from(_N, "PricingModel"),
+    type = "structure",
+    members = {
+        pricingModelType = schema.new({
+            id = id.from(_N, "PricingModel", "pricingModelType"),
+            type = "string",
+            name = "pricingModelType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "PricingModel", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SellerComplianceDocument = schema.new({
+    id = id.from(_N, "SellerComplianceDocument"),
+    type = "structure",
+    members = {
+        contentType = schema.new({
+            id = id.from(_N, "SellerComplianceDocument", "contentType"),
+            type = "string",
+            name = "contentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "SellerComplianceDocument", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "SellerComplianceDocument", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+        }),
+        documentType = schema.new({
+            id = id.from(_N, "SellerComplianceDocument", "documentType"),
+            type = "string",
+            name = "documentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetOfferResult = schema.new({
+    id = id.from(_N, "GetOfferResult"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "GetOfferResult", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        offerId = schema.new({
+            id = id.from(_N, "GetOfferResult", "offerId"),
+            type = "string",
+            name = "offerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        catalog = schema.new({
+            id = id.from(_N, "GetOfferResult", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        offerName = schema.new({
+            id = id.from(_N, "GetOfferResult", "offerName"),
+            type = "string",
+            name = "offerName",
+            target_id = prelude.String.id,
+        }),
+        expirationTime = schema.new({
+            id = id.from(_N, "GetOfferResult", "expirationTime"),
+            type = "timestamp",
+            name = "expirationTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        availableFromTime = schema.new({
+            id = id.from(_N, "GetOfferResult", "availableFromTime"),
+            type = "timestamp",
+            name = "availableFromTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        sellerOfRecord = schema.new({
+            id = id.from(_N, "GetOfferResult", "sellerOfRecord"),
+            type = "structure",
+            name = "sellerOfRecord",
+            target_id = id.from(_N, "SellerInformation"),
+            target = M.SellerInformation,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        associatedEntities = schema.new({
+            id = id.from(_N, "GetOfferResult", "associatedEntities"),
+            type = "list",
+            name = "associatedEntities",
+            target_id = prelude.Document.id,
+            list_member = M.OfferAssociatedEntity,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementProposalId = schema.new({
+            id = id.from(_N, "GetOfferResult", "agreementProposalId"),
+            type = "string",
+            name = "agreementProposalId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        replacementAgreementId = schema.new({
+            id = id.from(_N, "GetOfferResult", "replacementAgreementId"),
+            type = "string",
+            name = "replacementAgreementId",
+            target_id = prelude.String.id,
+        }),
+        amendmentAgreementId = schema.new({
+            id = id.from(_N, "GetOfferResult", "amendmentAgreementId"),
+            type = "string",
+            name = "amendmentAgreementId",
+            target_id = prelude.String.id,
+        }),
+        pricingModel = schema.new({
+            id = id.from(_N, "GetOfferResult", "pricingModel"),
+            type = "structure",
+            name = "pricingModel",
+            target_id = id.from(_N, "PricingModel"),
+            target = M.PricingModel,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        badges = schema.new({
+            id = id.from(_N, "GetOfferResult", "badges"),
+            type = "list",
+            name = "badges",
+            target_id = prelude.Document.id,
+            list_member = M.PurchaseOptionBadge,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        sellerComplianceDocuments = schema.new({
+            id = id.from(_N, "GetOfferResult", "sellerComplianceDocuments"),
+            type = "map",
+            name = "sellerComplianceDocuments",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = schema.new({ type = "list", list_member = M.SellerComplianceDocument }),
+        }),
+    },
+})
+
+M.BatchGetOfferOutput = schema.new({
+    id = id.from(_N, "BatchGetOfferOutput"),
+    type = "structure",
+    members = {
+        offers = schema.new({
+            id = id.from(_N, "BatchGetOfferOutput", "offers"),
+            type = "list",
+            name = "offers",
+            target_id = prelude.Document.id,
+            list_member = M.GetOfferResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        errors = schema.new({
+            id = id.from(_N, "BatchGetOfferOutput", "errors"),
+            type = "list",
+            name = "errors",
+            target_id = prelude.Document.id,
+            list_member = M.BatchGetError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.InternalServerException = schema.new({
+    id = id.from(_N, "InternalServerException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "server" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "InternalServerException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ThrottlingException = schema.new({
+    id = id.from(_N, "ThrottlingException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ThrottlingException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ValidationException = schema.new({
+    id = id.from(_N, "ValidationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ValidationException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+        reason = schema.new({
+            id = id.from(_N, "ValidationException", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BatchGetProductRequestEntry = schema.new({
+    id = id.from(_N, "BatchGetProductRequestEntry"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "BatchGetProductRequestEntry", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        productId = schema.new({
+            id = id.from(_N, "BatchGetProductRequestEntry", "productId"),
+            type = "string",
+            name = "productId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.BatchGetProductInput = schema.new({
+    id = id.from(_N, "BatchGetProductInput"),
+    type = "structure",
+    members = {
+        requests = schema.new({
+            id = id.from(_N, "BatchGetProductInput", "requests"),
+            type = "list",
+            name = "requests",
+            target_id = prelude.Document.id,
+            list_member = M.BatchGetProductRequestEntry,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -675,56 +1369,6 @@ M.FulfillmentOptionSummary = schema.new({
         }),
         displayName = schema.new({
             id = id.from(_N, "FulfillmentOptionSummary", "displayName"),
-            type = "string",
-            name = "displayName",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.PricingModel = schema.new({
-    id = id.from(_N, "PricingModel"),
-    type = "structure",
-    members = {
-        pricingModelType = schema.new({
-            id = id.from(_N, "PricingModel", "pricingModelType"),
-            type = "string",
-            name = "pricingModelType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        displayName = schema.new({
-            id = id.from(_N, "PricingModel", "displayName"),
-            type = "string",
-            name = "displayName",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.PricingUnit = schema.new({
-    id = id.from(_N, "PricingUnit"),
-    type = "structure",
-    members = {
-        pricingUnitType = schema.new({
-            id = id.from(_N, "PricingUnit", "pricingUnitType"),
-            type = "string",
-            name = "pricingUnitType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        displayName = schema.new({
-            id = id.from(_N, "PricingUnit", "displayName"),
             type = "string",
             name = "displayName",
             target_id = prelude.String.id,
@@ -892,6 +1536,358 @@ M.Resource = schema.new({
     },
 })
 
+M.SellerEngagement = schema.new({
+    id = id.from(_N, "SellerEngagement"),
+    type = "structure",
+    members = {
+        engagementType = schema.new({
+            id = id.from(_N, "SellerEngagement", "engagementType"),
+            type = "string",
+            name = "engagementType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        contentType = schema.new({
+            id = id.from(_N, "SellerEngagement", "contentType"),
+            type = "string",
+            name = "contentType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        value = schema.new({
+            id = id.from(_N, "SellerEngagement", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetProductResult = schema.new({
+    id = id.from(_N, "GetProductResult"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "GetProductResult", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        productId = schema.new({
+            id = id.from(_N, "GetProductResult", "productId"),
+            type = "string",
+            name = "productId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        catalog = schema.new({
+            id = id.from(_N, "GetProductResult", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        productName = schema.new({
+            id = id.from(_N, "GetProductResult", "productName"),
+            type = "string",
+            name = "productName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        manufacturer = schema.new({
+            id = id.from(_N, "GetProductResult", "manufacturer"),
+            type = "structure",
+            name = "manufacturer",
+            target_id = id.from(_N, "SellerInformation"),
+            target = M.SellerInformation,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        deployedOnAws = schema.new({
+            id = id.from(_N, "GetProductResult", "deployedOnAws"),
+            type = "string",
+            name = "deployedOnAws",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        shortDescription = schema.new({
+            id = id.from(_N, "GetProductResult", "shortDescription"),
+            type = "string",
+            name = "shortDescription",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        longDescription = schema.new({
+            id = id.from(_N, "GetProductResult", "longDescription"),
+            type = "string",
+            name = "longDescription",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        logoThumbnailUrl = schema.new({
+            id = id.from(_N, "GetProductResult", "logoThumbnailUrl"),
+            type = "string",
+            name = "logoThumbnailUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        fulfillmentOptionSummaries = schema.new({
+            id = id.from(_N, "GetProductResult", "fulfillmentOptionSummaries"),
+            type = "list",
+            name = "fulfillmentOptionSummaries",
+            target_id = prelude.Document.id,
+            list_member = M.FulfillmentOptionSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        categories = schema.new({
+            id = id.from(_N, "GetProductResult", "categories"),
+            type = "list",
+            name = "categories",
+            target_id = prelude.Document.id,
+            list_member = M.Category,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        highlights = schema.new({
+            id = id.from(_N, "GetProductResult", "highlights"),
+            type = "list",
+            name = "highlights",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        promotionalMedia = schema.new({
+            id = id.from(_N, "GetProductResult", "promotionalMedia"),
+            type = "list",
+            name = "promotionalMedia",
+            target_id = prelude.Document.id,
+            list_member = M.PromotionalMedia,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resources = schema.new({
+            id = id.from(_N, "GetProductResult", "resources"),
+            type = "list",
+            name = "resources",
+            target_id = prelude.Document.id,
+            list_member = M.Resource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        sellerEngagements = schema.new({
+            id = id.from(_N, "GetProductResult", "sellerEngagements"),
+            type = "list",
+            name = "sellerEngagements",
+            target_id = prelude.Document.id,
+            list_member = M.SellerEngagement,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        listingId = schema.new({
+            id = id.from(_N, "GetProductResult", "listingId"),
+            type = "string",
+            name = "listingId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        purchaseIndicators = schema.new({
+            id = id.from(_N, "GetProductResult", "purchaseIndicators"),
+            type = "list",
+            name = "purchaseIndicators",
+            target_id = prelude.Document.id,
+            list_member = M.PurchaseIndicator,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
+            },
+        }),
+    },
+})
+
+M.BatchGetProductOutput = schema.new({
+    id = id.from(_N, "BatchGetProductOutput"),
+    type = "structure",
+    members = {
+        products = schema.new({
+            id = id.from(_N, "BatchGetProductOutput", "products"),
+            type = "list",
+            name = "products",
+            target_id = prelude.Document.id,
+            list_member = M.GetProductResult,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        errors = schema.new({
+            id = id.from(_N, "BatchGetProductOutput", "errors"),
+            type = "list",
+            name = "errors",
+            target_id = prelude.Document.id,
+            list_member = M.BatchGetError,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetListingInput = schema.new({
+    id = id.from(_N, "GetListingInput"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "GetListingInput", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        listingId = schema.new({
+            id = id.from(_N, "GetListingInput", "listingId"),
+            type = "string",
+            name = "listingId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.OfferInformation = schema.new({
+    id = id.from(_N, "OfferInformation"),
+    type = "structure",
+    members = {
+        offerId = schema.new({
+            id = id.from(_N, "OfferInformation", "offerId"),
+            type = "string",
+            name = "offerId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        offerName = schema.new({
+            id = id.from(_N, "OfferInformation", "offerName"),
+            type = "string",
+            name = "offerName",
+            target_id = prelude.String.id,
+        }),
+        sellerOfRecord = schema.new({
+            id = id.from(_N, "OfferInformation", "sellerOfRecord"),
+            type = "structure",
+            name = "sellerOfRecord",
+            target_id = id.from(_N, "SellerInformation"),
+            target = M.SellerInformation,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListingAssociatedEntity = schema.new({
+    id = id.from(_N, "ListingAssociatedEntity"),
+    type = "structure",
+    members = {
+        product = schema.new({
+            id = id.from(_N, "ListingAssociatedEntity", "product"),
+            type = "structure",
+            name = "product",
+            target_id = id.from(_N, "ProductInformation"),
+            target = M.ProductInformation,
+        }),
+        offer = schema.new({
+            id = id.from(_N, "ListingAssociatedEntity", "offer"),
+            type = "structure",
+            name = "offer",
+            target_id = id.from(_N, "OfferInformation"),
+            target = M.OfferInformation,
+        }),
+    },
+})
+
+M.ListingBadge = schema.new({
+    id = id.from(_N, "ListingBadge"),
+    type = "structure",
+    members = {
+        displayName = schema.new({
+            id = id.from(_N, "ListingBadge", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        badgeType = schema.new({
+            id = id.from(_N, "ListingBadge", "badgeType"),
+            type = "string",
+            name = "badgeType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PricingUnit = schema.new({
+    id = id.from(_N, "PricingUnit"),
+    type = "structure",
+    members = {
+        pricingUnitType = schema.new({
+            id = id.from(_N, "PricingUnit", "pricingUnitType"),
+            type = "string",
+            name = "pricingUnitType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "PricingUnit", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ReviewSourceSummary = schema.new({
     id = id.from(_N, "ReviewSourceSummary"),
     type = "structure",
@@ -951,40 +1947,6 @@ M.ReviewSummary = schema.new({
             name = "reviewSourceSummaries",
             target_id = prelude.Document.id,
             list_member = M.ReviewSourceSummary,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.SellerEngagement = schema.new({
-    id = id.from(_N, "SellerEngagement"),
-    type = "structure",
-    members = {
-        engagementType = schema.new({
-            id = id.from(_N, "SellerEngagement", "engagementType"),
-            type = "string",
-            name = "engagementType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        contentType = schema.new({
-            id = id.from(_N, "SellerEngagement", "contentType"),
-            type = "string",
-            name = "contentType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        value = schema.new({
-            id = id.from(_N, "SellerEngagement", "value"),
-            type = "string",
-            name = "value",
-            target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -1254,22 +2216,6 @@ M.GetListingOutput = schema.new({
     },
 })
 
-M.InternalServerException = schema.new({
-    id = id.from(_N, "InternalServerException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "server" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "InternalServerException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.ResourceNotFoundException = schema.new({
     id = id.from(_N, "ResourceNotFoundException"),
     type = "structure",
@@ -1281,44 +2227,6 @@ M.ResourceNotFoundException = schema.new({
             id = id.from(_N, "ResourceNotFoundException", "message"),
             type = "string",
             name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.ThrottlingException = schema.new({
-    id = id.from(_N, "ThrottlingException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ThrottlingException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.ValidationException = schema.new({
-    id = id.from(_N, "ValidationException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ValidationException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-        reason = schema.new({
-            id = id.from(_N, "ValidationException", "reason"),
-            type = "string",
-            name = "reason",
             target_id = prelude.String.id,
         }),
     },
@@ -1338,121 +2246,6 @@ M.GetOfferInput = schema.new({
             id = id.from(_N, "GetOfferInput", "offerId"),
             type = "string",
             name = "offerId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.OfferSetInformation = schema.new({
-    id = id.from(_N, "OfferSetInformation"),
-    type = "structure",
-    members = {
-        offerSetId = schema.new({
-            id = id.from(_N, "OfferSetInformation", "offerSetId"),
-            type = "string",
-            name = "offerSetId",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        sellerOfRecord = schema.new({
-            id = id.from(_N, "OfferSetInformation", "sellerOfRecord"),
-            type = "structure",
-            name = "sellerOfRecord",
-            target_id = id.from(_N, "SellerInformation"),
-            target = M.SellerInformation,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.OfferAssociatedEntity = schema.new({
-    id = id.from(_N, "OfferAssociatedEntity"),
-    type = "structure",
-    members = {
-        product = schema.new({
-            id = id.from(_N, "OfferAssociatedEntity", "product"),
-            type = "structure",
-            name = "product",
-            target_id = id.from(_N, "ProductInformation"),
-            target = M.ProductInformation,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        offerSet = schema.new({
-            id = id.from(_N, "OfferAssociatedEntity", "offerSet"),
-            type = "structure",
-            name = "offerSet",
-            target_id = id.from(_N, "OfferSetInformation"),
-            target = M.OfferSetInformation,
-        }),
-    },
-})
-
-M.PurchaseOptionBadge = schema.new({
-    id = id.from(_N, "PurchaseOptionBadge"),
-    type = "structure",
-    members = {
-        displayName = schema.new({
-            id = id.from(_N, "PurchaseOptionBadge", "displayName"),
-            type = "string",
-            name = "displayName",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        badgeType = schema.new({
-            id = id.from(_N, "PurchaseOptionBadge", "badgeType"),
-            type = "string",
-            name = "badgeType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.SellerComplianceDocument = schema.new({
-    id = id.from(_N, "SellerComplianceDocument"),
-    type = "structure",
-    members = {
-        contentType = schema.new({
-            id = id.from(_N, "SellerComplianceDocument", "contentType"),
-            type = "string",
-            name = "contentType",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        value = schema.new({
-            id = id.from(_N, "SellerComplianceDocument", "value"),
-            type = "string",
-            name = "value",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        displayName = schema.new({
-            id = id.from(_N, "SellerComplianceDocument", "displayName"),
-            type = "string",
-            name = "displayName",
-            target_id = prelude.String.id,
-        }),
-        documentType = schema.new({
-            id = id.from(_N, "SellerComplianceDocument", "documentType"),
-            type = "string",
-            name = "documentType",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -1767,6 +2560,49 @@ M.ByolPricingTerm = schema.new({
             id = id.from(_N, "ByolPricingTerm", "type"),
             type = "string",
             name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CommitmentTerm = schema.new({
+    id = id.from(_N, "CommitmentTerm"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "CommitmentTerm", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        type = schema.new({
+            id = id.from(_N, "CommitmentTerm", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        currencyCode = schema.new({
+            id = id.from(_N, "CommitmentTerm", "currencyCode"),
+            type = "string",
+            name = "currencyCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        totalAmount = schema.new({
+            id = id.from(_N, "CommitmentTerm", "totalAmount"),
+            type = "string",
+            name = "totalAmount",
             target_id = prelude.String.id,
             traits = {
                 [traits.REQUIRED] = {},
@@ -2886,6 +3722,13 @@ M.OfferTerm = schema.new({
             target_id = id.from(_N, "NetPaymentTerm"),
             target = M.NetPaymentTerm,
         }),
+        commitmentTerm = schema.new({
+            id = id.from(_N, "OfferTerm", "commitmentTerm"),
+            type = "structure",
+            name = "commitmentTerm",
+            target_id = id.from(_N, "CommitmentTerm"),
+            target = M.CommitmentTerm,
+        }),
     },
 })
 
@@ -2911,6 +3754,347 @@ M.GetOfferTermsOutput = schema.new({
         }),
         nextToken = schema.new({
             id = id.from(_N, "GetOfferTermsOutput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetPrincipalOfferInput = schema.new({
+    id = id.from(_N, "GetPrincipalOfferInput"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "GetPrincipalOfferInput", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        principalOfferId = schema.new({
+            id = id.from(_N, "GetPrincipalOfferInput", "principalOfferId"),
+            type = "string",
+            name = "principalOfferId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetPrincipalOfferOutput = schema.new({
+    id = id.from(_N, "GetPrincipalOfferOutput"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "GetPrincipalOfferOutput", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        principalOfferId = schema.new({
+            id = id.from(_N, "GetPrincipalOfferOutput", "principalOfferId"),
+            type = "string",
+            name = "principalOfferId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        catalog = schema.new({
+            id = id.from(_N, "GetPrincipalOfferOutput", "catalog"),
+            type = "string",
+            name = "catalog",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        principalOfferName = schema.new({
+            id = id.from(_N, "GetPrincipalOfferOutput", "principalOfferName"),
+            type = "string",
+            name = "principalOfferName",
+            target_id = prelude.String.id,
+        }),
+        availableFromTime = schema.new({
+            id = id.from(_N, "GetPrincipalOfferOutput", "availableFromTime"),
+            type = "timestamp",
+            name = "availableFromTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        expirationTime = schema.new({
+            id = id.from(_N, "GetPrincipalOfferOutput", "expirationTime"),
+            type = "timestamp",
+            name = "expirationTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        sellerOfRecord = schema.new({
+            id = id.from(_N, "GetPrincipalOfferOutput", "sellerOfRecord"),
+            type = "structure",
+            name = "sellerOfRecord",
+            target_id = id.from(_N, "SellerInformation"),
+            target = M.SellerInformation,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        agreementProposalId = schema.new({
+            id = id.from(_N, "GetPrincipalOfferOutput", "agreementProposalId"),
+            type = "string",
+            name = "agreementProposalId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        badges = schema.new({
+            id = id.from(_N, "GetPrincipalOfferOutput", "badges"),
+            type = "list",
+            name = "badges",
+            target_id = prelude.Document.id,
+            list_member = M.PurchaseOptionBadge,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetPrincipalOfferTermsInput = schema.new({
+    id = id.from(_N, "GetPrincipalOfferTermsInput"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "GetPrincipalOfferTermsInput", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        principalOfferId = schema.new({
+            id = id.from(_N, "GetPrincipalOfferTermsInput", "principalOfferId"),
+            type = "string",
+            name = "principalOfferId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        maxResults = schema.new({
+            id = id.from(_N, "GetPrincipalOfferTermsInput", "maxResults"),
+            type = "integer",
+            name = "maxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 10 },
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "GetPrincipalOfferTermsInput", "nextToken"),
+            type = "string",
+            name = "nextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DiscountProduct = schema.new({
+    id = id.from(_N, "DiscountProduct"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "DiscountProduct", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        productName = schema.new({
+            id = id.from(_N, "DiscountProduct", "productName"),
+            type = "string",
+            name = "productName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DiscountAppliesTo = schema.new({
+    id = id.from(_N, "DiscountAppliesTo"),
+    type = "structure",
+    members = {
+        products = schema.new({
+            id = id.from(_N, "DiscountAppliesTo", "products"),
+            type = "list",
+            name = "products",
+            target_id = prelude.Document.id,
+            list_member = M.DiscountProduct,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DimensionDiscount = schema.new({
+    id = id.from(_N, "DimensionDiscount"),
+    type = "structure",
+    members = {
+        dimensionKey = schema.new({
+            id = id.from(_N, "DimensionDiscount", "dimensionKey"),
+            type = "string",
+            name = "dimensionKey",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "DimensionDiscount", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        discountPercentage = schema.new({
+            id = id.from(_N, "DimensionDiscount", "discountPercentage"),
+            type = "string",
+            name = "discountPercentage",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DiscountRule = schema.new({
+    id = id.from(_N, "DiscountRule"),
+    type = "structure",
+    members = {
+        appliesTo = schema.new({
+            id = id.from(_N, "DiscountRule", "appliesTo"),
+            type = "structure",
+            name = "appliesTo",
+            target_id = id.from(_N, "DiscountAppliesTo"),
+            target = M.DiscountAppliesTo,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        dimensionDiscounts = schema.new({
+            id = id.from(_N, "DiscountRule", "dimensionDiscounts"),
+            type = "list",
+            name = "dimensionDiscounts",
+            target_id = prelude.Document.id,
+            list_member = M.DimensionDiscount,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        priceProtection = schema.new({
+            id = id.from(_N, "DiscountRule", "priceProtection"),
+            type = "string",
+            name = "priceProtection",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DiscountPricingTerm = schema.new({
+    id = id.from(_N, "DiscountPricingTerm"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "DiscountPricingTerm", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        type = schema.new({
+            id = id.from(_N, "DiscountPricingTerm", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        discounts = schema.new({
+            id = id.from(_N, "DiscountPricingTerm", "discounts"),
+            type = "list",
+            name = "discounts",
+            target_id = prelude.Document.id,
+            list_member = M.DiscountRule,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PrincipalOfferTerm = schema.new({
+    id = id.from(_N, "PrincipalOfferTerm"),
+    type = "union",
+    members = {
+        discountPricingTerm = schema.new({
+            id = id.from(_N, "PrincipalOfferTerm", "discountPricingTerm"),
+            type = "structure",
+            name = "discountPricingTerm",
+            target_id = id.from(_N, "DiscountPricingTerm"),
+            target = M.DiscountPricingTerm,
+        }),
+        validityTerm = schema.new({
+            id = id.from(_N, "PrincipalOfferTerm", "validityTerm"),
+            type = "structure",
+            name = "validityTerm",
+            target_id = id.from(_N, "ValidityTerm"),
+            target = M.ValidityTerm,
+        }),
+        legalTerm = schema.new({
+            id = id.from(_N, "PrincipalOfferTerm", "legalTerm"),
+            type = "structure",
+            name = "legalTerm",
+            target_id = id.from(_N, "LegalTerm"),
+            target = M.LegalTerm,
+        }),
+    },
+})
+
+M.GetPrincipalOfferTermsOutput = schema.new({
+    id = id.from(_N, "GetPrincipalOfferTermsOutput"),
+    type = "structure",
+    members = {
+        locale = schema.new({
+            id = id.from(_N, "GetPrincipalOfferTermsOutput", "locale"),
+            type = "string",
+            name = "locale",
+            target_id = prelude.String.id,
+        }),
+        terms = schema.new({
+            id = id.from(_N, "GetPrincipalOfferTermsOutput", "terms"),
+            type = "list",
+            name = "terms",
+            target_id = prelude.Document.id,
+            list_member = M.PrincipalOfferTerm,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        nextToken = schema.new({
+            id = id.from(_N, "GetPrincipalOfferTermsOutput", "nextToken"),
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
@@ -5418,6 +6602,31 @@ M.CaseStudiesSummary = schema.new({
     },
 })
 
+M.PaymentProtocol = schema.new({
+    id = id.from(_N, "PaymentProtocol"),
+    type = "structure",
+    members = {
+        paymentProtocolType = schema.new({
+            id = id.from(_N, "PaymentProtocol", "paymentProtocolType"),
+            type = "string",
+            name = "paymentProtocolType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        displayName = schema.new({
+            id = id.from(_N, "PaymentProtocol", "displayName"),
+            type = "string",
+            name = "displayName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.TrustCenterCertificationSummary = schema.new({
     id = id.from(_N, "TrustCenterCertificationSummary"),
     type = "structure",
@@ -5744,6 +6953,13 @@ M.ListingSummary = schema.new({
             target_id = prelude.Document.id,
             list_member = M.SellerEngagement,
         }),
+        paymentProtocols = schema.new({
+            id = id.from(_N, "ListingSummary", "paymentProtocols"),
+            type = "list",
+            name = "paymentProtocols",
+            target_id = prelude.Document.id,
+            list_member = M.PaymentProtocol,
+        }),
     },
 })
 
@@ -5805,6 +7021,32 @@ M.Service = schema.service({
     },
 })
 
+M.BatchGetOffer = schema.operation({
+    id = id.from("com.amazonaws.marketplacediscovery", "BatchGetOffer"),
+    input = M.BatchGetOfferInput,
+    output = M.BatchGetOfferOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2026-02-05/batchGetOffer" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "aws.auth#sigv4a" },
+        },
+    },
+})
+
+M.BatchGetProduct = schema.operation({
+    id = id.from("com.amazonaws.marketplacediscovery", "BatchGetProduct"),
+    input = M.BatchGetProductInput,
+    output = M.BatchGetProductOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2026-02-05/batchGetProduct" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "aws.auth#sigv4a" },
+        },
+    },
+})
+
 M.GetListing = schema.operation({
     id = id.from("com.amazonaws.marketplacediscovery", "GetListing"),
     input = M.GetListingInput,
@@ -5850,6 +7092,32 @@ M.GetOfferTerms = schema.operation({
     output = M.GetOfferTermsOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/2026-02-05/getOfferTerms" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "aws.auth#sigv4a" },
+        },
+    },
+})
+
+M.GetPrincipalOffer = schema.operation({
+    id = id.from("com.amazonaws.marketplacediscovery", "GetPrincipalOffer"),
+    input = M.GetPrincipalOfferInput,
+    output = M.GetPrincipalOfferOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2026-02-05/getPrincipalOffer" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+            { scheme_id = "aws.auth#sigv4a" },
+        },
+    },
+})
+
+M.GetPrincipalOfferTerms = schema.operation({
+    id = id.from("com.amazonaws.marketplacediscovery", "GetPrincipalOfferTerms"),
+    input = M.GetPrincipalOfferTermsInput,
+    output = M.GetPrincipalOfferTermsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2026-02-05/getPrincipalOfferTerms" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
             { scheme_id = "aws.auth#sigv4a" },

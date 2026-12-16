@@ -29426,6 +29426,12 @@ M.DescribeSecurityHubV2Output = schema.new({
             map_key = prelude.String,
             map_value = M.FeatureDetail,
         }),
+        SecurityHubPlan = schema.new({
+            id = id.from(_N, "DescribeSecurityHubV2Output", "SecurityHubPlan"),
+            type = "string",
+            name = "SecurityHubPlan",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -29941,6 +29947,12 @@ M.EnableSecurityHubV2Input = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+        SecurityHubPlan = schema.new({
+            id = id.from(_N, "EnableSecurityHubV2Input", "SecurityHubPlan"),
+            type = "string",
+            name = "SecurityHubPlan",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -35508,6 +35520,35 @@ M.UpdateSecurityHubConfigurationOutput = schema.new({
     type = "structure",
 })
 
+M.UpdateSecurityHubV2Input = schema.new({
+    id = id.from(_N, "UpdateSecurityHubV2Request"),
+    type = "structure",
+    members = {
+        SecurityHubPlan = schema.new({
+            id = id.from(_N, "UpdateSecurityHubV2Input", "SecurityHubPlan"),
+            type = "string",
+            name = "SecurityHubPlan",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateSecurityHubV2Output = schema.new({
+    id = id.from(_N, "UpdateSecurityHubV2Response"),
+    type = "structure",
+    members = {
+        HubV2Arn = schema.new({
+            id = id.from(_N, "UpdateSecurityHubV2Output", "HubV2Arn"),
+            type = "string",
+            name = "HubV2Arn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.UpdateStandardsControlInput = schema.new({
     id = id.from(_N, "UpdateStandardsControlRequest"),
     type = "structure",
@@ -38236,6 +38277,18 @@ M.UpdateSecurityHubConfiguration = schema.operation({
     output = M.UpdateSecurityHubConfigurationOutput,
     traits = {
         [traits.HTTP] = { method = "PATCH", path = "/accounts" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateSecurityHubV2 = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "UpdateSecurityHubV2"),
+    input = M.UpdateSecurityHubV2Input,
+    output = M.UpdateSecurityHubV2Output,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/hubv2" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

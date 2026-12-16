@@ -2347,6 +2347,7 @@ local record M
         "deleting"
         "modifying"
         "incompatible-restore"
+        "upgrading"
     end
 
     -- Describes a DB cluster group, including its settings, status, member DB clusters, and routing endpoint. This data type is used as a response element in the CreateDBClusterGroup, DeleteDBClusterGroup, DescribeDBClusterGroups, ModifyDBClusterGroup, RestoreDBClusterGroupFromSnapshot, and RestoreDBClusterGroupToPointInTime actions.
@@ -2357,7 +2358,7 @@ local record M
         DBClusterGroupResourceId: string
         -- The Amazon Resource Name (ARN) for the DB cluster group.
         DBClusterGroupArn: string
-        -- The status of the DB cluster group. Valid Values: creating - Amazon RDS is creating the DB cluster group. available - The DB cluster group is ready to use. modifying - Amazon RDS is applying a change to the DB cluster group. deleting - Amazon RDS is deleting the DB cluster group. incompatible-restore - Amazon RDS couldn't restore the DB cluster group.
+        -- The status of the DB cluster group. Valid Values: creating - Amazon RDS is creating the DB cluster group. available - The DB cluster group is ready to use. modifying - Amazon RDS is applying a change to the DB cluster group. upgrading - Amazon RDS is upgrading the DB cluster group. deleting - Amazon RDS is deleting the DB cluster group. incompatible-restore - Amazon RDS couldn't restore the DB cluster group.
         Status: string
         -- The database engine used by the DB cluster group.
         Engine: string
@@ -8578,6 +8579,8 @@ local record M
         AdditionalStorageVolumes: {AdditionalStorageVolume}
         -- Tags to assign to resources associated with the DB instance. Valid Values: auto-backup - The DB instance's automated backup.
         TagSpecifications: {TagSpecification}
+        -- The Amazon Web Services KMS key identifier to use to encrypt the restored DB instance. The Amazon Web Services KMS key identifier is the key ARN, key ID, alias ARN, or alias name for the KMS key. To use a KMS key in a different Amazon Web Services account, specify the key ARN or alias ARN. If you specify a value for the KmsKeyId parameter, Amazon RDS encrypts the restored DB instance with the specified KMS key. You can use this parameter to do the following: Encrypt a DB instance that you restore from an unencrypted DB snapshot. Re-encrypt the restored DB instance with a different KMS key from the one that encrypts the DB snapshot. If you don't specify a value for the KmsKeyId parameter, the following occurs: If the DB snapshot in DBSnapshotIdentifier is encrypted, then Amazon RDS encrypts the restored DB instance with the KMS key that was used to encrypt the DB snapshot. If the DB snapshot in DBSnapshotIdentifier isn't encrypted, then the restored DB instance isn't encrypted. If you restore from an encrypted DB snapshot that's shared from another Amazon Web Services account, then you must specify a value for this parameter.
+        KmsKeyId: string
         -- Specifies whether to manage the master user password with Amazon Web Services Secrets Manager in the restored DB instance. For more information, see Password management with Amazon Web Services Secrets Manager in the Amazon RDS User Guide. Constraints: Applies to RDS for Oracle only.
         ManageMasterUserPassword: boolean
         -- The Amazon Web Services KMS key identifier to encrypt a secret that is automatically generated and managed in Amazon Web Services Secrets Manager. This setting is valid only if the master user password is managed by RDS in Amazon Web Services Secrets Manager for the DB instance. The Amazon Web Services KMS key identifier is the key ARN, key ID, alias ARN, or alias name for the KMS key. To use a KMS key in a different Amazon Web Services account, specify the key ARN or alias ARN. If you don't specify MasterUserSecretKmsKeyId, then the aws/secretsmanager KMS key is used to encrypt the secret. If the secret is in a different Amazon Web Services account, then you can't use the aws/secretsmanager KMS key to encrypt the secret, and you must use a customer managed KMS key. There is a default KMS key for your Amazon Web Services account. Your Amazon Web Services account has a different default KMS key for each Amazon Web Services Region.
@@ -8812,6 +8815,8 @@ local record M
         AdditionalStorageVolumes: {AdditionalStorageVolume}
         -- Tags to assign to resources associated with the DB instance. Valid Values: auto-backup - The DB instance's automated backup.
         TagSpecifications: {TagSpecification}
+        -- The Amazon Web Services KMS key identifier to use to encrypt the restored DB instance. The Amazon Web Services KMS key identifier is the key ARN, key ID, alias ARN, or alias name for the KMS key. If you specify a value for the KmsKeyId parameter, Amazon RDS encrypts the restored DB instance with the specified KMS key. You can use this parameter to do the following: Encrypt a DB instance that you restore from an unencrypted source DB instance or automated backup. Re-encrypt the restored DB instance with a different KMS key from the one that encrypts the source DB instance or automated backup. If you don't specify a value for the KmsKeyId parameter, the following occurs: If the source DB instance in SourceDBInstanceIdentifier is encrypted, then Amazon RDS encrypts the restored DB instance with the KMS key that was used to encrypt the source DB instance. If the source DB instance in SourceDBInstanceIdentifier isn't encrypted, then the restored DB instance isn't encrypted.
+        KmsKeyId: string
         -- Specifies whether to manage the master user password with Amazon Web Services Secrets Manager in the restored DB instance. For more information, see Password management with Amazon Web Services Secrets Manager in the Amazon RDS User Guide. Constraints: Applies to RDS for Oracle only.
         ManageMasterUserPassword: boolean
         -- The Amazon Web Services KMS key identifier to encrypt a secret that is automatically generated and managed in Amazon Web Services Secrets Manager. This setting is valid only if the master user password is managed by RDS in Amazon Web Services Secrets Manager for the DB instance. The Amazon Web Services KMS key identifier is the key ARN, key ID, alias ARN, or alias name for the KMS key. To use a KMS key in a different Amazon Web Services account, specify the key ARN or alias ARN. If you don't specify MasterUserSecretKmsKeyId, then the aws/secretsmanager KMS key is used to encrypt the secret. If the secret is in a different Amazon Web Services account, then you can't use the aws/secretsmanager KMS key to encrypt the secret, and you must use a customer managed KMS key. There is a default KMS key for your Amazon Web Services account. Your Amazon Web Services account has a different default KMS key for each Amazon Web Services Region.
